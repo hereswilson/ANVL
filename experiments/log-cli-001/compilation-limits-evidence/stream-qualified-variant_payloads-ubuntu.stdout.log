@@ -1,0 +1,14 @@
+
+running 8 tests
+test copy_classification_walks_all_variant_payload_forms_under_fuel ... ok
+test every_approved_variant_form_admits_exact_packing ... ok
+test packed_ssa_patterns_reject_malformed_fields_and_preserve_wildcards ... ok
+test packed_variant_projection_requires_the_matching_guard_and_exact_result ... ok
+test packed_variants_reject_wrong_shapes_and_validate_nested_generic_fields ... ok
+test projection_paths_follow_record_tuple_and_each_nested_variant_guard ... ok
+test ssa_patterns_admit_every_approved_variant_payload_form ... ok
+test ssa_variant_construction_requires_checked_identity_and_payload_types ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

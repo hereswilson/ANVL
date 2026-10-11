@@ -1,0 +1,23 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.49s
+     Running tests\memory_storage.rs (target\debug\deps\memory_storage-a66f78da6a479dd6.exe)
+
+running 1 test
+test cyclic_checked_aggregate_storage_has_unique_llvm_local_names ... FAILED
+
+failures:
+
+---- cyclic_checked_aggregate_storage_has_unique_llvm_local_names stdout ----
+
+thread 'cyclic_checked_aggregate_storage_has_unique_llvm_local_names' (647456) panicked at crates\anvl-native\tests\memory_storage.rs:70:13:
+duplicate LLVM local: %checked14
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cyclic_checked_aggregate_storage_has_unique_llvm_local_names
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p anvl-native --test memory_storage`
+

@@ -1,0 +1,24 @@
+{
+  "host_id": "windows",
+  "python_version": "Python 3.12.14",
+  "runner": "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl-runner.exe",
+  "argv": [
+    "--cwd",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang",
+    "--timeout-ms",
+    "60000",
+    "--max-output-bytes",
+    "1048576",
+    "--",
+    "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "-B",
+    "experiments/log-cli-001/test_oracle.py"
+  ],
+  "status": "exited",
+  "exit_code": 1,
+  "source_inputs_unchanged": true,
+  "inputs_sha256": "de0ed8722e16e54d42420b8da7036657f2533e5cd6068a7c9b1a0f6c09d08dba",
+  "envelope_sha256": "90ecc3f80c0f5f57fd764ff5963ee1a14f5bb644fb2add1027105646512b49af",
+  "bound_ms": 60000,
+  "bound_output_bytes": 1048576
+}

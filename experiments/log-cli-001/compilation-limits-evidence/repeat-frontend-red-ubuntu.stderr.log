@@ -1,0 +1,29 @@
+
+thread 'constant_repeat_charges_expanded_nodes_at_literal_boundaries' (576) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 39, end: 42 }, expected: None, found: Some(Semicolon) }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'constant_repeat_evaluates_failing_seed_even_when_empty' (583) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 49, end: 52 }, expected: None, found: Some(Semicolon) }]
+
+thread 'constant_repeat_matches_independent_explicit_values' (585) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 45, end: 48 }, expected: None, found: Some(Semicolon) }, ParseDiagnostic { code: "P1102", span: ByteSpan { start: 49, end: 52 }, expected: None, found: Some(Semicolon) }]
+
+thread 'huge_zero_byte_constant_repeats_fail_before_materialization' (588) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 45, end: 53 }, expected: None, found: Some(Semicolon) }]
+
+thread 'nested_record_tuple_variant_and_unit_copy_seeds_are_accepted' (589) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 13, end: 48 }, expected: None, found: Some(Identifier) }, ParseDiagnostic { code: "P1102", span: ByteSpan { start: 105, end: 108 }, expected: None, found: Some(Semicolon) }]
+
+thread 'repeat_context_and_inference_cover_zero_one_many_and_literal_spellings' (590) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 42, end: 45 }, expected: None, found: Some(Semicolon) }]
+
+thread 'repeat_length_is_target_sized_without_materializing_the_array' (592) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 51, end: 63 }, expected: None, found: Some(Semicolon) }]
+
+thread 'repeat_rejects_affine_seeds_even_at_zero_and_one' (593) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 65, end: 68 }, expected: None, found: Some(Semicolon) }]
+
+thread 'repeat_rejects_context_length_and_element_mismatches' (594) panicked at crates/anvl-type/tests/array_repeat.rs:16:5:
+repeat must parse: [ParseDiagnostic { code: "P1102", span: ByteSpan { start: 42, end: 45 }, expected: None, found: Some(Semicolon) }]
+

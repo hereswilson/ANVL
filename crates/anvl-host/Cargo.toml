@@ -16,4 +16,11 @@ wasmi = { version = "2.0.0", default-features = false, features = ["std", "valid
 wasmtime = { version = "48.0.1", default-features = false, features = ["std", "runtime", "cranelift"] }
 
 [dev-dependencies]
+anvl-elaborate = { path = "../anvl-elaborate" }
+anvl-resolve = { path = "../anvl-resolve" }
+anvl-runtime = { path = "../anvl-runtime" }
+anvl-semantic = { path = "../anvl-semantic" }
+anvl-ssa = { path = "../anvl-ssa" }
+anvl-type = { path = "../anvl-type" }
 wasm-encoder = { version = "0.258.0", default-features = false, features = ["std"] }
+wasmparser = { version = "=0.258.0", default-features = false, features = ["std", "validate", "features", "prefer-btree-collections"] }

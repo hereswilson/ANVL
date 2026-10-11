@@ -1,0 +1,40 @@
+
+running 34 tests
+test accepts_an_infinite_loop_scc_without_inventing_an_unreachable_exit ... ok
+test accepts_typed_block_arguments_and_distinct_same_target_edges ... ok
+test access_tokens_must_end_before_control_leaves_the_block ... ok
+test call_modes_must_match_the_exact_callee_signature ... ok
+test checked_arithmetic_has_immediate_success_and_panic_edges ... ok
+test checked_call_transfers_access_tokens_to_both_cleanup_paths ... ok
+test closed_program_rejects_an_unknown_exact_callee ... ok
+test direct_verification_rejects_historical_definition_subjects ... ok
+test enforces_affine_move_drop_and_copy_rules ... ok
+test entry_inout_commit_requires_a_valid_ordinal_and_type ... ok
+test independent_dominator_sets_match_production_idoms ... ok
+test inout_call_lowering_has_explicit_balanced_access_operations ... ok
+test inout_call_requires_an_access_token_and_terminal_value ... ok
+test lowering_emits_affine_scope_cleanup_on_normal_and_panic_paths ... ok
+test lowers_a_typed_tsg_if_deterministically_with_exact_subjects ... ok
+test lowers_loop_break_to_header_and_exit_block_arguments ... ok
+test lowers_non_panicking_binary_operations_without_checked_control ... ok
+test lowers_ordered_match_arms_to_explicit_tests_and_join_edges ... ok
+test lowers_while_to_a_reachable_header_body_and_exit ... ok
+test malformed_public_graphs_return_errors_without_panicking ... ok
+test nested_control_is_canonically_renumbered_by_final_block_order ... ok
+test panic_terminal_rejects_the_wrong_inout_type ... ok
+test recomputes_effects_and_rejects_underdeclaration ... ok
+test rejects_affine_to_copy_edge_binding ... ok
+test rejects_duplicate_affine_transfer_on_one_edge ... ok
+test rejects_excessive_recursive_lowering_depth_as_incomplete ... ok
+test rejects_same_block_use_before_definition ... ok
+test rejects_semantic_subjects_owned_by_another_definition ... ok
+test rejects_successor_arity_and_type_mismatches ... ok
+test rejects_unknown_schema_before_graph_work ... ok
+test rejects_unreachable_blocks_and_non_dominating_uses ... ok
+test reports_limit_exhaustion_as_incomplete_not_invalid ... ok
+test sealed_lowering_creates_join_parameters_only_for_changed_locals ... ok
+test validates_closed_sorted_switch_cases ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

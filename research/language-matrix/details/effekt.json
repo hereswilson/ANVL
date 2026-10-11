@@ -1,0 +1,409 @@
+{
+  "id": "effekt",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Effekt tour and current main-branch compiler/core sources retrieved 2026-10-03; no release/runtime pin.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
+  "sources": [],
+  "claims": [
+{"ids":["F07.continuations"],"support":"language","note":"Handler resumptions expose suspended computation with tracked captures/state.","sources":["S2","S4","S6"]},
+{"ids":["F32.repl"],"support":"tooling","note":"Documented compiler workflow includes interactive evaluation.","sources":["S1"]},
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "VAR/VAL and lexical blocks distinguish reassignment from immutable local values.",
+      "sources": [
+        "S11",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Typed direct functions nest; mutual recursion is top-level only.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "WHILE checks a condition before its body and is the sole native loop construct.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "partial",
+      "note": "WHILE has an optional ending ELSE branch; not every library break shares that contract.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit"
+      ],
+      "support": "standard_library",
+      "note": "EACH uses inclusive-start/exclusive-end; LOOP/REPEAT handle labeled Control operations.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.destructuring"
+      ],
+      "support": "partial",
+      "note": "Named/tuple records have construction, field access and matching; arbitrary update syntax unqualified.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums",
+        "F03.pattern_matching",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Algebraic constructors and recursive datatypes support matching.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "Compiler schedules exhaustivity checks; complete diagnostic behavior is not independently executed.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "Datatype tour defines recursive Nil/Cons-style lists; concrete native storage is backend-dependent.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "Scheduler case study uses a deque; all capacity/complexity contracts unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.formatting"
+      ],
+      "support": "partial",
+      "note": "Unicode Char/String literals and SHOW exist; encoding/normalization guarantees need separate checks.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F05.regex",
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "Frontend case study uses regex and substring/split helpers; no complexity guarantee follows.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float"
+      ],
+      "support": "partial",
+      "note": "Int/Double have backend-specific operations; exact cross-backend overflow/remainder agreement is unqualified.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lexical_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "partial",
+      "note": "Blocks are second-class; explicit boxes make captured computations first-class subject to capture checks.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Block/function arguments express callbacks with tracked required capabilities.",
+      "sources": [
+        "S9",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F25.coroutines"
+      ],
+      "support": "constructible",
+      "note": "Handler/scheduler examples suspend resumptions; not a complete reusable generator lifetime API.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "unknown",
+      "note": "Reviewed typed positional/block parameters do not establish these additional call forms.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors",
+        "F10.composition",
+        "F11.methods",
+        "F12.interfaces",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Interfaces/objects provide operations and implementations distinct from ordinary records.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F11.extension_methods"
+      ],
+      "support": "partial",
+      "note": "Uniform call syntax invokes free functions; it is not subclass method installation.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Generic calls can infer type arguments; value parameters/recursive result types need annotations.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability",
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Option constructors represent explicit absence.",
+      "sources": [
+        "S7",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F18.namespaces",
+        "F18.modules"
+      ],
+      "support": "partial",
+      "note": "Nested namespaces and compiler module aggregation exist; full visibility rules remain unqualified.",
+      "sources": [
+        "S13",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes",
+        "F19.regions",
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Captures/non-escape checks and scoped regions constrain escape, not exclusive borrowing.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "Regions scope state; external-handle finalization is a separate contract.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "Global references use managed collection; cycle/latency behavior unqualified.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks"
+      ],
+      "support": "partial",
+      "note": "Backend extern declarations trust author-specified captures and host semantics.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers"
+      ],
+      "support": "language",
+      "note": "Operations require handlers; purity/effect requirements are relative to supplied capabilities.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Capture-tracked capability values constrain language access, not all ambient OS authority.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await",
+        "F25.futures"
+      ],
+      "support": "standard_library",
+      "note": "Promise/await composes asynchronous IO; sibling cancellation/cleanup is unqualified.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads"
+      ],
+      "support": "partial",
+      "note": "Scheduler case study implements cooperative fork/yield, not a multicore shared-memory guarantee.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "partial",
+      "note": "Generated display/show support is documented; not an unrestricted derivation framework.",
+      "sources": [
+        "S10",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F29.annotations"
+      ],
+      "support": "partial",
+      "note": "Compiler-provided SourcePosition captures call-site metadata.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "Node filesystem APIs return typed errors; browser tour substitutes a stub.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server",
+        "F32.incremental_compilation"
+      ],
+      "support": "tooling",
+      "note": "LSP and compiler caches exist; identity-sensitive typing associations constrain reuse.",
+      "sources": [
+        "S1",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.jit"
+      ],
+      "support": "partial",
+      "note": "Pipeline selects LLVM/JS/Chez routes; mode and host runtime differ by backend.",
+      "sources": [
+        "S17"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,668 @@
+{
+  "schema": "anvl-native-closeout-comparison/1",
+  "date": "2026-09-05",
+  "state": "post_measurement_engineering_judgments_owner_pending",
+  "scope": "Eligibility is bounded architecture-selection feasibility for the tested seam, not production conformance or release. A pass for owner-promotion means the approval mechanism is preserved, not that the owner approved. Unknown hard obligations exclude selection; future implementation obligations are explicit in proposal.md.",
+  "weights": {
+    "semantic_assurance": 25,
+    "simplicity_and_reversibility": 20,
+    "target_and_abi_coverage": 15,
+    "security_and_supply_chain": 10,
+    "debug_and_provenance": 10,
+    "build_time_and_memory": 8,
+    "runtime_memory_and_size": 8,
+    "agent_independent_tooling": 4
+  },
+  "rating_scale": {
+    "0": "No supported benefit or unacceptable burden in this scoped axis.",
+    "1": "Substantial demonstrated burden or only a narrow capability.",
+    "2": "Limited bounded benefit with substantial integration gaps.",
+    "3": "Usable scoped evidence; important limitations remain.",
+    "4": "Strong scoped fit supported by concrete evidence or stated primary-source design judgment.",
+    "5": "Highest plausible fit in this comparison, not an optimality/correctness claim.",
+    "null": "No central judgment justified; use the full stated interval, never zero or an inferred neutral score."
+  },
+  "uncertainty": "Intervals are engineering plausibility bounds, not statistical confidence intervals. Runtime/memory/size has no central rating for any candidate: measurements are retained, but they do not separate common harness cost sufficiently. Full central scores remain undefined; report partial leave-runtime-axis-out results explicitly and interval ambiguity.",
+  "candidates": [
+    {
+      "id": "N01",
+      "name": "Minimal MLIR to LLVM",
+      "hard": {
+        "verified-ssa": "pass",
+        "complete-observations": "pass",
+        "no-source-ub-leakage": "pass",
+        "explicit-target-sdk": "pass",
+        "conservative-attributes": "pass",
+        "bounded-authority-resources": "pass",
+        "pinned-replay": "pass",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — P01/P03 bridge and closed admission; seam-audit.md.",
+        "complete-observations": "research.md#hard-constraints — P01-P03 full observations and compiled faults; P04/P08 complementary.",
+        "no-source-ub-leakage": "research.md#hard-constraints — Guarded checked operations, finite differential tests; P04 for LLVM only, not UB freedom proof.",
+        "explicit-target-sdk": "research.md#hard-constraints — Pinned local-sdk/toolchain-runtime plus P05 object identities; no general SDK.",
+        "conservative-attributes": "research.md#hard-constraints — Conservative scalar/call/host/layout lowering contracts; no stronger attributes.",
+        "bounded-authority-resources": "research.md#hard-constraints — NativeTools OS controls, bounded external host protocol and retained resource caps.",
+        "pinned-replay": "research.md#hard-constraints — Frozen input hashes, preserved failed/repair attempts and P08 model-free binding.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Experiment-local adapters consume verified SSA; public source/interface untouched.",
+        "no-inferred-tier": "research.md#hard-constraints — Only x86-64 Linux execution claimed; five additional LLVM targets object-only.",
+        "owner-promotion": "research.md#hard-constraints — Proposed Decision 0044 requires explicit owner approval; task stays in_progress."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          2,
+          3,
+          4
+        ],
+        "simplicity_and_reversibility": [
+          2,
+          3,
+          4
+        ],
+        "target_and_abi_coverage": [
+          2,
+          3,
+          4
+        ],
+        "security_and_supply_chain": [
+          2,
+          3,
+          4
+        ],
+        "debug_and_provenance": [
+          1,
+          2,
+          3
+        ],
+        "build_time_and_memory": [
+          1,
+          2,
+          3
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          2,
+          3,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n01 — Same bounded complete-observation evidence as N02/N03; P04 adds LLVM UB-path checks, not an equivalence theorem.",
+        "simplicity_and_reversibility": "research.md#n01 — Existing dialect conversion is useful, but adds two tools/legalization/provenance boundaries on already lowered SSA.",
+        "target_and_abi_coverage": "research.md#n01 — P05 six object targets; P03 execution only x86-64 Linux; no cross SDK or stable ABI.",
+        "security_and_supply_chain": "research.md#n01 — Pinned local closure and OS controls; LLVM/MLIR are trusted and mutually correlated.",
+        "debug_and_provenance": "research.md#n01 — P05/P08 verify SSA-level subprogram/line and exact subject marker only; real ANVL variable/PC debugging remains M3-005.",
+        "build_time_and_memory": "research.md#n01 — P06 six compiler stages versus four; medians and outliers in evidence.json. Not an in-process API or cold toolchain build benchmark.",
+        "runtime_memory_and_size": "research.md#n01 — P06 runtime dominated by common O0 driver/containment, with outliers; no defensible runtime or isolated guest-memory rating.",
+        "agent_independent_tooling": "research.md#n01 — P08 model-free exact replay works; no causal human/agent productivity measurement."
+      }
+    },
+    {
+      "id": "N02",
+      "name": "Direct conservative LLVM",
+      "hard": {
+        "verified-ssa": "pass",
+        "complete-observations": "pass",
+        "no-source-ub-leakage": "pass",
+        "explicit-target-sdk": "pass",
+        "conservative-attributes": "pass",
+        "bounded-authority-resources": "pass",
+        "pinned-replay": "pass",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — P01/P03 bridge and closed admission; seam-audit.md.",
+        "complete-observations": "research.md#hard-constraints — P01-P03 full observations and compiled faults; P04/P08 complementary.",
+        "no-source-ub-leakage": "research.md#hard-constraints — Guarded checked operations, finite differential tests; P04 for LLVM only, not UB freedom proof.",
+        "explicit-target-sdk": "research.md#hard-constraints — Pinned local-sdk/toolchain-runtime plus P05 object identities; no general SDK.",
+        "conservative-attributes": "research.md#hard-constraints — Conservative scalar/call/host/layout lowering contracts; no stronger attributes.",
+        "bounded-authority-resources": "research.md#hard-constraints — NativeTools OS controls, bounded external host protocol and retained resource caps.",
+        "pinned-replay": "research.md#hard-constraints — Frozen input hashes, preserved failed/repair attempts and P08 model-free binding.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Experiment-local adapters consume verified SSA; public source/interface untouched.",
+        "no-inferred-tier": "research.md#hard-constraints — Only x86-64 Linux execution claimed; five additional LLVM targets object-only.",
+        "owner-promotion": "research.md#hard-constraints — Proposed Decision 0044 requires explicit owner approval; task stays in_progress."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          2,
+          3,
+          4
+        ],
+        "simplicity_and_reversibility": [
+          3,
+          4,
+          5
+        ],
+        "target_and_abi_coverage": [
+          2,
+          3,
+          4
+        ],
+        "security_and_supply_chain": [
+          2,
+          3,
+          4
+        ],
+        "debug_and_provenance": [
+          1,
+          2,
+          3
+        ],
+        "build_time_and_memory": [
+          2,
+          3,
+          4
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          2,
+          3,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n02 — Same bounded complete-observation evidence as N01/N03; inherits LLVM poison/UB obligations.",
+        "simplicity_and_reversibility": "research.md#n02 — Existing verified SSA can feed LLVM without MLIR conversion; retain backend-neutral input and disposable LLVM adapter.",
+        "target_and_abi_coverage": "research.md#n02 — Same six P05 object targets and single executed native platform as N01; target tiers remain unproved.",
+        "security_and_supply_chain": "research.md#n02 — Same pinned LLVM/native containment boundary; removing MLIR does not remove LLVM trust.",
+        "debug_and_provenance": "research.md#n02 — Same bounded SSA debug/marker result as N01; source-variable debugging not measured.",
+        "build_time_and_memory": "research.md#n02 — P06 four compiler stages, generally lower child peak RSS than N01. Guarded-divide O0 median is worse than N01; preserve this contrary case.",
+        "runtime_memory_and_size": "research.md#n02 — No runtime winner: same retained noisy microprobe evidence and unisolated guest RSS as N01.",
+        "agent_independent_tooling": "research.md#n02 — P08 exact replay, conservative diagnostics and identities can stay backend-neutral; no productivity claim."
+      }
+    },
+    {
+      "id": "N03",
+      "name": "Restricted C through GCC",
+      "hard": {
+        "verified-ssa": "pass",
+        "complete-observations": "pass",
+        "no-source-ub-leakage": "pass",
+        "explicit-target-sdk": "pass",
+        "conservative-attributes": "pass",
+        "bounded-authority-resources": "pass",
+        "pinned-replay": "pass",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — P01/P03 bridge and closed admission; seam-audit.md.",
+        "complete-observations": "research.md#hard-constraints — P01-P03 full observations and compiled faults; P04/P08 complementary.",
+        "no-source-ub-leakage": "research.md#hard-constraints — Guarded checked operations, finite differential tests; P04 for LLVM only, not UB freedom proof.",
+        "explicit-target-sdk": "research.md#hard-constraints — Pinned local-sdk/toolchain-runtime plus P05 object identities; no general SDK.",
+        "conservative-attributes": "research.md#hard-constraints — Conservative scalar/call/host/layout lowering contracts; no stronger attributes.",
+        "bounded-authority-resources": "research.md#hard-constraints — NativeTools OS controls, bounded external host protocol and retained resource caps.",
+        "pinned-replay": "research.md#hard-constraints — Frozen input hashes, preserved failed/repair attempts and P08 model-free binding.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Experiment-local adapters consume verified SSA; public source/interface untouched.",
+        "no-inferred-tier": "research.md#hard-constraints — Only x86-64 Linux execution claimed; five additional LLVM targets object-only.",
+        "owner-promotion": "research.md#hard-constraints — Proposed Decision 0044 requires explicit owner approval; task stays in_progress."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          2,
+          3,
+          4
+        ],
+        "simplicity_and_reversibility": [
+          2,
+          3,
+          4
+        ],
+        "target_and_abi_coverage": [
+          1,
+          2,
+          4
+        ],
+        "security_and_supply_chain": [
+          2,
+          3,
+          4
+        ],
+        "debug_and_provenance": [
+          1,
+          2,
+          3
+        ],
+        "build_time_and_memory": [
+          3,
+          4,
+          5
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          2,
+          3,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n03 — Complete observations and a different GCC code generator are valuable differential evidence, not a proof of ANVL-to-C.",
+        "simplicity_and_reversibility": "research.md#n03 — Readable C is replaceable; defined sequencing/alias/arithmetic and source mapping add a second language contract.",
+        "target_and_abi_coverage": "research.md#n03 — Only x86-64 Linux GCC closure measured; GCC can support more targets but absent cross tools/SDKs are unknown.",
+        "security_and_supply_chain": "research.md#n03 — Pinned GCC closure and same OS controls; compiler driver/linker/runtime licensing and redistribution need later review.",
+        "debug_and_provenance": "research.md#n03 — Debug refers to emitted C plus ANVL subject marker, not original source stepping.",
+        "build_time_and_memory": "research.md#n03 — P06 lowest observed compiler-pipeline medians and lower child RSS; experimental GCC route skips a general cc driver. Full compiler-build cost unknown.",
+        "runtime_memory_and_size": "research.md#n03 — Generated sizes vary by fixture/level; common harness prevents a runtime or isolated-memory quality rating.",
+        "agent_independent_tooling": "research.md#n03 — Deterministic emitted text and P08 binding work; no measured agent advantage for C readability."
+      }
+    },
+    {
+      "id": "N04",
+      "name": "Standalone Cranelift",
+      "hard": {
+        "verified-ssa": "unknown",
+        "complete-observations": "unknown",
+        "no-source-ub-leakage": "unknown",
+        "explicit-target-sdk": "unknown",
+        "conservative-attributes": "unknown",
+        "bounded-authority-resources": "unknown",
+        "pinned-replay": "unknown",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "complete-observations": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "no-source-ub-leakage": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "explicit-target-sdk": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "conservative-attributes": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "bounded-authority-resources": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "pinned-replay": "research.md#hard-constraints — N04 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "no-inferred-tier": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "owner-promotion": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          1,
+          null,
+          5
+        ],
+        "simplicity_and_reversibility": [
+          2,
+          4,
+          5
+        ],
+        "target_and_abi_coverage": [
+          1,
+          3,
+          4
+        ],
+        "security_and_supply_chain": [
+          2,
+          4,
+          5
+        ],
+        "debug_and_provenance": [
+          0,
+          null,
+          4
+        ],
+        "build_time_and_memory": [
+          0,
+          null,
+          5
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          1,
+          3,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n04 — Cranelift verification/defined-IR design is encouraging; no standalone ANVL translation campaign.",
+        "simplicity_and_reversibility": "research.md#n04 — Rust library and deliberate optimization scope are attractive; real ANVL integration effort remains unknown.",
+        "target_and_abi_coverage": "research.md#n04 — Current project and pinned 0.135.1 source list x86-64/AArch64/s390x/riscv64; this is upstream scope, not ANVL OS/ABI execution.",
+        "security_and_supply_chain": "research.md#n04 — Upstream malicious-input hardening and component verification are relevant; not ANVL native containment or end-to-end proof.",
+        "debug_and_provenance": "research.md#n04 — No standalone ANVL debug/object/provenance adapter measured.",
+        "build_time_and_memory": "research.md#n04 — Vendor compilation-latency motivation is not an ANVL measurement.",
+        "runtime_memory_and_size": "research.md#n04 — No ANVL standalone runtime, guest-memory or size campaign.",
+        "agent_independent_tooling": "research.md#n04 — Rust APIs and current verification infrastructure are promising; exact diagnostic/replay integration unmeasured."
+      }
+    },
+    {
+      "id": "N05",
+      "name": "Retained Wasm AOT",
+      "hard": {
+        "verified-ssa": "pass",
+        "complete-observations": "unknown",
+        "no-source-ub-leakage": "unknown",
+        "explicit-target-sdk": "unknown",
+        "conservative-attributes": "unknown",
+        "bounded-authority-resources": "unknown",
+        "pinned-replay": "unknown",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — N05 section: bounded existing component evidence only; see stated limit.",
+        "complete-observations": "research.md#hard-constraints — N05 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "no-source-ub-leakage": "research.md#hard-constraints — N05 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "explicit-target-sdk": "research.md#hard-constraints — N05 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "conservative-attributes": "research.md#hard-constraints — N05 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "bounded-authority-resources": "research.md#hard-constraints — N05 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "pinned-replay": "research.md#hard-constraints — N05 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "no-inferred-tier": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "owner-promotion": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          1,
+          3,
+          4
+        ],
+        "simplicity_and_reversibility": [
+          2,
+          4,
+          5
+        ],
+        "target_and_abi_coverage": [
+          1,
+          3,
+          4
+        ],
+        "security_and_supply_chain": [
+          1,
+          3,
+          4
+        ],
+        "debug_and_provenance": [
+          0,
+          null,
+          4
+        ],
+        "build_time_and_memory": [
+          0,
+          null,
+          5
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          2,
+          3,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n05 — Accepted M2 lowering is real evidence for its profile, not all native widths/shapes or AOT cache admission.",
+        "simplicity_and_reversibility": "research.md#n05 — Reuses current Wasm lowering/runtime; delivery still carries engine/feature/host closure.",
+        "target_and_abi_coverage": "research.md#n05 — M2 executed portable modules on two native hosts; not a portable serialized native cache.",
+        "security_and_supply_chain": "research.md#n05 — Validated Wasm and compiled-cache admission have different safety boundaries; exact trusted bytes required.",
+        "debug_and_provenance": "research.md#n05 — Native code to ANVL source debug behavior not measured.",
+        "build_time_and_memory": "research.md#n05 — No comparable frozen P06 AOT pipeline campaign.",
+        "runtime_memory_and_size": "research.md#n05 — Runtime closure/cost is not inherently bad, but was not measured against these native microprobes.",
+        "agent_independent_tooling": "research.md#n05 — Existing portable replay tooling is reusable; native-cache provenance still requires its own checks."
+      }
+    },
+    {
+      "id": "N06",
+      "name": "Verified compiler infrastructure",
+      "hard": {
+        "verified-ssa": "unknown",
+        "complete-observations": "unknown",
+        "no-source-ub-leakage": "unknown",
+        "explicit-target-sdk": "unknown",
+        "conservative-attributes": "unknown",
+        "bounded-authority-resources": "unknown",
+        "pinned-replay": "unknown",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "complete-observations": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "no-source-ub-leakage": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "explicit-target-sdk": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "conservative-attributes": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "bounded-authority-resources": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "pinned-replay": "research.md#hard-constraints — N06 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "no-inferred-tier": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "owner-promotion": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          0,
+          null,
+          5
+        ],
+        "simplicity_and_reversibility": [
+          0,
+          1,
+          3
+        ],
+        "target_and_abi_coverage": [
+          0,
+          null,
+          4
+        ],
+        "security_and_supply_chain": [
+          0,
+          null,
+          5
+        ],
+        "debug_and_provenance": [
+          0,
+          null,
+          4
+        ],
+        "build_time_and_memory": [
+          0,
+          null,
+          5
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          0,
+          null,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n06 — CompCert/CakeML theorems are strong within their language/model boundaries; ANVL bridge unproved.",
+        "simplicity_and_reversibility": "research.md#n06 — New semantic translation and proof/runtime integration is substantial; a small adapter alone cannot inherit a theorem.",
+        "target_and_abi_coverage": "research.md#n06 — Upstream verified target support does not establish ANVL SDK/ABI correspondence.",
+        "security_and_supply_chain": "research.md#n06 — CompCert public commercial restrictions exclude that unlicensed distribution as default; CakeML is not excluded by that license. Proof/kernel/FFI remain explicit.",
+        "debug_and_provenance": "research.md#n06 — ANVL source debug correspondence unknown.",
+        "build_time_and_memory": "research.md#n06 — No comparable ANVL implementation or measurement.",
+        "runtime_memory_and_size": "research.md#n06 — No ANVL cost theorem or native measurement.",
+        "agent_independent_tooling": "research.md#n06 — Mechanized evidence could improve trust, but no completed ANVL-native proof/tooling integration."
+      }
+    },
+    {
+      "id": "N07",
+      "name": "Small direct native emitter",
+      "hard": {
+        "verified-ssa": "unknown",
+        "complete-observations": "unknown",
+        "no-source-ub-leakage": "unknown",
+        "explicit-target-sdk": "unknown",
+        "conservative-attributes": "unknown",
+        "bounded-authority-resources": "unknown",
+        "pinned-replay": "unknown",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "complete-observations": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "no-source-ub-leakage": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "explicit-target-sdk": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "conservative-attributes": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "bounded-authority-resources": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "pinned-replay": "research.md#hard-constraints — N07 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "no-inferred-tier": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "owner-promotion": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          0,
+          null,
+          4
+        ],
+        "simplicity_and_reversibility": [
+          0,
+          1,
+          3
+        ],
+        "target_and_abi_coverage": [
+          0,
+          1,
+          3
+        ],
+        "security_and_supply_chain": [
+          0,
+          null,
+          4
+        ],
+        "debug_and_provenance": [
+          0,
+          null,
+          3
+        ],
+        "build_time_and_memory": [
+          0,
+          null,
+          5
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          0,
+          null,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n07 — No implemented ANVL-owned instruction/relocation/ABI validator; not presumed incorrect.",
+        "simplicity_and_reversibility": "research.md#n07 — A tiny initial emitter would own lifetime encoding/ABI/debug/optimization obligations; QBE is contextual alternative evidence only.",
+        "target_and_abi_coverage": "research.md#n07 — No actual ANVL direct-emitter object or runtime matrix.",
+        "security_and_supply_chain": "research.md#n07 — Smaller dependency count alone is not security; owned encoding and isolation obligations unqualified.",
+        "debug_and_provenance": "research.md#n07 — No ANVL emitter debug implementation.",
+        "build_time_and_memory": "research.md#n07 — No ANVL direct-emitter benchmark.",
+        "runtime_memory_and_size": "research.md#n07 — No ANVL direct-emitter benchmark.",
+        "agent_independent_tooling": "research.md#n07 — No measured diagnostic/provenance integration."
+      }
+    },
+    {
+      "id": "N08",
+      "name": "Closed evidence-carrying lowering hybrid",
+      "hard": {
+        "verified-ssa": "pass",
+        "complete-observations": "unknown",
+        "no-source-ub-leakage": "unknown",
+        "explicit-target-sdk": "unknown",
+        "conservative-attributes": "pass",
+        "bounded-authority-resources": "unknown",
+        "pinned-replay": "pass",
+        "backend-neutral-interfaces": "pass",
+        "no-inferred-tier": "pass",
+        "owner-promotion": "pass"
+      },
+      "hard_evidence": {
+        "verified-ssa": "research.md#hard-constraints — N08 section: bounded existing component evidence only; see stated limit.",
+        "complete-observations": "research.md#hard-constraints — N08 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "no-source-ub-leakage": "research.md#hard-constraints — N08 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "explicit-target-sdk": "research.md#hard-constraints — N08 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "conservative-attributes": "research.md#hard-constraints — N08 section: bounded existing component evidence only; see stated limit.",
+        "bounded-authority-resources": "research.md#hard-constraints — N08 section: ANVL-specific obligation unqualified; upstream claims cannot supply a pass.",
+        "pinned-replay": "research.md#hard-constraints — N08 section: bounded existing component evidence only; see stated limit.",
+        "backend-neutral-interfaces": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "no-inferred-tier": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval.",
+        "owner-promotion": "research.md#hard-constraints — Protocol and proposal preserve backend-neutral authority and prohibit inferred support or owner approval."
+      },
+      "ratings": {
+        "semantic_assurance": [
+          1,
+          3,
+          4
+        ],
+        "simplicity_and_reversibility": [
+          0,
+          1,
+          3
+        ],
+        "target_and_abi_coverage": [
+          0,
+          null,
+          4
+        ],
+        "security_and_supply_chain": [
+          1,
+          3,
+          4
+        ],
+        "debug_and_provenance": [
+          0,
+          null,
+          3
+        ],
+        "build_time_and_memory": [
+          0,
+          1,
+          3
+        ],
+        "runtime_memory_and_size": [
+          0,
+          null,
+          5
+        ],
+        "agent_independent_tooling": [
+          1,
+          3,
+          4
+        ]
+      },
+      "rating_evidence": {
+        "semantic_assurance": "research.md#n08 — P07 detects one seeded rare-input error missed by five boundary cases, but is neither clean-room nor arbitrary equivalence.",
+        "simplicity_and_reversibility": "research.md#n08 — An extra exact-template checker rejects equivalent spelling; measured extra interpreter/process/module cost.",
+        "target_and_abi_coverage": "research.md#n08 — One scalar N02 template is not a complete alternative target/ABI pipeline.",
+        "security_and_supply_chain": "research.md#n08 — Checker policy, shared SSA admission/projection, Python and LLVM remain trusted.",
+        "debug_and_provenance": "research.md#n08 — P07 checks preoptimization text, not source-level native debug.",
+        "build_time_and_memory": "research.md#n08 — P07 adds six measured-process samples (one warmup/five retained); not justified for every function by this single witness.",
+        "runtime_memory_and_size": "research.md#n08 — No measured runtime benefit or whole-program cost reduction.",
+        "agent_independent_tooling": "research.md#n08 — Receipt and false-premise controls support deterministic checking, not productivity or novelty."
+      }
+    }
+  ]
+}

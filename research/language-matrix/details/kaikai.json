@@ -1,0 +1,113 @@
+{
+  "id": "kaikai",
+  "reviewed_on": "2026-10-05",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun.",
+  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "partial",
+      "note": "Perceus-style optimized counting described; no retention/cycle audit.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_handlers"
+      ],
+      "support": "partial",
+      "note": "Effect rows, handlers and child-task handler restrictions documented; no complete solver/runtime audit.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks",
+        "F25.cancellation"
+      ],
+      "support": "partial",
+      "note": "Nursery joins and cooperative cancellation specified with documented brand-tracking limits.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.deadlines"
+      ],
+      "support": "partial",
+      "note": "Timer/select mechanisms described, but example wrappers carry explicit non-typechecking caveats; cancellation is not preemption.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_context"
+      ],
+      "support": "partial",
+      "note": "Children do not inherit user handler evidence; specified runtime/fiber-local effects cross under separate rules.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F26.isolation"
+      ],
+      "support": "partial",
+      "note": "Cross-thread message/thunk copying and per-fiber counting described; no independently established race freedom.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "tooling",
+      "note": "Documented typed-hole JSON schema reports types, local scope and candidates.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "partial",
+      "note": "README describes default in-process LLVM and C bootstrap/parity backend; not built here.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F34.bounded_context"
+      ],
+      "support": "partial",
+      "note": "Local-first scope with omitted-count and optional full expansion; candidates at most one application deep. Not a hard total token/byte limit.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "partial",
+      "note": "Two small historical JSON/text comparisons reported; weak/confounded and not reproduced. No general advantage established.",
+      "sources": [
+        "S4"
+      ]
+    }
+  ]
+}

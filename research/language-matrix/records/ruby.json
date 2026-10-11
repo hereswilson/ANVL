@@ -1,0 +1,363 @@
+{
+  "id": "ruby",
+  "name": "Ruby",
+  "version_scope": "Ruby 3.4 documentation, intentionally versioned; no claim this is newest or all alternate VM behavior.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Ruby syntax",
+      "url": "https://docs.ruby-lang.org/en/3.4/syntax_rdoc.html",
+      "inspected": "Control, pattern, literals, methods, classes/modules and exception surface.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Proc",
+      "url": "https://docs.ruby-lang.org/en/3.4/Proc.html",
+      "inspected": "Lambda/proc arity, nonlocal control and source-linked implementation snippets.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Refinements",
+      "url": "https://docs.ruby-lang.org/en/3.4/syntax/refinements_rdoc.html",
+      "inspected": "Lexical activation and wrapper lookup boundaries.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Ractor",
+      "url": "https://docs.ruby-lang.org/en/3.4/Ractor.html",
+      "inspected": "Experimental isolation/concurrency APIs and warning in implementation.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "GC",
+      "url": "https://docs.ruby-lang.org/en/3.4/GC.html",
+      "inspected": "Major/minor/incremental collection controls and implementation-specific metrics.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "YJIT",
+      "url": "https://docs.ruby-lang.org/en/3.4/yjit/yjit_md.html",
+      "inspected": "JIT deployment/tuning documentation; no author performance number reproduced.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Methods",
+      "url": "https://docs.ruby-lang.org/en/3.4/syntax/methods_rdoc.html",
+      "inspected": "Method definitions, positional/default/keyword/rest arguments and returns.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "RBS signature language",
+      "url": "https://github.com/ruby/rbs",
+      "inspected": "README signature example: method overloads, blocks, parameterized collections, union and optional types.",
+      "limits": "Current README targets Ruby 4.0; not runtime enforcement or executed checker validation."
+    },
+    {
+      "id": "S9",
+      "title": "RubyGems security",
+      "url": "https://guides.rubygems.org/security/",
+      "inspected": "Install authority, scoped credentials, explicit gem sources, lockfile/checksum and cooldown limitations.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "C extension guide",
+      "url": "https://docs.ruby-lang.org/en/master/extension_rdoc.html",
+      "inspected": "VALUE conversion, RB_GC_GUARD liveness and C-extension Ractor safety.",
+      "limits": "Master Ruby 4.1 development guide; do not assume version parity with Ruby 3.4 profile."
+    },
+    {
+      "id": "S11",
+      "title": "Standard libraries",
+      "url": "https://docs.ruby-lang.org/en/master/standard_library_md.html",
+      "inspected": "Default/bundled gem distinction and host/library catalogue.",
+      "limits": "Master catalogue; independently updatable gems require separate pins."
+    },
+    {
+      "id": "S12",
+      "title": "Ruby debugger",
+      "url": "https://github.com/ruby/debug",
+      "inspected": "README rdbg launch, breakpoint and interactive debugging.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Dynamic bindings, expressions and method definitions supply ordinary sequential computation.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loop/iterator-block control includes nonlocal exits whose destination depends on the callable form.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structural pattern matching; not statically exhaustive algebraic matching.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Array and Hash provide sequence/keyed storage; library operations choose mutation versus returned collections.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String literals and standard text/encoding facilities coexist with binary processing; exact encoding and regex contracts need pinned APIs.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Numeric literals/classes support ordinary arithmetic; precision/decimal/vector behavior is a selected-library question.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Blocks, Proc and lambda with distinct arity/control behavior.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Iteration/block protocols available; complete lazy-generator behavior needs library pin.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Positional/default/keyword/rest arguments.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes and modules group behavior/state; block closures provide another encapsulation mechanism.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Dynamic methods and lexical refinements support fluent APIs; refinements follow definition scope, not the caller's wishes.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F12": {
+      "support": "tooling",
+      "note": "RBS describes class/module method contracts and mixins; optional signatures are not dynamic dispatch enforcement.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Receiver lookup selects methods at runtime; a predeclared wrapper retains its lexical refinement context.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Class inheritance and module composition coexist; lexical refinements offer local adaptation instead of global mutation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F15": {
+      "support": "tooling",
+      "note": "RBS parameterized collection signatures and callable overloads express reuse; the runtime remains dynamically typed.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "tooling",
+      "note": "RBS unions and optional types document/analyze alternate values; Ruby runtime checks are separate.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Optional static type tools are not established by inspected runtime docs; no claim they are absent from ecosystem.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Modules organize methods/constants; dependency packages are separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Ractor transfer/sharing restrictions are scoped, not general compile-time borrowing.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "ensure runs exit cleanup, but exact resource release still depends on the library's block/close contract.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Garbage collection with implementation-specific controls and metrics.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C extensions expose native layouts and pointers; VALUE liveness needs RB_GC_GUARD and extension authors must justify Ractor safety.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions and callable return/break rules propagate different completions; non-lambda return can lack a live target.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Ractor shareability/isolation restrictions constrain shared values; they do not constitute a whole-program effect or permission system.",
+      "sources": [
+        "S4",
+        "S10"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Ractor offers concurrency, but does not establish lexical child-task ownership or general structured cancellation.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Experimental Ractor isolates concurrent state and restricts sharing; foreign extensions must uphold that isolation.",
+      "sources": [
+        "S4",
+        "S10"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Dynamic method definition can build DSLs; compile-time staging safety is not inferred from metaprogramming convenience.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Runtime class/method introspection supports adaptation; reflective lookup must preserve refinement/version context.",
+      "sources": [
+        "S1",
+        "S3",
+        "S7"
+      ]
+    },
+    "F30": {
+      "support": "library",
+      "note": "Standard/default/bundled libraries provide socket, path and runtime services; versions and external database/crypto integrations require separate pins.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "RubyGems/Bundler locks and explicit sources support reproducibility; installation runs code, and older lockfiles need explicit checksum upgrade.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "rdbg provides interactive source debugging; RBS adds machine-readable API signatures and Ripper is in the standard-library catalogue.",
+      "sources": [
+        "S12",
+        "S8",
+        "S11"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Documented VM/YJIT profile; portable/native/embedding parity is unqualified.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "RBS contracts, lexical refinements and lock provenance can aid safe edits; native extensions and install scripts remain trusted execution, not AI-safe by default.",
+      "sources": [
+        "S8",
+        "S9",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Ruby makes blocks and dynamically dispatched methods central to library-defined APIs. Refinements deliberately localize extensions to avoid global lookup changes while retaining flexible composition. [S1,S2,S3]",
+    "implementation": "Ruby 3.4 documents GC controls, YJIT and experimental Ractor behavior. Those profiles require separate pins; source-linked examples are not our execution or cross-VM qualification. [S4,S5,S6]",
+    "strengths": "Compact domain APIs and reusable block patterns; lexical extension boundaries offer a middle ground between global monkey-patching and only free functions. [S2,S3]",
+    "tradeoffs": "Callables that look similar differ in arity and return destination. Lookup depends on definition scope. JIT/GC tuning and experimental concurrency add operational/version costs. [S2,S3,S4,S5,S6]",
+    "boundary": "A non-lambda callable escaping its enclosing method can lack a valid return target. A wrapper defined outside a refinement does not acquire the caller's lexical method selection. A C extension marked Ractor-safe still needs an implementation argument; an older lockfile lacking checksums is not upgraded merely by installing. [S2,S3,S9,S10]",
+    "alternatives": "Compare explicit callbacks with compact block sugar; ordinary delegation/free functions with lexical extension methods; structured task libraries with isolated-message workers.",
+    "anvl_action": "B3/B4/B6 retain invocation/escape and lookup identity in any convenient syntax; B5 gates isolation; B8/B9 require explanation of selected method/provider. No implicit Ruby-style dynamic authority.",
+    "experiment": "Unrun: wrong arity, zero/two callback calls, escaped return and a predeclared wrapper with colliding methods. Independent literal traces and selected-provider IDs must agree; only survivors get readability/repair/retention measurements.",
+    "ai_native": "Hypothesis: concise DSLs help agent output but hidden lookup/control can hinder review. Compare complete tasks, not token counts; model-produced metaprogramming does not satisfy independent validation. [S2,S3,S8,S12]",
+    "open_questions": "Advanced associated/GADT-style tooling and a durable-supervision framework are not established. Ruby 3.4 runtime versus master 4.1 native guidance/RBS 4.0 support must be pinned in future experiments; no execution or quantitative AI benefit claimed."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

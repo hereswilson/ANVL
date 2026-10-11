@@ -1,0 +1,11 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\oracle-check.ps1:76
+Line |
+  76 |      throw "Independent model failed: $($first.Stderr.Trim()) $($secon …
+     |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Independent model failed: Exception: C:\Users\Wilson\dev\repos\AILang\semantics\independent\model.ps1:28 Line | 
+     | 28 |      throw "Oracle corpus authority does not match the supplied specif .      |     
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~      | Oracle corpus authority does not match
+     | the supplied specification graph. Exception: C:\Users\Wilson\dev\repos\AILang\semantics\independent\model.ps1:28
+     | Line |   28 |      throw "Oracle corpus authority does not match the supplied specif .      |     
+     | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~      | Oracle corpus authority does not match
+     | the supplied specification graph.

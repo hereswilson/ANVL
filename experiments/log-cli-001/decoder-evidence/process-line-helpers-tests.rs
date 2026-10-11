@@ -1,0 +1,393 @@
+//! Whole-line composition; fixed three-line fixtures are not a streaming driver.
+use super::*;
+
+type Options<'a> = (usize, usize, usize, usize, &'a [u8], u8, u64, bool);
+type ExpectedRow<'a> = (&'a [u8], [u64; 3]);
+type Expected<'a> = (u8, u8, usize, &'a [ExpectedRow<'a>], &'a [u64], &'a [u8]);
+const DEFAULTS: Options<'static> = (65536, 32, 256, 4096, b"", 0, u64::MAX, false);
+
+fn source() -> String {
+    source_entry(
+        "struct ProcessingObservation { stage:u8, status:u8, used:usize, lines:usize, rendered:usize, }
+         fn reuse_line(inout buffer:[u8;65536],start:usize,end:usize)->usize !{panic} {
+            var cursor = start;
+            var length = 0_usize;
+            while cursor < end {
+                buffer[length] = buffer[cursor];
+                length = length + 1_usize; cursor = cursor + 1_usize;
+            };
+            length
+         }
+         fn capture_piece(inout out:[u8;4096],total:usize,scratch:[u8;4096],used:usize)->usize !{panic} {
+            var next = total;
+            var byte = 0_usize;
+            while byte < used {
+                out[next] = scratch[byte];
+                next = next + 1_usize; byte = byte + 1_usize;
+            };
+            next
+         }
+         fn main(inout groups:[Group;4096],inout order:[usize;4096],input:[u8;65536],ends:[usize;3],lines:usize,maximum_line:usize,maximum_depth:usize,maximum_service:usize,maximum_groups:usize,storage:[u8;256],filter:[u8;256],filter_length:usize,enabled:bool,minimum:u8,counter_max:u64,inout out:[u8;4096],human:bool)->ProcessingObservation !{panic} {
+            var buffer = input;
+            var state = LineResult{stage:0_u8,status:0_u8,used:0_usize};
+            var line = 0_usize;
+            var start = 0_usize;
+            while line < lines && state.status == 0_u8 {
+                let end = ends[line];
+                let length = reuse_line(inout buffer,start,end);
+                state = process_line(inout groups,inout order,state.used,buffer,0_usize,length,maximum_line,maximum_depth,maximum_service,storage,filter,filter_length,enabled,minimum,maximum_groups,counter_max);
+                start = end;
+                line = line + 1_usize;
+            };
+            buffer[0_usize] = 255_u8;
+            var total = 0_usize;
+            if state.status == 0_u8 {
+                var scratch = out;
+                var report = ReportCursor{status:0_u8,next:0_usize};
+                while report.status == 0_u8 && report.next <= state.used + 1_usize {
+                    let part = render_next(groups,order,state.used,inout scratch,inout report,human);
+                    total = capture_piece(inout out,total,scratch,part.used);
+                };
+            };
+            ProcessingObservation{stage:state.stage,status:state.status,used:state.used,lines:line,rendered:total}
+         }",
+    )
+}
+
+fn pointer(target: TargetPointerWidth) -> IntegerWidth {
+    if target == TargetPointerWidth::W32 {
+        IntegerWidth::Pointer32
+    } else {
+        IntegerWidth::Pointer64
+    }
+}
+
+fn arguments(
+    compiled: &Compilation,
+    target: TargetPointerWidth,
+    lines: &[&[u8]],
+    options: Options<'_>,
+) -> Vec<RuntimeValue> {
+    assert!(lines.len() <= 3, "bounded source fixture");
+    let (
+        maximum_line,
+        maximum_depth,
+        maximum_service,
+        maximum_groups,
+        filter,
+        minimum,
+        counter,
+        human,
+    ) = options;
+    let mut input = vec![unsigned(IntegerWidth::W8, 255); 65536];
+    let mut ends = vec![unsigned(pointer(target), 0); 3];
+    let mut used = 0;
+    for (line, raw) in lines.iter().enumerate() {
+        for byte in *raw {
+            input[used] = unsigned(IntegerWidth::W8, (*byte).into());
+            used += 1;
+        }
+        ends[line] = unsigned(pointer(target), used as u128);
+    }
+    vec![
+        RuntimeValue::Array(initial_groups(compiled, target).into()),
+        RuntimeValue::Array(vec![unsigned(pointer(target), 9999); 4096].into()),
+        RuntimeValue::Array(input.into()),
+        RuntimeValue::Array(ends.into()),
+        unsigned(pointer(target), lines.len() as u128),
+        unsigned(pointer(target), maximum_line as u128),
+        unsigned(pointer(target), maximum_depth as u128),
+        unsigned(pointer(target), maximum_service as u128),
+        unsigned(pointer(target), maximum_groups as u128),
+        byte_storage(b"", 90),
+        byte_storage(filter, 90),
+        unsigned(pointer(target), filter.len() as u128),
+        RuntimeValue::Bool(!filter.is_empty()),
+        unsigned(IntegerWidth::W8, minimum.into()),
+        unsigned(IntegerWidth::W64, counter.into()),
+        RuntimeValue::Array(vec![unsigned(IntegerWidth::W8, 165); 4096].into()),
+        RuntimeValue::Bool(human),
+    ]
+}
+
+fn check(
+    source: &str,
+    compiled: &Compilation,
+    target: TargetPointerWidth,
+    lines: &[&[u8]],
+    options: Options<'_>,
+    expected: Expected<'_>,
+) {
+    let (stage, status, processed, rows, indices, bytes) = expected;
+    let output = observe_with_admission_limits(
+        source.as_bytes(),
+        compiled,
+        target,
+        arguments(compiled, target, lines, options),
+        // Three-line parse+report measured128282969 elements;128M stops.
+        // Composition-only diagnostic headroom, no shared/product limit change.
+        json_reference_limits().with_value_elements(256_000_000),
+        AdmissionLimits::new(8_000_000, 32_000, 128).unwrap(),
+    );
+    let Some(Outcome::Return(RuntimeValue::Record { fields, .. })) = output.outcome() else {
+        panic!("ProcessingObservation")
+    };
+    assert_eq!(
+        fields.as_ref(),
+        [
+            unsigned(IntegerWidth::W8, stage.into()),
+            unsigned(IntegerWidth::W8, status.into()),
+            unsigned(pointer(target), rows.len() as u128),
+            unsigned(pointer(target), processed as u128),
+            unsigned(pointer(target), bytes.len() as u128),
+        ],
+        "processing stage/status/progress"
+    );
+    let [
+        RuntimeValue::Array(actual_rows),
+        RuntimeValue::Array(actual_order),
+        RuntimeValue::Array(actual_bytes),
+    ] = output.inout_outputs()
+    else {
+        panic!("processing copyback")
+    };
+    let mut expected_rows = initial_groups(compiled, target);
+    for (slot, (key, counters)) in expected_rows.iter_mut().zip(rows) {
+        *slot = group_value(compiled, target, key, 90, *counters);
+    }
+    assert!(
+        actual_rows.as_ref() == expected_rows.as_slice(),
+        "processing complete groups"
+    );
+    let mut expected_order = vec![unsigned(pointer(target), 9999); 4096];
+    for (slot, index) in expected_order.iter_mut().zip(indices) {
+        *slot = unsigned(pointer(target), (*index).into());
+    }
+    assert!(
+        actual_order.as_ref() == expected_order.as_slice(),
+        "processing complete order"
+    );
+    let mut expected_bytes = vec![unsigned(IntegerWidth::W8, 165); 4096];
+    for (slot, byte) in expected_bytes.iter_mut().zip(bytes) {
+        *slot = unsigned(IntegerWidth::W8, (*byte).into());
+    }
+    assert!(
+        actual_bytes.as_ref() == expected_bytes.as_slice(),
+        "processing complete output"
+    );
+}
+
+const Z: &[u8] = br#"{"service":"z","level":"info","duration_ms":7}"#;
+const A: &[u8] = br#"{"service":"a","level":"info","duration_ms":2}"#;
+const ESCAPED_Z: &[u8] = br#"{"service":"\u007a","level":"info","duration_ms":5}"#;
+const API: &[u8] = br#"{"service":"api","level":"warn","duration_ms":7}"#;
+const INVALID_HIDDEN: &[u8] = br#"{"service":"hidden","level":"debug","duration_ms":true}"#;
+
+fn success(target: TargetPointerWidth) {
+    let source = source();
+    let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+    for (human,bytes) in [
+        (false,b"{\"groups\":[{\"service\":\"a\",\"count\":1,\"duration_sum_ms\":2,\"duration_max_ms\":2},{\"service\":\"z\",\"count\":2,\"duration_sum_ms\":12,\"duration_max_ms\":7}]}\n".as_slice()),
+        (true,b"service\tcount\tduration_sum_ms\tduration_max_ms\n\"a\"\t1\t2\t2\n\"z\"\t2\t12\t7\n"),
+    ] {
+        let mut options=DEFAULTS; options.7=human;
+        check(&source,&compiled,target,&[Z,A,ESCAPED_Z],options,
+            (0,0,3,&[(b"z",[2,12,7]),(b"a",[1,2,2])],&[1,0],bytes));
+    }
+}
+
+fn empty_and_filtered(target: TargetPointerWidth) {
+    let source = source();
+    let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+    for lines in [&[][..], &[Z][..]] {
+        let mut options = DEFAULTS;
+        options.4 = b"api";
+        check(
+            &source,
+            &compiled,
+            target,
+            lines,
+            options,
+            (0, 0, lines.len(), &[], &[], b"{\"groups\":[]}\n"),
+        );
+    }
+    check(
+        &source,
+        &compiled,
+        target,
+        &[b""],
+        DEFAULTS,
+        (2, 2, 1, &[], &[], b""),
+    );
+    let mut options = DEFAULTS;
+    options.4 = b"api";
+    options.5 = 2;
+    check(&source,&compiled,target,&[API,Z,API],options,
+        (0,0,3,&[(b"api",[2,14,7])],&[0],b"{\"groups\":[{\"service\":\"api\",\"count\":2,\"duration_sum_ms\":14,\"duration_max_ms\":7}]}\n"));
+}
+
+fn precedence(target: TargetPointerWidth) {
+    let source = source();
+    let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+    for (raw, stage, status, maximum_line, maximum_service) in [
+        (b"\r\xff".as_slice(), 1, 3, 65536, 256),
+        (b"\r\xff", 1, 2, 1, 256),
+        (br#"{"x":"\ud800","x":0}"#, 2, 2, 65536, 256),
+        (
+            br#"{"service":"api","level":"info","duration_ms":true}"#,
+            2,
+            4,
+            65536,
+            1,
+        ),
+        (b"\r", 1, 4, 65536, 256),
+    ] {
+        let mut options = DEFAULTS;
+        options.0 = maximum_line;
+        options.2 = maximum_service;
+        check(
+            &source,
+            &compiled,
+            target,
+            &[raw],
+            options,
+            (stage, status, 1, &[], &[], b""),
+        );
+    }
+}
+
+fn first_failure(target: TargetPointerWidth) {
+    let source = source();
+    let compiled = compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+    let mut options = DEFAULTS;
+    options.4 = b"api";
+    options.5 = 2;
+    check(
+        &source,
+        &compiled,
+        target,
+        &[API, INVALID_HIDDEN, API],
+        options,
+        (2, 4, 2, &[(b"api", [1, 7, 7])], &[0], b""),
+    );
+    let first = br#"{"service":"a","level":"info","duration_ms":1}"#.as_slice();
+    options = DEFAULTS;
+    options.3 = 1;
+    options.6 = 1;
+    for (second, status) in [
+        (
+            br#"{"service":"b","level":"info","duration_ms":2}"#.as_slice(),
+            7,
+        ),
+        (br#"{"service":"a","level":"info","duration_ms":0}"#, 8),
+    ] {
+        check(
+            &source,
+            &compiled,
+            target,
+            &[first, second, first],
+            options,
+            (3, status, 2, &[(b"a", [1, 1, 1])], &[0], b""),
+        );
+    }
+}
+
+#[test]
+fn success_w32() {
+    success(TargetPointerWidth::W32);
+}
+#[test]
+fn success_w64() {
+    success(TargetPointerWidth::W64);
+}
+#[test]
+fn empty_and_filtered_w32() {
+    empty_and_filtered(TargetPointerWidth::W32);
+}
+#[test]
+fn empty_and_filtered_w64() {
+    empty_and_filtered(TargetPointerWidth::W64);
+}
+#[test]
+fn precedence_w32() {
+    precedence(TargetPointerWidth::W32);
+}
+#[test]
+fn precedence_w64() {
+    precedence(TargetPointerWidth::W64);
+}
+#[test]
+fn first_failure_w32() {
+    first_failure(TargetPointerWidth::W32);
+}
+#[test]
+fn first_failure_w64() {
+    first_failure(TargetPointerWidth::W64);
+}
+
+#[test]
+#[ignore = "bounded reference work diagnosis; not application resource qualification"]
+fn reference_work_probe() {
+    for render in [false, true] {
+        let original = source();
+        assert_eq!(original.matches("if state.status == 0_u8 {").count(), 1);
+        let source = if render {
+            original
+        } else {
+            original.replace("if state.status == 0_u8 {", "if false {")
+        };
+        let target = TargetPointerWidth::W32;
+        let compiled =
+            compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+        let context = compiled.program.nominal_context().unwrap();
+        let CanonicalType::Function { parameters, .. } =
+            context.function_type(compiled.program.entry()).unwrap()
+        else {
+            panic!("function")
+        };
+        for count in 1..=3 {
+            for elements in [128_000_000, 512_000_000] {
+                let limits = json_reference_limits().with_value_elements(elements);
+                let mut admission =
+                    AdmissionBudget::new(AdmissionLimits::new(8_000_000, 32_000, 128).unwrap());
+                let values = arguments(&compiled, target, &[Z, A, ESCAPED_Z][..count], DEFAULTS)
+                    .into_iter()
+                    .zip(parameters)
+                    .map(|(v, p)| {
+                        ValidatedValue::from_untyped(
+                            v,
+                            p.ty.clone(),
+                            context.clone(),
+                            target,
+                            &mut admission,
+                        )
+                        .unwrap()
+                    })
+                    .collect::<Vec<_>>();
+                let input = MachineInput::from_typed(
+                    values,
+                    [],
+                    [],
+                    limits,
+                    context.clone(),
+                    compiled.program.entry(),
+                    target,
+                    &mut admission,
+                )
+                .unwrap();
+                let result = Interpreter::new_with_admitted_input(&compiled.graph, input)
+                    .unwrap()
+                    .run();
+                let audit = result.audit();
+                println!(
+                    "processing reference render={render} lines={count} allowance={elements} complete={} limit={:?} transitions={} elements={} bytes={}",
+                    result.complete(),
+                    result.limit(),
+                    audit.transitions(),
+                    audit.value_elements(),
+                    audit.value_bytes()
+                );
+            }
+        }
+    }
+}

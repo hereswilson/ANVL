@@ -1,0 +1,124 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "010",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "author_interval": {
+    "started_utc": "2026-10-03 18:48:12 UTC",
+    "content_frozen_utc": "2026-10-03 19:06:21 UTC",
+    "elapsed_seconds": 1089,
+    "scope": "Combined ANVL/recovered-idea author research, code/test reading, PDF inspection, drafting and preservation; count once. Includes coordination/tool latency; not active CPU time or an ETA."
+  },
+  "workflow_observations": [
+    "No compiler/runtime/dependency/authority changes or fresh execution. Existing tests/results are dated evidence, not renewed qualification.",
+    "Scoped ordinary apply_patch edits succeeded; initial source insertion was moved to the end before freeze to preserve original source prefix/order.",
+    "Some broad reads exceeded output limits. Relevant passages were reread in smaller windows; no claim relies on unseen truncated text. One guessed receipt filename was absent and not used."
+  ],
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "reviewed_ids": [
+      "RI-ADT",
+      "RI-TYPESTATE",
+      "RI-EFFECT-POLYMORPHISM"
+    ],
+    "reviewed_count": 3
+  },
+  "inspected_hashes": {
+    "research/recovered-ideas-portfolio-2026.json": "239132779b92de772225cf39775cdf6872a86f9b2216118db3486e82b9ecbb4e"
+  },
+  "source_review": {
+    "reused_ids": [
+      "RI-S01",
+      "RI-S02",
+      "RI-S03"
+    ],
+    "new_ids": [],
+    "successful_substantive_primary_documents": 3,
+    "failed_routes": [
+      "Effects original-paper web extraction failed; direct HTTPS download succeeded.",
+      "Typestate scan has no extractable text; installed Poppler rendering supplied visual pages."
+    ],
+    "local_pdfs": [
+      {
+        "url": "https://gleitzman.com/media/docs/adt-liskov.pdf",
+        "sha256": "bbb20c1fde961a55d989317828d568b6e990d14e69a5949199cd28390627524d",
+        "pages": 10,
+        "text_pages": [
+          5,
+          6,
+          8,
+          9
+        ],
+        "visually_inspected_one_based": [
+          6
+        ]
+      },
+      {
+        "url": "https://www.cs.cmu.edu/~aldrich/papers/classic/tse12-typestate.pdf",
+        "sha256": "45fce538d9bccafa8c71904608e9c51efda7224105ddefc2093dc76e25460ab2",
+        "pages": 15,
+        "visually_inspected_one_based": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "url": "https://cs.ioc.ee/ewscs/2010/mycroft/lucassen-popl88.pdf",
+        "sha256": "634e939eca29878db647e657caee7ae0537e8c5b7ba0f921aefd0e22c85bcc81",
+        "pages": 11,
+        "text_pages": [
+          2,
+          4,
+          8,
+          9,
+          10
+        ],
+        "visually_inspected_one_based": [
+          10
+        ]
+      }
+    ],
+    "downloads": 3,
+    "rendered_pages": 9,
+    "dependency_installs": 0,
+    "scratch": "tmp/pdfs/campaign-010; retain until independent sample, then remove only these3PDFs/9PNGs.",
+    "fresh_execution": 0
+  },
+  "findings": [
+    "Representation separation does not prove behavioral laws or zero-cost abstraction; existing B4/B9 controls compare implementations, effects and rebuild costs.",
+    "Static local protocol states depend on outcome and alias control; existing typed-temporal experiment retains runtime external-state checking and error/cancel/version adversaries.",
+    "Private-region effect masking is not authorization or erased resource cost. Existing B6 comparison must preserve grant/budget checks and test escapes and hidden effects."
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-010.json",
+    "baseline_sha256": "a708163d1e9231c21d7a5b6aa5523386074a73a2249a4af20b41afee44f56fbc",
+    "outside_ideas": 48,
+    "unchanged_source_objects": 50,
+    "all_source_ids_order": "preserved",
+    "all51_dispositions": "preserved",
+    "all13_synthesized_experiments": "preserved",
+    "all10_disciplines": "preserved",
+    "disposition_summary": "preserved",
+    "result": "canonical replay match"
+  },
+  "handoff": {
+    "owners": [
+      "B4",
+      "B5",
+      "B6",
+      "B9",
+      "M6",
+      "M7",
+      "RX-TYPED-TEMPORAL-PROTOCOLS",
+      "RX-PROGRAM-FAMILY-PROFILES"
+    ],
+    "next": "Reuse existing trials when a real consumer/prerequisite exists. Remaining48 portfolio ideas,13 synthesized experiments and broader AI/architecture/application registers remain open; this is3new reviewed ideas, not a new implementation or3executed probes."
+  }
+}

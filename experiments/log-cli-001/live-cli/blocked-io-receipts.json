@@ -1,0 +1,30 @@
+{
+  "scope": "Hash reconciliation of local run archives; not independent execution certification or full LOG005 qualification.",
+  "worker_sha256": "96c777ece95d8bc1a595e3b614e441d3c5d0681cb76a3ba8950d74daa6b127d3",
+  "supervisor_sha256": "c5a8c71223d78fa1b2ad42a1833d9fb21766d393f4306c12ead9b2b12040a73b",
+  "preregistration_sha256": "e3fb429004cfbe1725da6908f03b088f784fceb2e93d6127ff0ae49616bdc63a",
+  "records": [
+    {
+      "path": "target/log-blocked-io/eof-control-red/results.json",
+      "sha256": "9aed0c64f3ee528f754f0c3a552fa8574ee49cc8125e40794442a25ba757702c",
+      "argv": ["python3","-B","experiments/log-cli-001/live-cli/worker_tests.py","--worker","target/release/examples/anvl-log-worker","--evidence","target/log-blocked-io/eof-control-red","--case","empty-stdin","--case","blocked-stdin-read"],
+      "exit_code": 1,
+      "passed": 1,
+      "failed": 1,
+      "expected_failure": "EOF substitution has no actual blocked-read witness; ordinary empty-stdin remains a positive control.",
+      "archived_bindings_verified": 368,
+      "harness_sha256": "54bc777b8d41e9ef9dfb8b565df531def45c041e3a7d4eaeb82ed3047b49a03f",
+      "completed_negative_worker": {"path":"target/log-blocked-io/eof-control-red/blocked-fd-0.worker.json","sha256":"5c62cc065b1a73bfabea9ef5e337331b603b10129810ad0b0d87a6e986e75364"}
+    },
+    {
+      "path": "target/log-blocked-io/worker-green/results.json",
+      "sha256": "f5462e8bf475a9b4c627100adf5ef1655f8a05d01f8149328e111543328033be",
+      "argv": ["python3","-B","experiments/log-cli-001/live-cli/worker_tests.py","--worker","target/release/examples/anvl-log-worker","--evidence","target/log-blocked-io/worker-green","--case","blocked-stdin-read","--case","blocked-stdout-write","--case","blocked-stderr-diagnostic"],
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "archived_bindings_verified": 368,
+      "harness_sha256": "c30a7e6b70973da32ff1b9118c5b7e8e1b9426019ea78ed2374150e2651fd3e8"
+    }
+  ]
+}

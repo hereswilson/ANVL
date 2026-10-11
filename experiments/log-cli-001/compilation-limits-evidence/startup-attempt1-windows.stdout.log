@@ -1,0 +1,8 @@
+
+running 2 tests
+test actual_anvl_workspace_initializes_without_host_arguments ... ok
+test default_element_budget_still_rejects_the_full_workspace ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.79s
+
+

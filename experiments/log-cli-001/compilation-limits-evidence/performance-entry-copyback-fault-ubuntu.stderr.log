@@ -1,0 +1,7 @@
+
+thread 'inout_aggregate_snapshots_preserve_early_values_and_raw_copyback_places' (665) panicked at crates/anvl-runtime/tests/inout_return_move.rs:620:17:
+assertion `left == right` failed
+  left: [Array([Unsigned { width: W8, value: 1 }, Unsigned { width: W8, value: 2 }]), Array([Unsigned { width: W8, value: 9 }, Unsigned { width: W8, value: 9 }])]
+ right: [Array([Unsigned { width: W8, value: 7 }, Unsigned { width: W8, value: 2 }]), Array([Unsigned { width: W8, value: 9 }, Unsigned { width: W8, value: 9 }])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,65 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part14",
+  "status": "bounded_two_host_acceptance_and_group_growth_passed_not_stable_profile",
+  "plan": "experiments/log-cli-001/live-cli/qualification-part14-plan.json",
+  "conclusion": "All80 unchanged CLI-representable acceptance vectors pass on each host under the frozen diagnostic candidate. Reverse-order16/64/128 distinct-group workloads also pass worker and actual selected-file CLI checks on each host. Physical peaks are near-flat within each host, but runtime remains seconds rather than milliseconds. Original source profile and both normal binaries are restored exactly. No stable-profile, production-performance, native-backend or LOG005 completion claim.",
+  "capability_and_uncertainty": "No production language/application behavior change retained. Newly qualified scope is actual CLI behavior for this corpus/candidate on both hosts and these three group-growth inputs. Prior seven-record capacity failures remain historical evidence of original-profile limits; diagnostic success does not make those original limits sufficient.",
+  "implementation": "Existing acceptance replayer gains optional fail-fast behavior; default historical collect-all mode is preserved. Existing worker harness gains three independently expected reverse-group selected-file pairs. Reused oracle, CLI, native supervisors and archives; no new framework, dependency, parser, host application logic or instrumentation. Part13 duplicate record_checks/documentation_refresh JSON fields were detected on readback, removed without changing their values, and checked with the existing strict duplicate/nonfinite decoder.",
+  "tdd": {
+    "red": "With stop_on_failure parameter present but inactive, a wrong first output still ran the second case and ended in an aggregate AssertionError. The focused first-failure test failed; the other three replay tests passed. This is the intended behavior red, not the earlier import/temp-permission setup failures.",
+    "green": "One conditional stops after preserving the first mismatch and bounded diagnosis. Five tests pass on Windows and Ubuntu: stop/persist, diagnostic-failure preservation, successful continuation, legacy behavior and literal two-group fixture/oracle agreement.",
+    "limits": "These mock subprocess results to test orchestration. They do not qualify the compiler/CLI; the actual executions below do. The fifth test validates new fixture data, not a language behavior change. No tautological output regeneration from ANVL."
+  },
+  "acceptance": {
+    "unique_vectors": 80,
+    "baseline_oracle_methods": 25,
+    "actual_cli_runs": 160,
+    "hosts": [{"host":"ubuntu-wsl","passed":80,"failed":0,"batch_elapsed_ms":114822}, {"host":"windows","passed":80,"failed":0,"batch_elapsed_ms":379687}],
+    "coverage": "Empty input; JSON/table output; ordering/group totals; CRLF/final line; decoded-key duplicates; syntax/Unicode/required-field precedence; invalid records hidden by filters; escapes/numeric tokens/unknown fields; service/group/depth/line limits and invocation errors. This finite corpus is not every hostile input or full capacity qualification.",
+    "exclusions": "Five recorded exclusion entries: reduced counter-width overflow seams (two), model-only bool option, model-only oversized counter bound, and deliberately mutated oracle method. They are not CLI passes. Existing source/model overflow controls remain separate evidence.",
+    "verification": "Exact frozen vectors and exclusions match cross-host. Every saved input/stdout/stderr matches frozen hex; every observed exit matches expectation and recorded output hashes reconcile. Actual CLI success still depends on its native/typed completion checks, not OS zero alone. No mismatches required worker diagnosis in this corpus."
+  },
+  "group_growth": {
+    "method": "Fixed capacities, distinct g000 upward keys supplied in reverse order, count/sum/max1 per group. One supervised worker observation plus one actual CLI command per input/host. Selected file and poisoned stdin decoy for both invocations. Whole expected output is checked against independent construction and Python oracle. No outliers discarded or repeated timing samples.",
+    "rows": [
+      {"host":"linux","groups":16,"cli_ms":2183.077436,"native_elapsed_ms":2305,"physical_peak_bytes":235114496},
+      {"host":"linux","groups":64,"cli_ms":5269.368174,"native_elapsed_ms":5573,"physical_peak_bytes":235126784},
+      {"host":"linux","groups":128,"cli_ms":9761.338977,"native_elapsed_ms":9620,"physical_peak_bytes":235368448},
+      {"host":"windows","groups":16,"cli_ms":6735,"native_elapsed_ms":5849,"physical_peak_bytes":233005056},
+      {"host":"windows","groups":64,"cli_ms":12468,"native_elapsed_ms":9963,"physical_peak_bytes":233033728},
+      {"host":"windows","groups":128,"cli_ms":21938,"native_elapsed_ms":18027,"physical_peak_bytes":233193472}
+    ],
+    "matching_cross_host_work": [
+      {"groups":16,"transitions":735127,"value_elements":695200936,"value_bytes":716141718,"input_sha256":"3798344672624ecc9aa41c25e0db6eb9ea34ca7060cb3ee0d6453175fa362f01"},
+      {"groups":64,"transitions":2993472,"value_elements":2909595810,"value_bytes":3052839185,"input_sha256":"e84165a359a517cb2f599c6ac610b84b1d3b402288a399dd0f21367a072b4ff3"},
+      {"groups":128,"transitions":6085856,"value_elements":5969675821,"value_bytes":6390570797,"input_sha256":"8ee3e79d167d4ea71037cdd64cff7b876bf5ac8f50da746350f290e7cf5c0b89"}
+    ],
+    "memory_screen": "Linux cgroup peak grows253952 bytes over16-group baseline; Windows Job peak commit grows188416 bytes. Both pass preregistered max(5%,8MiB) screening allowance. These are different physical metrics on one physical Windows/WSL machine, not independent hardware or proof for arbitrary streams/4096 groups. Peaks belong to separate supervised worker observations, not the actual CLI timing run. Logical work/bytes are not resident memory or allocated bytes; heap_objects0 does not mean Rust made no allocations.",
+    "safety_checks": "Each worker has validated return0, required stdout flush, no adapter/boundary failure, equal host attempts/responses/dispatches, native success with no deadline, and reaping. Exact output/error/code also passes through each actual CLI. Saved-data native-exit125 mutations are rejected by the existing completion checker in all six rows despite the successful ANVL receipt; these are six checker replays, not additional compiler mutants or native runs."
+  },
+  "profile": "Temporary32B value-elements/64B logical bytes/32M transitions; other compiler/admission/runtime limits unchanged. Native1GiB/60s/one-task/output1MiB unchanged. Original256M elements/1GiB logical bytes and default transitions restored. Permanent profile adoption still needs owner approval and remaining relevant qualification.",
+  "failures_and_efficiency": "Initial new test import path was corrected; sandbox temp-file denial was resolved by permitted execution before capturing the intended behavior red. First group shell-loop command lost the count in argument transport and hit unknown-case before any ANVL run; target/qualification-part14/linux-groups- retains its setup archives. Literal commands then ran the intended frozen cases, with no input/profile change or rerun of successful corpus. Initial Linux/Windows candidate builds19.88s/25.62s; normal binaries restored from verified backups instead of rebuilding unchanged code. No new literature search or unchanged full-repository campaign.",
+  "provenance": {
+    "raw_root": "target/qualification-part14",
+    "successful_receipts": 8,
+    "archived_bindings_verified": 3216,
+    "receipt_sha256": {
+      "linux-corpus":"f18d5f715d6fa8f0c74176745b1761a61e09686ea82a557c16d9fdf5f2db611d",
+      "linux-groups-16":"7170916b765da5d7864d802906593c8fca410a4d20b7948c84f5c3be8019344b",
+      "linux-groups-64":"5dffd7e4fac30dda50955d8ccd63e1bd34024b93c09cb0b7fe05ef1126b88aa4",
+      "linux-groups-128":"4acc97f89e38ae1de211af4c5a3031684f6ec244fd99a7afb04c1604b21c292c",
+      "windows-corpus":"2bd1c67f54e29c3c778c7ffa605198c1a190e9831ab3089098e8217d412d260e",
+      "windows-groups-16":"89a1cd87cfeb5b3aad9b2374f861d3f6299814584d7c36c4792bb15a7675ba3e",
+      "windows-groups-64":"12099b2bdccc097d4d083d999b2eeddf6a42a109bdd443a5c4b6864f42e69a97",
+      "windows-groups-128":"e3b4c53dd5925b9bb29d6c8224da4f8003132ebd5e16afcc918d5596ecb9ca48"
+    },
+    "candidate_sha256": {"worker_source":"ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92","linux_worker":"ece62c4935ceee9a33ee5c7796783d01d6fd4dc5af1bba10b54fc8bbfdc444cd","windows_worker":"a10056e323d5f1e73d1cb256dd3186d442e513517ef9adb49ffd386c5154cd34"},
+    "restored_sha256": {"worker_source":"178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751","linux_worker":"782f6242592b45c2b166225163cce8ca35824a38f98b1d1efde45e72a37e5edd","windows_worker":"300229a40116962bb666238790061df539895b87deba6afc057ef67f8b3eabe1"},
+    "limits": "Raw local target archives are not committed portable artifacts. Archived variant bindings, not original-profile binaries, support this candidate's executions. No new backend/native target support."
+  },
+  "reproduction": "Use the frozen plan and hash-bound temporary source/binaries, not unmodified normal-profile workers. Existing worker_tests.py selectors: launcher-acceptance-stop-first and distinct-group-delivery-16/64/128, with --worker and a fresh --evidence directory. Use python3 on Ubuntu or configured Python on Windows; serial hosts/cases. Windows and actual CLI use fixed normal-worker paths, so deliberate temporary staging/restoration is required. Never rerun to repair documentation.",
+  "next": "Close remaining ceiling/resource and stream-I/O/route evidence gaps at an explicit frozen boundary; prepare an evidence-backed stable-profile proposal rather than silently retaining diagnostic allowances. Then current A1/P03, clean-build and full-repository gates. Full4096-group capacity, long streams and general performance remain unqualified. Native implementation stays stopped at part13 prerequisites; LOG002/003/004 and LOG005 are not marked complete.",
+  "independent_review": "Existing native-prerequisites reviewer completed a bounded read-only review of plan/results, harness changes and sampled raw receipts. No material issue found; normal source/binaries matched original hashes. No tests, literature or native execution performed by the reviewer; this adds review evidence only.",
+  "documentation": "Results/coordination/LOG004 evidence updates read back and passed existing strict duplicate/nonfinite JSON decoding; no duplicate changed-file paths. Prior main-plan/PROGRESS mapping/write failures remain separately tracked; owner was asked asynchronously to close any previews/editors so those updates can be retried. No release of that condition confirmed, so no unchanged cascade retry. Do not force-replace mapped files, rerun measurements, change research/support counters or claim fresh generated views without success. Part15 separately checks the full group ceiling; it does not relabel these successful smaller runs. No commit/push."
+}

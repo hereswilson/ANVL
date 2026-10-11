@@ -1,0 +1,40 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-014",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {"system": "OpenAI Codex desktop", "model": "runtime-managed", "policy": "Local evidence-backed documentation; Ponytail-guided reuse of authority/decision/experiment records; test-first freshness validation without new dependencies or authority."},
+  "inputs": {"spec_rules": ["GOV-001", "GOV-002", "AGENT-006", "TST-003"], "context_hash": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c"},
+  "changes": {
+    "files": ["DESIGN.md", "design-review.json", "README.md", "CONTRIBUTING.md", "tools/design-check.ps1", "tools/design-check.tests.ps1", "scripts/check.ps1", "tasks/PROCESS-014.json", "evidence/agent/PROCESS-014.json"],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {"argv":["pwsh","-NoProfile","-Command","& {\npwsh -NoProfile -File tools/design-check.ps1 -RecordReview\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File tools/design-check.tests.ps1\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File tools/development-check.ps1\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File tools/status-check.ps1\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\nif (-not (Test-Json -LiteralPath tasks/PROCESS-014.json -SchemaFile spec/schemas/task.schema.json)) { throw 'Invalid task' }\nif (-not (Test-Json -LiteralPath evidence/agent/PROCESS-014.json -SchemaFile spec/schemas/evidence.schema.json)) { throw 'Invalid evidence' }\ngit diff --check\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\nWrite-Output 'PROCESS-014 completion metadata, handbook, freshness policy, task/evidence and repository status checks passed.'\n} 2>&1 | Tee-Object -FilePath target/process-014/final-sync.log\nexit $LASTEXITCODE"],"exit_code":0,"output_hash":"sha256:e26fdd2ab4b102353106eb3b312be4e37586b394eada01a7d99d467655645156"},
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:3d1782ada19fa42e6c20fc7135673b4fc6ee79aea1b7b5d0387527d238cf09aa"},
+    {"argv": ["wsl", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File tools/design-check.tests.ps1 && pwsh -NoProfile -File tools/design-check.ps1"], "exit_code": 0, "output_hash": "sha256:35bb896c0c9e1bf6c0065f332efe01ef1e9c8a0ba0aa1dda30a1f791d0bccff8"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 1, "output_hash": "sha256:e11ea371867d0843153bd475204fd807ebf94f2f771d79b3621fb6169716279b"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 0, "output_hash": "sha256:fb5e8638292bf7c2f9d485cc64d9308161b13198f238602c1ad02ca3b8cb24f3"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 1, "output_hash": "sha256:2e4e85d7ad25ad3e665cb316f64ad9e26d53e05794e606ff5596807c1d1eb2a4"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 0, "output_hash": "sha256:82b7eab92098a19105b960971bc7d4ee28cc0d02c8b03d0e582969e0898393ab"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1", "-RecordReview"], "exit_code": 1, "output_hash": "sha256:75367d35267b74ca4ed35894cc534af7f1562af32a362fac826d4b3ecdc114b7"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1", "-RecordReview"], "exit_code": 0, "output_hash": "sha256:5c010f54e9920ab23483a3bc139c1a078912d83f0c2d737819453659fc15f7c7"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 1, "output_hash": "sha256:e11ea371867d0843153bd475204fd807ebf94f2f771d79b3621fb6169716279b", "expected_failure": "Positive and negative handbook tests could not load the unimplemented design-check API; the initial failure preceded implementation. A second retained red later rejected the missing empty-link policy."},
+    "green": {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 0, "output_hash": "sha256:82b7eab92098a19105b960971bc7d4ee28cc0d02c8b03d0e582969e0898393ab"}
+  },
+  "results": {"tests_passed": 4, "tests_failed": 0, "schema_valid": true},
+  "known_limits": [
+    "Final completion synchronization passed (target/process-014/final-sync.log): explicit snapshot refresh, 18 corruption controls plus valid/deterministic review, TDD/completion policy, task/evidence schemas, repository status and diff checks. Final design-review.json SHA-256 is dd2b1fe27410ed7b70a1d5b3376ff8d42ab52df512e68a03da80f53705410a79; the same handbook bytes were validated on both hosts and by the aggregate. Only PROCESS-014 bookkeeping changed afterward; this receipt is not a handbook input and creates no circular hash dependency.",
+    "Completed handbook: fourteen design dimensions, 102 unique local references, all 44 graph decisions and 69 task states. Windows and native Ubuntu pass valid/deterministic review and 18 stale/invalid-state controls. The full repository gate passes and did not rewrite the handbook or review snapshot. Four governing suite groups are counted (Windows controls, handbook validation, Ubuntu combined replay, aggregate), not individual assertions or repeats. PROCESS-014 completion changes only its task bookkeeping; the design summaries need no substantive revision. The final reviewed task-state snapshot receives focused policy/schema/status checks.",
+    "Two real fail-first cycles and a separate prose-link validation failure are preserved under target/process-014/: red.log, green-attempt-1.log, link-policy-red.log, link-policy-green.log, handbook-attempt-1.log and handbook-attempt-2.log. The handbook's first validation caught the uppercase ISA spelling in Decision 0043's path; the link was corrected, not the decision or authority.",
+    "The handbook was reviewed against the current graph, guide, accepted decisions, experiment results, dependency requalification, task states and recorded research. No external sources were newly verified; dated research and measurements remain scoped to their recorded versions. The guide's historical header and superseded MLIR route are explicitly distinguished from current authority.",
+    "Freshness validation cannot prove prose correctness or completeness of scientific evidence. It checks simple inline local-file links, complete accepted-decision coverage, exact linked file/handbook bytes and the full task identity/status inventory, not transitive references or external websites. Review snapshots do not grant owner authority, certify security or replace existing semantic/experiment checks.",
+    "The existing specification, core rules, historical evidence and M3 backend decision are unchanged by PROCESS-014. Pre-existing uncommitted M3 work and the unrelated PDF are preserved; no commit, push, runtime dependency or installation is performed.",
+    "Ponytail kept one handbook and one deterministic local review snapshot, with small PowerShell tests/checks integrated into the existing gate. No parallel documentation database, website, generator for prose, normative schema or independent approval system was introduced."
+  ],
+  "review": {"reviewer": "implementing agent; documentation review only", "status": "Local source reconciliation, Windows/Ubuntu validation and full aggregate integration passed. Final task-status and receipt synchronization checks are recorded in commands."}
+}

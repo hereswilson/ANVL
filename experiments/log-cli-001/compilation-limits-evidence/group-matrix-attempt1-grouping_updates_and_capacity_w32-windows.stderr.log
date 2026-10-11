@@ -1,0 +1,9 @@
+group W32: used=1 max=1 counter=18446744073709551615 key=[122] selected=true status=0 duration=3
+group W32: used=1 max=1 counter=18446744073709551615 key=[122] selected=true status=0 duration=9
+group W32: used=1 max=1 counter=18446744073709551615 key=[122] selected=true status=0 duration=0
+group W32: used=1 max=1 counter=18446744073709551615 key=[122] selected=true status=0 duration=7
+group W32: used=1 max=1 counter=18446744073709551615 key=[122] selected=true status=0 duration=4294967295
+group W32: used=1 max=2 counter=18446744073709551615 key=[97] selected=true status=0 duration=2
+group W32: used=1 max=1 counter=18446744073709551615 key=[97] selected=true status=0 duration=2
+group W32: used=1 max=1 counter=18446744073709551615 key=[97] selected=false status=0 duration=2
+

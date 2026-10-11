@@ -1,0 +1,308 @@
+{
+  "id": "koka",
+  "name": "Koka",
+  "version_scope": "Koka v3.2.8 rolling book; historical Perceus report kept distinct from current runtime",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Koka language book",
+      "url": "https://koka-lang.github.io/koka/doc/book.html",
+      "inspected": "Design minimum-general mechanisms; matching, modules/grammar, handlers, externs and current research/library maturity notes.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Koka tour source",
+      "url": "https://github.com/koka-lang/koka/blob/dev/doc/spec/tour.kk.md",
+      "inspected": "Functions, dot notation, named/optional arguments and polymorphic data.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Core effect declarations",
+      "url": "https://koka-lang.github.io/koka/doc/std_core-source.html",
+      "inspected": "Core effect aliases, exception/divergence, IO subdivisions and extern declarations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Handler implementation API",
+      "url": "https://koka-lang.github.io/koka/doc/std_core_hnd.html",
+      "inspected": "Evidence-passing implementation, contexts, tail/control clauses and finalization.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Perceus reference counting report",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2020/11/perceus-tr-v1.pdf",
+      "inspected": "Reuse/reference-count insertion, precise reclamation and mutable-cycle limitation in section 2.7.",
+      "limits": "Historical implementation theorem has model assumptions; no current benchmark or current cycle-collector claim."
+    },
+    {
+      "id": "S6",
+      "title": "Koka row-polymorphic effect typing",
+      "url": "https://arxiv.org/abs/1406.2061",
+      "inspected": "Author abstract: inferred row effects, duplicate labels, state and exception reasoning.",
+      "limits": "Abstract-level historical design context, not full proof audit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed functions and expressions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursion and library-defined while; break/continue reserved for future.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "ADTs, structs, tuples and match.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists and generic data; all collection implementations unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String/character primitives; complete Unicode/regex unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integers and numeric primitives; full precision/vector family unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Closures and higher-order functions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Yield handlers and lazy constructors.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Named/optional arguments and trailing lambdas.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Abstract data/modules; class construction not the model.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Dot notation is function application, not virtual methods.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Static overloading/implicits; interface keyword remains future-reserved.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Handlers support dynamic operations; plugin lifecycle unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Inspected core grammar has no class inheritance; functional composition is distinct.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parametric and effect polymorphism.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "ADTs/options encode alternatives; structural row records unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Kinds and scoped heap/effect parameters; dependent proofs not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules, imports and public/abstract declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Compiler ownership/borrowing optimizations; not Rust-style surface borrowing.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Handler finalization and reference-count release; foreign resource contracts remain separate.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Precise RC/reuse; historical mutable cycles require special care.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Extern C/JS bindings; atomics/freestanding contract unreviewed.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Typed exception effects with handlers.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Inferred row effects and handlers; effect labels alone are not security capabilities.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Initial async library announced; lifecycle/cancellation guarantees not audited.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Parallel tasks noted; full synchronization safety unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No inspected supervision/distributed recovery facility.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Compiler specializes functions; general user macros unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Evidence/context internals exist; general safe reflection unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Core IO/filesystem/network effect subdivisions; full libraries not audited.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Modules/build support; book explicitly identifies package management as immature.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Language service, hover/inlay information and generated documentation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "C and JavaScript code generation; all-platform parity unqualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Typed effects expose obligations; no demonstrated AI-native repair advantage.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    }
+  },
+  "review": {
+    "design": "Koka uses a small set of typed functional mechanisms, notably effect handlers, to express control abstractions that other languages special-case [S1,S6]. Dot-call ergonomics remain ordinary function application [S2].",
+    "implementation": "Perceus inserts reference-count operations and reuses dead storage; its historical formal model and performance examples are not blanket current-runtime guarantees [S5]. Handler machinery passes explicit evidence/context and distinguishes tail operations from continuation-capturing clauses [S4].",
+    "strengths": "Effect-polymorphic higher-order APIs retain information about callbacks. Named/optional calls improve everyday ergonomics without introducing class dispatch [S2,S6].",
+    "tradeoffs": "Runtime/libraries remain research-stage, despite mature individual ideas. Handler composition has resource-finalization obligations; a type-level filesystem effect describes behavior, not authorization to every path [S1,S3,S4].",
+    "boundary": "Map a callback that can raise or access files: the result's effect must reflect it. Then wrap acquisition in a handler whose continuation is abandoned or resumed differently; count actual closes, not merely accepted types. Historical RC cycles and external resources need separate controls [S3,S4,S5].",
+    "alternatives": "Compare Koka rows/handlers against Effekt lexical capabilities, explicit Result returns and ordinary dependency parameters. Start with the smallest mechanism solving ANVL's actual error/dependency problem rather than adopting the full effect ecosystem [S6].",
+    "anvl_action": "B6/F23-F24: retain effect inference as a prospective experiment; B5/F19-F21: compare reuse diagnostics separately. Package maturity is a B9 gate, not evidence against the core ideas [S1,S5].",
+    "experiment": "Use one fixed parser pipeline with successful, failed, cancelled and abandoned continuations. Compare explicit Result+cleanup, Koka-style effects and lexical-capability handlers against an independently instrumented resource ledger; measure allocations, errors caught, diagnostic clarity and agent repair cost. No implementation trial run in this pass [S4].",
+    "ai_native": "Structured effect obligations can constrain generated calls, but handler installation and FFI must not grant ambient authority. Pin diagnostics and source/API versions before agent comparisons [S3,S4].",
+    "open_questions": "Initial async semantics, current cycle handling and ecosystem packaging need pinned follow-up. No universal performance, soundness or AI advantage is claimed."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

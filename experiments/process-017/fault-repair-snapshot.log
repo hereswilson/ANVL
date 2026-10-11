@@ -1,0 +1,21 @@
+   Compiling anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.35s
+     Running tests\diagnostic_report.rs (target\debug\deps\diagnostic_report-23cc4b7255d8897d.exe)
+
+running 1 test
+
+thread 'repair_snapshot_and_validation_faults_fail_closed' (13972) panicked at crates\anvl-diagnostic\tests\diagnostic_report.rs:488:9:
+assertion `left == right` failed: operation_version
+  left: Ready
+ right: Stale
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test repair_snapshot_and_validation_faults_fail_closed ... FAILED
+
+failures:
+
+failures:
+    repair_snapshot_and_validation_faults_fail_closed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-diagnostic --test diagnostic_report`

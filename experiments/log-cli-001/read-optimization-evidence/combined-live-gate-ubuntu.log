@@ -1,0 +1,14 @@
+..
+----------------------------------------------------------------------
+Ran 2 tests in 2.085s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.025s
+
+OK
+    Finished `release` profile [optimized] target(s) in 0.92s
+Allocation regression gate passed: <=10% growth in every frozen cell.
+Large repeated SSA writes also stay within 2x reference allocation traffic.
+Read allocation gate passed: complete matrix, <=10% growth, large-read ceiling and unchanged logical accounting.

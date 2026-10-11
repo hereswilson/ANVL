@@ -1,0 +1,12 @@
+
+running 6 tests
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+test line_preflight_obeys_exact_and_one_below_reference_budgets ... ok
+test line_preflight_preserves_error_precedence_and_lexical_depth ... ok
+test utf8_capacity_probe ... ignored, explicit bounded resource survey; stops are findings, not profile qualification
+test utf8_full_line_probe ... ignored, slow opt-in full-line experiment; run with an external deadline, not alpha qualification
+test utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 25.27s
+
+

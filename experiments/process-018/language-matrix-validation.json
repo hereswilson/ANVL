@@ -1,0 +1,95 @@
+{
+  "checkpoint": "language-matrix-documentary-successor",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "comparator_subjects": 62,
+    "capability_groups": 34,
+    "comparator_cells": 2108,
+    "anvl_capability_views": 34,
+    "generated_markdown_views": 97,
+    "owners": [
+      "research/language-matrix/records",
+      "research/language-matrix/anvl-intent.json",
+      "research/language-feature-inventory-2026.md",
+      "research/feature-design-evidence-audit-2026.md"
+    ],
+    "live_review_state": "research/language-matrix/MATRIX.md",
+    "new_comparator_executions": 0,
+    "checkpoint_state": {
+      "documented_reviews": 61,
+      "partial_reviews": [
+        "hazel"
+      ],
+      "pending_reviews": 0,
+      "source_entries": 771,
+      "unknown_cells": 122,
+      "meaning": "Dated checkpoint counts, not distinct publications, feature completeness or a language-quality score. Live state remains generated from owners."
+    }
+  },
+  "tdd": {
+    "initial_red": "Six test methods reached three NotImplementedError stubs; fifteen subtest errors were reported before implementation.",
+    "initial_green": "Six methods passed after the first implementation.",
+    "incremental_red_green": [
+      "A seventh duplicate-JSON/stale-view test failed at missing verify_outputs, then passed after implementation.",
+      "An eighth inherited-local-source test failed at invalid source URL, then passed after explicit relative-source support.",
+      "Literal ANVL bounded/unestablished display, feature-first output, invalid combined source citations and actual unknown counts each exposed a failing assertion before the corresponding fix.",
+      "Final review added failing literal assertions for evidence-definition navigation and exact ANVL unassessed/specified-layered meanings; corrected generation passed all eight methods on Windows and Ubuntu."
+    ],
+    "independent_oracles": [
+      "Handwritten owner fixtures and expected B/U scope text, not production-generated snapshots as expected behavior.",
+      "Changed owner propagation, candidate-not-approved and pending-not-absent controls.",
+      "Missing/duplicate feature rows and JSON keys, orphan roster/records/views, stale bytes, invalid dates/status/identity and missing/unknown source IDs."
+    ],
+    "latest_unit_checks": {
+      "windows": "8 test methods passed",
+      "ubuntu_wsl": "8 test methods passed"
+    }
+  },
+  "review": {
+    "method": "Disjoint primary-source review groups followed by substantive gap-closing passes, root reconciliation and cross-owner spot review. Documentary adequacy remains a human/agent judgment, not inferred from populated cells or source counts.",
+    "corrections": [
+      "Distinguished runtime support from proposed or specification-only features, dialect-specific behavior and third-party libraries.",
+      "Replaced repeated multi-feature templates with concrete mechanisms and limitations in mainstream comparator records.",
+      "Separated AI-friendly tooling/annotations from demonstrated end-to-end agent success and scoped authority.",
+      "Recovered source alternatives for otherwise inaccessible references, retaining failed-access and version limits.",
+      "Distinguished Haskell undefined/bottom from C-style undefined behavior.",
+      "Retained observable boundary examples: GC pinning versus liveness, asynchronous cleanup interruption, dependency metadata versus hermeticity, code similarity versus executable correctness.",
+      "Corrected Wuffs: arbitrary user callbacks are forbidden, but built-in decoder interfaces and generated C vtables support bounded dispatch; absence of callbacks is not absence of all polymorphism.",
+      "Recovered Hylo active-rewrite ABI/projection documents via approved read-only direct public HTTP after web-fetch failures; retained closure TODO, illustrative-code limitations and ABI documentation inconsistency.",
+      "Kept Hazel partial despite detailed pinned evaluator/builtin/editor/CLI review: program-facing resource, IO, FFI, package and concurrency contracts remain unestablished, and a published trial-count discrepancy blocks quantitative reuse."
+    ],
+    "source_limits": "Rolling references carry review dates and scope. Some historical or implementation sources remain inaccessible or incomplete. Partial review means material documentary work remains; documented review is a bounded source review, not exhaustive expertise, compiler conformance or external assurance.",
+    "inheritance": "Earlier campaign evidence and probes retain their dates and limitations. None is relabelled as a newly executed comparator experiment."
+  },
+  "integration": {
+    "generator": "Stdlib-only Python; no network, runtime installation or automatic adoption.",
+    "normal_upkeep": "tools/design-check.ps1 -RecordReview regenerates matrix views before progress, traceability and documentation snapshots. Read-only checks reject stale views.",
+    "aggregate": "scripts/check.ps1 runs matrix tests and freshness checks; strict documentary completion is a separate explicit check.",
+    "final_validation": {
+      "status": "scoped matrix/upkeep checks pass; documentary completion and whole-repository qualification remain open",
+      "matrix_windows": "8 test methods pass; --check passes",
+      "matrix_ubuntu": "8 test methods pass; --check passes using existing Ubuntu WSL Python",
+      "strict_documentary_check": "--check --require-documented exits 1: documentary research is incomplete (Hazel remains partial). This expected refusal prevents false completion.",
+      "local_documents": "98 Markdown files, 12088 local-link occurrences, 101 consistent tables; selected generated/source fragments and fences checked. Not a full visual rendering or remote-URL availability audit.",
+      "metadata": "22 schemas, 110 checks, 49 decision reviews; 71 enforced tasks, 13 method checks, 43 completion classifications and 8 dependency checks; exact F34/P9/B10/dimension14 and existing missing/duplicate controls pass.",
+      "upkeep_tests": "design-check tests pass including 21 rejected stale/invalid states; progress and traceability tests pass.",
+      "cascade": "Normal refresh and verification: 197 handbook references, 339 Markdown files, 49 decisions, 83 task states; traceability 219 research files/10 routes/238 code files and 8 retained stale watchpoints.",
+      "whitespace": "git diff --check passes",
+      "aggregate": {
+        "command": "scripts/check.ps1 (process-local PATH prepended with configured Python)",
+        "exit_code": 1,
+        "first_substantive_failure": "experiments/core-ssa-001/check.ps1: Production artifact hash is stale: crates/anvl-ssa/src/lib.rs",
+        "limits": "Authority/bindings, schemas, upkeep and earlier experiment validators passed before this existing mismatch. Later aggregate stages were not reached. Frozen hashes and production files were not modified to clear it.",
+        "prior_attempt": "An initial aggregate attempt correctly rejected a stale COBOL generated view while the final reviewers were still editing. After all writers froze, cascading refresh and the aggregate rerun reached the existing Core SSA mismatch."
+      },
+      "environment": "Read-only sandbox initially prevented test-fixture creation and WSL/public-source access; scoped approved retries succeeded. No dependency installation."
+    }
+  },
+  "limits": [
+    "No new ANVL feature is implemented or approved by this documentary pass.",
+    "Availability symbols summarize scoped mechanisms, not equivalence of every subfeature or a language-quality ranking.",
+    "The generator checks structure, references and freshness, not the truth of source interpretation or whether a proposed experiment succeeds.",
+    "Proposed comparisons feed existing consumer/B-batch owners; they are not all new developer-alpha prerequisites.",
+    "No dependency installation, model trial, external publication, commit or push."
+  ]
+}

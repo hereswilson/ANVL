@@ -1,0 +1,21 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.92s
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+running 1 test
+
+thread 'nested_inout_calls_commit_updates_before_subsequent_statements' (32236) panicked at crates\anvl-elaborate\tests\inout.rs:91:21:
+assertion `left == right` failed: target-dependent return: module main; fn leaf(inout x: u8) -> u8 !{panic} { x = x + 1_u8; x } fn main() -> u8 !{panic} { var value = 41_u8; leaf(inout value); value }
+  left: Unsigned { width: W8, value: 42 }
+ right: Unsigned { width: W8, value: 41 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test nested_inout_calls_commit_updates_before_subsequent_statements ... FAILED
+
+failures:
+
+failures:
+    nested_inout_calls_commit_updates_before_subsequent_statements
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test inout`

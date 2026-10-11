@@ -1,0 +1,477 @@
+{
+  "id": "java-csharp-resource-interop-review-011",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "011",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 19:26:10 UTC",
+  "ended_at_utc": "2026-10-03 19:37:04 UTC",
+  "elapsed_seconds": 654,
+  "time_basis": "Observed inclusive author interval through final source/preservation readback; includes browsing, compaction/context handling and patch approval. Receipt finalization reported separately; not a benchmark or isolated research-speed measure.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F19",
+      "F20",
+      "F21",
+      "F22"
+    ],
+    "exact_question_ids": [
+      "F19.affine_ownership",
+      "F19.moves",
+      "F19.shared_borrow",
+      "F19.exclusive_borrow",
+      "F19.lifetimes",
+      "F19.regions",
+      "F19.copy_semantics",
+      "F19.inout",
+      "F19.alias_control",
+      "F20.destructors",
+      "F20.defer",
+      "F20.finally",
+      "F20.resource_scope",
+      "F20.failure_cleanup",
+      "F20.async_cleanup",
+      "F20.cancellation_cleanup",
+      "F21.tracing_gc",
+      "F21.reference_counting",
+      "F21.cycle_collection",
+      "F21.weak_references",
+      "F21.finalizers",
+      "F21.gc_controls",
+      "F21.pinning",
+      "F22.raw_pointers",
+      "F22.explicit_layout",
+      "F22.ffi",
+      "F22.ffi_callbacks",
+      "F22.inline_assembly",
+      "F22.atomics",
+      "F22.volatile",
+      "F22.freestanding",
+      "F22.unsafe_boundary"
+    ],
+    "questions_per_language": 32,
+    "cells": 64,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-resource-interop-review-011.json"
+    ],
+    "limits": "Documentary research only. No installs, runtime/probe/test/benchmark execution, generators, shared-file edits, authority changes, commits or push."
+  },
+  "counts": {
+    "freshly_researched_pairs": 64,
+    "new_classifications": 46,
+    "new_explicit_unknowns": 3,
+    "investigated_unknown_pairs": 3,
+    "inherited_classifications": 15,
+    "inherited_unknown_resolutions": 0,
+    "inherited_support_label_corrections": 2,
+    "by_language": {
+      "java": {
+        "pairs": 32,
+        "inherited_ids": [
+          "F19.regions",
+          "F19.lifetimes",
+          "F20.resource_scope",
+          "F20.failure_cleanup",
+          "F20.finally",
+          "F22.ffi",
+          "F22.raw_pointers"
+        ],
+        "new_classified_ids": [
+          "F19.affine_ownership",
+          "F19.moves",
+          "F19.shared_borrow",
+          "F19.exclusive_borrow",
+          "F19.copy_semantics",
+          "F19.inout",
+          "F19.alias_control",
+          "F20.destructors",
+          "F20.defer",
+          "F20.async_cleanup",
+          "F20.cancellation_cleanup",
+          "F21.tracing_gc",
+          "F21.reference_counting",
+          "F21.cycle_collection",
+          "F21.weak_references",
+          "F21.finalizers",
+          "F21.gc_controls",
+          "F21.pinning",
+          "F22.explicit_layout",
+          "F22.ffi_callbacks",
+          "F22.inline_assembly",
+          "F22.atomics",
+          "F22.unsafe_boundary"
+        ],
+        "investigated_unknown_ids": [
+          "F22.volatile",
+          "F22.freestanding"
+        ],
+        "inherited_unknown_resolutions": 0,
+        "inherited_support_label_corrections": [],
+        "support_counts": {
+          "absent": 3,
+          "partial": 10,
+          "standard_library": 6,
+          "language": 4,
+          "tooling": 1,
+          "third_party": 2,
+          "platform_api": 4,
+          "unknown": 2
+        }
+      },
+      "csharp": {
+        "pairs": 32,
+        "inherited_ids": [
+          "F19.inout",
+          "F20.resource_scope",
+          "F20.finally",
+          "F21.tracing_gc",
+          "F21.cycle_collection",
+          "F22.raw_pointers",
+          "F22.unsafe_boundary",
+          "F21.pinning"
+        ],
+        "new_classified_ids": [
+          "F19.affine_ownership",
+          "F19.moves",
+          "F19.shared_borrow",
+          "F19.exclusive_borrow",
+          "F19.lifetimes",
+          "F19.regions",
+          "F19.copy_semantics",
+          "F19.alias_control",
+          "F20.destructors",
+          "F20.defer",
+          "F20.failure_cleanup",
+          "F20.async_cleanup",
+          "F20.cancellation_cleanup",
+          "F21.reference_counting",
+          "F21.weak_references",
+          "F21.finalizers",
+          "F21.gc_controls",
+          "F22.explicit_layout",
+          "F22.ffi",
+          "F22.ffi_callbacks",
+          "F22.inline_assembly",
+          "F22.atomics",
+          "F22.freestanding"
+        ],
+        "investigated_unknown_ids": [
+          "F22.volatile"
+        ],
+        "inherited_unknown_resolutions": 0,
+        "inherited_support_label_corrections": [
+          {
+            "id": "F21.tracing_gc",
+            "before": "standard_library",
+            "after": "platform_api"
+          },
+          {
+            "id": "F21.cycle_collection",
+            "before": "standard_library",
+            "after": "platform_api"
+          }
+        ],
+        "support_counts": {
+          "absent": 3,
+          "partial": 8,
+          "language": 10,
+          "platform_api": 6,
+          "standard_library": 3,
+          "unknown": 1,
+          "third_party": 1
+        }
+      }
+    }
+  },
+  "source_accounting": {
+    "cited_primary_urls": 43,
+    "appended_source_records": 28,
+    "reused_source_records": 15,
+    "by_language": {
+      "java": {
+        "cited_primary_urls": 23,
+        "new_source_ids": [
+          "D83",
+          "D84",
+          "D85",
+          "D86",
+          "D87",
+          "D88",
+          "D89",
+          "D90",
+          "D91",
+          "D92",
+          "D93",
+          "D94",
+          "D95",
+          "D96",
+          "D97",
+          "D98"
+        ],
+        "reused_source_ids": [
+          "S1",
+          "D74",
+          "S2",
+          "S7",
+          "S3",
+          "D63",
+          "S4"
+        ]
+      },
+      "csharp": {
+        "cited_primary_urls": 20,
+        "new_source_ids": [
+          "D121",
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D130",
+          "D131",
+          "D132"
+        ],
+        "reused_source_ids": [
+          "D120",
+          "D6",
+          "S9",
+          "D42",
+          "S2",
+          "S4",
+          "D86",
+          "S5"
+        ]
+      }
+    },
+    "meaning": "Counts cover distinct final cited primary URLs, not all pages opened or search calls. Selected relevant sections were inspected; no whole-library/source audit or execution is claimed.",
+    "fresh_reused_sections": {
+      "java": [
+        "S1: JLS25 4.3.1 reference sharing and primitive/reference values",
+        "S2: 8.4.1 argument values initialize parameters; 8.4.3.4 native methods",
+        "S3: 14.20.2 completion replacement and 14.20.3 resource initialization/close/suppression",
+        "S4: 17.4 volatile synchronization and happens-before; no device-specific contract established",
+        "S7: Arena lifetime/thread table and close semantics",
+        "D63: 12.6/12.6.1 finalization disabled/timing/reachability/resurrection boundaries",
+        "D74: Checker Framework4.3.0 Aliasing Checker @Unique/@NonLeaked restrictions"
+      ],
+      "csharp": [
+        "D120: 16.8.4 copy semantics",
+        "D6: 9.2.6-9.2.8 ref/out/in and 9.7 ref-safe-context",
+        "S9: ref readonly and in access paths, optional in temporaries",
+        "D42: unsafe pointer grammar, fixed, stackalloc and pointer access limits",
+        "S2: 13.11 and 13.14/13.14.3 finally, using declarations and await using expansion",
+        "D86: 15.5.4 volatile acquire/release and no universal total order",
+        "S4: CLR roots, graph tracing, compaction and collection scope",
+        "S5: Native AOT runtime inclusion and named OS/architecture targets"
+      ]
+    }
+  },
+  "versions_and_tool_routes": {
+    "java": "JLS/Java SE/JDK25 and HotSpot25; Checker Framework4.3.0; Reactor Core release page displayed3.8.7; Netty4.x rolling author wiki; GraalVM/JNode rolling alternatives.",
+    "csharp": "Rolling Microsoft C# language specification and .NET10 API views; CLR/COM/NativeAOT layers separated; Cosmos gen3 rolling author README explicitly distinguished from gen2.",
+    "dotnet_inspect": "Relevant skill read in full. dotnet-inspect executable was unavailable; no dnx fetch or install authorized or attempted. Used official language/API pages.",
+    "limits": "Rolling URLs are inspection snapshots, not pinned package qualification. Library availability, memory safety and target deployment have not been executed."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.alias_control"
+      ],
+      "finding": "Native copying is not consumption. Java and .NET read/write lock protocols require cooperation; Checker uniqueness is bounded tooling. C# readonly/ref-escape safety is neither exclusive ownership nor global immutability.",
+      "counterevidence": "A second alias can remain useful or writable. No full-ecosystem impossibility is inferred from native-language absence."
+    },
+    {
+      "ids": [
+        "F19.lifetimes",
+        "F19.regions",
+        "F21.pinning",
+        "F22.raw_pointers"
+      ],
+      "finding": "Java arena checks dynamically reject post-close access, while JNI critical arrays may copy. C# safe refs are escape-checked and fixed prevents movement only within its interval.",
+      "counterevidence": "Reachability does not establish pinning; native retention beyond an arena/fixed scope is not made safe by a managed wrapper."
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup",
+        "F20.async_cleanup",
+        "F20.cancellation_cleanup"
+      ],
+      "finding": "Java try-with-resources preserves a primary exception with suppressed closes; ordinary finally and C# disposal can replace a pending failure. Reactor asynchronous cleanup and await using have distinct completion contracts.",
+      "counterevidence": "Cancellation request is not cleanup completion or masking. Failed acquisition without a resource cannot trigger resource cleanup; asynchronous provider failure may override a body result."
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection",
+        "F21.finalizers",
+        "F21.gc_controls"
+      ],
+      "finding": "CLR/HotSpot collection is runtime reachability machinery, not deterministic resource disposal. The two inherited C# GC labels move from standard_library to platform_api for this layer distinction, without adding cells.",
+      "counterevidence": "Cycles may be unreachable yet not immediately collected; finalization can resurrect, and Java25 allows it disabled. Tuning goals, hints and allocation budgets are not hard latency guarantees."
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.explicit_layout",
+        "F22.unsafe_boundary"
+      ],
+      "finding": "Native signature/layout and ownership declarations remain obligations. Java upcall stub lifetime follows its arena and escaping target exceptions terminate the JVM; C# retained delegate pointers require explicit managed rooting.",
+      "counterevidence": "Working FFI syntax neither certifies a stable ABI across targets nor provides a native-code sandbox."
+    },
+    {
+      "ids": [
+        "F22.atomics",
+        "F22.volatile",
+        "F22.freestanding"
+      ],
+      "finding": "Atomic/inter-thread order is distinct from device-access semantics. Standalone NativeAOT/Native Image includes runtime components; Cosmos documents a particular bare-metal path.",
+      "counterevidence": "No MMIO qualification follows from volatile; a rolling kernel project is not a full-BCL/Java25 target certificate."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "language": "java",
+      "id": "F22.volatile",
+      "routes": [
+        "JLS25 17.4 volatile synchronization/happens-before",
+        "JDK25 VarHandle access modes and MemorySegment native-address safety"
+      ],
+      "gap": "Neither inspected route establishes device-register access widths, side effects, bus barriers or target MMIO mapping.",
+      "consequence": "Do not use this cell as B7 permission to touch device registers directly.",
+      "next_check": "Select an actual device/OS/architecture provider and inspect its native volatile/MMIO access and mapping contract; retain a narrow native adapter meanwhile."
+    },
+    {
+      "language": "java",
+      "id": "F22.freestanding",
+      "routes": [
+        "GraalVM Native Image documentation explicitly retains runtime components and target OS/architecture",
+        "JNode author repository documents a Java VM and OS kernel"
+      ],
+      "gap": "The alternative kernel route did not establish a named release's Java25 subset and supported boot/target contract.",
+      "consequence": "Do not infer freestanding Java25 qualification from a standalone executable or a project name.",
+      "next_check": "Inspect a pinned JNode release/runtime-language compatibility and boot target before selecting B9/native deployment work."
+    },
+    {
+      "language": "csharp",
+      "id": "F22.volatile",
+      "routes": [
+        "C# specification15.5.4 and .NET10 Volatile acquire/release contracts",
+        "Unsafe pointer specification and Microsoft native-interop guidance"
+      ],
+      "gap": "No selected primary contract specifies MMIO transaction width, device side effects and bus ordering for an actual target.",
+      "consequence": "B7 native consumers require a device-specific boundary; volatile is not a device-access certificate.",
+      "next_check": "Inspect the selected hardware/OS native access API and wrapping contract; only then consider widening the managed surface."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "Existing B4 abstraction and LOG stateful adapters",
+      "baseline": "Ordinary checked state plus explicit lexical owner/resource handle.",
+      "alternative": "Checker-qualified aliases, arena/ref-safe-context access, or a cooperating read/write lock where the concrete adapter needs it.",
+      "falsifier": "A retained writable alias mutates state during a claimed exclusive borrow, or a consumed handle remains usable under a claimed affine type. Count the prevented misuse and annotation/repair burden separately.",
+      "decision": "No automatic ANVL adoption or new implementation queue."
+    },
+    {
+      "consumer": "Existing B6 multi-resource cleanup and LOG cancellation/replay boundaries",
+      "baseline": "Explicit try/finally or using with a recorded release sequence.",
+      "alternative": "Try-with-resources, await using or named Reactor usingWhen provider only for an actual asynchronous boundary.",
+      "falsifier": "Acquire A, fail acquiring B; separately make body and A.close fail; cancel while cleanup is suspended. Compare actual release order, retained primary/suppressed failures and completion visibility to the stated provider contract.",
+      "decision": "This is a proposed independent discriminator, not an executed test or a universal cancellation guarantee."
+    },
+    {
+      "consumer": "Existing B7 native calls/callbacks and B9 reusable package consumers",
+      "baseline": "A narrow native adapter with explicit owner, matching ABI header and callback unregister/join protocol.",
+      "alternative": "FFM arena-owned upcalls or rooted delegate callbacks, target-qualified layouts and contained unsafe boundary.",
+      "falsifier": "Retain callback after arena close or delegate root removal; pass mismatched layout/width; retain fixed pointer after scope. The adapter must prevent/reject the misuse rather than treating one successful call as stable ABI evidence.",
+      "decision": "No risky native probe executed; keep native guest containment and target-specific qualification."
+    },
+    {
+      "consumer": "Existing B4 graph workload and B9/native deployment handoffs",
+      "baseline": "Managed tracing graph with explicit non-memory resource close, and hosted deployment.",
+      "alternative": "Netty/COM explicit reference counting only for supplied resource kinds; a documented bare-metal provider only with its supported subset.",
+      "falsifier": "Drop all external roots to a strong cycle but retain a native handle; GC eligibility must not be reported as completed close. Check a clean target deployment rather than inferring no runtime from AOT naming.",
+      "decision": "No memory/latency or freestanding performance claims from documentation."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-011.json",
+    "baseline_sha256": "326275f20ff7b01f0eaf95d2f6bb7122427ad99a3ac3db9b99ded99a18a11446",
+    "method": "Read-only canonical per-ID expansion excluding ids; ordinal-key canonical JSON for outside objects and original ordered source prefix. Java mixed F20.finally/F23.exceptions group split while preserving F23 body exactly.",
+    "results": {
+      "java": {
+        "sha256": "8609081c8708f141746d21c5b8ec2e05826dfcc048a44d09ac1ab0297cc06eef",
+        "outside_digest": "513e5a6093e0e4e7f6404e1808d68e7b4472beafe96e83bee71e97cf6aa4f995",
+        "old_sources_digest": "51599e896ae2f4af36bb0e5a8f87a3543907e2451229a9e6df579212ac0f3928",
+        "scoped_count": 32,
+        "duplicate_ids": 0,
+        "old_sources_match": true,
+        "outside_match": true,
+        "old_sources_count": 82,
+        "source_order_match": true,
+        "missing_refs": [],
+        "outside_count": 207
+      },
+      "csharp": {
+        "sha256": "21da535237805f0133dbec82567c3ee13405db3e928961fda4f01d60bf59c08c",
+        "outside_digest": "3f2e72289311a125259f321e8247491dad9d5536bd136bbe0094e2d3827e4f83",
+        "old_sources_digest": "4306f3a85e0c39f7b8f70347ad78bdf852f77ca80a2ac63db1432061cfa9e1ad",
+        "scoped_count": 32,
+        "duplicate_ids": 0,
+        "old_sources_match": true,
+        "outside_match": true,
+        "old_sources_count": 120,
+        "source_order_match": true,
+        "missing_refs": [],
+        "outside_count": 204
+      }
+    }
+  },
+  "verification": {
+    "exact_scope": "Both owners contain all32 exact question IDs once, with no duplicate IDs or unresolved source references.",
+    "outside": "411 expanded outside cells and202 old source objects/order replay-match immutable baseline.",
+    "source_review": "43 final cited primary URLs, selected relevant sections only; gaps and rolling-version limits are explicit.",
+    "independent_review": "Pending designated C/C++ reviewer. Author does not self-accept source content.",
+    "execution": "No runtime, test, generator or benchmark executed."
+  },
+  "finalization": {
+    "started_at_utc": "2026-10-03 19:37:04 UTC",
+    "ended_at_utc": "2026-10-03 19:38:17 UTC",
+    "elapsed_seconds": 73,
+    "meaning": "Receipt assembly interval through this observed timestamp; final apply_patch and immediate hash readback follow, not included as research time."
+  },
+  "file_hashes": {
+    "research/language-matrix/details/java.json": "8609081c8708f141746d21c5b8ec2e05826dfcc048a44d09ac1ab0297cc06eef",
+    "research/language-matrix/details/csharp.json": "21da535237805f0133dbec82567c3ee13405db3e928961fda4f01d60bf59c08c"
+  },
+  "peer_repairs": [
+    {
+      "started_at_utc": "2026-10-03 19:43:10 UTC",
+      "ended_at_utc": "2026-10-03 19:44:47 UTC",
+      "elapsed_seconds": 97,
+      "id": "csharp/F19.exclusive_borrow",
+      "before": "absent",
+      "after": "partial",
+      "reason": "The exact question allows dynamic exclusion. Added ReaderWriterLockSlim cooperating write/read lock contract without implying a static borrow type or protection from unguarded aliases.",
+      "source": "D132; .NET10 official API Remarks/lock states/cache example freshly inspected.",
+      "preservation": "Only this scoped claim changed; all131 pre-repair source objects/order unchanged and D132 appended. Java unchanged. Baseline outside/source preservation follows from the exact delta and prior replay.",
+      "counts": "64=46 new classifications+3 unknown+15 inherited unchanged. This corrects a new011 classification, not an inherited baseline label. Final cited URLs43, appended records28, reused15.",
+      "workflow": "One apply_patch context attempt failed harmlessly due to omitted trailing comma; owner hash confirmed unchanged, exact-context retry succeeded. No installs/runtime/generators. Root peer review ended before this separate repair. Owner readback also caught an in-memory orchestration copy that had appended the source without changing the claim; the separate intended claim patch then applied, and exact delta readback passed. Receipt patch/hash handoff follow this timestamp.",
+      "status": "pending_independent_readback"
+    }
+  ]
+}

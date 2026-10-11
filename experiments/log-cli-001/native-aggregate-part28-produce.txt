@@ -1,0 +1,18 @@
++Observed command exit_code: 1
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.41s
+     Running `target/runtime-attribution-part10/linux-build/debug/examples/aggregate_read /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part28-source-01`
+record/o0: source/SSA/literals match; compiling native object
+record/o2: source/SSA/literals match; compiling native object
+array/o0: source/SSA/literals match; compiling native object
+array/o2: source/SSA/literals match; compiling native object
+array/bounds-fault: source/SSA/literals match; compiling native object
+array/element-fault: source/SSA/literals match; compiling native object
+branch/o0: source/SSA/literals match; compiling native object
+branch/o2: source/SSA/literals match; compiling native object
+branch/narrow-fault: source/SSA/literals match; compiling native object
+groups/o0: source/SSA/literals match; compiling native object
+
+thread 'main' (460) panicked at crates/anvl-native/examples/aggregate_read.rs:260:59:
+called `Result::unwrap()` on an `Err` value: ToolFailure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

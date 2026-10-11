@@ -1,0 +1,2246 @@
+{
+  "schema": "anvl-log-array-repeat-frontend-evidence/1",
+  "date": "2026-10-01",
+  "task": "LOG-004",
+  "status": "scoped_frontend_constants_identity_pass_execution_pending",
+  "owner_approval": "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+  "decision": "spec/decisions/0049-copy-array-repetition.md",
+  "authority": {
+    "source_semantics": "0.3.4",
+    "rules": 312,
+    "obligations": 312,
+    "diagnostics": 55,
+    "specification_graph_hash": "sha256:899214df70512b9ae2d8aca0d7b6adff67194733f37df21e288b55617774cc97",
+    "executable_schema": "anvl-tsg-exec/0.2 unchanged; Decision0049 reserves migration to0.3 when executable repeat is enabled"
+  },
+  "implementation": [
+    "Distinct lossless ArrayRepeatExpression grammar/parser node; no N-fold syntax expansion or accidental one-element-list lowering. Canonical source identity uses explicit array_repeat, checked array length and one seed expression; seed calls retain their own identity.",
+    "Target-sized literal length validation reuses existing array-type normalization. Contextual typing and the existing fuel/depth-bounded structural Copy classifier apply at all lengths, including0/1. Ownership visits the seed once.",
+    "Constants evaluate the seed once, including N0 failures. Nonempty seed logical shape is walked iteratively with one operation step per value, then checked conversion/product/sum/layout and full expanded-node charge precede reservation. Immutable Arc sharing does not discount logical work.",
+    "Caught top-level reservation failure fails closed; nested/boxing host OOM remains an explicitly documented limitation. No default budget, grant, dependency or stable ABI change.",
+    "Executable elaboration explicitly rejects array_repeat_pending_execution. This is an intermediate safety boundary, not completion of repetition execution or the Wasm backend rejection campaign."
+  ],
+  "tests": {
+    "independent_basis": "Approved exact proposal and ARR002/Decision0049; literal source outcomes and independently counted trees/steps, not thresholds derived from the implementation. Existing reference/SSA array regressions remain ordinary-list tests, not repeat execution.",
+    "files": [
+      "crates/anvl-type/tests/array_repeat.rs",
+      "crates/anvl-semantic/tests/semantic_graph.rs",
+      "crates/anvl-elaborate/tests/array_repeat.rs",
+      "crates/anvl-syntax/tests/fixtures/all-syntax.anvl"
+    ],
+    "frontend": "13 tests: zero/one/many, literal radix/separators, contextual/inferred and mismatched types/lengths, target W32/W64 length range, literal-only grammar, Copy primitive/record/tuple/unit/enum-parameter seeds, bare/structural affine rejection including take atN0/N1, seed effects/failure atN0 and forbidden constant calls, explicit array/variant constant equivalence.",
+    "accounting": "Exact/one-below materialized totals2/3/5/14/14/13; exact/one-below operation totals2/3/3/7. Huge zero-byte constants, including u64::MAX length, fail K6104 before materialization. No physical performance claim.",
+    "identity": "Repeat differs from list atN1; equivalent integer spelling/trivia retains subject; seed call remains a Call. Both logical targets. Parser/formatter fixture now includes nested repeat and round-trips.",
+    "boundary": "16 source cases across W32/W64, scalar/nested seeds andN0/1/3/65536 explicitly reject at executable lowering after frontend acceptance.",
+    "final_per_host": {
+      "frontend": 13,
+      "semantic": 30,
+      "boundary": 1,
+      "constants": 11,
+      "types": 32,
+      "arrays": 11,
+      "source": 7,
+      "parser": 7,
+      "format": 12,
+      "affine": 18,
+      "access": 11,
+      "effects": 16,
+      "total_passed": 169,
+      "failed": 0,
+      "ignored": 1
+    },
+    "ignored": "One pre-existing manual release-mode syntax performance measurement; not a skipped acceptance assertion.",
+    "hosts": "Windows x86-64 and local WSL Ubuntu x86-64, Rust1.96.0, release/offline/locked. Existing runner bounds each suite to60s/1MiB. W32/W64 are logical targets; no new physical target or live I/O."
+  },
+  "development": {
+    "red": "Both hosts: nine pre-implementation parse failures/one literal-rejection pass. Windows semantic identity red fails at the missing explicit repeat kind. Actual failed envelopes retained.",
+    "corrections": "Original record fixture used record instead of struct (and lacked declaration separators); corrected. First frontend attempt9/10 failed because runtime enum construction is not supported; changed to an already-typed enum parameter and separately tested constant variant construction. Neither fixture error is counted as a semantic fault kill. Initial build required running bindgen after specgen; the semantic wrapper walk required dropping its iterator before reassignment. One transient mapped-file generator failure succeeded on retry after a read-only process query was denied. No scope or permission workaround.",
+    "review": "Root integration plus one authorized read-only cli_evidence_triage review. Fixed a defensive logical-node overflow branch to emit K6104 rather than silently returning EvalError::Limit; added independent exact operation counts and structural affine/effect controls. This is not independent-person certification.",
+    "controls": [
+      {
+        "label": "repeat-fault-zero",
+        "test": "constant_repeat_evaluates_failing_seed_even_when_empty",
+        "change": "Skip N0 seed evaluation.",
+        "marker": "right: [\"K6103\"]"
+      },
+      {
+        "label": "repeat-fault-accounting",
+        "test": "constant_repeat_charges_expanded_nodes_at_literal_boundaries",
+        "change": "Count each repeated nested seed as one shallow node.",
+        "marker": "right: 14"
+      },
+      {
+        "label": "repeat-fault-copy",
+        "test": "structural_affine_seeds_are_rejected_instead_of_moved_into_repetition",
+        "change": "Permit affine seeds atN0/N1.",
+        "marker": "Bag N0:"
+      }
+    ],
+    "control_result": "Three intended unchanged-oracle kills per host. Harness required actual exit101 plus the intended assertion marker; no unrelated failure counted. Both production files restored byte-identically to reviewed snapshots before final qualification.",
+    "static_checks": "Final cargo fmt --all --check and release/offline/locked Clippy -D warnings for syntax/type/semantic/elaborate tests pass on both hosts.",
+    "documentation_checks": "Authority/bindings and schema110 checks pass after adding Decision0049 to the required risk-review ledger, not just the navigation snapshot. Development71-task checks pass with actual identical red/green argv; original failed binaries were first preserved and hash-verified separately. Progress, traceability and design regression suites pass. Reviewed cascading snapshot covers186 local references,238 Markdown files,49 decisions and83 task states;8 historical watchpoints remain stale by design. No aggregate or blanket support promotion.",
+    "aggregate": "Not run while executable-repeat, application startup and live CLI prerequisites remain. LOG004 task in_progress and quality pending; LOG005 planned.",
+    "governing_command": "Original red argv named frontend-red-<host>. To retain literal same-command TDD, the old binary was first copied to frontend-original-baseline-<host> and verified against its original receipt, then the reviewed correct binary was installed at the original pathname and rerun successfully on both hosts. No red receipt/source/hash was overwritten. The mutable governing pathname is excluded from archival binary lookup; historical/current binaries remain content-verified separately."
+  },
+  "reconciliation": {
+    "receipt_count": 62,
+    "passing_receipts": 52,
+    "failing_receipts": 10,
+    "shared_input_counts": [
+      347,
+      349
+    ],
+    "snapshot_count": 72,
+    "verification": "All recorded source/tool inputs resolve to current files or exact archived hashes; every binary and runner hash verifies. Captured base64 lengths match and decoded stdout/stderr match retained logs exactly; no output truncation. All10 failed receipts retained.",
+    "reconstruction": "Two intermediate snapshots were reconstructed from retained pre-edit sources and verified against complete original input hashes: tests-attempt2.rs=8170d9b0a30152070fac269b7505849d569800befcedb471c9237082c5b3345e; semantic-attempt2.rs=cd58396004c2aaa096e8d621c4eb4ce963881a8958f89aef80c90dc422f29b00. They are not represented as contemporaneous snapshots.",
+    "archives": "Source/authority snapshots live in decoder-evidence/array-repeat-archive. Generated executables remain in ignored target/log-cli-001/array-repeat; this is local provenance, not a clean-checkout binary distribution guarantee."
+  },
+  "limits_and_next": {
+    "research": "Reused frozen primary-source comparison and approved contract; code-path review resolved construction accounting. No new decision-changing external research question arose in this frontend slice.",
+    "not_claimed": "No repeat execution, once-only runtime effects, runtime sibling/original independence, live stream I/O, whole CLI startup, Wasm API rejection coverage, allocation/RSS/throughput, new runtime profile, full repository/A1/P03 qualification, native backend, self-hosting, release, commit or push.",
+    "historical": "Prior trusted source/flush replay remains a dated scoped pass; new authority/compiler inputs require later current-tree replay. Earlier inventories are not hash-refreshed into passes.",
+    "next": "Implement one compact reference/SSA repeat operation under Decision0049, governed executable schema0.3, checked type/Copy/length admission, exact expanded preflight and seed-once semantics. Replace the temporary elaboration rejection test with actual execution TDD, then qualify exposed Wasm rejection and real source startup256/4096/65536/Group4096 before continuing LOG004/005."
+  },
+  "snapshots": [
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/anvl_unified_development_guide_v0_4.md--759637e29c2a.snapshot",
+      "sha256": "759637e29c2a3576653278b79da24315f9d19b10b463e201469ab0421fa57116"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/anvl_unified_development_guide_v0_4.md--8cbcd7b83e0e.snapshot",
+      "sha256": "8cbcd7b83e0e15053a0d6584ede3e989b814b3b0a070c31d19ec57d42f7c1ce7"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--6d0661070552.snapshot",
+      "sha256": "6d06610705522e27637765801d706bd7e045942350b1460b74129a2349e48c27"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--d627afb8d7c5.snapshot",
+      "sha256": "d627afb8d7c5d3f34031e2b614f9ebc1f102e2ceb6ad55e24c8048bbe4406fa9"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--f82949dfac35.snapshot",
+      "sha256": "f82949dfac3518277107fa5dcb977c0a78cddfd117ca0fa189228a367a8653c8"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--tests--array_repeat.rs--0456255e2198.snapshot",
+      "sha256": "0456255e21987981b3356a79072a2e6e022240bf90f42292a0c373016f9b50a3"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--tests--array_repeat.rs--886710bbaa0b.snapshot",
+      "sha256": "886710bbaa0bdd66005b5abb75bdbada870c9a070edfca6e3b0485d8d30c8d9e"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--0e96e7f88369.snapshot",
+      "sha256": "0e96e7f8836995e9ef61174d373084be9f88e5b305fed60acf7363b4e0b35d22"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--a594d6b1441f.snapshot",
+      "sha256": "a594d6b1441ffb2c49a4fb061f81fe42687018d982f00a8532b0bbaeaef202b9"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--cd58396004c2.snapshot",
+      "sha256": "cd58396004c2aaa096e8d621c4eb4ce963881a8958f89aef80c90dc422f29b00"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--2b7261ae8322.snapshot",
+      "sha256": "2b7261ae8322ce3ed92f34d5d0b4d308186299e688fef9e4fc5c3e4ddd0d9676"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--e3f5372b748d.snapshot",
+      "sha256": "e3f5372b748dfa2b678769874fc1382e19c5b529047550007af68216e690474a"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--ea394576424d.snapshot",
+      "sha256": "ea394576424d240ac9518dc549f529315d6c4967c5cacb60602d7b11dca357f6"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-spec--src--generated.rs--2cb0d3834fb7.snapshot",
+      "sha256": "2cb0d3834fb756ef63bc4826094be81a36c3719a8eddc7b5bb33772ad7c82463"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-spec--src--generated.rs--71a9cc4df3e4.snapshot",
+      "sha256": "71a9cc4df3e4bcde30264ab56e64a26d731aece8fb30e1870e7c50f32d337d42"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--src--parser.rs--979021376c8d.snapshot",
+      "sha256": "979021376c8d57410c1e713c64ec0def7c59aeed3a7321f3fc19ad50da7b313c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--src--parser.rs--f612f718ef7a.snapshot",
+      "sha256": "f612f718ef7ade0dbbed8afbc3904e0a041c734b6597151fb4cd6e3433f10fea"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--62c24b41629f.snapshot",
+      "sha256": "62c24b41629f5d239c1cd5891135c3416d41a5e50a01f858c72f604994378110"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+      "sha256": "7246abb83dc0ab6cb10f66ac32704b4dcc7ecf10f1bc4a1968a37462134c7963"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--0151c3d81b16.snapshot",
+      "sha256": "0151c3d81b165760d178be2d1e50115fcef006d331684e02058cfae6647ce3f7"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--0a2ba6681405.snapshot",
+      "sha256": "0a2ba6681405bf81e97e29c0dbf8ef7f8cbed81a5f132d28588146217a466658"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--28f4cc6611c5.snapshot",
+      "sha256": "28f4cc6611c5c2a7334cdf662e619e038c817b41bfbea82b4f5f7747623d2805"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--573346aa3a0f.snapshot",
+      "sha256": "573346aa3a0f9d106f105a31fe87454bf37e5c7c8d3d7de9a3c1eefeed0213a9"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--63fcadba44c9.snapshot",
+      "sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--0ec1241259ae.snapshot",
+      "sha256": "0ec1241259aef897eff5e76f1c3cda22aad51bae44f4d0c8c3f66c1f93d1aa81"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--30c93559bd54.snapshot",
+      "sha256": "30c93559bd54425980a1e25fb87152823f5471863688e802b7a028010fdfe40d"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--777126939dbe.snapshot",
+      "sha256": "777126939dbece49770f791ba270f02907dc2adc812b911b2aee8984488d4216"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--dbcc444f2d51.snapshot",
+      "sha256": "dbcc444f2d51153d4bc8c66dfc5bc013d29a773cb5b1171d0ef583e471c430a2"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--01a93a3d363c.snapshot",
+      "sha256": "01a93a3d363cd3d83e3bdf93c67563168ee695d2627245f18ce3f4798eaf93d0"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--4078e9fdae56.snapshot",
+      "sha256": "4078e9fdae56cfd8378d57f215cb62e09870194250f787cf38c3ab1328ed1389"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--eaf31fc41c82.snapshot",
+      "sha256": "eaf31fc41c8251689847a0c299fe9c1d468ed46325a21122bb215476a2968b51"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--2d4160bc9c27.snapshot",
+      "sha256": "2d4160bc9c27fec7e06970c16d51e491381136df98844960eaffde2c8c08cafe"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--8170d9b0a301.snapshot",
+      "sha256": "8170d9b0a30152070fac269b7505849d569800befcedb471c9237082c5b3345e"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--cfae533cd824.snapshot",
+      "sha256": "cfae533cd8241437413c5767a866abc389a4a8849041d23a044b5ab93df9ce93"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--ea1cccef2e85.snapshot",
+      "sha256": "ea1cccef2e8543f01e65ba6cf532f46e65b8e2ae0df2be5ed0fb4351a0999c02"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/log004-agent-before.snapshot",
+      "sha256": "f5d5875343620ac724b84da988c38fdbc803e69dd8fb98084bd392d6db8db5d1"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--checksums.sha256--5e3ea19140e3.snapshot",
+      "sha256": "5e3ea19140e32ee04f00caeecf945a3c7f7abaef1689074514e29e12677aec2f"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--checksums.sha256--6c78f237a06a.snapshot",
+      "sha256": "6c78f237a06a45124587ed00dcb3fe67b8b157b78d351dc36c5934c6efff7777"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--decisions--0049-copy-array-repetition.md--825f8d185961.snapshot",
+      "sha256": "825f8d1859617130825fed95d888065b24851b22191f19244d4334fc07495c2c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--grammar--core0.ebnf--54eb4d03b16f.snapshot",
+      "sha256": "54eb4d03b16fdcdbd32babd30270a0cec52601a38260badef7ccb0d1f5c79b61"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--grammar--core0.ebnf--80add1d568f5.snapshot",
+      "sha256": "80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-coverage.json--3591de633cbb.snapshot",
+      "sha256": "3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-coverage.json--8e09952c7121.snapshot",
+      "sha256": "8e09952c71218f22fc6b4d494a291cd97d6cb8830548fedb3bf6f1858a1d3c6f"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-obligations.json--42f47453cf5b.snapshot",
+      "sha256": "42f47453cf5ba1676fe568147595e8ed8bf9ac974a4ee5b57c2a3406d58c2cc7"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-obligations.json--966b7a703c9d.snapshot",
+      "sha256": "966b7a703c9d668f46deae478c88264daadeac9bb4da225b3b3989f81a7d7342"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rules.json--3fdab3e2dd8c.snapshot",
+      "sha256": "3fdab3e2dd8c52479b817a5f01ed8f1eaade5cc9ba207955d77c4c13bac9b248"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rules.json--6b4a5ba15295.snapshot",
+      "sha256": "6b4a5ba152950fd98cae701388d9ac8ab4625eb5369da94f666f1c39bc6d8a7b"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--parser-conformance-case.schema.json--04e5a728a347.snapshot",
+      "sha256": "04e5a728a347855086dfb10c159551f272be89e19c8c4a05a4deb9860625876a"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--parser-conformance-case.schema.json--7eedd9c05c10.snapshot",
+      "sha256": "7eedd9c05c1009439a1901b6047813871003fc4247bbc894d1e389fc1d258183"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads-v2.schema.json--2de9a8cb39a4.snapshot",
+      "sha256": "2de9a8cb39a4a8738f160de3a589004894dd0fb90540fb2f23895680cbd70bc8"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads-v2.schema.json--6a43f7240ab4.snapshot",
+      "sha256": "6a43f7240ab49aa4dadd773d8f0982a9aa4faf9f4a9eb2738eb313f504a732b1"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads.schema.json--851db05cac3e.snapshot",
+      "sha256": "851db05cac3eeaf92fc33f4b96aa2f1c2096d121eb3b6949f44db3405d903ba9"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads.schema.json--f878164256f3.snapshot",
+      "sha256": "f878164256f3688687e1c1e73f1ce679ea1a41d096fd46cbd7e4a00e39cf55f7"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--rule-registry.schema.json--5cb046584020.snapshot",
+      "sha256": "5cb046584020f3478b73108f02847ccd5b21662c8aed6d67560c7f1b5dfe7f18"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--rule-registry.schema.json--8ab0916d5591.snapshot",
+      "sha256": "8ab0916d55914a6c014a7f720b146a8816119415d37e6d17b4f4355a00b1f0d1"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-graph.schema.json--32a4722b2202.snapshot",
+      "sha256": "32a4722b22026ff1e8c41ba23e7cc4dc96822438ee133f13ab3d2916828d1f45"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-graph.schema.json--b5d4fcc89548.snapshot",
+      "sha256": "b5d4fcc895488e89b455402b47c23ea759427d2e9745a7281570096599e92d32"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-node.schema.json--377fc641bb0e.snapshot",
+      "sha256": "377fc641bb0edb7a16cd5a20f8a00dbaebe541b88155d94c916d3c91cc922738"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-node.schema.json--9da858b5fc9d.snapshot",
+      "sha256": "9da858b5fc9d65812ebc0b538b9010eab4552008b650255d03ee0fe1559542c9"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--spec-graph.schema.json--dc89f51fff64.snapshot",
+      "sha256": "dc89f51fff6486df70736032557a2232c69712d00bfcf69494a23fe1d0ac21d7"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--spec-graph.schema.json--fafd99ca655c.snapshot",
+      "sha256": "fafd99ca655c71c4b8036f3632d63520f5b02359f743fc97cb20e154aa1919a4"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--tree-conformance-case.schema.json--ab4d2f86305d.snapshot",
+      "sha256": "ab4d2f86305d8ffa87e27a72e3bd1dbc099b6540738f8938e13f2938a8e10645"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--tree-conformance-case.schema.json--f371e2c58e2f.snapshot",
+      "sha256": "f371e2c58e2fc98ff82da2d57bca9216fbf0439438101d19315ff6938fc2dad7"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--semantic-config.json--2358ca482aa4.snapshot",
+      "sha256": "2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--semantic-config.json--3869ce6de040.snapshot",
+      "sha256": "3869ce6de040d38791cc1bd44bff8471adfc30a186a625f8cdfe6af8f52efed3"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--spec-graph.json--899214df7051.snapshot",
+      "sha256": "899214df70512b9ae2d8aca0d7b6adff67194733f37df21e288b55617774cc97"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--spec-graph.json--caf5a7c2b388.snapshot",
+      "sha256": "caf5a7c2b388e97d19e6939963472282cbeb03d8456c88cce34e569bcd96bd0b"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--syntax-kinds.json--38391482470b.snapshot",
+      "sha256": "38391482470be5f8545ce714ccbf97c9d377a7cb2c02b4afbd01dd1052cfaf01"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--syntax-kinds.json--9bd4f4ebfc43.snapshot",
+      "sha256": "9bd4f4ebfc43416e1b72837e4ac56755897b67e18487477eb0152d584d5a728b"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/tools--bindgen.ps1--da2cbc87d33f.snapshot",
+      "sha256": "da2cbc87d33f5cb482940320e6afe8db5e06cb3385d3aed357df9a8f05d82ca6"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/tools--specgen.ps1--4912f94967e1.snapshot",
+      "sha256": "4912f94967e1f8db165e3c3a2fe3f91521b83eb2873dabd5b1380e4d4a296f32"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/tools--specgen.ps1--9ea27b4aa85c.snapshot",
+      "sha256": "9ea27b4aa85c87ea6a064b34561cf584a95c440c6654ecc04013b6c90ced3205"
+    }
+  ],
+  "receipts": [
+    {
+      "label": "repeat-access-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/access-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-ubuntu.envelope.json",
+      "envelope_sha256": "bd6f4cdec3e2f1ae225b1b87cbae03a380f991b0d0fdb759558573c3e3beca9e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-ubuntu.inputs.json",
+      "inputs_sha256": "01def748a27e9c2044343fd2ccf69bb8e2cb65acc2961ff840d21027af09a99f",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/access-green-ubuntu",
+      "binary_sha256": "243082246a3ff0907087089ef7e630758e2a477e2de9465c30ce412d76b375b6",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-ubuntu.stdout.log",
+      "stdout_sha256": "e53f13a151bf35f499a9b483a90eb685dcaf08950a14bbea8db5638d03c78685",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-access-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\access-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-windows.envelope.json",
+      "envelope_sha256": "943b6f535a0034eef1613287cd4acfc0f186eca7a1903040fa494dd2b0c90cbe",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-windows.inputs.json",
+      "inputs_sha256": "6ea27daa2732bf612ddd98269ed327435bc1be689c003dbb5c64b0299e4ef839",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/access-final-windows.exe",
+      "binary_sha256": "5f9fde8d261bd1b1f36738fa3ee1c2bff003556a6d43879f9bd2b5644d3e7ef3",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-windows.stdout.log",
+      "stdout_sha256": "10cbea7d8a5a84b4be39c0f7aa1f6d3c515bd02b12414517d43a152e8743176d",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-access-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/access-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-ubuntu.envelope.json",
+      "envelope_sha256": "dc3a9a9e3407eb3ea3451b156be1dd841fbbb3440bc0fe0bc415762e776b469a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-ubuntu.inputs.json",
+      "inputs_sha256": "0015a7c85748b9cccba44336821fcf11fc6e76fc87a278f02bae206cfd56ca26",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/access-green-ubuntu",
+      "binary_sha256": "243082246a3ff0907087089ef7e630758e2a477e2de9465c30ce412d76b375b6",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-ubuntu.stdout.log",
+      "stdout_sha256": "e53f13a151bf35f499a9b483a90eb685dcaf08950a14bbea8db5638d03c78685",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-access-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\access-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-windows.envelope.json",
+      "envelope_sha256": "01271204bdcfbb45e330d24421c6850a7c0263dc087f75c8c5e43852432d0e87",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-windows.inputs.json",
+      "inputs_sha256": "35f246eedde2af48b8f177fa0183b673b52903731be1fc883336ad632b8bf9a8",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/access-green-windows.exe",
+      "binary_sha256": "4cdb1239bde9bf080333630a34bf81b357d25ca79886909a7f83c4ac2905e909",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-windows.stdout.log",
+      "stdout_sha256": "10cbea7d8a5a84b4be39c0f7aa1f6d3c515bd02b12414517d43a152e8743176d",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-access-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-affine-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/affine-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-ubuntu.envelope.json",
+      "envelope_sha256": "05be8248cb78ad8a080bd2f567e59fc19c6d4e9ed32708d25ae60a5a19812e13",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-ubuntu.inputs.json",
+      "inputs_sha256": "d92f690257021cd3df7e664558fda77c04ac6e1d25e6d73a1fcd5f36f92d178c",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/affine-green-ubuntu",
+      "binary_sha256": "313c0039a8b03b7022ffc2ef9d924462d0a91d9ebd28415748de20929b15c25f",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-ubuntu.stdout.log",
+      "stdout_sha256": "bb27a68137787788616352235649148859e4a7b7d917a8d4165b5889607b7fec",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-affine-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\affine-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-windows.envelope.json",
+      "envelope_sha256": "14e67adb02e44ec135d575053ce6e7cd0d5e8dd935c53846d77a3594f8f8e403",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-windows.inputs.json",
+      "inputs_sha256": "5107e11a338c1a74f8997f6cb0c9ae1c24af5abb9906511de67c674af3310ca8",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/affine-final-windows.exe",
+      "binary_sha256": "e83dbf97610d54142ded6f4f70346b18764aab981d442ff56a6ddbaec00d557f",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-windows.stdout.log",
+      "stdout_sha256": "bec3dc5e2fe497db5d7481bb8f71eacf0a75b1b6606fcee01c980994cf31d03b",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-affine-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/affine-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-ubuntu.envelope.json",
+      "envelope_sha256": "eaa134584e6833eca7312f34995bd3cca8ad81029dad41414e42cf1a767f4fe1",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-ubuntu.inputs.json",
+      "inputs_sha256": "9fef3954f0924cdb70862be74d47396be6d7b98db2d1fd6af1108a7924d99779",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/affine-green-ubuntu",
+      "binary_sha256": "313c0039a8b03b7022ffc2ef9d924462d0a91d9ebd28415748de20929b15c25f",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-ubuntu.stdout.log",
+      "stdout_sha256": "bb27a68137787788616352235649148859e4a7b7d917a8d4165b5889607b7fec",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-affine-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\affine-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-windows.envelope.json",
+      "envelope_sha256": "33b042616a2b206ddaf68711676e7aac44c485b1a2a8c567b0a6e455d93a038a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-windows.inputs.json",
+      "inputs_sha256": "f1bc36d192678ebbbfaa8321ae9d1c4311963ae5b4cebb21ade7055276e099d6",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/affine-green-windows.exe",
+      "binary_sha256": "f070549504f48ac11d557f8234151a332167d2e0a6bbcf3ba2fcb25400b7f77e",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-windows.stdout.log",
+      "stdout_sha256": "bec3dc5e2fe497db5d7481bb8f71eacf0a75b1b6606fcee01c980994cf31d03b",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-affine-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-arrays-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/arrays-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-ubuntu.envelope.json",
+      "envelope_sha256": "56a8143b94d3dc2a0fa10ce8c404a09862095d9ef7e06588a1de88bcce7ea6fd",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-ubuntu.inputs.json",
+      "inputs_sha256": "7e00dc64e206d224ed34485f48478a8cb527329dca927c1eb6edca7d8a1e4ca7",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/arrays-green-ubuntu",
+      "binary_sha256": "82e6932702463ee8a573056c637fca622d2b7902e622a3fce46d476cca7d3c25",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-ubuntu.stdout.log",
+      "stdout_sha256": "dd7e4dfd462a417f688653a2d1b7b5b71ab07a606602d88a8e9e6bbb7d49c14a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-arrays-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\arrays-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-windows.envelope.json",
+      "envelope_sha256": "ea687ee20dbb12cf352ea130169d06640292ab1c9200609e80896018e06bff16",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-windows.inputs.json",
+      "inputs_sha256": "2370fd6fe1ca27842f2d2c122b2cd8789ccd34b5ff3df9b95ebd9ea7c4200434",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/arrays-final-windows.exe",
+      "binary_sha256": "2c3bb1f22512fa70f72c1faf4d4c02e80b69816a3818c0de5498d69e9ff4effa",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-windows.stdout.log",
+      "stdout_sha256": "0826a9eb7c32ed92bf0afd6cf4f9e8aea472327bd7b3b3b666beb06d4a6df307",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-arrays-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/arrays-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-ubuntu.envelope.json",
+      "envelope_sha256": "773a8287fbd30b65319217a9d2955d0beb10127088305b1790372663057abe52",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-ubuntu.inputs.json",
+      "inputs_sha256": "41fa9ec5b475fa881d2dca8e01c20bd365522803346d3765296f26a68f514459",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/arrays-green-ubuntu",
+      "binary_sha256": "82e6932702463ee8a573056c637fca622d2b7902e622a3fce46d476cca7d3c25",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-ubuntu.stdout.log",
+      "stdout_sha256": "dd7e4dfd462a417f688653a2d1b7b5b71ab07a606602d88a8e9e6bbb7d49c14a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-arrays-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\arrays-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-windows.envelope.json",
+      "envelope_sha256": "e63c05906b60f74c21e636161e92f6a111f3a34d04b9258d4924ee915dc89c7c",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-windows.inputs.json",
+      "inputs_sha256": "b8f9722c432204e3993dce13d43bd6568d4cfd24bc32e20124801c24df155eb4",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/arrays-green-windows.exe",
+      "binary_sha256": "8ff05a7acc3b2f8d4b272f151693381d8ebd3487463d26246adf32cd44208bed",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-windows.stdout.log",
+      "stdout_sha256": "29f7a97960643405b3700876bbf51c6c9585a49a89cf00b0762b94b87434d72f",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-arrays-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-boundary-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/boundary-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-ubuntu.envelope.json",
+      "envelope_sha256": "0fb5fecdf6d2c1ee7af6d090bfeb6aa4d0a7da09e6164134bfa96a8e7be66651",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-ubuntu.inputs.json",
+      "inputs_sha256": "b8db9eb1df8d4bd07f9b20514a8a61a5a54cfc9ee80fbdc832cc4f3699033a60",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/boundary-green-ubuntu",
+      "binary_sha256": "0558ca10a3de79a5e9c1c1493db051a904edc58bb01ef36797526969e48183b1",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-ubuntu.stdout.log",
+      "stdout_sha256": "c73eadf412ee4bd487141db6bc0e8394f29c0e3a8f9ae424be7718bb22f5a3d9",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-boundary-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\boundary-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-windows.envelope.json",
+      "envelope_sha256": "590ee03903512dc7cdfaf5282f79dba3548742b86632be4311ec5494e08d85b4",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-windows.inputs.json",
+      "inputs_sha256": "10f898df7892558e061b22f4746be36d98dddb331bfb0f02b543f26e9f8c4dbc",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/boundary-final-windows.exe",
+      "binary_sha256": "dd536c19d00d19b1716d891cfbe9f8fdad28187cb0cf2c5396820380ef1492c2",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-windows.stdout.log",
+      "stdout_sha256": "de4c10cf257393344e700b42495554d6938bd15520c537bd92b68f2586409403",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-boundary-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/boundary-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-ubuntu.envelope.json",
+      "envelope_sha256": "cecad19ac8488621d739cc08c0c3255c351132312711bcd52b6f5c83201ef027",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-ubuntu.inputs.json",
+      "inputs_sha256": "fa563e29716341308aad4ef9a8a5710b799229193d1b8b69042e02442e49f899",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/boundary-green-ubuntu",
+      "binary_sha256": "0558ca10a3de79a5e9c1c1493db051a904edc58bb01ef36797526969e48183b1",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-ubuntu.stdout.log",
+      "stdout_sha256": "f6cde1e72a101344e46646ededfdbe62eb450814bc75b2a48fff61492e8a285f",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-boundary-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\boundary-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-windows.envelope.json",
+      "envelope_sha256": "319d4396a4c969365d543c511cd6f4557322a6f70d57b83211840b7eb3618474",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-windows.inputs.json",
+      "inputs_sha256": "3e1ded939d1a257a2cd2df8b762a32928f65a022e13857a84c54447110a19a1a",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/boundary-green-windows.exe",
+      "binary_sha256": "50c9ea24e9af1bd9108e146f897fb2d18980d350628a5b97353eb4cee4ec85e7",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-windows.stdout.log",
+      "stdout_sha256": "f2ded3def325f588c176fd28cabb29eb5b734dc3e71eb915c92b4e37977c4e79",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-boundary-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-constants-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/constants-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-ubuntu.envelope.json",
+      "envelope_sha256": "9420108a87787da3fe815e28f2fb4975eb5e0e9cad4f97da9f65970f43e16698",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-ubuntu.inputs.json",
+      "inputs_sha256": "d6301ac14e3c35879594a1e88e0fa3e5a58529999752fb987ae9baa87b686a1e",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/constants-green-ubuntu",
+      "binary_sha256": "124e5b3954840d689d2efb45191f4290a0e6a9adb499fca9cd87b7b13b377639",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-ubuntu.stdout.log",
+      "stdout_sha256": "a7bc0cc08ef8993662f6e42a3d75fddd636ade0dbb9fc49549e5fd16581105ea",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-constants-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\constants-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-windows.envelope.json",
+      "envelope_sha256": "0d5725ae73679b1f20f46e418ee84e2e2d6e4ee27979e9e52d9ce334b3670624",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-windows.inputs.json",
+      "inputs_sha256": "a91fb3d01c97b1e5b38772d232c96e7c9d4157d6750ed079357e9e4840bd3f13",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/constants-final-windows.exe",
+      "binary_sha256": "9969f36eb6677b958fd69966e918b21014b7795319c3b18bcaef3fb16765a51e",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-windows.stdout.log",
+      "stdout_sha256": "d96d891da700154fffc5ee3096a39540f0935de8626c97749b6cd36e4081f3ff",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-constants-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/constants-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-ubuntu.envelope.json",
+      "envelope_sha256": "e0e31837eedd9739a772758d005af8a7bd766333c0097ecb7361f0f21480434d",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-ubuntu.inputs.json",
+      "inputs_sha256": "3f29acd5d3d73bd29e1400caaf3a3bf9143777e561afdffc672f3b2d60fbcb8f",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/constants-green-ubuntu",
+      "binary_sha256": "124e5b3954840d689d2efb45191f4290a0e6a9adb499fca9cd87b7b13b377639",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-ubuntu.stdout.log",
+      "stdout_sha256": "2a602a89aa57a859794e33cc4ed9f77c6d8eb51b3ec11359543366424fce4b9a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-constants-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\constants-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-windows.envelope.json",
+      "envelope_sha256": "80c74e2bc59edb838d7ec6940326c796eb04f2a7b9c6eb45e7743a43d1233b06",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-windows.inputs.json",
+      "inputs_sha256": "d29b348e6b4e55e585dcd2419b1033f8220ff1d77859b88ca6455f2d147c51fa",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/constants-green-windows.exe",
+      "binary_sha256": "baeb471a6dccf7be1781bb9bf62857f3c837cf4f09c674cfea327d42aade6a03",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-windows.stdout.log",
+      "stdout_sha256": "29ab76a8d1f59f344dc508f0f0b5d5ed4b5cc0b3512eeed77a3081e1cdf0e693",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-constants-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-effects-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/effects-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-ubuntu.envelope.json",
+      "envelope_sha256": "e30040b8fb70b89f9ae3325cc4251aa899217a50e5b631917fc70ab8da68826d",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-ubuntu.inputs.json",
+      "inputs_sha256": "3a658ca1c23cf8a79050d8b970ceec69f882fd76925e198d9aa2fd4d2927a345",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/effects-green-ubuntu",
+      "binary_sha256": "d3d1806836a77a5ae7e9e48f6af0b9213f279579386812520311c16875f30a6e",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-ubuntu.stdout.log",
+      "stdout_sha256": "ff3055ef9aba2ee92a77e485b17dc60088f159557bd5940a950e4a540559f966",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-effects-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\effects-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-windows.envelope.json",
+      "envelope_sha256": "d27b4661fb25cbf580296b224f2d6d37161ce48e5c91d826afb009f77ce6c831",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-windows.inputs.json",
+      "inputs_sha256": "66e5e968bfaa6f72f5d41352b0d12778d0c738ecef827deba60bcb9eddf41ac5",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/effects-final-windows.exe",
+      "binary_sha256": "9652091b4df4384d49c9536e2f112942625a453d64e488d68fea0c25aa53a2d5",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-windows.stdout.log",
+      "stdout_sha256": "55f9180656a5eb9337b31b74c7773656c78e220634f8a3228d25899645121489",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-effects-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/effects-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-ubuntu.envelope.json",
+      "envelope_sha256": "80bd097941ca5f6f69584a984b2d4f1793c7c007d3f92aee3bbf9489b4abf224",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-ubuntu.inputs.json",
+      "inputs_sha256": "89b7380ffc41206d6de8a730e5f095c3cef26892e9c5fc578d4ec86f423eeb79",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/effects-green-ubuntu",
+      "binary_sha256": "d3d1806836a77a5ae7e9e48f6af0b9213f279579386812520311c16875f30a6e",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-ubuntu.stdout.log",
+      "stdout_sha256": "e5fc10056186e53a04d5e3b486f80abf150bf3f0762a33278458eb46d41d70b7",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-effects-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\effects-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-windows.envelope.json",
+      "envelope_sha256": "29fe9ba99fbc35b0960d7a617c39570c87c4013f32ab76d18d7685c0e3ca250a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-windows.inputs.json",
+      "inputs_sha256": "4ccab266ae9e3e17284f34b41b998a14d1f9314dea8bf3a799bddc37a2219ec1",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/effects-green-windows.exe",
+      "binary_sha256": "f5ee5a36dc1d53167fc25d55aa1433cd789dfd718994a34ca34e91699d60b603",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-windows.stdout.log",
+      "stdout_sha256": "25b8e34e51a31707ad00b757dd6b5e7f538169a102d59b281fa117d553b9b269",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-effects-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-fault-accounting-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/fault-accounting-ubuntu",
+        "constant_repeat_charges_expanded_nodes_at_literal_boundaries",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-ubuntu.envelope.json",
+      "envelope_sha256": "74512b3b50472a03c68c988a7537a22548e906f17bd98fb4403a90fcff49d97e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-ubuntu.inputs.json",
+      "inputs_sha256": "35ce7af4e68502a9841a039e98b7d181fafe27a779c5f9a2faa0b640a338d964",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--0151c3d81b16.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/fault-accounting-ubuntu",
+      "binary_sha256": "c8a9a371a0fe4a9079486f8109a1f5a23abd86f6c0d884b50f3bf632009ced5e",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-ubuntu.stdout.log",
+      "stdout_sha256": "34b18e2b7e8c0af3eba56efdfd2c348d109b7ddcf6d6c1999394eb5495fb35f9",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-ubuntu.stderr.log",
+      "stderr_sha256": "7a42950efee4615023d482c52d6a35a89d7bd22b83463fda95c2ac30335e43dc"
+    },
+    {
+      "label": "repeat-fault-accounting-windows",
+      "platform": "windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\fault-accounting-windows.exe",
+        "constant_repeat_charges_expanded_nodes_at_literal_boundaries",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-windows.envelope.json",
+      "envelope_sha256": "d1427c373a905a99d8575b906e391aa7cc382fd5ea0692f5e618279debb82668",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-windows.inputs.json",
+      "inputs_sha256": "1df8318da6c036d4126a20d05715ec24d5c50b4b42cadaeb767c0ceab3159e89",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--0151c3d81b16.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/fault-accounting-windows.exe",
+      "binary_sha256": "a4676287700aaaaeb40b2501e2dddab47443f9a68063b1d8bcfc3fd332e83195",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-windows.stdout.log",
+      "stdout_sha256": "1bad1d858dced564e7ab86bc5b680d1b8f79d35f31def009f9d9d9b4762c3473",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-accounting-windows.stderr.log",
+      "stderr_sha256": "a41cbbdbe600f42c1154ada77501ac238022909592ca4402858acc343ac438ef"
+    },
+    {
+      "label": "repeat-fault-copy-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/fault-copy-ubuntu",
+        "structural_affine_seeds_are_rejected_instead_of_moved_into_repetition",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-ubuntu.envelope.json",
+      "envelope_sha256": "bc6667cc54e0c13572fed1e97edc5466efcc80057a335f75d6ce898799aca7a8",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-ubuntu.inputs.json",
+      "inputs_sha256": "c2cba692349644cb924f3624d6be32ca334d4a11314703205bbbda8d51828bcf",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--dbcc444f2d51.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/fault-copy-ubuntu",
+      "binary_sha256": "59110f3ea750a26f9137cce4f33773aa62e01db6c092b38649b701bcf30e71f2",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-ubuntu.stdout.log",
+      "stdout_sha256": "ccf45e6fe199cde1f50ae68d82300204b4859d1831445b52983239de4544b596",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-ubuntu.stderr.log",
+      "stderr_sha256": "ba2df77baff9cc51bbb52d46c345018be813b3582815f6ab253d66e6d84c9df7"
+    },
+    {
+      "label": "repeat-fault-copy-windows",
+      "platform": "windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\fault-copy-windows.exe",
+        "structural_affine_seeds_are_rejected_instead_of_moved_into_repetition",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-windows.envelope.json",
+      "envelope_sha256": "35ab01bf0cb31adf7cd5ce247f6e16cf28d78f7fa7df90ef1269de3d294a89cd",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-windows.inputs.json",
+      "inputs_sha256": "008b47559f42e29b370ffefcd2cdbbd4f3563cdcef9823a90b21c57832f3b9e3",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--dbcc444f2d51.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/fault-copy-windows.exe",
+      "binary_sha256": "7435eb4607efe10d06ecba17652b008157bbe5f6371a8c3c5d2c0a19974ce943",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-windows.stdout.log",
+      "stdout_sha256": "b3579817e01d8553bb69a05dcdb7a6a28bede0e98d807bb51577f198a69c6817",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-copy-windows.stderr.log",
+      "stderr_sha256": "57e970a6fb60244dbe09cb71655b91dd06412864a7c1b4faa07b50c5c520e3e3"
+    },
+    {
+      "label": "repeat-fault-zero-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/fault-zero-ubuntu",
+        "constant_repeat_evaluates_failing_seed_even_when_empty",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-ubuntu.envelope.json",
+      "envelope_sha256": "2e418b33c6f2e05e31cc48605316464d9f728c996533deaaec4753b12a396042",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-ubuntu.inputs.json",
+      "inputs_sha256": "6822bff5a06b7c0784057c2d45d51cec879871bc379b4183600182ac9bb7a2a9",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--573346aa3a0f.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/fault-zero-ubuntu",
+      "binary_sha256": "9867b1731db40e3091d5c7fe5f23fecb73f4e5bee043f69242d4cabafb5f4195",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-ubuntu.stdout.log",
+      "stdout_sha256": "797eaa38f69131e0fb4208dac8dcb1a6b0c4bfdb53c97c4625d67a5def30cc56",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-ubuntu.stderr.log",
+      "stderr_sha256": "0e12fb86182b54a679fa217ad333d3c23684fc193af7e068f41840f1d8e91883"
+    },
+    {
+      "label": "repeat-fault-zero-windows",
+      "platform": "windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\fault-zero-windows.exe",
+        "constant_repeat_evaluates_failing_seed_even_when_empty",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-windows.envelope.json",
+      "envelope_sha256": "75c60df382d0775ca32319eab36b8d6bdafab5aba8efd62e5e413a4400aa69d4",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-windows.inputs.json",
+      "inputs_sha256": "7488b110f85e13ba8e480ffc43b5088640bd3c7e77652a07f95268d551112db9",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--573346aa3a0f.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/fault-zero-windows.exe",
+      "binary_sha256": "5abc3fb6831cf82039951dfea67bc337e1810a209fede278f2b4858e4279bcab",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-windows.stdout.log",
+      "stdout_sha256": "5a714bf77cb76dc4ba5d8a527b71643d08fa80838535f248ef72e151b3d129ea",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-fault-zero-windows.stderr.log",
+      "stderr_sha256": "26798764c69eea182f3d392e4c74390238f961b19d2281b8a805691afe57dd5f"
+    },
+    {
+      "label": "repeat-format-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/format-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-ubuntu.envelope.json",
+      "envelope_sha256": "8455c5151e36ee9f7dfa54542f5ab375cef45a17e811e30ef515e8ac1c150ade",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-ubuntu.inputs.json",
+      "inputs_sha256": "1e271d44d49a6155361e1d28fda61e2ef014d2a92e55187206c95c8e2aca77ea",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/format-final-ubuntu",
+      "binary_sha256": "c98992a82cf9e794abe2e5a1f337504d82318a23a88f6d6b5c49aac91fdcef43",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-ubuntu.stdout.log",
+      "stdout_sha256": "f53ab1be9843abe5b7ef76ecf38a673a46674482e9f7d3236055c6bcd32d1175",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-format-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\format-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-windows.envelope.json",
+      "envelope_sha256": "23b1e610490180f348ad0bdb87d81bd8eba4f3171f8e05a0dabb33be6c84ef79",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-windows.inputs.json",
+      "inputs_sha256": "38da18db3f8b74d1cd6d595e1b4a767982464d7d8251eaf4fdeddc570dafe08e",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/format-final-windows.exe",
+      "binary_sha256": "d92b3e733a5ae279b6967f33a3fd5a9b2da5378ac068c26cfcd1bfd84add4747",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-windows.stdout.log",
+      "stdout_sha256": "fa96336a74f96b7102c04c5af372edf73404cb8fcbd4196439779f2c13bb4257",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-format-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/format-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-ubuntu.envelope.json",
+      "envelope_sha256": "92b5bf6e3a11ec1efd57919af33981d1de2bfd355917568a9847a9e7cd2dd16e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-ubuntu.inputs.json",
+      "inputs_sha256": "b7f87ce4c16b19636bedc50b92fb795ad82f0d0aaffad9f4606eeb3df1ce01cb",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/format-green-ubuntu",
+      "binary_sha256": "3fec57c6408b5c543a550c37ed77ad3188d172520dd0b6365c8f37c55074454c",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-ubuntu.stdout.log",
+      "stdout_sha256": "f53ab1be9843abe5b7ef76ecf38a673a46674482e9f7d3236055c6bcd32d1175",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-format-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\format-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-windows.envelope.json",
+      "envelope_sha256": "0b8e643565e3ee0b3741dd073b9a0606ff1d924c633cc6ced52c0f1a3d205978",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-windows.inputs.json",
+      "inputs_sha256": "577b31d618f5fddca0d9563cdb9209eb7ae3e19fcbf68e582e4a584d9ae257d3",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/format-green-windows.exe",
+      "binary_sha256": "5f9887531e17f895bd1ce0471e8967903430a6d301dddfe936387b43831f409d",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-windows.stdout.log",
+      "stdout_sha256": "fa96336a74f96b7102c04c5af372edf73404cb8fcbd4196439779f2c13bb4257",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-format-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-attempt1-windows",
+      "platform": "windows",
+      "exit_code": 101,
+      "passed": 9,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-attempt1-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt1-windows.envelope.json",
+      "envelope_sha256": "32a1f7d083ee0147fbded8826eea40eb1c181c99e007e01c22d3cefd9ecfb0b1",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt1-windows.inputs.json",
+      "inputs_sha256": "01a47cdb676ad278f4d981db8b3e41ceb9c07b5a166460e7f499573d3068a61c",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--6d0661070552.snapshot",
+        "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--tests--array_repeat.rs--0456255e2198.snapshot",
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--0e96e7f88369.snapshot",
+        "crates/anvl-semantic/tests/semantic_graph.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--ea394576424d.snapshot",
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--28f4cc6611c5.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--30c93559bd54.snapshot",
+        "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--4078e9fdae56.snapshot",
+        "crates/anvl-type/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--2d4160bc9c27.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/frontend-attempt1-windows.exe",
+      "binary_sha256": "e0d767de0a13bafc605241f6b9b0b0f6605cfca7a3606843fcb8c52a65720b76",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt1-windows.stdout.log",
+      "stdout_sha256": "41e0f53f56f2588c610a8ffa159a3b07600b9d126c17334e6eb1582ad43f3db4",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt1-windows.stderr.log",
+      "stderr_sha256": "32ebbab644be8899079fe36085de352524da40b53fe150f7fd0982d9f4f38175"
+    },
+    {
+      "label": "repeat-frontend-attempt2-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-attempt2-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt2-windows.envelope.json",
+      "envelope_sha256": "80204621094ba05a0e38151a2bc2f0c9c90fd465bd3e1bb499ddd40c7071e350",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt2-windows.inputs.json",
+      "inputs_sha256": "c63d6f2577528af94da3a11b24ca87fb342ecf8f5d23617f425ab98fcd67962b",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--6d0661070552.snapshot",
+        "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--tests--array_repeat.rs--0456255e2198.snapshot",
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--cd58396004c2.snapshot",
+        "crates/anvl-semantic/tests/semantic_graph.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--ea394576424d.snapshot",
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--28f4cc6611c5.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--30c93559bd54.snapshot",
+        "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--4078e9fdae56.snapshot",
+        "crates/anvl-type/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--8170d9b0a301.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/frontend-attempt2-windows.exe",
+      "binary_sha256": "1ee5cea251f3ce0d2f6947427f2818017e7033aa86d283bbba5b018c9d557ec6",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt2-windows.stdout.log",
+      "stdout_sha256": "b002e04767e43c133a59ebe10003081c70ed57c54a7b195c899cc542a396e31d",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-attempt2-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/frontend-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-ubuntu.envelope.json",
+      "envelope_sha256": "695ef5752b811ccdf26f1d6fec1d864931d4912558ae649917a57dbc37b54e20",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-ubuntu.inputs.json",
+      "inputs_sha256": "57dd757c0fb9b23ac9eadc779d6cdbadd42fdff1a414146f36b1385fd6940788",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/frontend-green-ubuntu",
+      "binary_sha256": "9352124e121b91ac804ac2d36d4a2cdcb686946106cdffee0e6c8f5bb138bc13",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-ubuntu.stdout.log",
+      "stdout_sha256": "15217e2a5cc19919b425bb0546aeb5a9ae9fc5c8192b7882127594818b366f4a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-windows.envelope.json",
+      "envelope_sha256": "3e26b39fa3cec5afba20b34111074cafd86daa44241b4803e0029503472a76f6",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-windows.inputs.json",
+      "inputs_sha256": "31e72470c041f1c1c3c5313ec09a6eb7a3b2796d8c97041394108a212db66ed4",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/frontend-final-windows.exe",
+      "binary_sha256": "3281672df3160270ee3ec557500120059273d8b3ee2cfd8370dde18a2bbfc206",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-windows.stdout.log",
+      "stdout_sha256": "c9826cadcde3ce4edf0ea1cf4b2509f74ec53ceb37028d2e7584d592a49c7a64",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-governing-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/frontend-red-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-ubuntu.envelope.json",
+      "envelope_sha256": "1d4c7fa86b9c53bd7d1bb0a0595d96c09131c217c7f88e7e40d61e04c466c87d",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-ubuntu.inputs.json",
+      "inputs_sha256": "57dd757c0fb9b23ac9eadc779d6cdbadd42fdff1a414146f36b1385fd6940788",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/frontend-green-ubuntu",
+      "binary_sha256": "9352124e121b91ac804ac2d36d4a2cdcb686946106cdffee0e6c8f5bb138bc13",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-ubuntu.stdout.log",
+      "stdout_sha256": "e3738d83b72ad1e45ce09163afb4e821378894e85ecc731708d917f8598fd18a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-governing-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-red-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-windows.envelope.json",
+      "envelope_sha256": "b43cb7f75ea19b43b3c5d8f1439d90f40a87a12f32cc5592fe331cd680247c52",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-windows.inputs.json",
+      "inputs_sha256": "31e72470c041f1c1c3c5313ec09a6eb7a3b2796d8c97041394108a212db66ed4",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/frontend-final-windows.exe",
+      "binary_sha256": "3281672df3160270ee3ec557500120059273d8b3ee2cfd8370dde18a2bbfc206",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-windows.stdout.log",
+      "stdout_sha256": "318f4c18b2f7e0f9962524f796c6c38dae8ce0daccc8f2a430d2321162f35104",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-governing-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/frontend-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-ubuntu.envelope.json",
+      "envelope_sha256": "8126b80958bb8f8d0ff260bfa243d513a59985d35e0873e14d24802c1c383904",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-ubuntu.inputs.json",
+      "inputs_sha256": "ba47289d18794e01fea1fb467881dc551f9a78e0fccd9e4a573a68383ec4568f",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/frontend-green-ubuntu",
+      "binary_sha256": "9352124e121b91ac804ac2d36d4a2cdcb686946106cdffee0e6c8f5bb138bc13",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-ubuntu.stdout.log",
+      "stdout_sha256": "318f4c18b2f7e0f9962524f796c6c38dae8ce0daccc8f2a430d2321162f35104",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-windows.envelope.json",
+      "envelope_sha256": "d561cb3fcf96b86324ad3fc5c88288374dbc031fc03f07936dd0989fbe0f81cf",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-windows.inputs.json",
+      "inputs_sha256": "ce9676aba476e65545c8e7fdb526a1ea97177b6288812a0eb13f6c4048431227",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/frontend-green-windows.exe",
+      "binary_sha256": "99d4ce1f09ccf261c7e3a4b02d37d3c822c668aa8f66e4faf64f3cf4f3d77b39",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-windows.stdout.log",
+      "stdout_sha256": "318f4c18b2f7e0f9962524f796c6c38dae8ce0daccc8f2a430d2321162f35104",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-frontend-red-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 101,
+      "passed": 1,
+      "failed": 9,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/frontend-red-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-ubuntu.envelope.json",
+      "envelope_sha256": "2c0a051bd52be3003ebb2d1e370042d0e305020f241b8119419c8fa259e64790",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-ubuntu.inputs.json",
+      "inputs_sha256": "df82e6ee17371d54e70fb6466829b85fc3c3f125891a21951394dfca138e99b6",
+      "shared_input_count": 347,
+      "source_overrides": {
+        "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--d627afb8d7c5.snapshot",
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--0e96e7f88369.snapshot",
+        "crates/anvl-semantic/tests/semantic_graph.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--2b7261ae8322.snapshot",
+        "crates/anvl-spec/src/generated.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-spec--src--generated.rs--2cb0d3834fb7.snapshot",
+        "crates/anvl-syntax/src/parser.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--src--parser.rs--979021376c8d.snapshot",
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--63fcadba44c9.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--777126939dbe.snapshot",
+        "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--01a93a3d363c.snapshot",
+        "crates/anvl-type/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--cfae533cd824.snapshot",
+        "spec/checksums.sha256": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--checksums.sha256--5e3ea19140e3.snapshot",
+        "spec/grammar/core0.ebnf": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--grammar--core0.ebnf--54eb4d03b16f.snapshot",
+        "spec/rule-coverage.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-coverage.json--3591de633cbb.snapshot",
+        "spec/rule-obligations.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-obligations.json--42f47453cf5b.snapshot",
+        "spec/rules.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rules.json--6b4a5ba15295.snapshot",
+        "spec/schemas/parser-conformance-case.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--parser-conformance-case.schema.json--7eedd9c05c10.snapshot",
+        "spec/schemas/protocol-payloads-v2.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads-v2.schema.json--2de9a8cb39a4.snapshot",
+        "spec/schemas/protocol-payloads.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads.schema.json--851db05cac3e.snapshot",
+        "spec/schemas/rule-registry.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--rule-registry.schema.json--5cb046584020.snapshot",
+        "spec/schemas/semantic-graph.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-graph.schema.json--32a4722b2202.snapshot",
+        "spec/schemas/semantic-node.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-node.schema.json--377fc641bb0e.snapshot",
+        "spec/schemas/spec-graph.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--spec-graph.schema.json--fafd99ca655c.snapshot",
+        "spec/schemas/tree-conformance-case.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--tree-conformance-case.schema.json--ab4d2f86305d.snapshot",
+        "spec/semantic-config.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--semantic-config.json--3869ce6de040.snapshot",
+        "spec/spec-graph.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--spec-graph.json--caf5a7c2b388.snapshot",
+        "spec/syntax-kinds.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--syntax-kinds.json--9bd4f4ebfc43.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/frontend-original-baseline-ubuntu",
+      "binary_sha256": "57087c02f4066e759efac04f80ae4ad28b1dab7d326cfea39a83deee4818bbc0",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-ubuntu.stdout.log",
+      "stdout_sha256": "0b5eebe2078c8a2217000ba2291dce30bc370582919af6831a3adf1d4d3e7b5c",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-ubuntu.stderr.log",
+      "stderr_sha256": "740ae0db1e1108c08915f72c5dfeb9479c75711b56dcc8f2d98d9aba17f7998a"
+    },
+    {
+      "label": "repeat-frontend-red-windows",
+      "platform": "windows",
+      "exit_code": 101,
+      "passed": 1,
+      "failed": 9,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-red-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-windows.envelope.json",
+      "envelope_sha256": "2f97d8ce1f4af06441cf6f307c15f4e3a66e0414185e41c2f590dc2dd07758ac",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-windows.inputs.json",
+      "inputs_sha256": "4697e1e9e9e0ee000134e59d36245a5cdaae348670247884a0fc4d87df0a477e",
+      "shared_input_count": 347,
+      "source_overrides": {
+        "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--d627afb8d7c5.snapshot",
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--0e96e7f88369.snapshot",
+        "crates/anvl-semantic/tests/semantic_graph.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--2b7261ae8322.snapshot",
+        "crates/anvl-spec/src/generated.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-spec--src--generated.rs--2cb0d3834fb7.snapshot",
+        "crates/anvl-syntax/src/parser.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--src--parser.rs--979021376c8d.snapshot",
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--63fcadba44c9.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--777126939dbe.snapshot",
+        "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--01a93a3d363c.snapshot",
+        "crates/anvl-type/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--cfae533cd824.snapshot",
+        "spec/checksums.sha256": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--checksums.sha256--5e3ea19140e3.snapshot",
+        "spec/grammar/core0.ebnf": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--grammar--core0.ebnf--54eb4d03b16f.snapshot",
+        "spec/rule-coverage.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-coverage.json--3591de633cbb.snapshot",
+        "spec/rule-obligations.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rule-obligations.json--42f47453cf5b.snapshot",
+        "spec/rules.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--rules.json--6b4a5ba15295.snapshot",
+        "spec/schemas/parser-conformance-case.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--parser-conformance-case.schema.json--7eedd9c05c10.snapshot",
+        "spec/schemas/protocol-payloads-v2.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads-v2.schema.json--2de9a8cb39a4.snapshot",
+        "spec/schemas/protocol-payloads.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--protocol-payloads.schema.json--851db05cac3e.snapshot",
+        "spec/schemas/rule-registry.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--rule-registry.schema.json--5cb046584020.snapshot",
+        "spec/schemas/semantic-graph.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-graph.schema.json--32a4722b2202.snapshot",
+        "spec/schemas/semantic-node.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--semantic-node.schema.json--377fc641bb0e.snapshot",
+        "spec/schemas/spec-graph.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--spec-graph.schema.json--fafd99ca655c.snapshot",
+        "spec/schemas/tree-conformance-case.schema.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--schemas--tree-conformance-case.schema.json--ab4d2f86305d.snapshot",
+        "spec/semantic-config.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--semantic-config.json--3869ce6de040.snapshot",
+        "spec/spec-graph.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--spec-graph.json--caf5a7c2b388.snapshot",
+        "spec/syntax-kinds.json": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/spec--syntax-kinds.json--9bd4f4ebfc43.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/frontend-original-baseline-windows.exe",
+      "binary_sha256": "139e85720e873dec7ac2703c8e6bdfadede96399eb8d09a8149decf301e2b88c",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-windows.stdout.log",
+      "stdout_sha256": "806f459d552cbe3a926989ec361764aa31fb5d46f2f2efb440c0ed4257fa0f31",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-frontend-red-windows.stderr.log",
+      "stderr_sha256": "bc2b2c6965bd10f3ef9a493102ef54b0ae9efcb5b4049bde8ad0d8bed8845651"
+    },
+    {
+      "label": "repeat-parser-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/parser-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-ubuntu.envelope.json",
+      "envelope_sha256": "f8d3228851e06bacf6ddab7f97428d3b6da9cd1a45430bb8cf8257cbcad25bfa",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-ubuntu.inputs.json",
+      "inputs_sha256": "25a72e5977941d3fa7a16f2dfa6a5f867c3d89efb9d6663a8e139babaffc1e1a",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/parser-green-ubuntu",
+      "binary_sha256": "3ee79bde9f1824ce4d3e96bca3c8aa0c01c193c96ddfc21ef0cf255de850a5a9",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-ubuntu.stdout.log",
+      "stdout_sha256": "31e765561ad7e14ae4da94507be864425a21b7a9d6add17dd61ca3277a30006a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-parser-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\parser-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-windows.envelope.json",
+      "envelope_sha256": "50831bc614f564cb9cd52407a6a15e477874b197f6a3e6fba740bc402ec8e59a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-windows.inputs.json",
+      "inputs_sha256": "461d7c5a07dcb769c79359d03dd3e2c1026fcede4ffdb5708d3566f2ed4a778b",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/parser-green-windows.exe",
+      "binary_sha256": "ae5567c4b2a00f465b9e9b9904195920408a276566b07d6947eb9e0219736e14",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-windows.stdout.log",
+      "stdout_sha256": "31e765561ad7e14ae4da94507be864425a21b7a9d6add17dd61ca3277a30006a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-parser-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/parser-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-ubuntu.envelope.json",
+      "envelope_sha256": "a2a87f90ba5f7fb2287f5718fc0f8885e1aacd855cda9f6525c96e98ab5182b7",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-ubuntu.inputs.json",
+      "inputs_sha256": "6caedd674e81c7a069d368d1fa3d40c58267290df6eb1169edcf94d9b8f6e93a",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/parser-green-ubuntu",
+      "binary_sha256": "3ee79bde9f1824ce4d3e96bca3c8aa0c01c193c96ddfc21ef0cf255de850a5a9",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-ubuntu.stdout.log",
+      "stdout_sha256": "f6b636e2ab96e1a268eee89a2ac8cc7977f50e315a681857c5a1e43a305b069b",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-parser-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\parser-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-windows.envelope.json",
+      "envelope_sha256": "d25d86d04aebcae6f12067e80d8337be99a814be7eea8dfe4c946d6520df44bf",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-windows.inputs.json",
+      "inputs_sha256": "19916c81a507c9f6e8064507ce34d6e06a55a8269c65a464547b7e94149cb1a7",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/parser-green-windows.exe",
+      "binary_sha256": "ae5567c4b2a00f465b9e9b9904195920408a276566b07d6947eb9e0219736e14",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-windows.stdout.log",
+      "stdout_sha256": "31e765561ad7e14ae4da94507be864425a21b7a9d6add17dd61ca3277a30006a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-parser-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-semantic-attempt2-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\semantic-attempt2-windows.exe",
+        "repeat_identity_is_explicit_and_does_not_capture_nested_seed_calls",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-attempt2-windows.envelope.json",
+      "envelope_sha256": "501db1389b03291ecd9a84e730adf645a58437b7e197ace51348eacfc4b600ca",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-attempt2-windows.inputs.json",
+      "inputs_sha256": "8de3d86e1a6f814e56b8bfe50f8ca5c9713d7c2df8aa19a5a7dc46d0ece16447",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--6d0661070552.snapshot",
+        "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--tests--array_repeat.rs--0456255e2198.snapshot",
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--cd58396004c2.snapshot",
+        "crates/anvl-semantic/tests/semantic_graph.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--ea394576424d.snapshot",
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--28f4cc6611c5.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--30c93559bd54.snapshot",
+        "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--4078e9fdae56.snapshot",
+        "crates/anvl-type/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--8170d9b0a301.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/semantic-attempt2-windows.exe",
+      "binary_sha256": "8f21d66f2b4d09852670fbedccee8fc7a82a39c4391ad792c478de8f87b1f780",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-attempt2-windows.stdout.log",
+      "stdout_sha256": "a06f28448a7b787963ec3eb17c4331efc3db6340a067448a331d71861d9c394e",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-attempt2-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-semantic-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 30,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/semantic-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-ubuntu.envelope.json",
+      "envelope_sha256": "b78c19d2d9eb13001e79ab9d87c4219a7959fceec0510f1e7ce02ea6b6f32ff9",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-ubuntu.inputs.json",
+      "inputs_sha256": "940f3df060d6fd761a7f1b91d51af5eac67876bff49fe0d8130a26d63fe7ada4",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/semantic-green-ubuntu",
+      "binary_sha256": "b17456ada6f969f33a438d246487a3f422cfb58c6525d1b0643d767979cfcda4",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-ubuntu.stdout.log",
+      "stdout_sha256": "e1add561b19a0ca5cfece74c173fa9f0bcf19f05b246ec35659e6f8819023cd1",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-semantic-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 30,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\semantic-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-windows.envelope.json",
+      "envelope_sha256": "d01fd1a885b119734191d43dc557463550f5222040039193a48ed4f876e3842a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-windows.inputs.json",
+      "inputs_sha256": "57d9deba90d2cf396f472685c65562f7dd3f8099c3b3d8b8dff8ddcb434ea2c9",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/semantic-final-windows.exe",
+      "binary_sha256": "e4f2614a0aa4aafca829c4fec4d18cc8bcdaf6c3e28516b7b9dffd3f5c64820b",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-windows.stdout.log",
+      "stdout_sha256": "9accd22306ac53547192e37084266f620b2786e251a4e5153cab890439dadc99",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-semantic-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 30,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/semantic-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-ubuntu.envelope.json",
+      "envelope_sha256": "01cbef0faa3c7839e96cb64a62109b8a19637e34a4900d65679b2a08dab476b5",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-ubuntu.inputs.json",
+      "inputs_sha256": "c59fb4b6a040ef5911ae4383525c538d4d75b95f04b314c3c82c17e4ed9d93b0",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/semantic-green-ubuntu",
+      "binary_sha256": "b17456ada6f969f33a438d246487a3f422cfb58c6525d1b0643d767979cfcda4",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-ubuntu.stdout.log",
+      "stdout_sha256": "1f5b4c2e53f758a017f127b9767795ea439efe4d7e34d57160a304a6078ff1dd",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-semantic-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 30,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\semantic-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-windows.envelope.json",
+      "envelope_sha256": "58b8b184de8c99bf7c1b43839072f5380c27004e1a0dac1cb6e3f466684b2bb1",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-windows.inputs.json",
+      "inputs_sha256": "46a9402a8f5600224927d6c8fcc79a4d0f80100960884afa9abaee6099b853dd",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/semantic-green-windows.exe",
+      "binary_sha256": "c9b6c309396e30da88db560a4f66a7ebcba3f1c6a7c052ea5e9f9ec7a000e728",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-windows.stdout.log",
+      "stdout_sha256": "1f5b4c2e53f758a017f127b9767795ea439efe4d7e34d57160a304a6078ff1dd",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-semantic-red-windows",
+      "platform": "windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\semantic-red-windows.exe",
+        "repeat_identity_is_explicit_and_does_not_capture_nested_seed_calls",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-red-windows.envelope.json",
+      "envelope_sha256": "f2b2646576b0d16b1d49262760cf7112fc610526de8cd662d1b6afa19167ebe8",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-red-windows.inputs.json",
+      "inputs_sha256": "a0dc7058c25f13cd1c4cf6ca824dbbb05fc64ca8a92eba2e45fccac72007ef7e",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--src--lib.rs--6d0661070552.snapshot",
+        "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-elaborate--tests--array_repeat.rs--0456255e2198.snapshot",
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--src--lib.rs--0e96e7f88369.snapshot",
+        "crates/anvl-semantic/tests/semantic_graph.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-semantic--tests--semantic_graph.rs--ea394576424d.snapshot",
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot",
+        "crates/anvl-type/src/const_eval.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--const_eval.rs--28f4cc6611c5.snapshot",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--lib.rs--30c93559bd54.snapshot",
+        "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--src--ownership.rs--4078e9fdae56.snapshot",
+        "crates/anvl-type/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-type--tests--array_repeat.rs--2d4160bc9c27.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/semantic-red-windows.exe",
+      "binary_sha256": "0a424d8d4e4a90e2d159794042f1935800e5f841e2c98db041f0d4e60d9a28f5",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-red-windows.stdout.log",
+      "stdout_sha256": "b99e728244427169a220e4aa8067acd2b4f0c7dae447cbc27c1dca10cff957a4",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-semantic-red-windows.stderr.log",
+      "stderr_sha256": "f537e1db5fe0228382e7e75cd6b4379d0fc1634e70862254f47308d506fc3b11"
+    },
+    {
+      "label": "repeat-source-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/source-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-ubuntu.envelope.json",
+      "envelope_sha256": "54f82f1c681bcf3a224dc0b21b10c7bdd9513c0c3d6fb1072b84f3c937b4b88b",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-ubuntu.inputs.json",
+      "inputs_sha256": "097098173e3531b27e14d1dc3ee78b7c4dc51e25c2421f9b6cc30396a64f8572",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/source-green-ubuntu",
+      "binary_sha256": "c4c9085bc4114dec583b50eb1cb9f00b0b9cfb2a51dc827c8483d234bba3170c",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-ubuntu.stdout.log",
+      "stdout_sha256": "8b52e7a0ee26c0f1ecf5b4876e6504ae852e346470e2d293e8a402c607f02ecb",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-source-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\source-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-windows.envelope.json",
+      "envelope_sha256": "bd7598e1aae60c33c4ea0cce3dbd611ebb5ec4d5bbecc8f0df642c9af362f52b",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-windows.inputs.json",
+      "inputs_sha256": "2a61d1baf2a0f27958a6bb14a92f74644ccf7a40ef337100ce04a3cce82c1094",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/source-final-windows.exe",
+      "binary_sha256": "df27cadc997b7cecd2928c287dbbcbc7ca3951ea8f2475626c3a8bac766750df",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-windows.stdout.log",
+      "stdout_sha256": "7ea37eb8a359a8877ca6bc3ba7b1d1acd48c711841829388d76a7e6392a697a2",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-source-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/source-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-ubuntu.envelope.json",
+      "envelope_sha256": "ab3af9dbc8e3126c68eccf086df42f6d0769c696a872e8eaac14fc225963cb5e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-ubuntu.inputs.json",
+      "inputs_sha256": "7c9cf748f0bcb2a2f7eb85d5f27090dc0dd93766471a888a65705a102531bb5c",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/source-green-ubuntu",
+      "binary_sha256": "c4c9085bc4114dec583b50eb1cb9f00b0b9cfb2a51dc827c8483d234bba3170c",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-ubuntu.stdout.log",
+      "stdout_sha256": "8b52e7a0ee26c0f1ecf5b4876e6504ae852e346470e2d293e8a402c607f02ecb",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-source-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\source-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-windows.envelope.json",
+      "envelope_sha256": "ab39935e361ae7e5eb7414570c6b86019c5ff2a9063ef9df1eb73cbaf7f50abb",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-windows.inputs.json",
+      "inputs_sha256": "541282b44bc9938f4eb199dd26790c795174743ea31a638f1e7beb090333760b",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/source-green-windows.exe",
+      "binary_sha256": "9b8f88cb0bede23182dd8f9e9d3f2830a6f102d9e75a34d2902fb7a64e52be64",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-windows.stdout.log",
+      "stdout_sha256": "2a154523c95da10d8547a39844dfa7983d1886504329aced016cde6882a3dde5",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-source-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-types-final-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 32,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/types-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-ubuntu.envelope.json",
+      "envelope_sha256": "c02a78417a31d5fb7592e72ae354f5a3390adc30ab3a986d9963f8d5a5575d13",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-ubuntu.inputs.json",
+      "inputs_sha256": "e4743ffc230bdfa54044464a28721f2fa7ef142c2cb4c2958e60a1532fd10e73",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/types-green-ubuntu",
+      "binary_sha256": "f5af37fac05bc28ccafe9f4e1f696aef354d4d798b890e8835640d4e6a808516",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-ubuntu.stdout.log",
+      "stdout_sha256": "2e8171fb734e084f4a163480555829bc227dac7fb3209684b6ec3ba4e69e0960",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-types-final-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 32,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\types-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-windows.envelope.json",
+      "envelope_sha256": "a4125e43bc018112693b9af1914a8297c8720e351a9f708369bb601c4e942a20",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-windows.inputs.json",
+      "inputs_sha256": "144b0174d51ce283d35419ad926b6e0e73c9524100d04789a79f13d48256daad",
+      "shared_input_count": 349,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/array-repeat/types-final-windows.exe",
+      "binary_sha256": "aacb955776fee8ee952c275d95bef00aafa4f10bc10bbd5f4c5d83051fe87a9b",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-windows.stdout.log",
+      "stdout_sha256": "3d0b36c77659be1cb21c8fdd5632154d054dd1e66e612f6654339fc0356b9ac6",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-final-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-types-green-ubuntu",
+      "platform": "ubuntu",
+      "exit_code": 0,
+      "passed": 32,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/types-green-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-ubuntu.envelope.json",
+      "envelope_sha256": "8055788930303dc4f0bece20d68ec03ecdcebc931161352189f8c7662eb013ac",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-ubuntu.inputs.json",
+      "inputs_sha256": "55d838d461dfee305edda6ecb40f00ce7d9780cd0227dc14ca0667e4c59b5511",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/types-green-ubuntu",
+      "binary_sha256": "f5af37fac05bc28ccafe9f4e1f696aef354d4d798b890e8835640d4e6a808516",
+      "runner": "target/release/anvl-runner",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-ubuntu.stdout.log",
+      "stdout_sha256": "2e8171fb734e084f4a163480555829bc227dac7fb3209684b6ec3ba4e69e0960",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "repeat-types-green-windows",
+      "platform": "windows",
+      "exit_code": 0,
+      "passed": 32,
+      "failed": 0,
+      "ignored": 0,
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\types-green-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-windows.envelope.json",
+      "envelope_sha256": "deb692a9ada7f6c032556f8ad73ae8a3a0563347c4b79718275826b6623c058e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-windows.inputs.json",
+      "inputs_sha256": "78ac1f6d1eea1f34337e867a0a60a0cd440db303248e25c2b3c41d3709788506",
+      "shared_input_count": 349,
+      "source_overrides": {
+        "crates/anvl-syntax/tests/fixtures/all-syntax.anvl": "experiments/log-cli-001/decoder-evidence/array-repeat-archive/crates--anvl-syntax--tests--fixtures--all-syntax.anvl--7246abb83dc0.snapshot"
+      },
+      "binary": "target/log-cli-001/array-repeat/types-green-windows.exe",
+      "binary_sha256": "61fdc8df8429ba325c15c896d893bf648f75fff20938d21e7609f553823e94f0",
+      "runner": "target/release/anvl-runner.exe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-windows.stdout.log",
+      "stdout_sha256": "2e8171fb734e084f4a163480555829bc227dac7fb3209684b6ec3ba4e69e0960",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/repeat-types-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    }
+  ]
+}

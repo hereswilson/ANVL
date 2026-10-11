@@ -1,0 +1,17 @@
+
+thread 'empty_output_succeeds_without_a_write_or_flush' (67088) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:123:6:
+called `Result::unwrap()` on an `Err` value: Input(Invalid(HostRequestMismatch))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'every_io_failure_is_terminal_without_an_implicit_retry_or_flush' (274940) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:123:6:
+called `Result::unwrap()` on an `Err` value: Input(Invalid(HostRequestMismatch))
+
+thread 'failure_after_an_accepted_prefix_stops_without_repeating_committed_bytes' (187212) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:123:6:
+called `Result::unwrap()` on an `Err` value: Input(Invalid(HostRequestMismatch))
+
+thread 'full_4096_byte_output_includes_the_final_byte_once' (256440) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:123:6:
+called `Result::unwrap()` on an `Err` value: Input(Invalid(HostRequestMismatch))
+
+thread 'partial_write_retries_only_the_unaccepted_suffix_on_each_channel' (56680) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:123:6:
+called `Result::unwrap()` on an `Err` value: Input(Invalid(HostRequestMismatch))
+

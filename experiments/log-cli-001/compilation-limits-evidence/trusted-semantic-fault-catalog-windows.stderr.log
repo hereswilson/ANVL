@@ -1,0 +1,7 @@
+
+thread 'alias_preserves_bodyless_signature_content_and_transitive_dependencies' (104812) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:429:9:
+assertion `left == right` failed
+  left: "1eec5ae5aba3e574e85abfebe2b463bf57ab46dae1b00f74c8dbc75fb4af0d97"
+ right: "e841c4c7aa9b23369c6cfa6377e3b3f027915f1eb3f05ce40d3149eba0789b73"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

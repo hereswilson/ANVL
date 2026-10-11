@@ -1,0 +1,17 @@
+
+running 11 tests
+test causal_output_limit_is_reported_without_hiding_the_cycle ... ok
+test checked_failures_are_primary_and_do_not_cascade ... ok
+test cycles_emit_one_stable_causal_diagnostic_per_component ... ok
+test evaluates_copy_aggregates_and_all_variant_shapes ... ok
+test evaluates_typed_scalars_generated_boundaries_and_short_circuiting ... ok
+test every_generated_integer_boundary_matches_independent_bounds ... ok
+test forbidden_subtrees_still_participate_in_syntactic_cycle_discovery ... ok
+test forward_imported_and_diamond_dependencies_are_order_independent ... ok
+test rejects_forbidden_or_non_copy_constants_and_suppresses_dependents ... ok
+test remaining_operator_families_and_ieee_edges_evaluate ... ok
+test target_width_and_each_deterministic_limit_are_explicit ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

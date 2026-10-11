@@ -1,0 +1,407 @@
+{
+  "id": "cpp",
+  "name": "C++",
+  "version_scope": "Established C++20/23 mechanisms; rolling working-draft pages may contain later proposals. Earlier executable evidence G++ 13.3 C++20 is inherited.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "C++ class model",
+      "url": "https://eel.is/c++draft/class",
+      "inspected": "Construction, destruction, access, inheritance, virtual functions and layout.",
+      "limits": "Rolling draft, selected mechanisms, not release-support certification."
+    },
+    {
+      "id": "S2",
+      "title": "C++ statements",
+      "url": "https://eel.is/c++draft/stmt",
+      "inspected": "Selection, iteration, return and coroutine statement grammar.",
+      "limits": "No scheduler or cancellation policy inferred."
+    },
+    {
+      "id": "S3",
+      "title": "Lambda expressions",
+      "url": "https://eel.is/c++draft/expr.prim.lambda",
+      "inspected": "Capture, closure objects and generic lambdas.",
+      "limits": "No lifetime safety for arbitrary reference captures."
+    },
+    {
+      "id": "S4",
+      "title": "Exception cleanup",
+      "url": "https://eel.is/c++draft/except.ctor",
+      "inspected": "Completed subobject destruction and unwinding order.",
+      "limits": "Not rollback of effects or cleanup on all exits."
+    },
+    {
+      "id": "S5",
+      "title": "Termination",
+      "url": "https://eel.is/c++draft/except.terminate",
+      "inspected": "Second exception and terminal paths.",
+      "limits": "Implementation choices remain on some paths."
+    },
+    {
+      "id": "S6",
+      "title": "Atomic constraints",
+      "url": "https://eel.is/c++draft/temp.constr.atomic",
+      "inspected": "Constraint identity and no-diagnostic cases.",
+      "limits": "Not general logical implication."
+    },
+    {
+      "id": "S7",
+      "title": "Clang constant interpreter",
+      "url": "https://clang.llvm.org/docs/ConstantInterpreter.html",
+      "inspected": "Bytecode/direct evaluation architecture and limitations.",
+      "limits": "Implementation design, no benchmark here."
+    },
+    {
+      "id": "S8",
+      "title": "Modules",
+      "url": "https://eel.is/c++draft/module",
+      "inspected": "Module units, imports and export boundaries.",
+      "limits": "Not dependency solver or ABI stability."
+    },
+    {
+      "id": "S9",
+      "title": "Inherited C++ screening",
+      "url": "../../languages/cpp.md",
+      "inspected": "Dated cleanup, unique ownership and constexpr probes.",
+      "limits": "Not rerun; broader runtime/library surface unresolved."
+    },
+    {
+      "id": "S10",
+      "title": "Vector overview",
+      "url": "https://eel.is/c++draft/vector.overview",
+      "inspected": "Contiguous sequence, dynamic storage and operation complexity.",
+      "limits": "Rolling draft; allocator/lifetime details require per-API review."
+    },
+    {
+      "id": "S11",
+      "title": "Map overview",
+      "url": "https://eel.is/c++draft/map.overview",
+      "inspected": "Ordered associative container and comparator contract.",
+      "limits": "Not all containers."
+    },
+    {
+      "id": "S12",
+      "title": "Unordered set overview",
+      "url": "https://eel.is/c++draft/unord.set.overview",
+      "inspected": "Hash-based unique keys and container requirements.",
+      "limits": "Hash complexity is workload-sensitive."
+    },
+    {
+      "id": "S13",
+      "title": "Strings",
+      "url": "https://eel.is/c++draft/strings",
+      "inspected": "Character traits, owning strings, nonowning views and overlap preconditions.",
+      "limits": "Code-unit storage not complete Unicode processing."
+    },
+    {
+      "id": "S14",
+      "title": "Numerics overview",
+      "url": "https://eel.is/c++draft/numerics.general",
+      "inspected": "Numeric-library families and precision components.",
+      "limits": "No arbitrary-precision or reproducibility guarantee inferred."
+    },
+    {
+      "id": "S15",
+      "title": "Threads",
+      "url": "https://eel.is/c++draft/thread",
+      "inspected": "Threads, jthread stop requests/join, locks and synchronization.",
+      "limits": "Stop request is cooperative; no runtime benchmark."
+    },
+    {
+      "id": "S16",
+      "title": "Type information",
+      "url": "https://eel.is/c++draft/type.info",
+      "inspected": "Runtime type identity interface.",
+      "limits": "Not arbitrary runtime source evaluation."
+    },
+    {
+      "id": "S17",
+      "title": "Metaprogramming",
+      "url": "https://eel.is/c++draft/meta",
+      "inspected": "Type traits, reflection-query families and compile-time construction.",
+      "limits": "Later rolling-draft reflection is not assumed in C++20/23 or every compiler."
+    },
+    {
+      "id": "S18",
+      "title": "I/O overview",
+      "url": "https://eel.is/c++draft/input.output.general",
+      "inspected": "Stream/file and filesystem library scope.",
+      "limits": "Networking/database integrations separate."
+    },
+    {
+      "id": "S19",
+      "title": "CMake tutorial",
+      "url": "https://cmake.org/cmake/help/latest/guide/tutorial/index.html",
+      "inspected": "Build/test/install/package workflow.",
+      "limits": "External tooling, not one universal C++ dependency resolver."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Expressions, declarations, functions and control.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops and early exits.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Struct/union records; variant/matching library details unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Vector, ordered map and unordered set families.",
+      "sources": [
+        "S10",
+        "S11",
+        "S12"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Owning strings/views; Unicode algorithms not implied.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Numeric library families; arbitrary precision unreviewed.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Capturing and generic lambdas.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Coroutine yield machinery; complete range library unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Lambda defaults/packs; full call ergonomics unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Construction, private members and composition.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Member functions; property/extension bundle incomplete.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Abstract classes and constraints; behavioral laws unchecked.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Virtual dispatch; plugin ABI needs separate qualification.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Multiple inheritance and overriding.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Templates/generic lambdas and constraints.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nullable pointers/unions; narrowing not automatically safe.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Constraint/type computation mechanisms; no general proof solver.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules/import/export and class access.",
+      "sources": [
+        "S8",
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Move/owner idioms; aliases not generally checked.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Destructors clean completed objects during ordinary unwinding.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Owned/shared idioms; arbitrary cycle collection unqualified.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Layout/native controls; complete atomics/FFI review outstanding.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exception propagation and handlers; terminal exceptions differ.",
+      "sources": [
+        "S2",
+        "S4",
+        "S5"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Constraints are type predicates, not effect/authority proofs.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Coroutines plus jthread stop/join; universal scheduler absent.",
+      "sources": [
+        "S2",
+        "S15"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Threads, locks and synchronization; races remain possible.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Constant interpreter/templates; full reflection version split unreviewed.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "RTTI/type traits; broader reflection only later rolling draft.",
+      "sources": [
+        "S16",
+        "S17"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Streams/files/filesystem; network/DB integrations separate.",
+      "sources": [
+        "S18"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "External build/package tools; ABI ecosystem not unified.",
+      "sources": [
+        "S19"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Constant-evaluation diagnostics/probes; full workflow unreviewed.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native control inherited; target/ABI matrix not qualified.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Object lifetime, generic programming and direct representation offer composable abstractions, but language capability is distinct from a safe API contract [S1,S6].",
+    "implementation": "Clang separates reusable constant-function bytecode from one-use evaluation [S7]. Four prior cleanup cases at O0/O2 and negative controls remain inherited evidence [S9].",
+    "strengths": "Partial-construction cleanup and explicit ownership transfer address resources beyond memory; constrained APIs can expose assumptions [S1,S4,S6].",
+    "tradeoffs": "Overload/constraint identity can make apparently equivalent APIs differ. Specialization, compiler work, unsafe aliasing and ABI evolution need separate measurements [S6,S7,S9].",
+    "boundary": "Worked case: constructing field A succeeds and field B throws. A is destroyed although the containing object's destructor never runs. If a destructor throws during unwinding, termination replaces normal recovery; neither case rolls back external writes [S4,S5]. A string_view borrows storage; owning string mutation/destruction can invalidate it even though the view type still exists [S13]. A stop request is not forced termination [S15].",
+    "alternatives": "Compare explicit Result plus cleanup, scope-bound owners, and generated cleanup plans. Compare shared implementations to specialization instead of assuming zero overhead [S9].",
+    "anvl_action": "B3/B4/B5/B6 own F07/F12/F15/F19/F20/F23/F28 before public callable/resource APIs; B7 contains foreign unwinding. Retain accepted ANVL contracts pending evidence [S9].",
+    "experiment": "B6 resource consumer: independent acquire/release history with partial initialization, callback escape, failed release and supported cancellation; B10 measures code/build/runtime costs only for matching behavior [S9].",
+    "ai_native": "B8: diagnostic specificity and visible resource contracts can help repair, but an agent must not infer safety from valid templates or hide specialization cost [S6,S7]. No comparative AI study here.",
+    "open_questions": "Narrow container pages resolved full-page fetch failure. Scoped core/library/tooling coverage is documented. Contracts and later reflection need version/compiler gates; complete package ABI compatibility, recovery and agent productivity remain consumer-specific validation [S10,S17,S19]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

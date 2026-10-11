@@ -1,0 +1,694 @@
+{
+  "id": "swift-kotlin-library-platform-review-020",
+  "checkpoint": "020",
+  "reviewed_on": "2026-10-04",
+  "status": "author_frozen_pending_independent_review",
+  "scope": {
+    "languages": [
+      "swift",
+      "kotlin"
+    ],
+    "families": [
+      "F30"
+    ],
+    "exact_question_ids": [
+      "F30.archives",
+      "F30.atomic_file_replace",
+      "F30.buffered_io",
+      "F30.calendar_timezones",
+      "F30.cli_arguments",
+      "F30.compression",
+      "F30.configuration",
+      "F30.cryptography",
+      "F30.csv",
+      "F30.database",
+      "F30.database_driver_api",
+      "F30.database_transactions",
+      "F30.directory_walk",
+      "F30.dns",
+      "F30.embedded_database",
+      "F30.file_watching",
+      "F30.files",
+      "F30.hashing",
+      "F30.http",
+      "F30.http_client",
+      "F30.http_cookies",
+      "F30.http_pooling",
+      "F30.http_redirects",
+      "F30.http_server",
+      "F30.http_streaming",
+      "F30.http_timeouts",
+      "F30.json",
+      "F30.logging",
+      "F30.metrics",
+      "F30.monotonic_clock",
+      "F30.paths",
+      "F30.processes",
+      "F30.randomness",
+      "F30.secure_random",
+      "F30.serialization",
+      "F30.sockets",
+      "F30.subprocess_pipes",
+      "F30.tcp",
+      "F30.temporary_files",
+      "F30.time",
+      "F30.tls",
+      "F30.toml",
+      "F30.udp",
+      "F30.url_processing",
+      "F30.websockets",
+      "F30.xml"
+    ],
+    "questions_per_language": 46,
+    "total_question_language_pairs": 92,
+    "scope_confirmation": "Initial owner byte hashes and all 46 IDs matched immutable020 before edits. Nine prior Swift/Kotlin receipt scopes had no F30 exact-ID overlap. One inherited Swift files claim received fresh review; no inherited Kotlin claim or previous unknown resolution.",
+    "partition": {
+      "new_classifications": 91,
+      "new_explicit_classifications": 91,
+      "new_investigated_unknowns": 0,
+      "inherited_classifications_revalidated": 1,
+      "prior_unknown_resolutions": 0,
+      "inherited_label_corrections": 0
+    },
+    "per_language": {
+      "swift": {
+        "questions": 46,
+        "new_classified_ids": [
+          "F30.archives",
+          "F30.atomic_file_replace",
+          "F30.buffered_io",
+          "F30.calendar_timezones",
+          "F30.cli_arguments",
+          "F30.compression",
+          "F30.configuration",
+          "F30.cryptography",
+          "F30.csv",
+          "F30.database",
+          "F30.database_driver_api",
+          "F30.database_transactions",
+          "F30.directory_walk",
+          "F30.dns",
+          "F30.embedded_database",
+          "F30.file_watching",
+          "F30.hashing",
+          "F30.http",
+          "F30.http_client",
+          "F30.http_cookies",
+          "F30.http_pooling",
+          "F30.http_redirects",
+          "F30.http_server",
+          "F30.http_streaming",
+          "F30.http_timeouts",
+          "F30.json",
+          "F30.logging",
+          "F30.metrics",
+          "F30.monotonic_clock",
+          "F30.paths",
+          "F30.processes",
+          "F30.randomness",
+          "F30.secure_random",
+          "F30.serialization",
+          "F30.sockets",
+          "F30.subprocess_pipes",
+          "F30.tcp",
+          "F30.temporary_files",
+          "F30.time",
+          "F30.tls",
+          "F30.toml",
+          "F30.udp",
+          "F30.url_processing",
+          "F30.websockets",
+          "F30.xml"
+        ],
+        "new_unknown_ids": [],
+        "inherited_classified_ids": [
+          "F30.files"
+        ],
+        "prior_unknown_resolutions": [],
+        "support_counts": {
+          "standard_library": 14,
+          "partial": 22,
+          "third_party": 7,
+          "platform_api": 3
+        }
+      },
+      "kotlin": {
+        "questions": 46,
+        "new_classified_ids": [
+          "F30.archives",
+          "F30.atomic_file_replace",
+          "F30.buffered_io",
+          "F30.calendar_timezones",
+          "F30.cli_arguments",
+          "F30.compression",
+          "F30.configuration",
+          "F30.cryptography",
+          "F30.csv",
+          "F30.database",
+          "F30.database_driver_api",
+          "F30.database_transactions",
+          "F30.directory_walk",
+          "F30.dns",
+          "F30.embedded_database",
+          "F30.file_watching",
+          "F30.files",
+          "F30.hashing",
+          "F30.http",
+          "F30.http_client",
+          "F30.http_cookies",
+          "F30.http_pooling",
+          "F30.http_redirects",
+          "F30.http_server",
+          "F30.http_streaming",
+          "F30.http_timeouts",
+          "F30.json",
+          "F30.logging",
+          "F30.metrics",
+          "F30.monotonic_clock",
+          "F30.paths",
+          "F30.processes",
+          "F30.randomness",
+          "F30.secure_random",
+          "F30.serialization",
+          "F30.sockets",
+          "F30.subprocess_pipes",
+          "F30.tcp",
+          "F30.temporary_files",
+          "F30.time",
+          "F30.tls",
+          "F30.toml",
+          "F30.udp",
+          "F30.url_processing",
+          "F30.websockets",
+          "F30.xml"
+        ],
+        "new_unknown_ids": [],
+        "inherited_classified_ids": [],
+        "prior_unknown_resolutions": [],
+        "support_counts": {
+          "platform_api": 36,
+          "partial": 2,
+          "standard_library": 2,
+          "third_party": 6
+        }
+      }
+    },
+    "inherited_scope_refinement": "Swift F30.files retains standard_library but replaces the broad Foundation summary with concrete file operations and explicit host authority/target limits."
+  },
+  "timing": {
+    "started_utc": "2026-10-04 00:03:17 UTC",
+    "content_freeze_utc": "2026-10-04 00:19:10 UTC",
+    "receipt_prepared_utc": "2026-10-04 00:20:24 UTC",
+    "author_research_and_owner_seconds": 953,
+    "receipt_and_admission_seconds": 74,
+    "total_through_receipt_preparation_seconds": 1027,
+    "boundary": "Observed wall intervals. Author phase includes reading, failed-source routes, drafting, scoped apply_patch and cheap admission. Receipt write/hash/handoff overhead is reported separately after the frozen write. No time comparison or runtime performance inference."
+  },
+  "method": [
+    "Read current matrix README/campaign, exact questions, language record/detail sources and immutable020. Every F30 question was answered separately; no title-only availability or language-expressibility construction.",
+    "Documentary profiles: Swift 5.7+ clocks/Swift 4 Codable; dated 2026-10-04 rolling Foundation/corelibs and SwiftNIO 2 source; current Apple API contracts; named separately installed packages. Kotlin 2.4 common APIs versus Kotlin/JVM on JDK 21; kotlinx.serialization 1.12.0-RC is explicitly provisional. GRDB 7.11.1, TomlJ 2.1.1, Vapor 4 and CSV 1.14.2-SNAPSHOT are source-declared scopes, not installed versions.",
+    "Foundation distribution APIs, Apple OS frameworks, externally installed Apple/Swift Server packages and independent third-party libraries remain distinct. External first-party/conditional mechanisms use partial; JVM APIs are platform_api, not common Kotlin guarantees.",
+    "Sources shared across exact questions were reused. Source access failure was not treated as absence. Direct PowerShell web fetching was blocked, so the available web reader/indexed primary passages supplied evidence; nothing was installed.",
+    "Counterexamples retained: non-atomic Foundation DOS fallback; implementation-specific ATOMIC_MOVE replacement; cookie persistence versus browser policy; raw JSSE hostname verification; NIOSSL inspected tlsv1 minimum; soft connection caps; JSON numeric limits; throwing versus crashing CSV iteration; JDBC active-close uncertainty; interrupted H2 embedded I/O.",
+    "No runtime, tests, package builds, provider benchmarks, fresh consumer implementation audits or automatic ANVL adoption. Only read-only language_matrix.py --summary structural admission was run."
+  ],
+  "source_accounting": {
+    "swift": {
+      "original_source_objects": 154,
+      "appended_source_objects": 52,
+      "cited_source_entries": 54,
+      "reused_cited_ids": [
+        "D131",
+        "D153"
+      ],
+      "appended_ids": [
+        "D155",
+        "D156",
+        "D157",
+        "D158",
+        "D159",
+        "D160",
+        "D161",
+        "D162",
+        "D163",
+        "D164",
+        "D165",
+        "D166",
+        "D167",
+        "D168",
+        "D169",
+        "D170",
+        "D171",
+        "D172",
+        "D173",
+        "D174",
+        "D175",
+        "D176",
+        "D177",
+        "D178",
+        "D179",
+        "D180",
+        "D181",
+        "D182",
+        "D183",
+        "D184",
+        "D185",
+        "D186",
+        "D187",
+        "D188",
+        "D189",
+        "D190",
+        "D191",
+        "D192",
+        "D193",
+        "D194",
+        "D195",
+        "D196",
+        "D197",
+        "D198",
+        "D199",
+        "D200",
+        "D201",
+        "D202",
+        "D203",
+        "D204",
+        "D205",
+        "D206"
+      ],
+      "selected_sections": "Individual source records record the actual selected API/source sections. Existing records are unchanged; reused clock and Codable sections were freshly read. Whole APIs/provider codebases were not audited."
+    },
+    "kotlin": {
+      "original_source_objects": 166,
+      "appended_source_objects": 49,
+      "cited_source_entries": 49,
+      "reused_cited_ids": [],
+      "appended_ids": [
+        "D167",
+        "D168",
+        "D169",
+        "D170",
+        "D171",
+        "D172",
+        "D173",
+        "D174",
+        "D175",
+        "D176",
+        "D177",
+        "D178",
+        "D179",
+        "D180",
+        "D181",
+        "D182",
+        "D183",
+        "D184",
+        "D185",
+        "D186",
+        "D187",
+        "D188",
+        "D189",
+        "D190",
+        "D191",
+        "D192",
+        "D193",
+        "D194",
+        "D195",
+        "D196",
+        "D197",
+        "D198",
+        "D199",
+        "D200",
+        "D201",
+        "D202",
+        "D203",
+        "D204",
+        "D205",
+        "D206",
+        "D207",
+        "D208",
+        "D209",
+        "D210",
+        "D211",
+        "D212",
+        "D213",
+        "D214",
+        "D215"
+      ],
+      "selected_sections": "Individual source records record the actual selected API/source sections. Existing records are unchanged; reused clock and Codable sections were freshly read. Whole APIs/provider codebases were not audited."
+    },
+    "total_cited_entries": 103,
+    "unique_cited_urls": 103,
+    "total_appended_objects": 101,
+    "total_reused_cited_objects": 2,
+    "limits": "Counts are cited source entries/URLs, not full pages or providers audited. Rolling sources were inspected on the stated date, not pinned installed binaries. Selected method contracts and implementation branches support bounded claims. An inaccessible related document was not silently counted as inspected.",
+    "groups": [
+      {
+        "scope": "Swift filesystem/process/formats",
+        "source_ids": [
+          "D155",
+          "D156",
+          "D157",
+          "D158",
+          "D160",
+          "D161",
+          "D163",
+          "D159",
+          "D182",
+          "D191",
+          "D183",
+          "D184",
+          "D189",
+          "D190",
+          "D203",
+          "D204",
+          "D205",
+          "D206"
+        ],
+        "challenge": "Permissions and lexical paths are not authority grants; atomic visibility differs from durability; parser success differs from schema validation or allocation bounds."
+      },
+      {
+        "scope": "Swift networking",
+        "source_ids": [
+          "D169",
+          "D170",
+          "D198",
+          "D171",
+          "D172",
+          "D165",
+          "D166",
+          "D167",
+          "D168",
+          "D173",
+          "D174",
+          "D177",
+          "D175",
+          "D176"
+        ],
+        "challenge": "Corelibs versus Darwin; NIO framing versus message/session limits; body abandonment/cancellation versus completed cleanup; pool soft limit versus hard concurrency."
+      },
+      {
+        "scope": "Swift persistence/observability/time",
+        "source_ids": [
+          "D179",
+          "D180",
+          "D181",
+          "D131",
+          "D192",
+          "D200",
+          "D201",
+          "D193",
+          "D194",
+          "D196",
+          "D188",
+          "D199",
+          "D186",
+          "D187",
+          "D185"
+        ],
+        "challenge": "Driver interface versus installed engine; interrupt/transaction boundaries; clock/zone/entropy scope; provider aggregation and cardinality."
+      },
+      {
+        "scope": "Kotlin/JVM JDK21 filesystem/process/network",
+        "source_ids": [
+          "D167",
+          "D172",
+          "D168",
+          "D169",
+          "D170",
+          "D171",
+          "D173",
+          "D212",
+          "D174",
+          "D175",
+          "D176",
+          "D177",
+          "D215",
+          "D205",
+          "D178",
+          "D179",
+          "D204",
+          "D206",
+          "D180",
+          "D181",
+          "D200"
+        ],
+        "challenge": "JDK/provider profile only; loss and rescan, partial I/O, infinite waits, asynchronous cleanup, explicit HTTPS identity and cookie policy."
+      },
+      {
+        "scope": "Kotlin formats/persistence/provider APIs",
+        "source_ids": [
+          "D192",
+          "D193",
+          "D196",
+          "D214",
+          "D201",
+          "D188",
+          "D189",
+          "D213",
+          "D182",
+          "D183",
+          "D198",
+          "D194"
+        ],
+        "challenge": "RC/snapshot versus stable release, typed conversion versus schema compatibility, safe XML configuration, archive extraction policy, engine interruption."
+      },
+      {
+        "scope": "Kotlin clocks/security/metrics",
+        "source_ids": [
+          "D209",
+          "D203",
+          "D187",
+          "D185",
+          "D186",
+          "D184",
+          "D208",
+          "D191",
+          "D190",
+          "D199",
+          "D210",
+          "D211"
+        ],
+        "challenge": "Runtime-local deterministic sequences and elapsed clocks; zone-data versions; provider qualification; sampled gauges versus accumulated counters/export."
+      }
+    ]
+  },
+  "unresolved": [
+    {
+      "id": "swift:F30.buffered_io",
+      "classification": "partial",
+      "attempts": [
+        "Initial Foundation FileHandle/InputStream/OutputStream routes did not establish a unified buffered writer; the coordinator challenged that provider coverage before acceptance.",
+        "Inspected existing SwiftNIO provider's BufferedReader, BufferedWriter, FileSystemProtocol and FileHandleProtocol selected implementations/contracts. Named buffering and scoped flush/close are concrete; this replaces the unaccepted020 unknown, not a prior-checkpoint resolution.",
+        "Writer flush ignores the delegated byte count and clears only after success; arbitrary short-write repair and teardown error precedence were not established. Guessed raw/internal routes failed; the indexed official GitHub files supplied the cited sections."
+      ],
+      "consequence": "LOG has a real file-buffered candidate, not a portable all-stream guarantee. Preserve the explicit baseline until the selected handle's partial-I/O and cleanup behavior passes independent controls.",
+      "next_check": "Pin the concrete SystemFileHandle implementation; inspect/inject short writes, flush/close errors and cancellation, compare literal output bytes and descriptor ledger. No runtime or tests were executed."
+    },
+    {
+      "id": "swift:F30.udp",
+      "classification": "partial",
+      "attempts": [
+        "NIOPosix DatagramBootstrap documents addressed messages and lifecycle.",
+        "Guessed DatagramChannel source route failed; SocketChannel/Socket routes did not establish a truncation policy. The latter nonmatching search is not an absence proof."
+      ],
+      "consequence": "No full oversized-datagram delivery/truncation guarantee credited.",
+      "next_check": "Follow the actual pinned release's datagram receive implementation and oversized-payload regression test before LOG framing promotion."
+    },
+    {
+      "id": "swift:F30.toml",
+      "classification": "partial",
+      "attempts": [
+        "TOMLKit README provides parsing/encoding/value conversion and 0.5.0 install example.",
+        "Package.swift shows CTOML target/deployment but not format version; guessed vendored-header route failed."
+      ],
+      "consequence": "FORGE cannot accept a claimed precise TOML version without pinning the vendored parser/options.",
+      "next_check": "Resolve the pinned CTOML/toml++ version and compare TOML-version fixtures, preserving the concrete parser claim meanwhile."
+    },
+    {
+      "id": "recovered_source_routes",
+      "classification": "route_limits_not_feature_unknowns",
+      "attempts": [
+        "CookieManager JDK21 open/raw routes failed, but fresh official indexed CookieManager/CookieStore text established policy/store contracts.",
+        "GRDB transaction DocC and guessed raw guide routes failed; maintainer README and its rendered indexed copy supplied interruption/transaction scope.",
+        "Old guessed TomlJ 1.1.1 API/source routes failed; current maintainer main README explicitly declares 2.1.1, TOML1.1.0/1.0.0 modes and value mappings."
+      ],
+      "consequence": "No missing-page absence conclusions or credit for unread pages.",
+      "next_check": "At deployment pinning, revisit release-tagged docs/source rather than silently substituting current rolling behavior."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "B9/FORGE file and configuration admission",
+      "baseline": "Explicit file allowlist, byte buffer and hand-checked expected input/output; retain current authority gate.",
+      "alternatives": "Foundation file/URL APIs and Swift Configuration versus JDK21 NIO/Hoplite; JSON versus explicitly versioned TOML; no framework adoption.",
+      "independent_oracle": "Independent directory inventory and literal byte/digest fixture, not the candidate parser or watcher as its own oracle.",
+      "faults": [
+        "Symlink escapes allowed root",
+        "Cross-filesystem atomic move",
+        "Permission denial during replace",
+        "Watch overflow/coalescing",
+        "Malformed or oversized document",
+        "Temp cleanup after failure"
+      ],
+      "metrics": [
+        "Unexpected writes",
+        "Stale/missing entries after rescan",
+        "Peak buffered bytes",
+        "Orphaned temporary files",
+        "False configuration acceptance"
+      ],
+      "falsifier": "Any outside-root write, falsely reported atomic replacement, or accepted malformed input contradicting the selected fixture blocks promotion; successful parsing alone is insufficient."
+    },
+    {
+      "consumer": "LOG bounded transport and artifact transfer",
+      "baseline": "Existing explicit framing, destination policy, operation IDs and byte-count limits; process-pipe transport remains a control.",
+      "alternatives": "URLSession/NIO/AsyncHTTPClient/Vapor versus JDK21 HTTP/TCP/UDP; choose the minimum named provider needed by a real consumer.",
+      "independent_oracle": "External peer transcript and independent expected byte/operation ledger, including a peer that records effects after client cancellation.",
+      "faults": [
+        "Slow headers/body",
+        "Early response-body abandonment",
+        "Cross-origin redirect with credentials",
+        "Oversized datagram/frame/fragmented message",
+        "Pipe output fills both streams",
+        "Cancellation after peer commit"
+      ],
+      "metrics": [
+        "Peak queue/body bytes",
+        "Open descriptors/connections after cleanup",
+        "Duplicate peer effects",
+        "Forwarded secrets",
+        "Timeout overshoot",
+        "Pool concurrency versus configured soft limit"
+      ],
+      "falsifier": "A reported completed cancellation with a leaked connection, forbidden credential forwarding or unbounded assembly rejects the candidate guarantee; no claim that cancelling undoes remote work."
+    },
+    {
+      "consumer": "B8/LOG optional persistence and serialized replay",
+      "baseline": "Authoritative outcome log plus independent full rebuild; existing in-memory/file path remains baseline.",
+      "alternatives": "GRDB/SQLite versus JDBC plus selected driver/H2; keep database dependency optional until a consumer needs it.",
+      "independent_oracle": "Handwritten committed transaction/outcome table and separately parsed literal values; schema validator is not its own data-preservation oracle.",
+      "faults": [
+        "Exception before commit",
+        "Cancellation/interruption during I/O",
+        "Close active transaction",
+        "Driver absent",
+        "Busy writer",
+        "Crash after side effect before outcome record",
+        "Numeric round-trip boundary"
+      ],
+      "metrics": [
+        "Lost/duplicate committed outcomes",
+        "Unknown commit status",
+        "Recovery/rebuild mismatch",
+        "Trusted engine/driver footprint",
+        "Retained resources"
+      ],
+      "falsifier": "A committed-record mismatch, silent numeric corruption or cancellation claimed as rollback without provider evidence blocks promotion."
+    },
+    {
+      "consumer": "B6/M6 resource timing and LOG/FORGE observability",
+      "baseline": "External operation/release ledger, fixed label set, literal elapsed-time fixtures and deterministic simulation seed.",
+      "alternatives": "Swift Continuous/Suspending clocks and provider metrics versus Kotlin monotonic/JDK clocks and Micrometer; seeded PRNGs remain separate from secure bytes.",
+      "independent_oracle": "Independent wall/elapsed observations and bounded-cardinality ledger, not the candidate exporter or same PRNG implementation.",
+      "faults": [
+        "Wall-clock jump",
+        "System suspension",
+        "DST gap/overlap or tzdb change",
+        "Entropy failure",
+        "Meter label explosion",
+        "Gauge updates between scrapes",
+        "Exporter failure"
+      ],
+      "metrics": [
+        "Deadline misclassification",
+        "Invalid civil-time conversion",
+        "Unbounded meter count",
+        "Missing increments",
+        "Random-byte use after failure",
+        "Observer overhead"
+      ],
+      "falsifier": "If host-data changes alter a supposedly reproducible result, failed entropy is consumed, or dynamic labels defeat the budget, reject that scoped contract; no measurement was executed here."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-020.json",
+      "sha256": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347"
+    },
+    "canonicalization": "Baseline020 expands every non-ids claim field, including remaining; recursive ordinal-key compact UTF-8 JSON SHA256, arrays ordered. 564 outside cells, 320 original source objects/order and both captured metadata objects replay-match. The immutable baseline was not rewritten.",
+    "owners": {
+      "swift": {
+        "outside_count": 282,
+        "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+        "sha256": "123212e73bbb99af1a405044151360d75bb7fd48609ebd6e888c622c73978cf4",
+        "sources_sha256": "0e447aa51bcab42280025f639ef2117329a99b12bfcd6dfdd1922a0cfe8bc800",
+        "outside_match": true,
+        "source_order_match": true,
+        "sources_match": true,
+        "ids_match": true,
+        "metadata_match": true,
+        "before_sha256": "551968aa74dd5a7b40e18be09bd0bc8d45b14b6926f9e9bbca3db34fe56e8dce",
+        "bad_refs": [],
+        "count": 46,
+        "old_sources": 154,
+        "outside_sha256": "a988fe6c97d0afa65f8f21a032bb252e1c14b03bfc320a10467fdc328165aca9",
+        "baseline_ids_match": true
+      },
+      "kotlin": {
+        "outside_count": 282,
+        "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+        "sha256": "83b8790845c7c8ce3449232af5519089ce763e16d179c56db3b569893c7700a6",
+        "sources_sha256": "ed2886b0cbd57450b92148f850f4e060f85d52ec523f0493777b38148ad6e0ff",
+        "outside_match": true,
+        "source_order_match": true,
+        "sources_match": true,
+        "ids_match": true,
+        "metadata_match": true,
+        "before_sha256": "143a181a93d73fc4570e6c6e7609c78720d5e8da47b029961f3397d1f5774581",
+        "bad_refs": [],
+        "count": 46,
+        "old_sources": 166,
+        "outside_sha256": "9bf21dcc675f1993e7c09cc34d80f7aededb1f2fa4848d3b88369de81c7fd5d6",
+        "baseline_ids_match": true
+      }
+    }
+  },
+  "checks_performed": [
+    "Initial byte hash and 46-ID scope match before edits; nine earlier Swift/Kotlin receipts have no F30 exact-ID overlap.",
+    "Current JSON parse, all 92 exact IDs, unique claim IDs and source references pass.",
+    "Full-field outside-cell/source-prefix/source-order/captured-metadata replay matches baseline020.",
+    "Bundled Python -B tools/language_matrix.py --summary exits 0; this is structural documentary admission only.",
+    "Only the two assigned owners and this new receipt were written; no shared/generator/authority/runtime edits.",
+    "After scoped repair: JSON/exact IDs/references, 564 full-field outside cells, 320 original sources/order and metadata replay pass; Kotlin unchanged. Initial --summary result is not claimed as a post-repair rerun."
+  ],
+  "peer_review": {
+    "reviewer": "campaign_c_cpp_control_005",
+    "status": "pending_narrow_repair_readback",
+    "author_cannot_self_accept": true
+  },
+  "input_sha256": {
+    "research/language-matrix/details/swift.json": "123212e73bbb99af1a405044151360d75bb7fd48609ebd6e888c622c73978cf4",
+    "research/language-matrix/details/kotlin.json": "83b8790845c7c8ce3449232af5519089ce763e16d179c56db3b569893c7700a6"
+  },
+  "repairs": [
+    {
+      "trigger": "Independent C peer required Foundation atomic-temp precision; coordinator requested one existing-provider buffered-I/O challenge before final acceptance.",
+      "started_utc": "2026-10-04 00:24:00 UTC",
+      "owner_and_preservation_freeze_utc": "2026-10-04 00:26:22 UTC",
+      "research_owner_and_check_seconds": 142,
+      "receipt_prepared_utc": "2026-10-04 00:27:24 UTC",
+      "receipt_preparation_seconds": 62,
+      "exact_delta": [
+        "Swift F30.atomic_file_replace and newly appended D160 inspected field no longer require a sibling temporary file; FOUNDATION_FRAMEWORK replacement-directory branch retained.",
+        "Swift F30.buffered_io unknown to partial, with four appended provider sources D203-D206 and explicit partial-I/O/resource/cleanup limits; all other claims/source objects and Kotlin unchanged."
+      ],
+      "count_effect": "92 =91 new explicit classifications +0 investigated unknowns +1 inherited classification. This is revision of unaccepted020, not a prior unknown resolution.",
+      "previous_freeze": {
+        "swift": "6ea6d7550bbc86ad7e5ca0ae39d730165c3a5b98e66a1d2bfd7bc0cf9f2f503e",
+        "kotlin": "83b8790845c7c8ce3449232af5519089ce763e16d179c56db3b569893c7700a6",
+        "receipt": "9ce1541bcada2f026b56933ed1149dbb06b44996fd5bc2a13bdcc62ef4af3bcf"
+      },
+      "source_scope": "Fresh exact D160 createProtectedTemporaryFile branch; four selected SwiftNIO source files, not all implementation/tests. No installs or runtime.",
+      "limits": "Existing initial author/receipt timings remain historical; this repair is separate from the162-second RI peer review. Final write/hash/handoff overhead is reported outside this self-bound receipt."
+    }
+  ]
+}

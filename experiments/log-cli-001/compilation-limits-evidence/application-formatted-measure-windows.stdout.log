@@ -1,0 +1,13 @@
+
+running 1 test
+test measure_complete_two_record_controller_replay ... MEASURE,W32,compile,1228352300,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873
+MEASURE,W32,Reference_compile_admit_replay_validate,2970690600,4226529733,440693620,live_delta=2413797
+MEASURE,W32,Ssa_compile_admit_replay_validate,1970922400,1176028487,427863080,live_delta=2413797
+MEASURE,W64,compile,1229465500,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873
+MEASURE,W64,Reference_compile_admit_replay_validate,2965262700,4226403977,440692120,live_delta=2410949
+MEASURE,W64,Ssa_compile_admit_replay_validate,1983058600,1176049275,427861580,live_delta=2410949
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 24.62s
+
+

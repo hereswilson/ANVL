@@ -44,7 +44,7 @@ try {
         operation = [ordered]@{ kind = "literal"; value = [ordered]@{ kind = "unit" } }
     }
     $graph = [ordered]@{
-        schema = "anvl-tsg-exec/0.2"
+schema = "anvl-tsg-exec/0.3"
         nodes = @($node)
         definitions = @([ordered]@{
             subject = $digest
@@ -78,6 +78,15 @@ try {
     Assert-Valid "valid-value" $value $valueSchema
     Assert-Valid "valid-observation" $observation $observationSchema
 
+    $repeat = $graph | ConvertTo-Json -Depth 30 | ConvertFrom-Json -AsHashtable
+    $repeat.nodes[0].operation = @{ kind = 'array_repeat'; seed = 0; length = 3 }
+    Assert-Valid 'repeat-operation-roles' $repeat $graphSchema
+    $repeat.nodes[0].operation.Remove('seed')
+    Assert-Invalid 'repeat-missing-seed' $repeat $graphSchema
+    $oldVersion = $graph | ConvertTo-Json -Depth 30 | ConvertFrom-Json -AsHashtable
+    $oldVersion.schema = 'anvl-tsg-exec/0.2'
+    Assert-Invalid 'old-executable-version' $oldVersion $graphSchema
+
     $unknownOperation = $graph | ConvertTo-Json -Depth 30 | ConvertFrom-Json -AsHashtable
     $unknownOperation.nodes[0].operation.kind = "future_operation"
     Assert-Invalid "unknown-operation" $unknownOperation $graphSchema
@@ -102,4 +111,4 @@ finally {
     Remove-Item -LiteralPath $tempRoot -Force
 }
 
-Write-Host "Runtime schemas verified: representative graph/value/observation accepted and five fail-closed mutations rejected."
+Write-Host "Runtime schemas verified: graph/value/observation and repeat roles accepted; seven fail-closed mutations rejected. Structural schema checks do not admit graph semantics."

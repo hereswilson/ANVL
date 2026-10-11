@@ -1,0 +1,86 @@
+..FFFFFFFFF....
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required) (control=7)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 52, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_oracle_review_and_bound_fault_evidence_are_required (__main__.ReceiptTests.test_oracle_review_and_bound_fault_evidence_are_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 55, in test_oracle_review_and_bound_fault_evidence_are_required
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.061s
+
+FAILED (failures=9)

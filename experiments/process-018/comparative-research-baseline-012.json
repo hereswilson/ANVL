@@ -1,0 +1,1234 @@
+{
+  "schema": "anvl-comparative-research-baseline/1",
+  "checkpoint": "012",
+  "captured_on": "2026-10-03T19:54:59.212714+00:00",
+  "purpose": "Immutable pre-edit scoped facts and outside/source preservation digests. Never refresh to hide drift.",
+  "canonicalization": "SHA256 of UTF-8 JSON sorted keys, compact separators, ensure_ascii=false, no trailing newline. Expanded claims exclude ids; source objects retain original order.",
+  "owners": {
+    "research/language-matrix/details/c.json": {
+      "before_sha256": "3780259f6937c78daa9f08b3209039f11e747adb135d6cdf2bda4de2f32c1496",
+      "scoped_families": [
+        "F23.",
+        "F24.",
+        "F25.",
+        "F26.",
+        "F27."
+      ],
+      "scoped_before": {},
+      "outside_cell_count": 227,
+      "outside_cells_sha256": "eae0f538b8509ca300f8ba87c18fc296ae424e5d5b9220cda1e5e573bbabfbe7",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103",
+        "D104",
+        "D105",
+        "D106",
+        "D107",
+        "D108",
+        "D109",
+        "D110",
+        "D111",
+        "D112",
+        "D113",
+        "D114",
+        "D115",
+        "D116",
+        "D117",
+        "D118",
+        "D119",
+        "D120",
+        "D121",
+        "D122",
+        "D123"
+      ],
+      "sources_before_sha256": "ad0ae20e4f9f70506d3a8f3ccbcfd7eaab15a31a9a24bcca6562170e39ecbf7b"
+    },
+    "research/language-matrix/details/cpp.json": {
+      "before_sha256": "c56af667255c94dad09fcb606ac0088032eb281e17bdd0851564e8646019dd3f",
+      "scoped_families": [
+        "F23.",
+        "F24.",
+        "F25.",
+        "F26.",
+        "F27."
+      ],
+      "scoped_before": {
+        "F23.exceptions": {
+          "support": "language",
+          "note": "Exception propagation and termination have distinct rules; noexcept violations can terminate.",
+          "sources": [
+            "S4",
+            "S5"
+          ]
+        },
+        "F23.panic_abort": {
+          "support": "language",
+          "note": "Exception propagation and termination have distinct rules; noexcept violations can terminate.",
+          "sources": [
+            "S4",
+            "S5"
+          ]
+        },
+        "F25.cancellation": {
+          "support": "standard_library",
+          "note": "jthread requests cooperative stop and joins on destruction; this is not a general parent/child task runtime.",
+          "sources": [
+            "S15"
+          ]
+        },
+        "F25.structured_tasks": {
+          "support": "standard_library",
+          "note": "jthread requests cooperative stop and joins on destruction; this is not a general parent/child task runtime.",
+          "sources": [
+            "S15"
+          ]
+        },
+        "F26.threads": {
+          "support": "standard_library",
+          "note": "Thread, mutex and condition-variable facilities require correct synchronization by callers.",
+          "sources": [
+            "S15"
+          ]
+        },
+        "F26.mutex": {
+          "support": "standard_library",
+          "note": "Thread, mutex and condition-variable facilities require correct synchronization by callers.",
+          "sources": [
+            "S15"
+          ]
+        }
+      },
+      "outside_cell_count": 226,
+      "outside_cells_sha256": "a92d9168258f449367c6b9e81128277ac48a70e8c6b813d453093caeba0d2847",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D5",
+        "D1",
+        "D2",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103",
+        "D104",
+        "D105",
+        "D106",
+        "D107",
+        "D108",
+        "D109",
+        "D110",
+        "D111",
+        "D112",
+        "D113",
+        "D114",
+        "D115",
+        "D116",
+        "D117",
+        "D118",
+        "D119",
+        "D120",
+        "D121",
+        "D122",
+        "D123",
+        "D124",
+        "D125",
+        "D126",
+        "D127",
+        "D128",
+        "D129",
+        "D130",
+        "D131",
+        "D132",
+        "D133",
+        "D134",
+        "D135",
+        "D136",
+        "D137",
+        "D138",
+        "D139",
+        "D140",
+        "D141",
+        "D142",
+        "D143",
+        "D144",
+        "D145",
+        "D146",
+        "D147",
+        "D148",
+        "D149",
+        "D150",
+        "D151",
+        "D152",
+        "D153",
+        "D154",
+        "D155",
+        "D156",
+        "D157",
+        "D158",
+        "D159",
+        "D160",
+        "D161",
+        "D162",
+        "D163",
+        "D164",
+        "D165",
+        "D166",
+        "D167",
+        "D168",
+        "D169",
+        "D170",
+        "D171",
+        "D172"
+      ],
+      "sources_before_sha256": "b005f323091515ad9dad3b7957838fe93b6ea8a5219dbe08d0f04a1a11a56371"
+    },
+    "research/language-matrix/details/java.json": {
+      "before_sha256": "8609081c8708f141746d21c5b8ec2e05826dfcc048a44d09ac1ab0297cc06eef",
+      "scoped_families": [
+        "F23.",
+        "F24.",
+        "F25.",
+        "F26.",
+        "F27."
+      ],
+      "scoped_before": {
+        "F23.exceptions": {
+          "support": "language",
+          "note": "try/catch/finally handles abrupt failure; a failing finally can replace a pending completion.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F24.contracts": {
+          "support": "partial",
+          "note": "assert statements can check selected predicates when enabled; they are not whole-program contracts.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F25.structured_tasks": {
+          "support": "standard_library",
+          "note": "JDK 25 preview StructuredTaskScope scopes fork/join, timeout and cooperative cancellation.",
+          "sources": [
+            "S5"
+          ]
+        },
+        "F25.cancellation": {
+          "support": "standard_library",
+          "note": "JDK 25 preview StructuredTaskScope scopes fork/join, timeout and cooperative cancellation.",
+          "sources": [
+            "S5"
+          ]
+        },
+        "F25.deadlines": {
+          "support": "standard_library",
+          "note": "JDK 25 preview StructuredTaskScope scopes fork/join, timeout and cooperative cancellation.",
+          "sources": [
+            "S5"
+          ]
+        },
+        "F26.mutex": {
+          "support": "language",
+          "note": "synchronized and the Java memory model define monitors and inter-thread ordering.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F26.threads": {
+          "support": "language",
+          "note": "synchronized and the Java memory model define monitors and inter-thread ordering.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F26.actors": {
+          "support": "third_party",
+          "note": "Akka Typed adds actors and configured supervision; default failure stops the actor, not durable replay.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F27.supervision": {
+          "support": "third_party",
+          "note": "Akka Typed adds actors and configured supervision; default failure stops the actor, not durable replay.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F27.restart_policy": {
+          "support": "third_party",
+          "note": "Akka Typed adds actors and configured supervision; default failure stops the actor, not durable replay.",
+          "sources": [
+            "S9"
+          ]
+        }
+      },
+      "outside_cell_count": 229,
+      "outside_cells_sha256": "1636e1849f4ff9689fa86a1b397775e38b012c13c9ed09610baa999d5205fe46",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98"
+      ],
+      "sources_before_sha256": "9c4034240cacf7fdb0521e3cbde57eb80de9963109f3997b88501f630ef16f1d"
+    },
+    "research/language-matrix/details/csharp.json": {
+      "before_sha256": "21da535237805f0133dbec82567c3ee13405db3e928961fda4f01d60bf59c08c",
+      "scoped_families": [
+        "F23.",
+        "F24.",
+        "F25.",
+        "F26.",
+        "F27."
+      ],
+      "scoped_before": {
+        "F23.exceptions": {
+          "support": "language",
+          "note": "throw/try/catch supports nonlocal failure; finally completion can replace pending failure.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F24.contracts": {
+          "support": "partial",
+          "note": "Nullable contract attributes inform analysis but add no runtime implementation checks.",
+          "sources": [
+            "S11"
+          ]
+        },
+        "F25.async_await": {
+          "support": "language",
+          "note": "async support composes asynchronous calls; cancellation is a separate library contract.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F26.mutex": {
+          "support": "language",
+          "note": "lock statements provide monitor-based mutual exclusion.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F26.actors": {
+          "support": "third_party",
+          "note": "Orleans provides third-party virtual actors and distributed activation; it is not a built-in language actor construct.",
+          "sources": [
+            "S13"
+          ]
+        },
+        "F27.supervision": {
+          "support": "unknown",
+          "note": "Orleans activation/recovery does not by itself establish configured restart-tree relationships in the reviewed material.",
+          "sources": []
+        }
+      },
+      "outside_cell_count": 230,
+      "outside_cells_sha256": "8aa741b59981149dac664dddcda2aebe8d028334ed94cc87ffba1fa0cb798696",
+      "source_ids_before": [
+        "D4",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103",
+        "D104",
+        "D105",
+        "D106",
+        "D107",
+        "D108",
+        "D109",
+        "D110",
+        "D111",
+        "D112",
+        "D113",
+        "D114",
+        "D115",
+        "D116",
+        "D117",
+        "D118",
+        "D119",
+        "D120",
+        "D121",
+        "D122",
+        "D123",
+        "D124",
+        "D125",
+        "D126",
+        "D127",
+        "D128",
+        "D129",
+        "D130",
+        "D131",
+        "D132"
+      ],
+      "sources_before_sha256": "2ba087c02b0a1a4d5605945357010be2277f38edae30e14e68b5d301def19b45"
+    },
+    "research/language-matrix/details/racket.json": {
+      "before_sha256": "7dca75fd564a1ed26d05501ac5ee5422f018d0f3256265ab68c35de8c43037c1",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.conditionals": {
+          "support": "language",
+          "note": "IF evaluates one selected branch, treating only #f as false; else is mandatory, while WHEN/UNLESS cover conditional effects.",
+          "sources": [
+            "D3"
+          ]
+        },
+        "F01.early_return": {
+          "support": "partial",
+          "note": "A body can delimit an escape with let/ec or call/ec; invoking it exits during that delimiter's dynamic extent, rather than using a RETURN keyword.",
+          "sources": [
+            "D4"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "Bindings denote lexical locations; SET! changes locations and LET may shadow names.",
+          "sources": [
+            "S1",
+            "D2"
+          ]
+        },
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Bindings denote lexical locations; SET! changes locations and LET may shadow names.",
+          "sources": [
+            "S1",
+            "D2"
+          ]
+        },
+        "F01.shadowing": {
+          "support": "language",
+          "note": "Bindings denote lexical locations; SET! changes locations and LET may shadow names.",
+          "sources": [
+            "S1",
+            "D2"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "Procedure evaluation is left-to-right; LETREC/named LET support recursive local definitions.",
+          "sources": [
+            "S1",
+            "D2"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "Procedure evaluation is left-to-right; LETREC/named LET support recursive local definitions.",
+          "sources": [
+            "S1",
+            "D2"
+          ]
+        },
+        "F01.evaluation_order": {
+          "support": "language",
+          "note": "Procedure evaluation is left-to-right; LETREC/named LET support recursive local definitions.",
+          "sources": [
+            "S1",
+            "D2"
+          ]
+        },
+        "F01.definite_initialization": {
+          "support": "partial",
+          "note": "LETREC locations exist before initialization; early reference is an error.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "FOR sequences include ranges; FOR* nests and #:break stops iteration.",
+          "sources": [
+            "S13"
+          ]
+        },
+        "F02.for_each": {
+          "support": "language",
+          "note": "FOR sequences include ranges; FOR* nests and #:break stops iteration.",
+          "sources": [
+            "S13"
+          ]
+        },
+        "F02.nested_loops": {
+          "support": "language",
+          "note": "FOR sequences include ranges; FOR* nests and #:break stops iteration.",
+          "sources": [
+            "S13"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "FOR sequences include ranges; FOR* nests and #:break stops iteration.",
+          "sources": [
+            "S13"
+          ]
+        },
+        "F02.loop_else": {
+          "support": "partial",
+          "note": "#:final completes the current iteration then stops; not Python-style loop ELSE.",
+          "sources": [
+            "S13"
+          ]
+        }
+      },
+      "outside_cell_count": 79,
+      "outside_cells_sha256": "5d927b7111d37148a02894204c84d0ddc64c60c61646254d229d939782c0da70",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2"
+      ],
+      "sources_before_sha256": "7bd50a3a798d6899ea43bdf0e3b88048233e4b8656d6c8d17c1acddc1bf467e8"
+    },
+    "research/language-matrix/details/clojure.json": {
+      "before_sha256": "7609d6f8658d966fb7e1ac582431f3883808fc74828a9041b45a03f813a012fb",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F02.for_counted": {
+          "support": "standard_library",
+          "note": "dotimes repeatedly evaluates its body with an integer binding from zero through n-1; it is a core macro.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "language",
+          "note": "let creates sequential lexical bindings that cannot be reassigned; mutable referents are separate.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "let creates sequential lexical bindings that cannot be reassigned; mutable referents are separate.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.shadowing": {
+          "support": "language",
+          "note": "let creates sequential lexical bindings that cannot be reassigned; mutable referents are separate.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "absent",
+          "note": "Ordinary let locals are not reassignable variables; mutable global Vars/ref identities are different mechanisms.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "if returns branch values; fn creates callable recursion points with fixed or rest arities.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "if returns branch values; fn creates callable recursion points with fixed or rest arities.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "if returns branch values; fn creates callable recursion points with fixed or rest arities.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.tail_calls": {
+          "support": "partial",
+          "note": "recur is checked tail-position rebinding without stack growth; general tail-call optimization is explicitly not provided.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.while": {
+          "support": "standard_library",
+          "note": "clojure.core/while is a macro returning nil, not a compiler special-form loop.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F02.for_each": {
+          "support": "standard_library",
+          "note": "for yields a lazy comprehension with nested generators and filters; doseq is the side-effect traversal form.",
+          "sources": [
+            "D1"
+          ]
+        }
+      },
+      "outside_cell_count": 39,
+      "outside_cells_sha256": "2a1dfc36921b87aa41760a143c7b1c88b3f47f8a1ae4e68510d81e0269f44aa4",
+      "source_ids_before": [
+        "D1",
+        "D2"
+      ],
+      "sources_before_sha256": "a59ea624e57045a5d894a811ff2909f6743f0c18528ef49a4e4c6a52f7d0a842"
+    },
+    "research/recovered-ideas-portfolio-2026.json": {
+      "before_sha256": "71d5082c286c50195b23fe09de83d4d3603ad536657a382e5f626e3fd4a1de9e",
+      "scoped_ids": [
+        "RI-SESSION-PROTOCOLS",
+        "RI-INCREMENTAL-ATTRIBUTES",
+        "RI-SUPERCOMPILATION"
+      ],
+      "scoped_before": [
+        {
+          "id": "RI-SESSION-PROTOCOLS",
+          "discipline": "language_semantics",
+          "lineage": "Session types",
+          "why_limited_then": "Real protocols include cancellation, retries, version skew, partial failure, and delegation beyond clean dyadic sequences.",
+          "conditions_changed": [
+            "typed service kernel",
+            "explicit cancellation",
+            "capability lineage",
+            "finite model checking"
+          ],
+          "enduring_kernel": "Type the permitted future of a conversation, not only each message payload.",
+          "anvl_fit": "Test bounded local protocol types for agent transactions and services, with runtime receipts for distributed boundaries.",
+          "conflicts": [
+            "distributed failure",
+            "protocol evolution",
+            "generated API bulk"
+          ],
+          "disposition": "experiment_near",
+          "owners": [
+            "M1E-003",
+            "M6"
+          ],
+          "falsifiable_trial": "Model-check a bounded patch and document protocol; compare illegal-state reachability, API size, cancellation behavior, and version migration against typestate-only and runtime validation.",
+          "source_ids": [
+            "RI-S07",
+            "RI-S20",
+            "RI-S21"
+          ]
+        },
+        {
+          "id": "RI-INCREMENTAL-ATTRIBUTES",
+          "discipline": "compilation_generation",
+          "lineage": "Incremental attribute evaluation",
+          "why_limited_then": "Generated dependency machinery could be rigid, cyclic, memory-heavy, and opaque.",
+          "conditions_changed": [
+            "persistent graphs",
+            "fine-grained invalidation tracing",
+            "low-latency language services"
+          ],
+          "enduring_kernel": "Recompute only semantic facts reachable from a changed dependency.",
+          "anvl_fit": "Compete attribute evaluation with the existing demand-driven semantic graph for a bounded M1E slice.",
+          "conflicts": [
+            "cycles",
+            "duplicate semantic authority"
+          ],
+          "disposition": "experiment_near",
+          "owners": [
+            "M1E-003"
+          ],
+          "falsifiable_trial": "Compare invalidation precision, memory, p95 latency, provenance, and stale-result mutation escape on the same corpus.",
+          "source_ids": [
+            "RI-S12"
+          ]
+        },
+        {
+          "id": "RI-SUPERCOMPILATION",
+          "discipline": "compilation_generation",
+          "lineage": "Supercompilation",
+          "why_limited_then": "Generalization and unfolding can fail to terminate or explode code.",
+          "conditions_changed": [
+            "equality saturation controls",
+            "translation validation",
+            "resource-budgeted search"
+          ],
+          "enduring_kernel": "Specialize and fold whole computations by reasoning about reachable configurations.",
+          "anvl_fit": "Later test a bounded pure subset against conventional optimization and partial evaluation.",
+          "conflicts": [
+            "code growth",
+            "compile unpredictability",
+            "debug mapping"
+          ],
+          "disposition": "defer",
+          "owners": [
+            "M3",
+            "M6"
+          ],
+          "falsifiable_trial": "After translation validation, require fixed budgets and wins in runtime without unacceptable compile time, size, or provenance loss.",
+          "source_ids": [
+            "RI-S16"
+          ]
+        }
+      ],
+      "outside_ideas_sha256": "8cb9673919ec247e8a78811d36ec46c136b7ea474c413c51c54b5ad573b85797",
+      "outside_ideas_count": 48,
+      "all_dispositions": {
+        "RI-ADT": "embodied",
+        "RI-TYPESTATE": "experiment_near",
+        "RI-EFFECT-POLYMORPHISM": "experiment_later",
+        "RI-LINEAR-RESOURCES": "embodied",
+        "RI-REGIONS": "experiment_later",
+        "RI-REFINEMENTS": "experiment_later",
+        "RI-SESSION-PROTOCOLS": "experiment_near",
+        "RI-INCREMENTAL-ATTRIBUTES": "experiment_near",
+        "RI-SUPERCOMPILATION": "defer",
+        "RI-TYPED-STAGING": "experiment_later",
+        "RI-CERTIFIED-LOWERING": "experiment_near",
+        "RI-DATAFLOW-IR": "experiment_later",
+        "RI-TEMPORAL-SPECS": "experiment_near",
+        "RI-FINITE-MODEL-CHECKING": "experiment_near",
+        "RI-MUTATION-ADEQUACY": "adopt_process",
+        "RI-METAMORPHIC-ORACLES": "adopt_process",
+        "RI-CONSTRAINT-DIRECT-MANIPULATION": "experiment_near",
+        "RI-AUGMENTATION-SYSTEM": "adopt_process",
+        "RI-PROGRAMMING-BY-DEMONSTRATION": "experiment_near",
+        "RI-STRUCTURE-EDITOR": "experiment_near",
+        "RI-LIVE-ENVIRONMENT": "experiment_later",
+        "RI-HYPERTEXT-PROVENANCE": "experiment_later",
+        "RI-ASSISTIVE-ENVIRONMENT": "embodied",
+        "RI-ACTORS": "experiment_later",
+        "RI-CSP": "experiment_later",
+        "RI-SYNCHRONOUS-DATAFLOW": "experiment_later",
+        "RI-TUPLE-SPACES": "decline_as_core",
+        "RI-DISTRIBUTED-SNAPSHOTS": "experiment_later",
+        "RI-LEASED-AUTHORITY": "experiment_later",
+        "RI-REALTIME-GC": "experiment_later",
+        "RI-PERSISTENT-STRUCTURES": "experiment_near",
+        "RI-ORTHOGONAL-PERSISTENCE": "decline_as_core",
+        "RI-MICROKERNEL": "adopt_process",
+        "RI-EXOKERNEL": "experiment_later",
+        "RI-SAFE-EXTENSIONS": "experiment_later",
+        "RI-DATA-INDEPENDENCE": "embodied",
+        "RI-MVCC": "experiment_near",
+        "RI-INCREMENTAL-VIEWS": "experiment_near",
+        "RI-TEMPORAL-DATA": "experiment_later",
+        "RI-QUERY-BY-EXAMPLE": "experiment_later",
+        "RI-ARIES-RECOVERY": "experiment_later",
+        "RI-DECLARATIVE-ADVICE": "embodied",
+        "RI-FRAMES": "experiment_near",
+        "RI-EXPLANATION-LEARNING": "experiment_near",
+        "RI-LAYERED-COMPETENCE": "adopt_process",
+        "RI-REQUISITE-VARIETY": "adopt_process",
+        "RI-BOUNDED-SELFPLAY": "experiment_later",
+        "RI-VERSION-SPACES": "experiment_near",
+        "RI-PROGRAM-FAMILIES": "adopt_process",
+        "RI-OPEN-IMPLEMENTATION": "experiment_later",
+        "RI-REVERSIBLE-INFORMATION": "defer"
+      },
+      "source_ids_before": [
+        "RI-S01",
+        "RI-S02",
+        "RI-S03",
+        "RI-S04",
+        "RI-S05",
+        "RI-S06",
+        "RI-S07",
+        "RI-S08",
+        "RI-S09",
+        "RI-S10",
+        "RI-S11",
+        "RI-S12",
+        "RI-S13",
+        "RI-S14",
+        "RI-S15",
+        "RI-S16",
+        "RI-S17",
+        "RI-S18",
+        "RI-S19",
+        "RI-S20",
+        "RI-S21",
+        "RI-S22",
+        "RI-S23",
+        "RI-S24",
+        "RI-S25",
+        "RI-S26",
+        "RI-S27",
+        "RI-S28",
+        "RI-S29",
+        "RI-S30",
+        "RI-S31",
+        "RI-S32",
+        "RI-S33",
+        "RI-S34",
+        "RI-S35",
+        "RI-S36",
+        "RI-S37",
+        "RI-S38",
+        "RI-S39",
+        "RI-S40",
+        "RI-S41",
+        "RI-S42",
+        "RI-S43",
+        "RI-S44",
+        "RI-S45",
+        "RI-S46",
+        "RI-S47",
+        "RI-S48",
+        "RI-S49",
+        "RI-S50",
+        "RI-S51",
+        "RI-S52",
+        "RI-S53"
+      ],
+      "clarifiable_source_ids": [
+        "RI-S07",
+        "RI-S12",
+        "RI-S16"
+      ],
+      "unchanged_source_ids": [
+        "RI-S01",
+        "RI-S02",
+        "RI-S03",
+        "RI-S04",
+        "RI-S05",
+        "RI-S06",
+        "RI-S08",
+        "RI-S09",
+        "RI-S10",
+        "RI-S11",
+        "RI-S13",
+        "RI-S14",
+        "RI-S15",
+        "RI-S17",
+        "RI-S18",
+        "RI-S19",
+        "RI-S20",
+        "RI-S21",
+        "RI-S22",
+        "RI-S23",
+        "RI-S24",
+        "RI-S25",
+        "RI-S26",
+        "RI-S27",
+        "RI-S28",
+        "RI-S29",
+        "RI-S30",
+        "RI-S31",
+        "RI-S32",
+        "RI-S33",
+        "RI-S34",
+        "RI-S35",
+        "RI-S36",
+        "RI-S37",
+        "RI-S38",
+        "RI-S39",
+        "RI-S40",
+        "RI-S41",
+        "RI-S42",
+        "RI-S43",
+        "RI-S44",
+        "RI-S45",
+        "RI-S46",
+        "RI-S47",
+        "RI-S48",
+        "RI-S49",
+        "RI-S50",
+        "RI-S51",
+        "RI-S52",
+        "RI-S53"
+      ],
+      "unchanged_sources_sha256": "c83c5af187d061aebb2ac32b97cb8da1a214a72f6374f782e678b73a9a9ce7b8",
+      "synthesized_experiments_sha256": "d8e5463af31db8f0670323dbc7ba220011237ac1199cb363ea4d46a78685fcc8",
+      "disciplines_sha256": "cd1be956c6fa7855970e609d57edcf410ae181ea397e228bb967ac204cf3712d",
+      "disposition_summary_sha256": "94f100d357d3747a4842b33be93f0fdadc91fef4f101ae5e1a50ae45a677778f"
+    }
+  }
+}
+

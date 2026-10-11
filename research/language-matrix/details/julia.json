@@ -1,0 +1,356 @@
+{
+  "id": "julia",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Julia v1 documentation and separately versioned DataStructures.jl documentation.",
+  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.",
+  "sources": [
+    {
+      "id": "D4",
+      "title": "Julia Base: arrays",
+      "url": "https://docs.julialang.org/en/v1/base/arrays/",
+      "inspected": "DenseArray contiguous storage, Array and fixed-size Memory introduced in Julia 1.11.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D1",
+      "title": "Base collections",
+      "url": "https://docs.julialang.org/en/v1/base/collections/",
+      "inspected": "Dict/IdDict/WeakKeyDict, persistent and immutable dictionaries, iteration and set semantics.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "DataStructures.jl linked lists",
+      "url": "https://juliacollections.github.io/DataStructures.jl/latest/linked_list/",
+      "inspected": "nil/cons list construction, head/tail and operations; external package.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D3",
+      "title": "DataStructures.jl mutable linked list",
+      "url": "https://juliacollections.github.io/DataStructures.jl/stable/mutable_linked_list/",
+      "inspected": "Explicit doubly linked MutableLinkedList, end operations and iteration.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "Memory{T}, available since Julia 1.11, is a fixed-size dense vector; this does not make ordinary Vector length immutable.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Vector is a one-dimensional dense Array; resize!, push! and append! change length. Resizing may reallocate; new resize! entries are uninitialized.",
+      "sources": [
+        "D4",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Local scopes permit assignments and shadowing; global/soft-scope rules require context-sensitive care.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit",
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.assignment_expression",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Branches, short-circuit operators, recursive functions, assignment expressions and return are supported.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "while and for/range iteration support nested loops, break and continue.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while",
+        "F02.loop_else"
+      ],
+      "support": "absent",
+      "note": "Documented control-flow syntax has no do-while or loop-completion else form.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Dict/Set use hash/isequal; IdDict uses identity. Mutating key equality/hash can invalidate lookup behavior.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "third_party",
+      "note": "DataStructures.jl supplies cons-based linked lists; this is not Base Array.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.deque"
+      ],
+      "support": "third_party",
+      "note": "DataStructures.jl MutableLinkedList is doubly linked and supports constant-time end operations.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "partial",
+      "note": "Collection mutation safety is API-specific; Dict explicitly warns about mutated keys.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Functions/closures are values; captured variables may be boxed and retained, affecting inference and allocation.",
+      "sources": [
+        "S7",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread",
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "Keyword/default arguments, varargs, splatting and tuple-return conventions are documented; dispatch primarily uses positional types.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F16.union_types"
+      ],
+      "support": "language",
+      "note": "Composite/tuple types and Union types model products and alternatives; a Union is not a separately tagged declaration form.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "partial",
+      "note": "Immutable composite fields cannot rebind, but fields may reference mutable objects; this is not universal deep value independence.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.operator_overloading",
+        "F11.multiple_dispatch"
+      ],
+      "support": "language",
+      "note": "Generic functions dispatch on argument-type tuples; method ambiguity and world-age rules constrain extension.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance"
+      ],
+      "support": "partial",
+      "note": "Abstract types form a single-supertype hierarchy; concrete types cannot subtype other concrete types.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Parametric types/methods include supported value parameters; type stability is a performance property, not required static typing.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing"
+      ],
+      "support": "language",
+      "note": "Declared abstract/composite types establish nominal relationships; unions and tuples have their own rules.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Modules organize bindings/imports/exports; export lists are not a general privacy barrier.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.failure_cleanup",
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "try/catch/finally defines exception cleanup; abrupt process failure remains outside the guarantee.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F21.weak_references"
+      ],
+      "support": "standard_library",
+      "note": "WeakKeyDict keys do not keep objects alive; hashing semantics still apply.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks"
+      ],
+      "support": "language",
+      "note": "C/Fortran interop requires ABI-compatible types and GC rooting such as GC.@preserve for retained pointers.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines",
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "language",
+      "note": "Tasks and thread/lock facilities support concurrency; tasks may migrate and callers must prevent data races.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "absent",
+      "note": "The reviewed threading contract requires caller synchronization, not static exclusion of races.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros",
+        "F28.procedural_macros",
+        "F28.staging",
+        "F29.dynamic_eval"
+      ],
+      "support": "language",
+      "note": "Expression macros, generated functions and eval operate at different stages with hygiene/world-age restrictions.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile",
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "Pkg Project/Manifest environments record dependency resolution; reproducible bytes require more than a manifest.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "unknown",
+      "note": "Project AI guidance is not a controlled productivity/correctness study.",
+      "sources": [
+        "S11"
+      ]
+    }
+  ]
+}

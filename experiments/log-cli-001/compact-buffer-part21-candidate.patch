@@ -1,0 +1,576 @@
+diff --git a/crates/anvl-runtime/src/environment.rs b/crates/anvl-runtime/src/environment.rs
+index 59eea9d..739cbf9 100644
+--- a/crates/anvl-runtime/src/environment.rs
++++ b/crates/anvl-runtime/src/environment.rs
+@@ -1,9 +1,13 @@
+ //! Own the mutation boundary so cached metadata cannot outlive its value version.
+-use std::{cell::Cell, collections::BTreeMap, rc::Rc};
++use std::{
++    cell::{Cell, OnceCell},
++    collections::BTreeMap,
++    rc::Rc,
++};
+ 
+ use super::{
+-    BinderId, InvalidInput, RuntimeValue, TargetPointerWidth, ValueShape, runtime_value_is_affine,
+-    runtime_value_matches_target,
++    BinderId, IntegerWidth, InvalidInput, RuntimeValue, TargetPointerWidth, ValueShape,
++    runtime_value_is_affine, runtime_value_matches_target,
+ };
+ 
+ /// Private snapshots; public runtime values remain owned and independently mutable.
+@@ -11,6 +15,60 @@ use super::{
+ pub(super) enum StoredValue {
+     Owned(RuntimeValue),
+     Shared(Rc<SharedValue>),
++    Bytes(Rc<PackedBytes>),
++}
++
++/// Private flat-byte snapshot. Public values and generic operations still use
++/// the original representation; helper calls and scalar indexing need not.
++#[derive(Debug)]
++pub(super) struct PackedBytes {
++    bytes: Box<[u8]>,
++    expanded: OnceCell<RuntimeValue>,
++}
++
++impl Clone for PackedBytes {
++    fn clone(&self) -> Self {
++        // COW copies bytes, never a disposable expanded view of those bytes.
++        Self {
++            bytes: self.bytes.clone(),
++            expanded: OnceCell::new(),
++        }
++    }
++}
++
++fn byte(value: u8) -> RuntimeValue {
++    RuntimeValue::Unsigned {
++        width: IntegerWidth::W8,
++        value: u128::from(value),
++    }
++}
++
++fn as_byte(value: &RuntimeValue) -> Option<u8> {
++    match value {
++        RuntimeValue::Unsigned {
++            width: IntegerWidth::W8,
++            value,
++        } => u8::try_from(*value).ok(),
++        _ => None,
++    }
++}
++
++impl PackedBytes {
++    fn expand(&self) -> RuntimeValue {
++        RuntimeValue::Array(self.bytes.iter().copied().map(byte).collect())
++    }
++
++    fn shape(&self) -> Result<ValueShape, InvalidInput> {
++        Ok(ValueShape {
++            bytes: self.bytes.len(),
++            elements: self
++                .bytes
++                .len()
++                .checked_add(1)
++                .ok_or(InvalidInput::ValueSizeOverflow)?,
++            maximum_depth: if self.bytes.is_empty() { 1 } else { 2 },
++        })
++    }
+ }
+ 
+ /// Facts belong to this payload, not its current caller/callee binder. No budget,
+@@ -61,6 +119,7 @@ impl StoredValue {
+         match self {
+             Self::Owned(value) => value,
+             Self::Shared(value) => &value.value,
++            Self::Bytes(value) => value.expanded.get_or_init(|| value.expand()),
+         }
+     }
+ 
+@@ -68,6 +127,10 @@ impl StoredValue {
+         match self {
+             Self::Owned(value) => value,
+             Self::Shared(value) => Rc::unwrap_or_clone(value).value,
++            Self::Bytes(value) => match Rc::try_unwrap(value) {
++                Ok(mut value) => value.expanded.take().unwrap_or_else(|| value.expand()),
++                Err(value) => value.expand(),
++            },
+         }
+     }
+ }
+@@ -93,6 +156,7 @@ impl Environment {
+         self.values.get(binder).map(|value| match value {
+             StoredValue::Owned(value) => runtime_value_is_affine(value),
+             StoredValue::Shared(value) => value.is_affine(),
++            StoredValue::Bytes(_) => false,
+         })
+     }
+ 
+@@ -121,7 +185,14 @@ impl Environment {
+     pub(super) fn get_mut(&mut self, binder: &BinderId) -> Option<&mut RuntimeValue> {
+         // Invalidate before exposing any mutable reference, even a failed write.
+         self.invalidate(binder);
+-        match self.values.get_mut(binder)? {
++        let slot = self.values.get_mut(binder)?;
++        if matches!(slot, StoredValue::Bytes(_)) {
++            // Generic raw mutation may change element type/shape. Stop packing
++            // rather than narrow or reject a replacement accepted previously.
++            let original = std::mem::replace(slot, StoredValue::Owned(RuntimeValue::Unit));
++            *slot = StoredValue::Owned(original.into_owned());
++        }
++        match slot {
+             StoredValue::Owned(value) => Some(value),
+             StoredValue::Shared(value) => {
+                 // Detach first: an earlier snapshot still owns its old facts.
+@@ -130,12 +201,94 @@ impl Environment {
+                 shared.affine.set(None);
+                 Some(&mut shared.value)
+             }
++            StoredValue::Bytes(_) => unreachable!(),
+         }
+     }
+ 
++    pub(super) fn is_indexable(&self, binder: &BinderId) -> bool {
++        self.values.get(binder).is_some_and(|value| match value {
++            StoredValue::Bytes(_) => true,
++            other => matches!(
++                other.value(),
++                RuntimeValue::Array(_) | RuntimeValue::Tuple(_)
++            ),
++        })
++    }
++
++    pub(super) fn is_snapshot_aggregate(&self, binder: &BinderId) -> bool {
++        self.values.get(binder).is_some_and(|value| match value {
++            StoredValue::Bytes(_) => true,
++            other => matches!(
++                other.value(),
++                RuntimeValue::Array(_) | RuntimeValue::Tuple(_) | RuntimeValue::Record { .. }
++            ),
++        })
++    }
++
++    pub(super) fn read_index(
++        &self,
++        binder: &BinderId,
++        index: usize,
++    ) -> Result<Option<RuntimeValue>, InvalidInput> {
++        match self.values.get(binder).ok_or(InvalidInput::UnknownBinder)? {
++            StoredValue::Bytes(value) => Ok(value.bytes.get(index).copied().map(byte)),
++            other => match other.value() {
++                RuntimeValue::Array(values) | RuntimeValue::Tuple(values) => {
++                    Ok(values.get(index).cloned())
++                }
++                _ => Err(InvalidInput::TypeMismatch),
++            },
++        }
++    }
++
++    /// False is the existing bounds panic; non-byte raw writes use the old path.
++    pub(super) fn write_index(
++        &mut self,
++        binder: &BinderId,
++        index: usize,
++        replacement: RuntimeValue,
++    ) -> Result<bool, InvalidInput> {
++        self.invalidate(binder);
++        if let Some(StoredValue::Bytes(value)) = self.values.get_mut(binder)
++            && let Some(replacement) = as_byte(&replacement)
++        {
++            if index >= value.bytes.len() {
++                return Ok(false);
++            }
++            let value = Rc::make_mut(value);
++            value.expanded.take();
++            value.bytes[index] = replacement;
++            return Ok(true);
++        }
++        let Some(RuntimeValue::Array(values)) = self.get_mut(binder) else {
++            return Err(InvalidInput::TypeMismatch);
++        };
++        let Some(slot) = values.get_mut(index) else {
++            return Ok(false);
++        };
++        *slot = replacement;
++        Ok(true)
++    }
++
+     /// Caller has checked read/inout non-affine eligibility and charged the value.
+     pub(super) fn snapshot(&mut self, binder: &BinderId) -> Option<StoredValue> {
+         let slot = self.values.get_mut(binder)?;
++        if let StoredValue::Owned(RuntimeValue::Array(values)) = slot
++            && !values.is_empty()
++            && values.iter().all(|value| as_byte(value).is_some())
++        {
++            let bytes = values
++                .iter()
++                .map(|value| as_byte(value).expect("checked bytes"))
++                .collect();
++            *slot = StoredValue::Bytes(Rc::new(PackedBytes {
++                bytes,
++                expanded: OnceCell::new(),
++            }));
++        }
++        if let StoredValue::Bytes(value) = slot {
++            return Some(StoredValue::Bytes(Rc::clone(value)));
++        }
+         if let StoredValue::Owned(value) = slot {
+             let value = std::mem::replace(value, RuntimeValue::Unit);
+             let checked = self.indexed.as_ref().and_then(|(cached, target, shape)| {
+@@ -176,6 +329,11 @@ impl Environment {
+             return Ok(*shape);
+         }
+         let stored = self.values.get(binder).ok_or(InvalidInput::UnknownBinder)?;
++        if let StoredValue::Bytes(value) = stored {
++            // Checked u8 storage is valid on both targets; no reusable budget
++            // decision is stored, and the caller still charges the full shape.
++            return value.shape();
++        }
+         if let StoredValue::Shared(value) = stored {
+             return value.checked_shape(target);
+         }
+@@ -219,6 +377,110 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn packed_snapshot_lifetime_keeps_old_values_and_invalidates_expansion() {
++        let mut env = Environment::default();
++        let key = binder(0);
++        let original = RuntimeValue::Array(vec![byte(7), byte(8)].into());
++        env.insert(key.clone(), original.clone());
++        let captured = env.snapshot(&key).unwrap();
++        let StoredValue::Bytes(packed) = &captured else {
++            panic!("expected compact bytes");
++        };
++        assert_eq!(packed.bytes.as_ref(), &[7, 8]);
++        assert!(packed.expanded.get().is_none());
++        assert_eq!(env.read_index(&key, 1), Ok(Some(byte(8))));
++        assert_eq!(
++            env.indexed_shape(&key, TargetPointerWidth::W32),
++            Ok(ValueShape {
++                bytes: 2,
++                elements: 3,
++                maximum_depth: 2
++            })
++        );
++        assert!(!env.write_index(&key, 2, byte(9)).unwrap());
++        assert!(
++            packed.expanded.get().is_none(),
++            "scalar paths must not expand"
++        );
++        // Generic read materializes an old view; aliased mutation must keep it.
++        assert_eq!(env.get(&key), Some(&original));
++        assert!(env.write_index(&key, 1, byte(9)).unwrap());
++        assert_eq!(captured.value(), &original);
++        assert_eq!(
++            env.get(&key),
++            Some(&RuntimeValue::Array(vec![byte(7), byte(9)].into()))
++        );
++        // Now the writer is unique and has a cached view: invalidate that too.
++        assert!(env.write_index(&key, 0, byte(3)).unwrap());
++        assert_eq!(
++            env.get(&key),
++            Some(&RuntimeValue::Array(vec![byte(3), byte(9)].into()))
++        );
++        assert_eq!(
++            env.remove(&key).unwrap().into_owned(),
++            RuntimeValue::Array(vec![byte(3), byte(9)].into())
++        );
++        assert_eq!(captured.into_owned(), original);
++    }
++
++    #[test]
++    fn packed_raw_fallback_keeps_type_target_affinity_and_every_element() {
++        let key = binder(0);
++        for other in [
++            RuntimeValue::Bool(true),
++            RuntimeValue::Unsigned {
++                width: IntegerWidth::W8,
++                value: 256,
++            },
++            RuntimeValue::Signed {
++                width: IntegerWidth::W8,
++                value: 1,
++            },
++            RuntimeValue::Unsigned {
++                width: IntegerWidth::Pointer64,
++                value: 2,
++            },
++            RuntimeValue::Array(vec![byte(2)].into()),
++            RuntimeValue::Text("x".into()),
++        ] {
++            let mut env = Environment::default();
++            let expected = RuntimeValue::Array(vec![byte(1), other].into());
++            env.insert(key.clone(), expected.clone());
++            let snapshot = env.snapshot(&key).unwrap();
++            assert!(
++                !matches!(snapshot, StoredValue::Bytes(_)),
++                "non-byte data must not be narrowed"
++            );
++            assert_eq!(snapshot.into_owned(), expected);
++        }
++        let mut env = Environment::default();
++        env.insert(
++            key.clone(),
++            RuntimeValue::Array(vec![byte(1), byte(2)].into()),
++        );
++        let original = env.snapshot(&key).unwrap();
++        let wide = RuntimeValue::Unsigned {
++            width: IntegerWidth::Pointer64,
++            value: 700,
++        };
++        assert!(env.write_index(&key, 1, wide.clone()).unwrap());
++        assert_eq!(
++            env.indexed_shape(&key, TargetPointerWidth::W32),
++            Err(InvalidInput::TypeMismatch)
++        );
++        assert_eq!(env.read_index(&key, 1), Ok(Some(wide)));
++        assert!(
++            env.write_index(&key, 0, RuntimeValue::Text("abc".into()))
++                .unwrap()
++        );
++        assert_eq!(env.is_affine(&key), Some(true));
++        assert_eq!(
++            original.into_owned(),
++            RuntimeValue::Array(vec![byte(1), byte(2)].into())
++        );
++    }
++
+     #[test]
+     fn replacement_and_restoration_recompute_the_current_shape() {
+         let mut env = Environment::default();
+diff --git a/crates/anvl-runtime/src/lib.rs b/crates/anvl-runtime/src/lib.rs
+index 39914c4..7a9afcf 100644
+--- a/crates/anvl-runtime/src/lib.rs
++++ b/crates/anvl-runtime/src/lib.rs
+@@ -3085,17 +3085,17 @@ impl<'graph, 'host> Machine<'graph, 'host> {
+                 let Some(index) = runtime_index(&value) else {
+                     return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                 };
+-                let Some(RuntimeValue::Array(values)) = self.environment.get_mut(&binder) else {
+-                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
++                let written = match self.environment.write_index(&binder, index, replacement) {
++                    Ok(written) => written,
++                    Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
+                 };
+-                let Some(slot) = values.get_mut(index) else {
++                if !written {
+                     return Step::Signal(Signal::Panic(PanicInfo {
+                         definition: subject.owner.clone(),
+                         node: subject,
+                         payload: PanicPayload::Bounds,
+                     }));
+-                };
+-                *slot = replacement;
++                }
+                 self.value(RuntimeValue::Unit)
+             }
+             Continuation::ReplaceDrop { binder } => {
+@@ -3272,24 +3272,33 @@ impl<'graph, 'host> Machine<'graph, 'host> {
+                 ),
+             continuation @ (Continuation::IndexValue { .. }
+             | Continuation::IndexLocalValue { .. }) => {
+-                let (base, subject) = match &continuation {
+-                    Continuation::IndexValue { base, subject } => (base, subject),
++                let subject = match &continuation {
++                    Continuation::IndexValue { subject, .. } => subject,
+                     Continuation::IndexLocalValue { binder, subject } => {
+-                        let Some(base) = self.environment.get(binder) else {
++                        if !self.environment.contains_key(binder) {
+                             return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+-                        };
+-                        (base, subject)
++                        }
++                        subject
+                     }
+                     _ => unreachable!(),
+                 };
+                 let Some(index) = runtime_index(&value) else {
+                     return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                 };
+-                let selected = match base {
+-                    RuntimeValue::Array(values) | RuntimeValue::Tuple(values) => {
+-                        values.get(index).cloned()
++                let selected = match &continuation {
++                    Continuation::IndexValue { base, .. } => match base {
++                        RuntimeValue::Array(values) | RuntimeValue::Tuple(values) => {
++                            values.get(index).cloned()
++                        }
++                        _ => return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
++                    },
++                    Continuation::IndexLocalValue { binder, .. } => {
++                        match self.environment.read_index(binder, index) {
++                            Ok(value) => value,
++                            Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
++                        }
+                     }
+-                    _ => return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
++                    _ => unreachable!(),
+                 };
+                 selected.map_or_else(
+                     || {
+@@ -3872,13 +3881,13 @@ impl<'graph, 'host> Machine<'graph, 'host> {
+     }
+ 
+     fn read_local(&mut self, binder: &BinderId) -> Step {
+-        let Some(value) = self.environment.get(binder) else {
++        if !self.environment.contains_key(binder) {
+             return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+-        };
++        }
+         // Only a literal/local index is known not to mutate the base. Calls,
+         // blocks and all other index expressions retain the owned snapshot.
+         if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last()
+-            && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
++            && self.environment.is_indexable(binder)
+             && matches!(
+                 self.graph.nodes[index.0 as usize].operation,
+                 SemanticOp::Literal(_) | SemanticOp::LocalRead { .. }
+@@ -3921,10 +3930,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
+                 || (argument.mode == ParameterMode::Inout && argument.place.as_ref() == Some(binder)))
+                 && matches!(&self.graph.nodes[argument.value.0 as usize].operation,
+                     SemanticOp::LocalRead { binder: original } if original == binder)))
+-            && matches!(
+-                value,
+-                RuntimeValue::Array(_) | RuntimeValue::Tuple(_) | RuntimeValue::Record { .. }
+-            )
++            && self.environment.is_snapshot_aggregate(binder)
+             && !self
+                 .environment
+                 .is_affine(binder)
+@@ -3961,7 +3967,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
+             // path and continuation push so every control/limit boundary stays.
+             return self.advance_call_argument(definition, arguments, next, values, value);
+         }
+-        let value = value.clone();
++        let value = self
++            .environment
++            .get(binder)
++            .expect("read binding exists")
++            .clone();
+         self.value(value)
+     }
+ 
+diff --git a/crates/anvl-elaborate/tests/compact_byte_snapshots.rs b/crates/anvl-elaborate/tests/compact_byte_snapshots.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/anvl-elaborate/tests/compact_byte_snapshots.rs
+@@ -0,0 +1,116 @@
++//! End-to-end byte lifetime, not a pack/unpack microbenchmark.
++use anvl_elaborate::compile_source;
++use anvl_runtime::{
++    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
++    TargetPointerWidth,
++};
++
++#[path = "../examples/support/admission_alloc.rs"]
++#[allow(dead_code)]
++mod allocation;
++#[global_allocator]
++static ALLOCATOR: allocation::CountedSystem = allocation::CountedSystem;
++
++fn byte(value: u128) -> RuntimeValue {
++    RuntimeValue::Unsigned {
++        width: IntegerWidth::W8,
++        value,
++    }
++}
++
++#[test]
++fn materialized_read_and_later_writes_keep_independent_source_values() {
++    use anvl_runtime::ReferenceCostPolicy;
++    use anvl_ssa::SsaInterpreter;
++    let source = b"module main; fn edit(inout input:[u8;2])->u8 !{panic} {let old=input;input[0_usize]=9_u8;let seen=input;input[0_usize]=3_u8;old[0_usize]*10_u8+seen[0_usize]+input[0_usize]} fn main(inout input:[u8;2])->u8 !{panic} {edit(inout input)}";
++    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
++        let compiled = compile_source(source, target).unwrap();
++        let input = MachineInput::new(
++            [RuntimeValue::Array(vec![byte(7), byte(8)].into())],
++            [],
++            [],
++            MachineLimits::generous(),
++        )
++        .unwrap();
++        let ssa = SsaInterpreter::new(&compiled.program, input.clone()).run();
++        assert_eq!(ssa.outcome(), Some(&Outcome::Return(byte(82))));
++        assert_eq!(
++            ssa.inout_outputs(),
++            &[RuntimeValue::Array(vec![byte(3), byte(8)].into())]
++        );
++        for policy in [
++            ReferenceCostPolicy::Legacy,
++            ReferenceCostPolicy::BorrowedIndexV1,
++        ] {
++            let observed = Interpreter::new(&compiled.graph, input.clone())
++                .with_cost_policy(policy)
++                .run();
++            assert!(observed.complete());
++            assert_eq!(observed.outcome(), ssa.outcome());
++            assert_eq!(observed.inout_outputs(), ssa.inout_outputs());
++        }
++    }
++}
++
++#[test]
++#[ignore = "isolated resident-buffer allocation guard; release with one test thread"]
++fn mutating_byte_snapshots_remain_compact() {
++    if cfg!(debug_assertions) {
++        panic!("release diagnostic only");
++    }
++    allocation::self_check();
++    const LENGTH: usize = 65536;
++    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
++        let mut requests = Vec::new();
++        for calls in [1_usize, 8] {
++            let source = format!(
++                "module main; fn leaf(inout input:[u8;{LENGTH}])->u8 !{{panic}} {{input[0_usize]=input[0_usize]+1_u8;1_u8}} fn wrap(inout input:[u8;{LENGTH}])->u8 !{{panic}} {{leaf(inout input)}} fn main(inout input:[u8;{LENGTH}])->u8 !{{panic}} {{{}0_u8}}",
++                "wrap(inout input);".repeat(calls)
++            );
++            let compiled = compile_source(source.as_bytes(), target).unwrap();
++            let input = MachineInput::new(
++                [RuntimeValue::Array(vec![byte(7); LENGTH].into())],
++                [],
++                [],
++                MachineLimits::generous().with_value_elements(10_000_000),
++            )
++            .unwrap();
++            let mut expected = vec![byte(7); LENGTH];
++            expected[0] = byte((7 + calls) as u128);
++            let expected = RuntimeValue::Array(expected.into());
++            let base = allocation::reset();
++            let result = Interpreter::new(&compiled.graph, input).run();
++            let memory = allocation::requests_and_peak(base);
++            assert!(result.complete(), "{result:?}");
++            assert_eq!(result.outcome(), Some(&Outcome::Return(byte(0))));
++            assert_eq!(result.inout_outputs(), &[expected]);
++            assert_eq!(result.audit().transitions(), 14 * calls as u64 + 1);
++            assert_eq!(
++                result.audit().value_elements(),
++                (3 * LENGTH + 12) * calls + 2
++            );
++            let pointer_extra = if target == TargetPointerWidth::W64 {
++                8
++            } else {
++                0
++            };
++            assert_eq!(
++                result.audit().value_bytes(),
++                (3 * LENGTH + 14 + pointer_extra) * calls + 2
++            );
++            assert!(result.host_events().is_empty() && result.allocation_events().is_empty());
++            eprintln!(
++                "COMPACT_SNAPSHOTS,{target:?},calls={calls},requested={},peak={}",
++                memory[0], memory[1]
++            );
++            requests.push(memory[0]);
++        }
++        // Shared startup/conversion/output costs cancel. Seven extra mutations
++        // may copy seven packed buffers plus128KiB bookkeeping, not expand them.
++        let additional = requests[1].saturating_sub(requests[0]);
++        assert!(
++            additional < 7 * LENGTH + 131072,
++            "{target:?}: extra calls allocate {additional}"
++        );
++    }
++}

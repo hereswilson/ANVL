@@ -1,0 +1,102 @@
+B1 preregistered current-source replay, 2026-09-29.
+No production/test edits, new behavioral code or new TDD cycle.
+Before execution the dossier's missing data-screening link was corrected to representation-contract-screening and inaccurate loop-list wording removed. Final preregistration9938cda6eb6987a7d1b5f6669a2231290b7a9b560a5022b976cd437371474c8a.
+
+COMMAND
+Get-FileHash experiments/process-018/core-execution-review.md,crates/anvl-elaborate/tests/source_while.rs,crates/anvl-elaborate/tests/source_unsigned.rs,crates/anvl-elaborate/tests/authority_clarifications.rs,crates/anvl-elaborate/tests/log002_batch.rs,crates/anvl-elaborate/tests/target.rs -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower()) $($_.Path)" }
+rustc --version
+$liveSourcePaths = @((rg --files crates spec | Where-Object { $_ -match '\.(rs|toml|json|anvl)$' } | ForEach-Object { $_ -replace '\\','/' }) + @('Cargo.toml','Cargo.lock','rust-toolchain.toml')) | Sort-Object -Unique
+$liveHashLines = @($liveSourcePaths | ForEach-Object { $_ + ':' + (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() })
+$liveSourceRoot = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($liveHashLines -join "`n") + "`n"))).ToLowerInvariant()
+if ($liveSourcePaths.Count -ne 261 -or $liveSourceRoot -ne 'f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e') { throw 'Source binding changed' }
+"PASS: source binding unchanged; count=$($liveSourcePaths.Count); root=$liveSourceRoot"
+Get-FileHash crates/anvl-service/tests/protocol_service.rs,Cargo.lock | ForEach-Object { "$($_.Path):$($_.Hash.ToLowerInvariant())" }
+RESULT
+{
+  "chunk_id": "d807ca",
+  "wall_time_seconds": 0.4663857,
+  "exit_code": 0,
+  "original_token_count": 320,
+  "output": "9938cda6eb6987a7d1b5f6669a2231290b7a9b560a5022b976cd437371474c8a C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\core-execution-review.md\r\nca2bdec7f3cccb9d4b04b404356a497c2f29eacdd60a06699bd1a587f34df973 C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-elaborate\\tests\\source_while.rs\r\ne3cd79ade948c254bed9e744c48cf679c8b405756d7fe7f2ca98e0605211188c C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-elaborate\\tests\\source_unsigned.rs\r\n70fc27d6b00986b4ef596e71048c5bbcf8eee03fc2b25b19b91fb17e507b4cc6 C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-elaborate\\tests\\authority_clarifications.rs\r\n5c5ad536956f639a83a059c8127bb5e0aaa8573036d633eb04f5ec85eeab0123 C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-elaborate\\tests\\log002_batch.rs\r\ndbec6a9ca3cf0ee56030080ee8fc4cb181e97e506e00936a4df1df640fa2d35f C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-elaborate\\tests\\target.rs\r\nrustc 1.96.0 (ac68faa20 2026-05-25)\nPASS: source binding unchanged; count=261; root=f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e\r\nC:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-service\\tests\\protocol_service.rs:afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a\r\nC:\\Users\\Wilson\\dev\\repos\\AILang\\Cargo.lock:4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af\r\n"
+}
+
+COMMAND
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+Run-Bounded 'cargo' @('test','--locked','--offline','-p','anvl-elaborate','--test','source_while','--test','source_unsigned','--test','authority_clarifications','--test','log002_batch','--test','target','--','--test-threads=1') 180
+if ($script:probeExit -ne 0) { throw 'B1 normal replays failed' }
+
+RESULT
+{
+  "chunk_id": "d2a535",
+  "wall_time_seconds": 6.5324378,
+  "exit_code": 0,
+  "original_token_count": 862,
+  "output": "COMMAND cargo test --locked --offline -p anvl-elaborate --test source_while --test source_unsigned --test authority_clarifications --test log002_batch --test target -- --test-threads=1\r\nEXIT 0\r\n\nrunning 9 tests\ntest after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok\ntest argument_failure_keeps_earlier_updates_without_entering_callee ... ok\ntest invalid_shift_count_keeps_left_to_right_side_effects ... ok\ntest omission_neither_infers_nor_discards_a_nonunit_return_value ... ok\ntest omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok\ntest omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ignored, LR17 open execution gap: unit return signatures are unsupported; run explicitly to reproduce\ntest place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce\ntest shifts_execute_fixed_width_bits_with_mixed_count_types ... ok\ntest successful_preparation_enters_callee ... ok\n\ntest result: ok. 7 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.12s\n\n\nrunning 4 tests\ntest combined_byte_scan_record_calls_and_failure_controls ... ok\ntest combined_scan_rejects_malformed_and_read_only_mutations ... ok\ntest copy_record_signature_support_does_not_admit_affine_generic_or_public_records ... ok\ntest short_circuit_preserves_affine_environment_on_both_edges_and_rhs_panic ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s\n\n\nrunning 4 tests\ntest newly_supported_log_parser_declarations_and_text_locals_execute ... ok\ntest source_log_counter_widths_keep_all_bits_and_checked_overflow ... ok\ntest source_u64_calls_preserve_inout_updates_and_arithmetic ... ok\ntest source_wide_mismatch_and_literal_overflow_remain_frontend_errors ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\n\n\nrunning 6 tests\ntest invalid_while_is_rejected_by_existing_frontend ... ok\ntest loop_local_cannot_escape_checked_pipeline ... ok\ntest nested_while_preserves_outer_state_and_reinitializes_locals ... ok\ntest while_preserves_checked_arithmetic_failure ... ok\ntest while_rechecks_condition_and_carries_mutation ... ok\ntest while_zero_iterations_skips_body_and_accepts_empty_body ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\n\n\nrunning 4 tests\ntest source_admission_enforces_exact_and_shared_caller_budget ... ok\ntest source_input_is_bounded_before_parsing ... ok\ntest target_width_flows_through_the_checked_source_pipeline ... ok\ntest typed_input_cannot_substitute_for_program_admission ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\n\n   Compiling anvl-elaborate v0.0.0 (C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-elaborate)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.26s\n     Running tests\\authority_clarifications.rs (target\\debug\\deps\\authority_clarifications-b2976be5097c86d9.exe)\n     Running tests\\log002_batch.rs (target\\debug\\deps\\log002_batch-e78e2736af3c6530.exe)\n     Running tests\\source_unsigned.rs (target\\debug\\deps\\source_unsigned-0a08bedbccf3e8d5.exe)\n     Running tests\\source_while.rs (target\\debug\\deps\\source_while-c99091516c4adb96.exe)\n     Running tests\\target.rs (target\\debug\\deps\\target-caa3ce6f1a185a33.exe)\n\r\n"
+}
+
+COMMAND
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+foreach ($name in @('place_preparation_failure_keeps_earlier_updates_without_entering_callee','omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates')) {
+ Run-Bounded 'cargo' @('test','--locked','--offline','-p','anvl-elaborate','--test','authority_clarifications',$name,'--','--ignored','--exact','--test-threads=1') 60
+ if ($script:probeExit -eq 0) { throw 'Known unsupported path now succeeds; inspect scope before claiming completion' }
+}
+
+RESULT
+{
+  "chunk_id": "c0a199",
+  "wall_time_seconds": 0.5288466,
+  "exit_code": 0,
+  "original_token_count": 606,
+  "output": "COMMAND cargo test --locked --offline -p anvl-elaborate --test authority_clarifications place_preparation_failure_keeps_earlier_updates_without_entering_callee -- --ignored --exact --test-threads=1\r\nEXIT 101\r\n\nrunning 1 test\ntest place_preparation_failure_keeps_earlier_updates_without_entering_callee ... FAILED\n\nfailures:\n\n---- place_preparation_failure_keeps_earlier_updates_without_entering_callee stdout ----\n\nthread 'place_preparation_failure_keeps_earlier_updates_without_entering_callee' (16692) panicked at crates\\anvl-elaborate\\tests\\authority_clarifications.rs:48:10:\ncalled `Result::unwrap()` on an `Err` value: Compilation(Source(\"Unsupported(\\\"inout_place\\\")\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    place_preparation_failure_keeps_earlier_updates_without_entering_callee\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s\n     Running tests\\authority_clarifications.rs (target\\debug\\deps\\authority_clarifications-b2976be5097c86d9.exe)\nerror: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`\n\r\nCOMMAND cargo test --locked --offline -p anvl-elaborate --test authority_clarifications omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates -- --ignored --exact --test-threads=1\r\nEXIT 101\r\n\nrunning 1 test\ntest omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... FAILED\n\nfailures:\n\n---- omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates stdout ----\n\nthread 'omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates' (8348) panicked at crates\\anvl-elaborate\\tests\\authority_clarifications.rs:48:10:\ncalled `Result::unwrap()` on an `Err` value: Compilation(Source(\"Unsupported(\\\"signature\\\")\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.02s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s\n     Running tests\\authority_clarifications.rs (target\\debug\\deps\\authority_clarifications-b2976be5097c86d9.exe)\nerror: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`\n\r\n"
+}
+Classified outcomes: normal25 passed,2 ignored; explicit ignored probes2 actual unsupported-source failures,0 successful feature executions. No unexpected setup/semantic failure, timeout, repair or retry. No WSL/native/foreign compiler/performance qualification.

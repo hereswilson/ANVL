@@ -1,0 +1,12 @@
+
+running 1 test
+test both_limits_stop_before_the_next_callback ... FAILED
+
+failures:
+
+failures:
+    both_limits_stop_before_the_next_callback
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+

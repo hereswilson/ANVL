@@ -24,11 +24,16 @@ $successOptions = @(
     "--max-output-bytes", "1024",
     "--schema-version", "0.4.1"
 )
-$env:ANVL_INHERITED_SENTINEL = "must-not-leak"
 $successScript = '[Console]::Out.Write($env:ANVL_RUNNER_TEST + "|" + $env:ANVL_INHERITED_SENTINEL)'
-$first = Invoke-RunnerCase $successOptions $successScript 0
-$second = Invoke-RunnerCase $successOptions $successScript 0
-Remove-Item Env:ANVL_INHERITED_SENTINEL
+$priorSentinel = Get-Item Env:ANVL_INHERITED_SENTINEL -ErrorAction SilentlyContinue
+try {
+    $env:ANVL_INHERITED_SENTINEL = "must-not-leak"
+    $first = Invoke-RunnerCase $successOptions $successScript 0
+    $second = Invoke-RunnerCase $successOptions $successScript 0
+} finally {
+    if ($null -ne $priorSentinel) { $env:ANVL_INHERITED_SENTINEL = $priorSentinel.Value }
+    else { Remove-Item Env:ANVL_INHERITED_SENTINEL -ErrorAction SilentlyContinue }
+}
 if ($first.Json -cne $second.Json) {
     throw "Equivalent runner invocations produced different JSON envelopes."
 }

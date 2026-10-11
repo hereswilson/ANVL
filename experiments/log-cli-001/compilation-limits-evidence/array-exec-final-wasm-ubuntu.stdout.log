@@ -1,0 +1,11 @@
+
+running 5 tests
+test accepted_repeat_source_is_rejected_by_every_emitter ... ok
+test checked_shifts_remain_outside_the_scalar_emitter_profile ... ok
+test indexed_array_update_is_rejected_by_the_scalar_backend ... ok
+test valid_wasm_can_still_violate_the_emitter_profile ... ok
+test verified_does_not_mean_supported_by_this_backend ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+

@@ -1,0 +1,5 @@
+
+thread 'partial_write_retries_only_the_unaccepted_suffix_on_each_channel' (765) panicked at crates/anvl-elaborate/tests/log_stream_driver.rs:118:5:
+write_all stopped: invalid=Some(HostRequestMismatch), limit=None, events=1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,66 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-015",
+  "status": "in_progress",
+  "objective": "Make the existing indexed-write allocation qualification a live aggregate gate, require per-slice quality review, and audit process enforcement gaps without claiming unimplemented automation.",
+  "non_goals": [
+    "No language semantics, normative schema, dependency, baseline relaxation, independent certification, commit or push.",
+    "Generic task-closure migration and automated per-slice receipts are identified follow-ups, not silently imposed on historical work."
+  ],
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "AGENT-006",
+    "TST-003"
+  ],
+  "depends_on": [
+    "PROCESS-014"
+  ],
+  "allowed_paths": [
+    "CONTRIBUTING.md",
+    "DESIGN.md",
+    "design-review.json",
+    "scripts/check.ps1",
+    "experiments/log-cli-001/check_index_budget.py",
+    "experiments/log-cli-001/test_index_budget.py",
+    "experiments/log-cli-001/check-live-budget.ps1",
+    "experiments/process-audit-015.md",
+    "experiments/process-015-red.txt",
+    "tasks/PROCESS-015.json",
+    "evidence/agent/PROCESS-015.json",
+    "target/process-015/**",
+    "target/index-live.csv"
+  ],
+  "acceptance": [
+    "Budget checker receives genuine fail-first tests and rejects corrupted input even with Python optimization enabled.",
+    "Aggregate invokes the live frozen allocation workload against final compact baselines; scoped Windows and Ubuntu validation passes.",
+    "Contribution checkpoint and audit distinguish review obligations, automated enforcement, historical evidence and remaining gaps.",
+    "Run full aggregate integration and record outcome honestly; failures prevent completion."
+  ],
+  "required_outputs": [
+    "CONTRIBUTING.md",
+    "DESIGN.md",
+    "scripts/check.ps1",
+    "experiments/log-cli-001/check_index_budget.py",
+    "experiments/log-cli-001/test_index_budget.py",
+    "experiments/log-cli-001/check-live-budget.ps1",
+    "experiments/process-audit-015.md",
+    "experiments/process-015-red.txt",
+    "tasks/PROCESS-015.json",
+    "evidence/agent/PROCESS-015.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Fail-first regression-mode test, then positive and corrupt-input controls; process prose is locally evidence-reviewed."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  }
+}

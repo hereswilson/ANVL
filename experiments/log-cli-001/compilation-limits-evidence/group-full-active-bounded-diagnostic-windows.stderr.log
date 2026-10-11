@@ -1,0 +1,7 @@
+group W32: used=4096 max=4096 counter=18446744073709551615 key=[103, 52, 48, 57, 53] selected=true status=0 duration=3
+source reference W32
+
+thread 'grouping_full_active_update_w32' (68020) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:2331:56:
+stopped: limit=Some(ValueElements), invalid=None, inout_slots=1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

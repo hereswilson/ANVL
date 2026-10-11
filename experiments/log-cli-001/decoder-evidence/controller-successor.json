@@ -1,0 +1,1859 @@
+{
+  "status": "approved_frontend_and_controller_replay_validated_live_qualification_pending",
+  "active_followup": "experiments/log-cli-001/decoder-evidence/controller-allocation.json",
+  "current_sha256_scope": "Frozen approved controller checkpoint. The allocation experiment changes the test harness only; current_sha256 and approved_followup remain dated bindings, not a fresh pass of that changed harness.",
+  "date_utc": "2026-10-04",
+  "goal_turn": "Owner approval cleared the configuration blocker. Three unchanged-default frontend controls and expanded controller replay are validated on Windows and Ubuntu. LOG-005 remains incomplete.",
+  "consumer": "LOG-004 read/process/report/flush orchestration, following LOG-003 and leading to LOG-005 live qualification.",
+  "proposal": "experiments/log-cli-001/decoder-evidence/controller-frontend-proposal.json",
+  "current_sha256": {
+    "examples/log-analysis/application.anvl": "42a453d69d33daa026574e2734d49f74a4e6d0c40d64a58928ada317f9bae593",
+    "crates/anvl-elaborate/src/pipeline.rs": "1ff1ef67811f69131d14daf471244ae7ac4b747feda5a06ea351517d7ef12509",
+    "crates/anvl-elaborate/tests/log_application.rs": "19f0eb8eab01a2c5ce73777169fed8a3dd56ccae0e1505a233086254dd0e6b54",
+    "crates/anvl-elaborate/tests/compilation_limits.rs": "52eeafe874a942fe946b259214b5b483301a22872cab28dce8b021fcbd3154e2",
+    "evidence/agent/PROCESS-018.json": "16b9d47039e34079d8776f385206c47bfd41fe5e2d1b299d186fd56ad2d40885"
+  },
+  "scope": "Source-owned bounded replay, not live OS dispatch or command-line invocation. Whole original kernel is assembled with startup/stream/application sources; literals, not host parsing, supply the expected bytes.",
+  "behavior": [
+    "ANVL reads bounded chunks until real End, processes each LF/CRLF line, processes an unterminated final line and emits no summary before valid EOF.",
+    "ANVL owns startup buffers, validation/filter/fold, sorted report pieces, partial-write suffixes, mandatory stdout flush and redacted physical-line/category diagnostics.",
+    "Candidate errors preserve data/limit/IO exit codes; diagnostic failure does not recursively report. Invalid internal states remain panics, not new public categories."
+  ],
+  "dataflow_comparison": {
+    "before": "Workspace-return then field copies: two-record fixture stops on W32/SSA ValueElements at32M; source had already read two chunks.",
+    "after": "Construct live buffers directly in owning ANVL scope: same two-record fixture passes both widths/engines under unchanged per-engine composition allowances.",
+    "claim": "A measured capacity pass/stop discriminator, not a quantified memory reduction, throughput improvement or approved production profile."
+  },
+  "review": {
+    "reviewer": "/root/log_controller_review",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "authorization": "Owner: I authorize to use the different models as appropriate",
+    "scope": "Bounded read-only controller/error handling and frontend forwarding review; no competing builds/measurements, edits or research.",
+    "finding": "No proven correctness bug found by inspection.",
+    "gaps": [
+      "Controller split UTF-8 and truncated EOF",
+      "Remaining public category and error precedence fixtures",
+      "Trusted-profile exact/one-below frontend forwarding"
+    ],
+    "followup_resolution": "Original inspection gaps are addressed by approved_followup with the documented overflow and live-I/O limits."
+  },
+  "tdd": {
+    "controller_red": "application-controller-runtime-red2: three real missing-loop failures (ExtraHostResponse, zero effects), after setup/capacity failures were separately recorded.",
+    "frontend_red": "application-frontend-red: actual exact-capacity failure while fields were ignored.",
+    "limitations": "Initial setup failures are not behavioral reds. Expanded I/O cases were added as regression/contract checks after implementation, not claimed as separate fail-first cycles. Same governing binary pathname retained; final whole-suite same-argv green and new unchanged-oracle mutant controls remain pending. Not a closed task evidence receipt.",
+    "binary_archives": "target/log-application-evidence; verify archive hashes against each recorded input manifest before relying on replay.",
+    "source_archive_limit": "Runs retain full source/tool hash manifests; intermediate source revisions were not all snapshotted. Do not claim exact source reconstruction from hashes alone.",
+    "followup": "Original fail-first receipts and missing intermediate-source limitations remain historical. The approved followup adds validation-first regression hardening plus five unchanged-oracle faults and restored positives; not full LOG-004/005 task closure."
+  },
+  "runs": [
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-behavior-red-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+      "envelope_sha256": "4668cdc6d92cae66dd8650c42510738943132f5ea7ee03eeace2a36867fc1b71",
+      "inputs_sha256": "7065424a59e3d129d8066e7113bfaf626eeda2dafc8551dd31175d0ed7bd1786",
+      "binary_sha256": "08d16553fa1f62f3758495ca8510d435cb1bb370dfc754d0eb7da37e96f1d1c9",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-candidate1-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s",
+      "envelope_sha256": "b68e1b1f455b5fc05e9391ee9e572deccc7716608b1731d87610754f0cc6f74d",
+      "inputs_sha256": "1a6c724f77fabaf10b0a5b3cfa3db23a7b3b67fa5f9bff0adde6f61929dce296",
+      "binary_sha256": "51ee7a1334a1b871dcdb6ed20e599adca67fcc07910f5e53b380fbe6d0af4f2e",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-candidate2-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.02s",
+      "envelope_sha256": "a34e7451feb9f203dc209e04ac754c7a173376db93f78137059e11b0e22fa6e6",
+      "inputs_sha256": "c23c8820e83201691cd477e70b65fc757d4e4a6311b1b81fb41f49e5357569ac",
+      "binary_sha256": "85b20844a18fa9cc79999d148b5411b9d25918170b06977933b37f3b0a08f838",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-candidate3-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.47s",
+      "envelope_sha256": "679fdee180c3f25e418d7bfdb297c6a5a4be39d19ed0b474c49ccea73cbf701a",
+      "inputs_sha256": "4703fecc7b752ec82a2bd9ffdda476be9c773cac07ff4d712897283d6c8b485d",
+      "binary_sha256": "ebbed88c2b060c57d2d6356232dc05f1e2d3a5dd6c5ffa6ba6e6ecf811df5f00",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-empty-green-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 14.62s",
+      "envelope_sha256": "39b8ab9a8ce088b39693e313cdd7fffd15de9379e930678bebf2ece726650792",
+      "inputs_sha256": "1f17e3eced38b136f9e5af04528cf2d481ee28622cbaa70dc493081ff919b19c",
+      "binary_sha256": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-invalid-green-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 18.00s",
+      "envelope_sha256": "e40059a88d8459efde62649ccc5e07f71895cdba1b88e905cbab061fbd932d05",
+      "inputs_sha256": "1f17e3eced38b136f9e5af04528cf2d481ee28622cbaa70dc493081ff919b19c",
+      "binary_sha256": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-io-flush-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 14.07s",
+      "envelope_sha256": "2803ca842c98fc88463f69e4dbb01c745186d891472c10a164f169ec809a2157",
+      "inputs_sha256": "1f17e3eced38b136f9e5af04528cf2d481ee28622cbaa70dc493081ff919b19c",
+      "binary_sha256": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-io-read-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 29.06s",
+      "envelope_sha256": "fb113c2cd049b64718d9caad2b56f873f168e3b32e26eca8091e431c40546e94",
+      "inputs_sha256": "1f17e3eced38b136f9e5af04528cf2d481ee28622cbaa70dc493081ff919b19c",
+      "binary_sha256": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-io-write-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 29.51s",
+      "envelope_sha256": "2ae8dc88c7a285e1349c0faa8d0dbe5a9eeaa7b204013beccb4d7acac55b4453",
+      "inputs_sha256": "1f17e3eced38b136f9e5af04528cf2d481ee28622cbaa70dc493081ff919b19c",
+      "binary_sha256": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-red-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+      "envelope_sha256": "9c9f6a1391f8925ae7d4f1d4c705d71fa295170e746f7dc26c8a765e2171df89",
+      "inputs_sha256": "cee300f6cea38eb6683603040f3ee7c68ebdb3fe551b83177270b8434d296a4f",
+      "binary_sha256": "43ff84c859d4bed850768580c2569e3679d5131e05b2cc76fd6065cd763cd2f4",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-runtime-red-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.80s",
+      "envelope_sha256": "85b015c88ae96749b393bf53dce4ff4fa5210af25df19bb6ce09774d5f15fcc6",
+      "inputs_sha256": "34ee34813e52c091cca89cc14f15311d4f8fcbc9fe8212007094e40062c9eecb",
+      "binary_sha256": "daacb3a943eda347cb17265afdf6245faaf98fde8ede9c8dac4ad562e132408b",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-runtime-red2-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.91s",
+      "envelope_sha256": "cd2ab02cecf645fff9106d3d330e1c79aed3697a1a205400c0bcb95d241c5d47",
+      "inputs_sha256": "5cb0524cb2c0c955efa308b2f33df036f4f1b04df5de9d7ccc0efaba6d4740ca",
+      "binary_sha256": "bcdf2736abf31456ed22c9f0c7b1f38c8d274086682788ca12bc1d6161b17a6e",
+      "classification": "behavioral_red_no_effects_extra_responses"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-controller-scoped-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 11.72s",
+      "envelope_sha256": "915f5a2385b6b8e051f98d115d294ab35c469d375a6b69645613136ea1bc6b14",
+      "inputs_sha256": "b88f3b871b12808ea0a989b2ff292220ad299c7a54194387c024e9673ea8b9d7",
+      "binary_sha256": "6b9ae1a715172f14066169b0a2057d1c5064b0d25fb5e38210b97e4c57cf9c74",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-frontend-green-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s",
+      "envelope_sha256": "cf3aa452c9b1f7989e6be7d8dca4295621501c2fed5f3dd2a9754925868124dd",
+      "inputs_sha256": "2d27e3028c82ff7f85d63f6cd6abedcde4cf60ae611ae0d0220a446b42807591",
+      "binary_sha256": "617f27754c1f1902bf9b6f058eccd35adb4672af522d1926ed293354bee05a4c",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-frontend-green2-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s",
+      "envelope_sha256": "006d6e0d1a069314add82be4de2d78a7e60ad57d5a49b305c549c4a4da50adde",
+      "inputs_sha256": "95207919a2a7b86a942ff3ed816f09f7a47b77e9081f772444d0fe6aba9deb51",
+      "binary_sha256": "3230c9b83c5eed50b5b8604bef9101a6e39cf555518a1dc48c6da2e643831e12",
+      "classification": "retained_setup_capacity_or_candidate_failure"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-frontend-green3-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s",
+      "envelope_sha256": "725f42e69d9d31d24df27b9c3ee1999e5066ad80a55b36d0af544ab7b11001e8",
+      "inputs_sha256": "f33bbc205686a8d39712550b9b6f8eb9a528fca9b609ea90e34fe59f53070ea8",
+      "binary_sha256": "29730a7a90b6ff3d540a50092f2ab2a09a5113c6119c3a6fcb27e4b767113c01",
+      "classification": "scoped_candidate_pass"
+    },
+    {
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-frontend-red-windows.envelope.json",
+      "status": "exited",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s",
+      "envelope_sha256": "5630ffdd3f7f005200c23ff9bb4e9e78202735fd75758daeba589b5f0cca4b33",
+      "inputs_sha256": "ea823187f9fc64648ed007155f2fcde9e131105be8678a13886e3ceff7ee525e",
+      "binary_sha256": "b7aac6c3ae10dd2affe31af815332d01898d64dab4178ed9bef98333d957a42c",
+      "classification": "behavioral_red_ignored_explicit_capacity"
+    }
+  ],
+  "archive_reconciliation": {
+    "result": "All17 recorded input manifests' binary hashes match at least one of13 local executable archives; no unmatched binary. This does not repair missing intermediate source snapshots.",
+    "bindings": [
+      {
+        "receipt": "application-controller-behavior-red-windows.inputs.json",
+        "binary": "08d16553fa1f62f3758495ca8510d435cb1bb370dfc754d0eb7da37e96f1d1c9",
+        "archives": [
+          "target/log-application-evidence/behavior-red-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-candidate1-windows.inputs.json",
+        "binary": "51ee7a1334a1b871dcdb6ed20e599adca67fcc07910f5e53b380fbe6d0af4f2e",
+        "archives": [
+          "target/log-application-evidence/controller-candidate1-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-candidate2-windows.inputs.json",
+        "binary": "85b20844a18fa9cc79999d148b5411b9d25918170b06977933b37f3b0a08f838",
+        "archives": [
+          "target/log-application-evidence/controller-candidate2-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-candidate3-windows.inputs.json",
+        "binary": "ebbed88c2b060c57d2d6356232dc05f1e2d3a5dd6c5ffa6ba6e6ecf811df5f00",
+        "archives": [
+          "target/log-application-evidence/controller-candidate3-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-empty-green-windows.inputs.json",
+        "binary": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+        "archives": [
+          "target/log-application-evidence/controller-failure-checks-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-invalid-green-windows.inputs.json",
+        "binary": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+        "archives": [
+          "target/log-application-evidence/controller-failure-checks-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-io-flush-windows.inputs.json",
+        "binary": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+        "archives": [
+          "target/log-application-evidence/controller-failure-checks-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-io-read-windows.inputs.json",
+        "binary": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+        "archives": [
+          "target/log-application-evidence/controller-failure-checks-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-io-write-windows.inputs.json",
+        "binary": "0b2852afa670e0b626189888791a971a3f729b766b2ec8f479baf5158ff610fe",
+        "archives": [
+          "target/log-application-evidence/controller-failure-checks-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-red-windows.inputs.json",
+        "binary": "43ff84c859d4bed850768580c2569e3679d5131e05b2cc76fd6065cd763cd2f4",
+        "archives": [
+          "target/log-application-evidence/red-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-runtime-red-windows.inputs.json",
+        "binary": "daacb3a943eda347cb17265afdf6245faaf98fde8ede9c8dac4ad562e132408b",
+        "archives": [
+          "target/log-application-evidence/controller-red-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-runtime-red2-windows.inputs.json",
+        "binary": "bcdf2736abf31456ed22c9f0c7b1f38c8d274086682788ca12bc1d6161b17a6e",
+        "archives": [
+          "target/log-application-evidence/controller-behavior-red2-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-controller-scoped-windows.inputs.json",
+        "binary": "6b9ae1a715172f14066169b0a2057d1c5064b0d25fb5e38210b97e4c57cf9c74",
+        "archives": [
+          "target/log-application-evidence/controller-scoped-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-frontend-green-windows.inputs.json",
+        "binary": "617f27754c1f1902bf9b6f058eccd35adb4672af522d1926ed293354bee05a4c",
+        "archives": [
+          "target/log-application-evidence/frontend-capacity-green-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-frontend-green2-windows.inputs.json",
+        "binary": "3230c9b83c5eed50b5b8604bef9101a6e39cf555518a1dc48c6da2e643831e12",
+        "archives": [
+          "target/log-application-evidence/frontend-capacity-green2-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-frontend-green3-windows.inputs.json",
+        "binary": "29730a7a90b6ff3d540a50092f2ab2a09a5113c6119c3a6fcb27e4b767113c01",
+        "archives": [
+          "target/log-application-evidence/frontend-capacity-green3-windows.exe"
+        ]
+      },
+      {
+        "receipt": "application-frontend-red-windows.inputs.json",
+        "binary": "b7aac6c3ae10dd2affe31af815332d01898d64dab4178ed9bef98333d957a42c",
+        "archives": [
+          "target/log-application-evidence/frontend-capacity-red-windows.exe"
+        ]
+      }
+    ]
+  },
+  "candidate_document_checks": "Changed JSON files parse and git diff --check passes. Protected PROCESS-018 receipt still16b9d47039e34079d8776f385206c47bfd41fe5e2d1b299d186fd56ad2d40885. These are not formal task closure or whole-repository validation.",
+  "authority": "Owner: Okay let's do all that. See controller-frontend-proposal.json. Configuration and validation only; no default increase, stable profile, grant, dependency, release, commit or push.",
+  "environment": "Windows x86-64 and existing WSL Ubuntu x86-64 toolchains both executed affected tests. Sandbox readiness refusal was resolved by authorized execution; no installation required.",
+  "next": [
+    "Attribute and address observed complete-controller allocation cost with the bounded discriminator; do not raise defaults to hide it.",
+    "Implement admitted live dispatch/selected handles/bounded observations/blocked-I/O termination.",
+    "Actual CLI file/stdin/build-from-empty and representative workload OS-memory/work/deadline evidence, then current A1/P03/full LOG-005 gates."
+  ],
+  "claims": {
+    "log005_complete": false,
+    "live_cli": false,
+    "stable_profile": false,
+    "whole_repository_validated": false,
+    "external_review": false,
+    "commit": false,
+    "push": false
+  },
+  "prior_goal_turn": "progress: implemented source-owned controller candidate, captured real red and failures, demonstrated working behavior and one same-limit dataflow improvement; goal incomplete.",
+  "prior_checkpoint_sha256": {
+    "examples/log-analysis/application.anvl": "42a453d69d33daa026574e2734d49f74a4e6d0c40d64a58928ada317f9bae593",
+    "crates/anvl-elaborate/tests/log_application.rs": "cce8bc8cd77c6a7d947af09e27c46af30e6928e62cf6c522724912deb8f91b4a",
+    "crates/anvl-elaborate/src/pipeline.rs": "1ff1ef67811f69131d14daf471244ae7ac4b747feda5a06ea351517d7ef12509",
+    "crates/anvl-elaborate/tests/compilation_limits.rs": "b6d81d9f733311a71c3eb13b0f13b850c84513ad98753210e3765156abbfeaee",
+    "evidence/agent/PROCESS-018.json": "16b9d47039e34079d8776f385206c47bfd41fe5e2d1b299d186fd56ad2d40885"
+  },
+  "historical_windows_candidate_passes": {
+    "platform": "Windows x86-64 local; each check covers reference+SSA at W32+W64.",
+    "tests": 6,
+    "source_checks": 8,
+    "engine_observations": 32,
+    "qualification_limit": "Across the listed scoped receipts, not one final full-suite or cross-host gate. Two-record green precedes formatting/test-harness extensions; requires final frozen-tree replay.",
+    "literal_cases": [
+      "empty EOF report+flush",
+      "two sorted records across short reads/CRLF split/final unterminated line",
+      "invalid second line: stderr only, no subsequent read",
+      "read failure before input and after valid prefix",
+      "partial stdout writes followed by failed stdout flush",
+      "failed report suffix plus failed diagnostic write",
+      "failed diagnostic flush preserves data exit"
+    ],
+    "frontend": "One new ordinary-pipeline test passed both widths with exact source/declaration/resolver-input limits and one-below rejections; full affected suite and trusted-pipeline boundaries pending."
+  },
+  "approved_followup": {
+    "date_utc": "2026-10-04",
+    "authority": "Owner: Okay let's do all that. See controller-frontend-proposal.json. Configuration and validation only; no default increase, stable profile, grant, dependency, release, commit or push.",
+    "result": "62 regular affected tests per host across six suites, plus separately invoked diagnostic measurement. All five deliberately wrong behaviors were caught on both hosts, and targeted positive controls pass after byte-identical production restoration.",
+    "suite_counts": {
+      "compilation_limits": 10,
+      "log_application": 16,
+      "log_stream_bindings": 6,
+      "log_stream_driver": 9,
+      "log_stream_execution": 18,
+      "log_stream_source_boundary": 3
+    },
+    "controller_scope": "18 literal replay scenarios at both logical pointer widths on reference and SSA: 72 observations per host. One scenario/four observations exercise only overflow diagnostic mapping, not a naturally overflowing run_log stream; 17 scenarios exercise run_log. Real OS file/stdin dispatch is not exercised.",
+    "additions": "One independent trusted-profile compiler accounting test, ten controller regression tests, and one ignored isolated measurement using the existing allocator and runner. Regression hardening follows the existing candidate; it is not falsely labeled eleven separate implementation-first TDD cycles.",
+    "closed_gaps": [
+      "Exact/one-below application and trusted type-source bytes, aggregate catalog/type/source/identity bytes, and all eight declarations in the small witness including three injected functions.",
+      "Split UTF-8 scalar, truncated EOF, remaining category/exit literals, precedence, validation before filtering, first failing physical line and stop before later invalid data.",
+      "Same-argv deliberate source/aggregate/declaration forwarding faults and skipped-EOF/wrong-category faults; unmodified expected bytes and assertions detect all five on both hosts."
+    ],
+    "faults": [
+      {
+        "name": "source",
+        "change": "Trusted type parser ignores configured source bound and uses 65536.",
+        "expected_failure": "None versus Some(source exceeds 299 bytes) at the boundary assertion."
+      },
+      {
+        "name": "declarations",
+        "change": "Trusted resolver ignores configured declaration bound and uses 64.",
+        "expected_failure": "None versus Some(LimitExceeded(Declarations))."
+      },
+      {
+        "name": "aggregate",
+        "change": "Trusted resolver ignores configured aggregate byte bound and uses 65536.",
+        "expected_failure": "None versus Some(LimitExceeded(InputBytes))."
+      },
+      {
+        "name": "eof",
+        "change": "Skip processing FrameState phase2 at EOF by checking phase0 instead.",
+        "expected_failure": "W32/reference incomplete HostRequestMismatch after two read events, not a parser/type/setup failure."
+      },
+      {
+        "name": "category",
+        "change": "Map service-limit status to the depth-limit diagnostic.",
+        "expected_failure": "W32/reference incomplete HostRequestMismatch after one read event against the unchanged literal diagnostic."
+      }
+    ],
+    "restored_production": "pipeline.rs and application.anvl are byte-identical to the approved candidate. Correct binaries rebuilt for all six targets on both hosts; full compiler-limit suite and both fault-targeted controller tests pass again. Tests do not claim all mutation sites or every engine was independently faulted: each mutation fails at its first discriminating assertion.",
+    "final_format": "Final rustfmt changed only three println argument line breaks in the measurement harness. Both-host strict clippy passes; final formatted controller rebuilt and the complete two-record replay/measurement passes on both hosts. Broader suite receipts retain their exact pre-format snapshot; no duplicate unchanged full-suite run or false byte-identical final-tree claim.",
+    "reviewer": "Bounded read-only Sol High review found no blocking defect in trusted accounting/forwarding or measurement instrumentation. Reviewer authored the ten new controller tests, so this is not independent review of those tests or external certification.",
+    "measurements": {
+      "scope": "Full original-source compile, and separately fresh compile + admission + complete two-record controller replay + structural output validation. Includes source-owned startup/read/process/report/write/flush. Expected transcript is prebuilt; actual host OS I/O, live driver, options and file opening are absent.",
+      "method": "Existing CountedSystem allocator self-check; one isolated child per measurement, one test thread, 60s/1MiB envelope. Each invocation performs one unreported warm-up and one reported sample per engine/width. Two invocations per host (pre/post-format), not a statistically qualified benchmark. No concurrent builds or measurements.",
+      "units": "Nanoseconds, cumulative System allocation-request bytes, incremental peak live requested heap above baseline, signed retained-live delta. Not RSS/working set, allocation metadata, total process RAM, or a hard physical memory cap. A compiled graph and expected transcript already exist at replay reset. Recompilation/transcript clone/admission/output validation are included in replay; source assembly and subsequent literal-oracle reconstruction are excluded.",
+      "dimensions": {
+        "source_utf8_bytes": 68366,
+        "semantic_nodes": 4777,
+        "executable_nodes": 6750,
+        "ssa_instructions": 3873
+      },
+      "allocation_counts": "Identical across hosts and both retained measurement invocations at each width.",
+      "W64": {
+        "compile_requested_bytes": 349035154,
+        "compile_peak_delta_bytes": 15465614,
+        "reference_requested_bytes": 4226403977,
+        "reference_peak_delta_bytes": 440692120,
+        "ssa_requested_bytes": 1176049275,
+        "ssa_peak_delta_bytes": 427861580
+      },
+      "conclusion": "Replay works but allocation churn/heap footprint is substantial even for two records. This does not justify production numbers, demonstrate throughput, or establish the reason for the reference/SSA difference.",
+      "next_discriminator": "Before tuning defaults, compare the same literal replay with a diagnostic source variant adding exactly one terminal render_next call after reporting completes; require status0/used0 and identical transcript/output/exit. A reference-only allocation increase would support whole-table argument materialization as a contributor. Source inspection suggests reference value cloning versus SSA call sharing, but also SSA outer-array update copies; totals do not attribute the baseline cost. This experiment has not been run."
+    },
+    "evidence": {
+      "run_count": 62,
+      "positive_runs": 52,
+      "intended_fault_runs": 10,
+      "checked_shared_input_files": 356,
+      "reconciliation": "Every new envelope exited with the expected code and untruncated output, and every binary hash has a preserved executable. Every changed input relative to the final source has an exact hash-matching archive; unchanged shared inputs were checked once and reused. Governing plans/runner archived before documentation reconciliation. Old missing intermediate snapshots remain an historical limitation, not repaired by new receipts."
+    },
+    "workflow": "One root build/measurement queue, one disjoint controller-test author; no repeated literature search/full-repository gate or comprehensive matrix work. Retained first formatting-check failure; only its whitespace correction and measured replay were rerun, rather than the unaffected suite. Validation wall-clock savings were not measured.",
+    "remaining": [
+      "Live source-written file/stdin CLI, selected handles and admitted host dispatch.",
+      "Actual process memory and blocked-I/O deadline/termination evidence; logical limits and heap counters are not containment.",
+      "Cost attribution/improvement and representative larger/hostile complete workloads before stable numeric profile selection.",
+      "Current A1/P03/build-from-empty/full-repository LOG-005 gates and independent-review obligations."
+    ],
+    "reproduced_commands": [
+      "cargo test -p anvl-elaborate --test compilation_limits --test log_application --test log_stream_bindings --test log_stream_driver --test log_stream_execution --test log_stream_source_boundary --release --no-run --offline --locked",
+      "pwsh -NoProfile -File experiments/log-cli-001/compilation-limits-evidence/run.ps1 -Platform <windows|ubuntu> -Binary <executable printed by that host's build> -Label <unique label> [-Test <exact case>] [-Ignored]",
+      "The 16 controller cases run individually under existing 60-second deadlines; other affected suites run as a whole. Measurement is measure_complete_two_record_controller_replay with -Ignored. Full argv is preserved in every run below."
+    ],
+    "runs": [
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-boundaries-1-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\compilation_limits-d7c1356488934113.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.40s",
+        "envelope_sha256": "1817a8798b62a8bb2334551ce4a378e604c510edb40fdaf0ec1894368265ae3f",
+        "inputs_sha256": "4ef0dcbd503966671fc144fdcdba9ab72c4b568475f9764eefaddd0c5f54836c",
+        "binary_sha256": "f00cc3cd3d05f45e18313a67a461081488c5c165ff9740143183e3d9c7bb03e7",
+        "binary_archive": "target/log-application-evidence/approved-tests-1/compilation_limits-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-1/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-compilation_limits-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/compilation_limits-4d67986a660e35ec",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.65s",
+        "envelope_sha256": "7f3f8f4f7b3d0d62892d883da0686eb51a10d94305591d3450ec0be00af8f0d3",
+        "inputs_sha256": "2b64dbfa480bdd58dc01dba08811ec10186ba90054e581731e95a3ac3154a3af",
+        "binary_sha256": "c079e3711aa2c1dd23a7d916614b97be7d002f1798be0d7d234005b3d5bb0cbd",
+        "binary_archive": "target/log-application-evidence/final-limits-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-0-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "decoded_service_byte_limit_is_checked_before_level_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.49s",
+        "envelope_sha256": "46d5f7e2714f526bbeca9be8ed0fd16a6743c8eda94673b92e48cd8df70e2e26",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-0-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "decoded_service_byte_limit_is_checked_before_level_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 9.88s",
+        "envelope_sha256": "dee315c6c5b188abaa78ae22a0251dcf53ff433d144507f6c6d09b0210b003b5",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-1-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "depth_limit_wins_over_json_syntax",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.86s",
+        "envelope_sha256": "62b59773998f62bac4aefc0721c2d2a470998bc13044a3ce32dbac2dcd7ad072",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-1-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "depth_limit_wins_over_json_syntax",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.99s",
+        "envelope_sha256": "41e3135c3f59c11f5db2e3471979284a9e45bc357cab56fb8d035504a079a2d2",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-10-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "read_failure_before_input_reports_zero_and_after_a_prefix_emits_no_summary",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 15.14s",
+        "envelope_sha256": "d84f04cf0f4ccf616fc3b8a52c7f5ae2444a41439979d329cfc14ef091885406",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-10-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "read_failure_before_input_reports_zero_and_after_a_prefix_emits_no_summary",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 17.32s",
+        "envelope_sha256": "44a5b07f59f7127ae03b0650b76ffa256380dd862f7273170180a2b5ea2f96b2",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-11-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 9.53s",
+        "envelope_sha256": "322e8ef4e438b0ce1d6de49f15f4fa980d53dfffcf53310e1ab77ddd6cb292ec",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-11-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 12.37s",
+        "envelope_sha256": "70208786158e0b817f724977a859d265728a6afe91dd4776a0dd5f5cd5bff129",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-12-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "short_report_writes_are_not_repeated_and_flush_failure_is_not_success",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.29s",
+        "envelope_sha256": "02342c158d10c36250acbf4e789a1e69df0eafba3b060da8e1458ecd8bf4351e",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-12-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "short_report_writes_are_not_repeated_and_flush_failure_is_not_success",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.25s",
+        "envelope_sha256": "966b84c42af704af631c26aa39c2b1e361a392a2e08a0a732b9b92571646b76f",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-13-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "split_utf8_scalar_is_decoded_only_after_the_complete_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.71s",
+        "envelope_sha256": "8bb666c3770d67b0fd04471c56190ea4175cc1fb1c1a7a10689e9da74e7a6867",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-13-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "split_utf8_scalar_is_decoded_only_after_the_complete_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 10.38s",
+        "envelope_sha256": "d95d4b7d9d78f63dbcf241291d160e7ffd3182550b145359d0f43c5e25c6c98f",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-14-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.34s",
+        "envelope_sha256": "ab5b9ff6df80ad04387d7532da815f63a77704c5db37cfddd8c69f7a01bea3f1",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-14-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 10.09s",
+        "envelope_sha256": "366a2207a6a15cd5a9ebd35ad31b11e9aafd4285a2c11ddc552895d6e4d175be",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-15-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "unpaired_surrogate_wins_over_missing_required_fields",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.49s",
+        "envelope_sha256": "40ed066d2449c817c611a86c9f475888d188957885b0f2fe3e6fdb574ecb1234",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-15-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "unpaired_surrogate_wins_over_missing_required_fields",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.55s",
+        "envelope_sha256": "0acdb9dc8cd9b7991df45b79165c39e91ce53d9e00cb63a0ed5b7f1dc2099d36",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-2-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "empty_input_requires_read_report_and_flush",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.84s",
+        "envelope_sha256": "5665f3cabf7fdf78b6fde29ab8f454a28efe486c94d9f865f1dccdefc81e92ab",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-2-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "empty_input_requires_read_report_and_flush",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.60s",
+        "envelope_sha256": "abfad9305d849f0e9cc4e45fce6877f0ac9665ef64e5d0d44d9b4ebef2a845dc",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-3-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "failed_report_suffix_and_failed_diagnostic_do_not_retry_or_recurse",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 14.48s",
+        "envelope_sha256": "c305a5ce9632893ff0efa85e46d66198cd9ceb7295b2d85c05c0754ace183adc",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-3-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "failed_report_suffix_and_failed_diagnostic_do_not_retry_or_recurse",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 17.09s",
+        "envelope_sha256": "a541dc57f8b9a71b8dd92008bde456239b5dfb2b87800a80cd784a38041c7e48",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-4-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "final_bare_cr_wins_over_an_earlier_depth_excess",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.45s",
+        "envelope_sha256": "90980030e5d331a91a865c881fafe990c833cd4606c3fd8f71cd540f6b2eeab8",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-4-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "final_bare_cr_wins_over_an_earlier_depth_excess",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.57s",
+        "envelope_sha256": "7fff50cfbc68141207eac2b34acd2e92b55c596a0bed2c11d2d520ee3b1e640b",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-5-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "group_limit_on_second_line_wins_over_later_invalid_bytes_in_the_same_chunk",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.97s",
+        "envelope_sha256": "d2f53b376515994f09aa8ae1008d219f6b24a4ebb8b2c2c5d39fd8ada9e2f6e1",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-5-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "group_limit_on_second_line_wins_over_later_invalid_bytes_in_the_same_chunk",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 11.79s",
+        "envelope_sha256": "51bf2e474d080420b62b584f000554fea60b8a9de6c1e347337c7b0de45e8ee2",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-6-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "invalid_second_line_stops_before_more_reads_or_any_summary",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.32s",
+        "envelope_sha256": "7f84e2244f74f10e8eaff9d55b70c5175e876444f6fdc0595b3f2ab5db518b8b",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-6-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "invalid_second_line_stops_before_more_reads_or_any_summary",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 10.35s",
+        "envelope_sha256": "a69ef2c952004a6a070065ab38a49be960dab4eb03b23b9f477d2f260d31c280",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-7-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "line_limit_wins_over_invalid_utf8",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.05s",
+        "envelope_sha256": "875d25e1a0c03faf94c8821ed458ff6da6f339db0779ec519aad8eb6b35fefbb",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-7-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "line_limit_wins_over_invalid_utf8",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.92s",
+        "envelope_sha256": "e95d41ffdef62f3b5d3c06c0e98dcd8767827d7d14c5a2b0968a7e0260c4beca",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-8-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "missing_required_field_wins_over_service_limit_and_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.66s",
+        "envelope_sha256": "4b2c5024631fdcf5396cba5c8a8c37804786ba732124eec5cb7001e542c6dab4",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-8-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "missing_required_field_wins_over_service_limit_and_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 9.19s",
+        "envelope_sha256": "fe6eb8d62182fcab54893567e414ca2c075dee2bdaaf7972e6cb0934bcd6ce26",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-9-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "overflow_category_and_rendering_have_a_literal_witness",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 6.95s",
+        "envelope_sha256": "70694919f9a445b111ae77685b994a8ce6b97ac5fa2587090f9ee941904aea99",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-controller-9-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "overflow_category_and_rendering_have_a_literal_witness",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 7.60s",
+        "envelope_sha256": "fb4628b969b56f848a660e4574c10f226f062755583c9d56e342ba999db3f647",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_bindings-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_bindings-5a88ff0b29c6cb5a",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "envelope_sha256": "ba1a8ad279f5dd5fb2acd33e5b4579e3e7bc1e83bc8a05692c92815f3d5a10b7",
+        "inputs_sha256": "af47d6471f5ccf1eeb53c9726ab07024f3d4a6da5c20c1d02106f41782380c22",
+        "binary_sha256": "660df8e69aaa4fe34df8bbc4efd6d788f339c07bce420f9ed0b7867185cd8607",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_bindings-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_bindings-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_bindings-edf48ae5fe7d8893.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "envelope_sha256": "11b7503a160cd8aa8a90641433dadf0242f371990d9fbf3fd712f5fdbf2506ab",
+        "inputs_sha256": "6f19ad25022264a4e18dd2099736a4a472510d9847f5caacd0d3beee26d938f4",
+        "binary_sha256": "72f7c8703411b45442a779774d7942add19be90b41d9c09e9ca131da2b05691f",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_bindings-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_driver-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_driver-ad5e431ee6575fa4",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.19s",
+        "envelope_sha256": "5997b665b05b92f8ce0fd5d0e9ceeee7aa6d9b77656d655f758c99cac7d85a6f",
+        "inputs_sha256": "06518be95aef1344bdddc9d8dd06a97ab07568079c370fb36fb6cfafe26f5eab",
+        "binary_sha256": "1dbf86c916a15d0711a6ad72bb6c282c966e05e77a3a1c36f4e2e40e1c7c4d16",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_driver-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_driver-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_driver-b452ac5e8731bae2.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.28s",
+        "envelope_sha256": "3fe1919851f253bdc550cdb7ef50b4682645ee334f1440574170fe2543d0d8c7",
+        "inputs_sha256": "9f4da5fd024c3b79586cd8a3cd582eb717ed3b006e7e8abc2949cfe4da3101d8",
+        "binary_sha256": "ad7a7ac0bce267b7e9e8d0f8b49b258b806803ac9de2cd163d9e03315939fec3",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_driver-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_execution-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_execution-c8cd161dbfaea899",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s",
+        "envelope_sha256": "062886557ae3745dc248fafb039213d00811e6b58bdc95d5905843cd4842ba04",
+        "inputs_sha256": "192a72aa51ff1b9641a461d8d8c353368d13af3cd59adc2e1f894d53e698bf22",
+        "binary_sha256": "0e9b1d108b95586d99933ffdab169dbd50ee3c277c439b92ad818496efb5387d",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_execution-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_execution-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_execution-a80de62d699d0078.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s",
+        "envelope_sha256": "a0f153c07131e285483ee9702b7fd508d655837c8eacaf54b10401eccd3372fc",
+        "inputs_sha256": "d8545e697630ee987b497ac89209f737d4ec0028f6c16bd3550cb11ae67e11ac",
+        "binary_sha256": "31f0c7f498c91dd885e6080440ec61c86a3f9521b3446a65c46c54f4458f7597",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_execution-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_source_boundary-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_source_boundary-149c65ee8223108a",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "envelope_sha256": "1f9a4d9da9210b9dd4932de4dc1dba93addf8ba2a27730c3d9eb504b29b0502d",
+        "inputs_sha256": "c210752213e6b3565d9527bc725a25bcf392853c285fbb6c0d957907d52a5da7",
+        "binary_sha256": "4d348d95ebc72516378a99c607d993c49fcecf6ad4fb53d269e5903dc1c835ba",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_source_boundary-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-log_stream_source_boundary-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_source_boundary-5d9930e06181b41b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "envelope_sha256": "48987a3e3836353b45e4065df68198c2cfc43f54a90dbcbcbbc728be40e69271",
+        "inputs_sha256": "32d3a621ebd7e78549e1220b62414b31c9158076fed279ff116d047789a6b1ba",
+        "binary_sha256": "f31cfd2d5f07e50ec97c6acdc431ed1b24f521fc68f2802c5f3168599fa353cd",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_stream_source_boundary-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-measure-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "measure_complete_two_record_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 19.18s",
+        "envelope_sha256": "d7054700161a38c309b2e464b3213bd779e07f2859a34c8b0aaadc200bd1706c",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [
+          "MEASURE,W32,compile,1139068605,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,1949329742,4226529733,440693620,live_delta=2413797",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,1649389960,1176028487,427863080,live_delta=2413797",
+          "MEASURE,W64,compile,1160018219,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,1954080175,4226403977,440692120,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,1668432651,1176049275,427861580,live_delta=2410949"
+        ],
+        "classification": "isolated_measurement_with_literal_oracles"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-approved-measure-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "measure_complete_two_record_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 24.77s",
+        "envelope_sha256": "98ef19347466cdfe4f0f66c0548f7c1c14db6dd699aec4dff5d419d26ed4ce97",
+        "inputs_sha256": "e2b66e341c0f75d30f7830e400f12c29f75b117d61f29135c72c56ac68bdaab9",
+        "binary_sha256": "a0b7bd57995f1d3fe2f06db42fe95df12f710740ca81b92df5c3abbb1dc3a2aa",
+        "binary_archive": "target/log-application-evidence/approved-tests-2/log_application-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [
+          "MEASURE,W32,compile,1205821600,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,2926102400,4226529733,440693620,live_delta=2413797",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,1903342400,1176028487,427863080,live_delta=2413797",
+          "MEASURE,W64,compile,1243686100,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,2993258500,4226403977,440692120,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,2363298200,1176049275,427861580,live_delta=2410949"
+        ],
+        "classification": "isolated_measurement_with_literal_oracles"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-aggregate-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/compilation_limits-4d67986a660e35ec",
+          "trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s",
+        "envelope_sha256": "e8677a350bd6958779fcc692d0b9f844f5109f1a46a313eadcc21c9e848570f2",
+        "inputs_sha256": "6445ccf4371d93af7bc5410b7d083b9859b44248500a0a0ba46e0f975740193e",
+        "binary_sha256": "e9e9b47bef3e23dd484a478490c71bbb276ed2e29888f27344d1ed170cffe771",
+        "binary_archive": "target/log-application-evidence/fault-aggregate-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/src/pipeline.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-aggregate.snapshot",
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-aggregate-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\compilation_limits-d7c1356488934113.exe",
+          "trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s",
+        "envelope_sha256": "66ae76f8003a375b7c5b50cb65b1fb352ba7d08547a76a29a47ba786411ed523",
+        "inputs_sha256": "ba0eda6bfd86d12cf7bc23ceb5d78c851218eda6f55b6c8145eb5c01a1ed7240",
+        "binary_sha256": "ef653d8b496e744b1db9a9d82ddc4f94f765771a3373fd8c9d98f695fd7eff8a",
+        "binary_archive": "target/log-application-evidence/fault-aggregate-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/src/pipeline.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-aggregate.snapshot",
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-category-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "decoded_service_byte_limit_is_checked_before_level_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.71s",
+        "envelope_sha256": "c0f354dda96fb12fac5e92c76be8cb3e08a21c2e8f63462a46c8bf2e4ec25398",
+        "inputs_sha256": "e9810c37d89ff5c4bb9e296b8cf9c764a30b44cbdd626a09e9bf040382699ec7",
+        "binary_sha256": "bb9dc1a3ace8576d43cec0395379df9587cc7df5e46426776642b4aea79f9154",
+        "binary_archive": "target/log-application-evidence/fault-category-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot",
+          "examples/log-analysis/application.anvl": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-category.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-category-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "decoded_service_byte_limit_is_checked_before_level_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 3.04s",
+        "envelope_sha256": "32605ad96a191ccb01d078abf75fb6296fee836ee2f42e93369f31677355e340",
+        "inputs_sha256": "ebb52011a7584dc60591ea4581319ff08a9be29841d5c4c4be5e959d1e04d757",
+        "binary_sha256": "bbb90cec7a1125942de6ede84aac486ecaf6c7c406c59a13a0c754e3dbd798e9",
+        "binary_archive": "target/log-application-evidence/fault-category-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot",
+          "examples/log-analysis/application.anvl": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-category.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-declarations-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/compilation_limits-4d67986a660e35ec",
+          "trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s",
+        "envelope_sha256": "e246372c903a4778c38c8dd7ecd2a10271ef398a3967dbfd55d49952872f49d6",
+        "inputs_sha256": "11f3f4cb930dddc87289e9bf5ae84e19a058845aa6a1b77bada31c8bc130a816",
+        "binary_sha256": "8b6bad64763034cf4eceacfbdd95a5e3f6704f979bb345d06212b39c8ad8e7ff",
+        "binary_archive": "target/log-application-evidence/fault-declarations-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/src/pipeline.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-declarations.snapshot",
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-declarations-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\compilation_limits-d7c1356488934113.exe",
+          "trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s",
+        "envelope_sha256": "1f2c5ef4fe9130f46326b6b426e9ed68af83dafdf061886d1d8b201ac004159e",
+        "inputs_sha256": "c0e75cdf71c75961c3d07d779b7ef1fbdf5f5ed3702b4d9e0b9480d7110cadb1",
+        "binary_sha256": "3f836e6a2c7e1d5007e97142b54f7f58d7b9785324b05db6f20e5a6210e3912b",
+        "binary_archive": "target/log-application-evidence/fault-declarations-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/src/pipeline.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-declarations.snapshot",
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-eof-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.87s",
+        "envelope_sha256": "19a0c0aa881074bc43b1ef29c042c432ccc844b32072bac0429c10f7df96eaad",
+        "inputs_sha256": "5eb8a53bff25738c0f00fe1f01a5762f393f8223b7f88cfacd42120c7e56c4f0",
+        "binary_sha256": "0cf1bd1fc5d27b056d4bb89822bf29d53f776f6e21fdebf4bbfa20ee4589ab6d",
+        "binary_archive": "target/log-application-evidence/fault-eof-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot",
+          "examples/log-analysis/application.anvl": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-eof.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-eof-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 3.19s",
+        "envelope_sha256": "8b582e50d5435ee00b658bd61773a4567e47f2a032bebcba377849b179505e67",
+        "inputs_sha256": "817754da9f3ebdbd206284b0d0fdb5c71c8f55b206504d98b9fd3d8cb3951bba",
+        "binary_sha256": "9856027e554264a865a82409ed6ebafc35e30f7aedcd308c9ec077a380b023df",
+        "binary_archive": "target/log-application-evidence/fault-eof-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot",
+          "examples/log-analysis/application.anvl": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-eof.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-source-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/compilation_limits-4d67986a660e35ec",
+          "trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s",
+        "envelope_sha256": "859e4050a1985b7a6a53706e558b4dcec7817189e372934d80f0d8ac643e1eb1",
+        "inputs_sha256": "105a2d02a28d80cda0541eb6e66baa28da9df4f8412a0047d6ed40fd923d3e77",
+        "binary_sha256": "04a837f90a72bf0fd882daaa49fa1dd686785e8da8a5592d9c60b346cc50361e",
+        "binary_archive": "target/log-application-evidence/fault-source-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/src/pipeline.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-source.snapshot",
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-fault-source-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 101,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\compilation_limits-d7c1356488934113.exe",
+          "trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s",
+        "envelope_sha256": "8f191fba64096bae8eb307e1e6c4d36942a4f5aec6c264ef36076ac2ab29f113",
+        "inputs_sha256": "9c8992303f3927913e7981b467afd7dc598212c16c2cb4bb820d9b4c93178820",
+        "binary_sha256": "e598368166519404c1667e6ff3139032f98155b161a43a713edcb841cd9231e9",
+        "binary_archive": "target/log-application-evidence/fault-source-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/src/pipeline.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/fault-source.snapshot",
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "intended_assertion_fault_kill"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-formatted-measure-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "measure_complete_two_record_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 18.56s",
+        "envelope_sha256": "d75f201d1cc15fb511f2f5351839d5ddb2938f406c853ca29d71cc6705a8b7f4",
+        "inputs_sha256": "093875cec4df5259da3abeea900188fd6546802533ed28967b71ba0983b12326",
+        "binary_sha256": "b916ae5b426311a722678299081f77681758dc1c9e395949509000c848efed58",
+        "binary_archive": "target/log-application-evidence/final-formatted-controller-ubuntu",
+        "source_variants": {},
+        "measurements": [
+          "MEASURE,W32,compile,1101311145,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,1914136985,4226529733,440693620,live_delta=2413797",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,1605971750,1176028487,427863080,live_delta=2413797",
+          "MEASURE,W64,compile,1091163805,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,1861426093,4226403977,440692120,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,1612367241,1176049275,427861580,live_delta=2410949"
+        ],
+        "classification": "isolated_measurement_with_literal_oracles"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-formatted-measure-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "measure_complete_two_record_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 24.62s",
+        "envelope_sha256": "ea4cbf7c5c8bb24deb8f85d36afa335ba9ae6aa84be0e53ed0e630d064a7a987",
+        "inputs_sha256": "01d9cdc01aeecc6b02c77779cd3f714e48331a3f79a27bfddc7162cb0eef320a",
+        "binary_sha256": "9dcd6a9b38644e9b97b54ed41ef9bd9b1e0eaf49748f62914edcee698c68f0ef",
+        "binary_archive": "target/log-application-evidence/final-formatted-controller-windows.exe",
+        "source_variants": {},
+        "measurements": [
+          "MEASURE,W32,compile,1228352300,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,2970690600,4226529733,440693620,live_delta=2413797",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,1970922400,1176028487,427863080,live_delta=2413797",
+          "MEASURE,W64,compile,1229465500,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,2965262700,4226403977,440692120,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,1983058600,1176049275,427861580,live_delta=2410949"
+        ],
+        "classification": "isolated_measurement_with_literal_oracles"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-restored-boundaries-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/compilation_limits-4d67986a660e35ec",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.91s",
+        "envelope_sha256": "1a640f35758fe108acbc4162a4c584e9a20ddedb6042ef5c7cae63c98c7f94fc",
+        "inputs_sha256": "2b64dbfa480bdd58dc01dba08811ec10186ba90054e581731e95a3ac3154a3af",
+        "binary_sha256": "c079e3711aa2c1dd23a7d916614b97be7d002f1798be0d7d234005b3d5bb0cbd",
+        "binary_archive": "target/log-application-evidence/final-limits-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-restored-boundaries-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\compilation_limits-d7c1356488934113.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.16s",
+        "envelope_sha256": "bb096d0395e9727b762c647dacab3837be2c8abd7ddd6bf47a4e46b4790ae4c4",
+        "inputs_sha256": "b5f8ea845e597dcf4af8dac5777d33040e1316fa1c07f5c8ad4793df0582e9d2",
+        "binary_sha256": "cd9c3db36eb880ce13af95b0d1399996454fa100e71befce80afa5ab1b9c28d4",
+        "binary_archive": "target/log-application-evidence/final-limits-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-restored-controller-0-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.85s",
+        "envelope_sha256": "29dd668e3fe2f47dba2e621dd4733aade29e93f921d8676a51b31d237c29cb1a",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-restored-controller-0-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 10.60s",
+        "envelope_sha256": "39072a918af90ef919a2397079ea7296e223b1847c4b391db47fd022fa268174",
+        "inputs_sha256": "285e8a7d1b863b52f758c815bf073f02307a1ead5fbd0721b3af9335e292e086",
+        "binary_sha256": "9903e15408c112d4861137a8ef6b99139690a5d33d96bd9fadab9d2f2a2aca07",
+        "binary_archive": "target/log-application-evidence/final-controller-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-restored-controller-1-ubuntu.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "decoded_service_byte_limit_is_checked_before_level_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 8.40s",
+        "envelope_sha256": "f9acdf4d52fa331875465d21e6db78a5a3f94a4d693badbd0f375b1944690501",
+        "inputs_sha256": "bdd1a80c32e4ad0eb98d11db15971d40f0b31dd23d791d03212602886bb302d0",
+        "binary_sha256": "1b8810681b798cb571e9daed7e6a62c9f08a791752aeab070ad6e3940df0ae81",
+        "binary_archive": "target/log-application-evidence/final-controller-ubuntu",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      },
+      {
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-restored-controller-1-windows.envelope.json",
+        "status": "exited",
+        "exit_code": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "decoded_service_byte_limit_is_checked_before_level_filtering",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 9.56s",
+        "envelope_sha256": "48c63220befe02064850c995f171da8f2401196add6c37e167e96175b6976af3",
+        "inputs_sha256": "285e8a7d1b863b52f758c815bf073f02307a1ead5fbd0721b3af9335e292e086",
+        "binary_sha256": "9903e15408c112d4861137a8ef6b99139690a5d33d96bd9fadab9d2f2a2aca07",
+        "binary_archive": "target/log-application-evidence/final-controller-windows.exe",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/log_application.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/approved-tests-2/log_application.snapshot"
+        },
+        "measurements": [],
+        "classification": "scoped_pass"
+      }
+    ]
+  },
+  "prior_environment": "A sandboxed WSL read-only readiness check returned E_ACCESSDENIED. No Ubuntu build/test attempted this batch; elevated WSL availability remains to be checked after approval, not declared broken."
+}

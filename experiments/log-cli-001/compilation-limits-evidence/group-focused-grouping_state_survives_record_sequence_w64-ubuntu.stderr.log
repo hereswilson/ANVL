@@ -1,0 +1,10 @@
+group W64: used=0 max=2 counter=18446744073709551615 key=[122] selected=true status=0 duration=7
+source reference W64
+checked SSA W64
+group W64: used=1 max=2 counter=18446744073709551615 key=[97] selected=true status=0 duration=2
+source reference W64
+checked SSA W64
+group W64: used=2 max=2 counter=18446744073709551615 key=[97] selected=true status=0 duration=3
+source reference W64
+checked SSA W64
+

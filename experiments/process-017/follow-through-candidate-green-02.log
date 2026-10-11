@@ -1,0 +1,19 @@
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 1 test
+
+thread 'typed_hole_candidates_are_individually_checked_and_remain_ambiguous' (34456) panicked at crates\anvl-service\tests\protocol_service.rs:1134:5:
+source rejected: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test typed_hole_candidates_are_individually_checked_and_remain_ambiguous ... FAILED
+
+failures:
+
+failures:
+    typed_hole_candidates_are_individually_checked_and_remain_ambiguous
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-service --test protocol_service`

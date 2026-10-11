@@ -1,0 +1,19 @@
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+
+thread 'framing::composition_w32' (115572) panicked at crates\anvl-elaborate\tests\support\framing.rs:638:9:
+assertion `left == right` failed: framing composition [123, 34, 115, 101, 114, 118, 105, 99, 101, 34, 58, 34, 97, 34, 44, 34, 108, 101, 118, 101, 108, 34, 58, 34, 105, 110, 102, 111, 34, 44, 34, 100, 117, 114, 97, 116, 105, 111, 110, 95, 109, 115, 34, 58, 55, 125, 10, 10] split=48
+  left: [Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 2 }, Unsigned { width: Pointer32, value: 2 }, Unsigned { width: Pointer32, value: 48 }, Unsigned { width: W8, value: 1 }, Unsigned { width: W64, value: 7 }]
+ right: [Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 1 }, Unsigned { width: Pointer32, value: 2 }, Unsigned { width: Pointer32, value: 48 }, Unsigned { width: W8, value: 1 }, Unsigned { width: W64, value: 7 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,102 @@
+{
+  "schema": "anvl-comparative-research-broader-review/1",
+  "date": "2026-10-03",
+  "checkpoint": "004",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending; separate reviewer required",
+  "scope": {
+    "owner": "research/historical-concepts-2026.json",
+    "reviewed_ids": [
+      "HC-ATTRIBUTE-GRAMMARS",
+      "HC-PARTIAL-EVALUATION"
+    ],
+    "reviewed_count": 2,
+    "other_17_concepts_preserved": true,
+    "all_disposition_labels_preserved": true
+  },
+  "owner_sha256": "1c3e5763c771db9aa0641ddfb7728591450dcbd3f60eb6f53cefc02c5439fa7e",
+  "source_inspection": [
+    {
+      "id": "HC-S13",
+      "url": "https://link.springer.com/article/10.1007/BF01692511",
+      "extent": "Publisher abstract/bibliography only; no full 1968 paper or correction. DOI route failed, direct publisher route worked."
+    },
+    {
+      "id": "supplement_to_HC-S27",
+      "url": "https://jastadd.cs.lth.se/web/documentation/concept-overview.php",
+      "extent": "Introductory reference-attribute and circular-attribute overview; not an installed version."
+    },
+    {
+      "id": "HC-S27",
+      "url": "https://jastadd.cs.lth.se/web/documentation/reference-manual.php",
+      "extent": "Attribute equation purity/lazy caching, circular fixpoint conditions/safeLazy and incremental/flush options; manual displays JastAdd 2.4.0 at a rolling URL, not a release-locked snapshot or execution."
+    },
+    {
+      "id": "HC-S28",
+      "url": "https://jastadd.cs.lth.se/releases/jastadd2/2.3.3/release-notes.php",
+      "extent": "2.3.3 dated bugfix entries only; fixed incremental defects are counterexample motivation, not asserted current defects."
+    },
+    {
+      "id": "HC-S23",
+      "url": "https://fi.ftmr.info/",
+      "extent": "Author archive and distinct original/revised/retrospective publication routes."
+    },
+    {
+      "id": "HC-S23-selected-reprint",
+      "url": "https://fi.ftmr.info/PE-Museum/PE-Revised1999.pdf",
+      "sha256": "3b608266d7be47042db11a094ab3477378507d39076fdc2df5172c3590fd10af",
+      "extent": "PDF page 2 / printed 382: figure and section 2 residual-computation definition only, not full eleven-page paper."
+    },
+    {
+      "id": "HC-S29",
+      "url": "https://fi.ftmr.info/PE-Museum/PE-Revisited1999.pdf",
+      "sha256": "6c745d38ecaf0f7d1697e78e6eec6eda84818a2cb828f4d5da7a5b1b530c88e5",
+      "extent": "All four pages 377-380 visually inspected via bundled PDF renderer after web/pypdf text extraction returned no text; primary FAQ and historical appendix, references not themselves read."
+    }
+  ],
+  "findings": [
+    {
+      "id": "HC-ATTRIBUTE-GRAMMARS",
+      "correction": "Replace blanket cyclic-attribute failure with unjustified convergence/stale cache failure; modern reference attributes permit justified circular iteration.",
+      "alternatives": [
+        "Existing demand-driven graph with explicit dependency invalidation",
+        "Generated attribute equations with declared convergence/caching"
+      ],
+      "consumer": "Existing M1E-003 / incremental-semantic route; no reopening approved architecture",
+      "probe": "One bounded slice; independent frozen facts and full-recompute-after-edit oracle; remove dependencies, create cycles, interrupt; memory/latency/invalidation-work and provenance measured.",
+      "falsifier": "Any stale or wrong fact rejects an apparent warm-cache speedup.",
+      "decision": "experiment unchanged"
+    },
+    {
+      "id": "HC-PARTIAL-EVALUATION",
+      "correction": "Known-input residual programs differ from ordinary const evaluation; self-application and elimination of interpretive overhead are separate claims. Third-projection chronology was not all original-1971 work.",
+      "alternatives": [
+        "Ordinary constant evaluation",
+        "Conventional lowering",
+        "Bounded residual-program specialization"
+      ],
+      "consumer": "Existing M4/M5 and bounded-specialization route after translation validation",
+      "probe": "Independent value/error/effect-order results plus growth-stress controls; measure specialization+compile+runtime total and code size.",
+      "falsifier": "Semantic drift or compile/code growth erasing actual consumer benefit defeats the proposal.",
+      "decision": "defer unchanged"
+    }
+  ],
+  "validation": {
+    "json_readback": "pass",
+    "concept_roster_count": 19,
+    "other_concepts_equal": true,
+    "dispositions_equal": true,
+    "new_source_definitions": 3,
+    "author_source_routes_inspected": 7,
+    "fresh_experiments": 0,
+    "dependency_or_renderer_installs": 0,
+    "temporary_pdf_downloads": 2,
+    "language_adoptions": 0
+  },
+  "effort": {
+    "combined_with": "experiments/process-018/anvl-text-numeric-audit-004.json",
+    "exclusive_seconds": null,
+    "note": "Same coordinator 554-second interval, not an additional time measurement. PDF fallback avoided treating empty extraction/search snippets as full-paper evidence."
+  }
+}

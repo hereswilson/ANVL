@@ -1,0 +1,40 @@
+group W32: used=1 max=2 counter=18446744073709551615 key=[97, 0] selected=true status=0 duration=2
+source reference W32
+checked SSA W32
+group W32: used=1 max=2 counter=18446744073709551615 key=[65, 80, 73] selected=true status=0 duration=2
+source reference W32
+checked SSA W32
+group W32: used=1 max=2 counter=18446744073709551615 key=[101, 204, 129] selected=true status=0 duration=2
+source reference W32
+checked SSA W32
+group W32: used=0 max=1 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=2
+source reference W32
+checked SSA W32
+group W32: used=4097 max=4096 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=2 max=1 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=0 max=0 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=0 max=4097 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=0 max=1 counter=0 key=[97, 112, 105] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=0 max=1 counter=18446744073709551615 key=[] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=0 max=1 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=4294967296
+source reference W32
+checked SSA W32
+group W32: used=1 max=1 counter=18446744073709551615 key=[97, 112, 105] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+group W32: used=0 max=1 counter=18446744073709551615 key=[97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97] selected=true status=0 duration=7
+source reference W32
+checked SSA W32
+

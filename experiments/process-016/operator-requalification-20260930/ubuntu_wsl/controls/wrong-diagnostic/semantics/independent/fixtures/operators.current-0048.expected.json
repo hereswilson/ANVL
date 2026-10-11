@@ -1,0 +1,185 @@
+{
+  "schema": "anvl-independent-operator-results/1",
+  "operator_registry_hash": "sha256:6ded788114185201967c75e11324bf48dbefadc3a82212e2b41309c8110723cc",
+  "primitive_matrix": {
+    "combinations": 5886,
+    "accepted": 449,
+    "rejected": 5437
+  },
+  "results": [
+    {
+      "id": "logical-and",
+      "outcome": "ok",
+      "result": "bool",
+      "diagnostic": null,
+      "evaluation": "left_to_right_short_circuit",
+      "failures": [],
+      "const_eligible": true
+    },
+    {
+      "id": "checked-add",
+      "outcome": "ok",
+      "result": "i8",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "integer_result_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "shift",
+      "outcome": "ok",
+      "result": "i16",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "unary-negation",
+      "outcome": "ok",
+      "result": "f32",
+      "diagnostic": null,
+      "evaluation": "strict",
+      "failures": [],
+      "const_eligible": true
+    },
+    {
+      "id": "nested-equality",
+      "outcome": "ok",
+      "result": "bool",
+      "diagnostic": null,
+      "evaluation": "left_to_right_structural_early_exit",
+      "failures": [],
+      "const_eligible": true
+    },
+    {
+      "id": "function-equality",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "numeric-conversion",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3003",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "unsupported-family",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "unknown-symbol",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "box-equality",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-signed-count",
+      "outcome": "ok",
+      "result": "i16",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "shift-wide-unsigned-count",
+      "outcome": "ok",
+      "result": "u8",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "right-shift-mixed-signedness",
+      "outcome": "ok",
+      "result": "i8",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "right-shift-wide-signed-count",
+      "outcome": "ok",
+      "result": "usize",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "shift-float-count",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3003",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-bool-count",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-text-count",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-float-left",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    }
+  ]
+}

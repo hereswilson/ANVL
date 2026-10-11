@@ -1,0 +1,19 @@
+{
+  "status": "scoped_linux_actual_worker_checks_passed",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG005 actual worker blocked-I/O termination and independent reaping",
+  "plan": "experiments/log-cli-001/live-cli/blocked-io-batch.json",
+  "manifest": "experiments/log-cli-001/live-cli/blocked-io-receipts.json",
+  "implementation": "Test harness only: reuse linux_supervisor.run and standard OS pipes. No compiler, runtime, worker, supervisor, default-budget or public-contract change. Reuse exact worker96c777; no rebuild or unchanged campaign rerun.",
+  "checks": [
+    {"case":"blocked-stdin-read","passed":true,"wait_channel":"anon_pipe_read","supervisor_ms":5124,"cgroup_peak_bytes":129511424},
+    {"case":"blocked-stdout-write","passed":true,"wait_channel":"anon_pipe_write","supervisor_ms":5118,"cgroup_peak_bytes":137551872},
+    {"case":"blocked-stderr-diagnostic","passed":true,"wait_channel":"anon_pipe_write","supervisor_ms":5145,"cgroup_peak_bytes":7888896}
+  ],
+  "oracle": "Before counting native timeout, observe the actual worker executable, selected pipe descriptor/inode and kernel pipe wait state. Keep stdin writer or output readers open; query and fully fill each output pipe (65536 bytes observed). All three hit the tighter5s native deadline, terminate with signal15 and leave no completed worker receipt. Independently check empty/absent cgroup and removed unit before draining. Drain reaches EOF with exactly the known filler, no worker suffix; other output files remain empty. This is not a timeout during compilation passed off as blocked-I/O evidence.",
+  "negative_control": "Close the stdin writer in the fixture without changing the blocking oracle. The worker completes return0 with14-byte empty report and successful flush; the blocked case correctly fails for missing actual pipe-wait witness. Ordinary empty-stdin positive also passes in that same run. Preserve the faulty harness and receipts; restore exact green harness. This is a false-coverage control, not a compiler bug or runtime mutation kill.",
+  "review": "Existing read-only boundary reviewer inspected current harness and archived green results: no scoped blocker; verified EOF negative, complete pipe fill, observation-only supervisor wrapper and cleanup before drain. Model metadata unavailable; model agreement is not proof. Primary-source rationale and counterevidence are in the preregistration.",
+  "evidence": "Two run archives verify 736 source/binary bindings (368 each). Current harness, supervisor, worker executable and preregistration match the green hashes. Records remain local under target; the repository manifest binds them but does not embed or independently certify execution. No commit was made.",
+  "limits": "Linux/WSL W64 reference worker only. stderr case is an invocation diagnostic before compilation, not an ANVL-runtime stderr path. No blocked-flush, Windows, arbitrary-stream, capacity, stable-profile, statistical performance or LOG005 completion claim. Memory figures are single cgroup observations, not process RSS or allocator requests. The existing16-record logical-budget failure remains; the paired stage diagnostic and Windows native-query permissions remain separately pending. No commit/push/release.",
+  "next": "Reuse this evidence unless worker, supervisor, harness or platform behavior changes. Continue unaffected actual I/O/error qualification; after narrow approvals, finish paired2/16 stage comparison and Windows integration. Preserve original whole-workload/profile/build-from-empty/A1/P03/full-repository gates."
+}

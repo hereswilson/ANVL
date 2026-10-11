@@ -1,0 +1,211 @@
+{
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "checkpoint": "004",
+  "status": "validated_documentary_research_goal_active",
+  "validated_on": "2026-10-03",
+  "scope": "F05/F06 thirty questions for each of five comparators, ANVL's thirty-question evidence/intent audit and two historical compiler concepts. No prior F01-F04 cells recounted; no compiler/runtime qualification.",
+  "checks": [
+    {
+      "command": "pwsh -NoProfile -File tools/schema-check.ps1",
+      "result": "pass",
+      "observed": "22 schemas,110 checks,3 registries,22 experiment manifests,49 decision reviews,34 frontier triggers."
+    },
+    {
+      "command": "pwsh -NoProfile -File tools/development-check.ps1",
+      "result": "pass",
+      "observed": "71 enforced tasks,13 method checks,43 completion-classified tasks,8 dependency checks."
+    },
+    {
+      "command": "pwsh -NoProfile -File experiments/process-018/check-coverage.ps1",
+      "result": "pass",
+      "observed": "F34/P9/B10,14 dimensions,HC19/RI51/RX13/AI11/frontier34 and task schema; missing/duplicate F04 controls rejected. Repeated once after the two F05/F06 family-summary edits."
+    },
+    {
+      "command": "Separate read-only integration reconciliation and existing matrix summary",
+      "result": "pass",
+      "observed": "All five acceptance entries,12 receipt/owner hashes,150 distinct new comparator IDs,98 cumulative ANVL IDs,8 broader IDs; frozen62x365 and latest12 owner/amendment hashes reconcile. Family rows preserve audited boundaries."
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass",
+      "limits": "Tracked whitespace only; not review or ownership of unrelated dirty/untracked work."
+    },
+    {
+      "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand <existing bundled Python>",
+      "result": "pass",
+      "observed": "Matrix/progress/traceability/snapshot cascade passed:200 local references,438 Markdown files,49 decisions,83 task states. Generated research views are current; this is not prose truth or runtime qualification."
+    }
+  ],
+  "retained_validation": {
+    "receipt": "experiments/process-018/comparative-research-checkpoint-002.json",
+    "not_rerun": [
+      "17 matrix-tool tests",
+      "Ubuntu matrix freshness check",
+      "six-case loop-transfer probe"
+    ],
+    "reason": "No tool/probe/platform implementation changed. Dated tests remain dated; current-input documentary views receive their normal full integration checks."
+  },
+  "current_counts": {
+    "comparators": {
+      "subjects": 62,
+      "questions": 365,
+      "cells": 22630,
+      "classified": 4196,
+      "explicit_unknown": 140,
+      "unreviewed": 18294,
+      "total_unknown": 18434
+    },
+    "accepted_this_checkpoint": {
+      "comparator_questions_reviewed": 150,
+      "new_classifications": 117,
+      "new_investigated_unknowns": 4,
+      "inherited_classifications_revalidated": 29,
+      "inherited_label_corrections": 2,
+      "peer_corrected_note_cells": 4,
+      "anvl_questions_audited": 30,
+      "anvl_new_explicit_dispositions": 18,
+      "anvl_inherited_status_corrections": 1,
+      "historical_concepts_reconciled": 2
+    },
+    "campaign_totals": {
+      "comparator_cells_reviewed": 490,
+      "new_classifications": 277,
+      "new_investigated_unknowns": 17,
+      "inherited_classifications_revalidated": 196,
+      "anvl_questions_reviewed": 98,
+      "broader_units_substantively_reconciled": 8,
+      "accepted_comparator_probes": 1
+    },
+    "anvl": {
+      "explicit_dispositions": 175,
+      "without_individual_disposition": 190,
+      "current": {
+        "bounded": 38,
+        "specified": 39,
+        "unassessed": 68,
+        "deferred": 28,
+        "excluded": 2
+      },
+      "new_runtime_qualifications": 0
+    },
+    "meaning": "Recorded matrix classification, fresh campaign review and implemented/executed ANVL support are different measures. No whole-language, safety, superiority or completion percentage follows.",
+    "traceability": {
+      "research_files": 381,
+      "routes": 10,
+      "code_files": 238,
+      "stale_watchpoints": 8
+    }
+  },
+  "independent_reviews": [
+    {
+      "packet": "python-text-numeric-review-004",
+      "reviewer": "campaign_js_ts_text_numeric",
+      "result": "accepted",
+      "claim_pairs": 30,
+      "primary_source_pages_sampled": 12,
+      "elapsed_observed_seconds": 89,
+      "limits": "All exact pairs; sampled sources. Pre-edit object preservation author-attested, baseline linkage checked; no execution."
+    },
+    {
+      "packet": "js-ts-text-numeric-review-004",
+      "reviewer": "campaign_rust_go_text_numeric",
+      "result": "accepted_after_four_note_corrections",
+      "claim_pairs": 60,
+      "primary_source_pages_sampled": 22,
+      "elapsed_observed_seconds": 136,
+      "limits": "Exactly two note repairs per owner independently replayed. No label changes; not every source reopened or dependency locked. Earlier outside-scope preservation author-attested."
+    },
+    {
+      "packet": "rust-go-text-numeric-review-004",
+      "result": "accepted_bounded_documentary_packet",
+      "reviewer": "root",
+      "reviewed_questions": 60,
+      "source_pages_independently_sampled": 10,
+      "source_sample": [
+        "Rust i32 checked_shl APIs",
+        "Rust f32 NaN/rounding",
+        "Rust portable SIMD",
+        "rust_decimal1.43.0 rescale",
+        "regex complexity",
+        "Go1.27 SIMD release notes",
+        "Go x/text collate",
+        "Go i8 saturation provider",
+        "Go strconv error contract",
+        "Gonum0.17.0 statistics API"
+      ],
+      "limits": "Gonum raw tagged-source route failed once; versioned API route succeeded. Reviewer did not independently inspect its corrected-two-pass implementation. All60 claims/question pairs and receipt read; exact source references/counts and hashes checked. Pre-edit owner objects unavailable to reviewer, so exact outside-object preservation remains author-attested with baseline-hash linkage. No execution, dependency lock or performance qualification.",
+      "elapsed_seconds": null,
+      "timing_note": "Review interleaved with coordination; no isolated timing.",
+      "material_corrections": 0
+    },
+    {
+      "packets": [
+        "anvl-text-numeric-audit-004",
+        "historical-compiler-review-004"
+      ],
+      "reviewer": "campaign_python_text_numeric",
+      "result": "accepted_after_receipt_metadata_corrections",
+      "anvl_questions": 30,
+      "anvl_local_routes": 13,
+      "historical_concepts": 2,
+      "historical_primary_document_routes": 7,
+      "elapsed_observed_seconds": 278,
+      "limits": "Combined review interval, not counted twice. ANVL critical implementation/test distinctions and all ten hashes checked; five HTML/two PDFs inspected within declared scope. Root-only pre-edit object equality not independently replayed;19HC dispositions independently matched HEAD. Corrected two downloads versus zero installs and JastAdd displayed version; final hashes match."
+    },
+    {
+      "packet": "integration004",
+      "reviewer": "campaign_python_text_numeric",
+      "result": "pass",
+      "elapsed_observed_seconds": 91,
+      "scope": "Read-only totals/IDs/hashes/frozen roster/owner amendments and family-row coherence; not repeated source research."
+    }
+  ],
+  "monitoring_checkpoint": {
+    "automation": "anvl-research-progress-review",
+    "scheduled_run": "No run observed yet; existing four-hour read-only monitor unchanged.",
+    "manual_review": "Accepted150 new exact comparator reviews,30ANVL questions and2HC units. Unknowns remain explicit; no denominator expansion, authority adoption, installs or unnecessary runtime experiments.",
+    "efficiency": "Three narrow-context workers used disjoint owner files and shared section-level evidence. Author windows570s/737s/817s overlap and are not throughput rankings; JS/TS corrective interval43s is separate. Combined root audit/history interval554s excludes setup and is not summed twice. Targeted checks and one planned full integration retain security/freshness controls. Some misrouted reads/oversized outputs were corrected without counting them as evidence.",
+    "next_adjustment": "Continue narrow exact-scope packets and source reuse; expand additional subjects while pairing actual consumer-related broader units. Keep every-claim review plus risk-sampled sources, and copy source-review counts only from explicit reviewer reports. Capture portable pre-edit object digests or scoped snapshots before future edits if independent preservation replay is needed; do not require redoing accepted research solely for that bookkeeping improvement.",
+    "limitations": "No reliable per-packet token/dollar accounting or ETA. Most22630 cells/365 ANVL questions and broader registers remain outside fresh campaign review. Eight inherited stale execution watchpoints and external-review/release obligations are unchanged.",
+    "scratch_cleanup": "Removed only seven task-created temporary copies (two primary PDFs/five page images) after inspection; primary URLs/PDF hashes remain in historical receipt. No user source documents or research results removed."
+  },
+  "goal": "active",
+  "cascade_runs": [
+    {
+      "phase": "single_frozen_integration",
+      "result": "pass",
+      "elapsed_seconds": 72.212,
+      "ledger_sha256": "635862f1016f28270d2485576e22d1e7841a38dde3d05ac8ef34245a7c7fa81d",
+      "snapshot_sha256": "1d57655cfb372d699c7013d9f4043ec0425d8d88ca296398893a20d8c99b5975"
+    }
+  ],
+  "total_cascade_elapsed_seconds": 72.212,
+  "timing_boundary": "One full cascade after owner, receipt, metadata, family-row and independent integration review settled. Documentary checker elapsed time, not a compiler performance benchmark.",
+  "input_sha256": {
+    "experiments/process-018/comparative-research-campaign.md": "5d61a079c89b48f3c66676aa1033bb650623f48feaa947a9efc0354ea84ff26c",
+    "experiments/process-018/comparative-research-progress.json": "635862f1016f28270d2485576e22d1e7841a38dde3d05ac8ef34245a7c7fa81d",
+    "experiments/process-018/python-text-numeric-review-004.json": "9dd5fca65f8566e0eba934eafa13283b8b0c5b97f8471bbb4c2ac37629b30f45",
+    "experiments/process-018/js-ts-text-numeric-review-004.json": "3d901817c3a5f36864a3e45074737ba06a77b0a48448e2913a842e71fae2b084",
+    "experiments/process-018/rust-go-text-numeric-review-004.json": "91fbaad0feb072388714dfa7b336bc8fef11a898d7c74670e856a975e487ca11",
+    "experiments/process-018/anvl-text-numeric-audit-004.json": "c7cbee2a29204029b2aa4e7ed8e6bae4476a1010f061e37d9591dbc67bcdf137",
+    "experiments/process-018/historical-compiler-review-004.json": "bab2cc9f72d5e1316a038dea9ace4b180f9860fe34f8043668e03c6c76a9b2ba",
+    "research/language-matrix/details/python.json": "365b82dc5105baf3aab524410392580b87be5e998087aac7d2b521393c6be468",
+    "research/language-matrix/details/javascript.json": "26266a3576ddc421336454b43af1ea3bf2ba9cc9351ff679b3fe8bc8a41a66e6",
+    "research/language-matrix/details/typescript.json": "d005f96cac487dae670528668af4246c951511f00b0231cf1af95ceddf3a0d5d",
+    "research/language-matrix/details/rust.json": "18b0efa2ab7cbf8b741a9746c23f24c11d361154cb822e269d833e5a741ae0a5",
+    "research/language-matrix/details/go.json": "763c503e26edf62202f2d2138080230af7df77832c238df0521dd18a87dccdb6",
+    "research/language-matrix/anvl-details.json": "424bfb61f0855f1d495a1081818d5fd19faca5a91f3bd4c6a9e450f2a30801a5",
+    "research/historical-concepts-2026.json": "1c3e5763c771db9aa0641ddfb7728591450dcbd3f60eb6f53cefc02c5439fa7e",
+    "research/feature-comparison-and-prospects-2026.md": "7a4615eee1510a30412652b613df1fef3d0c33c1154425e9b87394fde5b8eb47",
+    "research/language-feature-inventory-2026.md": "8e56606ac2f93c7bb1768e43abf87f3155ef016ed7ae2e52aca88bbd63c28a3c",
+    "research/language-matrix/roster.json": "c67312c5e93103a42fff9c1ce3d98bdd742fd2067d55c1b689e50b1b3ec4d7d3",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "tasks/PROCESS-018.json": "1835f84effe8fc1e42a98a0a862ea1e238b0601ac5b45b88924143b43ccd8049",
+    "design-review.json": "1d57655cfb372d699c7013d9f4043ec0425d8d88ca296398893a20d8c99b5975"
+  },
+  "post_record_verification": {
+    "status": "pass",
+    "scope": "Assert-DesignReview plus final checkpoint/audit input hashes and whitespace; no bound owner changes after frozen cascade.",
+    "observed": "Current snapshot matches200 local references/438 Markdown files; all20 checkpoint and10 audit input hash checks passed, as did git diff --check. This receipt is not a bound input to its own snapshot; recording this result changes no bound owner."
+  }
+}

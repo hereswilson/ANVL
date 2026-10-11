@@ -136,4 +136,20 @@ if (-not $SkipRust) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host "Protocol service conformance verified: 130 frozen cases, 84 linked mutations, 14 methods, 22 schemas, protocol 0.4.1, authenticated one-document in-memory application boundary."
+# Keep the frozen 0.4.1 case/schema checks above; qualify the live successor separately.
+$currentRegistry = Get-Content -Raw (Join-Path $repoRoot 'spec/protocol-methods-v2.json') | ConvertFrom-Json
+Assert ($currentRegistry.protocol_version -ceq '0.4.2' -and @($currentRegistry.methods).Count -eq 14) 'Current method registry is stale.'
+$currentPayload = Get-Content -Raw (Join-Path $repoRoot 'spec/schemas/protocol-payloads-v2.schema.json') | ConvertFrom-Json
+Assert-FailClosed $currentPayload 'protocol-payloads-v2'
+foreach ($method in $currentRegistry.methods) {
+    $expectedVersion = if ($method.name.StartsWith('anvl/document/')) { '1' } else { '2' }
+    Assert ($method.method_version -ceq $expectedVersion) "Current method version mismatch: $($method.name)"
+    foreach ($field in @('request_schema', 'result_schema')) {
+        $reference = [string]$method.$field
+        Assert ($reference.StartsWith('protocol-payloads-v2.schema.json#/$defs/', [StringComparison]::Ordinal)) 'Current schema reference escapes its family.'
+        $definition = $reference.Substring($reference.LastIndexOf('/') + 1)
+        Assert ($null -ne $currentPayload.'$defs'.PSObject.Properties[$definition]) "Missing current payload: $definition"
+    }
+}
+& (Join-Path $repoRoot 'experiments/recovery-closure-001/schema-migration-check.ps1')
+Write-Host 'Historical protocol 0.4.1 cases/schemas preserved; current 0.4.2 schema families and 14 method bindings checked. Live Rust coverage is separate from the frozen case counts.'

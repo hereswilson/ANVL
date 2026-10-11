@@ -1,0 +1,2 @@
+Private primitive directory: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-__m911k0
+Private copy primitive and five controls passed: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-__m911k0/primitive.json

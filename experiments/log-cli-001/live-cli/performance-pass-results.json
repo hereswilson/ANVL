@@ -1,0 +1,379 @@
+{
+  "status": "bounded_performance_pass_complete_candidate_retained",
+  "date_utc": "2026-10-05",
+  "requirement": "LOG005 measured implementation efficiency before stable-profile selection; no broadened delivery scope.",
+  "plan": "experiments/log-cli-001/live-cli/performance-pass-batch.json",
+  "test_refinement": "experiments/log-cli-001/live-cli/performance-pass-test-refinement.json",
+  "manifest": "experiments/log-cli-001/live-cli/performance-pass-receipts.json",
+  "implementation": "Extend only the existing direct-local aggregate Read snapshot path to non-affine Inout arguments whose copyback place exactly matches the read binder. Existing Rc copy-on-write mutation and staged ordered copyback remain unchanged. No new public API, dependencies, unsafe code, accounting rule or source-language feature. Production delta: one additional eligibility condition and explanatory comments.",
+  "method": "Reused six-stage profiler, CountedSystem self-check, existing native supervisor and frozen two/16-record literal/Python oracles. Same approved private32B-element/64B-logical-byte/32M-transition allowances with1GiB/60s/one-task/output1MiB native bounds. Baseline and candidate paired by identical input/output bytes and exact work counters. One sequential sample per workload/variant; allocation/peak reduction supported, statistical speedup not established. No additional timing campaign.",
+  "measurements": [
+    {
+      "records": 2,
+      "logical_metrics": {
+        "heap_objects": 0,
+        "maximum_call_frames": 10,
+        "maximum_continuations": 113,
+        "maximum_locals": 124,
+        "transitions": 80991,
+        "value_bytes": 84330353,
+        "value_elements": 82575809
+      },
+      "input_and_stdout_identical": true,
+      "baseline": {
+        "stages": {
+          "allocator_self_check": true,
+          "columns": [
+            "elapsed_ns",
+            "requested_bytes",
+            "incremental_peak_bytes",
+            "live_bytes",
+            "live_delta_bytes"
+          ],
+          "envelope_ns": 2636190888,
+          "initial_live_bytes": 548,
+          "labels": [
+            "precompile",
+            "compile",
+            "admit",
+            "run",
+            "validate",
+            "finish"
+          ],
+          "rows": [
+            [
+              4821558,
+              406726,
+              244247,
+              154173,
+              153625
+            ],
+            [
+              1766979946,
+              350893235,
+              15734928,
+              8716882,
+              8562709
+            ],
+            [
+              11050588,
+              1701663,
+              38209,
+              8717066,
+              184
+            ],
+            [
+              846098134,
+              1412109698,
+              319544008,
+              8691442,
+              -25624
+            ],
+            [
+              6768,
+              80,
+              80,
+              8691442,
+              0
+            ],
+            [
+              7232146,
+              3917,
+              0,
+              261407,
+              -8430035
+            ]
+          ]
+        },
+        "supervisor_ms": 3024,
+        "cgroup_peak_bytes": 339726336
+      },
+      "candidate": {
+        "stages": {
+          "allocator_self_check": true,
+          "columns": [
+            "elapsed_ns",
+            "requested_bytes",
+            "incremental_peak_bytes",
+            "live_bytes",
+            "live_delta_bytes"
+          ],
+          "envelope_ns": 1604921701,
+          "initial_live_bytes": 548,
+          "labels": [
+            "precompile",
+            "compile",
+            "admit",
+            "run",
+            "validate",
+            "finish"
+          ],
+          "rows": [
+            [
+              3094494,
+              406730,
+              244248,
+              154174,
+              153626
+            ],
+            [
+              1108246249,
+              350893235,
+              15734928,
+              8716883,
+              8562709
+            ],
+            [
+              5928899,
+              1701663,
+              38209,
+              8717067,
+              184
+            ],
+            [
+              481352143,
+              1197352354,
+              215278904,
+              8691443,
+              -25624
+            ],
+            [
+              5614,
+              80,
+              80,
+              8691443,
+              0
+            ],
+            [
+              6292964,
+              3917,
+              0,
+              261407,
+              -8430036
+            ]
+          ]
+        },
+        "supervisor_ms": 1843,
+        "cgroup_peak_bytes": 234520576
+      },
+      "runtime_allocation_reduction_percent": 15.208262099195636,
+      "cgroup_peak_reduction_percent": 30.967796385382385
+    },
+    {
+      "records": 16,
+      "logical_metrics": {
+        "heap_objects": 0,
+        "maximum_call_frames": 10,
+        "maximum_continuations": 113,
+        "maximum_locals": 124,
+        "transitions": 586803,
+        "value_bytes": 637943131,
+        "value_elements": 628232623
+      },
+      "input_and_stdout_identical": true,
+      "baseline": {
+        "stages": {
+          "allocator_self_check": true,
+          "columns": [
+            "elapsed_ns",
+            "requested_bytes",
+            "incremental_peak_bytes",
+            "live_bytes",
+            "live_delta_bytes"
+          ],
+          "envelope_ns": 6490828747,
+          "initial_live_bytes": 548,
+          "labels": [
+            "precompile",
+            "compile",
+            "admit",
+            "run",
+            "validate",
+            "finish"
+          ],
+          "rows": [
+            [
+              4106683,
+              406727,
+              244248,
+              154174,
+              153626
+            ],
+            [
+              1872331730,
+              350893235,
+              15734928,
+              8716883,
+              8562709
+            ],
+            [
+              9734465,
+              1701663,
+              38209,
+              8717067,
+              184
+            ],
+            [
+              4594899611,
+              10316378482,
+              319544008,
+              8691443,
+              -25624
+            ],
+            [
+              11186,
+              80,
+              80,
+              8691443,
+              0
+            ],
+            [
+              9743441,
+              3920,
+              0,
+              261407,
+              -8430036
+            ]
+          ]
+        },
+        "supervisor_ms": 6840,
+        "cgroup_peak_bytes": 339652608
+      },
+      "candidate": {
+        "stages": {
+          "allocator_self_check": true,
+          "columns": [
+            "elapsed_ns",
+            "requested_bytes",
+            "incremental_peak_bytes",
+            "live_bytes",
+            "live_delta_bytes"
+          ],
+          "envelope_ns": 4027257949,
+          "initial_live_bytes": 548,
+          "labels": [
+            "precompile",
+            "compile",
+            "admit",
+            "run",
+            "validate",
+            "finish"
+          ],
+          "rows": [
+            [
+              5255956,
+              406731,
+              244249,
+              154175,
+              153627
+            ],
+            [
+              1149357406,
+              350893235,
+              15734928,
+              8716884,
+              8562709
+            ],
+            [
+              6099564,
+              1701663,
+              38209,
+              8717068,
+              184
+            ],
+            [
+              2858401966,
+              8653806770,
+              215278904,
+              8691444,
+              -25624
+            ],
+            [
+              6757,
+              80,
+              80,
+              8691444,
+              0
+            ],
+            [
+              8134940,
+              3920,
+              0,
+              261407,
+              -8430037
+            ]
+          ]
+        },
+        "supervisor_ms": 4283,
+        "cgroup_peak_bytes": 234524672
+      },
+      "runtime_allocation_reduction_percent": 16.115846417430813,
+      "cgroup_peak_reduction_percent": 30.951605706498796
+    }
+  ],
+  "interpretation": "Runtime requested allocations fall1,412,109,698->1,197,352,354 bytes for2 records and10,316,378,482->8,653,806,770 for16 (15.2%/16.1%). Incremental requested-live runtime peak falls319,544,008->215,278,904; native cgroup peak about324->224MiB (31%). Compiler requests remain350,893,235 in every sample; admission requests1701663 unchanged. Observed16-record run interval4.595->2.858s, but compile interval also varies1.872->1.149s, showing why these samples do not establish a general speedup. Requested traffic, requested-live peak and cgroup peak are different measurements, not interchangeable RSS. No phase-peak addition or arbitrary-stream bound.",
+  "tests": {
+    "regular_per_host": 61,
+    "isolated_allocation_per_host": 2,
+    "scope": "Windows and Ubuntu x64 release. Runtime library plus inout-return, limits/metamorphics and live-dispatch; elaborate inout, indexed reads, output abort, reference snapshots and recursive return-copy. Empty elaborate library suite is not a test. W32/W64 logical targets where fixtures select them, not native32-bit builds. Other ignored experiments not rerun.",
+    "oracles": "New raw12-row literal matrix: direct matching/mismatched copyback places and duplicate targets, later element mutation/full replacement, both logical widths. Existing source/SSA, recursive/permuted, normal/panic/limit, abort, affine fallback, cache invalidation and fixed cumulative-charge checks reused. Output is not inferred from optimized implementation.",
+    "refined_tdd": "The frozen revised allocation test fails on original runtime: extra wrapped-layer slope3463376 exceeds983040. Candidate is940968 on both logical widths/hosts. Exact unchanged audit and whole-array mutation output pass. Baseline failure occurs atW32, beforeW64: no W64 red claim. The original broader allocation test and both executed source/binary variants remain archived.",
+    "fault": "Temporary reversal of copyback update order makes duplicate-target result[1,2] instead of literal[7,2]. New raw test rejects it with exit101 under existing bounded runner. Fault restored exactly; final raw test passes both hosts. One selected semantic fault, not mutation-completeness proof.",
+    "lint": "Strict cargo clippy --locked --offline -p anvl-runtime -p anvl-elaborate --all-targets -- -D warnings passes on both hosts; rustfmt check passes. Lint required replacing a new constant assertion with the file's existing cfg/panic guard. Only the affected test binary was rebuilt/replayed:1 regular+2 isolated checks per host. These repeat runs are not additional distinct tests.",
+    "corrections": "Initial3801088 allocation ceiling incorrectly treated required traversal scratch as small fixed metadata: baseline additional7620312 and candidate5328792 both fail. Revised direct-versus-wrapped slope isolates one extra call layer and budgets known traversal stacks plus64KiB, remaining below seven payload copies. Preregistered before revised runs; an initial usize/u64 compile error and missing wrapper return charge in the test oracle were fixed on baseline before capturing the intended allocation red. No oracle/threshold changes between revised red and green. Seven/full-line were initially mistakenly selected against the profiling executable; exact stderr checks reject its diagnostic marker. Those2 failures are retained, not hidden or called language defects; unchanged tests pass against the ordinary candidate worker.",
+    "non_tautology": "Independent literal/hand-counted semantics, Python application oracle, baseline allocation failure and wrong-result fault complement implementation-aware allocation accounting. Allocator self-check and receipt consistency are instrumentation checks, not independent language-correctness proofs."
+  },
+  "micro_counterevidence": {
+    "unit": "requested allocation bytes, execution interval only; one warm-up then measurement",
+    "baseline_w32": {
+      "direct_one": 1420040,
+      "direct_eight": 5576976,
+      "wrapped_one": 1914808,
+      "wrapped_eight": 9535120
+    },
+    "candidate_both_targets_both_hosts": {
+      "direct_one": 1453136,
+      "direct_eight": 5840960,
+      "wrapped_one": 1587560,
+      "wrapped_eight": 6916352
+    },
+    "tradeoff": "Eight direct single-level mutating calls request4.7% more bytes (5576976->5840960); added affine/snapshot validation costs are not free. Eight wrapped calls request27.5% less (9535120->6916352), and actual LOG workloads reduce traffic/peak. Keep the minimal general fast path for demonstrated nested benefit, not as universally faster. Revisit if representative shallow workloads show material resource/time regression. No measured speed claim for the microcases."
+  },
+  "live_controls": {
+    "capacity_receipt": "target/log-performance-pass/candidate-capacity/results.json",
+    "capacity": "Ordinary candidate worker passes frozen7-record Unicode and65536-byte valid ASCII line, with independent exact stdout, empty stderr, typed0, flush, no boundary/adapter failure and native reaping. Logical counters unchanged from prior successful capacity experiment. Supervisor2727/3537ms and cgroup234860544/234520576 bytes. This is Linux W64/reference with the private diagnostic allowances, not stable/default-profile acceptance.",
+    "default_receipt": "target/log-performance-pass/default-controls/results.json",
+    "default": "After exact worker-source restoration and current default-limit rebuild:3 Linux cases pass (silent direct/forged bypass, selected two-record file with decoy stdin, filtered table stdin). No profiling marker. Default capacity/full-corpus qualification remains open; identical logical charges imply physical savings do not fix the original cumulative-budget problem.",
+    "windows": "Affected Rust behavior/allocation and strict lint verified; full Windows actual-worker/capacity workload not requalified in this bounded pass."
+  },
+  "restoration": {
+    "worker_source_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "elaborate_lib_sha256": "8d5ed15e47f0754500ba355bb0e35107925a72cd36a463467a992c3caa2f22d0",
+    "elaborate_log_stream_sha256": "d05b6a1538b8b5cb65fe7596f229e44939d3cda0287ebf0bf0d806246303532f",
+    "runtime_candidate_sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+    "default_linux_binary_sha256": "0084650f6434203a36132b28090f9252969a8f8e33d863a12e5ae481124d8175",
+    "default_windows_binary_sha256": "63f3e6aaf2c19c28787b58d0e401c63d788cbbf246ff92f38d371f2b3907d8c1",
+    "note": "All three temporary production files exactly match pre-pass bytes; disposable wrapper removed after archive. Native/production limits unchanged. Default executables rebuilt with retained runtime candidate, so intentionally differ from pre-pass binaries. Baseline/candidate/fault/test executables and source variants recoverable under target/log-performance-pass. No commit/push/release."
+  },
+  "evidence": {
+    "component_receipts": 28,
+    "component_bindings": 10443,
+    "worker_receipts": 4,
+    "worker_bindings": 1563,
+    "unique_archived_input_hashes": 442,
+    "missing": 0,
+    "late_matching_copies": 12,
+    "note": "Decoded stdout/stderr match28 complete, untruncated component envelopes. All4 worker archive inventories reconcile; candidate profiler receipt explicitly contains3 passes and2 stderr-fixture failures. Raw Cargo diagnostic logs are separately scoped, not native-contained receipts. Late copies match recorded hashes but do not establish pre-run chronology."
+  },
+  "collaboration": "Root production/test discriminator and serial builds/measurements; reused read-only candidate reviewer and disjoint raw-test helper. No new researcher/model campaign. Ponytail kept existing snapshot/cache/allocator/supervisor paths and a minimal production change. No new dependency or framework.",
+  "next": "Prepare bounded larger-stream and cross-host profile qualification with fixed capacities, independent hostile/failure controls and stop conditions before seeking permanent profile adoption. Retain original-limit failures/unqualified acceptance; do not equate this allocation gain with LOG005 closure. Existing A1/P03/build-from-empty/full-repository gates remain, as do later alpha/Performance Lab/FORGE milestones outside this pass.",
+  "claims": {
+    "runtime_optimization": true,
+    "measured_allocation_and_peak_reduction": true,
+    "statistical_speedup": false,
+    "accounting_changed": false,
+    "permanent_profile_changed": false,
+    "all_host_workloads_qualified": false,
+    "log005_complete": false
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "platform": "windows",
+    "started_at": "2026-09-30T04:12:07.2183906-05:00",
+    "finished_at": "2026-09-30T04:12:07.4615199-05:00",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "anvl-ssa",
+      "--lib",
+      "diagnostic_tests::verifier_failures_expose_only_a_stable_incident",
+      "--",
+      "--exact"
+    ],
+    "exit_code": 0,
+    "passed": 1,
+    "input_inventory": "inputs-before-windows.json",
+    "input_inventory_sha256": "8723f3e0f5814c4cae0f9345d78817c9e8544c8f8c50df57e116c38ea0ebb524",
+    "unchanged_dependency_inputs": true,
+    "stdout_sha256": "b8442c31b5d39d20f2a8aa6171b144e97bda003f005d5e7cd617132c5aedd1bb",
+    "stderr_sha256": "c36aae8166a8712692ef720357b4ce8ef4adc587403f35f74d438381e6aa087d"
+  },
+  {
+    "platform": "ubuntu",
+    "started_at": "2026-09-30T04:12:07.5259291-05:00",
+    "finished_at": "2026-09-30T04:12:15.8602345-05:00",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "anvl-ssa",
+      "--lib",
+      "diagnostic_tests::verifier_failures_expose_only_a_stable_incident",
+      "--",
+      "--exact"
+    ],
+    "exit_code": 0,
+    "passed": 1,
+    "input_inventory": "inputs-before-ubuntu.json",
+    "input_inventory_sha256": "8723f3e0f5814c4cae0f9345d78817c9e8544c8f8c50df57e116c38ea0ebb524",
+    "unchanged_dependency_inputs": true,
+    "stdout_sha256": "b8442c31b5d39d20f2a8aa6171b144e97bda003f005d5e7cd617132c5aedd1bb",
+    "stderr_sha256": "6d32125a9d7d60df1ec44b352bd4354171a37fe6bad01a15042c7e02bed83c46"
+  }
+]

@@ -1,0 +1,11 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.64s
+     Running tests\memory_storage.rs (target\debug\deps\memory_storage-a66f78da6a479dd6.exe)
+
+running 2 tests
+test cyclic_checked_aggregate_storage_has_unique_llvm_local_names ... ok
+test full_shape_and_loop_snapshots_use_memory_not_wide_array_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+

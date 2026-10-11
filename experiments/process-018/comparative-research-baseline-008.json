@@ -1,0 +1,1108 @@
+{
+  "schema": "anvl-comparative-research-baseline/1",
+  "checkpoint": "008",
+  "captured_on": "2026-10-03 17:41:43 UTC",
+  "purpose": "Pre-edit exact scoped entries and canonical preservation digests. Do not refresh this baseline after owner edits.",
+  "canonicalization": "UTF-8 json.dumps(sort_keys=True,separators=(comma,colon),ensure_ascii=False), no newline. Expanded claims omit ids.",
+  "owners": {
+    "research/language-matrix/details/c.json": {
+      "before_sha256": "d910b402257598f371fcfa12107e1bcb8b18b96f9f125cf7bd81db8720c56e43",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F07.function_values": {
+          "support": "language",
+          "note": "Function pointers can be stored and passed; captured environments are not implicit closures.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F07.higher_order": {
+          "support": "language",
+          "note": "Function pointers can be stored and passed; captured environments are not implicit closures.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F09.variadic_arguments": {
+          "support": "language",
+          "note": "Variadic calls use explicit argument conventions and va_list; format/type agreement remains a caller obligation.",
+          "sources": [
+            "S1"
+          ]
+        }
+      },
+      "outside_cell_count": 109,
+      "outside_cells_sha256": "2eec925efbeb100189be3f7f12ee51a296452bdfc1c77bd47b4764d9004911ea",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66"
+      ],
+      "sources_before_sha256": "967bbbda15bc02d5848e96d16e43a93a865677348da7f99e2db845c346c13bf3"
+    },
+    "research/language-matrix/details/cpp.json": {
+      "before_sha256": "aeb8e31de9e89123ca1be49c96cc49f9055c9f55f01db9a2996b82539e54dbe3",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F07.function_values": {
+          "support": "language",
+          "note": "Lambda capture by value/reference and mutable call operators control state; escaped references can dangle.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F07.lambdas": {
+          "support": "language",
+          "note": "Lambda capture by value/reference and mutable call operators control state; escaped references can dangle.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F07.lexical_capture": {
+          "support": "language",
+          "note": "Lambda capture by value/reference and mutable call operators control state; escaped references can dangle.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F07.mutable_capture": {
+          "support": "language",
+          "note": "Lambda capture by value/reference and mutable call operators control state; escaped references can dangle.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F07.escaping_closure": {
+          "support": "language",
+          "note": "Lambda capture by value/reference and mutable call operators control state; escaped references can dangle.",
+          "sources": [
+            "S3"
+          ]
+        }
+      },
+      "outside_cell_count": 126,
+      "outside_cells_sha256": "132f87cbe3b0869fe51f9a74e728db361b2ba108594cceff002225c5f10e22ec",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D5",
+        "D1",
+        "D2",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62"
+      ],
+      "sources_before_sha256": "004574a638bad122765196cde439ff9281e742b6e9a1e8a237cf3bcc36b7d20d"
+    },
+    "research/language-matrix/details/java.json": {
+      "before_sha256": "0d064fcb6a1116d48d402819298be71e248eb2b22e2281f7674a9f5363a9b064",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F09.variadic_arguments": {
+          "support": "language",
+          "note": "Variable-arity methods use an array parameter convention, not arbitrary named arguments.",
+          "sources": [
+            "S2"
+          ]
+        }
+      },
+      "outside_cell_count": 136,
+      "outside_cells_sha256": "ebe26b760e8484217221ef73bfb895f42a1d2ebd48952104b9d2b1ddd9996535",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52"
+      ],
+      "sources_before_sha256": "abb64d865add80692f0c0f002cd4a423514b713aa1de2d434fe1bc48be912dd8"
+    },
+    "research/language-matrix/details/csharp.json": {
+      "before_sha256": "669b2056e5fa66b5eb3c562504fcbdfdd821562e2e197fbfb42ba18bc4169b1b",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F07.function_values": {
+          "support": "language",
+          "note": "Delegates and lambda expressions represent callable values.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F07.lambdas": {
+          "support": "language",
+          "note": "Delegates and lambda expressions represent callable values.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F08.generators": {
+          "support": "language",
+          "note": "Iterator blocks use yield and language-defined enumerator translation.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F08.iterator_protocol": {
+          "support": "language",
+          "note": "Iterator blocks use yield and language-defined enumerator translation.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F09.named_arguments": {
+          "support": "language",
+          "note": "Named/optional arguments evaluate in source argument order, not parameter order.",
+          "sources": [
+            "S8"
+          ]
+        },
+        "F09.default_arguments": {
+          "support": "language",
+          "note": "Named/optional arguments evaluate in source argument order, not parameter order.",
+          "sources": [
+            "S8"
+          ]
+        },
+        "F09.variadic_arguments": {
+          "support": "language",
+          "note": "params accepts varying arguments; C# 13 broadens supported collection parameter forms.",
+          "sources": [
+            "S9"
+          ]
+        }
+      },
+      "outside_cell_count": 140,
+      "outside_cells_sha256": "bc3d0c075cbc70fdebf47a3f58307917f00fbe268e9d6a923c51aa7443c0d08e",
+      "source_ids_before": [
+        "D4",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84"
+      ],
+      "sources_before_sha256": "7002bf2de3929582e0441db881436519aa5edc62fed1c293052ac12266113240"
+    },
+    "research/language-matrix/details/swift.json": {
+      "before_sha256": "c843cdc2dc067facd2d00fc48826c69983e4603eaf6772381dd0eddd3ce1f983",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F07.function_values": {
+          "support": "language",
+          "note": "Function values and capturing closures can escape; strong captured references can form ARC cycles.",
+          "sources": [
+            "S6",
+            "S4"
+          ]
+        },
+        "F07.lexical_capture": {
+          "support": "language",
+          "note": "Function values and capturing closures can escape; strong captured references can form ARC cycles.",
+          "sources": [
+            "S6",
+            "S4"
+          ]
+        },
+        "F07.escaping_closure": {
+          "support": "language",
+          "note": "Function values and capturing closures can escape; strong captured references can form ARC cycles.",
+          "sources": [
+            "S6",
+            "S4"
+          ]
+        },
+        "F09.named_arguments": {
+          "support": "language",
+          "note": "Argument labels, defaults and variadic parameters form separate function-call contracts.",
+          "sources": [
+            "S6"
+          ]
+        },
+        "F09.default_arguments": {
+          "support": "language",
+          "note": "Argument labels, defaults and variadic parameters form separate function-call contracts.",
+          "sources": [
+            "S6"
+          ]
+        },
+        "F09.variadic_arguments": {
+          "support": "language",
+          "note": "Argument labels, defaults and variadic parameters form separate function-call contracts.",
+          "sources": [
+            "S6"
+          ]
+        }
+      },
+      "outside_cell_count": 133,
+      "outside_cells_sha256": "aeddf25ea30cae83285217356eb3f640ecdc93ab26339e6a25dc41e6d0158e7a",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56"
+      ],
+      "sources_before_sha256": "c8b58a8db8ffd0268ebd3f0861800897ca533e2c27b29e46a5b5caee84b02c9c"
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "before_sha256": "e6b4af865ca9656afda0401e2a6168bbab22b8ec76fa77731837f2f3df76e569",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F07.function_values": {
+          "support": "language",
+          "note": "Functions accept and return callables; receiver-style syntax does not imply runtime specialization.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F07.higher_order": {
+          "support": "language",
+          "note": "Functions accept and return callables; receiver-style syntax does not imply runtime specialization.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F09.named_arguments": {
+          "support": "language",
+          "note": "Kotlin calls allow names/defaults/vararg/spread; Java JVM calls cannot use Kotlin named syntax.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F09.default_arguments": {
+          "support": "language",
+          "note": "Kotlin calls allow names/defaults/vararg/spread; Java JVM calls cannot use Kotlin named syntax.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F09.variadic_arguments": {
+          "support": "language",
+          "note": "Kotlin calls allow names/defaults/vararg/spread; Java JVM calls cannot use Kotlin named syntax.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F09.argument_spread": {
+          "support": "language",
+          "note": "Kotlin calls allow names/defaults/vararg/spread; Java JVM calls cannot use Kotlin named syntax.",
+          "sources": [
+            "S14"
+          ]
+        }
+      },
+      "outside_cell_count": 133,
+      "outside_cells_sha256": "82395bcceee9e1206a4e8da09a0f7c4956afd939674e328830d6abb750618b67",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72"
+      ],
+      "sources_before_sha256": "0ad9fa490ca6eff289c4ce2ed8628bfba23c911eaab871f09b91817e935bb19a"
+    },
+    "research/language-matrix/anvl-details.json": {
+      "before_sha256": "93e3b259774cb16915cbcc4aff952583872c11d8a9562c7dc76b761b7806cce6",
+      "scoped_families": [
+        "F19.",
+        "F20.",
+        "F21.",
+        "F22."
+      ],
+      "scoped_before": {
+        "F19.copy_semantics": {
+          "current": "bounded",
+          "intent": "retain",
+          "note": "Nested Copy arrays and records have independent-value witnesses; affine text and other owning data do not gain implicit copying from this claim.",
+          "sources": [
+            "A2",
+            "A4",
+            "A5",
+            "A7"
+          ],
+          "remaining": "Qualify new aggregate/member kinds against independent aliasing and ownership expectations."
+        },
+        "F19.affine_ownership": {
+          "current": "bounded",
+          "intent": "retain",
+          "note": "Explicit take of text, exclusive branch moves and rejected conditional/loop reuse have source witnesses; affine means at most once, not a linear exactly-once contract.",
+          "sources": [
+            "A2",
+            "A5",
+            "A13"
+          ],
+          "remaining": "Qualify additional owning aggregate, capture and access interactions separately."
+        },
+        "F19.moves": {
+          "current": "bounded",
+          "intent": "retain",
+          "note": "Explicit take of text, exclusive branch moves and rejected conditional/loop reuse have source witnesses; affine means at most once, not a linear exactly-once contract.",
+          "sources": [
+            "A2",
+            "A5",
+            "A13"
+          ],
+          "remaining": "Qualify additional owning aggregate, capture and access interactions separately."
+        },
+        "F19.shared_borrow": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded read/inout access checking exists. These are scoped parameter access modes, not a general first-class reference/lifetime language.",
+          "sources": [
+            "A1",
+            "A14",
+            "A17"
+          ],
+          "remaining": "Specify and qualify broader borrow escape/lifetime rules only at the memory gate."
+        },
+        "F19.exclusive_borrow": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded read/inout access checking exists. These are scoped parameter access modes, not a general first-class reference/lifetime language.",
+          "sources": [
+            "A1",
+            "A14",
+            "A17"
+          ],
+          "remaining": "Specify and qualify broader borrow escape/lifetime rules only at the memory gate."
+        },
+        "F19.alias_control": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded read/inout access checking exists. These are scoped parameter access modes, not a general first-class reference/lifetime language.",
+          "sources": [
+            "A1",
+            "A14",
+            "A17"
+          ],
+          "remaining": "Specify and qualify broader borrow escape/lifetime rules only at the memory gate."
+        },
+        "F19.inout": {
+          "current": "bounded",
+          "intent": "retain",
+          "note": "Explicit inout source calls have selected mutation/copyback and preparation-versus-after-entry failure witnesses on tested scalar/array paths.",
+          "sources": [
+            "A2",
+            "A4",
+            "A6",
+            "A9"
+          ],
+          "remaining": "Preserve observation order and access rejection when admitting richer values and backends."
+        },
+        "F19.regions": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F20.destructors": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F21.tracing_gc": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F21.reference_counting": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F21.cycle_collection": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F22.raw_pointers": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F22.ffi": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F22.atomics": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F22.freestanding": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        },
+        "F22.unsafe_boundary": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Broader storage/runtime and unsafe/FFI/atomics/freestanding directions remain gated. A Rust implementation or experimental backend bridge does not give ANVL these source features.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Use the existing memory/native/interop consumer gate to select and qualify only the needed mechanism."
+        }
+      },
+      "outside_cell_count": 210,
+      "outside_cells_sha256": "8666661afcec1c686ad540f59549af08fb3887910eff0058dc2c9651da51f143",
+      "source_ids_before": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A43",
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49",
+        "A50",
+        "A51",
+        "A52",
+        "A53",
+        "A54",
+        "A55",
+        "A56"
+      ],
+      "sources_before_sha256": "046ca556fe61ee0a52007718f82727ee28f08e829caaa58eaed01daff053587c"
+    },
+    "research/historical-concepts-2026.json": {
+      "before_sha256": "f0ef3affc33636e601b10545dd2df43a02fc6e4c14544826dc9fe566e3ffec27",
+      "scoped_ids": [
+        "HC-SUPERVISION-MICROREBOOT",
+        "HC-SOFTWARE-REJUVENATION"
+      ],
+      "scoped_before": [
+        {
+          "id": "HC-SUPERVISION-MICROREBOOT",
+          "era": "1990s-2000s",
+          "original_problem": "Contain failures and cheaply recover a small component instead of restarting an entire system.",
+          "assumptions": [
+            "Failure domains and durable state are separated",
+            "Messages and effects are idempotent or deduplicated",
+            "Supervisors do not share the failed state"
+          ],
+          "anvl_fit": "Isolate compiler-service workers, build actions, package operations, and runtime services so reconstructible state can restart while durable authority remains unchanged.",
+          "failure_modes": [
+            "Restart loop",
+            "Poisoned durable state",
+            "Lost or repeated external effect",
+            "Cascade caused by recovery load"
+          ],
+          "decision": "experiment",
+          "owners": [
+            "M6",
+            "M7",
+            "proof-applications"
+          ],
+          "evidence_test": "Crash each declared component boundary, measure blast radius and convergence, and reject designs that require implicit shared mutable state.",
+          "sources": [
+            "HC-S11",
+            "HC-S12",
+            "HC-S24"
+          ]
+        },
+        {
+          "id": "HC-SOFTWARE-REJUVENATION",
+          "era": "1990s",
+          "original_problem": "Keep long-lived successful software adaptable while preventing deterioration from accumulated change.",
+          "assumptions": [
+            "Compatibility dimensions are separated",
+            "Removal and migration have owners",
+            "Long-term health is measured"
+          ],
+          "anvl_fit": "Add periodic renewal gates for editions, dependencies, generated interfaces, diagnostics, and experimental features instead of preserving every accident forever.",
+          "failure_modes": [
+            "Compatibility freezes defects",
+            "Rewrite discards validated behavior",
+            "Deprecation has no executable migration"
+          ],
+          "decision": "adopt_now",
+          "owners": [
+            "M7",
+            "ADOPT0"
+          ],
+          "evidence_test": "Each stable release reports removals, migration success, compatibility dimensions, maintenance burden, and unresolved aging debt.",
+          "sources": [
+            "HC-S17"
+          ]
+        }
+      ],
+      "outside_concepts_sha256": "8606c0e4c1214f6d701831c519cef25ab38ca1461e5f126f7bdbf41ed0409acc",
+      "all_dispositions": {
+        "HC-SELF-STABILIZATION": "adopt_now",
+        "HC-END-TO-END": "embodied",
+        "HC-LCF-KERNEL": "embodied",
+        "HC-ASSUMPTION-MAINTENANCE": "experiment",
+        "HC-SAGAS": "experiment",
+        "HC-RECOVERY-BLOCKS": "embodied",
+        "HC-ABSTRACT-INTERPRETATION": "adopt_now",
+        "HC-VIEW-UPDATE": "experiment",
+        "HC-SUPERVISION-MICROREBOOT": "experiment",
+        "HC-ATTRIBUTE-GRAMMARS": "experiment",
+        "HC-DECLARATIVE-FIXPOINTS": "experiment",
+        "HC-PER-PROCESS-NAMESPACES": "experiment",
+        "HC-INFORMATION-HIDING": "embodied",
+        "HC-SOFTWARE-REJUVENATION": "adopt_now",
+        "HC-LITERATE-ARTIFACTS": "experiment",
+        "HC-N-VERSION-DIVERSITY": "embodied",
+        "HC-CAPABILITY-SEMANTICS": "embodied",
+        "HC-BLACKBOARD-COORDINATION": "decline",
+        "HC-PARTIAL-EVALUATION": "defer"
+      },
+      "source_ids_before": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30",
+        "HC-S31",
+        "HC-S32",
+        "HC-S33",
+        "HC-S34",
+        "HC-S35"
+      ],
+      "unchanged_source_ids": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30",
+        "HC-S31",
+        "HC-S32",
+        "HC-S33",
+        "HC-S34",
+        "HC-S35"
+      ],
+      "unchanged_sources_sha256": "3abfecef57699c9344990ec922cb9e0dd1ca00af7def052b71824550426ba4f9"
+    }
+  }
+}

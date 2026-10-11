@@ -1,0 +1,52 @@
+{
+  "checkpoint": "standard-library-and-platform-inventory",
+  "reviewed_on": "2026-10-03",
+  "status": "inventory_extension_complete_with_open_research",
+  "scope": "Owner-requested library capability comparisons and explanation of language/library/host boundaries. No ANVL API, dependency or semantic selection; no compiler/library implementation.",
+  "owners": [
+    "research/language-matrix/subfeatures.json",
+    "research/language-matrix/README.md",
+    "research/language-matrix/details/go.json",
+    "research/language-matrix/details/python.json",
+    "research/language-matrix/details/rust.json",
+    "research/language-matrix/details/javascript.json"
+  ],
+  "counts": {
+    "previous_questions": 308,
+    "added_questions": 57,
+    "current_questions": 365,
+    "comparators": 62,
+    "anvl_included_separately": true,
+    "comparator_cells": 22630,
+    "new_source_entries": 9,
+    "new_classified_cells": 29,
+    "classified_cells": 3919,
+    "unknown_cells": 18711,
+    "explicit_unknown_cells": 123,
+    "unreviewed_cells": 18588,
+    "new_anvl_implementation_claims": 0
+  },
+  "interpretation": "More unknown cells reflect 57 additional questions across all comparators, not lost evidence. Missing answers remain unknown; standard-library, platform and third-party coverage is not inferred from broad parent rows. Source-backed availability is neither production suitability nor runtime qualification.",
+  "research": {
+    "method": "Inspect primary documentation for concrete boundary examples; add only supported claims to four existing language owners and preserve all other unknowns.",
+    "go": "Official slices and net/http documentation: 13 additional cells covering ordering/search and distinct HTTP client/server/policy contracts.",
+    "python": "Official sorting, bisect, urllib.request and http.server documentation: 9 additional cells, with bisection versus membership, blocking-operation timeout and production/WASI limits retained.",
+    "rust": "Official stable slice documentation: 6 additional cells. Stable/unstable sort, allocation, comparison/key and duplicate-search contracts remain distinct; nightly-only partial sorting not adopted.",
+    "javascript": "Node fetch and WHATWG Fetch documents: one host-scoped client cell, not portable ECMAScript networking or HTTP serving.",
+    "source_details": "The four detail owners record URLs, inspected scope and limitations for the nine new sources. README also cites Python's standard-library overview for optional distribution components.",
+    "remaining": "The new library questions have not been researched for every comparator. Existing general ANVL library status remains unchanged; its new rows default to unselected/unassessed. Use existing F/P/B consumer routes, not a requirement to implement all listed APIs."
+  },
+  "tdd": {
+    "red": "Added one independent fixture test. Fifteen tests ran with one expected error: platform_api was rejected by the existing support enum; the prior fourteen passed.",
+    "green": "Adding platform_api to the existing enum made all fifteen tests pass. No new dependency, schema framework or generator pipeline was introduced.",
+    "checks": "Literal fixture verifies standard-library sorting versus host-scoped HTTP requests, unknown server support, unchanged ANVL unselected/unassessed status and rejection of a platform claim with no source."
+  },
+  "validation": {
+    "windows_tests": "All 15 methods passed on final inputs. Schema validation passed 22 schemas, 110 checks, 3 registries, 22 experiment manifests, 49 decision reviews and 34 frontier triggers. Development validation passed 71 enforced tasks, 13 method checks, 43 completion-classified tasks and 8 dependency checks. git diff --check passed.",
+    "ubuntu_tests": "All 15 methods and generator --check passed in the existing Ubuntu WSL environment.",
+    "generation": "Before regeneration, --check rejected stale detail-profiles/ada-spark.md as expected after taxonomy expansion. Final --write and --check passed; record validation rejects unsupported labels, duplicate/unknown identities and missing source references.",
+    "documentation_cascade": "Passed: progress dashboard verified; traceability verified 381 research files, 10 routes and 238 code files, preserving 8 existing stale watchpoints. Design snapshot verified 198 local references, 437 Markdown files, 49 decisions and 83 task states. These checks do not grant semantic approval or requalify historical runtime evidence.",
+    "local_links_and_tables": "Read-only QA passed for 196 matrix Markdown files, 64,132 local link occurrences, 58,189 intra-matrix anchors and 2,614 consistent tables. This verifies structure and targets, not scientific truth or rendered appearance."
+  },
+  "limits": "No comparator executions, new ANVL runtime tests, benchmarks, package installation, commits or pushes. No exhaustive research claim, production recommendation or clearance of historical stale evidence. Existing PROCESS-018 aggregate evidence index is not rewritten; this checkpoint is linked from the task and matrix method guide."
+}

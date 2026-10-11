@@ -1,0 +1,333 @@
+{
+  "id": "datalog-souffle",
+  "name": "Datalog (Souffle)",
+  "version_scope": "Souffle rolling documentation generated July 2026; dedicated Types page takes precedence over older tutorial limitations",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Tutorial",
+      "url": "https://souffle-lang.github.io/tutorial",
+      "inspected": "Relational semantics, arithmetic nontermination, IO, compilation and profiling; older type limitations not carried forward.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Types",
+      "url": "https://souffle-lang.github.io/types",
+      "inspected": "Primitive/subset/union types, records/ADTs, record IO and unchecked casts.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Aggregates",
+      "url": "https://souffle-lang.github.io/aggregates",
+      "inspected": "Empty min/max, witness scoping, nonnested aggregates and generative ranges.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Components",
+      "url": "https://souffle-lang.github.io/components",
+      "inspected": "Compile-time expansion, parameters, inheritance and relation overrides.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Provenance",
+      "url": "https://souffle-lang.github.io/provenance",
+      "inspected": "Minimal-height positive proof trees, lazy reconstruction and guided negative explanations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "C++ interface",
+      "url": "https://souffle-lang.github.io/interface",
+      "inspected": "Embedding generated analyses and relation access.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "User-defined functors",
+      "url": "https://souffle-lang.github.io/functors",
+      "inspected": "Host callbacks, stateful/stateless distinction and symbol/record interface.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Relations",
+      "url": "https://souffle-lang.github.io/relations",
+      "inspected": "Typed relations and representation qualifiers.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "partial",
+      "note": "Rules, grounded arithmetic and constraints; not imperative bindings.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursive fixed-point rules and range generation; no ordered break semantics.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records/ADTs and destructuring; exhaustiveness not a general match obligation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Set-valued relations and recursive records, not general mutable collections.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Symbols/string functors and relation IO; full Unicode/regex contract unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Numeric relation types/arithmetic; arbitrary-precision/vector family unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "absent",
+      "note": "Rule/component model has no first-class closures; host functors are separate.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Ranges and relational comprehensions; no general lazy iterator protocol.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Range optional step; normal relations have fixed declared attributes.",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Components organize analysis definitions, not runtime class objects.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F11": {
+      "support": "absent",
+      "note": "Component members are relations/types, not virtual object methods.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Component parameters permit reuse; no trait law checking established.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Host functors extend execution; components expand before evaluation.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Multiple component inheritance and rule overrides, not OO subtype dispatch.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Component type parameters; full higher-kinded inference not established.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Subset/union types with restrictions on records and casts.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "absent",
+      "note": "Inspected relation type grammar has no dependent or GADT proof indices.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Components scope relations/types and instantiations.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "not_applicable",
+      "note": "Relational core does not expose mutable aliases/borrows; host callbacks outside this boundary.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F20": {
+      "support": "not_applicable",
+      "note": "User resource lifetimes are host/IO concerns, not rule-scope destructors.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Runtime-managed relation/record tables; cyclic heap object model is not the language model.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C++ embedding and native functors; no freestanding language guarantee.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Rule absence and compile errors; empty minimum produces no answer, not zero.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Typed declarative constraints; arbitrary specification proofs or capability security not established.",
+      "sources": [
+        "S2",
+        "S7"
+      ]
+    },
+    "F25": {
+      "support": "not_applicable",
+      "note": "Evaluation parallelism is engine-controlled, not user async tasks.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Multicore relation engine; callback synchronization requires separate review.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No inspected distributed restart/incremental deletion guarantee.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "C preprocessing and component expansion.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Host relation introspection and provenance, not unrestricted source reflection.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "File/compressed/SQLite relation IO; arbitrary host integrations via callbacks.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Reusable components/includes; package registry/resolution unreviewed.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Profiler and interactive provenance.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "tooling",
+      "note": "Interpreter or generated C++ executable/embedding.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Machine-readable proof provenance can explain analysis results; source assumptions must remain visible.",
+      "sources": [
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "Souffle is a static-analysis-oriented Datalog extension, not simply Prolog with a different parser. It trades goal search for relational evaluation, typed schemas and compile-time components [S1,S2,S4].",
+    "implementation": "Typed relation representations and generated C++ support large analyses. Symbols/records are managed tables; foreign functors introduce a host-code trust boundary [S6,S7,S8].",
+    "strengths": "Declarative reachability/dataflow logic can be concise and independently compared to a work-list oracle. Provenance reconstructs a minimum-height positive derivation when requested [S1,S5].",
+    "tradeoffs": "Arithmetic extensions remove finite-domain termination guarantees. Materializing relations consumes memory; casts leave correctness to callers. Component overrides can alter analysis meaning without proving refinement [S1,S2,S4].",
+    "boundary": "An empty minimum yields no result, so replacing it with zero silently changes semantics. A proof tree explains a derived fact; absence explanations require a chosen rule and bindings and do not constitute a universal proof of nonexistence [S3,S5].",
+    "alternatives": "Compare Souffle with SWI incremental tabling, differential dataflow and a hand-written work-list. The choice depends on full recomputation versus interactive edit workload, not syntax density [S1].",
+    "anvl_action": "B8/F34 and B10: retain declarative-analysis/provenance candidate with finite-domain and fact-version gates. Do not add native functors until their authority and determinism contract is explicit [S5,S7].",
+    "experiment": "For the existing bounded graph corpus, independently enumerate reachable pairs and validate every returned derivation edge. Add empty aggregates, duplicate facts, negative cycles and changed inputs. Compare peak relation storage and edit-to-answer latency; prior host 4096-graph trial is inherited and not a Souffle run [S1,S3,S5].",
+    "ai_native": "Structured schemas and provenance help agents explain changes, but a generated rule may still encode the wrong policy. Freeze facts/rules and validate witnesses independently; treat host extensions as executable dependencies [S2,S5,S7].",
+    "open_questions": "Runtime behavior for interactive deletion, current package supply-chain policy and callback thread safety need pinned trials. Broad documentary review is sufficient for candidate placement, not adoption or performance claims."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

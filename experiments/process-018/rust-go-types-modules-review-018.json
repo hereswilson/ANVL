@@ -1,0 +1,430 @@
+{
+  "schema": "comparative-research-review/v1",
+  "checkpoint": 18,
+  "status": "frozen author proposal; independent review pending",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "rust",
+      "go"
+    ],
+    "families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "exact_ids": [
+      "F15.generic_constraints",
+      "F15.generic_functions",
+      "F15.generic_types",
+      "F15.global_inference",
+      "F15.specialization",
+      "F15.type_inference",
+      "F15.value_parameters",
+      "F15.variance",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.intersection_types",
+      "F16.nominal_typing",
+      "F16.nullability",
+      "F16.row_polymorphism",
+      "F16.structural_typing",
+      "F16.union_types",
+      "F17.associated_types",
+      "F17.dependent_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.rank_polymorphism",
+      "F17.refinement_types",
+      "F17.session_types",
+      "F17.termination_checking",
+      "F17.type_level_functions",
+      "F18.cyclic_modules",
+      "F18.functors",
+      "F18.modules",
+      "F18.namespaces",
+      "F18.separate_compilation",
+      "F18.signature_files",
+      "F18.visibility"
+    ],
+    "questions_per_language": 34,
+    "pairs": 68,
+    "partitions": {
+      "rust": {
+        "total": 34,
+        "scoped_before": [
+          "F15.generic_constraints",
+          "F15.generic_functions",
+          "F15.generic_types",
+          "F15.value_parameters",
+          "F17.associated_types",
+          "F18.modules",
+          "F18.namespaces"
+        ],
+        "inherited_reviewed": [
+          "F15.generic_constraints",
+          "F15.generic_functions",
+          "F15.generic_types",
+          "F15.value_parameters",
+          "F17.associated_types",
+          "F18.modules",
+          "F18.namespaces"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F15.global_inference",
+          "F15.specialization",
+          "F15.type_inference",
+          "F15.variance",
+          "F16.flow_narrowing",
+          "F16.gradual_typing",
+          "F16.intersection_types",
+          "F16.nominal_typing",
+          "F16.nullability",
+          "F16.row_polymorphism",
+          "F16.structural_typing",
+          "F16.union_types",
+          "F17.dependent_types",
+          "F17.gadts",
+          "F17.higher_kinded",
+          "F17.proof_terms",
+          "F17.rank_polymorphism",
+          "F17.refinement_types",
+          "F17.session_types",
+          "F17.termination_checking",
+          "F17.type_level_functions",
+          "F18.separate_compilation",
+          "F18.signature_files",
+          "F18.visibility"
+        ],
+        "new_investigated_unknowns": [
+          "F17.linear_types",
+          "F18.cyclic_modules",
+          "F18.functors"
+        ],
+        "inherited_label_corrections": []
+      },
+      "go": {
+        "total": 34,
+        "scoped_before": [
+          "F15.generic_constraints",
+          "F15.generic_functions",
+          "F15.generic_types",
+          "F15.type_inference",
+          "F18.modules",
+          "F18.namespaces",
+          "F18.visibility"
+        ],
+        "inherited_reviewed": [
+          "F15.generic_constraints",
+          "F15.generic_functions",
+          "F15.generic_types",
+          "F15.type_inference",
+          "F18.modules",
+          "F18.namespaces",
+          "F18.visibility"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F15.global_inference",
+          "F15.specialization",
+          "F15.value_parameters",
+          "F15.variance",
+          "F16.flow_narrowing",
+          "F16.gradual_typing",
+          "F16.intersection_types",
+          "F16.nominal_typing",
+          "F16.nullability",
+          "F16.structural_typing",
+          "F16.union_types",
+          "F17.higher_kinded",
+          "F17.proof_terms",
+          "F17.rank_polymorphism",
+          "F17.refinement_types",
+          "F17.termination_checking",
+          "F17.type_level_functions",
+          "F18.cyclic_modules",
+          "F18.separate_compilation",
+          "F18.signature_files"
+        ],
+        "new_investigated_unknowns": [
+          "F16.row_polymorphism",
+          "F17.associated_types",
+          "F17.dependent_types",
+          "F17.gadts",
+          "F17.linear_types",
+          "F17.session_types",
+          "F18.functors"
+        ],
+        "inherited_label_corrections": []
+      }
+    },
+    "totals": {
+      "new_explicit_classifications": 44,
+      "prior_unknown_resolutions": 0,
+      "new_investigated_unknowns": 10,
+      "inherited_reviewed_excluding_resolutions": 14,
+      "classified_after": 58,
+      "unknown_after": 10
+    },
+    "prior_scope_disjointness": "Baseline and current exact IDs matched before edits. F15-F18 is disjoint from accepted F01-F14; every inherited child was independently reviewed."
+  },
+  "method": "Read all exact question/claim pairs; primary sources were inspected in coherent sections, not searched once per cell. Existing source IDs were reused only for freshly inspected sections. No runtime/compiler/solver execution, installs, generators, implementation edits or adoption. Cheap read-only matrix admission and documentary integrity checks only.",
+  "versions": {
+    "rust": "Rolling Reference, Unstable Book and rustc guide inspected 2026-10-03; std pages display 1.99.0. Unstable specialization is not stable-core support. Historical RFC 1598 family example checked against current associated-item rules.",
+    "rust_providers": "typewit 1.15.2, Frunk 0.5.0, Dialectic 0.4.1, linear_type 0.8.0. Flux and Verus guides rolling/unpinned; no solver, compiler compatibility or trusted-base audit.",
+    "go": "Current specification identifies Go 1.27; cmd/compile page go1.27.1. Generic methods in current spec override historical omission. Dictionary/gcshape account explicitly Go 1.18, not a Go 1.27 backend guarantee.",
+    "go_providers": "Gobra rolling prototype tutorial, annotated subset rather than all Go 1.27. Scribble-Go examples README only; no current generated API/runtime qualification."
+  },
+  "source_accounting": {
+    "distinct_final_cited_primary_urls": 34,
+    "cited_language_source_definitions": 34,
+    "appended_definitions": 25,
+    "reused_definitions": 9,
+    "rust": {
+      "cited": 28,
+      "new_ids": "D94-D114 (21)",
+      "reused_ids": [
+        "S3",
+        "S9",
+        "D20",
+        "D72",
+        "D75",
+        "D82",
+        "D92"
+      ],
+      "sources_before": 93,
+      "sources_after": 114
+    },
+    "go": {
+      "cited": 6,
+      "new_ids": [
+        "D52",
+        "D53",
+        "D54",
+        "D55"
+      ],
+      "reused_ids": [
+        "S1",
+        "D7"
+      ],
+      "sources_before": 51,
+      "sources_after": 55
+    },
+    "sampling_limit": "Selected relevant sections, not every line of the 34 documents. Verus TCB/decreases used primary indexed page text; claims retain that retrieval boundary. Extra attempted routes are not counted as cited sources."
+  },
+  "source_groups": [
+    {
+      "ids": [
+        "F15.*",
+        "F16.nominal_typing",
+        "F16.structural_typing",
+        "F16.intersection_types"
+      ],
+      "scope": "Rust generics/bounds/inference/subtyping and nominal/structural types; stable coherence versus unstable specialization and backend monomorphization. Go current type parameters, identity, constraints, inference and instantiation; historical specialization/dictionary designs separated.",
+      "counterevidence": "Rust _ is prohibited in item signatures, N+1 has stable const-position restrictions, &mut referents are invariant. Go generic types require explicit arguments and generic functions become non-generic values after instantiation; historical absence of generic methods is not current."
+    },
+    {
+      "ids": [
+        "F16.union_types",
+        "F16.nullability",
+        "F16.flow_narrowing",
+        "F16.gradual_typing",
+        "F16.row_polymorphism",
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.rank_polymorphism",
+        "F17.associated_types",
+        "F17.type_level_functions"
+      ],
+      "scope": "Frunk coproduct subset/remainder and injection examples; Option/Any/match; current GATs plus PointerFamily RFC encoding, lifetime HRTBs and typewit TypeEq witness enum. Go basic/non-basic interface restrictions, type switches/assertions and generic aliases.",
+      "counterevidence": "Frunk duplicate alternatives can make injection ambiguous. A Rust lifetime-ranked callable is not arbitrary type-ranked forall. Go constraint unions cannot be ordinary runtime value types; typed nil in an interface is not a nil interface. Go set[P]=map[P]bool is substitution, not arbitrary type evaluation."
+    },
+    {
+      "ids": [
+        "F17.dependent_types",
+        "F17.refinement_types",
+        "F17.proof_terms",
+        "F17.termination_checking"
+      ],
+      "scope": "Flux RVec logical length, trusted API, third-pop rejection and zeros dependent-result exercise; Verus lemmas, ghost erasure, TCB and decreases; Gobra predicate pre/postconditions, permissions, proofs, trusted/bodyless contracts and optional impure totality.",
+      "counterevidence": "Flux zeros exercise is intentionally wrong, not an accepted implementation. Trusted wrappers/specifications are assumptions. Verus exec decreases is a lint assuming callee termination. Gobra function-boundary predicates are only partial refinement-type evidence, not native predicate-carrying type aliases."
+    },
+    {
+      "ids": [
+        "F17.linear_types",
+        "F17.session_types"
+      ],
+      "scope": "linear_type drop panic and feature escape; Dialectic typed state transitions/transport errors and call/split SessionIncomplete; Gobra permission transfer and Scribble-Go qualification routes.",
+      "counterevidence": "A drop panic, nonduplicable permission or protocol-library name does not establish a static exactly-once contract. Dialectic state sequencing does not establish completion, liveness or delivery; Go generated endpoint enforcement remains unqualified."
+    },
+    {
+      "ids": [
+        "F18.*"
+      ],
+      "scope": "Rust module tree, namespaces, restricted publication, aliases/re-export errors, external declarations and rlib metadata; Go packages/imports/export visibility, initialization dependencies, cmd/compile export information and Gobra headers.",
+      "counterevidence": "Rust external blocks are unchecked foreign declarations, not checked native module signatures. Cyclic re-export errors do not decide every module-cycle/initialization case. Go packages cannot import themselves indirectly; bodyless Gobra headers are assumed interfaces. Neither source-file modules nor compiler metadata promise stable ABI."
+    }
+  ],
+  "gaps": [
+    {
+      "language": "rust",
+      "ids": [
+        "F17.linear_types"
+      ],
+      "attempted_routes": [
+        "linear_type 0.8.0 documents must_use plus runtime Drop panic and stable compile-time limitation.",
+        "Dialectic 0.4.1 documents typed state transitions but call/split can fail SessionIncomplete at runtime."
+      ],
+      "consequence": "B6 must not equate affine ownership or runtime drop enforcement with exactly-once static use.",
+      "next_check": "Pin a provider and inspect accepted plus rejected unused/duplicated-value clients, including forget/leak/feature escapes, before claiming static exact use."
+    },
+    {
+      "language": "rust",
+      "ids": [
+        "F18.functors"
+      ],
+      "attempted_routes": [
+        "Reference module tree establishes named containers, not module-valued parameters.",
+        "RFC PointerFamily and current GAT rules construct types/values through traits, not an inspected checked module constructor."
+      ],
+      "consequence": "B3/B9 retains explicit traits/crates rather than assuming ML-style module substitution.",
+      "next_check": "Inspect a concrete provider's module-parameter construction, separate signature checks and conflict case."
+    },
+    {
+      "language": "rust",
+      "ids": [
+        "F18.cyclic_modules"
+      ],
+      "attempted_routes": [
+        "Module-tree/source-file Reference route.",
+        "use re-export route explicitly rejects cyclic redirections but does not settle ordinary cross-references or crate cycles with initialization."
+      ],
+      "consequence": "B9 cannot derive recursive-module initialization guarantees from re-export rules.",
+      "next_check": "Separate intra-crate item cross-references, crate dependency cycles and initialization effects; inspect pinned compiler/build documentation or diagnostics under future authorization."
+    },
+    {
+      "language": "go",
+      "ids": [
+        "F16.row_polymorphism",
+        "F17.associated_types",
+        "F17.dependent_types",
+        "F17.gadts"
+      ],
+      "attempted_routes": [
+        "Current core interface/type-set, generic alias/declaration and type-switch rules; historical type-parameter design's missing associated relation example.",
+        "Gobra tutorial predicates, value pre/postconditions and interface typeOf proof route for row/dependent/GADT questions; it did not expose the requested typed remainder or constructor refinement."
+      ],
+      "consequence": "B3 must not credit forgotten interface members as a row remainder, explicit type parameters as implementation-selected members, or runtime assertions/preconditions as GADTs/dependent types.",
+      "next_check": "Inspect a pinned concrete provider with a type-member projection, typed open-row remainder or value-indexed constructor/eliminator and impossible-branch rejection. For associated types, a qualified provider route remains uninspected."
+    },
+    {
+      "language": "go",
+      "ids": [
+        "F17.linear_types",
+        "F17.session_types"
+      ],
+      "attempted_routes": [
+        "Gobra ownership/permission and channel-transfer tutorial route.",
+        "Scribble-Go examples README and targeted primary repository search; guessed scribble-go-runtime repository route failed and the README alone did not qualify generated state enforcement."
+      ],
+      "consequence": "B6/LOG cannot rely on exactly-once endpoints or legal-state rejection from the framework name.",
+      "next_check": "Pin and read a generated protocol API plus runtime ownership/reuse checks and rejected illegal client sequence. No capability absence follows from the failed URL."
+    },
+    {
+      "language": "go",
+      "ids": [
+        "F18.functors"
+      ],
+      "attempted_routes": [
+        "Core package/import specification.",
+        "Gobra imported-package header and bodyless-specification route."
+      ],
+      "consequence": "B3/B9 retains package composition and explicit interface injection without module-functor guarantees.",
+      "next_check": "Find an actual module-constructor/signature witness with conflict and substitution behavior; generic functions alone are not sufficient."
+    }
+  ],
+  "retrieval_and_remaining_limits": "Bounded route exploration stopped after materially different core/provider avenues rather than repeated broad searches. Wrong Frunk Sculptor path failed; the successful Coproduct subset page directly witnesses retained alternatives. Flux root retrieval was unhelpful; the concrete vector tutorial supplied evidence. Verus selected TCB/decreases text was indexed primary content, not a proof implementation audit. No Rust/Go feature is declared ecosystem-absent from search failure, and no runtime cost was measured.",
+  "consumer_handoff": [
+    {
+      "route": "Existing B3 type/abstraction and RX typed-boundary consumers",
+      "alternatives": "Explicit tagged enums/switches; generic constraints; Rust GAT family or finite equality witness; Frunk alternative row; Go explicit additional type parameter or constrained alias. Retain direct monomorphic declarations where evidence is weaker.",
+      "oracle_and_faults": "Future authorized fixtures distinguish missing bounds, duplicate coproduct alternatives, wrong TypeEq witness, forbidden Go non-basic interface values, typed nil assertions, mutable-reference variance and failed inference. Falsifier: accepting an impossible constructor branch or silently losing the row remainder under a claim of static preservation.",
+      "metrics": "Record accepted/rejected cases, diagnostic quality, trusted casts, wrapper complexity and compile/code-size costs separately. No benchmark or adoption here."
+    },
+    {
+      "route": "Existing B6 proof/resource and LOG protocol consumers",
+      "alternatives": "Runtime preconditions/state machine, external refinement/verifier tool, typed channel sequencing or explicit checked endpoint state. Do not promote runtime checks into exactly-once types.",
+      "oracle_and_faults": "Pin trusted/assumed bodies, false postconditions, non-decreasing recursion, early endpoint drop, endpoint duplication and transport failure. Falsifier: a claimed proof surviving a false trusted assumption without disclosure, or a legal-state guarantee being presented as completion/deadlock freedom.",
+      "metrics": "Later authorization must count assumptions, obligations, rejected bad clients, runtime failure paths, solver compatibility and proof maintenance; authority and recovery remain separate gates."
+    },
+    {
+      "route": "Existing B9 module/native consumers and FORGE/LOG build boundaries",
+      "alternatives": "Acyclic packages/crates, explicit public signatures/foreign ABI declarations, version-pinned compiler metadata or generator interfaces. Do not assume module functors or binary-stable interfaces.",
+      "oracle_and_faults": "Separate name-cycle, import-cycle, variable-initialization-cycle, unresolved re-export, private-name access and stale export-metadata cases. Falsifier: treating a successful source import or rlib/object artifact as portable ABI, or inferring predictable cyclic initialization from one permitted item cross-reference.",
+      "metrics": "Consumer-owned future checks record interface mismatch diagnostics, invalidation scope, build work, artifact identity and initialization ordering. No new module or semantic authority adopted."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-018.json",
+    "baseline_sha256": "2d332a1bcfd1605b0a6eec4c75d49547cee3534e4ea0eb308837caaf809f17e2",
+    "canonicalization": "Baseline implementation selects support/note/sources for outside claims despite its 'expanded claims exclude ids' prose; recursive ordinal-key JSON objects, array order preserved, UTF-8 SHA256, System.Text.Json UnsafeRelaxedJsonEscaping.",
+    "outside_cells": 377,
+    "original_source_objects": 144,
+    "old_source_order_preserved": true,
+    "metadata_preserved": true,
+    "rust": {
+      "outside_count": 191,
+      "outside_sha256": "faeaf5319b7fa128abfca6bd0fa9f961a3ddb3d859c5a4669d705763ce6aa66b",
+      "old_source_count": 93,
+      "old_sources_sha256": "005ae1d861408c7577cb8a95ac9b031f08627233fbcdfbec68ba5d9825bf37a6",
+      "metadata_sha256": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355",
+      "before_sha256": "89a9efa18e3cae1fc86216b0f877ca2a87bff348b93b53a8b44bab5f08de62bb"
+    },
+    "go": {
+      "outside_count": 186,
+      "outside_sha256": "8a6b465fac280834634e657102d68138231b47850a618c3534a624b231b1ea98",
+      "old_source_count": 51,
+      "old_sources_sha256": "4b8bd6d5a35c1faadadd92be1ce70df530357aef34dc15549f92b5c10e57804d",
+      "metadata_sha256": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664",
+      "before_sha256": "47715cdfcf1973ddf12b74b5523335119860a5849684a9fd0e7c306ac05c8edf"
+    },
+    "checks": [
+      "Exact 34 IDs each equal current questions and baseline scope; no duplicate expanded claims or detail source IDs.",
+      "All references resolve across detail and record source definitions. Initial detail-only audit falsely flagged inherited S10; corrected to the documented two-source inventory and passed.",
+      "Outside expanded cells, original source objects/order and metadata hashes replay-match immutable baseline.",
+      "Read-only language_matrix.py --summary passes; Rust 220 classified/5 explicit unknown and Go 208/12 across all families at admission.",
+      "Scoped git diff --check passes. No concurrent owner error observed."
+    ],
+    "full_outside_field_check": "Separate comparison against the captured pre-edit full owner objects matched every outside field. Both Rust and Go have no outside claim keys beyond ids/support/note/sources; the baseline field-selection limitation therefore omits no outside field in this lane."
+  },
+  "input_hashes": {
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "experiments/process-018/comparative-research-campaign.md": "9c858e11c107ae27fc3477d3ba3e8527a65f115b5f8aa2e8ea250266ef400409",
+    "research/language-matrix/records/rust.json": "fec769a68aad5029fee7556611000e5196dd4e6f4acc8232841a56cdc7f801cd",
+    "research/language-matrix/records/go.json": "72fe1dfae64e75af09911a9f11cd273ea3babfcf54f3bf4048403cf0ceb29f2f"
+  },
+  "final_owner_sha256": {
+    "research/language-matrix/details/rust.json": "ed6ffbb1465a09f803d1cb7da32261d168dd4beeefa201214f9a1e9501841d48",
+    "research/language-matrix/details/go.json": "3ed1b387533b2b90a7d436e131091bc8182e3dd565bba2b2ece5c2b1533db098"
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 23:09:24 UTC",
+    "research_owner_and_admission_end_utc": "2026-10-03 23:21:12 UTC",
+    "research_owner_and_admission_seconds": 708,
+    "receipt_start_utc": "2026-10-03 23:21:12 UTC",
+    "receipt_prepared_utc": "2026-10-03 23:22:23 UTC",
+    "receipt_preparation_seconds": 71,
+    "serialization_and_final_hash_handoff": "Measured separately in freeze message; receipt byte hash is not self-embedded."
+  },
+  "independent_review": {
+    "required": true,
+    "status": "pending",
+    "reviewer": "campaign_js_ts_text_numeric",
+    "limits": "Author cannot accept its own packet. Reviewer must read all 68 pairs, replay preservation and consequence-sample primary sections."
+  }
+}

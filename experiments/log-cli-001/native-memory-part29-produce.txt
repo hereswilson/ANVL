@@ -1,0 +1,19 @@
+record/o0: source/SSA/literals match; compiling native object
+record/o2: source/SSA/literals match; compiling native object
+array/o0: source/SSA/literals match; compiling native object
+array/o2: source/SSA/literals match; compiling native object
+array/bounds-fault: source/SSA/literals match; compiling native object
+array/element-fault: source/SSA/literals match; compiling native object
+branch/o0: source/SSA/literals match; compiling native object
+branch/o2: source/SSA/literals match; compiling native object
+branch/narrow-fault: source/SSA/literals match; compiling native object
+groups/o0: source/SSA/literals match; compiling native object
+groups/o2: source/SSA/literals match; compiling native object
+empty/o0: source/SSA/literals match; compiling native object
+empty/o2: source/SSA/literals match; compiling native object
+loop/o0: source/SSA/literals match; compiling native object
+loop/o2: source/SSA/literals match; compiling native object
+swap/o0: source/SSA/literals match; compiling native object
+swap/o2: source/SSA/literals match; compiling native object
+swap/snapshot-fault: source/SSA/literals match; compiling native object
+

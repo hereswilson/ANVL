@@ -1,0 +1,16 @@
+
+running 3 tests
+test empty_input_requires_read_report_and_flush ... FAILED
+test invalid_second_line_stops_before_more_reads_or_any_summary ... FAILED
+test short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report ... FAILED
+
+failures:
+
+failures:
+    empty_input_requires_read_report_and_flush
+    invalid_second_line_stops_before_more_reads_or_any_summary
+    short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+

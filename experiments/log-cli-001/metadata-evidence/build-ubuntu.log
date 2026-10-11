@@ -1,0 +1,10 @@
+   Compiling anvl-spec v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-spec)
+   Compiling anvl-diagnostic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-diagnostic)
+   Compiling anvl-syntax v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-syntax)
+   Compiling anvl-resolve v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-resolve)
+   Compiling anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+   Compiling anvl-semantic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `release` profile [optimized] target(s) in 15.89s

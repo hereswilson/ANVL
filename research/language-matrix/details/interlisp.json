@@ -1,0 +1,358 @@
+{
+  "id": "interlisp",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Historical 1993 Medley reference, 2024 LOOPS v1.2 and current restoration VM guidance; not one certified modern implementation.",
+  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.",
+  "sources": [],
+  "claims": [
+    {"ids":["F01.recursion"],"support":"language","note":"The Interlisp-D manual gives a self-recursive FACTORIAL definition; this establishes no modern restored-VM stack or tail-call guarantee.","sources":["S1"]},
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.dynamic_scope",
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Interlisp symbols/binds support assignment and dynamic call environments.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "partial",
+      "note": "Compiled/common-Lisp facilities differ; dynamic behavior is not universal lexical closure semantics.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return",
+        "F02.goto"
+      ],
+      "support": "language",
+      "note": "PROG control and stack transfers provide explicit exits/jumps.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "Iterative statements combine variable ranges/list traversal and termination conditions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.recursive_data"
+      ],
+      "support": "standard_library",
+      "note": "Record package maps fields onto several representations, including unsafe low-level forms.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "language",
+      "note": "List cells contain CAR/CDR pointers; RPLACD can mutate tails or form cycles.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Arrays and hash arrays provide distinct indexed/associative storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "GC chapter explicitly discusses user-built backward/forward linked nodes and their reference counts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "Historical strings/character codes exist; modern Unicode contracts are unqualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.higher_order",
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "Functional arguments and spaghetti-stack frames carry control/environments; compilation affects scope.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F25.coroutines"
+      ],
+      "support": "language",
+      "note": "Spaghetti-stack generator/coroutine operations suspend and resume frames.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "partial",
+      "note": "Interlisp calls fill missing arguments with NIL and ignore extras; not static arity safety.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.composition",
+        "F11.methods",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "standard_library",
+      "note": "LOOPS adds instances/messages/DefMethod with runtime behavior selection.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "partial",
+      "note": "LOOPS private variables mean instance-specific state, not proven access isolation.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "ActiveValue supplies inherited protocols; no static constrained-generic conformance.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F14.multiple_inheritance",
+        "F14.overriding"
+      ],
+      "support": "standard_library",
+      "note": "LOOPS resolves inherited names using superclass-list precedence.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F16.flow_narrowing"
+      ],
+      "support": "partial",
+      "note": "Runtime type predicates distinguish values; no static union narrowing claim.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "tooling",
+      "note": "File Package/namespaces organize definitions; no modern opaque-module guarantee.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "RESETLST restores registered state except selected direct stack-transfer paths.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting",
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "Historical collector uses reference counts and leaves cycles; current VM requires separate inspection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers",
+        "F22.explicit_layout"
+      ],
+      "support": "language",
+      "note": "BLOCKRECORD/XPOINTER/bit fields expose unsafe representation access.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "partial",
+      "note": "BREAK/error handling may follow DWIM repair attempts.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "standard_library",
+      "note": "LOOPS ActiveValue wrappers can validate/transform data; no capability-security proof follows.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation",
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "partial",
+      "note": "Historical shared-memory processes are cooperative; fast monitors omit unwind protection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F27.restart_policy"
+      ],
+      "support": "partial",
+      "note": "Process restarts/image checkpoints do not undo external effects or prove convergence.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Compiler macros can differ from interpreted function bodies.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.dynamic_members",
+        "F29.stack_inspection"
+      ],
+      "support": "language",
+      "note": "Symbols/frames and LOOPS class/properties support runtime inspection and mutation.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.time"
+      ],
+      "support": "standard_library",
+      "note": "Historical streams/file/time APIs exist; current host behavior unqualified.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "partial",
+      "note": "File Package tracks definitions; not a modern dependency-version solver.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger",
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "Integrated editor/history/DWIM and debugging operate over the live image.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm",
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "Current restoration uses the C Maiko bytecode VM with host adapters.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    }
+  ]
+}

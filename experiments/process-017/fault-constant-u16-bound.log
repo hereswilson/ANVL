@@ -1,0 +1,21 @@
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.98s
+     Running tests\constant_evaluation.rs (target\debug\deps\constant_evaluation-b44ba1d9f30661ef.exe)
+
+running 1 test
+
+thread 'every_generated_integer_boundary_matches_independent_bounds' (2568) panicked at crates\anvl-type\tests\constant_evaluation.rs:442:17:
+assertion `left == right` failed: u16::max, target 32
+  left: Some(65534)
+ right: Some(65535)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_generated_integer_boundary_matches_independent_bounds ... FAILED
+
+failures:
+
+failures:
+    every_generated_integer_boundary_matches_independent_bounds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-type --test constant_evaluation`

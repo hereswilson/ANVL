@@ -21,6 +21,18 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def write_new_receipt(path, evidence):
+    """Publish complete bytes without replacing a file/link; parent is trusted.
+
+    A same-volume hard link avoids Windows exclusive-open symlink following.
+    Unsupported filesystems fail closed; this is not crash-durable storage.
+    """
+    with tempfile.TemporaryDirectory(prefix=".receipt-", dir=path.parent) as temporary:
+        staged = pathlib.Path(temporary) / "receipt.json"
+        staged.write_bytes(canonical(evidence))
+        path.hardlink_to(staged)
+
+
 def qualify(sdk=None):
     sdk = sdk or json.loads((HERE / "local-sdk.json").read_bytes())
     llvm = json.loads((HERE / sdk["llvm_runtime"]).read_bytes())
@@ -44,11 +56,19 @@ class NativeTools:
         self.directory = pathlib.Path(tempfile.mkdtemp(prefix="scalar-", dir=ROOT / "target/native-backend-001"))
         self.commands = []
 
+    def _command(self, argv):
+        command = [self.tools["prlimit"], "--as=2147483648", "--cpu=60", "--fsize=4194304", "--core=0", "--", *map(str, argv)]
+        # Include nested SDK tools (e.g. time -- cc1); libraries remain startup pins.
+        for path in set(command).intersection(self.pins):
+            if not pathlib.Path(path).is_file() or file_hash(path) != self.pins[path]:
+                raise ValueError("missing or stale SDK input before dispatch: " + path)
+        return command
+
     def run(self, argv, data=b"", timeout=60, pass_fds=()):
         if len(data) > 4097 * 24:
             raise ValueError("bounded input exceeded")
-        command = [self.tools["prlimit"], "--as=2147483648", "--cpu=60", "--fsize=4194304", "--core=0", "--", *map(str, argv)]
         started = time.monotonic()
+        command = self._command(argv)
         with tempfile.TemporaryFile(dir=self.directory) as out, tempfile.TemporaryFile(dir=self.directory) as err:
             try:
                 completed = subprocess.run(command, input=data, stdout=out, stderr=err, timeout=timeout,

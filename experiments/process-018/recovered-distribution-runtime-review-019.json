@@ -1,0 +1,252 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "019",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-DISTRIBUTED-SNAPSHOTS",
+      "RI-LEASED-AUTHORITY",
+      "RI-REALTIME-GC",
+      "RI-MICROKERNEL"
+    ],
+    "clarified_source_ids": [
+      "RI-S26",
+      "RI-S30",
+      "RI-S31",
+      "RI-S34"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only. Original idea and source fields, owners and dispositions are preserved; no runtime, dependency, semantic or qualification change.",
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-019.json",
+    "sha256": "c277f524d440b9941e7339fd11c51e5bf372110c6fe4a71a0f455a7ae54ddd1e",
+    "owner_before_sha256": "88f606c51f88c6267061a689c2469cef000c41f54ee73e0cb82c7a5a76e4136b"
+  },
+  "sources": [
+    {
+      "id": "RI-S26",
+      "url": "https://lamport.azurewebsites.net/pubs/chandy.pdf",
+      "version": "1985 TOCS original,63-75",
+      "pages": 13,
+      "visual_pages": [
+        1,
+        4,
+        8,
+        9,
+        10
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-019/chandy-lamport-1985.pdf",
+      "sha256": "285e71bf56470620ff6080be39a416ea5de0ec855750983f50471712226b1d6a"
+    },
+    {
+      "id": "RI-S30",
+      "url": "https://www.cs.cmu.edu/~15712/papers/gray89.pdf",
+      "version": "1989 SOSP original,202-210; CMU course mirror",
+      "pages": 9,
+      "visual_pages": [
+        2,
+        6,
+        7
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-019/gray-cheriton-1989.pdf",
+      "sha256": "edc3239dd2b8ec3ae2999d89f0b8a8a0bf21354e5037ba4f18c09be4c3dd16c7"
+    },
+    {
+      "id": "RI-S31",
+      "url": "https://www.plover.com/misc/hbaker-archive/RealTimeGC.html",
+      "version": "1978 CACM author HTML reproduction; archival index and author1994announcement corroborated",
+      "read_scope": "Selected sections1-4,6,8-11; no original page-image audit."
+    },
+    {
+      "id": "RI-S34",
+      "url": "https://os.itec.kit.edu/deutsch/1030.php",
+      "version": "1995 SOSP original from KIT publication page",
+      "pages": 14,
+      "visual_pages": [
+        2,
+        7,
+        9,
+        11
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-019/liedtke-1995.pdf",
+      "sha256": "836e413d891457de35b1313fee3ff05368be5fb8b229ae0a006df127ccad3325"
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 4,
+    "new_source_ids": 0,
+    "visual_pages": 12,
+    "scope": "Selected original mechanisms, assumptions and comparisons, not full paper/proof/implementation audits.",
+    "supplements": [
+      {
+        "url": "https://research.google.com/archive/chubby-osdi06.pdf",
+        "version": "2006 OSDI",
+        "scope": "Section2.4 sequencers and lock-delay; text only."
+      },
+      {
+        "url": "https://sel4.systems/Verification/assumptions.html",
+        "version": "Rolling official page inspected2026-10-03",
+        "scope": "Proof dependencies and unmodelled timing channels; no version/configuration qualification."
+      }
+    ],
+    "failed_or_limited": [
+      "Direct S26/S31/S34 DOI fetches failed; public author/institutional sources substituted without bypassing access controls.",
+      "S26 author-page title variant initially suggested a correction; original cover visually matches existing title, so no unnecessary bibliographic rewrite.",
+      "S30 inherited kind says author-hosted; campaign annotation records the actual course-mirror provenance without modifying historical metadata.",
+      "Poppler emitted Type3 glyph bounding-box warnings for the old microkernel PDF. All selected rendered pages were legible and inspected; text extraction and visual layout used together."
+    ]
+  },
+  "consumer_inspection": [
+    {
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "scope": "Full decision reread; optional Graph and Critical gate retained."
+    },
+    {
+      "path": "experiments/process-018/security-composition.md",
+      "scope": "Full document read across initial and remainder reads; named B7/B8/B10 trials and proof limits."
+    },
+    {
+      "path": "experiments/process-018/agent-engineering.md",
+      "scope": "Full document read; durable-job, approval and single-process baseline reuse."
+    },
+    {
+      "path": "experiments/memory-model-001/concurrency-comparison-plan.md",
+      "scope": "First110lines fresh; full plan read in018 and same hash retained. Portfolio, history oracle and storage gates, not a new execution audit."
+    },
+    {
+      "path": "crates/anvl-service/src/lib.rs",
+      "scope": "Generation/epoch search plus lines1786-1860, ApprovalGrantV2 fields and query entry only. Not an enforcement or full-code audit."
+    }
+  ],
+  "concrete_lessons": "Separate distributed observation from restore, lease expiration from resource-enforced authority, abstract bounded collector steps from physical deadlines, and small mechanisms from whole-system security. The four owner comparisons define alternatives, independent oracles, seeded faults, costs and falsifiers.",
+  "preservation": {
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "original_scoped_fields": true,
+      "dispositions": true,
+      "original_scoped_sources": true
+    },
+    "unchanged_sources": 49,
+    "experiments": 13,
+    "outside_ideas": 47,
+    "disciplines": 10,
+    "status": "pass",
+    "dispositions": 51,
+    "source_order": 53,
+    "hashes": {
+      "experiments/memory-model-001/concurrency-comparison-plan.md": "4a33fda210ce3a8c40d6c86c85c88ffbd675db1b0444cc87db7ec29470be9bdd",
+      "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "experiments/process-018/agent-engineering.md": "9e6f79d2bb3a8f836b86e08b1999775d3c3675b3c412557e8b24294db1506818",
+      "experiments/process-018/comparative-research-baseline-019.json": "c277f524d440b9941e7339fd11c51e5bf372110c6fe4a71a0f455a7ae54ddd1e",
+      "research/recovered-ideas-portfolio-2026.json": "08df9d69660722d9f748dee6f6d06970ac899962cea12f9fa2c3520754b4d0ae",
+      "spec/decisions/0023-profile-explicit-memory-architecture.md": "40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca",
+      "experiments/process-018/security-composition.md": "eace0404eed4a3cf5a576d69e4f54812c1a5192c9b37f4fc1702a9f1e6bd97c2"
+    },
+    "finished_utc": "2026-10-03 23:41:21 UTC"
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary candidate review; all four proposed comparisons are explicitly unrun and remain consumer-gated."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 23:34:56 UTC",
+    "author_finished_utc": "2026-10-03 23:41:21 UTC",
+    "author_elapsed_seconds": 385,
+    "limitation": "Elapsed source/visual/consumer/write/preservation work; receipt finalization and peer review excluded. No token/dollar attribution."
+  },
+  "workflow_repairs": [
+    "One wrong-path read corrected via rg; no mutation.",
+    "Mixed long outputs truncated; exact relevant remainder and scratch metadata read separately.",
+    "Baseline019 captures every non-id cell field, correcting018's narrower hash coverage; immutable historical baseline retained."
+  ],
+  "scratch_policy": "Keep exactly three PDF and12PNG until independent source review; then remove only these hash-verified temporary files. URLs and PDF hashes remain in this receipt.",
+  "scratch_manifest": [
+    {
+      "name": "chandy-lamport-1985-p1.png",
+      "length": 117148,
+      "sha256": "4398d86770de11f196985abec672b39d20e37fb8dbbc05da5bb68221e07675c4"
+    },
+    {
+      "name": "chandy-lamport-1985-p10.png",
+      "length": 121920,
+      "sha256": "52e57cd586abd31e9f12201552525642bf1c597ec4713784694d69fbfd853845"
+    },
+    {
+      "name": "chandy-lamport-1985-p4.png",
+      "length": 129456,
+      "sha256": "33fb6d248e627b26972044dbff41c358531e6e792e3ca0c93b2a43831347c6f2"
+    },
+    {
+      "name": "chandy-lamport-1985-p8.png",
+      "length": 111264,
+      "sha256": "847a911b13f23caf2fa804cad96879ce2aaec3b93b1d423558068996b325c191"
+    },
+    {
+      "name": "chandy-lamport-1985-p9.png",
+      "length": 154260,
+      "sha256": "7aad58a675bf7c447cb517f93a5a3d01c9160c1e1ac9c905891ab1c304c97b27"
+    },
+    {
+      "name": "chandy-lamport-1985.pdf",
+      "length": 992098,
+      "sha256": "285e71bf56470620ff6080be39a416ea5de0ec855750983f50471712226b1d6a"
+    },
+    {
+      "name": "gray-cheriton-1989-p2.png",
+      "length": 289576,
+      "sha256": "f4fc868916f6782652eb2a7409a418e23e6a3ca2a0732771d53bdbb3b51e39b9"
+    },
+    {
+      "name": "gray-cheriton-1989-p6.png",
+      "length": 246818,
+      "sha256": "fe69a076cc7da294d436d8d56d3e6e954a01148a17bd14d8ec6a2167370ff73c"
+    },
+    {
+      "name": "gray-cheriton-1989-p7.png",
+      "length": 287360,
+      "sha256": "ccec8343841de78c4279f5511fc325e51e34c3732ed93e4d1e4d7e27cd85985b"
+    },
+    {
+      "name": "gray-cheriton-1989.pdf",
+      "length": 1130977,
+      "sha256": "edc3239dd2b8ec3ae2999d89f0b8a8a0bf21354e5037ba4f18c09be4c3dd16c7"
+    },
+    {
+      "name": "liedtke-1995-p11.png",
+      "length": 158421,
+      "sha256": "3a003e0b5dfbff3b5d7cb924f81b3adee153a2964c849c09352ad176d0eb63f6"
+    },
+    {
+      "name": "liedtke-1995-p2.png",
+      "length": 147124,
+      "sha256": "a972a91a5107b7eb17caaad1fa45606bf0b3fc91504de163a9d41012a3d645a9"
+    },
+    {
+      "name": "liedtke-1995-p7.png",
+      "length": 130227,
+      "sha256": "70e62edce6477059c1140a540f53284f7eae71d52ac6c10aa4d8e70bac1a0a1b"
+    },
+    {
+      "name": "liedtke-1995-p9.png",
+      "length": 145293,
+      "sha256": "9c9cab656bc5353be589f3f98907f06f59e3c79f1993828271c55dbc40420e25"
+    },
+    {
+      "name": "liedtke-1995.pdf",
+      "length": 335662,
+      "sha256": "836e413d891457de35b1313fee3ff05368be5fb8b229ae0a006df127ccad3325"
+    }
+  ]
+}

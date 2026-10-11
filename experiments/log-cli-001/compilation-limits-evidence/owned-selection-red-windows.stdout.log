@@ -1,0 +1,12 @@
+
+running 1 test
+test record_selection_validates_before_filtering_w32 ... FAILED
+
+failures:
+
+failures:
+    record_selection_validates_before_filtering_w32
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.82s
+
+

@@ -1,0 +1,53 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part23",
+  "status": "closed_compiler_tool_boundary_passed_native_program_execution_pending",
+  "goal_status": "active",
+  "plan": "experiments/log-cli-001/native-toolchain-part23-plan.json",
+  "plan_sha256": "b5d07dc743d414ae8673043e7a58f547aa09dee9ce3542dedb0d380d10e30a02",
+  "capability": "Compiler-private typed LLVM adapter checks fixed manifests, tool/runtime/runner identities, actual resolved libraries, workspace/output paths and runner results. Generates O0/O2 x86-64 Linux relocatable objects. Generated code is not loaded or executed by this adapter.",
+  "reuse": "Existing anvl-runner, Linux prlimit and the already qualified LLVM23.1.0 SDK. base64/serde/serde_json/sha2 are already locked workspace dependencies, not new external packages or installations. No arbitrary argv, ambient PATH, shell, unavailable lld substitution or caller tool dictionary.",
+  "tdd": {
+    "adapter_red": {"path": "experiments/log-cli-001/native-toolchain-part23-red.txt", "sha256": "8d8e8a9a6ace1dfe58a6b553d81a53efde754c86e55aae1600d7af8a4879efbe", "exit_code": 101, "result": "Missing repository must be InvalidPath; stub returned MissingInput."},
+    "protocol_red": {"path": "experiments/log-cli-001/native-toolchain-part23-protocol-red.txt", "sha256": "d09b27cff8df60974633294272ebc4992a5ed07fbdb43ad71f0ccf6d60284acd", "exit_code": 101, "result": "Two intended failures in success decoding and tool-failure classification; negative rejection groups already passed."},
+    "loader_regression_red": {"path": "experiments/log-cli-001/native-toolchain-part23-resolution-red.txt", "sha256": "6401f52752858306137d68d6f8b8b4340f3876a1f7d37551f2e7b7c0a670a8f7", "exit_code": 101, "result": "Actual pinned loader interpreter arrow format was rejected; fixed with independent literal regression before rerunning actual SDK."},
+    "hash_fault": {"path": "experiments/log-cli-001/native-toolchain-part23-hash-fault.txt", "sha256": "69e7db3d4cf007872af76a80dfa1cda6f113b26125708b7102570612cb0ac8be", "exit_code": 101, "result": "Disabling digest comparison admits changed bytes; the stale-input assertion fails. Restored immediately."},
+    "reuse_fault": {"path": "experiments/log-cli-001/native-toolchain-part23-reuse-fault.txt", "sha256": "6b3367d202512baf538eb94e237419899151c622a6c41f7e4f3f5cd515e5c20d", "exit_code": 101, "result": "Omitting per-compile runtime refresh reaches the absent runner instead of rejecting the added library shadow. Inert handle double isolates ordering, not actual tool execution. Restored immediately."}
+  },
+  "restored_tests": {
+    "windows": {"path": "experiments/log-cli-001/native-toolchain-part23-restored-windows.txt", "sha256": "0d9acd4f9fb25b8308e0521661cb3fd247822d6200502aefc895c5e07838d830", "exit_code": 0, "boundary_checks": 10, "source_admission_checks": 4, "actual_sdk_check": "ignored here; explicitly run on Linux"},
+    "ubuntu": {"path": "experiments/log-cli-001/native-toolchain-part23-restored-linux.txt", "sha256": "aae800eca10d852e763698336aeb5657a957dd740fcfc6fcfd614c55db250ab1", "exit_code": 0, "boundary_checks": 12, "source_admission_checks": 4, "actual_sdk_check": "ignored here; explicitly run separately"},
+    "limits": "Same physical machine and source tree. Hash/reuse faults executed on Windows only. A yielded Ubuntu check overlapped the subsequent short Windows lint inadvertently; no benchmark or timing comparison was performed. Future serial commands must wait for process completion, not merely a returned session ID."
+  },
+  "actual_sdk": {
+    "path": "experiments/log-cli-001/native-toolchain-part23-actual-final.txt",
+    "sha256": "98c54e9b24fc877f75b4e3acda77c7e91944872d0cea6bb122b4dba981ffc08c",
+    "exit_code": 0,
+    "tests_passed": 1,
+    "test": "toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels --ignored --exact --nocapture",
+    "result": "Actual fixed LLVM return42 fixture compiles at O0 and O2 and passes ELF/readobj structural inspection. Invalid LLVM fails as ToolFailure. Stale runner hash and changed manifest fail before commands/journals. Reusable handle refreshes resolved closure and rejects adjacent shadows.",
+    "raw_command_directory": "target/native-toolchain-tests/902-0",
+    "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+    "input_ir_sha256": "be994e7e5e9296f6f6695b138f4ca3f2a112b057b502b5c17ffb86af2f38a107",
+    "o0_object_sha256": "4fe018304125d51c522f610dbf2ce13d6e39eac5c3e7b8f8ef452af7694f9142",
+    "o2_object_sha256": "974dcf6a1503145858ae56e554f576bf2707e8340b872ac8ad560fe5fdd0cdc3",
+    "limits": "106.88s test duration includes hashing and many supervised loader/tool commands; not ANVL runtime or compiler latency qualification. Literal LLVM is a tool fixture, not emitted ANVL. Object structure is not semantic correctness or complete object policy. Generated raw journals/artifacts remain under ignored target, not a portable release bundle."
+  },
+  "selected_inputs": {
+    "Cargo.lock": "26d3786a4756d07ba1e78699d809f068c621343d30e0afa4414ba2d834580646",
+    "crates/anvl-native/Cargo.toml": "519f060b782d7bfbc4fedc97dc013573c258dd6a35e8f0322c4832aa6be5029e",
+    "crates/anvl-native/src/lib.rs": "b00d14dcea90dc158af5a185774f3380f4f41e613e9ce140502b4365bbdc8382",
+    "crates/anvl-native/src/toolchain.rs": "b3cf7e389027a4af4c4e423fa90bc4338332dfd963ca6d194b9fca519f501b00",
+    "crates/anvl-native/src/toolchain/protocol.rs": "85fd5dfd19a54c829bf6a0a9797b198ee6ee6788ab8ddc4373dac4fb59e8d4fd",
+    "crates/anvl-native/src/toolchain/tests.rs": "6d461f24e3102809fe683c6e86dcb9ef8b1d566dab3e132e472e8d90c7a3242f"
+  },
+  "review": "Bounded read-only SDK review and parser implementation/adapter review. Reused handle shadow/alias gap fixed before final SDK run. Agent review is not independent-person audit or proof.",
+  "validation": "Windows fmt --all --check and strict native-crate clippy pass. Selected source bindings are not a full transitive receipt. M3-001 quality remains pending; no full repository gate.",
+  "known_limits": [
+    "Trusted local SDK filesystem, not a defense against concurrent privileged filesystem mutation or TOCTOU.",
+    "Pinned runner owns output/time supervision. Parent .output() collects before protocol cap, so no independent parent capture bound or malicious-runner containment is claimed. Runner supervises its direct child; guest filesystem/network/process containment remains separate.",
+    "Failure envelopes classify tool failure before every outer exit/report pair can be correlated. Closed decoder rejects malformed identity/schema/capture; this is not a universal runner protocol implementation.",
+    "No Windows native SDK/target support, native guest execution, private scalar codec, source emitter, log speed/capacity, full M3-001 or LOG005 closure. Existing semantic/accounting/profile/authority defaults unchanged."
+  ],
+  "next": "Implement frozen private scalar contract with real-source signature and bool/integer boundary controls, then conservative verified-SSA scalar/control-flow lowering and contained execution. Do not repeat unchanged SDK qualification or broad research."
+}

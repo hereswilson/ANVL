@@ -1,0 +1,53 @@
+PROCESS-018 recovery/live-system screening: existing service regression replay
+Date: 2026-09-29
+One attempt, no fixture/production correction or retry.
+This is not a new TDD cycle, independent external review or benchmark.
+
+Registration SHA256 before run:
+b2fc8077dd14455e5ec2123abfc6a64545515c588158a2b697aa2be48553cf6b
+
+Toolchain:
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-pc-windows-msvc
+release: 1.96.0
+LLVM version: 22.1.2
+
+Selected-input binding before and after execution:
+261 files; root f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+Recipe/limits in interactive-screening.md. Not a hermetic build manifest.
+protocol_service.rs afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a
+Cargo.lock 4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+
+Command (wrapped here for reading; one Cargo invocation):
+cargo test --locked --offline -p anvl-service --test protocol_service --
+  --exact --test-threads=1
+  proposal_and_validation_bind_an_exact_semantic_anchor_without_mutation
+  missing_authenticated_host_and_tampered_proposals_fail_closed
+  approval_scope_lineage_time_and_revocation_mutations_fail_closed
+  capability_delta_is_derived_from_checked_effects_not_annotations
+  authorized_apply_is_atomic_single_use_and_replay_is_read_only
+  recovery_restart_with_new_host_epoch_rejects_old_approvals
+
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.11s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 6 tests
+test approval_scope_lineage_time_and_revocation_mutations_fail_closed ... ok
+test authorized_apply_is_atomic_single_use_and_replay_is_read_only ... ok
+test capability_delta_is_derived_from_checked_effects_not_annotations ... ok
+test missing_authenticated_host_and_tampered_proposals_fail_closed ... ok
+test proposal_and_validation_bind_an_exact_semantic_anchor_without_mutation ... ok
+test recovery_restart_with_new_host_epoch_rejects_old_approvals ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.16s
+
+Exit: 0 ElapsedSeconds: 9.1650995
+
+Stop supervision was not reached. No hard OS memory/time containment is claimed;
+no memory/retention comparison or cold-build timing. The current working tree was
+already dirty. Tests use a trusted test-host and in-memory framed service, not
+human authentication, filesystem journaling or the five languages' runtimes.

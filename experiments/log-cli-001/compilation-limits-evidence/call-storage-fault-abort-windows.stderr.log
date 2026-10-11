@@ -1,0 +1,7 @@
+
+thread 'nested_byte_array_inout_survives_resource_abort_in_active_leaf' (9480) panicked at crates\anvl-ssa\tests\ssa_execution.rs:792:13:
+assertion `left == right` failed
+  left: [Array([Unsigned { width: W8, value: 7 }, Unsigned { width: W8, value: 8 }])]
+ right: [Array([Unsigned { width: W8, value: 9 }, Unsigned { width: W8, value: 8 }])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

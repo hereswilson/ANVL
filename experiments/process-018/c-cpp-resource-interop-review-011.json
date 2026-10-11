@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "checkpoint": 11,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F19",
+      "F20",
+      "F21",
+      "F22"
+    ],
+    "exact_ids_each": [
+      "F19.affine_ownership",
+      "F19.alias_control",
+      "F19.copy_semantics",
+      "F19.exclusive_borrow",
+      "F19.inout",
+      "F19.lifetimes",
+      "F19.moves",
+      "F19.regions",
+      "F19.shared_borrow",
+      "F20.async_cleanup",
+      "F20.cancellation_cleanup",
+      "F20.defer",
+      "F20.destructors",
+      "F20.failure_cleanup",
+      "F20.finally",
+      "F20.resource_scope",
+      "F21.cycle_collection",
+      "F21.finalizers",
+      "F21.gc_controls",
+      "F21.pinning",
+      "F21.reference_counting",
+      "F21.tracing_gc",
+      "F21.weak_references",
+      "F22.atomics",
+      "F22.explicit_layout",
+      "F22.ffi",
+      "F22.ffi_callbacks",
+      "F22.freestanding",
+      "F22.inline_assembly",
+      "F22.raw_pointers",
+      "F22.unsafe_boundary",
+      "F22.volatile"
+    ],
+    "pairs_reviewed": 64,
+    "question_source": "research/language-matrix/subfeatures.json",
+    "method": "Exact child questions, source-coherent primary-section batches, inherited cells rechecked. No label inferred from a family title or search silence."
+  },
+  "counts": {
+    "c": {
+      "reviewed": 32,
+      "inherited": 6,
+      "new_classifications": 26,
+      "new_investigated_unknowns": 0,
+      "prior_unknown_resolutions": 0,
+      "partial": 2,
+      "new_source_objects": 21,
+      "reused_cited_source_ids": [
+        "S6",
+        "D77"
+      ]
+    },
+    "cpp": {
+      "reviewed": 32,
+      "inherited": 3,
+      "new_classifications": 29,
+      "new_investigated_unknowns": 0,
+      "prior_unknown_resolutions": 0,
+      "partial": 2,
+      "new_source_objects": 30,
+      "reused_cited_source_ids": [
+        "D6",
+        "D105",
+        "D130",
+        "S4",
+        "S5"
+      ]
+    },
+    "total": {
+      "reviewed": 64,
+      "inherited": 9,
+      "new_classifications": 55,
+      "new_investigated_unknowns": 0,
+      "prior_unknown_resolutions": 0,
+      "partial": 4,
+      "cited_source_units": 58,
+      "new_source_objects": 51,
+      "reused_source_units": 7,
+      "distinct_cited_primary_urls": 48
+    },
+    "inherited_label_changes": [
+      {
+        "language": "c",
+        "id": "F22.atomics",
+        "before": "language",
+        "after": "standard_library",
+        "reason": "Separate _Atomic core type support from the stdatomic operations asked by the question; optional implementation support retained."
+      },
+      {
+        "language": "cpp",
+        "id": "F20.resource_scope",
+        "before": "language",
+        "after": "standard_library",
+        "reason": "The concrete resource manager is unique_ptr, using language destruction; no library/core conflation."
+      }
+    ]
+  },
+  "versions": {
+    "core": "C23 and C++23, distinguished from their final ISO/IEC 9899:2024 and 14882:2024 publication identities. Semantic clauses inspected in public working drafts N3096 (2023-04-01) and N4950 (2023-05-10), not a claim to have read purchased final standards.",
+    "fixed_providers": [
+      "GCC 15.2 documentation",
+      "Clang 20.1.0 documentation",
+      "APR 1.7 API documentation",
+      "BDWGC v8.2.8 public header"
+    ],
+    "rolling_or_historical": [
+      "Splint manual 3.1.1-1 (2003); no arbitrary C23 frontend qualification",
+      "GLib/GIO/GObject rolling API views, mixed 2.89.x/2.90.0 page labels; rc-box APIs since 2.58 and steal_pointer since 2.44",
+      "Boost latest ScopeExit/Asio documentation, not installed release qualification",
+      "libffi upstream master manual, no installed release pin",
+      "BDWGC architecture/interface/FAQ; explicit non-moving evidence from author's ISMM 2004 tutorial",
+      "eel.is rolling clauses, limited to identified C++23-established mechanisms"
+    ],
+    "contrary_version_evidence": "Rolling C++ atomics.order no longer lists consume and rolling freestanding tables contain later additions. Both claims use fixed N4950; later inplace stop tokens, generic stoppable concepts, reflection and newer constexpr/shared-pointer additions are excluded."
+  },
+  "inspection_groups": [
+    {
+      "ids": "F19.* (18 pairs)",
+      "sources": "C S6, D103-D106; C++ D105, D130, D143-D148",
+      "sections": "C N3096 6.2.4, 6.5.2.2, 6.5.16.1, 6.7.3/6.7.3.1; Splint section 5 only/temp/owned/dependent/stack escape; Clang consumed/callable_when/set_typestate/lifetimebound; unique_ptr moves/deleted copies; shared mutex ownership; reference initialization; pmr release.",
+      "result": "Annotation/state checking, copying, transfer, alias access and runtime lock protocols are distinct. Splint dependent lifetimes remain programmer obligations; unique_ptr moves leave a reusable source and do not invalidate raw aliases."
+    },
+    {
+      "ids": "F20.* (14 pairs)",
+      "sources": "C S6, D107-D110; C++ S4/S5, D6, D143, D149-D151, D157, D159-D161",
+      "sections": "GCC cleanup; GLib automatic cleanup; GIO close/close_async; C longjmp 7.13.2.1; C++ class.dtor, except.ctor/terminate, N4950 support.runtime; ScopeExit body contract; jthread destructor and stop requests; Asio SSL shutdown and cancellation levels.",
+      "result": "GCC cleanup must return normally; C++ secondary destruction exceptions terminate and unique_ptr's throwing deleter violates its contract. Cooperative stop/join and operation-specific async close are not universal cancellation-safe unwinding."
+    },
+    {
+      "ids": "F21.* (14 pairs)",
+      "sources": "C D111-D119; C++ D152-D153, D163-D168",
+      "sections": "GLib atomic rc-box acquire/release, GWeakRef dispose/resurrection; shared_ptr/weak_ptr lifetime; BDWGC default mark/sweep, allocation/root integration, v8.2.8 finalizer variants/disappearing links/heap/time controls/reachable_here; finalizer FAQ; tutorial PDF pages 6-8/14 and C++ integration page 12.",
+      "result": "Cycles versus RC, finalizer ordering/resurrection, conservative retention and non-moving addresses versus keep-alive all have separate answers. No process-wide memory or hard latency bound inferred."
+    },
+    {
+      "ids": "F22.* (18 pairs)",
+      "sources": "C S6, D77, D120-D123; C++ D6, D147-D148, D154-D158, D162, D169-D172",
+      "sections": "C 5.1.2.1, 6.3.2.3, 6.5.3.2/6.5.6, 6.7.5, 6.10.9.3, 7.17; N4950 expr.add, freestanding table 27 and atomics.order; linkage/alignment/raw-pointer clauses; GCC asm/pack/volatile; libffi Basics/Closure API/Thread Safety; Clang AddressSanitizer/SafeBuffers.",
+      "result": "Exact ABI storage, callback code/data lifetime and quiescence are caller obligations. Volatile is not synchronization; memory clobbers are not CPU fences; diagnostic boundaries and resource managers do not grant or confine authority."
+    }
+  ],
+  "bounded_routes_and_remaining_limits": [
+    {
+      "route": "POSIX cancellation alternatives",
+      "attempts": [
+        "Open Group POSIX.1-2024 pthread_cleanup_pop/setcancelstate pages returned 403",
+        "Earlier 2018 pthread cleanup/setcancelstate route also returned 403; guessed glibc cleanup route returned 404"
+      ],
+      "disposition": "Stopped provider crawl and used inspected GIO close and C++ jthread/Asio contracts. No claim that POSIX cleanup is absent.",
+      "consequence": "General asynchronous thread cancellation, masking and cross-FFI unwinding remain unqualified.",
+      "next_check": "Before a consumer requires them, obtain the exact platform cancellation documentation and a supported-target contract."
+    },
+    {
+      "route": "BDWGC address stability",
+      "attempts": [
+        "Fixed 8.2.8 header and collector algorithm/interface routes established keep-alive/root requirements but did not explicitly say non-moving",
+        "Fixed README routes failed; rolling README identifies development 8.3.0 and was not used to assert release status; author's linked 2004 PDF explicitly states non-moving design"
+      ],
+      "disposition": "Qualified provider mechanism recorded, not a generic moving-collector pin API. PDF text was inspected; screenshot request returned 502.",
+      "consequence": "Current port/compiler root visibility and relocation assumptions are not newly qualified for retained foreign pointers.",
+      "next_check": "For an admitted target, bind collector build, roots and callback storage to its actual provider configuration."
+    },
+    {
+      "route": "Ownership-check completeness",
+      "attempts": [
+        "Splint section 5 documents only/dead and stack escape checking plus programmer-maintained dependent lifetimes",
+        "Clang 20.1 ownership/consumed/lifetimebound and safe-buffer/ASan routes distinguish diagnostic models from full lifetime enforcement"
+      ],
+      "disposition": "Four partial cells retain limits; no whole-language lifetime or affine safety theorem.",
+      "consequence": "Outside F17 exactly-once/linear claims are intentionally unchanged; historical affine evidence does not establish exactly-once consumption or modern frontend compatibility.",
+      "next_check": "B4 must select a required misuse class and supported toolchain before any comparative static-safety adoption."
+    }
+  ],
+  "consumer_routes": [
+    {
+      "owners": [
+        "B4",
+        "B6",
+        "B7"
+      ],
+      "alternatives": "Explicit pointer/ownership documentation and lock guards versus annotated checkers, unique_ptr, APR/pmr arenas or checked capability interfaces.",
+      "falsifier": "Retain a raw alias across transfer/release or violate a dependent lifetime: rejection, runtime detection and unchecked undefined behavior must not be scored as the same guarantee.",
+      "costs": "Annotation maintenance, escape obligations, lock contention and arena retention must be accounted separately; no measurement performed."
+    },
+    {
+      "owners": [
+        "B6",
+        "B7",
+        "LOG"
+      ],
+      "alternatives": "Explicit close/status reporting versus compiler cleanup, RAII/scope guards and asynchronous close; preserve the existing Result/closed-effect baseline.",
+      "falsifier": "Inject an initial failure then cleanup failure, cancel during buffered close, ignore a jthread stop request, or cross a longjmp boundary. Distinguish primary/secondary error, terminal/undefined outcome, released state and persisted data.",
+      "costs": "Callback/frame lifetimes, potentially blocking joins and external side effects are not erased by concise cleanup syntax."
+    },
+    {
+      "owners": [
+        "B6",
+        "B7",
+        "native"
+      ],
+      "alternatives": "Explicit ownership/RC and weak edges versus tracing collector integration; non-moving allocation plus roots versus a moving collector's pin protocol.",
+      "falsifier": "Compare an unreachable strong cycle, a finalizable self-cycle, false conservative roots, resurrection and process exit before collection; a finalizer or heap limit must not be treated as prompt release or hard process budget.",
+      "costs": "Root visibility, retained storage, graph/control blocks and pauses need target evidence; no throughput or latency winner claimed."
+    },
+    {
+      "owners": [
+        "B7",
+        "B9",
+        "native",
+        "LOG"
+      ],
+      "alternatives": "Out-of-process/component adapters and explicit schema decoding versus a narrow libffi/native bridge, target packing and guarded callbacks.",
+      "falsifier": "Use a wrong ABI/alignment, stale descriptor, retained callback after free, revoked resource authority, or volatile-only synchronization. Source compatibility, address stability, callback lifetime and binary-version stability must each fail independently.",
+      "costs": "Executable trampoline allocation, quiescence coordination, instrumentation coverage and supported-target qualification remain separate gates."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-011.json",
+    "baseline_sha256": "326275f20ff7b01f0eaf95d2f6bb7122427ad99a3ac3db9b99ded99a18a11446",
+    "canonical_method": "Expand each claim per id without ids; exclude only F19-F22 exact cells. Sort object keys ordinally, preserve arrays/order, compact UTF-8 JSON without terminal LF and with unescaped Unicode/HTML, then SHA256. Replay existing source objects in their original sequence.",
+    "c": {
+      "outside_cells": 195,
+      "outside_sha256": "a89b5cfee7150f4fc6461efe423b387dd86881e388b93f3a16ecc71ad5f3b618",
+      "old_source_objects": 102,
+      "old_sources_sha256": "7b483d2b66e6dce63b53047ad35d9af84c80dce6c71b3f3715c7b97d98b1b767",
+      "before_sha256": "131ba89f04caa9e4f67d4c5be757cbe0f216e56c9f24ed75ba5010f6d7a3623b",
+      "after_sha256": "3780259f6937c78daa9f08b3209039f11e747adb135d6cdf2bda4de2f32c1496"
+    },
+    "cpp": {
+      "outside_cells": 200,
+      "outside_sha256": "ec8f7521b7a05a5dbcbe7f8acd1937298b57d18f6521e641c19534592c5e647c",
+      "old_source_objects": 142,
+      "old_sources_sha256": "ccf6db83ea5098dc59bc824104d394d19164df496f3890a2bc26626166724952",
+      "before_sha256": "8bdbbffdcd9c6d05c8d0baefa2ef94e80358bf608d8a37b59c9db50d2a4afd72",
+      "after_sha256": "c56af667255c94dad09fcb606ac0088032eb281e17bdd0851564e8646019dd3f"
+    },
+    "result": "395 outside cells and 244 old source objects canonically replayed unchanged; new sources appended. JSON parse, exact 32 IDs each, source resolution and scoped diff whitespace checks pass."
+  },
+  "input_hashes": {
+    "subfeatures": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "campaign": "a76515a3dd2c6cb1aaf7258a6f547cbfae44ec96bc4bceef5cd059b40c69cecd"
+  },
+  "timing": {
+    "author_start_utc": "2026-10-03 19:25:57 UTC",
+    "owner_freeze_utc": "2026-10-03 19:38:40 UTC",
+    "author_seconds": 763,
+    "receipt_start_utc": "2026-10-03 19:38:40 UTC",
+    "receipt_end_utc": "2026-10-03 19:40:15 UTC",
+    "receipt_seconds": 95,
+    "note": "Wall-clock intervals, not CPU effort. Receipt serialization and final hash handoff overhead reported separately after the final clock."
+  },
+  "review": {
+    "author_self_acceptance": false,
+    "designated_independent_reviewer": "campaign_js_ts_text_numeric",
+    "required": "All 64 exact pairs, consequential primary-section sample, preservation replay and final owner/receipt hashes. No runtime/benchmark/installation/generator or adoption performed."
+  }
+}

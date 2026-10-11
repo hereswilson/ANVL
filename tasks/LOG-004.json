@@ -1,0 +1,79 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "in_progress",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "REPRO-001",
+    "ARR-002",
+    "CST-001",
+    "CST-004"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": [
+      "owner_decision"
+    ]
+  },
+  "id": "LOG-004",
+  "objective": "Deliver the log CLI with an approved minimal streaming host adapter and deterministic output.",
+  "non_goals": [
+    "Only the owner-approved startup-proposal.md amendment may change source rules and required graph schemas/identities; regenerate authority through the existing process. No automatic approval of other source rules, public ABI, host grants or stable runtime profiles.",
+    "No duplicate compiler, host-side application logic, commit, push, release claim or unrelated PDF access."
+  ],
+  "depends_on": [
+    "LOG-003"
+  ],
+  "allowed_paths": [
+    "tasks/LOG-*.json",
+    "evidence/agent/LOG-*.json",
+    "evidence/quality/LOG-*.json",
+    "experiments/log-cli-001/**",
+    "experiments/design-coverage-001/ledger.json",
+    "experiments/design-coverage-001/results.json",
+    "examples/log-analysis/**",
+    "DESIGN.md",
+    "design-review.json",
+    "README.md",
+    "crates/anvl-elaborate/**",
+    "crates/anvl-runtime/**",
+    "crates/anvl-ssa/**",
+    "crates/anvl-wasm/**",
+    "crates/anvl-host/**",
+    "crates/anvl-resolve/**",
+    "crates/anvl-type/**",
+    "crates/anvl-semantic/**",
+    "crates/anvl-syntax/**",
+    "crates/anvl-spec/**",
+    "spec/**",
+    "conformance/**",
+    "semantics/independent/**",
+    "tools/specgen.ps1",
+    "tools/runtime-schema-check.ps1",
+    "anvl_unified_development_guide_v0_4.md",
+    "research/language-feature-inventory-2026.md",
+    "research/feature-design-evidence-audit-2026.md"
+  ],
+  "acceptance": [
+    "Decision 0046 and experiments/log-cli-001/owner-approval-0046.json supply the existing owner approval for the exact log-stream-0.1 contract; retain that repository-owner attestation in completion evidence. Only selected input and inherited output handles are granted. Wider scope needs new approval.",
+    "Files/stdin, partial reads/writes, errors and bounded buffers work; host code does not parse, filter or aggregate records.",
+    "owner-approval-startup-and-bindings.json authorizes the exact Copy-only startup proposal and trusted declaration compiler-layer extension, not qualification. Freeze the constructor charge/failure contract; test once-only seed effects including zero, independent nested Copy values, expanded admission/accounting, real source-owned buffers and explicit unsupported-route rejection. Preserve all existing defaults and grants."
+  ],
+  "required_outputs": [
+    "experiments/log-cli-001/plan.md",
+    "experiments/log-cli-001/results.json",
+    "examples/log-analysis"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Capture real failing behavior tests, implement the smallest approved capability, rerun and retain negative controls and reproducible logs."
+  }
+}

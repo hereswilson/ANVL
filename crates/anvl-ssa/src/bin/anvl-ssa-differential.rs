@@ -15,7 +15,7 @@ use anvl_type::{CanonicalType, Effect, PrimitiveType};
 fn subject(byte: char) -> DigestDescriptor {
     DigestDescriptor::parse(
         "anvl-digest/1",
-        "definition-v1",
+        "definition-v2",
         "sha256",
         &byte.to_string().repeat(64),
     )

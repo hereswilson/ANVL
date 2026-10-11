@@ -1,0 +1,11 @@
+{
+  "owner": "hereswilson",
+  "date": "2026-09-09",
+  "approval_text": "Ok I approve of that",
+  "decision": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+  "proposal": "experiments/process-016/typed-output-boundary-proposal.md",
+  "proposal_sha256": "a8e6bef84af1b563e1e9a5f127befa72f84f5846fe361adee45794be674965f0",
+  "clarifications": "experiments/process-016/typed-output-boundary-review.md",
+  "clarifications_sha256": "ab1e9f296b44bafdbfcd6db83e05a657cdbc6ed53c6ab5667a12cc83aeb75b82",
+  "scope": "Original typed-output proposal with all six review clarifications, followed by TDD production implementation and qualification. No new language outcome, syntax, wire format, ABI, budget default, completed qualification, commit or push."
+}

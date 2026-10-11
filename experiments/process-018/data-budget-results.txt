@@ -1,0 +1,222 @@
+PROCESS-018 B2 data-budget replay, 2026-09-29
+
+This record retains the failed default-budget equivalence comparison. It is not a green full-matrix report.
+Local Rust 1.96.0 Windows host; logical W32/W64. No runtime/semantic edits, new dependency, WSL or native execution.
+Source binding (261 compiler/spec paths): f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+Kernel SHA256: 379349819e3b8ba5c0530eb2942f09b8cc0a82cc8a02b5aee96b33b68ef5af89
+Existing kernel test SHA256: 8adfaf3d6698d5d178fd7eaace19d0dbff52d8cb2fa5cfe45f4a68968ea75ef9
+Existing indexed-read test SHA256: 728b6489efbbffd46e4367166f664667adf9ba9c51db7bf7e9e12cf4dfa90936
+Cargo.lock SHA256: 4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+Preregistration dossier before execution/results SHA256: 433bf1ff32c5a6e392459089bd479dbb9f9ca07de69c4c49f8632b44bf8a6fa4
+Initial harness SHA256: 6f172f7eac1d155f7837117c97cd4e51fbdbc8561387bb474068a719f93b1552
+After one setup repair SHA256: b51765629f2d2495caeebdf7ec75f8db7795ef54f443b9c3c45d4ca63c06cd24
+Final harness (adds narrower diagnostic-only mode; original agreement remains) SHA256: fea9d88c2c3c03b5c3baa2b04ab86601915b4010e90de0ab7677c133538e423c
+
+=== Original command ===
+$ErrorActionPreference = 'Stop'
+$buildLines = @(cargo build --locked --offline -p anvl-elaborate --message-format=json)
+if ($LASTEXITCODE -ne 0) { throw 'Cargo build failed' }
+$artifacts = @($buildLines | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.reason -eq 'compiler-artifact' })
+$compilerArgs = @('--edition=2024','experiments/process-018/data-budget-replay.rs','-L','dependency=target/debug/deps','-o','target/process-018/data-budget-replay.exe')
+foreach ($name in @('anvl_elaborate','anvl_runtime','anvl_semantic','anvl_ssa','anvl_type')) {
+  $rlibs = @($artifacts | Where-Object { $_.target.name -eq $name } | ForEach-Object filenames | Where-Object { $_ -like '*.rlib' })
+  if ($rlibs.Count -ne 1) { throw "Ambiguous current artifact: $name" }
+  "Artifact: $name=$($rlibs[0])"
+  $compilerArgs += @('--extern', "$name=$($rlibs[0])")
+}
+rustc @compilerArgs
+if ($LASTEXITCODE -ne 0) { throw 'Harness compilation failed' }
+./target/process-018/data-budget-replay.exe
+if ($LASTEXITCODE -ne 0) { throw 'Budget replay failed' }
+$fault = @(& ./target/process-018/data-budget-replay.exe --wrong-oracle 2>&1)
+$faultExit = $LASTEXITCODE
+$fault
+if ($faultExit -ne 101 -or ($fault -join "`n") -notmatch 'literal oracle seven') { throw 'Wrong-oracle rejection not classified' }
+"PASS: wrong literal detected, exit=$faultExit"
+
+=== Setup attempt; not behavioral red ===
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s
+Artifact: anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib
+Artifact: anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+Artifact: anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib
+Artifact: anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib
+Artifact: anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib
+error[E0599]: no method named `run` found for enum `std::result::Result<T, E>` in the current scope
+    --> experiments/process-018/data-budget-replay.rs:67:103
+     |
+  67 |                     let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone()).run();
+     |                                                                                                       ^^^ method not found in `std::result::Result<Interpreter<'_>, AdmissionError>`
+     |
+note: the method `run` exists on the type `Interpreter<'_>`
+    --> crates\anvl-runtime\src\lib.rs:2242:5
+     |
+2242 |     pub fn run(self) -> Observation {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: consider using `Result::expect` to unwrap the `Interpreter<'_>` value, panicking if the value is a `Result::Err`
+     |
+  67 |                     let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone()).expect("REASON").run();
+     |                                                                                                      +++++++++++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+Exception: 
+Line |
+  14 |  if ($LASTEXITCODE -ne 0) { throw 'Harness compilation failed' }
+     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Harness compilation failed
+
+Exit: 1
+Elapsed shell seconds: 2.4577402
+
+=== After setup repair; stopped at cell 20 ===
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Artifact: anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib
+Artifact: anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+Artifact: anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib
+Artifact: anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib
+Artifact: anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib
+target,buffer,profile,case,complete,limit,transitions,elements,bytes
+W32,32,default,seven,true,None,203,247,674
+W32,32,default,u32max,true,None,1430,1603,4444
+W32,32,default,u32over,true,None,1437,1609,4429
+W32,32,default,u64max,true,None,2430,2763,7594
+W32,32,default,u64over,true,None,2437,2769,7579
+W32,32,default,reversed,true,None,27,68,137
+W32,32,default,empty-end,true,None,27,68,137
+W32,32,default,beyond-end,true,None,30,70,145
+W32,32,diagnostic,seven,true,None,203,247,674
+W32,32,diagnostic,u32max,true,None,1430,1603,4444
+W32,32,diagnostic,u32over,true,None,1437,1609,4429
+W32,32,diagnostic,u64max,true,None,2430,2763,7594
+W32,32,diagnostic,u64over,true,None,2437,2769,7579
+W32,32,diagnostic,reversed,true,None,27,68,137
+W32,32,diagnostic,empty-end,true,None,27,68,137
+W32,32,diagnostic,beyond-end,true,None,30,70,145
+W32,65536,default,seven,true,None,203,131255,131682
+W32,65536,default,u32max,true,None,1430,787651,790492
+W32,65536,default,u32over,true,None,1437,787657,790477
+
+thread 'main' (2752) panicked at experiments/process-018/data-budget-replay.rs:73:21:
+assertion `left == right` failed: engine agreement W32/65536/default/u64max
+  left: SemanticObservation { complete: false, outcome: None, limit: Some(ValueElements), invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+ right: SemanticObservation { complete: true, outcome: Some(Return(Record { definition: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "245123a37c59d5c72d9f988b180588f96108e05ec44012e4c38419cd70c82b3a" }, fields: [Bool(true), Unsigned { width: W64, value: 18446744073709551615 }] })), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Exception: 
+Line |
+  16 |  if ($LASTEXITCODE -ne 0) { throw 'Budget replay failed' }
+     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Budget replay failed
+
+Exit: 1
+Elapsed shell seconds: 2.7916608
+
+=== Separate registered wrong-oracle control ===
+Command: target/process-018/data-budget-replay.exe --wrong-oracle
+Output excerpt (process id/backtrace hint omitted):
+assertion `left == right` failed: literal oracle seven
+left: [Bool(true), Unsigned { width: W64, value: 7 }]
+right: [Bool(true), Unsigned { width: W64, value: 8 }]
+Process exit: 101. Wrapper required exit 101 AND 'literal oracle seven', then passed.
+This run used the setup-repaired harness, before the diagnostic-only mode was added.
+
+=== Narrower follow-up command ===
+$ErrorActionPreference = 'Stop'
+$buildLines = @(cargo build --locked --offline -p anvl-elaborate --message-format=json)
+if ($LASTEXITCODE -ne 0) { throw 'Cargo build failed' }
+$artifacts = @($buildLines | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.reason -eq 'compiler-artifact' })
+$compilerArgs = @('--edition=2024','experiments/process-018/data-budget-replay.rs','-L','dependency=target/debug/deps','-o','target/process-018/data-budget-replay.exe')
+foreach ($name in @('anvl_elaborate','anvl_runtime','anvl_semantic','anvl_ssa','anvl_type')) {
+  $rlibs = @($artifacts | Where-Object { $_.target.name -eq $name } | ForEach-Object filenames | Where-Object { $_ -like '*.rlib' })
+  if ($rlibs.Count -ne 1) { throw "Ambiguous current artifact: $name" }
+  "Artifact: $name=$($rlibs[0])"
+  $compilerArgs += @('--extern', "$name=$($rlibs[0])")
+}
+rustc @compilerArgs
+if ($LASTEXITCODE -ne 0) { throw 'Harness compilation failed' }
+./target/process-018/data-budget-replay.exe --diagnostic-only
+if ($LASTEXITCODE -ne 0) { throw 'Diagnostic-only replay failed' }
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Artifact: anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib
+Artifact: anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+Artifact: anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib
+Artifact: anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib
+Artifact: anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib
+target,buffer,profile,case,complete,limit,transitions,elements,bytes
+W32,32,diagnostic,seven,true,None,203,247,674
+W32,32,diagnostic,u32max,true,None,1430,1603,4444
+W32,32,diagnostic,u32over,true,None,1437,1609,4429
+W32,32,diagnostic,u64max,true,None,2430,2763,7594
+W32,32,diagnostic,u64over,true,None,2437,2769,7579
+W32,32,diagnostic,reversed,true,None,27,68,137
+W32,32,diagnostic,empty-end,true,None,27,68,137
+W32,32,diagnostic,beyond-end,true,None,30,70,145
+W32,65536,diagnostic,seven,true,None,203,131255,131682
+W32,65536,diagnostic,u32max,true,None,1430,787651,790492
+W32,65536,diagnostic,u32over,true,None,1437,787657,790477
+W32,65536,diagnostic,u64max,true,None,2430,1443851,1448682
+W32,65536,diagnostic,u64over,true,None,2437,1443857,1448667
+W32,65536,diagnostic,reversed,true,None,27,65572,65641
+W32,65536,diagnostic,empty-end,true,None,27,65572,65641
+W32,65536,diagnostic,beyond-end,true,None,30,65574,65649
+W64,32,diagnostic,seven,true,None,203,247,754
+W64,32,diagnostic,u32max,true,None,1430,1603,4780
+W64,32,diagnostic,u32over,true,None,1437,1609,4757
+W64,32,diagnostic,u64max,true,None,2430,2763,8210
+W64,32,diagnostic,u64over,true,None,2437,2769,8187
+W64,32,diagnostic,reversed,true,None,27,68,157
+W64,32,diagnostic,empty-end,true,None,27,68,157
+W64,32,diagnostic,beyond-end,true,None,30,70,173
+W64,65536,diagnostic,seven,true,None,203,131255,131762
+W64,65536,diagnostic,u32max,true,None,1430,787651,790828
+W64,65536,diagnostic,u32over,true,None,1437,787657,790805
+W64,65536,diagnostic,u64max,true,None,2430,1443851,1449298
+W64,65536,diagnostic,u64over,true,None,2437,1443857,1449275
+W64,65536,diagnostic,reversed,true,None,27,65572,65661
+W64,65536,diagnostic,empty-end,true,None,27,65572,65661
+W64,65536,diagnostic,beyond-end,true,None,30,65574,65677
+PASS: 32 cells; 64 engine executions; exact typed agreement and literal completion checks
+
+Exit: 0
+Elapsed shell seconds: 3.778848
+
+=== Existing source-origin-wrapper integration ===
+$ErrorActionPreference = 'Stop'
+cargo test --locked --offline -p anvl-elaborate --test log003_kernel -- --test-threads=1
+if ($LASTEXITCODE -ne 0) { throw 'Decimal integration replay failed' }
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.13s
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+
+
+Exit: 0
+Elapsed shell seconds: 6.2118053
+
+=== Existing snapshot/accounting integration ===
+$ErrorActionPreference = 'Stop'
+cargo test --locked --offline -p anvl-elaborate --test index_read_optimization -- --test-threads=1 --nocapture
+if ($LASTEXITCODE -ne 0) { throw 'Indexed-read replay failed' }
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s
+     Running tests\index_read_optimization.rs (target\debug\deps\index_read_optimization-0fa2fb3ecd319d58.exe)
+
+running 2 tests
+test indexed_reads_keep_exact_logical_accounting_and_limits ... accounting W32: AuditCounters { transitions: 9, maximum_continuations: 4, maximum_locals: 2, maximum_call_frames: 0, heap_objects: 0, value_bytes: 18, value_elements: 14, drops: [], temporary_drops: [] }
+accounting W64: AuditCounters { transitions: 9, maximum_continuations: 4, maximum_locals: 2, maximum_call_frames: 0, heap_objects: 0, value_bytes: 26, value_elements: 14, drops: [], temporary_drops: [] }
+ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+Exit: 0
+Elapsed shell seconds: 2.0548688999999998
+
+Interpretation: 19 original cells agreed; the twentieth default-budget cell did not. Remaining original cells were not run. A separately registered diagnostic-only matrix passed 32 cells/64 executions; existing decimal integration passed 76 executions; two indexed-read tests passed. Timings above include build/harness/test overhead and are not benchmarks. Counter totals are cumulative reference accounting, not physical memory. Decisions0028/0031 distinguish incomplete evaluations from semantic results. No expected numeric value, product default or production accounting was changed.
+

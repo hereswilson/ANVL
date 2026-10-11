@@ -1,0 +1,254 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-017",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Scoped local test-quality audit; preserve unrelated dirty work and frozen evidence."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "AGENT-006",
+      "TST-003"
+    ],
+    "context_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9"
+  },
+  "changes": {
+    "files": [
+      "CONTRIBUTING.md",
+      "DESIGN.md",
+      "design-review.json",
+      "tools/slice_receipt.py",
+      "tools/test_slice_receipt.py",
+      "crates/anvl-type/tests/operator_typing.rs",
+      "crates/anvl-runtime/tests/limits_and_metamorphics.rs",
+      "crates/anvl-service/tests/protocol_service.rs",
+      "crates/anvl-elaborate/tests/log003_kernel.rs",
+      "experiments/mechanized-assurance-001/test_probe.py",
+      "experiments/process-017/check_probe_faults.py",
+      "experiments/process-017/audit.md",
+      "tasks/PROCESS-017.json",
+      "evidence/agent/PROCESS-017.json",
+      "evidence/quality/PROCESS-017.json",
+      "crates/anvl-change/tests/verified_change.rs",
+      "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "crates/anvl-type/tests/constant_evaluation.rs",
+      "crates/anvl-type/tests/pattern_usefulness.rs",
+      "crates/anvl-type/src/const_eval.rs",
+      "crates/anvl-resolve/tests/resolution.rs",
+      "crates/anvl-elaborate/tests/authority_clarifications.rs",
+      "crates/anvl-elaborate/tests/target.rs",
+      "crates/anvl-elaborate/tests/inout.rs",
+      "crates/anvl-elaborate/tests/source_unsigned.rs",
+      "crates/anvl-elaborate/tests/source_while.rs",
+      "crates/anvl-elaborate/tests/index_read_optimization.rs",
+      "crates/anvl-elaborate/tests/log002_batch.rs",
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-runtime/tests/core0_machine.rs",
+      "crates/anvl-ssa/src/interpreter.rs",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-ssa/tests/m1f_adapter.rs",
+      "crates/anvl-ssa/tests/independent_semantics.rs",
+      "crates/anvl-ssa/tests/ssa_execution.rs",
+      "crates/anvl-semantic/src/lib.rs",
+      "crates/anvl-wasm/tests/rejections.rs",
+      "experiments/process-017/follow-through.md",
+      "experiments/process-017/fault-controls.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-B",
+        "tools/test_slice_receipt.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:d1f55a8e7419a3979607f2f539375ac9d58186ead974d1d3e23bcebd15ce9e67"
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "tools/test_slice_receipt.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5e1b7aa332211ee12fc3b0312a9d22204c1e8c140fe54b2a230b97b66d8f8427"
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/process-017/check_probe_faults.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:7d9d6e6a7f03288a0b1c9990da0347c987cb4fad711728b0e0721aeb4a8fefa0"
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/process-017/check_probe_faults.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5e490b0355f8332fb917356fb345fc04245af9c10cfb6f048f1c15783460cc17"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "--test",
+        "operator_typing",
+        "-p",
+        "anvl-runtime",
+        "--test",
+        "limits_and_metamorphics",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:b0b6cdf277a960a71e1e70f7834586eec76cd5d7134a61dad31429560f326345"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:2e67ac294b382cd4da36fd22f7871f69dd3fed030a1697cbb9a1da225813210b"
+    },
+    {
+      "argv": [
+        "python",
+        "-O",
+        "-B",
+        "tools/test_slice_receipt.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:754023cd538999c4f25c486e2ba2ce2dd055849fdc081fc1369bf0082897a1ca"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--workspace",
+        "--all-targets",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a35ffb1ca77cab3c840b117a1e826485f99774f32b93b6d1890af25bf93b8b4e"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=target/m1e004-wsl cargo test --locked --offline --workspace --all-targets --no-fail-fast"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e83419217564540c3ae02af99edfcef823ac2d7be9ffb74786549ce9ced092b4"
+    },
+    {
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:dea5d04e937caf0e4a3302ae213784438fbb5644bb75687829fdc31ea6aa0cf7"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8fe4ada3c56eb4e96a4cb3ca29c4ab6fea6eb1e64a5687c41b51b58947e4aa9f"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:3eca7252e196abf5f18feb83d613a61a009e4cab17e8f4d28737fafbded668c1"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "python",
+        "-B",
+        "tools/test_slice_receipt.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:d1f55a8e7419a3979607f2f539375ac9d58186ead974d1d3e23bcebd15ce9e67",
+      "expected_failure": "Nine rejection assertions fail because missing/blank oracle rationale and missing/failed/tampered fault-control evidence are accepted. This is a behavioral red, not a setup failure."
+    },
+    "green": {
+      "argv": [
+        "python",
+        "-B",
+        "tools/test_slice_receipt.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5e1b7aa332211ee12fc3b0312a9d22204c1e8c140fe54b2a230b97b66d8f8427"
+    }
+  },
+  "results": {
+    "tests_passed": 595,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "2026-09-26 owner-requested Rust-suite follow-through: 23 Rust files strengthened, no runtime algorithm/dependency/authority change. Windows and Ubuntu/WSL workspace results each 595 passed, 0 failed, 10 ignored; formatting and Clippy pass. Full aggregate exits 1 at the previously known core-SSA production hash mismatch; later stages were not reached. Separate metadata/closure/quality checks pass. Current report: experiments/process-017/follow-through.md. Earlier counts/receipt red-green records remain historical.",
+    "Fourteen current Windows fault controls actually reached intended assertions: twelve production mutations, one test-detector regression, one wrong-order source fixture. Every temporary edit was restored with equal before/after hashes. Exact patches, commands, log/assertion hashes and scope are in experiments/process-017/fault-controls.json; this is not an exhaustive mutation score or external review.",
+    "The current source audit covered 603 baseline Rust tests across 77 files, including 10 ignored tests. Repairs add two tests and harden existing assertions; passing counts are not coverage percentages. The whole Rust audit is distinct from the earlier risk-selected multi-language audit and does not certify absence of weak assertions.",
+    "CONTRIBUTING now owns the test-location/command map, ignored-test distinctions, helper placement and fail-fast aggregate interpretation. Frozen paths, receipts and counterfactual mutation mappings are preserved. The M1F exact test/adapter LOC check needs successor reconciliation after these repairs; neither old evidence pins nor budgets were refreshed to fabricate a pass. Current test/adapter count is 1724 versus frozen 1714, below the 1800 budget; this is record drift, not a budget failure.",
+    "First new-fixture failures (source versus resolver byte accounting, full-fidelity hole trivia, executable entry-module and pre-type-check hole rejection) and the missing test import are retained in follow-through logs; these are not claimed as production TDD red evidence. No performance campaign was needed for test-only changes.",
+    "Counts refer to 54 scoped Rust tests plus 7 receipt and 3 probe tests per host; 3 Rust measurement/historical tests remain intentionally ignored. Three separate inventory-fault controls also pass. These are not coverage percentages.",
+    "Audit source search is broad but manual review is risk-selected, not exhaustive. Test-oracle presence/hash validation is not proof of semantic independence or genuine execution.",
+    "The original aggregate mechanization check already compared to frozen results; the demonstrated missing/duplicate inventory faults escaped the focused unittest, not necessarily the full gate.",
+    "No language production code, dependency or normative asset changed. LOG-003 correctness remains diagnostic-budget only; removal of 38 unasserted default-budget executions is not default-budget qualification.",
+    "Aggregate exit 1 at native P03 current-input inventory; the only changed bound file found was crates/anvl-runtime/src/lib.rs from the earlier read optimization. Workspace tests and conformance passed before that failure. Later aggregate stages were not reached; scoped receipt/metadata checks passed separately. No full qualified receipt, full Ubuntu aggregate or hosted CI claim. Final results and artifact locations are in experiments/process-017/audit.md."
+  ],
+  "review": {
+    "reviewer": "Main integrator with authorized diagnostic/service and frontend repair agents plus read-only test-layout review; not external review",
+    "status": "Focused Rust-suite repairs, Windows/Ubuntu suites and 14 intended-fault controls pass. Full aggregate exits 1 at the stale core-SSA production hash; M1F exact-count successor reconciliation and earlier P03 qualification remain open. PROCESS-017 and its quality receipt remain pending/in progress. No universal adequacy, external-review or full-integration claim."
+  }
+}

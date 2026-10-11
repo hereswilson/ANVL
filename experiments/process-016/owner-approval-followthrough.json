@@ -1,0 +1,28 @@
+{
+  "status": "ci_local_checks_and_layout_requalification_passed_draft_ready",
+  "validation": {
+    "layout_windows": {"log": "target/process-016/layout-approved-retry-windows.log", "sha256": "16c86963a964e80758c6381dad5cf00cb24d6affafd49d044eb06e723ecfc83c", "exit_code": 0},
+    "layout_ubuntu": {"log": "target/process-016/layout-approved-retry-ubuntu.log", "sha256": "3f409aaf7cb8ad5eac3769f40fb14828b72ddc46f5c34246745c6261a515b8f4", "exit_code": 0},
+    "ci_windows": {"log": "target/process-016/ci-log-wrapper-windows.log", "sha256": "cb56dbce720cdf29742c27522249393c087e7a0ab7e9de08bc811f95113184a7", "exit_code": 0},
+    "ci_ubuntu": {"log": "target/process-016/ci-log-wrapper-ubuntu.log", "sha256": "ae38a5272193a4ecfe62a564fd8cdc79d98e027d7bf6eae687e5dc7e2807d1a0", "exit_code": 0},
+    "layout_scope_per_host": {"source_fixture_cells": 18, "complete_observations": 306, "exact_replays": 18, "transport_faults": 40, "process_rejections": 3, "mutation_texts": 54, "native_executions": 0},
+    "ci_scope": "Actual workflow wrapper tested with exit 0/7 and stdout/stderr controls; upload configuration inspected, no hosted upload or CI run claimed",
+    "strategy": "validation_first for workflow wiring and evidence reconciliation; no fabricated semantic red test"
+  },
+  "authority_draft": "experiments/process-016/nominal-authority-patch-draft.md",
+  "dependent_package_binding": {"path": "experiments/native-backend-001/closeout/package.json", "previous_package_sha256": "aac115e1188791a820cde93ef9283e468193e8742cf52e6efca4dcecd8accfe6", "only_changed_binding": "experiments/native-backend-001/layout-live-inputs.json", "previous": "e77f82082c944edf25b48c554c7ad3dd61b0fd024e301bc14a60e3d3e3b521e7", "current": "4c2e5c77f64b3a04ee70939a314cb841afe2c326dc45d762edb4265464023684", "reason": "Both approved qualification attempts built/tested/linted the producer then stopped at the stale package manifest binding before requalification. All other package bindings and acceptance checks remain unchanged."},
+  "owner": "hereswilson",
+  "approval_text": "Ok yes I approve all of these",
+  "scope": [
+    "Prepare the exact nominal identity/context authority patch for owner review; not approval to implement semantic changes",
+    "Retain aggregate CI logs as GitHub artifacts for seven days, acknowledging possible sensitive information",
+    "Update native layout live input hashes to enable requalification, retaining historical evidence and unchanged acceptance criteria"
+  ],
+  "native_candidate_inputs": {
+    "crates/anvl-ssa/src/lib.rs": "6c48bb556bbcd8b1236f3f464575fed81638215c2ddd1e7a24f18cdce239f16f",
+    "crates/anvl-runtime/src/lib.rs": "cfab01b9773c33c4adf9f1675834b1060a37476dbe5c0de0794cc5fdcc4743c3",
+    "crates/anvl-type/src/lib.rs": "a8933be2feb6d13094ef0153eee16bf5870027ed2d3abb5b30a6b47a76f5cb33"
+  },
+  "history": "layout-reconciliation.json retains original pins and the earlier unqualified candidate snapshot; neither is relabeled as current qualification",
+  "limits": "No commit, push, hosted execution or completion authorization inferred"
+}

@@ -1,0 +1,10 @@
+
+running 4 tests
+test newly_supported_log_parser_declarations_and_text_locals_execute ... ok
+test source_log_counter_widths_keep_all_bits_and_checked_overflow ... ok
+test source_u64_calls_preserve_inout_updates_and_arithmetic ... ok
+test source_wide_mismatch_and_literal_overflow_remain_frontend_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

@@ -1,0 +1,11 @@
+
+running 5 tests
+test alias_preserves_bodyless_signature_content_and_transitive_dependencies ... ok
+test bodyless_declarations_charge_exact_existing_graph_budgets ... ok
+test rejects_ambiguous_module_paths_and_duplicate_supplied_inputs ... ok
+test rejects_both_profile_mismatches_on_identical_pure_inputs ... ok
+test rejects_checker_superset_even_when_every_supplied_source_matches ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

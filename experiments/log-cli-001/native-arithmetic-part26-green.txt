@@ -1,0 +1,10 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.24s
+     Running tests\scalar_arithmetic.rs (target\debug\deps\scalar_arithmetic-0f7acb2f11f5ac4c.exe)
+
+running 2 tests
+test actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects ... ok
+test real_source_typed_pure_operations_and_checked_loop_are_supported ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

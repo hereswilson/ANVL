@@ -1,0 +1,420 @@
+{
+  "id": "idris2",
+  "name": "Idris 2",
+  "version_scope": "Rolling Idris 2 docs/README retrieved 2026-10-03; selected generated APIs identify 0.8.0-1c630e67c or 0.8.0-0fb7253b8. Backend binaries unpinned/unexecuted; API snapshots are not assumed identical.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Types and functions",
+      "url": "https://idris2.readthedocs.io/en/latest/tutorial/typesfuns.html",
+      "inspected": "Dependent vectors, matching, functions, records and library examples.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Multiplicities",
+      "url": "https://idris2.readthedocs.io/en/latest/tutorial/multiplicities.html",
+      "inspected": "Erasure, exactly-once usage, holes and resource protocol example.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Theorem proving",
+      "url": "https://idris2.readthedocs.io/en/latest/tutorial/theorems.html",
+      "inspected": "Rewriting, totality conditions and explicit implementation warnings.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Interfaces",
+      "url": "https://idris2.readthedocs.io/en/latest/tutorial/interfaces.html",
+      "inspected": "Constrained polymorphism, default methods and implementations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Executable backends",
+      "url": "https://idris2.readthedocs.io/en/latest/backends/index.html",
+      "inspected": "Scheme/JavaScript/reference-counting backends and profiling dependence.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Modules and namespaces",
+      "url": "https://idris2.readthedocs.io/en/latest/tutorial/modules.html",
+      "inspected": "Visibility, reexports, namespace resolution and parameter blocks.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Package reference",
+      "url": "https://idris2.readthedocs.io/en/latest/reference/packages.html",
+      "inspected": "Version constraints, local-first lookup, compiler commands and foreign support-file hooks.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S8",
+      "title": "FFI overview",
+      "url": "https://idris2.readthedocs.io/en/latest/ffi/ffi.html",
+      "inspected": "Backend specifiers, programmer-declared types/effects, pointer and string ownership.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Readline binding example",
+      "url": "https://idris2.readthedocs.io/en/latest/ffi/readline.html",
+      "inspected": "Nullable results and callback string double-free example with C-copy repair.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S10",
+      "title": "RefC backend",
+      "url": "https://idris2.readthedocs.io/en/latest/backends/refc.html",
+      "inspected": "Experimental reference-counted C route, compilation and shared-library deployment.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S11",
+      "title": "Implementation overview",
+      "url": "https://idris2.readthedocs.io/en/latest/implementation/overview.html",
+      "inspected": "TTImp elaboration to scoped TT and separate post-elaboration linearity check.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S12",
+      "title": "Exceptions and State",
+      "url": "https://idris2.readthedocs.io/en/latest/app/exceptionsstate.html",
+      "inspected": "Control.App typed error lists, handlers and tagged state.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S13",
+      "title": "System.Concurrency",
+      "url": "https://idris-lang.org/Idris2/base/docs/System.Concurrency.html",
+      "inspected": "Scheme-related mutexes, conditions, semaphores, barriers and channels; selected Chez-only operations.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S14",
+      "title": "Data.IORef",
+      "url": "https://idris-lang.org/Idris2/base/docs/Data.IORef.html",
+      "inspected": "Non-atomic modify, ordering and mutex-based atomicity conditions.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S15",
+      "title": "Linear concurrency",
+      "url": "https://idris-lang.org/Idris2/linear/docs/System.Concurrency.Linear.html",
+      "inspected": "fork1, receivers, concurrent computations and joins; not cancellation qualification.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S16",
+      "title": "Idris 2 README",
+      "url": "https://github.com/idris-lang/Idris2",
+      "inspected": "Pack workflow, implementation links and explicit current Type:Type/cumulativity warning.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S17",
+      "title": "Elaborator reflection API",
+      "url": "https://idris-lang.org/Idris2/base/docs/Language.Reflection.html",
+      "inspected": "Goals, local types, checking/quotation, unique names, declaration and compile-time file APIs.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S18",
+      "title": "SortedMap API",
+      "url": "https://idris-lang.org/Idris2/base/docs/Data.SortedMap.html",
+      "inspected": "Optional lookup, duplicate merge callbacks, traversals and left-ordering merge.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    },
+    {
+      "id": "S19",
+      "title": "File buffer API",
+      "url": "https://idris-lang.org/Idris2/base/docs/System.File.Buffer.html",
+      "inspected": "Byte-buffer I/O, caller size preconditions and partial-write counts.",
+      "limits": "Bounded primary documentation/API review, not compiler execution. Rolling/tutorial and generated API snapshots may differ; no performance or portability qualification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, arithmetic, conditionals and recursive functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursive traversal; all imperative early-exit forms unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Indexed algebraic data, records and dependent matching.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Lists/indexed vectors and SortedMap with optional lookup, caller-selected duplicate merging and left-map ordering on merge; no measured collection-cost claim.",
+      "sources": [
+        "S1",
+        "S18"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Characters/strings plus byte-buffer file APIs; FFI describes UTF-8 Idris strings versus C encoding/nullability. Unicode normalization and regex breadth unreviewed.",
+      "sources": [
+        "S1",
+        "S8",
+        "S19"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Nat/Int and numeric abstractions; broad decimal/vector performance unreviewed.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Higher-order functions and captures subject to quantities.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Library list traversal; generator/lazy resource lifetime not qualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Implicit arguments; named/default/variadic API breadth not reviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Records/interfaces compose APIs; export hides definitions or constructors whereas public export exposes them. Public type-level reduction makes implementation part of a client-visible contract.",
+      "sources": [
+        "S1",
+        "S4",
+        "S6"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Interface operations; object properties/extensions not equivalent.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces constrain polymorphism and supply methods/defaults.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Callable/interface implementations; dynamic plugin ABI unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Interface constraints/default implementations and record/function composition provide reuse; no class-state inheritance equivalence established.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Dependent generic functions and inferred implicit inputs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Optional algebraic values; broad structural/union narrowing unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "language",
+      "note": "Value-indexed types, equality rewriting and type-level computation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Namespaces, qualified disambiguation, private/export/public export, public imports and parameter blocks; package resolution is a separate tool contract.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Erased, exactly-once and unrestricted use; not universal borrowing.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Linear resource protocols express usage; total OS cleanup not entailed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Scheme/JavaScript managed runtimes versus experimental reference-counted C backend; cycles, pause distribution and FFI retention need backend measurements.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Backend-specific foreign declarations, callbacks and pointers; author must match external types and mark effects. C string ownership/nullability require wrappers beyond dependent typing.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F23": {
+      "support": "library",
+      "note": "Maybe/Either results and Control.App error lists with typed handlers; removing a handled error does not establish exception-safe foreign cleanup.",
+      "sources": [
+        "S1",
+        "S12",
+        "S19"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Propositions, quantities and typed application errors/state; compiler totality and README universe warnings constrain proof trust. None grants or confines OS authority.",
+      "sources": [
+        "S2",
+        "S3",
+        "S12",
+        "S16"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Linear-library fork1/concurrently/par expose thread/receiver/join patterns; portable structured cancellation and deadline cleanup are not established by these APIs.",
+      "sources": [
+        "S15",
+        "S13"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Scheme-related recursive mutexes, conditions, semaphores, barriers and channels. IORef modify is non-atomic; lock protection requires every access to use the same mutex. Some channel APIs are Chez-specific.",
+      "sources": [
+        "S13",
+        "S14"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete distributed recovery family in the inspected scope.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Erasure/type-level computation plus Elab checking, quotation, declaration and generated unique names; elaboration scripts can read/write project files, so typed expansion is not sandboxed by implication.",
+      "sources": [
+        "S1",
+        "S2",
+        "S17"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Elaborator reflection exposes goals, local variables, types, constructors and definition references. This is compile-time reflection, not a claim of universal runtime object inspection.",
+      "sources": [
+        "S17"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "HasIO file-buffer reads/writes return typed errors; partial writes report byte count and caller must respect buffer bounds. Networking/database breadth remains unreviewed.",
+      "sources": [
+        "S19"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "ipkg libraries/executables, dependency constraints, build/install/clean/docs; local dependencies precede global and highest matching version wins. Support-file hooks and Pack are not a reproducibility or sandbox guarantee.",
+      "sources": [
+        "S7",
+        "S16"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Interactive holes/totality diagnostics, package documentation generation and elaborator goal/type queries support development; LSP mentioned by README, not an executed IDE-quality result.",
+      "sources": [
+        "S2",
+        "S3",
+        "S7",
+        "S16",
+        "S17"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Documented Scheme, JavaScript and C-reference-counting routes; no target qualification.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Typed holes expose obligations; no evidence that AI proposals preserve intended laws.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Dependent types express value relationships; quantities separate erased evidence, one-use values and unrestricted inputs [S1,S2]. Interfaces supply ordinary reuse [S4].",
+    "implementation": "TTImp elaborates to scoped quantitative TT; a separate linearity check follows elaboration [S11]. Scheme/JavaScript and experimental RefC have different runtime/FFI paths [S5,S8,S10]. Totality tutorial warnings and README Type:Type/cumulativity limitations are explicit trust caveats, not a newly reproduced bug [S3,S16].",
+    "strengths": "A vector append signature expresses output length, while interactive holes expose remaining contextual obligations [S1,S2]. Protocol transitions can consume the previous state [S2].",
+    "tradeoffs": "Public export can expose reduction behavior needed by downstream proofs [S6]. FFI signatures/effects remain author obligations [S8]; typed state/errors do not imply portable cancellation [S12,S13,S15]. Package constraints and hooks do not provide hermeticity by themselves [S7].",
+    "boundary": "Worked falsifiers: dependent append length rejects some errors but not incorrect equal-length content [S1]; the official Readline example double-frees callback strings until C-side ownership is repaired [S9]; an IORef read/modify/write can lose an update without universal use of one lock [S14]. The theorem statement, implementation assumptions and external lifetime boundary each need separate checks [S3,S16].",
+    "alternatives": "Compare ordinary bounded indices plus runtime checks, ANVL affine wrappers and dependent vectors. Lean/Dafny provide different assurance workflows rather than interchangeable syntax.",
+    "anvl_action": "B4/B5 keep opt-in relation/protocol candidates; B6/B7 compare typed failures with actual cleanup, concurrency and foreign ownership. B9/B10 distinguish package/compiler trust from checked terms. Preserve Decision 0037 scope and runtime decoding boundaries.",
+    "experiment": "Before a consumer adopts dependent APIs or typed resource protocols, compare ordinary checked indices/affine wrappers with indexed vectors: freeze independent wrong-length and wrong-content fixtures. Add callback double-free, lost-update, cancellation-during-cleanup and proof-assumption fault controls. Measure repair/annotation cost, compile resources, runtime retention and backend agreement; no timeout/unsupported result counts as passed.",
+    "ai_native": "Hole/goal/type information can constrain agent proposals, but goals must remain fixed and elaborator file access constrained externally [S2,S17]. Inference for B8: compare held-out complete task outcomes and total repair cost against ordinary diagnostics; do not count a weakened theorem or inserted assumption as success [S3,S16].",
+    "open_questions": "Distributed recovery remains unknown; broad networking/Unicode, backend cancellation and allocation/retention behavior are not qualified. Before using proofs as acceptance authority, pin and audit totality/universes/escape hatches and compiler correspondence. Bounded documentary review only; no Idris execution."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,0 +1,43 @@
+{
+  "status": "bounded_source_artifact_engine_and_process_cost_comparison_complete",
+  "ubuntu_costs": {
+    "log": "target/delivery-closure-001/source-costs-ubuntu-1.json",
+    "sha256": "076b16d0f3b03a82c993a001c417692352a3fab64ce621b2585c67ee4150ab8a",
+    "exit_code": 0,
+    "interpretation": "Median process times about 7-8 ms, with overlapping ranges. Same one-warmup/five-sample procedure after agent-launched builds/gates stopped. Different OS accounting, filesystem and startup costs preclude an OS or language ranking; isolated compile and guest execution remain unmeasured."
+  },
+  "engine_comparison": {
+    "test": "crates/anvl-host/tests/delivery_vertical.rs::equivalent_telemetry_variants_execute_in_both_engines",
+    "engines": ["Wasmtime 48.0.1", "Wasmi 2.0.0"],
+    "engine_observations_per_environment": 8232,
+    "foreign_input_rejections_per_environment": 18,
+    "observation_sha256_each_candidate": "3308f934031c45213d6e7cab03bb55a46d4a809554e03583619d850ec29d979a",
+    "windows_log": "target/delivery-closure-001/variant-engines-windows-1.log",
+    "windows_sha256": "d3c45f419cbee088041879ae2710fe324c6f413d9101eef1e88e101a13d63050",
+    "ubuntu_log": "target/delivery-closure-001/variant-engines-ubuntu-1.log",
+    "ubuntu_sha256": "84352634ed3bd68e1662be059ea4433ed453d9cf8a5c7c27b1fadbd03eb51708",
+    "exit_codes": [0, 0],
+    "scope": "W32 pure Core modules, full decoded observations against reference/SSA and independent expected outcomes. Components admitted structurally; this test executes their semantic Core, not the Component adapter. Ubuntu also reran the original 10648-observation telemetry test after helper extraction."
+  },
+  "windows_costs": {
+    "procedure": "source-costs.py: one warmup plus five interleaved samples per candidate and command, after agent-launched gates/builds stopped",
+    "log": "target/delivery-closure-001/source-costs-windows-2.json",
+    "sha256": "7c3a5d8bbe409aee0f45e6fa043cb455cb4d01f588b6993dd6ad985d4b3208c4",
+    "exit_code": 0,
+    "interpretation": "Median parent-observed process times are about 27-29 ms across candidates and commands with overlapping ranges. Includes startup, reading, compilation and, for run, both interpreters. No reliable speed ranking or isolated runtime-cost claim.",
+    "retained_failed_attempt": "source-costs-windows-1.json (sha256:70b066515a71e3abfdf0bdfE0e201781325a0f12c653103cd95bc87cd95a234c) records an incorrect harness expectation of identical Component bytes. Source provenance changes the entry-identity export name; Core bytes and Component sizes are equal for compact/baseline. Production unchanged."
+  },
+  "plan": "source-comparison-plan.md",
+  "test": "crates/anvl-elaborate/tests/delivery_comparison.rs",
+  "source_bytes": {"baseline": 479, "whitespace_compact": 348, "predicate_inline": 385},
+  "sources": ["examples/telemetry-validation/validator.anvl", "baseline.split_whitespace().join(single space)", "experiments/delivery-closure-001/telemetry-inline.anvl"],
+  "cases_per_source_target": 1372,
+  "targets": [32, 64],
+  "source_target_input_combinations_per_environment": 8232,
+  "checks": "Independent expected outcome, full reference/SSA observation equality, complete execution, no invalid/limit status, no host or allocation events and no inout outputs.",
+  "windows": {"exit_code": 0, "log": "target/delivery-closure-001/source-comparison-windows-1.log", "sha256": "03818e98083e5d073c0cb2c3590784e683b903ff723c2a291d918629125c4f5e"},
+  "ubuntu": {"exit_code": 0, "log": "target/delivery-closure-001/source-comparison-ubuntu-1.log", "sha256": "b9f22b1077858c688fc49088a2b2c92e0c6958b1f1828e8db149bb0f516aa3ad"},
+  "decision": "Retain the readable baseline; byte reductions alone do not justify changing the production example or language design.",
+  "unknown": ["Real tokenizer counts and provider task totals", "Isolated compiler and guest-runtime timing", "Human/agent readability or review cost"],
+  "claim_boundary": "Finite boundary grid, not exhaustive 24-bit input coverage or a general compiler proof. Target repetitions are not independent studies."
+}

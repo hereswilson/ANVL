@@ -11,6 +11,8 @@ from native import HERE, ROOT, NativeTools, decode, file_hash, qualify
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("assertion-disabled replay is unsupported")
     sdk = json.loads((HERE / "local-sdk.json").read_bytes())
     for fault in ("missing", "stale"):
         bad = copy.deepcopy(sdk)

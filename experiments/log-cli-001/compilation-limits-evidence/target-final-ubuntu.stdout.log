@@ -1,0 +1,10 @@
+
+running 4 tests
+test source_admission_enforces_exact_and_shared_caller_budget ... ok
+test source_input_is_bounded_before_parsing ... ok
+test target_width_flows_through_the_checked_source_pipeline ... ok
+test typed_input_cannot_substitute_for_program_admission ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+

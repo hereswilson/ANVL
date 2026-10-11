@@ -178,9 +178,9 @@ jobs:
           $matrix = Test-AnvlCrossingMatrix -Commit '${{ github.sha }}' -BuildPair $pair -Results @($results)
           $containment = Get-ChildItem target/m2-verify -Recurse -Filter arm-containment.json | ForEach-Object { Get-Content -Raw $_ | ConvertFrom-Json }
           if (@($containment).Count -ne 1) { throw 'Missing unique ARM containment result.' }
+          if ($containment.status -cne 'passed' -or $containment.record_count -ne 24) { throw 'ARM containment subclaim failed closed.' }
           [ordered]@{ schema='anvl-portable-remote-result/1'; status='four-cell-semantic-component-and-containment-agreement'; repository='${{ github.repository }}'; commit='${{ github.sha }}'; run_id='${{ github.run_id }}'; run_attempt='${{ github.run_attempt }}'; build_pair=$pair; matrix=$matrix; containment_status=$containment.status; containment=$containment } |
             ConvertTo-Json -Depth 20 | Set-Content target/m2-verify/remote-result.json -Encoding utf8NoBOM
-          if ($containment.status -cne 'passed' -or $containment.record_count -ne 24) { throw 'ARM containment subclaim failed closed.' }
           ./experiments/portable-hardware-001/implementation-check.ps1 -RecordedEvidenceOnly
       - name: Upload normalized verification bundle
         if: always()

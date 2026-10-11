@@ -1,0 +1,265 @@
+{
+  "id": "futhark",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Stable documentation identifying Futhark 0.27.0, with dated design corrections kept separate.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "let binds immutable values; shadowing and if expressions preserve functional semantics.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "absent",
+      "note": "Loop-carried rebinding is not arbitrary mutation of a surrounding let binding.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "absent",
+      "note": "The source language uses loop expressions instead of unrestricted recursive functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "loop carries state through condition-tested, numeric or array iteration and returns final state; no break-value assumption.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Records/tuples and sum types support structural matching and updates.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array",
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "Regular arrays have explicit shapes and slices; rows cannot be arbitrarily ragged.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "absent",
+      "note": "Arrays are shape-bearing values, not automatically resizable vector containers.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Array access obeys checked bounds unless explicitly unsafe; generated-host obligations remain separate.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Higher-order functions are restricted by compilation/defunctionalization requirements; arrays cannot freely hold function values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.stream_fusion",
+        "F26.parallel_collections"
+      ],
+      "support": "tooling",
+      "note": "Compiler fusion and nested data-parallel lowering target array combinators; profitability is workload-dependent.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Type/size polymorphism describes supported array shapes and generic code, not arbitrary dependent programs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces",
+        "F18.functors",
+        "F18.signature_files"
+      ],
+      "support": "language",
+      "note": "Modules, signatures and parameterized modules structure reusable interfaces.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.alias_control"
+      ],
+      "support": "language",
+      "note": "Uniqueness tracks consumed array values to permit in-place update; copying can restore independent ownership.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow"
+      ],
+      "support": "unknown",
+      "note": "Array uniqueness/consumption does not establish Rust-style general shared/exclusive loan semantics.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors"
+      ],
+      "support": "unknown",
+      "note": "Host array free functions do not establish source-language destructors.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi",
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "Generated C APIs expose context-owned arrays; foreign callers must obey context identity, ownership and completion rules.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "unknown",
+      "note": "C API status/error retrieval does not establish a source typed-failure alternative contract.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "The computation language is pure; host I/O and generated runtime effects are outside its source expression model.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "unknown",
+      "note": "Asynchronous backend completion requires synchronization; no source-level future type is established.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "Manifest/sync workflow resolves package revisions with minimum-version policy.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile"
+      ],
+      "support": "unknown",
+      "note": "Manifest revision constraints were inspected; an exact dependency-lock replay contract was not established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F33.gpu",
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "Supported compiler backends lower array computations to GPU or native host code; target restrictions remain.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    }
+  ]
+}

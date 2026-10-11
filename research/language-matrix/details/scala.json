@@ -1,0 +1,443 @@
+{
+  "id": "scala",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Scala 3 rolling reference (displayed 3.9.0); JVM, Scala Native and third-party Akka are separated.",
+  "coverage_note": "Stable core features are not conflated with experimental capture/effect features. List/Vector/ArrayBuffer representations stay distinct.",
+  "sources": [
+    {
+      "id": "D4",
+      "title": "Scala3.4 method definitions",
+      "url": "https://www.scala-lang.org/files/archive/spec/3.4/04-basic-definitions.html",
+      "inspected": "Named definitions and recursive factorial with result-type inference rules.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D5",
+      "title": "Scala3.4 return expressions",
+      "url": "https://www.scala-lang.org/files/archive/spec/3.4/06-expressions.html",
+      "inspected": "Early method return, result-type requirement and deprecated nonlocal-return distinction.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D6",
+      "title": "Scala3.4 lexical scopes",
+      "url": "https://www.scala-lang.org/files/archive/spec/3.4/02-identifiers-names-and-scopes.html",
+      "inspected": "Nested scopes, binding precedence and shadowing.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D1",
+      "title": "Scala control structures",
+      "url": "https://docs.scala-lang.org/scala3/book/control-structures.html",
+      "inspected": "if/match/while, range for, generators/guards and for-yield.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Scala immutable List API",
+      "url": "https://www.scala-lang.org/api/current/scala/collection/immutable/List.html",
+      "inspected": "Head/tail linked representation, cons structural sharing and linear indexing.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D3",
+      "title": "Scala match types",
+      "url": "https://docs.scala-lang.org/scala3/reference/new-types/match-types.html",
+      "inspected": "Reduction, disjointness and recursive static type computations.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "def declares named methods with parameters/results; recursive calls are permitted, with result annotations required except specified inference cases.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "return skips later evaluation in the enclosing method and requires its declared result type; returns from nested functions are a deprecated separate case.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "Term/type bindings have nested source scopes, with specified import and shadowing precedence rather than call-stack lookup.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "var and val separate reassignable bindings from stable values; referent mutability remains independent.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "if/match are expressions; while and range/collection for provide iteration.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops",
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "Multiple for generators/guards nest traversal; for-yield constructs results through collection operations.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums",
+        "F03.tuples",
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "Enums/ADTs, tuples and patterns support typed alternatives and products.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Array is fixed mutable indexed storage; ArrayBuffer is a separate growable mutable buffer.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "standard_library",
+      "note": "Immutable List uses Nil/cons and shares tails; indexed lookup and append traverse.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set",
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Mutable/immutable map/set families offer different representations; selected class defines actual cost/order.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation",
+        "F05.formatting"
+      ],
+      "support": "language",
+      "note": "Interpolated and formatted strings support text construction; Unicode segmentation is a separate API.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Primitive numeric hierarchy provides fixed-width integral/floating representations.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.decimal"
+      ],
+      "support": "standard_library",
+      "note": "BigInt and BigDecimal wrap wider numeric semantics; their rounding/context choices remain API-specific.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Function values and contextual/polymorphic function forms are part of Scala 3.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "standard_library",
+      "note": "LazyList delays elements; holding the head can retain realized values.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments"
+      ],
+      "support": "language",
+      "note": "Repeated parameters support variable argument counts; contextual givens are a separate call mechanism.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Classes/traits combine constructors, private instance state and abstract/concrete members.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types"
+      ],
+      "support": "language",
+      "note": "Opaque aliases expose their representation only in the defining scope.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.default_methods",
+        "F17.associated_types"
+      ],
+      "support": "language",
+      "note": "Traits can require/provide methods and bounded abstract type members.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "constructible",
+      "note": "Traits plus given instances encode dictionary-style type classes; implicit selection/coherence requires explicit design.",
+      "sources": [
+        "S3",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.mixins",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "One superclass plus multiple traits composes implementations and subtype views.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Type parameters and inference support reuse; backend specialization costs are not inferred.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F16.union_types",
+        "F16.intersection_types"
+      ],
+      "support": "language",
+      "note": "Scala 3 directly expresses union/intersection constraints.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F17.type_level_functions"
+      ],
+      "support": "language",
+      "note": "Match types reduce static relationships under matching/disjointness rules; recursive reduction has compiler limits.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Import/export and opaque scopes create source abstraction boundaries.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control",
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "Capture checking and CanThrow-related directions are experimental, not universal stable ownership/effect safety.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "JVM deployments inherit HotSpot reachability GC; Native/JS collection is a different backend contract.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "Scala Native exposes unsafe C interoperability; not a safe-pointer or freestanding guarantee.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "standard_library",
+      "note": "Future/Promise uses ExecutionContext scheduling; lexical cancellation is not automatic.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F27.supervision",
+        "F27.restart_policy"
+      ],
+      "support": "third_party",
+      "note": "Akka Typed supports explicit supervision; default stopping and child restart rules do not imply durable effects.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros",
+        "F28.staging"
+      ],
+      "support": "language",
+      "note": "Inline/quotes/splices generate typed code under stage constraints.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "unknown",
+      "note": "Compile-time quoted/TASTy reflection does not qualify the separate runtime-reflection question for this reviewed target.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.http",
+        "F30.json"
+      ],
+      "support": "third_party",
+      "note": "Scala Toolkit composes OS-Lib, sttp and uPickle; these are selected dependencies, not core syntax.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "Scala CLI coordinates versioned inputs/test frameworks; directives and plugins carry build authority.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "partial",
+      "note": "Scala Native supplies an AOT profile with target/interop restrictions; JVM remains a separate deployment.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

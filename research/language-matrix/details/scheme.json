@@ -1,0 +1,539 @@
+{
+  "id": "scheme",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "R7RS-small 2021 report; Chez Scheme 10.0 extensions distinguished.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "R6RS 2007 base library",
+      "url": "https://r6rs.org/final/html/r6rs/r6rs-Z-H-14.html",
+      "inspected": "Sections 11.4.4, 11.4.6 and 11.14: immutable-binding assignment syntax violation; LETREC/LETREC* initialization-reference detection and &assertion; ASSERT runtime exception.",
+      "limits": "R6RS is a distinct report, not an R7RS-small guarantee. Selected sections only; no dialect execution."
+    },
+    {
+      "id": "D2",
+      "title": "The Scheme Programming Language, fourth edition: control",
+      "url": "https://www.scheme.com/tspl4/control.html",
+      "inspected": "Sections 5.4 and 5.6: named LET iterative versus recursive calls; DO; MEMBER example uses named BREAK continuation and distinct normal result.",
+      "limits": "Implementer-authored R6RS-era documented constructions; not a new standard keyword or measured cost."
+    },
+    {
+      "id": "D3",
+      "title": "Chez Scheme 10.0 control extensions",
+      "url": "https://cisco.github.io/ChezScheme/csug10.0/control.html",
+      "inspected": "Chapter 6 introduction and 6.3: extensions versus report; CALL/1CC one-shot restriction and promotion to multishot; inspected as alternative control route.",
+      "limits": "Versioned implementation extension; no portable one-shot assumption and no loop proof contract established."
+    },
+    {
+      "id": "D4",
+      "title": "SRFI 42 final eager comprehensions",
+      "url": "https://srfi.schemers.org/srfi-42/srfi-42.html",
+      "inspected": "Final 2003-07-07: DO-EC, IF/BEGIN qualifiers, :INTEGERS, :DO pre/post-test skeleton, :UNTIL, reference implementation scope and historical hosts.",
+      "limits": "Optional SRFI/reference package, not R7RS core or guaranteed installed library. Historical performance anecdotes are not adopted; no runtime check."
+    },
+    {
+      "id": "D5",
+      "title": "The Scheme Programming Language, fourth edition: further control",
+      "url": "https://www.scheme.com/tspl4/further.html",
+      "inspected": "Section 3.3 RETRY continuation and light-weight-process examples with unconditional named-LET repetition.",
+      "limits": "Documented R6RS-era construction, not arbitrary source-label GOTO or a portable scheduling guarantee."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "R7RS-small SET! stores a new value in an existing variable location, including a lexical local. This changes the binding's contents, not the old referent. Referent mutation is separate; an unbound target or assignment to an imported program/library binding is an error.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "R7RS-small forbids redefining or SET!-mutating imported program/library bindings, while REPLs should permit it. Ordinary LET bindings remain assignable. The restriction does not freeze a mutable imported referent, and 'an error' does not require detection; it is not a general immutable-local declaration.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "R7RS-small resolves an identifier to the innermost source region containing its use. A lambda remembers its definition environment. LET initializers run outside its new bindings; LET* exposes preceding bindings; caller-local variables do not replace these lexical resolutions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "partial",
+      "note": "R7RS-small MAKE-PARAMETER/PARAMETERIZE supplies dynamic parameter values across calls and continuation re-entry, with restoration on exit. The name referring to the parameter object is still lexical; this is not dynamic lookup of arbitrary variable identifiers. Converter effects and unspecified parameter/value evaluation order remain observable.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "R7RS-small nested regions can shadow outer identifiers. LET requires distinct variables within one binding list; LET* permits repeated names with sequential scope. Internal definitions must not define the same identifier twice in one body, and imported program/library bindings cannot be redefined there.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "R7RS-small LETREC/LETREC* restrict initializer access to not-yet-initialized values, but 'an error' need not be detected. Distinct R6RS 2007 requires detection of the specified premature references in the actual initialization evaluation and an &assertion exception. Neither statement establishes a static all-branches definite-assignment analysis.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "R7RS-small literal expressions (quoted data and self-evaluating literals) provide constant values distinct from runtime variable bindings. Literal objects are immutable: attempting to mutate them is an error, not necessarily a mandatory diagnostic. Binding such a literal to a LET variable does not prohibit SET! of that variable.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "R7RS-small IF evaluates the test then only its selected branch and returns that branch's values; only #f is false, including an empty list being true. COND/CASE select clauses; WHEN/UNLESS conditionally run a sequence. A false one-armed IF has an unspecified result.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "R7RS-small AND/OR test left-to-right and do not evaluate remaining tests after a decisive false/true result. AND can return the last expression's values; OR returns the first true value. Empty AND is #t, empty OR #f. Ordinary procedure arguments are not short-circuited.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "R7RS-small procedure-call expressions apply the evaluated operator to evaluated operands. DEFINE/LAMBDA give named/direct calls with parameters and one or more returned values from the final body expression. Operator and operand evaluation order is unspecified, but must be consistent with a sequential ordering.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "constructible",
+      "note": "R7RS-small's LIST-LENGTH example captures a continuation named RETURN and invokes it to leave the procedure body early. This is explicit CALL/CC construction, not a RETURN keyword. It invokes applicable DYNAMIC-WIND hooks and its continuation has unlimited, reusable extent rather than Common Lisp BLOCK's dynamic-only lifetime.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "R7RS-small LETREC/LETREC*, named LET and procedure definitions support self and mutual recursion. Lambda initializers avoid forbidden premature value reads in LETREC; arbitrary initializer dependencies do not. Only calls in specified tail contexts receive the proper-tail guarantee; non-tail recursive arithmetic can still accumulate pending work.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "partial",
+      "note": "R7RS-small SET! is an expression and may occur inside another expression, but its result is unspecified, not the assigned value. The report's BEGIN example sequences SET! then an explicit value expression when a meaningful result is needed; this differs from Common Lisp SETQ.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "partial",
+      "note": "R7RS-small procedure operator/operands, LET initializers and DO step expressions have unspecified order (calls must be consistent with some sequential order). BEGIN, procedure bodies, LET* initialization and AND/OR tests are ordered. Hoisting a side effect across these boundaries is not justified by a single implementation's observed order.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "R7RS-small DO evaluates its termination test before each body, including the first. A true test exits, so an initially true test runs the body zero times; the body runs while that termination test is false. Steps use the previous iteration's bindings and establish fresh locations for the next iteration.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "third_party",
+      "note": "Optional SRFI 42 (final 2003-07-07) supplies a :DO generator with separate pre- and post-payload tests; its documented named-LET skeleton runs payload before the second test. :UNTIL processes the terminating binding before stopping. This is a supplied comprehension extension, not R7RS DO, and an empty underlying generator can still yield zero bodies.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "R7RS-small DO expresses counted iteration via an initial index, step and explicit termination predicate. Its vector example visits indices 0 through 4 and stops when i equals 5. There is no implicit inclusive/exclusive numeric range default: the programmer's test defines endpoints, and a wrong step/test may not terminate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "standard_library",
+      "note": "R7RS-small FOR-EACH calls a procedure on lists left-to-right for effects, stops at the shortest list, and returns an unspecified value. Callback mutation of input lists is an error; all-circular inputs are an error. STRING-FOR-EACH and VECTOR-FOR-EACH are analogous collection procedures, not a native FOR statement.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.infinite_loop"
+      ],
+      "support": "constructible",
+      "note": "TSPL fourth edition documents named-LET procedures that unconditionally call themselves after each unit of work in its light-weight-process example. R7RS proper tail calls support the repetition without accumulating call-return frames; effects, retained data and continuation captures still consume resources and may fail or escape.",
+      "sources": [
+        "D5",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "constructible",
+      "note": "R7RS-small shows CALL/CC around FOR-EACH with a named EXIT continuation that stops traversal immediately and supplies the enclosing result. TSPL's MEMBER example similarly escapes a DO using BREAK. These are explicit user constructions; ordinary FOR-EACH callback return alone only completes that callback.",
+      "sources": [
+        "S1",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.continue"
+      ],
+      "support": "partial",
+      "note": "SRFI 42 IF qualifiers skip the subsequent qualifiers/payload for the current generated binding when the filter fails, then enumeration proceeds. Its BEGIN qualifiers can perform preceding effects. This provides a documented comprehension-level skip, not a general R7RS mid-body CONTINUE statement or an arbitrary nested-loop jump.",
+      "sources": [
+        "D4",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit"
+      ],
+      "support": "constructible",
+      "note": "In the documented CALL/CC escape construction, EXIT/BREAK is a lexically bound procedure denoting the chosen enclosing continuation. Code nested under that binding can target it rather than an inner escape; shadowing changes the target. This is a named continuation value, not loop-label syntax, and DYNAMIC-WIND exit hooks run.",
+      "sources": [
+        "S1",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "constructible",
+      "note": "The R7RS-small CALL/CC traversal example returns the value passed to EXIT instead of the normal result. DO also has normal-termination result expressions. Escape values must match the continuation's expected value count; continuation invocation abandons the current computation rather than returning to the invoking callback.",
+      "sources": [
+        "S1",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "language",
+      "note": "R7RS-small section 3.5 requires support for an unbounded number of active tail calls, including calls returnable through captured continuations. It defines tail contexts and required tail invocations by APPLY/CALL/CC/CALL-WITH-VALUES/EVAL. This is not optional self-recursion optimization, nor a bound on retained heap data, arbitrary non-tail calls or total computation resources.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "R7RS-small DO and named LET are expressions with lexical binding regions and can nest; inner distinct bindings are independent, while same names shadow. Explicit escape continuations select nonlocal exit targets instead of an implicit BREAK depth. DO creates fresh step bindings, unlike a guaranteed single mutable loop variable.",
+      "sources": [
+        "S1",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "constructible",
+      "note": "DO's result expressions execute when its termination test succeeds. TSPL's MEMBER construction places a normal #f result there and invokes an enclosing BREAK continuation for a found value, bypassing that result clause. Thus normal completion and early escape have distinct syntax, but there is no dedicated LOOP-ELSE keyword or unconditional cleanup implication.",
+      "sources": [
+        "D2",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "unknown",
+      "note": "Inspected R7RS DO/named-LET control rules and the distinct R6RS ASSERT runtime mechanism, with Chez 10.0 control extensions as an alternative route. These do not establish a provider checking both invariant preservation and progress across loops/continuation exits. B1/B4 need a pinned macro/checker with documented decrease obligations and re-entry policy before using this as loop-contract evidence.",
+      "sources": [
+        "S1",
+        "D1",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.goto"
+      ],
+      "support": "absent",
+      "note": "In the R7RS-small expression/control grammar, there is no statement-label/GOTO construct; datum labels denote shared data, not code targets. CALL/CC and named-LET tail calls are explicit alternatives with different value, scope and continuation semantics. This absence is confined to the report's syntax, not all Scheme macros or implementations.",
+      "sources": [
+        "S1",
+        "D5"
+      ]
+    },
+{"ids":["F07.continuations"],"support":"language","note":"CALL/CC captures reusable escape continuations with unlimited extent.","sources":["S1"]},
+{"ids":["F32.repl"],"support":"tooling","note":"R7RS describes interactive top-level evaluation separately from libraries.","sources":["S1"]},
+    {
+      "ids": [
+        "F03.records",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "DEFINE-RECORD-TYPE and recursive pair structures are provided.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.fixed_array"
+      ],
+      "support": "language",
+      "note": "Pairs form lists; vectors have fixed length and mutable elements.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "standard_library",
+      "note": "Bytevectors and binary ports are distinct from character strings.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.rational",
+        "F06.complex"
+      ],
+      "support": "partial",
+      "note": "Numeric tower support and exact range have implementation requirements and extensions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.mutable_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lexical procedures have unlimited extent and may retain mutable locations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "standard_library",
+      "note": "Promises use DELAY/FORCE; this does not define abandoned-resource cleanup.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments",
+        "F09.argument_spread",
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "Rest formals, APPLY and VALUES/CALL-WITH-VALUES are provided.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Libraries declare imports and exports.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "DYNAMIC-WIND reruns transition thunks on continuation exit and reentry.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.gc_controls"
+      ],
+      "support": "tooling",
+      "note": "Chez supports generational collection requests and backreference inspection.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.raw_pointers"
+      ],
+      "support": "tooling",
+      "note": "Chez foreign calls require correct declarations and thread activation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F21.pinning"
+      ],
+      "support": "tooling",
+      "note": "Chez object locking protects foreign-held addresses; lifetime remains separate.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.conditions_restarts"
+      ],
+      "support": "partial",
+      "note": "Exceptions may be continuable; R7RS is not a CLOS restart protocol.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Chez supplies native threads, mutexes and conditions; not R7RS-small core.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros"
+      ],
+      "support": "language",
+      "note": "SYNTAX-RULES expansion preserves lexical binding distinctions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.stack_inspection",
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "Chez debugger inspects objects, conditions and continuations.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "Text/binary ports and file procedures are supplied.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F33.embedding",
+        "F33.c_abi"
+      ],
+      "support": "tooling",
+      "note": "Chez foreign entry points permit host/runtime integration.",
+      "sources": [
+        "S3"
+      ]
+    }
+  ]
+}

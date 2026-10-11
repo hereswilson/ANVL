@@ -1,0 +1,18 @@
+
+running 4 tests
+test accepted_response_survives_later_value_budget_failure ... FAILED
+test both_limits_stop_before_the_next_callback ... FAILED
+test live_callback_runs_once_per_request_in_order_and_keeps_a_bounded_summary ... FAILED
+test rejected_callback_stops_and_preserves_prior_attempts ... FAILED
+
+failures:
+
+failures:
+    accepted_response_survives_later_value_budget_failure
+    both_limits_stop_before_the_next_callback
+    live_callback_runs_once_per_request_in_order_and_keeps_a_bounded_summary
+    rejected_callback_stops_and_preserves_prior_attempts
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

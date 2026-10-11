@@ -1,0 +1,317 @@
+{
+  "task": "LOG-004",
+  "status": "raw_transport_scoped_two_host_pass",
+  "date": "2026-10-01",
+  "authority": "Accepted Decision0046 and unchanged owner-approval-0046.json; no new language syntax, grant, stable ABI, Wasm profile or production budget.",
+  "capability_ids": [
+    "F30",
+    "F33"
+  ],
+  "summary": "8 transport tests plus10 existing restricted-host regressions pass on each of Windows and WSL Ubuntu;2 intended production-fault assertion kills on Windows.10 envelopes,336 source/tool keys plus binary/runner, all reconciled against current inputs or exact archived source variants. No source/CLI integration claim.",
+  "implementation": "crates/anvl-host/src/log_stream.rs",
+  "tests": "crates/anvl-host/tests/log_stream.rs",
+  "test_map": {
+    "layer": "Actual Rust transport with scripted std::io handles and a read-only existing file. Not an ANVL-source witness, host-binding model or authority mock.",
+    "contracts": [
+      "Literal raw NUL/invalid-UTF8/split-UTF8 bytes and LF; read1/4096, short read distinct from EOF, full4096 then1 thenEOF; explicit zeroing of dirty unused tail.",
+      "12 invalid size/channel requests cause zero handle calls and sticky rejection of subsequent valid read/write/flush;6 impossible read/write counts cause only the first underlying call.",
+      "Literal hello short write accepted2 then caller-provided llo accepted3; exact committed bytes, channels1/2 and full4096 boundary; explicit flush only.",
+      "Interrupted, WouldBlock, BrokenPipe, PermissionDenied, Other map to3 closed errors without retry or message/payload echo. Ordinary failure still permits stderr diagnostic.",
+      "Zero-progress write is ordinary Failed; earlier successful prefix survives later error/flush failure."
+    ],
+    "remaining": "Actual checked source dispatch and literal binding identities/grants, ANVL suffix/error/EOF orchestration, handle acquisition, blocked-I/O containment, live observations and full application startup/resources remain LOG004/005 gates."
+  },
+  "chronology": [
+    "Initial inert implementation compiled. Governing raw-byte test failed at the intended expected-data assertion; not an infrastructure or parse failure.",
+    "Minimal one-call std::io implementation made governing test and all8 Windows tests pass. Before full suite, corrected unrelated pre-run file-fixture literal: request23 now expects23 bytes without newline; red governing test was unchanged.",
+    "Added a valid second scripted read response before fault testing so an unwanted retry reaches the unchanged Failed(Interrupted) assertion instead of a probe panic. Original implementation still passed all8.",
+    "Removed tail clearing: intended unused-read-bytes-must-be-zero assertion failed. Restored tail, added single Interrupted retry: intended result assertion failed Data1 versus Failed(Interrupted). Both binaries/source snapshots retained.",
+    "Restored original correct production source byte-for-byte. Final8 transport+10 restricted-host tests pass both hosts; strict scoped Clippy and fmt pass both. No ignored cases, no stable-profile or broad-gate pass."
+  ],
+  "reuse_and_research": {
+    "disposition": "Use std::io Read/Write directly. Existing restricted Wasm/u8 identity authorization, trace machinery and write_all/flush emitter are not this live profile. No new dependency or alternate host framework.",
+    "date": "2026-10-01",
+    "primary_sources": [
+      "https://doc.rust-lang.org/std/io/trait.Read.html",
+      "https://doc.rust-lang.org/std/io/trait.Write.html",
+      "https://doc.rust-lang.org/std/io/enum.ErrorKind.html"
+    ],
+    "implications": "One underlying trait call per operation; no read_exact/write_all completion or retry loops. Explicitly clear after short read because Read may mutate bytes beyond reported count. Rolling docs explain behavior; actual pinned compiler is Rust1.96.0 ac68faa20 on both hosts."
+  },
+  "limits": [
+    "Public Rust module is an experimental implementation seam, not an admitted ANVL API or stable ABI. No existing compiler CLI exposes it; caller must mediate exact binding/effect/grant and containment before use.",
+    "Physical host builds are x86-64 Windows/Ubuntu, not separate logical W32/W64 source-engine qualification. Existing restricted-host regression results do not grant the new streaming profile.",
+    "Adapter adds fixed4096-byte result/scratch and no retained history or allocator calls in its own code, by inspection. Underlying handles/interpreters can allocate or block; no fresh RSS/allocation/throughput measurement or safe whole-profile claim.",
+    "Test elapsed times are correctness-harness observations only, partly concurrent with lint/build work. Full A1/P03/current-tree gate remains open and was not rerun with known qualification prerequisites unchanged.",
+    "Startup compact Copy-array proposal remains unapproved. Application-owned framing, error mapping, buffering, report suffix retries and flush success remain incomplete; LOG003 and LOG004 in_progress, LOG005 planned.",
+    "Agent review is not external review, owner approval or certification. No commit/push/release/native/self-hosting/second app."
+  ],
+  "review": "cli_profile_handoff performed read-only seam/oracle/restored-source review; no remaining concrete defect or critical transport test gap. Root integrated and reconciled receipts. Ponytail selected existing standard library and no extra framework.",
+  "tooling_failures": "Direct apply_patch blocked by read-only sandbox before edits; escalated batch wrapper lost multiline patch, also no edit; scoped direct patch executable succeeded. Non-escalated WSL version/fmt service access denied, then scoped escalation passed. A checkpoint patch had out-of-order hunks and made no edits; ordered retry succeeded. Handbook negative tests initially could not create their target fixture directory in the read-only sandbox; scoped escalation was required. No setup event counted as semantic red/fault kill.",
+  "rows": [
+    {
+      "label": "stream-transport-control-baseline-windows",
+      "classification": "pass",
+      "passed": 8,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-control-baseline-windows.envelope.json",
+      "envelope_sha256": "5654d7bc3570633c946874831f0de5a51c04cedb734e57d4d2ec7107a04d9891",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-control-baseline-windows.inputs.json",
+      "inputs_sha256": "ed932802b8fe34d974c366df7d6acbf5fe8723462c2042bbe8109b4ff163d78d",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-control-baseline-windows.stdout.log",
+      "stdout_sha256": "8a90d441e5e1f9932f54aca42771b21a359381076c4c56a7d82d1a834fbcb70c",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-control-baseline-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "a81f06f6adcdc26766d54677b7bbfc4e4be333d08144769baa35941b6f777ea8",
+      "binary_archive": "target/log-cli-001/stream-transport-control-baseline/windows.exe",
+      "source_variants": {},
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-green-windows",
+      "classification": "pass",
+      "passed": 1,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-green-windows.envelope.json",
+      "envelope_sha256": "9326927924cf5507c84c04803800a64bf436ba265bcfa21a86077026c7a95863",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-green-windows.inputs.json",
+      "inputs_sha256": "d46a1e06fb314b2a370403eb2878e38ce8eb1fce51c17f4578b26d5dd1b816bd",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-green-windows.stdout.log",
+      "stdout_sha256": "4d585713ca70c9848f2f6ba3607c752cce9f6e5a098786b023614d931f60ff0c",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-green-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "1025858064c7608d7c248e9192e6977897b74408b2b5e30b31fdde184a467ef5",
+      "binary_archive": "target/log-cli-001/stream-transport-green/windows.exe",
+      "source_variants": {
+        "crates/anvl-host/tests/log_stream.rs": "stream-transport-green-tests.rs"
+      },
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "raw_bytes_short_reads_and_eof_are_distinct",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-qualified-ubuntu",
+      "classification": "pass",
+      "passed": 8,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-ubuntu.envelope.json",
+      "envelope_sha256": "432a401371cbb7ac94a928fdf0f5ccf7a2570a2118f86429651664e6bde90914",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-ubuntu.inputs.json",
+      "inputs_sha256": "233297119d3beb494e10d1f3ff1a948535c1ac70ed3a55cd5258f4077c7eeae6",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-ubuntu.stdout.log",
+      "stdout_sha256": "afc8ce072f05bb5b0f34de22fa172c796f0caba9bfbaaea6a98cc988e5fa0f02",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "be15651852cae5b420895a1895196b124e8444670d27fd95918410e13ee67c49",
+      "binary_archive": "target/log-cli-001/stream-transport-qualified/ubuntu",
+      "source_variants": {},
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream-e3c248f66bbc55b7",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-qualified-windows",
+      "classification": "pass",
+      "passed": 8,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-windows.envelope.json",
+      "envelope_sha256": "5654d7bc3570633c946874831f0de5a51c04cedb734e57d4d2ec7107a04d9891",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-windows.inputs.json",
+      "inputs_sha256": "18199a4cf115732cdb585f8e47792d3dcacf0365979f33224eb767984b1b8f92",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-windows.stdout.log",
+      "stdout_sha256": "8a90d441e5e1f9932f54aca42771b21a359381076c4c56a7d82d1a834fbcb70c",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-qualified-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "34f63ab9618d041edcc08a2d239888a278f05b63364b9149e6f359d4808ba0ec",
+      "binary_archive": "target/log-cli-001/stream-transport-qualified/windows.exe",
+      "source_variants": {},
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-red-windows",
+      "classification": "behavioral_red",
+      "passed": 0,
+      "failed": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-red-windows.envelope.json",
+      "envelope_sha256": "7116814de093ef9f426dee9b3e8a5eb68b2f0fdf49afe9dcce6d400b825db61e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-red-windows.inputs.json",
+      "inputs_sha256": "ebeb32a356f25ee975bd2c16e89b88bc3f01725a5a7193558fb90710638ad22f",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-red-windows.stdout.log",
+      "stdout_sha256": "82e6ebb65debb74b6bedd9a02163a9d76249c2266c48ca8e233689a40d892e57",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-red-windows.stderr.log",
+      "stderr_sha256": "7c4431b23525095238874db9094a7c3fd2b771a85d8e8d7eac734f5aa85f74bb",
+      "binary_sha256": "2b4be7ca448600addcf9defe2561cf300b0c3653fda90df7f84a5eef06093f32",
+      "binary_archive": "target/log-cli-001/stream-transport-red/windows.exe",
+      "source_variants": {
+        "crates/anvl-host/src/log_stream.rs": "stream-transport-red-source.rs",
+        "crates/anvl-host/tests/log_stream.rs": "stream-transport-red-tests.rs"
+      },
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "raw_bytes_short_reads_and_eof_are_distinct",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101
+    },
+    {
+      "label": "stream-transport-regression-ubuntu",
+      "classification": "pass",
+      "passed": 10,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-ubuntu.envelope.json",
+      "envelope_sha256": "4308e1a161bc17d2a6949c91e503907409e841dca288f45dd08c5dc0d219cdf3",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-ubuntu.inputs.json",
+      "inputs_sha256": "9d547eb0fffc31595425d73f96fbcf3d879f723b6b25d04160548f8f5acb1cef",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-ubuntu.stdout.log",
+      "stdout_sha256": "02218ccb11f6a157ce9d2b742bca594f6d87ea0b4aa136467aaa1c8f6ef5e40f",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-ubuntu.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "e9f29c44c53ee30a794c5d075ca3514a3607e4db4416723030aaf2d40415ecce",
+      "binary_archive": "target/log-cli-001/stream-transport-qualified/contract-ubuntu",
+      "source_variants": {},
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/contract-4e3011b6a77fa0bd",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-regression-windows",
+      "classification": "pass",
+      "passed": 10,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-windows.envelope.json",
+      "envelope_sha256": "25a3137f63d5dec45c14f6653bc0fcdd4312571f0df0e40fb0257b1568f6c451",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-windows.inputs.json",
+      "inputs_sha256": "831e3c4b432620c5570f0b9fd8574cf6f139ac5a907a4c6b48ea9dacfef89495",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-windows.stdout.log",
+      "stdout_sha256": "f96b30ceb968209f7e69dae969eb9d2575690de56bc6cb4d635867336fc8110a",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-regression-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "92950f4983a5facbd5fcdd9e72a10f9d1099fe683e2aa2c002be13443b663ca8",
+      "binary_archive": "target/log-cli-001/stream-transport-qualified/contract-windows.exe",
+      "source_variants": {},
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\contract-47d10ad874c85948.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-retry-fault-windows",
+      "classification": "intended_assertion_kill",
+      "passed": 0,
+      "failed": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-retry-fault-windows.envelope.json",
+      "envelope_sha256": "8af707ed1c3ebf2a3f016b7a6954514564143dc7484704d0b12dfec9a8b34d74",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-retry-fault-windows.inputs.json",
+      "inputs_sha256": "cfa0da2288b3c204752d6bb141ee2f905ced241f00451c56e71da5abe170552d",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-retry-fault-windows.stdout.log",
+      "stdout_sha256": "a994e02ffd5930995eaa3ff9123009a4f36dd8697f6382bf1472fb4ce023f859",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-retry-fault-windows.stderr.log",
+      "stderr_sha256": "620c2a6c90cec73b91f0b208ba7f3eb5f30caa7e4ccdf570fadf8c9065491742",
+      "binary_sha256": "752f9b555c901b3deec6d65bb64a302309fbebb211500a3f402f96a047ce2143",
+      "binary_archive": "target/log-cli-001/stream-transport-retry-fault/windows.exe",
+      "source_variants": {
+        "crates/anvl-host/src/log_stream.rs": "stream-transport-retry-fault-source.rs"
+      },
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "errors_surface_once_with_no_retry_or_payload_echo",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101
+    },
+    {
+      "label": "stream-transport-suite-windows",
+      "classification": "pass",
+      "passed": 8,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-suite-windows.envelope.json",
+      "envelope_sha256": "5654d7bc3570633c946874831f0de5a51c04cedb734e57d4d2ec7107a04d9891",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-suite-windows.inputs.json",
+      "inputs_sha256": "d46a1e06fb314b2a370403eb2878e38ce8eb1fce51c17f4578b26d5dd1b816bd",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-suite-windows.stdout.log",
+      "stdout_sha256": "8a90d441e5e1f9932f54aca42771b21a359381076c4c56a7d82d1a834fbcb70c",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-suite-windows.stderr.log",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "binary_sha256": "1025858064c7608d7c248e9192e6977897b74408b2b5e30b31fdde184a467ef5",
+      "binary_archive": "target/log-cli-001/stream-transport-green/windows.exe",
+      "source_variants": {
+        "crates/anvl-host/tests/log_stream.rs": "stream-transport-green-tests.rs"
+      },
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "stream-transport-tail-fault-windows",
+      "classification": "intended_assertion_kill",
+      "passed": 0,
+      "failed": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-tail-fault-windows.envelope.json",
+      "envelope_sha256": "b91287fa065f7210a32cf4063208ecb9022b1901ee3522a3abd98f9b21fc36cc",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-tail-fault-windows.inputs.json",
+      "inputs_sha256": "f9fc830c329f67082f91aa690dc69ca75f93017dfae914363234fff220f05428",
+      "input_keys": 338,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-tail-fault-windows.stdout.log",
+      "stdout_sha256": "2d6c4528ec7009944c708a5b062fb5b82f0471b24ec11bf3147662599aeb0f6d",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-transport-tail-fault-windows.stderr.log",
+      "stderr_sha256": "d72f37be7bf5a151ab3a7556f4bd5eddbe070fa0d240405773bc9127e3825fa2",
+      "binary_sha256": "884859b976c97d8fed52bf0f5f79969199f466f38ca468d01a1ad11d2025cca6",
+      "binary_archive": "target/log-cli-001/stream-transport-tail-fault/windows.exe",
+      "source_variants": {
+        "crates/anvl-host/src/log_stream.rs": "stream-transport-tail-fault-source.rs"
+      },
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "unused_read_bytes_are_zero_even_if_reader_scribbles",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101
+    }
+  ],
+  "current_source_sha256": "31afc295df361cf904c240d878ec31dad3f51398448dc1ce18de252e2ac3f8b6",
+  "current_tests_sha256": "483a38d6af013f5283a7c42ef0e86e4ad1d33ca597b126dff69298ca1f20cf66",
+  "current_host_lib_sha256": "dad09e37dd78e593910c5c6017e5e779eaa66ad4b7c27dd024f270a24c263445",
+  "decision_proposal_sha256": "b7f789adfed6b8bff1601f24895e0c79ad1734ae0790786b3fe6b5a9b82fa239",
+  "archive_exceptions": []
+}

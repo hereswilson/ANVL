@@ -1,0 +1,365 @@
+module main;
+
+struct Decimal { valid: bool, value: u64, }
+struct StringScan { status: u8, next: usize, unicode_valid: bool, }
+struct DecodedUnit { status: u8, next: usize, value: u32, }
+struct KeyEquality { valid: bool, equal: bool, }
+struct NumberScan { status: u8, next: usize, }
+struct JsonScan { status: u8, next: usize, unicode_valid: bool, kind: u8, }
+
+fn parse_json(input: [u8; 65536], start: usize, end: usize) -> JsonScan !{panic} {
+    JsonScan { status: 0_u8, next: start, unicode_valid: true, kind: 0_u8 }
+}
+
+fn scan_number(input: [u8; 65536], start: usize, end: usize) -> NumberScan !{panic} {
+    // Scan RFC 8259 number spelling; unknown fields need no numeric conversion.
+    // Private statuses: token, invalid span, syntax. No leading whitespace.
+    var status = 0_u8;
+    var cursor = start;
+    if start > end || end > 65536_usize { status = 1_u8; };
+    if status == 0_u8 && cursor < end {
+        if input[cursor] == 45_u8 { cursor = cursor + 1_usize; };
+    };
+    if status == 0_u8 {
+        if cursor == end { status = 2_u8; }
+        else {
+            if input[cursor] == 48_u8 { cursor = cursor + 1_usize; }
+            else {
+                if input[cursor] < 49_u8 || input[cursor] > 57_u8 { status = 2_u8; }
+                else {
+                    while cursor < end && input[cursor] >= 48_u8 && input[cursor] <= 57_u8 {
+                        cursor = cursor + 1_usize;
+                    };
+                };
+            };
+        };
+    };
+    if status == 0_u8 && cursor < end {
+        if input[cursor] == 46_u8 {
+            cursor = cursor + 1_usize;
+            let fraction_start = cursor;
+            while cursor < end && input[cursor] >= 48_u8 && input[cursor] <= 57_u8 {
+                cursor = cursor + 1_usize;
+            };
+            if cursor == fraction_start { status = 2_u8; };
+        };
+    };
+    if status == 0_u8 && cursor < end {
+        if input[cursor] == 101_u8 || input[cursor] == 69_u8 {
+            cursor = cursor + 1_usize;
+            if cursor < end {
+                if input[cursor] == 43_u8 || input[cursor] == 45_u8 { cursor = cursor + 1_usize; };
+            };
+            let exponent_start = cursor;
+            while cursor < end && input[cursor] >= 48_u8 && input[cursor] <= 57_u8 {
+                cursor = cursor + 1_usize;
+            };
+            if cursor == exponent_start { status = 2_u8; };
+        };
+    };
+    if status == 0_u8 && cursor < end {
+        let delimiter = input[cursor];
+        if delimiter != 32_u8 && delimiter != 9_u8 && delimiter != 10_u8 && delimiter != 13_u8 && delimiter != 44_u8 && delimiter != 93_u8 && delimiter != 125_u8 {
+            status = 2_u8;
+        };
+    };
+    if status == 0_u8 { NumberScan { status: status, next: cursor } }
+    else { NumberScan { status: status, next: start } }
+}
+
+fn decoded_key_equal(input: [u8; 65536], left_start: usize, left_end: usize, right_start: usize, right_end: usize) -> KeyEquality !{panic} {
+    // Both payloads have passed UTF-8 and string syntax checks. Compare decoded
+    // code points, including lone surrogates, before deferred Unicode rejection.
+    var valid = left_start <= left_end && left_end <= 65536_usize && right_start <= right_end && right_end <= 65536_usize;
+    var equal = true;
+    var left_cursor = left_start;
+    var right_cursor = right_start;
+    while valid && equal && left_cursor < left_end && right_cursor < right_end {
+        let left = decoded_unit(input, left_cursor, left_end);
+        let right = decoded_unit(input, right_cursor, right_end);
+        valid = left.status == 0_u8 && right.status == 0_u8 && left.next > left_cursor && left.next <= left_end && right.next > right_cursor && right.next <= right_end;
+        if valid {
+            equal = left.value == right.value;
+            left_cursor = left.next;
+            right_cursor = right.next;
+        };
+    };
+    KeyEquality { valid: valid, equal: valid && equal && left_cursor == left_end && right_cursor == right_end }
+}
+
+fn decoded_unit(input: [u8; 65536], start: usize, end: usize) -> DecodedUnit !{panic} {
+    // Payload was accepted by preflight and scan_string. Preserve unmatched
+    // surrogates for duplicate-key equality before deferred Unicode rejection.
+    var status = 0_u8;
+    var cursor = start;
+    var value = 0_u32;
+    if start > end || end > 65536_usize { status = 2_u8; }
+    else {
+        if start == end { status = 1_u8; }
+        else {
+            let first = input[start];
+            if first == 92_u8 {
+                if end - start < 2_usize { status = 2_u8; }
+                else {
+                    let escape = input[start + 1_usize];
+                    cursor = start + 2_usize;
+                    if escape == 117_u8 {
+                        if end - start < 6_usize { status = 2_u8; }
+                        else {
+                            value = hex_quad(input, cursor);
+                            cursor = start + 6_usize;
+                            if value >= 55296_u32 && value <= 56319_u32 && end - cursor >= 6_usize {
+                                if input[cursor] == 92_u8 && input[cursor + 1_usize] == 117_u8 {
+                                    let low = hex_quad(input, cursor + 2_usize);
+                                    if low >= 56320_u32 && low <= 57343_u32 {
+                                        value = 65536_u32 + (value - 55296_u32) * 1024_u32 + (low - 56320_u32);
+                                        cursor = cursor + 6_usize;
+                                    };
+                                };
+                            };
+                        };
+                    } else {
+                        value = widen_byte(escape);
+                        if escape == 98_u8 { value = 8_u32; };
+                        if escape == 102_u8 { value = 12_u32; };
+                        if escape == 110_u8 { value = 10_u32; };
+                        if escape == 114_u8 { value = 13_u32; };
+                        if escape == 116_u8 { value = 9_u32; };
+                    };
+                };
+            } else {
+                var width = 1_usize;
+                var head = first;
+                if first >= 192_u8 { width = 2_usize; head = first % 32_u8; };
+                if first >= 224_u8 { width = 3_usize; head = first % 16_u8; };
+                if first >= 240_u8 { width = 4_usize; head = first % 8_u8; };
+                if end - start < width { status = 2_u8; }
+                else {
+                    value = widen_byte(head);
+                    cursor = start + 1_usize;
+                    while cursor < start + width {
+                        value = value * 64_u32 + widen_byte(input[cursor] % 64_u8);
+                        cursor = cursor + 1_usize;
+                    };
+                };
+            };
+        };
+    };
+    if status == 2_u8 { DecodedUnit { status: status, next: start, value: 0_u32 } }
+    else { DecodedUnit { status: status, next: cursor, value: value } }
+}
+
+fn widen_byte(byte: u8) -> u32 !{panic} {
+    var remaining = byte;
+    var value = 0_u32;
+    var bit = 1_u32;
+    while remaining > 0_u8 {
+        if remaining % 2_u8 == 1_u8 { value = value + bit; };
+        remaining = remaining / 2_u8;
+        bit = bit * 2_u32;
+    };
+    value
+}
+
+fn hex_quad(input: [u8; 65536], start: usize) -> u32 !{panic} {
+    var cursor = start;
+    var value = 0_u32;
+    while cursor < start + 4_usize {
+        value = value * 16_u32 + widen_byte(hex_digit(input[cursor]));
+        cursor = cursor + 1_usize;
+    };
+    value
+}
+
+fn scan_string(input: [u8; 65536], start: usize, end: usize) -> StringScan !{panic} {
+    // Caller has preflighted UTF-8. This private helper validates one token,
+    // not enclosing JSON; unpaired surrogates are deferred until after syntax.
+    var status = 0_u8;
+    var cursor = start;
+    if start > end || end > 65536_usize { status = 1_u8; }
+    else {
+        if start == end { status = 2_u8; }
+        else {
+            if input[start] != 34_u8 { status = 2_u8; }
+            else { cursor = start + 1_usize; };
+        };
+    };
+    var closed = false;
+    var unicode_valid = true;
+    var pending_high = false;
+    while status == 0_u8 && closed == false && cursor < end {
+        let byte = input[cursor];
+        cursor = cursor + 1_usize;
+        if byte == 34_u8 {
+            closed = true;
+            if pending_high { unicode_valid = false; };
+        } else {
+            var high = false;
+            var low = false;
+            if byte < 32_u8 { status = 2_u8; }
+            else {
+                if byte == 92_u8 {
+                    if cursor == end { status = 2_u8; }
+                    else {
+                        let escape = input[cursor];
+                        cursor = cursor + 1_usize;
+                        if escape == 117_u8 {
+                            if end - cursor < 4_usize { status = 2_u8; }
+                            else {
+                                let first = hex_digit(input[cursor]);
+                                let second = hex_digit(input[cursor + 1_usize]);
+                                let third = hex_digit(input[cursor + 2_usize]);
+                                let fourth = hex_digit(input[cursor + 3_usize]);
+                                if first == 16_u8 || second == 16_u8 || third == 16_u8 || fourth == 16_u8 {
+                                    status = 2_u8;
+                                } else {
+                                    high = first == 13_u8 && second >= 8_u8 && second <= 11_u8;
+                                    low = first == 13_u8 && second >= 12_u8;
+                                };
+                                cursor = cursor + 4_usize;
+                            };
+                        } else {
+                            if escape != 34_u8 && escape != 92_u8 && escape != 47_u8 && escape != 98_u8 && escape != 102_u8 && escape != 110_u8 && escape != 114_u8 && escape != 116_u8 {
+                                status = 2_u8;
+                            };
+                        };
+                    };
+                };
+            };
+            if status == 0_u8 {
+                if pending_high && low == false { unicode_valid = false; };
+                if low && pending_high == false { unicode_valid = false; };
+                pending_high = high;
+            };
+        };
+    };
+    if status == 0_u8 && closed == false { status = 2_u8; };
+    if status == 0_u8 { StringScan { status: status, next: cursor, unicode_valid: unicode_valid } }
+    else { StringScan { status: status, next: start, unicode_valid: false } }
+}
+
+fn hex_digit(byte: u8) -> u8 !{panic} {
+    var digit = 16_u8;
+    if byte >= 48_u8 && byte <= 57_u8 { digit = byte - 48_u8; };
+    if byte >= 65_u8 && byte <= 70_u8 { digit = byte - 55_u8; };
+    if byte >= 97_u8 && byte <= 102_u8 { digit = byte - 87_u8; };
+    digit
+}
+
+fn valid_utf8(input: [u8; 65536], start: usize, end: usize) -> bool !{panic} {
+    var valid = start <= end && end <= 65536_usize;
+    var cursor = start;
+    while valid && cursor < end {
+        let first = input[cursor];
+        var width = 0_usize;
+        if first <= 127_u8 { width = 1_usize; };
+        if first >= 194_u8 && first <= 223_u8 { width = 2_usize; };
+        if first >= 224_u8 && first <= 239_u8 { width = 3_usize; };
+        if first >= 240_u8 && first <= 244_u8 { width = 4_usize; };
+        if width == 0_usize || end - cursor < width {
+            valid = false;
+        } else {
+            if width > 1_usize {
+                let second = input[cursor + 1_usize];
+                valid = second >= 128_u8 && second <= 191_u8;
+                if first == 224_u8 { valid = valid && second >= 160_u8; };
+                if first == 237_u8 { valid = valid && second <= 159_u8; };
+                if first == 240_u8 { valid = valid && second >= 144_u8; };
+                if first == 244_u8 { valid = valid && second <= 143_u8; };
+            };
+            var offset = 2_usize;
+            while valid && offset < width {
+                let continuation = input[cursor + offset];
+                valid = continuation >= 128_u8 && continuation <= 191_u8;
+                offset = offset + 1_usize;
+            };
+            cursor = cursor + width;
+        };
+    };
+    valid
+}
+
+fn preflight(input: [u8; 65536], start: usize, end: usize, maximum_line: usize, maximum_depth: usize) -> u8 !{panic} {
+    // Private kernel statuses: ready, invalid span/options, line, encoding, framing, depth.
+    var result = 0_u8;
+    if start > end || end > 65536_usize || maximum_line == 0_usize || maximum_line > 65536_usize || maximum_depth == 0_usize || maximum_depth > 32_usize {
+        result = 1_u8;
+    } else {
+        if end - start > maximum_line { result = 2_u8; }
+        else { if valid_utf8(input, start, end) == false { result = 3_u8; }; };
+    };
+    if result == 0_u8 && end - start >= 3_usize {
+        if input[start] == 239_u8 && input[start + 1_usize] == 187_u8 && input[start + 2_usize] == 191_u8 {
+            result = 3_u8;
+        };
+    };
+    // Framing must win even when CR appears after an earlier depth excess.
+    var cursor = start;
+    while result == 0_u8 && cursor < end {
+        if input[cursor] == 13_u8 { result = 4_u8; };
+        cursor = cursor + 1_usize;
+    };
+    // Exact signed lexical depth represented with a bias: at most 65536 input
+    // bytes bounds this counter to 0..131072, safe on both logical targets.
+    // Do not saturate at zero: malformed closing prefixes belong to JSON later.
+    var depth = 65536_usize;
+    var quoted = false;
+    var escaped = false;
+    cursor = start;
+    while result == 0_u8 && cursor < end {
+        let byte = input[cursor];
+        if quoted {
+            if escaped { escaped = false; }
+            else {
+                if byte == 92_u8 { escaped = true; }
+                else { if byte == 34_u8 { quoted = false; }; };
+            };
+        } else {
+            if byte == 34_u8 { quoted = true; }
+            else {
+                if byte == 91_u8 || byte == 123_u8 {
+                    depth = depth + 1_usize;
+                    if depth > 65536_usize + maximum_depth { result = 5_u8; };
+                } else {
+                    if byte == 93_u8 || byte == 125_u8 { depth = depth - 1_usize; };
+                };
+            };
+        };
+        cursor = cursor + 1_usize;
+    };
+    result
+}
+
+fn decimal(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
+    var valid = start < end && end <= 65536_usize;
+    var cursor = start;
+    var value = 0_u64;
+    if valid {
+        if end - start > 1_usize && input[start] == 48_u8 { valid = false; };
+    };
+    while valid && cursor < end {
+        let byte = input[cursor];
+        if byte < 48_u8 || byte > 57_u8 {
+            valid = false;
+        } else {
+            var remainder = byte - 48_u8;
+            var digit = 0_u64;
+            while remainder > 0_u8 {
+                digit = digit + 1_u64;
+                remainder = remainder - 1_u8;
+            };
+            if value > maximum / 10_u64 || (value == maximum / 10_u64 && digit > maximum % 10_u64) {
+                valid = false;
+            } else {
+                value = value * 10_u64 + digit;
+            };
+        };
+        cursor = cursor + 1_usize;
+    };
+    if valid { Decimal { valid: true, value: value } }
+    else { Decimal { valid: false, value: 0_u64 } }
+}
+
+fn main(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
+    decimal(input, start, end, maximum)
+}

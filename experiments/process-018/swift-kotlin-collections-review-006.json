@@ -1,0 +1,652 @@
+{
+  "schema": "anvl.comparative-research.packet.v1",
+  "checkpoint": "006",
+  "packet": "swift-kotlin-F03-F04",
+  "status": "frozen_author_proposal_pending_separate_review",
+  "owners": [
+    "research/language-matrix/details/swift.json",
+    "research/language-matrix/details/kotlin.json"
+  ],
+  "baseline": "experiments/process-018/comparative-research-baseline-006.json",
+  "scope": {
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "families": [
+      "F03",
+      "F04"
+    ],
+    "exact_question_ids": [
+      "F03.records",
+      "F03.tuples",
+      "F03.variants",
+      "F03.enums",
+      "F03.destructuring",
+      "F03.pattern_matching",
+      "F03.exhaustiveness",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F03.view_patterns",
+      "F04.fixed_array",
+      "F04.dynamic_array",
+      "F04.slice",
+      "F04.multidimensional_array",
+      "F04.singly_linked_list",
+      "F04.doubly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.hash_map",
+      "F04.ordered_map",
+      "F04.set",
+      "F04.deque",
+      "F04.priority_queue",
+      "F04.bounds_checking",
+      "F04.iterator_invalidation",
+      "F04.array_repetition",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_key",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ],
+    "questions_per_language": 40,
+    "claim_question_pairs": 80,
+    "including_inherited": true
+  },
+  "accounting": {
+    "inherited_explicit_cells": 21,
+    "inherited_classifications_reviewed": 19,
+    "inherited_explicit_unknowns_resolved": 2,
+    "previously_missing_classifications": 50,
+    "new_classifications_including_unknown_resolutions": 52,
+    "investigated_unknown_pairs": 9,
+    "partition": "19 reviewed inherited classifications + 52 new classifications + 9 investigated unknowns = 80; new classifications include two previously explicit unknowns.",
+    "matrix_explicit_cell_delta": 59,
+    "by_language": {
+      "swift": {
+        "exact_pair_count": 40,
+        "inherited_classifications_reviewed": [
+          "F04.fixed_array",
+          "F03.tuples",
+          "F03.destructuring",
+          "F03.pattern_matching",
+          "F03.pattern_guards",
+          "F03.exhaustiveness",
+          "F04.dynamic_array",
+          "F04.set",
+          "F04.hash_map",
+          "F04.array_repetition",
+          "F04.bounds_checking"
+        ],
+        "inherited_unknowns_resolved": [],
+        "previously_missing_classified": [
+          "F03.records",
+          "F03.variants",
+          "F03.enums",
+          "F03.recursive_data",
+          "F03.record_update",
+          "F03.or_patterns",
+          "F03.view_patterns",
+          "F04.slice",
+          "F04.ordered_map",
+          "F04.deque",
+          "F04.priority_queue",
+          "F04.iterator_invalidation",
+          "F04.sort_in_place",
+          "F04.sort_copy",
+          "F04.stable_sort",
+          "F04.sort_key",
+          "F04.sort_comparator",
+          "F04.linear_search",
+          "F04.binary_search",
+          "F04.search_boundaries",
+          "F04.partition",
+          "F04.selection",
+          "F04.deduplication"
+        ],
+        "investigated_unknowns": [
+          "F04.multidimensional_array",
+          "F04.singly_linked_list",
+          "F04.doubly_linked_list",
+          "F04.intrusive_list",
+          "F04.persistent_sequence",
+          "F04.unstable_sort"
+        ],
+        "explicit_cell_delta": 29,
+        "changed_support_labels": [],
+        "support_counts": {
+          "language": 10,
+          "constructible": 1,
+          "partial": 8,
+          "standard_library": 15,
+          "unknown": 6
+        }
+      },
+      "kotlin": {
+        "exact_pair_count": 40,
+        "inherited_classifications_reviewed": [
+          "F03.destructuring",
+          "F03.pattern_matching",
+          "F04.fixed_array",
+          "F04.multidimensional_array",
+          "F04.dynamic_array",
+          "F04.hash_map",
+          "F04.ordered_map",
+          "F04.set"
+        ],
+        "inherited_unknowns_resolved": [
+          "F04.singly_linked_list",
+          "F04.doubly_linked_list"
+        ],
+        "previously_missing_classified": [
+          "F03.records",
+          "F03.tuples",
+          "F03.variants",
+          "F03.enums",
+          "F03.exhaustiveness",
+          "F03.pattern_guards",
+          "F03.recursive_data",
+          "F03.record_update",
+          "F03.or_patterns",
+          "F03.view_patterns",
+          "F04.slice",
+          "F04.persistent_sequence",
+          "F04.deque",
+          "F04.priority_queue",
+          "F04.bounds_checking",
+          "F04.iterator_invalidation",
+          "F04.array_repetition",
+          "F04.sort_in_place",
+          "F04.sort_copy",
+          "F04.stable_sort",
+          "F04.sort_key",
+          "F04.sort_comparator",
+          "F04.linear_search",
+          "F04.binary_search",
+          "F04.search_boundaries",
+          "F04.partition",
+          "F04.deduplication"
+        ],
+        "investigated_unknowns": [
+          "F04.intrusive_list",
+          "F04.unstable_sort",
+          "F04.selection"
+        ],
+        "explicit_cell_delta": 30,
+        "changed_support_labels": [
+          {
+            "id": "F03.destructuring",
+            "before": "partial",
+            "after": "language"
+          },
+          {
+            "id": "F04.multidimensional_array",
+            "before": "language",
+            "after": "partial"
+          },
+          {
+            "id": "F04.singly_linked_list",
+            "before": "unknown",
+            "after": "constructible"
+          },
+          {
+            "id": "F04.doubly_linked_list",
+            "before": "unknown",
+            "after": "platform_api"
+          }
+        ],
+        "support_counts": {
+          "language": 9,
+          "standard_library": 17,
+          "partial": 8,
+          "constructible": 1,
+          "platform_api": 2,
+          "unknown": 3
+        }
+      }
+    },
+    "acceptance": "Counts are author review units, not accepted capabilities, language completeness or runtime qualification."
+  },
+  "source_review": {
+    "inspected_on": "2026-10-03",
+    "selected_primary_source_records_used": 52,
+    "distinct_used_primary_urls": 52,
+    "newly_appended_records": 43,
+    "existing_records_freshly_reused": 9,
+    "method": "Coherent book/specification, collection implementation and provider-guide clusters; exact selected sections are recorded in newly appended source objects. This is not a claim to have read every chapter, page or implementation path.",
+    "swift": {
+      "new_ids": [
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34"
+      ],
+      "fresh_reuse": [
+        {
+          "id": "D1",
+          "sections": "Set equality/hashing and Dictionary ordering; standard collection scope."
+        },
+        {
+          "id": "D2",
+          "sections": "Named enum cases, associated values, and indirect recursive enumerations."
+        },
+        {
+          "id": "D4",
+          "sections": "Compatibility page's declared Swift 6.4 and language-mode scope; declaration is not installation evidence."
+        },
+        {
+          "id": "D10",
+          "sections": "Switch exhaustiveness, where clauses and compatible compound-case bindings."
+        },
+        {
+          "id": "D15",
+          "sections": "Assertions/preconditions and -Ounchecked limitations."
+        }
+      ],
+      "version_groups": [
+        {
+          "ids": [
+            "D18",
+            "D19",
+            "D1",
+            "D2",
+            "D4",
+            "D10",
+            "D15"
+          ],
+          "scope": "Rolling Swift book main, declared Swift 6.4; selected language-reference/guide clauses."
+        },
+        {
+          "ids": [
+            "D20",
+            "D21",
+            "D22"
+          ],
+          "scope": "SE-0453 implemented-in-6.2 marker; fixed swift-6.2-RELEASE Array and Collection source."
+        },
+        {
+          "ids": [
+            "D23",
+            "D24",
+            "D33",
+            "D34"
+          ],
+          "scope": "Rolling stdlib main implementations, explicitly not the fixed release."
+        },
+        {
+          "ids": [
+            "D25",
+            "D26",
+            "D27",
+            "D29",
+            "D30",
+            "D31",
+            "D32"
+          ],
+          "scope": "Separate first-party Swift Collections/Algorithms 1.2.1; versioned inventory, source and guides."
+        },
+        {
+          "ids": [
+            "D28"
+          ],
+          "scope": "Historical primary OrderedDictionary introduction, paired with versioned package inventory."
+        }
+      ]
+    },
+    "kotlin": {
+      "new_ids": [
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40"
+      ],
+      "fresh_reuse": [
+        {
+          "id": "D1",
+          "sections": "when equality/type/range tests, comma alternatives and current guard restrictions."
+        },
+        {
+          "id": "D2",
+          "sections": "Read-only versus mutable aliases; ArrayList, ordered/hash maps and sets; ArrayDeque representation."
+        },
+        {
+          "id": "D3",
+          "sections": "Fixed mutable arrays, nested/ragged arrays, primitive arrays and initializer forms."
+        },
+        {
+          "id": "D6",
+          "sections": "Formal when grammar and exhaustive value-expression coverage for Boolean, enum, sealed and nullable domains."
+        }
+      ],
+      "version_groups": [
+        {
+          "ids": [
+            "D6",
+            "D20"
+          ],
+          "scope": "Formal specification 1.9-rfc+0.1."
+        },
+        {
+          "ids": [
+            "D19"
+          ],
+          "scope": "Kotlin 2.2 stable guard-conditions milestone."
+        },
+        {
+          "ids": [
+            "D1",
+            "D2",
+            "D3",
+            "D15",
+            "D16",
+            "D17",
+            "D18",
+            "D21",
+            "D22",
+            "D23",
+            "D24",
+            "D36"
+          ],
+          "scope": "Rolling official handbook; experimental name-based destructuring excluded."
+        },
+        {
+          "ids": [
+            "D28",
+            "D29",
+            "D30",
+            "D31",
+            "D37",
+            "D38",
+            "D40"
+          ],
+          "scope": "Official API snapshot labeled Kotlin 2.4; backend differences retained, no installed-release assertion."
+        },
+        {
+          "ids": [
+            "D32",
+            "D33"
+          ],
+          "scope": "Rolling stdlib master; not silently treated as a release-tagged implementation."
+        },
+        {
+          "ids": [
+            "D25"
+          ],
+          "scope": "JetBrains kotlinx.collections.immutable v0.4.0, experimental separate first-party dependency; stdlib >=2.1.20 requirement."
+        },
+        {
+          "ids": [
+            "D26",
+            "D27",
+            "D34",
+            "D35",
+            "D39"
+          ],
+          "scope": "Java SE 21 platform contracts accessible to Kotlin/JVM only."
+        }
+      ]
+    },
+    "additional_challenge_only_routes": [
+      {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/main/stdlib/public/core/MutableCollection.swift",
+        "sections": "Mutable elements versus length, and possible contiguous-buffer creation; not appended as an unused source record."
+      },
+      {
+        "url": "https://kotlinlang.org/docs/collection-transformations.html",
+        "sections": "Association/copy transformation context; not used to upgrade a claim or counted among the 52 used URLs."
+      }
+    ],
+    "inaccessible_routes": [
+      {
+        "route": "Swift swift-6.2-RELEASE ArraySlice.swift/.gyb and Sort.swift; Apple ArraySlice documentation rendering route",
+        "resolution": "Used explicitly rolling ArraySlice/Sort source plus fixed-release Collection; release equivalence not assumed."
+      },
+      {
+        "route": "Swift Collections 1.2.1 Heap.swift/Heap/Heap.swift and OrderedDictionary raw/GitHub source routes",
+        "resolution": "Inventory establishes named Heap only; ordering corroborated with historical primary introduction. Fine Heap failure/tie contracts remain unqualified."
+      },
+      {
+        "route": "Swift Algorithms 1.2.1 MinMax.swift and Partition.swift implementation routes",
+        "resolution": "Versioned guides establish documented behavior; no uninspected implementation details claimed."
+      },
+      {
+        "route": "Kotlin v2.2.0/2.2.0 generated Collections source routes",
+        "resolution": "Used explicitly rolling master for selected implementation observations, retaining separate API version scope."
+      }
+    ],
+    "diminishing_returns": "After inaccessible or insufficient primary routes, qualified alternatives were used where they supplied the exact mechanism; remaining provider/memory contracts are bounded below. No per-cell search loop or runtime probing."
+  },
+  "unresolved": [
+    {
+      "language": "swift",
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "attempts": [
+        "D20 InlineArray design",
+        "D21 Array representation"
+      ],
+      "gap": "No qualified rank/shape-aware provider.",
+      "consequence": "Do not infer rectangular shape or stride/layout validity from nesting.",
+      "next_check": "Only when a consumer needs rank/strides, inspect its selected provider's shape, indexing and ownership contracts before adoption."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "attempts": [
+        "D1 standard collection inventory",
+        "D25/D27 external collection inventory and concrete deque representation"
+      ],
+      "gap": "No linked or embedded-link ownership/lifetime representation established.",
+      "consequence": "Do not market a List/deque name as linkage or stable element identity.",
+      "next_check": "For an actual linked-node consumer, inspect a concrete construction/provider, removal invalidation and teardown obligations."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "attempts": [
+        "D21 copy-on-write Array",
+        "D25 persistent hashed-tree inventory"
+      ],
+      "gap": "Value copying and persistent maps are not a qualified persistent sequence.",
+      "consequence": "No path-copy update or retained-version cost promise.",
+      "next_check": "Inspect a concrete persistent-sequence implementation only if snapshot update cost matters to B5."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "attempts": [
+        "D24 stable standard sort contract and implementation",
+        "D26 Algorithms package route"
+      ],
+      "gap": "No named unstable API with complete time/memory contract qualified.",
+      "consequence": "Cannot promise an allocation-saving unstable alternative.",
+      "next_check": "Pin a candidate and inspect tie/memory behavior if B2 has a measured sorting constraint."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "attempts": [
+        "D36 wrapper-node construction",
+        "D2 common collection inventory"
+      ],
+      "gap": "No embedded-link lifetime/ownership contract established.",
+      "consequence": "No intrusive or allocation-free-node claim.",
+      "next_check": "Inspect a concrete provider or construction at a real ownership/lifecycle requirement."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "attempts": [
+        "D28 stable comparator APIs",
+        "D34 Java primitive algorithm/space notes"
+      ],
+      "gap": "No portable unstable comparator API with the complete requested memory contract.",
+      "consequence": "Do not equate primitive algorithm choice with object/comparator instability or constant workspace.",
+      "next_check": "Select backend/element type and inspect exact implementation only if unstable sorting is materially needed."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F04.selection"
+      ],
+      "attempts": [
+        "D32 extrema implementations",
+        "D27 JVM priority queue contract"
+      ],
+      "gap": "No arbitrary nth/top-k API with complete complexity/order contract qualified.",
+      "consequence": "A heap or min function name does not establish a selection API.",
+      "next_check": "At a real top-k consumer compare a documented heap construction with full-sort baseline; inspect tie, k=0, k>n, negative/huge k and failure costs."
+    }
+  ],
+  "residual_limits": [
+    "Swift Heap API details remain partial, not an implicit promotion from package name; its inventory explicitly supplies the priority-queue representation.",
+    "Swift binary bounds are a stated inference from a monotone partition-boundary contract, not an executed duplicate-membership result; Kotlin binarySearch does not establish lower/upper equal ranges.",
+    "Comparator callbacks can mutate external/shared state or throw. Stable sorting does not imply transactionality; invalid comparisons and NaNs need a valid explicit policy.",
+    "Huge indices, negative/oversized counts, allocation exhaustion and callback failures have only the documented local treatment. No process-wide OOM containment or peak-memory measurement is claimed.",
+    "Read-only interfaces, shallow copies, copy-on-write, live views and persistent structure are distinct; none alone freezes mutable referents or proves concurrency safety.",
+    "No absent or not_applicable cells were introduced."
+  ],
+  "consumer_handoff": [
+    {
+      "owners": [
+        "B2",
+        "LOG"
+      ],
+      "existing_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/log-cli-001/plan.md"
+      ],
+      "decision": "Keep existing fixed-buffer/streaming baseline; compare an ordered frequency map or sorting library only at the actual grouping/output requirement.",
+      "alternatives": "Explicit bounded scan/sort versus hashed aggregation; stable sort versus explicit tie key; full sort versus consumer-sized top-k.",
+      "failure_cases": "Empty/duplicate keys, exact/one-past bounds, inconsistent comparator, NaN policy, count overflow and allocation failure.",
+      "falsifier": "Any changed accepted output order, missing/duplicated group, incorrect limit/failure order, or retained memory growing with input history rejects the candidate. No new workload or authority is created."
+    },
+    {
+      "owners": [
+        "B3",
+        "B5"
+      ],
+      "existing_paths": [
+        "experiments/type-system-001/research.json",
+        "experiments/access-model-001/research.json",
+        "experiments/memory-model-001/concurrency-comparison-plan.md"
+      ],
+      "decision": "Before iterator/callback or shared-container API freeze, distinguish view borrowing, snapshot copying and mutable referents.",
+      "alternatives": "Explicit index/state loop versus callback iterator; copied bounded slice versus retained base view; locked sharing versus immutable snapshots.",
+      "failure_cases": "Structural modification during traversal, first callback failure, re-entry, shared repeated element, lazy uniqueness retaining all distinct keys and source-node CAS fault.",
+      "falsifier": "A purported snapshot changes through an alias, a retained slice exceeds its declared retention budget, invalidation is silently relied on for race safety, or callback failure loses elements/duplicates committed effects."
+    },
+    {
+      "owners": [
+        "B2",
+        "B3"
+      ],
+      "existing_paths": [
+        "research/feature-design-evidence-audit-2026.md"
+      ],
+      "decision": "Key extraction and stable selection are explicit cost/semantic choices, not syntax adoption.",
+      "alternatives": "Comparator-based extraction versus decorate-sort-undecorate; full stable sorting versus small-k selection.",
+      "failure_cases": "Stateful/throwing selectors, equal keys, k at the provider fallback threshold, oversized or negative k.",
+      "falsifier": "A once-only-key, bounded-workspace or always-partial-sort claim fails if the selected contract/trace permits repeated calls, hidden retention or full sorting. Freeze a consumer-specific trace/budget before any authorized probe."
+    }
+  ],
+  "preservation": {
+    "method": "Read-only Python -B JSON/hash helper; canonicalization exactly matches baseline006. Parsed-value preservation is not byte-format preservation or source truth.",
+    "swift": {
+      "outside_cells": 73,
+      "outside_cells_sha256": "2e3d429a1a58b7e860830ecdf529ebd5d48e7fde189a7b8098a2634a448bf8e1",
+      "outside_match": true,
+      "original_source_objects": 17,
+      "original_sources_sha256": "94a423a079f034fe05a10f74441418546347d81f20cb225315f0ca09de9b7790",
+      "original_sources_match": true,
+      "final_owner_sha256": "dbebe5e5d219cfc785d4e42ac54cd076e5279b2a2fd686fe4b1be1971fea8a1b"
+    },
+    "kotlin": {
+      "outside_cells": 73,
+      "outside_cells_sha256": "c37ce751553d36cd4eb0efa808ed5fb5cecb5d0a7bc88e780edc4ceb5f976abd",
+      "outside_match": true,
+      "original_source_objects": 14,
+      "original_sources_sha256": "70846848038ff1ce989149ce35abb70a64c4fcc10b483fccda471d5b8a738d05",
+      "original_sources_match": true,
+      "final_owner_sha256": "79f30c6161df6776d01bc8f23a5c2a2778df2735e588dd37bb7c9fd90820b490"
+    },
+    "exact_scoped_ids_match": true,
+    "duplicate_claim_ids": 0,
+    "missing_source_references": 0,
+    "changes": "Only F03/F04 expanded claims, appended source entries and scoped coverage/version metadata changed in the two owners. All previous source objects and all 146 outside expanded cells preserved."
+  },
+  "timing": {
+    "started_at": "2026-10-03 16:35:36 UTC",
+    "authoring_and_owner_validation_finished_at": "2026-10-03 16:49:19 UTC",
+    "elapsed_seconds": 823,
+    "scope": "Clock-measured documentary research/authoring and owner preservation check; excludes receipt serialization/final readback and future peer review.",
+    "token_or_monetary_cost": null
+  },
+  "boundaries": {
+    "runtime_execution": false,
+    "language_probes": false,
+    "benchmarks": false,
+    "installs": false,
+    "generators": false,
+    "tests": false,
+    "authority_changes": false,
+    "commits_or_pushes": false,
+    "validation": "Only read-only metadata/hash checks, not full structural suites or capability tests.",
+    "review": "Separate reviewer must challenge all 80 pairs and risk-sample primary sources; author cannot accept this packet."
+  }
+}

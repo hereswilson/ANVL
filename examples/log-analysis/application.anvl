@@ -1,0 +1,163 @@
+// Source-owned application orchestration, appended after kernel/startup/stream.
+// The launcher validates options. Only this source frames, validates, aggregates
+// and formats log data. Host operations provide transport, not application work.
+fn run_log(human: bool, maximum_line: usize, maximum_depth: usize, maximum_service: usize, maximum_groups: usize, minimum: u8, filter: [u8; 256], filter_length: usize, enabled: bool) -> u8 !{io, panic} {
+    // Construct each live buffer in its owning scope. Returning a Workspace
+    // record and then copying its fields keeps an unnecessary second workspace
+    // alive in the interpreter; the startup witness is not the live dataflow.
+    var line = [0_u8; 65536];
+    var output = [0_u8; 4096];
+    var groups = [Group { length: 0_usize, bytes: [0_u8; 256], count: 0_u64, sum: 0_u64, maximum: 0_u64 }; 4096];
+    var order = [0_usize; 4096];
+    let storage = [0_u8; 256];
+    var used = 0_usize;
+    var frame = FrameState { phase: 0_u8, used: 0_usize, cr: false };
+    var physical_line = 0_u64;
+    var new_line = true;
+    var done = false;
+    var category = 0_u8;
+    while done == false && category == 0_u8 {
+        let response = read_chunk(4096_u32);
+        done = match response {
+            ReadResult::Data(count, chunk) => {
+                var extent = 0_usize;
+                var divisor = 4096_u32;
+                var weight = 4096_usize;
+                while divisor > 0_u32 {
+                    if (count / divisor) % 2_u32 == 1_u32 { extent = extent + weight; };
+                    divisor = divisor / 2_u32;
+                    weight = weight / 2_usize;
+                };
+                var cursor = 0_usize;
+                while cursor < extent && category == 0_u8 {
+                    if new_line { physical_line = physical_line + 1_u64; new_line = false; };
+                    cursor = frame_chunk(inout line, inout frame, chunk, cursor, extent, maximum_line);
+                    if frame.phase == 4_u8 { category = 6_u8; }
+                    else {
+                        if frame.phase == 5_u8 { category = 1_u8 / 0_u8; }
+                        else {
+                            if frame.phase == 1_u8 {
+                                let result = process_line(inout groups, inout order, used, line, 0_usize, frame.used, maximum_line, maximum_depth, maximum_service, storage, filter, filter_length, enabled, minimum, maximum_groups, 18446744073709551615_u64);
+                                category = log_category(result);
+                                used = result.used;
+                                frame = FrameState { phase: 0_u8, used: 0_usize, cr: false };
+                                new_line = true;
+                            };
+                        };
+                    };
+                };
+                false
+            },
+            ReadResult::End => {
+                frame_end(inout line, inout frame, maximum_line);
+                if frame.phase == 4_u8 { category = 6_u8; }
+                else {
+                    if frame.phase == 5_u8 { category = 1_u8 / 0_u8; }
+                    else {
+                        if frame.phase == 2_u8 {
+                            let result = process_line(inout groups, inout order, used, line, 0_usize, frame.used, maximum_line, maximum_depth, maximum_service, storage, filter, filter_length, enabled, minimum, maximum_groups, 18446744073709551615_u64);
+                            category = log_category(result);
+                            used = result.used;
+                        };
+                    };
+                };
+                true
+            },
+            _ => { category = 11_u8; true },
+        };
+    };
+    if category == 0_u8 {
+        var report = ReportCursor { status: 0_u8, next: 0_usize };
+        var finished = false;
+        while finished == false && category == 0_u8 {
+            // No stale bytes cross the host boundary after the used prefix.
+            output = [0_u8; 4096];
+            let part = render_next(groups, order, used, inout output, inout report, human);
+            if part.status != 0_u8 { category = 1_u8 / 0_u8; }
+            else {
+                if part.used == 0_usize { finished = true; }
+                else {
+                    if write_all(1_u8, output, part.used) == false { category = 11_u8; };
+                };
+            };
+        };
+        if category == 0_u8 {
+            let flushed = match flush(1_u8) { FlushResult::Done => true, _ => false, };
+            if flushed == false { category = 11_u8; };
+        };
+    };
+    if category == 0_u8 { 0_u8 } else { log_error(category, physical_line) }
+}
+
+fn log_category(result: LineResult) -> u8 !{panic} {
+    // Private category numbers; public spellings/exit codes remain the contract.
+    if result.stage == 0_u8 && result.status == 0_u8 { 0_u8 }
+    else {
+        if result.stage == 1_u8 {
+            if result.status == 2_u8 { 6_u8 } else {
+                if result.status == 3_u8 { 1_u8 } else {
+                    if result.status == 4_u8 { 2_u8 } else {
+                        if result.status == 5_u8 { 7_u8 } else { 1_u8 / 0_u8 }
+                    }
+                }
+            }
+        } else {
+            if result.stage == 2_u8 {
+                if result.status == 2_u8 { 3_u8 } else {
+                    if result.status == 3_u8 { 4_u8 } else {
+                        if result.status == 4_u8 { 5_u8 } else {
+                            if result.status == 5_u8 { 8_u8 } else { 1_u8 / 0_u8 }
+                        }
+                    }
+                }
+            } else {
+                if result.stage == 3_u8 {
+                    if result.status == 7_u8 { 9_u8 } else {
+                        if result.status == 8_u8 { 10_u8 } else { 1_u8 / 0_u8 }
+                    }
+                } else { 1_u8 / 0_u8 }
+            }
+        }
+    }
+}
+
+fn log_error(category: u8, line: u64) -> u8 !{io, panic} {
+    // "anvl-log: " then the contracted category and " line="; never input data.
+    let words = [
+        97_u8,110_u8,118_u8,108_u8,45_u8,108_u8,111_u8,103_u8,58_u8,32_u8,
+        101_u8,110_u8,99_u8,111_u8,100_u8,105_u8,110_u8,103_u8,
+        102_u8,114_u8,97_u8,109_u8,105_u8,110_u8,103_u8,
+        106_u8,115_u8,111_u8,110_u8,
+        117_u8,110_u8,105_u8,99_u8,111_u8,100_u8,101_u8,
+        114_u8,101_u8,99_u8,111_u8,114_u8,100_u8,
+        108_u8,105_u8,110_u8,101_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
+        100_u8,101_u8,112_u8,116_u8,104_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
+        115_u8,101_u8,114_u8,118_u8,105_u8,99_u8,101_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
+        103_u8,114_u8,111_u8,117_u8,112_u8,95_u8,108_u8,105_u8,109_u8,105_u8,116_u8,
+        111_u8,118_u8,101_u8,114_u8,102_u8,108_u8,111_u8,119_u8,
+        105_u8,111_u8,32_u8,108_u8,105_u8,110_u8,101_u8,61_u8,
+    ];
+    var index = 0_usize;
+    var tag = 0_u8;
+    while tag < category { tag = tag + 1_u8; index = index + 1_usize; };
+    // Index zero is unused. An invalid internal category remains a bounds panic.
+    let offsets = [0_usize,10_usize,18_usize,25_usize,29_usize,36_usize,42_usize,52_usize,63_usize,76_usize,87_usize,95_usize];
+    let lengths = [0_usize,8_usize,7_usize,4_usize,7_usize,6_usize,10_usize,11_usize,13_usize,11_usize,8_usize,2_usize];
+    let offset = offsets[index];
+    let length = lengths[index];
+    var out = [0_u8; 4096];
+    var cursor = 0_usize;
+    while cursor < 10_usize { out[cursor] = words[cursor]; cursor = cursor + 1_usize; };
+    index = 0_usize;
+    while index < length { out[cursor] = words[offset + index]; cursor = cursor + 1_usize; index = index + 1_usize; };
+    index = 0_usize;
+    while index < 6_usize { out[cursor] = words[97_usize + index]; cursor = cursor + 1_usize; index = index + 1_usize; };
+    let number = append_u64(inout out, cursor, line);
+    out[number.used] = 10_u8;
+    if write_all(2_u8, out, number.used + 1_usize) {
+        // A diagnostic write/flush failure must not recursively report itself.
+        let ignored = flush(2_u8);
+    };
+    if category == 11_u8 { 4_u8 }
+    else { if category >= 6_u8 { 5_u8 } else { 2_u8 } }
+}

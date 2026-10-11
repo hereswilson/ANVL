@@ -1,0 +1,400 @@
+{
+  "id": "lean",
+  "name": "Lean",
+  "version_scope": "Lean 4 rolling official reference inspected 2026-10-03; existing ANVL test-only Lean 4.33.1 pin is not upgraded",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Validating a Lean proof",
+      "url": "https://lean-lang.org/doc/reference/latest/ValidatingProofs/",
+      "inspected": "Trust models, kernel validation versus statement meaning; untrusted proof projects and permitted axioms.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Reference counting",
+      "url": "https://lean-lang.org/doc/reference/latest/Run-Time-Code/Reference-Counting/",
+      "inspected": "Uniqueness, reference-count reuse, cyclic-data limitation, diagnostics and compiled versus #eval measurements.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Foreign function interface",
+      "url": "https://lean-lang.org/doc/reference/latest/Run-Time-Code/Foreign-Function-Interface/",
+      "inspected": "C ABI types, owned/borrowed RC tokens, initialization and unstable interface limitation.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Polymorphism",
+      "url": "https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Polymorphism/",
+      "inspected": "Parametric structures, dependent return types, implicit/named arguments, Option/Prod/Sum and error diagnostics.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Lake",
+      "url": "https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/",
+      "inspected": "Packages/manifests, build DAG/traces, overrides, proof-checking sandbox and editor-server commands.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Multi-threaded execution",
+      "url": "https://lean-lang.org/doc/reference/latest/Run-Time-Code/Multi-Threaded-Execution/",
+      "inspected": "Runtime task-manager overview; detailed synchronization/cancellation now separately inspected in S11 and S14.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Lean type classes",
+      "url": "https://lean-lang.org/doc/reference/latest/Type-Classes/",
+      "inspected": "Classes as dictionary parameters; parametric, universe and ad-hoc polymorphism; operations and proof fields.",
+      "limits": "Rolling reference; class obligations are only those explicitly encoded, not inferred intended laws."
+    },
+    {
+      "id": "S8",
+      "title": "Lean instance synthesis",
+      "url": "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/",
+      "inspected": "Priorities/local instances, newest-instance tie handling, reducibility, output parameters, heartbeat/size controls.",
+      "limits": "Selected resolution behavior; no global coherence or performance proof for arbitrary instance sets."
+    },
+    {
+      "id": "S9",
+      "title": "Lean macros",
+      "url": "https://lean-lang.org/doc/reference/latest/Notations-and-Macros/Macros/",
+      "inspected": "Syntax transformation, quotation hygiene, MacroM restrictions, manually constructed syntax and notFive counterexample.",
+      "limits": "Macro restrictions do not imply all elaborators/build scripts are sandboxed or that syntax checks establish semantic properties."
+    },
+    {
+      "id": "S10",
+      "title": "Lean IO model",
+      "url": "https://lean-lang.org/doc/reference/latest/IO/",
+      "inspected": "Logical sequencing, strict runtime execution and opaque OS-facing primitives.",
+      "limits": "IO's type describes ordering, not a proof of the operating system or external action."
+    },
+    {
+      "id": "S11",
+      "title": "Lean tasks and threads",
+      "url": "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/",
+      "inspected": "Pure versus impure cancellation, Task.get pool behavior, promises, channels, mutex/condition-variable boundaries.",
+      "limits": "Rolling runtime/library contracts; no measured scheduling fairness, cancellation latency or distributed-recovery claim."
+    },
+    {
+      "id": "S12",
+      "title": "Lean iterators",
+      "url": "https://lean-lang.org/doc/reference/latest/Iterators/",
+      "inspected": "Producer/consumer composition, state-as-values, copying versus unique reference-count reuse and monadic effects.",
+      "limits": "Overview examples inspected; fusion is a documented design property, not a benchmark result from this pass."
+    },
+    {
+      "id": "S13",
+      "title": "Lean varieties of monads",
+      "url": "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+      "inspected": "Id-local mutation/iteration/early return; ExceptT error context and MonadFinally cleanup semantics.",
+      "limits": "Selected sections of a large reference; cleanup behavior depends on the chosen monad and failure model."
+    },
+    {
+      "id": "S14",
+      "title": "Lean Std.Async.Basic",
+      "url": "https://lean-lang.org/doc/api/Std/Async/Basic.html",
+      "inspected": "BaseAsync/EAsync/Async, task handles, background launch, race and raceAll non-cancellation behavior.",
+      "limits": "Rolling API reference; race completion is explicitly not cancellation of losing tasks."
+    },
+    {
+      "id": "S15",
+      "title": "Lean files, handles and streams",
+      "url": "https://lean-lang.org/doc/reference/latest/IO/Files___-File-Handles___-and-Streams/",
+      "inspected": "Handle lifetime, filesystem/stream representation, open modes, withFile escape caveat and temporary resources.",
+      "limits": "Platform behavior and escaping references matter; no OS crash/power-loss cleanup guarantee."
+    },
+    {
+      "id": "S16",
+      "title": "Lean inductive types and structures",
+      "url": "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+      "inspected": "Structure generation, fields/defaults, inheritance field resolution and parent projections without subtyping.",
+      "limits": "Selected inductive/structure sections, not every recursion/elimination rule."
+    },
+    {
+      "id": "S17",
+      "title": "Lean source files and modules",
+      "url": "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/",
+      "inspected": "Module-header opt-in, public/private name and definition visibility, expose, import all and meta phases.",
+      "limits": "Rolling module system, not asserted for every historic Lean version or the unchanged repository tool pin."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed definitions, expressions, branching and recursive functions.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Recursion plus do-notation iteration, local mutation and early return, including pure Id computations.",
+      "sources": [
+        "S4",
+        "S13"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Structures and inductive datatypes provide products, sums and pattern matching.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists, arrays and copy-on-write operations; complete map/set API not inspected.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings and character updates inspected; regex and complete Unicode APIs not audited.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Nat/Int, fixed-width UInt, Float and FFI representations; decimal/vector family not inspected.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions support partial application and typed higher-order use.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F08": {
+      "support": "library",
+      "note": "Composable iterator producers/consumers and monadic iteration; iterator state is a value, not universally destructive cursor consumption.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Implicit/named arguments and default structure fields; unrestricted variadic calls not established.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Structures generate constructors/projections; current module mode controls public/private names and exposed bodies.",
+      "sources": [
+        "S16",
+        "S17"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Namespaced dot notation and generated structure fields/projections; not class virtual dispatch.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Typeclasses pass dictionaries/proofs; instance synthesis follows priorities, locality and output-parameter rules with search limits.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "FFI document covers native plugins and runtime function interfaces; no general safe hot-loading or existential-plugin ABI guarantee.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Structures may extend multiple parents with generated projections/default resolution; this does not establish subtype or virtual dispatch semantics.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Type arguments and inferred implicit parameters provide polymorphism.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Option explicitly encodes absence and Sum alternatives; structural row/union narrowing not established.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F17": {
+      "support": "language",
+      "note": "Types are terms and return types can depend on input values.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Imports/namespaces plus module-mode public/private and exposed-body boundaries; import all is package controlled.",
+      "sources": [
+        "S4",
+        "S17"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Compiler borrowing optimization and FFI RC ownership; not a general user borrow-checker claim.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "MonadFinally supports cleanup, and file handles close at last reference; withFile does not force closure when the handle escapes.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Automatic reference counting supports sharing; verifiable fragment cannot create cycles and runtime has no cycle detector.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C ABI and owned/borrowed handles; compound C structs by value unsupported in inspected interface.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Option/ExceptT model absence and typed errors; IO and EAsync have error channels, distinct from panic and arbitrary foreign faults.",
+      "sources": [
+        "S4",
+        "S13",
+        "S14"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Dependent propositions/proofs with explicit axiom/trust audit; host IO safety is a separate boundary.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Tasks and async combinators exist; impure tasks cancel cooperatively, and Std.Async race/raceAll leave losing tasks running.",
+      "sources": [
+        "S11",
+        "S14"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Bounded/unbounded channels, mutexes and condition variables; default unbounded channels and lock re-entry require explicit policy.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No inspected supervision or distributed restart protocol.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Syntax quotations/macros and derivation; hygiene is automatic for quotations, not arbitrary manually assembled syntax.",
+      "sources": [
+        "S9",
+        "S16"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compile-time syntax/name inspection and attributes; MacroM has limited context access, not unrestricted semantic/runtime reflection.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Typed IO plus files/streams and platform-dependent handles; complete network/database/crypto surface not audited.",
+      "sources": [
+        "S10",
+        "S15"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Lake packages, dependency manifests, overrides and build artifacts; resolver conflict behavior must be checked for adoption.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Type diagnostics, #check/#eval, IR tracing and language server; no usability benchmark executed.",
+      "sources": [
+        "S2",
+        "S4",
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "C-backed native builds and C ABI embedding; not all deployment targets qualified.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Kernel-rechecked proposals and sandboxed untrusted proof checking are useful AI controls, not proof of intended requirements.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "Dependent propositions and executable functional values share a language, while proof checking remains distinct from intended requirements [S1,S4]. Typeclass dictionaries may carry operations and explicit laws; inference uses bounded instance search [S7,S8]. IO sequences effects without proving the host OS [S10].",
+    "implementation": "Reference counting reuses unique data but retained aliases can force copies [S2,S12]. FFI ownership tokens, initialization and unstable ABI rules are explicit obligations [S3]. Current module mode separates exported names from unfoldable bodies and compile-time dependencies [S17]; the existing ANVL Lean pin is unchanged.",
+    "strengths": "Precise type/proof goals support narrowly scoped invariant checks [S1,S4]. Quotations preserve macro hygiene [S9]; library iteration and native compilation connect specification work to ordinary programs [S12,S5]. Lake captures dependency/build inputs rather than requiring an unrelated proof-only workflow [S5].",
+    "tradeoffs": "Proof maintenance, axiom review and foreign implementations remain costs [S1,S3]. Structure inheritance is projection-based rather than OO subtyping [S16]. Impure cancellation is cooperative; blocking task waits may expand the pool [S11]. Instance selection and declaration visibility can change elaboration behavior [S8,S17].",
+    "boundary": "Worked resource counterexample: return a file handle from withFile; its surviving reference keeps the file open, so callback exit alone is not a close guarantee [S15]. Std.Async.race completion likewise leaves losing tasks alive [S14]. At the proof boundary, sortedness alone accepts an empty output unless preservation is specified [S1,S4].",
+    "alternatives": "Compare Lean proof terms with Dafny SMT obligations and independent property tests [S1]; compare explicit scoped cleanup/task ownership with RC lifetime and cooperative task cancellation [S11,S13,S15]. A proof kernel does not remove the need to test OS/FFI integration [S3,S10].",
+    "anvl_action": "B10/F24 preserves Decision 0037's test-only proof boundary; expansion needs authority [S1]. B5/F20/F25 should make escaping handles and losing-task cancellation explicit contract choices [S14,S15]. B4/F12 and B8/P02 can compare instance-search diagnostics and hygienic generated edits [S8,S9].",
+    "experiment": "Proposed B5 probe freezes acquire/use/release and race-winner traces, then injects handle escape, delayed cooperative cancellation and blocked children; compare RC-only, explicit scopes and supervised handles for cleanup/latency [S11,S14,S15]. B10 separately mutates a frozen transition theorem and its implementation to detect weakened obligations [S1]. Existing seven narrow ANVL theorems are inherited, not this pass's execution.",
+    "ai_native": "Freeze challenge statements, isolate untrusted build execution and inspect axioms before accepting generated proofs [S1,S5]. Hygienic syntax is not semantic validation: a macro rejecting literal 5 need not reject the expression 2+3 [S9]. Measure independently checked repairs, not agent-written proof volume.",
+    "open_questions": "The scoped documentary review now covers macros, instance selection, IO, concurrency, FFI and modules [S3,S8,S9,S10,S11,S17]. Distributed supervision, external library provenance and production workload/runtime costs remain target-specific qualifications. No execution, whole-program correctness certification or production toolchain upgrade occurred."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

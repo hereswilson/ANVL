@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-06",
+  "task": "LOG-005",
+  "approval": "owner-approval-accounting-and-output.json",
+  "purpose": "Remove the capacity-times-scalar-reads accounting floor without removing real work, validation or containment limits.",
+  "policy": {
+    "name": "BorrowedIndexV1",
+    "scope": "Explicitly selected reference-interpreter experiment; legacy remains the default. Not a stable profile or SSA policy.",
+    "rule": "For the existing borrowed literal/local index path only, validate the entire exact-version base and retain its depth check; charge one root element and zero payload bytes before evaluating the index. Charge the selected value at its full existing shape. All other construction, owned read/copy, call snapshot, mutation and limit ordering remains unchanged.",
+    "literal_oracle": "Existing two-byte-array/local-index fixture: 9 transitions, 12 elements, 16 bytes W32 or 24 bytes W64, 4 maximum continuations. Legacy remains 9/14/18-or-26/4.",
+    "limits": "Elements/bytes remain cumulative logical work, not physical memory. First validation/cache misses can still scan the base. Host/OS memory and wall-clock limits remain independent.",
+    "known_remaining": "Effectful/arithmetic indices and helper-call snapshots retain full charges. Do not claim the complete accounting migration or removal of physical copies. A later extension must preflight deterministic proportional materialization/COW costs before removing their covering charges."
+  },
+  "checks": [
+    "Independent exact and one-below element/byte/transition budgets and preserved base-depth rejection on both pointer widths; retain the legacy oracle.",
+    "Capacity-independent marginal scalar-read charge at 16, 256, 4096 and 65536 elements; literal returned values, unchanged SSA semantic control and existing snapshot/panic/copyback regressions.",
+    "Retain full aggregate-selection and Decision0049 repeat charges, wrong-target admission and validation outside the selected index.",
+    "Compare current preflight against a fused source candidate using literal malformed/precedence cases and the existing independent oracle. No early depth/framing return that hides later invalid UTF8.",
+    "Qualify the 8MiB candidate separately from metering: combined channels, exact/one-over cap, short writes, 4KiB streaming, valid maximum outputs and actual two-host containment.",
+    "Measure runtime/allocations/peak memory independently of logical counters on bound source/binary inputs. Stop rather than relabel a resource-limited run as success."
+  ],
+  "worker_check": "After focused correctness, temporarily select BorrowedIndexV1 and 8MiB output in the private worker, reusing part14's 32B elements/64B logical bytes/32M transitions. Keep native 1GiB/60s/one task and all other admission/compilation limits unchanged. Run the existing 128-record single-group contained-worker/actual-CLI pair once per host, then one Ubuntu 4096-group capacity probe with independent expected output. Do not change the CLI default output cap: these small-output pairs qualify a subset only, not the 8MiB launcher. Preserve the first failing capacity receipt, no limit increase/retry. Archive candidate source/binaries and restore normal worker source, then rebuild normal binaries for the retained kernel/runtime changes.",
+  "promotion": "Only keep candidates supported by correctness and measured benefit. No stable default, native implementation, release or LOG005 closure follows from this batch alone.",
+  "stop_reopen": "Stop a candidate on semantic/validation/failure-order regressions or material memory/time regressions. Reopen broader accounting only with explicit copy/materialization rules and discriminating failing tests. Reuse parts11-17; do not repeat broad literature/profiling.",
+  "research_reused": [
+    "alpha-research.md",
+    "live-cli/capacity-envelope-part16-results.json",
+    "https://docs.wasmtime.dev/api/wasmtime/struct.Config.html#method.operator_cost",
+    "https://docs.wasmtime.dev/api/wasmtime/trait.ResourceLimiter.html",
+    "https://simdjson.github.io/simdjson/md_doc_2parse__many.html",
+    "https://www.rfc-editor.org/rfc/rfc8259.html#section-7"
+  ]
+}

@@ -72,14 +72,6 @@ foreach ($mutation in @('runner', 'uname', 'rustc', 'worker', 'qemu', 'private',
     Reject { Assert-AnvlNativeArchitecture -Manifest $bad -ExpectedHost aarch64 -Commit $commit } "Architecture mutation escaped: $mutation"
 }
 
-if ($RecordedEvidenceOnly) {
-    $record = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'implementation-results.json') | ConvertFrom-Json
-    Assert-AnvlImplementationRecord -Record $record -RepositoryRoot $repoRoot
-    Test-AnvlPortabilityWorkflow -Path $workflow
-    Write-Output 'Recorded M2-006 implementation, workflow controls, native ARM64 run, four-cell matrix, containment campaign, independent verifier, and eight artifact digests are current.'
-    exit 0
-}
-
 $runRoot = Join-Path $repoRoot ('target/m2-portability-test-' + [Guid]::NewGuid().ToString('N'))
 $null = New-Item -ItemType Directory -Path $runRoot
 try {
@@ -132,8 +124,53 @@ try {
     $bad[0].oracles.wasmi = 'sha256:' + ('b' * 64)
     Reject { Test-AnvlCrossingMatrix -Commit $commit -BuildPair $pair -Results $bad } 'Reduced oracle agreement escaped.'
 
+    $workflowText = Get-Content -Raw -LiteralPath $workflow
+    $tail = [regex]::Match($workflowText, '(?ms)^          (\$containment = Get-ChildItem.*?)(?=^          \./experiments/portable-hardware-001/implementation-check.ps1)')
+    Require $tail.Success 'Missing workflow normalization stage.'
+    $normalize = [scriptblock]::Create($tail.Groups[1].Value.Replace('          ', ''))
+    foreach ($case in @(
+        @{ name='failed'; status='failed'; count=24; reject=$true },
+        @{ name='short'; status='passed'; count=23; reject=$true },
+        @{ name='passed'; status='passed'; count=24; reject=$false }
+    )) {
+        $caseRoot = Join-Path $runRoot "normalize-$($case.name)"
+        $bundle = Join-Path $caseRoot 'target/m2-verify'
+        $null = New-Item -ItemType Directory -Force -Path $bundle
+        [ordered]@{ schema='anvl-arm-containment-results/1'; status=$case.status; record_count=$case.count } |
+            ConvertTo-Json | Set-Content -LiteralPath (Join-Path $bundle 'arm-containment.json') -Encoding utf8NoBOM
+        $rejected = $false
+        Push-Location $caseRoot
+        try {
+            try { & $normalize }
+            catch {
+                Require ($_.Exception.Message -ceq 'ARM containment subclaim failed closed.') 'Unexpected normalization failure.'
+                $rejected = $true
+            }
+        } finally { Pop-Location }
+        Require ($rejected -eq $case.reject) "Wrong normalization outcome: $($case.name)"
+        $normalized = Join-Path $bundle 'remote-result.json'
+        if ($case.reject) {
+            Require (-not (Test-Path -LiteralPath $normalized)) 'Failed containment published an agreement record.'
+        } else {
+            $value = Get-Content -Raw -LiteralPath $normalized | ConvertFrom-Json
+            Require ($value.status -ceq 'four-cell-semantic-component-and-containment-agreement' -and
+                $value.containment_status -ceq 'passed') 'Valid containment did not publish the expected agreement record.'
+        }
+    }
+
     Test-AnvlPortabilityWorkflow -Path $workflow
-    Write-Output 'M2-006 controller tests passed: native-identity, artifact-binding, semantic-build, four-cell crossing, oracle, workflow-permission, and mutation controls.'
+    Write-Output 'M2-006 local controller tests passed: synthetic native-identity/artifact/matrix/oracle controls and real workflow normalization for failed, short and passed containment receipts; no native ARM execution.'
 } finally {
-    Remove-Item -Recurse -Force -LiteralPath $runRoot
+    $resolvedRunRoot = [IO.Path]::GetFullPath($runRoot)
+    $expectedPrefix = [IO.Path]::GetFullPath((Join-Path $repoRoot 'target/m2-portability-test-'))
+    Require ($resolvedRunRoot.StartsWith($expectedPrefix, [StringComparison]::Ordinal) -and
+        $resolvedRunRoot -cmatch '[0-9a-f]{32}$') 'Unsafe portability-test cleanup path.'
+    Remove-Item -Recurse -Force -LiteralPath $resolvedRunRoot
+}
+
+if ($RecordedEvidenceOnly) {
+    $record = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'implementation-results.json') | ConvertFrom-Json
+    Assert-AnvlImplementationRecord -Record $record -RepositoryRoot $repoRoot
+    Write-Output 'Historical M2-006 implementation/revision, ARM64/four-cell/containment result and eight artifact digests verified; current local workflow controls passed, not a fresh native campaign.'
+    exit 0
 }

@@ -1,0 +1,221 @@
+{
+  "id": "oberon",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Oberon-07 report plus Project Oberon system/compiler; not Oberon-2 or later dialect unions.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.constants",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "VAR/CONST, nested scopes, IF/CASE and recursive procedures are specified; boolean operators short circuit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "absent",
+      "note": "RETURN appears only as a procedure's final result clause, not a general early-return statement.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "WHILE, REPEAT and integer FOR support nesting; BY is a constant increment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break",
+        "F02.continue",
+        "F02.goto",
+        "F02.loop_else"
+      ],
+      "support": "absent",
+      "note": "The complete Oberon-07 statement grammar has none of these constructs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Records and pointer-mediated recursive structures are supported.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Fixed arrays can nest; open-array formals accept array arguments.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice",
+        "F04.dynamic_array"
+      ],
+      "support": "unknown",
+      "note": "Open-array parameters alone do not establish slicing or growable contiguous storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "language",
+      "note": "SET represents a bounded integer universe, not an arbitrary generic hash set.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "language",
+      "note": "Procedure variables accept compatible nonlocal procedures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "absent",
+      "note": "Procedure values do not capture a nested procedure's local environment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility",
+        "F10.opaque_types",
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Modules export marked names and record fields; clients can use opaque representations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F13.checked_downcast"
+      ],
+      "support": "language",
+      "note": "Record extension and type tests/guards support restricted subtype operations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F15.generic_types"
+      ],
+      "support": "absent",
+      "note": "Oberon-07 grammar lacks type-bound method and generic-type declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "VAR parameters provide caller-variable access; this is not an alias-prevention proof.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "Project Oberon traces heap roots; imported system modules determine the runtime environment.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F22.unsafe_boundary"
+      ],
+      "support": "language",
+      "note": "SYSTEM exposes implementation-dependent low-level operations beyond ordinary type guarantees.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "Project Oberon provides filesystem/driver modules; these are system components, not core syntax.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_loading"
+      ],
+      "support": "tooling",
+      "note": "Project Oberon loader resolves module imports/relocation; safe hot-state migration is not implied.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "The Project Oberon compiler emits its documented RISC target's machine code; not universal target qualification.",
+      "sources": [
+        "S4"
+      ]
+    }
+  ]
+}

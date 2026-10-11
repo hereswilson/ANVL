@@ -1,0 +1,362 @@
+{
+  "id": "dhall",
+  "name": "Dhall",
+  "version_scope": "Rolling Dhall standard/tutorial/safety material and Haskell implementation documentation; GHC 9.12.2 runtime reference is a selected host example, not every interpreter. Rolling standard additions are not certified across released implementations. No implementation executed.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language overview",
+      "url": "https://dhall-lang.org/",
+      "inspected": "Typed configuration, imports and host integration goals.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Language tour",
+      "url": "https://docs.dhall-lang.org/tutorials/Language-Tour.html",
+      "inspected": "Functions, records/unions/options, import hashes, diagnostics and recursion rejection.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Safety guarantees",
+      "url": "https://docs.dhall-lang.org/discussions/Safety-guarantees.html",
+      "inspected": "Restricted imports, transitive CORS, semantic hashes, totality and pathological finite evaluation warning.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Built-in types",
+      "url": "https://docs.dhall-lang.org/references/Built-in-types.html",
+      "inspected": "Primitive types, typed lists/options and record/union forms.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "JSON/YAML generation",
+      "url": "https://docs.dhall-lang.org/tutorials/Getting-started_Generate-JSON-or-YAML.html",
+      "inspected": "Typed configuration to host data export; no host application correctness claim.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Language semantics and implementation freedom",
+      "url": "https://github.com/dhall-lang/dhall-lang/blob/master/standard/README.md",
+      "inspected": "Expression/type forms, explicit type abstraction, normalization judgments, interchangeable data representations and implementation-specific marshalling.",
+      "limits": "Rolling standard, not a proof audit or implementation-conformance result."
+    },
+    {
+      "id": "S7",
+      "title": "Import resolution and semantic cache contract",
+      "url": "https://github.com/dhall-lang/dhall-lang/blob/master/standard/imports.md",
+      "inspected": "Duplicate-import consistency, cycle rejection, remote/local and CORS boundaries, normalized cache encoding and hash failure rules.",
+      "limits": "Selected formal rules, not executed importer or cache-security tests."
+    },
+    {
+      "id": "S8",
+      "title": "Haskell implementation and tool suite",
+      "url": "https://github.com/dhall-lang/dhall-haskell",
+      "inspected": "GHC build variants, native distributions, LSP/export tooling, integration tests and profiling workflow.",
+      "limits": "Current repository documentation; no build, compiler-pin or runtime qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Selected GHC runtime memory controls",
+      "url": "https://downloads.haskell.org/ghc/9.12.2/docs/users_guide/runtime_control.html",
+      "inspected": "Generational copying/compaction options, heap limits and post-limit exception-handler allocation quota.",
+      "limits": "Conditional on the GHC-built implementation/configuration; not a language-wide Dhall collector or process-RSS guarantee."
+    },
+    {
+      "id": "S10",
+      "title": "Integration alternatives",
+      "url": "https://docs.dhall-lang.org/howtos/How-to-integrate-Dhall.html",
+      "inspected": "Native bindings versus external format converters versus pure text rendering; higher-order functions need native integration.",
+      "limits": "Documents alternatives, not equal maturity or security of all host bindings."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed let bindings, functions, arithmetic and conditionals.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Terminating folds replace unrestricted recursion/loops.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Typed records/unions and explicit handling of alternatives.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Typed lists/records; not mutable arrays and every general container.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Text/interpolation and exporters; rolling standard also describes Bytes, not a general regex/packing library or every release's delivery.",
+      "sources": [
+        "S2",
+        "S5",
+        "S6",
+        "S7"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Natural/Integer/Double values; no universal numeric precision/vector claim.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "First-class typed functions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Folds/building typed lists; no suspended effectful generators.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Curried/record arguments; record completion fills defaults under a declared schema. No general variadic call mechanism claimed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Function/record composition, not mutable object classes.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Named function fields and record projection; not mutable methods or extension-method resolution.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Explicit typed function/record interfaces; no automatic type-class search claimed.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "First-class function selection; native integration is needed to call functions from the host, unlike plain JSON export.",
+      "sources": [
+        "S1",
+        "S2",
+        "S10"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Record merge, override and completion support composition, not mutable class inheritance.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Polymorphic typed functions/lists are part of the configuration calculus.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Structural records, unions and explicit Optional values.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type-level abstraction exists; do not equate it with unrestricted dependent theorem proving.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Local/remote imports and lexical binding compose configuration.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Immutable pure values prevent mutation; no borrow-based application lifetime checking.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F20": {
+      "support": "not_applicable",
+      "note": "Application resource handles/raw pointers are not configuration-language facilities.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Haskell implementation uses its GHC runtime's managed heap; collector configuration varies. Other interpreters need separate accounting.",
+      "sources": ["S8", "S9", "S10"]
+    },
+    "F22": {
+      "support": "not_applicable",
+      "note": "Application resource handles/raw pointers are not configuration-language facilities.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Optional/union modeling and import alternatives; valid pure evaluation differs from recoverable host runtime failures.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Restricted effects and checked schemas; importer authority and resource budgets still matter.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "not_applicable",
+      "note": "Application task/channel/supervision contracts are outside the total configuration evaluator.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "not_applicable",
+      "note": "Application task/channel/supervision contracts are outside the total configuration evaluator.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F27": {
+      "support": "not_applicable",
+      "note": "Application task/channel/supervision contracts are outside the total configuration evaluator.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Typed functions compute configuration; not unrestricted executable compiler plugins.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F29": {
+      "support": "not_applicable",
+      "note": "Runtime object reflection is outside the configuration data model.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Import file/HTTP/environment data and export configuration; application host APIs remain outside.",
+      "sources": [
+        "S2",
+        "S3",
+        "S5"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Normalized-expression hashes pin imports and verify cache hits; duplicate paths must remain consistent within one resolution. Not a version solver.",
+      "sources": [
+        "S2",
+        "S3",
+        "S7"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Type/normalization/hash tools, REPL, Haskell LSP/doc/export packages; exact editor behavior remains unqualified.",
+      "sources": [
+        "S2",
+        "S3",
+        "S5",
+        "S8"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native bindings, external converters and pure renderers are distinct embedding paths; not a general application backend.",
+      "sources": [
+        "S1",
+        "S5",
+        "S10"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Typed normalization and semantic identity support reviewable changes; machine resource bounds are separate.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "A deliberately restricted typed functional configuration language trades unrestricted computation for normalization and early schema checking.",
+    "implementation": "The standard separates import/type/normalization judgments from host representations [S6]. Import resolution rejects cycles, checks transitive authority conditions and validates cached hashes; an unhashed import need not already be normalized [S7]. Haskell builds use a GHC-managed heap; totality does not imply bounded allocation [S8,S9].",
+    "strengths": "Canonical meaning and explicit import identity are useful ingredients for auditable agent-produced configuration.",
+    "tradeoffs": "The restricted calculus cannot replace a general-purpose application language. Totality is a mathematical termination property, not an affordable time/memory bound.",
+    "boundary": "A total expression may still exhaust practical resources [S3]. A normalized hash verifies expression identity, not permission to deploy its settings. Two reads of one canonical import must agree or resolution fails; neither a warm cache nor valid types waive that rule [S7].",
+    "alternatives": "Compare schema-validated JSON with typed total expressions and Nix's more powerful lazy build language. Simpler data may win when configuration computation is unnecessary.",
+    "anvl_action": "B6/B8/B9: test a restricted configuration/policy boundary, canonical semantic identity and explicit imports under F24/F31/F34; do not constrain ANVL's whole runtime to total computation.",
+    "experiment": "Unrun B6/B8/B9 proposal: independently specified configs, cold/warm imports, one changed duplicate import, corrupted cache bytes, remote-to-local attempts and expensive terminating expressions. Compare schema-only data versus typed expressions; reject wrong values/authority before measuring repair effort, latency and peak memory. Freeze interpreter/version and enforce external budgets rather than assuming totality supplies them.",
+    "ai_native": "Hypothesis: typed normalized configuration makes reviews and safe rewrites more deterministic. Compare token/repair cost against ordinary schema validation and include valid-but-dangerous values.",
+    "open_questions": "The scoped standard/host/tooling review is documented. Cross-implementation conformance, selected binary resource cutoffs, importer enforcement and rolling-standard feature delivery remain unexecuted qualification questions; no proof audit or host-binding equivalence claim."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

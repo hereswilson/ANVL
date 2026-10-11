@@ -1,0 +1,89 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part12",
+  "status": "same_result_baseline_and_post_cache_attribution_complete",
+  "plan": "experiments/log-cli-001/live-cli/post-cache-plan.json",
+  "conclusion": "Seconds for6272 input bytes is still a major absolute performance gap, not a successful production latency target. Existing Python batch semantics demonstrate millisecond-scale parsing/aggregation/rendering on this machine. Current reference execution remains costly after the successful part11 optimization; fixed compilation alone does not explain128-record time.",
+  "oracle_baseline": {
+    "implementation": "Existing oracle.py analyze+render with Python/C standard-library JSON; no replacement parser or new dependency. Input/output hashes exactly match ANVL2/128-record measurements; mixed-group literal and duplicate-key rejection controls plus26 existing oracle tests pass on both hosts.",
+    "method": "One warmup, five blocks of64 calls and three fresh subprocesses per input/host. Warm figures are medians of per-block mean call times, not individual-call percentiles. Input construction excluded; analyze+render included. Fresh-process time includes Python imports, stdin/output and the measurement wrapper. Same physical Windows/WSL machine, not independent hardware.",
+    "rows": [
+      {"host":"windows","records":2,"input_bytes":98,"warm_median_ms":0.0459734375,"warm_block_range_ms":[0.026403125,0.0522921875],"cold_median_ms":431.2313,"cold_range_ms":[402.8141,1368.2569]},
+      {"host":"windows","records":128,"input_bytes":6272,"warm_median_ms":1.581428125,"warm_block_range_ms":[1.3113859375,1.9369171875],"cold_median_ms":427.0261,"cold_range_ms":[140.5026,987.6353]},
+      {"host":"linux","records":2,"input_bytes":98,"warm_median_ms":0.023527640625,"warm_block_range_ms":[0.021609,0.026348546875],"cold_median_ms":107.517617,"cold_range_ms":[98.540224,116.468354]},
+      {"host":"linux","records":128,"input_bytes":6272,"warm_median_ms":1.11006121875,"warm_block_range_ms":[1.08516940625,1.267129703125],"cold_median_ms":112.465788,"cold_range_ms":[100.624490,126.551094]}
+    ],
+    "limits": "A practical full-contract batch semantic baseline, not optimized native code or an equivalent whole product: retains the input, has no ANVL compilation/admission/cumulative charges/native containment, and is not streaming-memory qualified. Do not present a direct language-speed ratio or copy this warm timing as the current whole-CLI budget. Cold Windows variation is material and not discarded."
+  },
+  "anvl_measurement": {
+    "method": "Fresh uninstrumented and instrumented contained Ubuntu W64 worker, one execution each on2 and128 identical49-byte records; phase timers and part10 walkers/copy counters reused. Part11 actual CLI7.714s/14.250s remains dated evidence, not this batch's command measurement. No additional measurement required because ranking is clear.",
+    "rows": [
+      {"records":2,"baseline_worker_ms":1581,"probed_worker_ms":1317,"supervisor_ms":1547,"compile_ms":1022.098217,"admit_setup_ms":15.484249,"run_with_host_ms":269.997988,"output_validation_ms":0.005697,"worker_remainder_ms":9.531747,"peak_cgroup_bytes":234864640},
+      {"records":128,"baseline_worker_ms":9612,"probed_worker_ms":9286,"supervisor_ms":9498,"compile_ms":986.552193,"admit_setup_ms":7.890739,"run_with_host_ms":8284.82782,"output_validation_ms":0.006195,"worker_remainder_ms":6.988983,"peak_cgroup_bytes":234786816}
+    ],
+    "intervals": "Compile covers frontend/internal graph compilation, not native code emission. Admission/setup precedes Interpreter.run_with_host; run includes synchronous host and request/response checks. Output validation follows run. Worker remainder includes source/argument setup and destruction, not pure startup. Same-invocation supervisor minus rounded worker time is230/212ms and includes launcher/reaping overhead; it is not a separately instrumented startup phase.",
+    "perturbation": "Probed worker is faster than baseline in this single pair despite added counters: run-to-run variation masks instrumentation cost. Never claim an instrumentation speedup or infer portable rates. Percentages describe the instrumented interval only, not uninstrumented CPU shares.",
+    "bounds": "Temporary32B value-elements/64B value-bytes/32M transitions, unchanged other budgets and1GiB/60s/one-task/output1MiB native containment. All four temporary sources restored exactly; normal Windows/Linux binaries never replaced. No normal-profile128-record capacity approval."
+  },
+  "remaining_hot_path_128": {
+    "runtime_ms": 8284.82782,
+    "shape_ms": 1223.324088,
+    "target_ms": 1063.491443,
+    "affinity_ms": 1012.94521,
+    "three_walkers_ms": 3299.760741,
+    "three_walkers_percent": 39.8289597888,
+    "copy_on_write_ms": 2231.353904,
+    "copy_on_write_percent": 26.9330148131,
+    "selected_other_copies_ms": 24.11615,
+    "unattributed_runtime_ms": 2729.597025,
+    "shape_visits": 154413888,
+    "target_visits": 154405674,
+    "affinity_visits": 148231117,
+    "total_visits": 457050679,
+    "dated_part10_total_visits": 6189010144,
+    "visits_reduction_percent": 92.6151247394,
+    "shape_cache_hits": 77963,
+    "shape_cache_lookups": 80181,
+    "shape_cache_hit_percent": 97.2337586211,
+    "copy_buckets": [
+      {"root":"array65536","cow_calls":129,"direct_slots":8454144,"ms":115.331548},
+      {"root":"array4096","cow_calls":139,"direct_slots":569344,"ms":2116.022356}
+    ],
+    "interpretation": "About95% of measured COW time is in4096-element aggregates, which include nested group storage; the bucket also contains other arrays, so do not attribute every call to groups. Only one service is active in this fixture but source reserves4096 groups and65536 line bytes. Generic expanded values and whole-capacity operations remain promising structural suspects. Counts are measured; a compact/native layout's benefit remains a hypothesis.",
+    "limits": "Cache counts cover owned/shared indexed shape/target facts, not affinity-cache hit rate. Invalidation events track the old owned entry, not all shared invalidations. Direct copied slots exclude nested size and are not bytes. Selected copy sites are not exhaustive. Unattributed time includes dispatch/bookkeeping, unmeasured allocations/copies, I/O and instrumentation; it has not been independently assigned to one cause. Logical charged5B elements are not457M physical visits."
+  },
+  "checks": {
+    "oracle": "26 oracle tests on each host and two literal measurement-route controls pass; all timed output/exit/error checks pass.",
+    "runtime": "67 Linux runtime tests pass, including4 disposable instrumentation tests. Before hooks,3 counter tests fail on missing visits/hits and the direct-copy-helper test passes. After a test-only iterator spelling correction requested by clippy, all4 probe tests rerun successfully and strict runtime/lib/tests lint passes. Initial lint log retained; no threshold or expected behavior relaxed.",
+    "integration": "Two baseline and two probed workers pass exact literal/Python output, typed return0, host counts, logical work, output flush, native completion/reaping and silent bare/forged bypass. Full worker fields excluding elapsed/new diagnostics match fresh baseline and dated part11; no behavioral requalification beyond this scope.",
+    "checker": "For each input, saved-data replay rejects missing probe, missing hit, wrong visit count, missing phase and phase-overflow faults. These10 checker rejections are not10 compiler mutants. Source review verifies disjoint phase placement; timing consistency does not prove a profiler has zero overhead.",
+    "restoration": "Four production sources restore exact pre-batch hashes, retaining part11 optimization; both normal worker hashes unchanged. No rebuild or rerun of unchanged full campaigns is needed to repair documentation."
+  },
+  "recommendation": {
+    "one_next_experiment": "Prioritize a bounded end-to-end optimized-execution feasibility slice for a representative actual log kernel through the already approved backend direction, with compact typed aggregate storage as an explicit comparison requirement. First identify missing source/SSA/lowering obligations; retain the reference engine and independent oracle for exact differential checks. This is a recommendation for the next authorized slice, not permission to start M3 or change LOG005 acceptance/goal order in this batch.",
+    "why": "Startup-only caching could help2-record commands but cannot address the dominant128-record runtime. Even hypothetical removal of all currently timed validators and copies leaves about2.73s of this instrumented execution mix; this is an Amdahl-style diagnostic, not a hard lower bound or a speed forecast. Another isolated cache or buffer microbenchmark cannot prove millisecond-scale whole-program execution.",
+    "route": "Reuse Decision0044 direct LLVM from verified Core SSA, retain existing M2 Wasm and reference/SSA routes under their established gates. No backend reselection or invented native support. Include layout lifetime and boundary conversion costs so part9's packed-conversion loss is not ignored. No shortcut to unsafe ownership, weaker validation, fewer accepted JSON features or a handwritten native kernel presented as compiled ANVL.",
+    "stop_reopen": "No further profiling in this batch. No compiled-path speed claim until the actual source slice runs and passes behavior/memory/time checks. If its prerequisites exceed the bounded slice or require new ABI/semantic/host authority, report them before implementation. Keep hostile/group-distribution/stable-profile/backend/A1/P03/fullLOG005 gates open."
+  },
+  "provenance": {
+    "summary": "target/post-cache-part12/summary.json",
+    "summary_sha256": "91387d86300e13982108434d12c58026dc568ba409cc58210f2141425d3a785d",
+    "verification": "target/post-cache-part12/verified.json",
+    "verified_worker_archived_bindings": 808,
+    "verified_oracle_source_archives": 8,
+    "normal_linux_sha256": "782f6242592b45c2b166225163cce8ca35824a38f98b1d1efde45e72a37e5edd",
+    "normal_windows_sha256": "300229a40116962bb666238790061df539895b87deba6afc057ef67f8b3eabe1",
+    "availability": "Detailed source/binary archives and raw logs are local target artifacts, not committed portable evidence. The updated reusable profiler targets post-part11 storage; reproduce historical part10 with its archived script, not the updated script. No commit/push."
+  },
+  "reproduction": [
+    "python -B -m unittest discover -s experiments/log-cli-001 -p test_oracle.py; python -B experiments/log-cli-001/live-cli/oracle_timing.py <new-oracle-directory> (use python3 on Ubuntu)",
+    "python -B experiments/log-cli-001/live-cli/runtime_attribution.py prepare --root <fresh-root>",
+    "Ubuntu: cargo test --release --locked --offline --target-dir target/runtime-attribution-part10/linux-build -p anvl-runtime --lib diagnostic_attribution -- --nocapture (expected three missing-hook failures before instrumentation)",
+    "Ubuntu: cargo build --release --locked --offline --target-dir target/runtime-attribution-part10/linux-build -p anvl-host --example anvl-log-worker",
+    "Ubuntu: python3 -B experiments/log-cli-001/live-cli/runtime_attribution.py run --root <fresh-root> --worker target/runtime-attribution-part10/linux-build/release/examples/anvl-log-worker --variant baseline",
+    "python -B experiments/log-cli-001/live-cli/runtime_attribution.py instrument --root <fresh-root>; Ubuntu cargo test with same target-dir -p anvl-runtime --lib --tests, then cargo clippy --release --locked --offline with same target-dir -p anvl-runtime --lib --tests -- -D warnings; rebuild worker and run --variant probed",
+    "python -B experiments/log-cli-001/live-cli/runtime_attribution.py compare --root <fresh-root>; always restore --root <fresh-root> even if comparison fails; verify --root <fresh-root> checks saved required logs/receipts plus exact source/binary restoration. Python versions and source/toolchain pins are in archives. Do not repeat measurements to repair documentation."
+  ],
+  "process": "Ponytail reused the oracle/profiler/supervisor instead of adding a parser or profiler framework. Separate Cargo build cache still rebuilt host/dev dependencies (159s baseline,82s probe); this is measurement setup cost, not ANVL compile latency. Future bounded probes should reuse matching archived baseline binaries and group builds before lint where safe, without weakening provenance or sharing a concurrently-mutated worker. Historical research/support/task counters and app goal unchanged.",
+  "documentation": "experiments/log-cli-001/live-cli/post-cache-documentation.json"
+}

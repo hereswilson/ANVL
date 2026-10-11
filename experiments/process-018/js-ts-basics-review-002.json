@@ -1,0 +1,1047 @@
+{
+  "id": "js-ts-basics-review-002",
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "status": "frozen_for_root_cross_review",
+  "writer": "/root/campaign_js_ts_basics",
+  "designated_reviewer": "/root; separate-agent cross-review, not independent external expertise",
+  "started_at_utc": "2026-10-03T14:49:03Z",
+  "ended_at_utc": "2026-10-03T14:56:55Z",
+  "elapsed_seconds": 472,
+  "time_basis": "First observed clock after initial local-file reading through receipt preparation; excludes unmeasured initial setup and subsequent receipt parsing/root review. Not a wall-clock estimate from model tokens.",
+  "scope": {
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "families": [
+      "F01",
+      "F02"
+    ],
+    "questions_per_language": 28,
+    "cells": 56,
+    "work": "Review every frozen F01/F02 question, including all inherited claims, with documentary source/limit corrections. Not a whole-language review, runtime conformance claim or campaign completion.",
+    "owned_files": [
+      "research/language-matrix/details/javascript.json",
+      "research/language-matrix/details/typescript.json",
+      "experiments/process-018/js-ts-basics-review-002.json"
+    ]
+  },
+  "versions": {
+    "ecmascript": "Live multipage index inspected 2026-10-03 displays Draft ECMA-262 / October 3, 2026; ECMAScript 2027 (18th-edition draft). Search cache separately returned October 1; opened live page governs. No spec commit hash was obtained.",
+    "typescript": "Rolling official handbook/configuration documentation inspected 2026-10-03; no current compiler binary version qualified. Initialization introductions are explicitly TypeScript 2.0 and 2.7 release-note scopes. Design-goals wiki displays last edit 2020-02-26.",
+    "webkit": "Michael Saboff, ECMAScript 6 Proper Tail Calls in WebKit, 2016-05-23, with Safari Technology Preview Release 4 in its Summary. Historical implementation only.",
+    "host": "No browser, Node or TypeScript compiler executed by this worker. Parent's separately preregistered Node v24.19.0/Python comparison is outside this documentary receipt. Existing detail host entries are preserved, not requalified.",
+    "adoption": "Draft or handbook inclusion does not establish every deployed engine, compiler target or ANVL adoption."
+  },
+  "counts": {
+    "javascript": {
+      "inherited_revalidated": 17,
+      "new_classifications": 10,
+      "new_investigated_unknown": 1,
+      "final": {
+        "language": 20,
+        "partial": 2,
+        "absent": 5,
+        "unknown": 1
+      }
+    },
+    "typescript": {
+      "inherited_revalidated": 16,
+      "new_classifications": 11,
+      "new_investigated_unknown": 1,
+      "final": {
+        "language": 21,
+        "partial": 2,
+        "absent": 4,
+        "unknown": 1
+      }
+    },
+    "total": {
+      "inherited_revalidated": 33,
+      "new_classifications": 21,
+      "investigated_unknowns": 2,
+      "reviewed_cells": 56,
+      "classification_label_changes_to_inherited": 0,
+      "substantive_inherited_scope_corrections": 2
+    },
+    "meaning": "Counts measure this reviewed packet only. Every inherited classification label is retained but its evidence/note was inspected and usually split or expanded. Thirty-one inherited cells are revalidated with scope details; two TypeScript cells correct unqualified execution wording."
+  },
+  "question_outcomes": [
+    {
+      "id": "F01.mutable_binding",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5",
+          "D6"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D3",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.immutable_binding",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5",
+          "D6"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_corrected_runtime_enforcement_scope",
+        "sources": [
+          "D3",
+          "D4",
+          "S5",
+          "D15"
+        ]
+      }
+    },
+    {
+      "id": "F01.lexical_scope",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D6",
+          "D8",
+          "D9"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D3",
+          "D4",
+          "D6",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.dynamic_scope",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "D5",
+          "D6",
+          "D9"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "D4",
+          "D7",
+          "D8",
+          "D14",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.shadowing",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5",
+          "D6"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D3",
+          "D7"
+        ]
+      }
+    },
+    {
+      "id": "F01.definite_initialization",
+      "javascript": {
+        "before": "partial",
+        "after": "partial",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5",
+          "D6"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "partial",
+        "review": "new_classification",
+        "sources": [
+          "D3",
+          "D10",
+          "D11",
+          "D15",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.constants",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "D5",
+          "D9"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D13"
+        ]
+      }
+    },
+    {
+      "id": "F01.conditionals",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5",
+          "D7"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D7",
+          "D5",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.short_circuit",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D7"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D5",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.direct_functions",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D7",
+          "D8",
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S9",
+          "S5",
+          "D5",
+          "D6"
+        ]
+      }
+    },
+    {
+      "id": "F01.early_return",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D7",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.recursion",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D8",
+          "D7",
+          "D6"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S9",
+          "S5",
+          "D6",
+          "D5"
+        ]
+      }
+    },
+    {
+      "id": "F01.assignment_expression",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D7"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D5",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F01.evaluation_order",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D7"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "D5",
+          "S5",
+          "D15"
+        ]
+      }
+    },
+    {
+      "id": "F02.while",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S6"
+        ]
+      }
+    },
+    {
+      "id": "F02.do_while",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S6"
+        ]
+      }
+    },
+    {
+      "id": "F02.for_counted",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S6"
+        ]
+      }
+    },
+    {
+      "id": "F02.for_each",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_corrected_target_scope",
+        "sources": [
+          "S6",
+          "D12",
+          "D15"
+        ]
+      }
+    },
+    {
+      "id": "F02.infinite_loop",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "language",
+        "review": "new_classification",
+        "sources": [
+          "S6"
+        ]
+      }
+    },
+    {
+      "id": "F02.break",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2",
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S6",
+          "D7"
+        ]
+      }
+    },
+    {
+      "id": "F02.continue",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2",
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S6",
+          "D7"
+        ]
+      }
+    },
+    {
+      "id": "F02.labeled_exit",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D5",
+          "D8"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "D7",
+          "D6"
+        ]
+      }
+    },
+    {
+      "id": "F02.loop_value",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "S2",
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "S6",
+          "D7"
+        ]
+      }
+    },
+    {
+      "id": "F02.tail_calls",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "partial",
+        "review": "new_classification",
+        "sources": [
+          "D8",
+          "D10"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "partial",
+        "review": "new_classification",
+        "sources": [
+          "D6",
+          "D9",
+          "S5",
+          "D15"
+        ]
+      }
+    },
+    {
+      "id": "F02.nested_loops",
+      "javascript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S2",
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "language",
+        "after": "language",
+        "review": "inherited_revalidated_scope_expanded",
+        "sources": [
+          "S6",
+          "D3",
+          "D15"
+        ]
+      }
+    },
+    {
+      "id": "F02.loop_else",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "S6"
+        ]
+      }
+    },
+    {
+      "id": "F02.loop_contracts",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "unknown",
+        "review": "newly_investigated_unresolved",
+        "sources": [
+          "S2"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "unknown",
+        "review": "newly_investigated_unresolved",
+        "sources": [
+          "S6",
+          "S5"
+        ]
+      }
+    },
+    {
+      "id": "F02.goto",
+      "javascript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "D5"
+        ]
+      },
+      "typescript": {
+        "before": "unreviewed",
+        "after": "absent",
+        "review": "new_classification",
+        "sources": [
+          "D7"
+        ]
+      }
+    }
+  ],
+  "preservation": {
+    "outside_packet_claims": "In-memory comparison with pre-edit JSON confirms every non-F01/F02 claim unchanged in both files.",
+    "inherited_source_entries": "All original S records are untouched and every original D entry is preserved. New source entries distinguish newly inspected sections from historical inspection scopes.",
+    "files_scope": "No other owner, generator, generated view, probe, source code, specification or task record written by this worker."
+  },
+  "source_work": {
+    "reused_ids": {
+      "javascript": [
+        "S2"
+      ],
+      "typescript": [
+        "S5",
+        "S6",
+        "S9"
+      ]
+    },
+    "new_ids": {
+      "javascript": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10"
+      ],
+      "typescript": [
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15"
+      ]
+    },
+    "reuse_rationale": "JavaScript S2 / TypeScript S6 retain their exact inherited iteration/abrupt-completion scope. New section-qualified statement sources cover bindings, labels and branch/return grammar beyond that historical inspection. Function/tail sources supplement older method/parameter-only scope. The common ECMAScript/WebKit source pack is shared conceptually but source IDs remain local to each language file.",
+    "inspection_index": [
+      {
+        "sources": [
+          "javascript:S2",
+          "typescript:S6"
+        ],
+        "sections": "14.7 grammar; 14.7.1.1 LoopContinues; 14.7.2.2 DoWhileLoopEvaluation; 14.7.3.2 WhileLoopEvaluation; 14.7.4.2-14.7.4.4 counted/unconditional loops and per-iteration environments; 14.7.5 for-in/of syntax and for-in iterator next."
+      },
+      {
+        "sources": [
+          "javascript:D5",
+          "typescript:D7"
+        ],
+        "sections": "14 Statement/Declaration grammar; 14.2 early errors and BlockDeclarationInstantiation; 14.3.1 early errors, runtime initialization, required const initializer; 14.3.2 var; 14.6 if; 14.8 continue; 14.9 break; 14.10 return/finally note; 14.11 with/strict rejection; 14.12 switch; 14.13 labelled statements and explicit no-goto note."
+      },
+      {
+        "sources": [
+          "javascript:D6",
+          "typescript:D4"
+        ],
+        "sections": "9.1.1.1.2-9.1.1.1.6 binding creation/read/write/initialization; 9.1.2.1 GetIdentifierReference; 9.1.2.2-9.1.2.4 environment construction and function captured [[Environment]]."
+      },
+      {
+        "sources": [
+          "javascript:D7",
+          "typescript:D5"
+        ],
+        "sections": "13.3.6 EvaluateCall; 13.3.8.1 ArgumentListEvaluation; 13.3.9 optional chains; 13.13.1 &&/||/??; 13.14.1 ?:; 13.15.2 assignments; 13.15.4 binary operand order."
+      },
+      {
+        "sources": [
+          "javascript:D8",
+          "typescript:D6"
+        ],
+        "sections": "15.2.1 function-body early errors and label target checks; 15.2.3 body/fall-through return; 15.2.4-15.2.5 ordinary declaration/expression creation and recursion; 15.10.1-15.10.3 tail eligibility, cleanup restriction, resource release/reuse."
+      },
+      {
+        "sources": [
+          "javascript:D9",
+          "typescript:D8"
+        ],
+        "sections": "19.1.2-19.1.4 non-writable runtime global values; 19.2.1.1 PerformEval, especially direct/indirect caller/global scope and strictEval variable environment."
+      },
+      {
+        "sources": [
+          "javascript:D10",
+          "typescript:D9"
+        ],
+        "sections": "What is a Proper Tail Call?; Benefits; Things to Note; Debugging PTC with ShadowChicken; Summary. Historical stack/debugger tradeoff, not imported speed claim."
+      },
+      {
+        "sources": [
+          "typescript:D3"
+        ],
+        "sections": "var scoping; let block scoping/temporal dead zone; Re-declarations and Shadowing; Block-scoped variable capturing; const declarations."
+      },
+      {
+        "sources": [
+          "typescript:D10",
+          "typescript:D11"
+        ],
+        "sections": "TS 2.0 Assigned-before-use checking; TS 2.7 Strict Class Initialization and Definite Assignment Assertions."
+      },
+      {
+        "sources": [
+          "typescript:D12",
+          "typescript:D14",
+          "typescript:D15"
+        ],
+        "sections": "downlevelIteration for/of and Symbol.iterator fallback/emitted try/finally; alwaysStrict complete option description; target downlevel/lib/ESNext behavior."
+      },
+      {
+        "sources": [
+          "typescript:D13"
+        ],
+        "sections": "Enums: Computed and constant members; const enums; Const enum pitfalls; preserveConstEnums mitigation."
+      },
+      {
+        "sources": [
+          "typescript:S5",
+          "typescript:S9"
+        ],
+        "sections": "Design goals 1, 3-9 and Non-goals 2-3; function-signature/return/type-erasure scope checked against ordinary-call semantics. These are design/handbook sources, not a compiler implementation audit."
+      }
+    ],
+    "search_queries_submitted": [
+      "site:webkit.org proper tail calls ES6 tail call",
+      "site:v8.dev tail calls removed",
+      "site:typescriptlang.org loop invariant termination verification TypeScript",
+      "site:tc39.es/ecma262 \"loop invariant\"",
+      "site:nodejs.org/api \"loop\" \"invariant\" \"assert\""
+    ],
+    "extra_primary_route": {
+      "url": "https://v8.dev/blog/wasm-tail-call",
+      "version": "2023-04-06; V8 v11.2 WebAssembly",
+      "result": "Opened to challenge engine support inference. Describes Wasm return_call and toolchain tail selection, not portable JavaScript proper-tail-call support; not added as JS support evidence."
+    },
+    "search_limits": "Queries were batched; no per-query hit counts or exhaustive ecosystem search are claimed. Older specs, PR previews, third-party search hits and uninspected research-paper hits did not become classification evidence. No inaccessible core page blocked this packet."
+  },
+  "review_challenges": [
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "finding": "Writer initially considered partial for direct eval. Parent challenged inconsistency with Python's ordinary-identifier scope. Final absent is explicitly confined to ordinary caller-chain resolution; §9.1.2.4 positively links to the function's captured environment. Direct eval/with remain related mechanisms, not hidden counterexamples.",
+      "review_state": "Parent pre-save scope challenge resolved; full packet cross-review still pending."
+    },
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.constants"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "finding": "Neither const nor readonly proves a frozen reachable graph. JS const initializes at runtime; TS has a separate restricted constant-enum evaluation mechanism. TS declarations/const-enum inlining can produce code, so 'everything is erased' would also be false."
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "finding": "JavaScript runtime TDZ differs from branch-sensitive static assignment checking. TS strictNullChecks, strictPropertyInitialization and ! assumptions must be stated; target lowering cannot be advertised as universal runtime TDZ enforcement."
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "languages": [
+        "typescript"
+      ],
+      "finding": "Inherited generic 'loops execute after erasure' note omitted documented downlevel behavior. A surrogate pair can be one iterator element but two index-loop elements; downlevelIteration without runtime Symbol.iterator does not repair this."
+    },
+    {
+      "ids": [
+        "F02.loop_value",
+        "F02.loop_else",
+        "F02.goto",
+        "F02.labeled_exit"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "finding": "Complete loop/break grammar gives native absence evidence; §14.13 explicitly rejects goto. Internal completion values and labelled-block exit are not break-with-value or arbitrary jumps. continue targets iteration, not a block."
+    },
+    {
+      "ids": [
+        "F02.tail_calls",
+        "F01.recursion"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "finding": "Normative tail resource reuse is not an optional optimization, but it only covers specified strict tail positions. Historical WebKit adoption is not universal current browser/Node support. Async/generator and cleanup obligations are counterexamples to blanket recursion claims."
+    }
+  ],
+  "unresolved": [
+    {
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "id": "F02.loop_contracts",
+      "primary_routes": [
+        "ECMAScript §14/14.7 complete grammar and execution algorithms: no user invariant/decreases syntax established.",
+        "Official TypeScript design goals/non-goals and loop/control-flow documentation route: ordinary diagnostics/flow facts do not establish total-correctness contracts.",
+        "Targeted TC39, TypeScript and Node official-domain search routes: no maintained checked preservation/progress facility or documented construction established; old specification Assert meta-notation is not user loop checking."
+      ],
+      "gap": "Question includes supplied tooling/library or documented construction, not merely native syntax. No named current verifier and supported JS/TS subset was qualified.",
+      "consequence": "Keep both cells explicit unknown; neither absence of all ecosystem verifiers nor checked preservation/termination is established.",
+      "diminishing_returns": "More generic official-language keyword searches are unlikely to qualify a verifier. No repeated broad search loop or fabricated absence.",
+      "next_action": "When F02/F24/B10 has a real proof consumer, select a maintained verifier and inspect its current source-level subset, invariant/variant rules, trust boundary, rejection witnesses and configuration. Qualify that named provider separately.",
+      "revisit_trigger": "A consumer needs mechanically checked loop preservation/progress, or a maintained primary verifier source is supplied."
+    },
+    {
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "id": "F02.tail_calls",
+      "classification": "partial",
+      "gap": "No current engine-by-engine conformance or TypeScript-emission qualification. Historical WebKit and normative specification are not enough for a portable bound.",
+      "consequence": "Do not replace bounded loops with recursion on an unqualified host.",
+      "next_action": "At B3/B10 target selection, pin emitted JavaScript and engine versions; test finite stack-depth growth with literal result oracles and strict/non-strict/cleanup controls. Current packet does not require runtime probing."
+    }
+  ],
+  "anvl_implications": [
+    {
+      "owners": [
+        "F01",
+        "F02",
+        "B1",
+        "B6"
+      ],
+      "consumer": "Existing LOG/core-execution source slices; audit table B1 and B6, not a new alpha prerequisite.",
+      "lesson": "Retain explicit binding, initialization, short-circuit and exit invariants. JS convenience is counterbalanced by truthiness, TDZ and hidden property effects; do not adopt shadowing/coercion or eval as a research side effect.",
+      "alternatives": "Current explicit loops/branches and result variables versus expression-valued loop exits or richer source sugar.",
+      "interactions": "Return/break/continue interact with finally, iterator closure and lexical/per-iteration capture.",
+      "falsifier": "A proposed lowering produces a different literal body/test/update/cleanup trace, wrong selected value, or accepts an initialization/label-boundary negative.",
+      "disposition": "Use the existing B1 finite consumer test plan only when its next source combination is admitted; no ANVL semantics changed."
+    },
+    {
+      "owners": [
+        "F01.constants",
+        "F28",
+        "B6",
+        "B9"
+      ],
+      "consumer": "Existing bounded constant engine and package identity routes.",
+      "lesson": "Keep compile-time constants distinct from immutable runtime bindings and deep ownership. TS const-enum dependency skew illustrates stale compiled-value risk.",
+      "alternatives": "Current bounded constant evaluation with dependency identity versus runtime immutable binding or cross-package inlining.",
+      "interactions": "Inlining affects build identity, runtime version skew and stale-evidence rejection; readonly cannot substitute for alias control.",
+      "falsifier": "Changing a constant provider without recompiling its consumer changes accepted behavior while a freshness check still passes.",
+      "disposition": "Carry the dependency/version control into B6/B9 only if cross-package constants are selected."
+    },
+    {
+      "owners": [
+        "F02.tail_calls",
+        "F07",
+        "F20",
+        "F29.stack_inspection",
+        "B3",
+        "B5",
+        "B10"
+      ],
+      "consumer": "Future callable/iterator ABI and target/runtime qualification.",
+      "lesson": "Specify resource guarantees separately from syntax and implementation adoption. Proper tail calls trade caller-frame history for bounded stack; pending cleanup changes eligibility.",
+      "alternatives": "Explicit iteration baseline versus documented proper-tail recursion on a pinned target; trampoline is only a proposal here, not a classified supplied mechanism.",
+      "interactions": "Cleanup, closures, exception stack traces, debugging and target lowering all affect equivalence or observability.",
+      "falsifier": "Equal results hide unbounded activation growth, missing cleanup or unexpected diagnostic/frame loss.",
+      "disposition": "No tail-call promise or callable ABI choice made; future target gate owns measurements."
+    },
+    {
+      "owners": [
+        "F01.definite_initialization",
+        "F02.for_each",
+        "F32",
+        "B7",
+        "B8",
+        "B10"
+      ],
+      "consumer": "Foreign adapters, agent diagnostics and compiler-target contract.",
+      "lesson": "Record checker configuration and actual host/emitted semantics as evidence inputs. Types and lib declarations do not validate external runtime data.",
+      "alternatives": "Explicit runtime adapter checks and pinned native iteration baseline versus checker-only claims or default downlevel emission.",
+      "interactions": "Falsy versus nullish input, ! assertions, surrogate-pair iteration and missing Symbol.iterator can invalidate apparently equivalent ports.",
+      "falsifier": "A checker-clean input produces undefined, invalid external data, a changed element sequence or skipped cleanup at runtime.",
+      "disposition": "Use exact configuration and literal runtime oracle in an existing consumer experiment; no new framework dependency."
+    }
+  ],
+  "proposed_not_executed_probes": [
+    {
+      "owners": [
+        "F02",
+        "B1"
+      ],
+      "scope": "Parent is separately preregistering the native JS do/while versus Python post-test translations. Do not duplicate it here.",
+      "expected": "Matching continue reaches the native JS bottom test; a naive while-True/body/bottom-break translation can skip it.",
+      "limit": "Reference only; no parent result claimed in this worker receipt."
+    },
+    {
+      "owners": [
+        "F01",
+        "B1",
+        "B6"
+      ],
+      "scope": "One bounded literal-event fixture for callee/argument order, assignment target/right/store, short-circuit skipped-throw and finally replacement.",
+      "controls": "Freeze expected event arrays before running; deliberately eager operand evaluation and swapped argument order must fail.",
+      "stop": "Stop at first semantic mismatch; do not benchmark or choose new syntax."
+    },
+    {
+      "owners": [
+        "F01.definite_initialization",
+        "F02.for_each",
+        "B8",
+        "B10"
+      ],
+      "scope": "One pinned TS fixture under strict checks on/off and native versus supported downlevel target, containing a branched assignment, ! negative, surrogate-pair for/of and iterator return callback.",
+      "controls": "Independent accepted/rejected source expectations plus literal runtime sequence; record target, downlevelIteration, Symbol.iterator and compiler version.",
+      "measurements": "Diagnostics, emitted byte count and literal behavior first; checker time/allocation only if a consumer asks for cost comparison.",
+      "stop": "No install if a required compiler/target is absent; retain provider gap."
+    }
+  ],
+  "validation": {
+    "result": "passed_scoped_generator_functions",
+    "runtime": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe with -B; repository data validation only",
+    "successful_elapsed_seconds": 0.015764000010676682,
+    "successful_process_wall_seconds": 0.1819356,
+    "checks": [
+      "Existing read_json duplicate-key parsing, validate_record and expand_claims for both owned languages.",
+      "build_detail_outputs with exactly the two-language roster slice produced 38 views in memory, writing none; validated combined S/D metadata and all 56 exact scoped IDs.",
+      "JSON object comparison against cached pre-edit records confirmed all non-packet claims and original D sources preserved."
+    ],
+    "failed_attempts": [
+      {
+        "operation": "First scoped validation invocation",
+        "result": "PowerShell quoting of an inline Python f-string produced SyntaxError before validation ran.",
+        "correction": "Replaced nested quotes with simple string concatenation; the next existing-generator invocation passed. No file/code/probe was created."
+      }
+    ],
+    "limits": "No generator rewrite, --write, freshness --check, full-repository cascade, runtime conformance or performance benchmark run by this worker. Root owns integration."
+  },
+  "hashes": {
+    "inputs": {
+      "research/language-matrix/subfeatures.json": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+      "research/language-matrix/roster.json": "C67312C5E93103A42FFF9C1CE3D98BDD742FD2067D55C1B689E50B1B3EC4D7D3",
+      "experiments/process-018/comparative-research-campaign.md": "F8C9700878882243145DF71A2AE32270FED508B9911D64BE581200745336AB11",
+      "research/language-matrix/README.md": "FCBB0E10C325BD810AAE64E2E034042FB31E2478A9FC0CFF55B976A3E12BC87D",
+      "research/feature-design-evidence-audit-2026.md": "2023C7C7DA9EEA5C4CF923AD99E134F1C925CBA9ABBCF2F37B65CFA84C890A97",
+      "tools/language_matrix.py": "3D3493FB5A44BBBDA390366233790B5E89548FC460566387BA1ED49A445BD0DA"
+    },
+    "pre_edit": {
+      "javascript": "EE1F8448C6A4328358FEEEE0E8CAC97C52BBD13BD857AB2B52525CDCDE6BDED1",
+      "typescript": "7E5BF190CD27BD218B7E48AB2B84E7D0869C9FE6F713B6C9C81A52301888BDB6"
+    },
+    "frozen_details": {
+      "javascript": "FE97FC8846561E377F49D2B019B7F373CDC079CA6BD8E0E3A6FA31A8E80ADAC6",
+      "typescript": "2B14D9A146E1D88B55A1AF619AAAC0BECC3CE24BCA23BB455BDD179BED6B4814"
+    }
+  },
+  "costs_and_authority": {
+    "model_tokens": null,
+    "model_cost": null,
+    "observed_model_usage": "Unavailable; neither inferred nor estimated from document/row counts.",
+    "language_probes_executed": 0,
+    "packages_or_runtimes_installed": 0,
+    "generated_files_written": 0,
+    "commits_or_pushes": 0,
+    "broader_lane_units_claimed_complete": 0,
+    "anvl_adoption": "None. B-owner implications are proposed consumer checks, not accepted language features.",
+    "completion": "All 56 packet questions reviewed; two investigated unknowns and runtime qualification limits remain. Neither language nor campaign is complete."
+  }
+}

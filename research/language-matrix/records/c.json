@@ -1,0 +1,312 @@
+{
+  "id": "c",
+  "name": "C",
+  "version_scope": "C11 N1570 and C23 N3096 selected committee-draft clauses; GCC/Clang rolling implementation documentation. Drafts are not final ISO texts.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "C11 committee draft N1570",
+      "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+      "inspected": "Contents, language/library boundaries and 7.22.3.5 allocation failure.",
+      "limits": "Draft, selected clauses, not entire standard or compiler conformance."
+    },
+    {
+      "id": "S2",
+      "title": "GCC warning options",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "inspected": "Required versus optional warnings, optimization dependence, ABI and format warnings.",
+      "limits": "Rolling implementation manual; no installed-toolchain run."
+    },
+    {
+      "id": "S3",
+      "title": "Clang UndefinedBehaviorSanitizer",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "inspected": "Check categories and runtime instrumentation scope.",
+      "limits": "Sampled execution checks are not a proof of all behavior."
+    },
+    {
+      "id": "S4",
+      "title": "Ritchie: Development of C",
+      "url": "https://cm-bell-labs.github.io/who/dmr/chist.html",
+      "inspected": "Historical design, implementation and portability discussion.",
+      "limits": "Historical rationale, not current performance evidence."
+    },
+    {
+      "id": "S5",
+      "title": "Inherited C screening",
+      "url": "../../languages/c.md",
+      "inspected": "2026-09-29 C23 representation/realloc findings and native probe routing.",
+      "limits": "Inherited selected evidence; no rerun. Fresh C23 clauses now independently read via S6."
+    },
+    {
+      "id": "S6",
+      "title": "C23 committee draft N3096",
+      "url": "https://open-std.org/jtc1/sc22/wg14/www/docs/n3096.pdf",
+      "inspected": "Type/declaration grammar, _BitInt conversions, atomics ordering and realloc/abort clauses.",
+      "limits": "April 2023 working draft, not final ISO publication; selected clauses only."
+    },
+    {
+      "id": "S7",
+      "title": "CMake tutorial",
+      "url": "https://cmake.org/cmake/help/latest/guide/tutorial/index.html",
+      "inspected": "C/C++ build configuration, testing, installation and packaging workflow.",
+      "limits": "External tool, not one universal C package ecosystem."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, arithmetic, branches, functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops, break, continue and return.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structs/unions; no checked exhaustive variant guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays/pointers; dynamic containers require libraries.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character/string libraries; Unicode/regex bundle not qualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "C23 bit-precise integers and scalar numerics; broad bigint library unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Function pointers; capturing closure facility unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "absent",
+      "note": "Core declaration/control grammar has no generator/comprehension facility.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Variadic calls; named/default forms unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Struct composition and internal linkage, manual invariants.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "absent",
+      "note": "No language receiver methods/properties in C declaration grammar.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Generic selection is not a trait/interface contract.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Function-pointer dispatch; plugin lifecycle outside standard.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "No class inheritance in C type/declaration grammar.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Generic selection/macros, not constrained generic types.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nullable pointers/unions; no safe narrowing guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type queries/generic selection; no associated-type/GADT system.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Translation units/linkage, not package modules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "restrict expresses alias obligations, not ownership checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Manual release/exit handlers; not scope-bound automatic cleanup.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Explicit allocation; shared/cycle reclamation not automatic.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Layout, pointers, atomics, freestanding; ABI target-specific.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Return codes, errno, nonlocal jumps; contracts differ.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Assertions; effects/authority checking unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Threads/atomics; ordering and race obligations manual.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Preprocessor and constant expressions, not typed macros.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Type/size/alignment queries; no general runtime reflection.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "File/time/environment library; full service suite unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "External CMake packaging; no universal language package resolver.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "GCC diagnostics and Clang runtime checks; wider workflow unreviewed.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/freestanding model; portability requires target contracts.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "C exposes representation and translation boundaries rather than enforcing broad behavioral safety. Historical implementation economy explains choices but does not justify copying constraints into ANVL [S4].",
+    "implementation": "GCC warnings depend on options and sometimes optimization; UBSan instruments selected behaviors [S2,S3]. Earlier native controls linked in the dossier are inherited, not newly executed [S5].",
+    "strengths": "Explicit layouts and small foreign interfaces enable narrow integration; source and object portability still need distinct contracts [S1,S4].",
+    "tradeoffs": "Manual allocation and target-dependent representation shift burden to programmers. Warning-free and sanitizer-clean runs do not establish whole-program safety [S2,S3].",
+    "boundary": "Worked case: p = realloc(p, n) with nonzero n can overwrite the only owner with null on failure, although the original allocation survives. Use a temporary and commit only on success [S1]. C23 zero-size behavior is separately inherited [S5]. C23 realloc(p,0) is undefined for non-null p; failed positive-size reallocation preserves the old object. Atomic initialization is not safe concurrently with accesses merely because the object is atomic [S6].",
+    "alternatives": "Compare owned byte decoding, validated scoped views and isolated component calls; raw struct copying is not a portable wire format [S5].",
+    "anvl_action": "F05/F06/F19/F22/F23/F33 route to B2/B5/B6/B7/B10. Retain checked source behavior; consider narrow adapters, not general unsafe syntax by default [S5].",
+    "experiment": "B7: same literal-byte corpus, malformed lengths/alignment, allocation failure and escaped lifetimes; compare manual and generated adapters before call/startup/memory costs. Unrun in this pass [S5].",
+    "ai_native": "B8/P02: AI may propose wrappers but compiler diagnostics cannot infer ownership, authority or target conventions absent from headers [S2,S5]. No AI productivity evidence.",
+    "open_questions": "Fresh C23 access is resolved. Precise provenance interpretations, vendor ABI conformance, asynchronous frameworks and AI-safe edits remain separate questions; the scoped core/library/tooling review is documented, not an all-compiler proof [S2,S3,S6,S7]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,0 +1,15 @@
+{
+  "date_utc": "2026-10-06",
+  "status": "source_owners_reconciled_generated_refresh_blocked",
+  "scope": "Part10 actual-runtime attribution only. Plan/results/LOG004 evidence/research coordination updated; historical numeric research/support/task counters unchanged.",
+  "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+  "exit_code": 1,
+  "log": "target/runtime-attribution-part10/documentation-refresh.log",
+  "log_sha256": "3c5459c1ddff80bb0f7d92ce0d7de685ad68615dfeedb800e1495ef90eb8403f",
+  "failure": "Language-matrix generation stopped with Errno22 Invalid argument for research/language-matrix/detail-profiles/ada-spark.md. Exact OS cause not established. This attempt stopped before progress/trace/design-review stages; no fresh generated snapshot is claimed. Do not relabel this error as the previously diagnosed PROGRESS.md mapping error.",
+  "completed": ["Measured runtime attribution and scoped tests", "806 archived bindings verified and all temporary production sources restored", "Plan/results/LOG004 evidence/research coordination reconciled"],
+  "pending": ["Language-matrix generation", "Generated progress/traceability", "Design review input snapshot"],
+  "resume": "Resolve the documentation write failure, then retry only the recorded documentation command. No runtime measurement, compilation, archive-validation or literature replay is required. No forced file replacement or process termination attempted.",
+  "prior_limit": "Part9's cascade failed on a user-mapped PROGRESS.md. Current source-owner updates have succeeded; one new batch-boundary cascade is permitted, not a loop of forced replacements or repeated measurements.",
+  "behavioral_limit": "Prior8 dated evidence watchpoints remain historical. Generated freshness is not behavioral requalification or fullLOG005 completion. No goal/approval changes, commit or push."
+}

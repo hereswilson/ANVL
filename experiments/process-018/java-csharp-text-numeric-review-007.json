@@ -1,0 +1,396 @@
+{
+  "id": "java-csharp-text-numeric-review-007",
+  "campaign": "comparative-research",
+  "checkpoint": "007",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 17:09:41 UTC",
+  "ended_at_utc": "2026-10-03 17:22:41 UTC",
+  "elapsed_seconds": 780,
+  "time_basis": "Observed wall interval includes reading, source navigation, drafting and preservation checks; not isolated labor or measured productivity. No runtime qualification.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F05",
+      "F06"
+    ],
+    "exact_question_ids": [
+      "F05.byte_string",
+      "F05.unicode_text",
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.saturating_arithmetic",
+      "F06.big_integer",
+      "F06.binary_float",
+      "F06.decimal",
+      "F06.rational",
+      "F06.complex",
+      "F06.simd",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "questions_per_language": 30,
+    "cells": 60,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-text-numeric-review-007.json"
+    ],
+    "limits": "Documentary research only; no runtime, probes, benchmarks, tests, installs, generators, shared ledgers, implementation or authority changes."
+  },
+  "counts": {
+    "fresh_researched_pairs": 60,
+    "inherited_classifications_reviewed": 9,
+    "new_classifications": 51,
+    "new_investigated_unknowns": 0,
+    "prior_unknown_resolutions": 0,
+    "by_language": {
+      "java": {
+        "pairs": 30,
+        "inherited": 7,
+        "new_classifications": 23,
+        "investigated_unknowns": 0
+      },
+      "csharp": {
+        "pairs": 30,
+        "inherited": 2,
+        "new_classifications": 28,
+        "investigated_unknowns": 0
+      }
+    },
+    "partial_cells": 7,
+    "note": "Partial includes demonstrated mechanisms with documented scope/version limits, not ecosystem absence. All9 inherited support labels retained; no classified cell was promoted from unknown."
+  },
+  "sources": {
+    "claim_cited_distinct_urls": 70,
+    "new_source_definitions": 64,
+    "freshly_reused_definitions": 6,
+    "java_reused_sections": {
+      "S1": "JLS25 4.2 primitive widths/values",
+      "S10": "JDK25 String UTF16 boundaries, literal search, split/join and codePoints",
+      "D5": "JLS25 arithmetic promotion, modular arithmetic and masked shifts"
+    },
+    "csharp_reused_sections": {
+      "D20": "C# arrays as byte storage",
+      "S17": "String semantics and language interpolation context",
+      "D7": "Lexical checked context does not propagate into callees;12.13.3 distinguishes divide-by-zero from implementation-defined unchecked MinValue/-1."
+    },
+    "new_source_ids": {
+      "java": [
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52"
+      ],
+      "csharp": [
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84"
+      ]
+    },
+    "versions": [
+      "Java SE/JDK25 and Oracle JDK25 locale provider boundaries",
+      "Guava33.4.8-jre",
+      "Commons Numbers BigFraction1.3; Commons Math Complex3.6.1",
+      "Rolling C# specification; .NET10 API; selected dotnet/runtime v10.0.0 implementations",
+      "PeterO.Numbers rolling author ERational API; release list1.8.2 does not prove page-to-tag binding"
+    ],
+    "auxiliary_routes": [
+      "JDK25 Character Unicode16.0 versus BreakIterator's separately unpinned segmentation revision",
+      "C# numeric type specification floating intermediates/subnormal latitude, not assumed target behavior",
+      "PeterO author package homepage establishes C# provider context",
+      "dotnet/runtime v10.0.0 generated CharUnicodeInfoData header did not establish Unicode release",
+      "Oracle23 withdrawn JEP is counterevidence to crediting21/22 template preview in25"
+    ],
+    "count_meaning": "70 counts exact claim-cited primary URLs qualified by language (Java29, C#41), not every attempted/auxiliary page. Each inspected section can support several exact questions; link count does not establish completeness.",
+    "skills_and_tool_limit": "dotnet-inspect SKILL.md read completely; standalone CLI unavailable. No dnx invocation/install: official API and pinned-source fallback. No PDF needed."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.text_slicing"
+      ],
+      "finding": "UTF16 storage can be ill-formed. Java codePoints can expose surrogate values; pinned .NET Rune enumeration replaces invalid units. Grapheme APIs are real, but exact segmentation-version binding is not established.",
+      "alternative": "Keep byte-preserving input and explicit validation/replacement/index-unit adapters. Character-data version is not silently promoted to grapheme-rule version."
+    },
+    {
+      "ids": [
+        "F05.locale_collation",
+        "F05.normalization",
+        "F05.substring_search"
+      ],
+      "finding": "Literal search, normalized equality and locale collation differ. JDK25 CLDR47 explicitly excludes Collator/BreakIterator; .NET offers SortVersion identity but backend changes remain relevant.",
+      "alternative": "Use ordinal normalized or byte ordering only when it matches the consumer, not as an automatic substitute for linguistic order."
+    },
+    {
+      "ids": [
+        "F05.regex",
+        "F05.split_join",
+        "F05.base_encoding"
+      ],
+      "finding": "Java split uses regex; .NET literal split is a distinct API. Java's absent Base64 padding allowance differs from .NET's padded-length decoder. Regex compilation does not remove backtracking risks; .NET NonBacktracking restricts features and timeout is approximate.",
+      "alternative": "A literal scanner or bounded decoder can be the relevant baseline; this receipt neither installs it nor claims better performance."
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion",
+        "F06.decimal",
+        "F06.binary_float"
+      ],
+      "finding": "Integer failure differs from floating parse overflow. Decimal precision and formatting precision differ; exact BigDecimal division can fail where rounded decimal succeeds. Language floating guarantees must not be replaced by one runtime's behavior.",
+      "alternative": "Specify finite/range checks, invariant text, rounding and special-value policy before comparing outputs; text round-trip is not NaN-payload or all-bit preservation."
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.shifts"
+      ],
+      "finding": "Overflow mode, divide failures, saturating operations and shift-count masking are separate contracts. Java saturation is named Guava; C# saturation here is guarded x86 SIMD, not an ordinary scalar operator.",
+      "alternative": "Explicit checked scalar arithmetic is the baseline when a CPU/provider dependency is unwanted. Do not emulate saturation by clamping an already wrapped value."
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "finding": "Exact integers/rationals consume growing storage; complex means floating components. SIMD acceleration, transcendental accuracy and summation order are not blanket mathematical or performance guarantees.",
+      "alternative": "Retain simple scalar/reference results with explicit error/tolerance and resource budgets. Mean is the established statistical operation; no sample/population variance or quantile claim is inferred."
+    }
+  ],
+  "unresolved": [
+    {
+      "language": "java",
+      "ids": [
+        "F05.graphemes",
+        "F05.locale_collation"
+      ],
+      "classification": "partial",
+      "attempted_routes": [
+        "JDK25 BreakIterator/Character/Collator contracts",
+        "Oracle JDK25 locale-data page after docs-host URL failed"
+      ],
+      "gap": "Character16.0 and CLDR47 do not bind the actual segmentation/collation data revisions; the latter explicitly excludes these services.",
+      "consequence": "Cannot promise persistent boundary/sort-key reproducibility solely from language version and locale.",
+      "next_useful_check": "At the B2/LOG Unicode consumer, pin the actual provider/build and inspect its break-rule/collation data revision before corpus qualification."
+    },
+    {
+      "language": "csharp",
+      "ids": [
+        "F05.graphemes"
+      ],
+      "classification": "partial",
+      "attempted_routes": [
+        "net10 StringInfo and Unicode-introduction docs",
+        "v10.0.0 generated CharUnicodeInfoData header",
+        "Referenced Unicode update guide and attempted segmentation-source path were unavailable"
+      ],
+      "gap": "API and modern extended-grapheme behavior are known; exact Unicode rule/data revision remains unbound. Historical Unicode8 wording was not treated as current proof.",
+      "consequence": "No cross-version grapheme-boundary stability claim.",
+      "next_useful_check": "Resolve the chosen runtime's generated grapheme tables and Unicode inputs; compare a versioned boundary corpus only after runtime execution is authorized."
+    },
+    {
+      "language": "csharp",
+      "ids": [
+        "F06.rational"
+      ],
+      "classification": "third_party",
+      "attempted_routes": [
+        "Author ERational API and C# package homepage",
+        "Author release list through1.8.2",
+        "Project metadata raw path unavailable"
+      ],
+      "gap": "Finite exact rational API is established; rolling documentation is not proved identical to a selected binary/tag.",
+      "consequence": "No package-version qualification or installed availability claimed.",
+      "next_useful_check": "Bind the selected release source/API before admitting this provider to a real consumer; no installation performed."
+    },
+    {
+      "languages": [
+        "java",
+        "csharp"
+      ],
+      "ids": [
+        "F06.statistics"
+      ],
+      "classification": "bounded mean only",
+      "attempted_routes": [
+        "JDK25 DoubleSummaryStatistics public accuracy/empty contract",
+        "net10 Enumerable.Average and v10.0.0 implementation"
+      ],
+      "gap": "Mean is supplied; the inspected APIs do not establish a sample/population variance or quantile convention.",
+      "consequence": "Do not extrapolate mean support to a complete statistics suite.",
+      "next_useful_check": "If the consumer needs dispersion/quantiles, select and inspect that exact estimator, empty rule and accuracy contract."
+    }
+  ],
+  "consumer_handoff": {
+    "status": "proposed_not_executed",
+    "approval": "Existing B/LOG owners retain dependency, semantics and execution authority.",
+    "groups": [
+      {
+        "consumer": "B2 and LOG-003 owned decoding/text processing",
+        "baseline": "Existing explicit bytes/owned decoder and literal scanning versus chosen Unicode/regex/provider APIs.",
+        "falsifier": "Independent literal fixtures: invalid UTF16/UTF8, split surrogate/grapheme, composed/decomposed equality, locale/version drift, empty/trailing split fields, omitted/bad padding and overlong decoded output; reject changed accepted bytes, index units or error timing.",
+        "measure": "Full pipeline output/errors, actual engine budget units, allocation/retained bytes and repair burden; no execution in this packet."
+      },
+      {
+        "consumer": "B1/B8 semantic rewrites and B2 numeric library boundary",
+        "baseline": "Explicit checked scalar computation and canonical numeric text versus wrapping/saturating/vector/provider alternatives.",
+        "falsifier": "MIN/MAX overflow, division edge, negative/width-sized shift, NaN/infinities/signed zero, decimal1/3, culture-changing parse and malformed/partial numeric text. Literal expected values/failures precede timing; reassociation must preserve the admitted rounding/failure contract.",
+        "measure": "Value/error traces, rounding policy, finite checks, source/target dependency and full resource cost."
+      },
+      {
+        "consumer": "LOG aggregation with B2/B5 and existing B7/B10 qualification",
+        "baseline": "Scalar descriptive mean and exact bounded integer reference versus accumulator/SIMD/big-number implementation.",
+        "falsifier": "Empty/all-null, cancellation-heavy sums, overflow, NaNs, changed input order and unsupported ISA; compare the declared tolerance/order contract and resource exhaustion, not just typical-input speed.",
+        "measure": "End-to-end completion, live/cumulative resources, target identity and permitted numeric error; independent workload/target approval before any benchmark."
+      }
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-007.json",
+    "outside_expanded_cells": 224,
+    "old_source_objects": 72,
+    "result": "Both outside-expanded canonical digests and both original source arrays replay-match the frozen baseline007; baseline not refreshed. All9 inherited labels retained.",
+    "digests": {
+      "java": {
+        "outside_cells_sha256": "54c838264f4111c313326d7ae6e65f06e7214c9a82d6d32039d5035680c1d0b7",
+        "old_sources_sha256": "cc94cced9acda85dcef2cc71e0d833123b5fca4d21947f912a525bc2d88d2658"
+      },
+      "csharp": {
+        "outside_cells_sha256": "4321949d5899d42d1124b844d4e6738d86271adac618886ad7cdb088f84b61b4",
+        "old_sources_sha256": "89a9966fd94ef6efe8644a22b5c2fd405ad9ced34780681bf7b065206da7501c"
+      }
+    }
+  },
+  "validation": {
+    "exact_ids": "30 unique frozen F05/F06 IDs per language; all60 researched including9 inherited, none missing or duplicated.",
+    "source_refs": "All scoped citations resolve to broad-record or detail definitions. All old source objects retained exactly;64 appended.",
+    "local_checks": [
+      "JSON readback",
+      "Exact-ID/support/reference checks",
+      "Expanded outside canonical SHA256 and old source-array replay"
+    ],
+    "not_run": [
+      "Language runtimes/probes/tests",
+      "Benchmarks",
+      "Generators/shared cascade",
+      "Dependency installation",
+      "Builds"
+    ],
+    "acceptance": "Author proposal only; C/C++ peer must independently review all60 exact pairs and consequential source samples."
+  },
+  "final_owner_sha256": {
+    "java": "0d064fcb6a1116d48d402819298be71e248eb2b22e2281f7674a9f5363a9b064",
+    "csharp": "669b2056e5fa66b5eb3c562504fcbdfdd821562e2e197fbfb42ba18bc4169b1b"
+  },
+  "costs": {
+    "token_cost": null,
+    "installations": 0,
+    "runtime_executions": 0,
+    "new_frameworks": 0,
+    "limit": "No reliable isolated token/dollar accounting or controlled productivity comparison."
+  },
+  "independent_review_correction": {
+    "reviewer": "campaign_c_cpp_control_005",
+    "started_at_utc": "2026-10-03 17:26:13 UTC",
+    "owner_repair_checked_at_utc": "2026-10-03 17:27:27 UTC",
+    "owner_repair_elapsed_seconds": 74,
+    "ids": [
+      "F06.wrapping_arithmetic",
+      "F06.decimal"
+    ],
+    "changes": [
+      "Freshly inspected C# expressions12.13.3: unchecked int/nint/long MinValue/-1 may throw ArithmeticException/subclass or return the left operand, implementation-defined; divide-by-zero still throws. Reused existing D7.",
+      "Freshly inspected C# types8.3.8: signed zeros/infinities/NaNs are not required for decimal, not universally forbidden. Reused existing D66."
+    ],
+    "preservation": "Only these two C# claim bodies changed since initial freeze; entire source array unchanged. All other C# claims and Java owner unchanged; labels/counts/70 cited URLs unchanged.",
+    "time_basis": "Initial780-second author interval retained. This separate correction interval covers source inspection, owner editing/readback; receipt binding and final hash checks follow. No isolated throughput claim.",
+    "acceptance": "Re-frozen for independent peer confirmation; no self-acceptance."
+  }
+}

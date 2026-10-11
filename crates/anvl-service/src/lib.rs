@@ -27,7 +27,7 @@ use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-pub const PROTOCOL_VERSION: &str = "0.4.1";
+pub const PROTOCOL_VERSION: &str = "0.4.2";
 pub const PROTOCOL_SCHEMA_VERSION: &str = "1";
 pub const LSP_VERSION: &str = "3.18";
 
@@ -35,10 +35,10 @@ const DIAGNOSTIC_REGISTRY: &[u8] = include_bytes!("../../../spec/diagnostics.jso
 const SUPPORTED_SCHEMAS: &[&str] = &[
     "anvl-protocol-context/1",
     "anvl-protocol-snapshot/1",
-    "anvl-protocol-limits/1",
+    "anvl-protocol-limits/2",
     "anvl-protocol-error/1",
     "anvl-protocol-method-availability/1",
-    "anvl-protocol-payloads/1",
+    "anvl-protocol-payloads/2",
     "anvl-transaction-proposal/1",
     "anvl-transaction-validation-receipt/1",
     "anvl-transaction-approval-grant/1",
@@ -49,7 +49,7 @@ const SUPPORTED_SCHEMAS: &[&str] = &[
     "anvl-capability-revocation/1",
     "anvl-capability-lineage/1",
     "anvl-source-edit-payload/2",
-    "anvl-transaction-proposal/2",
+    "anvl-transaction-proposal/3",
     "anvl-capability-delta/2",
     "anvl-transaction-validation-receipt/2",
     "anvl-transaction-approval-grant/2",
@@ -70,6 +70,8 @@ pub struct ServiceLimits {
     pub max_operations: usize,
     pub max_nodes: usize,
     pub max_diagnostics: usize,
+    pub max_retained_cancellations: usize,
+    pub max_applied_transactions: usize,
 }
 
 impl Default for ServiceLimits {
@@ -86,6 +88,8 @@ impl Default for ServiceLimits {
             max_operations: 1_000_000,
             max_nodes: 262_144,
             max_diagnostics: 512,
+            max_retained_cancellations: 4096,
+            max_applied_transactions: 65_536,
         }
     }
 }
@@ -104,6 +108,8 @@ impl ServiceLimits {
             self.max_operations,
             self.max_nodes,
             self.max_diagnostics,
+            self.max_retained_cancellations,
+            self.max_applied_transactions,
         ]
         .contains(&0)
         {
@@ -126,6 +132,12 @@ impl ServiceLimits {
             max_operations: self.max_operations.min(ceiling.max_operations),
             max_nodes: self.max_nodes.min(ceiling.max_nodes),
             max_diagnostics: self.max_diagnostics.min(ceiling.max_diagnostics),
+            max_retained_cancellations: self
+                .max_retained_cancellations
+                .min(ceiling.max_retained_cancellations),
+            max_applied_transactions: self
+                .max_applied_transactions
+                .min(ceiling.max_applied_transactions),
         })
     }
 }
@@ -563,7 +575,7 @@ fn serve_inner<R: Read, W: Write>(
     let mut reader = BufReader::new(reader);
     let mut service = Service::new(limits, authority);
     while service.lifecycle != Lifecycle::Exited {
-        let Some(body) = read_frame(&mut reader, limits)? else {
+        let Some(body) = read_frame(&mut reader, service.negotiated)? else {
             break;
         };
         service.handle_body(&body, writer)?;
@@ -656,6 +668,7 @@ struct Service {
     lifecycle: Lifecycle,
     documents: BTreeMap<String, Document>,
     cancelled: BTreeSet<u64>,
+    cancellation_overflow: bool,
     authority: Option<HostAuthority>,
     applied: BTreeSet<String>,
 }
@@ -670,13 +683,14 @@ impl Service {
             lifecycle: Lifecycle::AwaitingInitialize,
             documents: BTreeMap::new(),
             cancelled: BTreeSet::new(),
+            cancellation_overflow: false,
             authority,
             applied: BTreeSet::new(),
         }
     }
 
     fn handle_body<W: Write>(&mut self, body: &[u8], writer: &mut W) -> Result<(), ServiceError> {
-        if let Err(code) = check_json_shape(body, self.ceiling) {
+        if let Err(code) = check_json_shape(body, self.negotiated) {
             return self.write_error(writer, None, -32700, code);
         }
 
@@ -695,13 +709,18 @@ impl Service {
             return self.write_error(writer, probe.id, -32600, "invalid_request");
         }
 
+        if self.cancellation_overflow {
+            return match probe.id {
+                Some(id) => self.write_budget_error(writer, id, "retained_cancellations_exhausted"),
+                None => Ok(()),
+            };
+        }
+
         let message = match serde_json::from_slice::<WireMessage>(body) {
             Ok(message) => message,
             Err(_) => {
                 if probe.id.is_none() {
-                    if probe.method == "textDocument/didChange" {
-                        self.quarantine_from_invalid_change(body);
-                    }
+                    self.quarantine_from_invalid_notification(&probe.method, body);
                     return Ok(());
                 }
                 return self.write_error(writer, probe.id, -32602, "invalid_params");
@@ -709,6 +728,19 @@ impl Service {
         };
         if message.jsonrpc != "2.0" {
             return self.write_error(writer, message.id, -32600, "invalid_request");
+        }
+
+        // Untagged JSON can decode as a different method's parameter shape.
+        // Such a notification is still invalid and must take the failure route.
+        let invalid_document_params = match message.method.as_str() {
+            "textDocument/didOpen" => !matches!(&message.params, Some(Params::DidOpen(_))),
+            "textDocument/didChange" => !matches!(&message.params, Some(Params::DidChange(_))),
+            "textDocument/didClose" => !matches!(&message.params, Some(Params::DidClose(_))),
+            _ => false,
+        };
+        if message.id.is_none() && invalid_document_params {
+            self.quarantine_from_invalid_notification(&message.method, body);
+            return Ok(());
         }
 
         if let Some(id) = message.id
@@ -779,8 +811,13 @@ impl Service {
             "$/cancelRequest" => {
                 if id.is_none()
                     && let Some(Params::Cancel(params)) = params
+                    && !self.cancelled.contains(&params.id)
                 {
-                    self.cancelled.insert(params.id);
+                    if self.cancelled.len() >= self.negotiated.max_retained_cancellations {
+                        self.cancellation_overflow = true;
+                    } else {
+                        self.cancelled.insert(params.id);
+                    }
                 }
                 Ok(())
             }
@@ -992,12 +1029,16 @@ impl Service {
         if unique.len() != params.initialization_options.anvl.required_schemas.len() {
             return Err("duplicate_schema");
         }
-        self.negotiated = params
+        let negotiated = params
             .initialization_options
             .anvl
             .requested_limits
             .intersect(self.ceiling)
             .map_err(|_| "invalid_limits")?;
+        if self.cancelled.len() > negotiated.max_retained_cancellations {
+            return Err("invalid_limits");
+        }
+        self.negotiated = negotiated;
         self.encoding = if params
             .capabilities
             .general
@@ -1016,7 +1057,7 @@ impl Service {
                 "textDocumentSync": { "openClose": true, "change": 2 },
                 "experimental": {
                     "anvl": {
-                        "schema": "anvl-initialize-result/1",
+                        "schema": "anvl-initialize-result/2",
                         "context": self.context,
                         "lsp_version": LSP_VERSION,
                         "core_source_semantics": CORE_SOURCE_SEMANTICS,
@@ -1118,7 +1159,13 @@ impl Service {
         }
     }
 
-    fn quarantine_from_invalid_change(&mut self, body: &[u8]) {
+    fn quarantine_from_invalid_notification(&mut self, method: &str, body: &[u8]) {
+        if !matches!(
+            method,
+            "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
+        ) {
+            return;
+        }
         #[derive(Deserialize)]
         struct Locator {
             params: LocatorParams,
@@ -1126,7 +1173,13 @@ impl Service {
         #[derive(Deserialize)]
         struct LocatorParams {
             #[serde(rename = "textDocument")]
-            text_document: TextDocumentIdentifier,
+            text_document: LocatorDocument,
+        }
+        // Only locate an existing document for quarantine; this never accepts
+        // malformed source, versions or metadata as a synchronization operation.
+        #[derive(Deserialize)]
+        struct LocatorDocument {
+            uri: String,
         }
         if let Ok(locator) = serde_json::from_slice::<Locator>(body) {
             self.quarantine(&locator.params.text_document.uri);
@@ -1142,6 +1195,25 @@ impl Service {
         self.write_message(writer, &json!({"jsonrpc":"2.0","id":id,"result":result}))
     }
 
+    fn write_budget_error<W: Write>(
+        &self,
+        writer: &mut W,
+        id: u64,
+        reason: &'static str,
+    ) -> Result<(), ServiceError> {
+        self.write_message(
+            writer,
+            &json!({
+                "jsonrpc":"2.0", "id":id,
+                "error":{
+                    "code":-32602, "message":"Invalid params",
+                    "data":{"schema":"anvl-protocol-error/1","code":"budget_limited",
+                        "reason":reason,"retryable":false}
+                }
+            }),
+        )
+    }
+
     fn write_error<W: Write>(
         &self,
         writer: &mut W,
@@ -1149,6 +1221,11 @@ impl Service {
         code: i64,
         detail: &'static str,
     ) -> Result<(), ServiceError> {
+        if detail == "budget_limited"
+            && let Some(id) = id
+        {
+            return self.write_budget_error(writer, id, "retained_state_exhausted");
+        }
         self.write_message(
             writer,
             &json!({
@@ -1166,7 +1243,11 @@ impl Service {
     fn write_message<W: Write>(&self, writer: &mut W, value: &Value) -> Result<(), ServiceError> {
         let body =
             serde_json::to_vec(value).map_err(|_| ServiceError::protocol("serialize_error"))?;
-        if body.len() > self.negotiated.max_response_bytes {
+        let resolved_limit = value
+            .pointer("/result/limits/max_response_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(self.negotiated.max_response_bytes as u64);
+        if body.len() as u64 > resolved_limit.min(self.negotiated.max_response_bytes as u64) {
             return Err(ServiceError::protocol("response_limit"));
         }
         write!(writer, "Content-Length: {}\r\n\r\n", body.len())?;
@@ -1217,6 +1298,9 @@ fn check_json_shape(body: &[u8], limits: ServiceLimits) -> Result<(), &'static s
                 if depth > limits.max_json_depth {
                     return Err("json_depth_limit");
                 }
+                if items > limits.max_json_items {
+                    return Err("json_item_limit");
+                }
             }
             b'}' | b']' => {
                 depth = depth.checked_sub(1).ok_or("invalid_json_shape")?;
@@ -1255,45 +1339,37 @@ fn apply_changes(
         }
         return Some(changes[0].text.clone());
     }
-    if changes.iter().any(|change| change.range.is_none()) {
-        return None;
-    }
-    let mut edits = Vec::with_capacity(changes.len());
+    let mut result = original.to_owned();
     for change in changes {
-        let range = change.range?;
-        let start = position_to_offset(original, range.start, encoding)?;
-        let end = position_to_offset(original, range.end, encoding)?;
+        let Some(range) = change.range else {
+            if change.range_length.is_some() || change.text.len() > max_source_bytes {
+                return None;
+            }
+            result.clone_from(&change.text);
+            continue;
+        };
+        let start = position_to_offset(&result, range.start, encoding)?;
+        let end = position_to_offset(&result, range.end, encoding)?;
         if start > end {
             return None;
         }
         if let Some(declared) = change.range_length {
             let actual = match encoding {
                 PositionEncoding::Utf8 => end.checked_sub(start)?,
-                PositionEncoding::Utf16 => original[start..end].encode_utf16().count(),
+                PositionEncoding::Utf16 => result[start..end].encode_utf16().count(),
             };
             if u64::try_from(actual).ok()? != declared {
                 return None;
             }
         }
-        edits.push((start, end, &change.text));
-    }
-    edits.sort_by_key(|(start, end, _)| (*start, *end));
-    if edits.windows(2).any(|pair| pair[0].1 > pair[1].0) {
-        return None;
-    }
-    let removed = edits.iter().try_fold(0_usize, |total, (start, end, _)| {
-        total.checked_add(end.checked_sub(*start)?)
-    })?;
-    let inserted = edits
-        .iter()
-        .try_fold(0_usize, |total, (_, _, text)| total.checked_add(text.len()))?;
-    let final_len = original.len().checked_sub(removed)?.checked_add(inserted)?;
-    if final_len > max_source_bytes {
-        return None;
-    }
-    let mut result = original.to_owned();
-    for (start, end, text) in edits.into_iter().rev() {
-        result.replace_range(start..end, text);
+        let next_len = result
+            .len()
+            .checked_sub(end.checked_sub(start)?)?
+            .checked_add(change.text.len())?;
+        if next_len > max_source_bytes {
+            return None;
+        }
+        result.replace_range(start..end, &change.text);
     }
     Some(result)
 }
@@ -1307,18 +1383,19 @@ fn position_to_offset(
     let character = usize::try_from(position.character).ok()?;
     let mut line_start = 0_usize;
     for _ in 0..line {
-        let next = text[line_start..].find('\n')?;
-        line_start = line_start.checked_add(next + 1)?;
+        let remaining = &text[line_start..];
+        let next = remaining.find(['\r', '\n'])?;
+        let ending_bytes = if remaining[next..].starts_with("\r\n") {
+            2
+        } else {
+            1
+        };
+        line_start = line_start.checked_add(next)?.checked_add(ending_bytes)?;
     }
-    let newline = text[line_start..]
-        .find('\n')
+    let line_end = text[line_start..]
+        .find(['\r', '\n'])
         .map(|offset| line_start + offset)
         .unwrap_or(text.len());
-    let line_end = if newline > line_start && text.as_bytes()[newline - 1] == b'\r' {
-        newline - 1
-    } else {
-        newline
-    };
     let line_text = &text[line_start..line_end];
     match encoding {
         PositionEncoding::Utf8 => {
@@ -1418,10 +1495,10 @@ fn method_availability() -> Vec<Value> {
     ]
     .into_iter()
     .map(|(method, status, request, result)| {
-        let version = if method == "anvl/hole/complete" {
-            "2"
-        } else {
+        let version = if method.starts_with("anvl/document/") {
             "1"
+        } else {
+            "2"
         };
         json!({
             "schema":"anvl-protocol-method-availability/1",
@@ -1429,7 +1506,7 @@ fn method_availability() -> Vec<Value> {
             "version":version,
             "status":status,
             "reason":if method == "anvl/parse" || method == "anvl/analyze" || method == "anvl/cost" || method.starts_with("anvl/document/") || method == "anvl/initialize" { "m1e_002" } else { "m1e_003" },
-            "request_schema":format!("anvl-{request}/1"),
+            "request_schema":format!("anvl-{request}/{version}"),
             "result_schema":format!("anvl-{result}/{version}")
         })
     })
@@ -1974,7 +2051,7 @@ impl Service {
         claimed_impact.dedup();
         let base = transaction_snapshot(&params.snapshot.document, document);
         let mut proposal = TransactionProposalV2 {
-            schema: "anvl-transaction-proposal/2".to_owned(),
+            schema: "anvl-transaction-proposal/3".to_owned(),
             id: String::new(),
             proposer: params.proposer,
             intent: params.intent,
@@ -1992,7 +2069,7 @@ impl Service {
         proposal.id = proposal_identity(&proposal);
         validate_proposal_v2(&proposal)?;
         Ok(json!({
-            "schema":"anvl-patch-propose-result/1",
+            "schema":"anvl-patch-propose-result/2",
             "context":self.context,
             "snapshot":transaction_snapshot(&params.snapshot.document, document),
             "limits":limits,
@@ -2021,7 +2098,7 @@ impl Service {
             limits,
         )?;
         Ok(json!({
-            "schema":"anvl-patch-validate-result/1",
+            "schema":"anvl-patch-validate-result/2",
             "context":self.context,
             "snapshot":params.snapshot,
             "limits":limits,
@@ -2042,6 +2119,12 @@ impl Service {
             .ok_or(QueryError::InvalidParams("authenticated_host_required"))?;
         let (document, limits) =
             self.validate_transaction_snapshot(&params.context, &params.snapshot, params.limits)?;
+        if self.applied.contains(&params.proposal.id) {
+            return Err(QueryError::ContentModified("transaction_already_applied"));
+        }
+        if self.applied.len() >= self.negotiated.max_applied_transactions {
+            return Err(QueryError::InvalidParams("budget_limited"));
+        }
         let snapshot = params.snapshot.as_ref();
         approval_authorized(
             authority,
@@ -2054,7 +2137,7 @@ impl Service {
             params.current_revocation_epoch,
         )?;
         Ok(json!({
-            "schema":"anvl-patch-approval-check-result/1",
+            "schema":"anvl-patch-approval-check-result/2",
             "context":self.context,
             "snapshot":params.snapshot,
             "limits":limits,
@@ -2078,6 +2161,9 @@ impl Service {
         let current = current.clone();
         if self.applied.contains(&params.proposal.id) {
             return Err(QueryError::ContentModified("transaction_already_applied"));
+        }
+        if self.applied.len() >= self.negotiated.max_applied_transactions {
+            return Err(QueryError::InvalidParams("budget_limited"));
         }
         let snapshot = params.snapshot.as_ref();
         let (candidate, recomputed) = transaction_validation(
@@ -2124,7 +2210,7 @@ impl Service {
         };
         application.id = application_identity(&application);
         let result = json!({
-            "schema":"anvl-patch-apply-result/1",
+            "schema":"anvl-patch-apply-result/2",
             "context":self.context,
             "snapshot":application.post,
             "limits":limits,
@@ -2210,7 +2296,7 @@ impl Service {
             return Err(QueryError::InvalidParams("replay_application_mismatch"));
         }
         Ok(json!({
-            "schema":"anvl-patch-replay-result/1",
+            "schema":"anvl-patch-replay-result/2",
             "context":self.context,
             "limits":limits,
             "verified":true,
@@ -2293,14 +2379,14 @@ impl Service {
         result: Value,
     ) -> Value {
         json!({
-            "schema":"anvl-protocol-response/1",
+            "schema":"anvl-protocol-response/2",
             "context":self.context,
             "snapshot":snapshot_value(snapshot, document),
             "limits":limits,
             "work_used":work_used,
             "completeness":completeness,
             "method":method,
-            "method_version":if method == "anvl/hole/complete" { "2" } else { "1" },
+            "method_version":"2",
             "result":result
         })
     }
@@ -2480,7 +2566,11 @@ fn analyze_output(
         ),
     )
     .map_err(|_| QueryError::Internal("parse_failed"))?;
-    if !parsed.is_complete() || parsed.recovered() || !parsed.diagnostics().is_empty() {
+    if !parsed.is_lexically_accepted()
+        || !parsed.is_complete()
+        || parsed.recovered()
+        || !parsed.diagnostics().is_empty()
+    {
         let (parse_result, parse_completeness, parse_work) = parse_output(document, limits)?;
         return Ok((
             json!({
@@ -2654,7 +2744,7 @@ fn compile_document(
         ),
     )
     .map_err(|_| QueryError::Internal("parse_failed"))?;
-    if !lexed.is_complete() || !parsed.is_complete() || parsed.recovered() {
+    if !parsed.is_lexically_accepted() || !parsed.is_complete() || parsed.recovered() {
         return Err(QueryError::InvalidParams("complete_syntax_required"));
     }
     let module_path = declared_module_path(&parsed)
@@ -3248,10 +3338,12 @@ fn limits_identity(limits: ServiceLimits) -> String {
         limits.max_operations,
         limits.max_nodes,
         limits.max_diagnostics,
+        limits.max_retained_cancellations,
+        limits.max_applied_transactions,
     ]
     .map(|value| (value as u64).to_be_bytes());
     let fields = values.iter().map(<[u8; 8]>::as_slice).collect::<Vec<_>>();
-    framed_hash("anvl-service-limits-v1", &fields)
+    framed_hash("anvl-service-limits-v2", &fields)
 }
 
 fn snapshot_identity(snapshot: &TransactionSnapshot) -> String {
@@ -3369,7 +3461,7 @@ fn proposal_identity(proposal: &TransactionProposalV2) -> String {
     let requirements_id = hash_strings("anvl-transaction-requirements-v2", &requirements);
     let impact_id = hash_strings("anvl-transaction-impact-v2", &proposal.claimed_impact);
     framed_hash(
-        "anvl-transaction-proposal-v2",
+        "anvl-transaction-proposal-v3",
         &[
             proposal.schema.as_bytes(),
             proposal.proposer.as_bytes(),
@@ -3614,7 +3706,7 @@ fn validate_requirement(requirement: &CapabilityRequirement) -> bool {
 }
 
 fn validate_proposal_v2(proposal: &TransactionProposalV2) -> Result<(), QueryError> {
-    if proposal.schema != "anvl-transaction-proposal/2"
+    if proposal.schema != "anvl-transaction-proposal/3"
         || !valid_hash(&proposal.id)
         || proposal.id != proposal_identity(proposal)
         || !valid_authority_name(&proposal.proposer)

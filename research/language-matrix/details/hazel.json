@@ -1,0 +1,350 @@
+{
+  "id": "hazel",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "2024/2025 calculi and rolling reference; implementation-only claims pinned to 9b3f18323a4cdd4b07d9d63f77c0df166d2b215b.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
+  "sources": [],
+  "claims": [
+{"ids":["F33.interpreter"],"support":"tooling","note":"Pinned dynamics evaluate internal terms through an explicit trampoline.","sources":["S5","S12","S13"]},
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "LET/functions support lexical recursion; recursive functions require arrow annotations.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "unknown",
+      "note": "Reference demonstrates list recursion but does not establish imperative loop forms.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Tuple/ADT constructors and CASE patterns handle recursive structured values.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "partial",
+      "note": "Modules/labeled tuples provide named products; opaque ML-style abstraction is not established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "language",
+      "note": "Reference list constructors use [] and head::tail; exact physical layout remains implementation-scoped.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array",
+        "F04.doubly_linked_list"
+      ],
+      "support": "unknown",
+      "note": "The reference's lists do not establish fixed/growable arrays or doubly linked APIs.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F05.graphemes",
+        "F05.text_slicing"
+      ],
+      "support": "partial",
+      "note": "Pinned HazelString uses grapheme-indexed length/slices; Unicode-version interoperability is unqualified.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.regex"
+      ],
+      "support": "partial",
+      "note": "Pinned helpers use Unicode case operations and code-point regexes, converting match offsets.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Int/Nat use big integers; Float uses host floating operations.",
+      "sources": [
+        "S7",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.checked_arithmetic"
+      ],
+      "support": "partial",
+      "note": "SInt follows host width; zero divisors create dynamic error holes, not universal checked overflow.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lexical closures and explicit polymorphic higher-order functions are provided.",
+      "sources": [
+        "S3",
+        "S5",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F09.multiple_returns"
+      ],
+      "support": "partial",
+      "note": "A function takes/returns one value, which may be a tuple.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F10.composition",
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "Module signatures reduce to precise tuple shapes; no trait search or opaque module seal follows.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F17.rank_polymorphism"
+      ],
+      "support": "language",
+      "note": "Explicit System-F-style type abstractions/applications permit higher-rank examples.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "partial",
+      "note": "Type holes and checking provide local assistance; proposed implicit insertion is not assumed delivered.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing",
+        "F16.gradual_typing"
+      ],
+      "support": "partial",
+      "note": "Structural signatures and type holes retain dynamic obligations rather than erase to unchecked ANY.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "partial",
+      "note": "Qualified aliases/module expansion exist; signature type declarations currently have limitations.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Pure semantic core shares values; this is not ownership checking for arbitrary host extensions.",
+      "sources": [
+        "S5",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F22.ffi",
+        "F25.structured_tasks"
+      ],
+      "support": "unknown",
+      "note": "Program-facing resource/FFI/task contracts remain unestablished; evaluator machinery is not that API.",
+      "sources": [
+        "S12",
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "CLI runs js_of_ocaml under Node; large analyses can exhaust the managed heap.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "partial",
+      "note": "Error/cast holes preserve failed computation explicitly; not a reviewed general exception-handler API.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "Typed incomplete computations retain obligations; not whole-program specification verification.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "partial",
+      "note": "Trampoline has internal yield/resume slices; not a source-language coroutine capability.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits"
+      ],
+      "support": "partial",
+      "note": "Evaluator slices/step budgets do not imply bounded total memory or general compilation limits.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F29.typed_holes"
+      ],
+      "support": "language",
+      "note": "Empty/nonempty holes retain typed context and partial execution behavior.",
+      "sources": [
+        "S1",
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter",
+        "F32.structured_diagnostics",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "Pinned CLI exposes format/analyze and JSON grading; reference has explicit TEST forms.",
+      "sources": [
+        "S7",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm"
+      ],
+      "support": "partial",
+      "note": "Internal evaluator/trampoline and compiled JS host differ from a specified portable bytecode VM.",
+      "sources": [
+        "S5",
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F34.bounded_context",
+        "F34.ai_task_evaluation"
+      ],
+      "support": "partial",
+      "note": "Published typed-context completion studies have bounded experimental scope; conflicting counts block quantitative reuse.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F34.semantic_edits",
+        "F34.transactional_edits"
+      ],
+      "support": "partial",
+      "note": "Hazel research exposes visible repair obligations; general authorized transactional agent edits remain unproven.",
+      "sources": [
+        "S4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+
+thread 'later_checked_argument_preserves_inout_on_success_and_panic' (82360) panicked at crates\anvl-elaborate\tests\inout.rs:82:37:
+module main; fn put(inout slot:u8,value:u8)->u8 !{} { slot = value; value } fn main(inout slot:u8,input:u8)->u8 !{panic} { put(inout slot,input + 1_u8) }: Verification(Invalid(Access))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

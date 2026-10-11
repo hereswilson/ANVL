@@ -1,0 +1,276 @@
+PROCESS-018 systems-language C++ boundary witness
+Date: 2026-09-29
+Research-only; no ANVL production/authority change, install, commit or push.
+
+Original pre-execution dossier SHA256:
+fac6c89b2fa8b07ef11f357a568e5789a52aacaf04fcdab680d70abfab107b19
+Source SHA256, unchanged through all attempts:
+60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a
+
+Outcome: four literal-oracle runtime cases each passed at O0 and O2; missing
+cleanup fault rejected by its intended event trace; fatal cleanup path reached
+the controlled termination handler (77); five-iteration constexpr rejected for
+loop limit 4 and accepted with 32. Exactly five compiler and four witness
+process invocations reached execution. No performance samples or Zig/C execution.
+The printed binary sizes identify these tiny artifacts, not an ANVL benefit.
+
+Attempt 1: launcher setup failed before compilation due to WSL argument transport.
+Attempt 2: stdin transport ran all runtime cases/controls and low-quota compilation;
+the launcher rejected GCC's intended diagnostic because of typographic quotes.
+Completion: retained diagnosis inspected, only remaining high-quota compile and
+artifact identity reads executed. No source changes or repeated runtime successes.
+
+Initial launcher
+Command:
+$probe = @'
+set -eu
+ulimit -c 0
+ulimit -t 30
+ulimit -v 1048576
+ulimit -f 16384
+cd /mnt/c/Users/Wilson/dev/repos/AILang
+mkdir -p target/process-018
+scratch=$(mktemp -d target/process-018/systems-cpp-XXXXXX)
+source=experiments/process-018/systems-witnesses.cpp
+printf 'SCRATCH %s\n' "$scratch"
+sha256sum "$source" experiments/process-018/systems-screening.md
+sha256sum /usr/bin/g++ /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus /usr/lib/gcc/x86_64-linux-gnu/13/libstdc++.so
+/usr/bin/g++ --version
+/usr/bin/g++ -dumpmachine
+uname -srmo
+for opt in 0 2
+do
+    /usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors "-O$opt" "$source" -o "$scratch/witness-O$opt"
+    /usr/bin/timeout 30 "$scratch/witness-O$opt"
+done
+/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -O2 -DFAULT_SKIP_SECOND "$source" -o "$scratch/fault"
+if fault_output=$(/usr/bin/timeout 30 "$scratch/fault" 2>&1)
+then
+    printf 'FAIL injected cleanup fault unexpectedly passed\n'
+    exit 91
+else
+    fault_status=$?
+fi
+printf '%s\n' "$fault_output"
+test "$fault_status" -eq 1
+test "$fault_output" = 'FAIL reverse-completion: 1 2 -1'
+printf 'PASS missing-cleanup control rejected at intended oracle; exit %s\n' "$fault_status"
+if fatal_output=$(/usr/bin/timeout 30 "$scratch/witness-O2" terminate 2>&1)
+then
+    printf 'FAIL terminate path unexpectedly succeeded\n'
+    exit 92
+else
+    fatal_status=$?
+fi
+printf '%s\n' "$fatal_output"
+test "$fatal_status" -eq 77
+test "$fatal_output" = 'EXPECTED terminate handler'
+printf 'PASS fatal-path observation; exit %s\n' "$fatal_status"
+/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -DQUOTA_PROBE -fsyntax-only -fconstexpr-loop-limit=32 "$source"
+printf 'PASS five-iteration constexpr accepted with limit 32\n'
+if quota_output=$(/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -DQUOTA_PROBE -fsyntax-only -fconstexpr-loop-limit=4 "$source" 2>&1)
+then
+    printf 'FAIL low quota unexpectedly passed\n'
+    exit 93
+else
+    quota_status=$?
+fi
+printf '%s\n' "$quota_output"
+test "$quota_status" -eq 1
+case "$quota_output" in
+    *"constexpr loop iteration count exceeds limit of 4"*) ;;
+    *) printf 'FAIL unrelated compiler rejection\n'; exit 94 ;;
+esac
+printf 'PASS low-quota control rejected for intended limit; exit %s\n' "$quota_status"
+sha256sum "$scratch/witness-O0" "$scratch/witness-O2" "$scratch/fault"
+wc -c "$scratch/witness-O0" "$scratch/witness-O2" "$scratch/fault"
+printf 'PASS bounded C++ witness campaign; no performance measurement\n'
+'@
+wsl.exe -d Ubuntu -- bash -lc $probe
+if ($LASTEXITCODE -ne 0) { throw "C++ witness campaign failed: $LASTEXITCODE" }
+Exit: 1
+Output:
+SCRATCH 
+sha256sum: '': No such file or directory
+fac6c89b2fa8b07ef11f357a568e5789a52aacaf04fcdab680d70abfab107b19  experiments/process-018/systems-screening.md
+Exception: 
+Line |
+  67 |  … XITCODE -ne 0) { throw "C++ witness campaign failed: $LASTEXITCODE" }
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | C++ witness campaign failed: 1
+
+Corrected transport
+Command:
+$probe = @'
+set -eu
+ulimit -c 0
+ulimit -t 30
+ulimit -v 1048576
+ulimit -f 8192
+cd /mnt/c/Users/Wilson/dev/repos/AILang
+mkdir -p target/process-018
+scratch=$(mktemp -d target/process-018/systems-cpp-XXXXXX)
+source=experiments/process-018/systems-witnesses.cpp
+printf 'SCRATCH %s\n' "$scratch"
+sha256sum "$source" experiments/process-018/systems-screening.md
+sha256sum /usr/bin/g++ /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus /usr/lib/gcc/x86_64-linux-gnu/13/libstdc++.so
+/usr/bin/g++ --version
+/usr/bin/g++ -dumpmachine
+uname -srmo
+for opt in 0 2
+do
+    /usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors "-O$opt" "$source" -o "$scratch/witness-O$opt"
+    /usr/bin/timeout 30 "$scratch/witness-O$opt"
+done
+/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -O2 -DFAULT_SKIP_SECOND "$source" -o "$scratch/fault"
+if fault_output=$(/usr/bin/timeout 30 "$scratch/fault" 2>&1)
+then
+    printf 'FAIL injected cleanup fault unexpectedly passed\n'
+    exit 91
+else
+    fault_status=$?
+fi
+printf '%s\n' "$fault_output"
+test "$fault_status" -eq 1
+test "$fault_output" = 'FAIL reverse-completion: 1 2 -1'
+printf 'PASS missing-cleanup control rejected at intended oracle; exit %s\n' "$fault_status"
+if fatal_output=$(/usr/bin/timeout 30 "$scratch/witness-O2" terminate 2>&1)
+then
+    printf 'FAIL terminate path unexpectedly succeeded\n'
+    exit 92
+else
+    fatal_status=$?
+fi
+printf '%s\n' "$fatal_output"
+test "$fatal_status" -eq 77
+test "$fatal_output" = 'EXPECTED terminate handler'
+printf 'PASS fatal-path observation; exit %s\n' "$fatal_status"
+if quota_output=$(/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -DQUOTA_PROBE -fsyntax-only -fconstexpr-loop-limit=4 "$source" 2>&1)
+then
+    printf 'FAIL low quota unexpectedly passed\n'
+    exit 93
+else
+    quota_status=$?
+fi
+printf '%s\n' "$quota_output"
+test "$quota_status" -eq 1
+case "$quota_output" in
+    *"constexpr loop iteration count exceeds limit of 4"*) ;;
+    *) printf 'FAIL unrelated compiler rejection\n'; exit 94 ;;
+esac
+printf 'PASS low-quota control rejected for intended limit; exit %s\n' "$quota_status"
+/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -DQUOTA_PROBE -fsyntax-only -fconstexpr-loop-limit=32 "$source"
+printf 'PASS five-iteration constexpr accepted with limit 32\n'
+sha256sum "$scratch/witness-O0" "$scratch/witness-O2" "$scratch/fault"
+wc -c "$scratch/witness-O0" "$scratch/witness-O2" "$scratch/fault"
+printf 'PASS bounded C++ witness campaign; no performance measurement\n'
+'@
+($probe.Replace("`r", "") + "`nexit`n") | wsl.exe -d Ubuntu -- bash -s
+if ($LASTEXITCODE -ne 0) { throw "C++ witness campaign failed: $LASTEXITCODE" }
+Exit: 1
+Output:
+SCRATCH target/process-018/systems-cpp-42F2Po
+60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a  experiments/process-018/systems-witnesses.cpp
+fde10f1bf19f1f571057602c364d847ddb13e5c786606cde28db53dfc44f8a5f  experiments/process-018/systems-screening.md
+1353e9bdd29a7295c7226bf6c63abccce056d8cac31f112e5cdbecc3f28c2769  /usr/bin/g++
+840b332fb62ec6f694ac77d91fe69ef7f80b0d69512ed89374af0ee7a506255d  /usr/libexec/gcc/x86_64-linux-gnu/13/cc1plus
+1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11  /usr/lib/gcc/x86_64-linux-gnu/13/libstdc++.so
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+x86_64-linux-gnu
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+PASS reverse-completion: 1 2 -2 -1
+PASS partial-construction: 1 2 3 -2 -1 8
+PASS unique-owner-transfer: 1 -1
+PASS cleanup-without-rollback: 1 -1
+PASS state-after-failure: 7
+PASS reverse-completion: 1 2 -2 -1
+PASS partial-construction: 1 2 3 -2 -1 8
+PASS unique-owner-transfer: 1 -1
+PASS cleanup-without-rollback: 1 -1
+PASS state-after-failure: 7
+FAIL reverse-completion: 1 2 -1
+PASS missing-cleanup control rejected at intended oracle; exit 1
+EXPECTED terminate handler
+PASS fatal-path observation; exit 77
+experiments/process-018/systems-witnesses.cpp:8:26: error: non-constant condition for static assertion
+    8 | static_assert(sum_five() == 15);
+      |               ~~~~~~~~~~~^~~~~
+experiments/process-018/systems-witnesses.cpp:8:23:   in ‘constexpr’ expansion of ‘sum_five()’
+experiments/process-018/systems-witnesses.cpp:5:5: error: ‘constexpr’ loop iteration count exceeds limit of 4 (use ‘-fconstexpr-loop-limit=’ to increase the limit)
+    5 |     for (int i = 1; i <= 5; ++i) result += i;
+      |     ^~~
+FAIL unrelated compiler rejection
+Exception: 
+Line |
+  67 |  … XITCODE -ne 0) { throw "C++ witness campaign failed: $LASTEXITCODE" }
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | C++ witness campaign failed: 94
+
+Remaining check
+Command:
+$probe = @'
+set -eu
+ulimit -c 0
+ulimit -t 30
+ulimit -v 1048576
+ulimit -f 8192
+cd /mnt/c/Users/Wilson/dev/repos/AILang
+scratch=target/process-018/systems-cpp-42F2Po
+source=experiments/process-018/systems-witnesses.cpp
+sha256sum "$source"
+test "$(sha256sum "$source" | cut -d " " -f 1)" = 60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a
+/usr/bin/timeout 30 /usr/bin/g++ -std=c++20 -Wall -Wextra -Werror -pedantic-errors -DQUOTA_PROBE -fsyntax-only -fconstexpr-loop-limit=32 "$source"
+printf 'PASS five-iteration constexpr accepted with limit 32\n'
+sha256sum "$scratch/witness-O0" "$scratch/witness-O2" "$scratch/fault"
+wc -c "$scratch/witness-O0" "$scratch/witness-O2" "$scratch/fault"
+ldd "$scratch/witness-O2"
+printf 'PASS remaining registered compile completed; no runtime rerun\n'
+'@
+($probe.Replace([string][char]13, '') + [char]10 + 'exit' + [char]10) | wsl.exe -d Ubuntu -- bash -s
+if ($LASTEXITCODE -ne 0) { throw "C++ remaining validation failed: $LASTEXITCODE" }
+Exit: 0
+Output:
+60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a  experiments/process-018/systems-witnesses.cpp
+PASS five-iteration constexpr accepted with limit 32
+5d7c5ed721040614edb539652c8fe79c9c57a3db04f40b533e8b594eb8d91b23  target/process-018/systems-cpp-42F2Po/witness-O0
+2730a5e774cc312c90632eff34ad1660b798388bec8d0c6d5a25f9d1263ceacc  target/process-018/systems-cpp-42F2Po/witness-O2
+cf21fa846d53c4daad5e0f8167e8506961f79a78bb4aa1662077dc4b352ce57d  target/process-018/systems-cpp-42F2Po/fault
+27216 target/process-018/systems-cpp-42F2Po/witness-O0
+17328 target/process-018/systems-cpp-42F2Po/witness-O2
+17488 target/process-018/systems-cpp-42F2Po/fault
+62032 total
+	linux-vdso.so.1 (0x000076ec705fa000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000076ec70200000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076ec705b8000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000076ec6fe00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000076ec704cf000)
+	/lib64/ld-linux-x86-64.so.2 (0x000076ec705fc000)
+PASS remaining registered compile completed; no runtime rerun
+
+Interpretation and limits:
+The initially attempted file-size setting was corrected to 8192 KiB before the
+first compiler invocation, matching the preregistered 8 MiB cap. No core dumps.
+Dedicated scratch directories are retained under target/process-018:
+systems-cpp-j6fs1D (initial setup); systems-cpp-42F2Po (compiled artifacts).
+No deletion performed. No timings, measured aggregate RSS, multi-target result,
+production TDD, full compiler conformance, semantic preservation theorem or
+independent review. Driver/front-end/libstdc++ hashes and dynamic-library paths
+are recorded; this is not a frozen hermetic full toolchain/header/runtime closure.
+The deliberate missing-event fault tests the literal oracle's sensitivity to that
+omission, not universal detection of physical resource leaks.
+The custom terminate handler gives a defined bounded exit; it does not establish
+which arbitrary resources survive every possible terminal path.
+
+Separate setup observations:
+No compiler commands were returned by the Windows PATH query. WSL enumeration
+initially failed under the read-only sandbox; approved read-only WSL access found
+Ubuntu and installed GCC/G++ 13.3.0. No Zig command was returned on either checked
+PATH. No whole-machine absence claim. A tool-orchestration JavaScript quoting
+error occurred before a completion command was dispatched; corrected invocation
+ran only the remaining registered compile. All observed semantic outcomes remain
+distinguished from launcher/transport/diagnostic matching errors.
+

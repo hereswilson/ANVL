@@ -1,0 +1,45 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part17",
+  "status": "two_regression_interactions_qualified_no_profile_change",
+  "requirement": "LOG004 accepted-byte, partial-write, shared-output-budget and completion evidence; useful independently of pending execution-path/output-profile decisions.",
+  "scope": "Existing W64 source-backed in-memory adapter suite, not the full CLI, native containment, maximum rendering or capacity qualification. Ponytail kept the existing SUFFIX source, Sink helper and execution harness; no new framework or redundant invalid-count suite.",
+  "retained_change": "Two tests in crates/anvl-host/tests/log_cli_adapter.rs. Production adapter, worker source, normal binaries and output constants remain unchanged.",
+  "cases": [
+    "ABC request, first transport accepts A, source requests BC, shared cap2 clips suffix: exactly AB, two writes, no flush, OutputByteLimit and stopped Host boundary without source return.",
+    "Write AAA and flush stdout, then request stderr B after shared cap3 is exhausted: no stderr transport/flush, preserve actual AAA and prior successful flush, but stop at Host boundary without source return."
+  ],
+  "validation": {
+    "windows_distinct_tests_passed": 9,
+    "ubuntu_distinct_tests_passed": 9,
+    "new_test_functions": 2,
+    "commands": [
+      "cargo test --release --locked --offline -p anvl-host --test log_cli_adapter -- --test-threads=1 (Windows and Ubuntu, serial)",
+      "anvl-runner --timeout-ms 60000 --max-output-bytes 1048576 -- ABSOLUTE_ARCHIVED_TEST_BINARY --test-threads=1 (one archived replay per host; repeated passes are not additional distinct tests)",
+      "cargo clippy --release --locked --offline -p anvl-host --test log_cli_adapter -- -D warnings (Windows and Ubuntu, pass)",
+      "rustfmt --edition 2024 --check crates/anvl-host/tests/log_cli_adapter.rs (pass)"
+    ],
+    "fault_control": "Temporarily changed offered < used && accepted == remaining to offered < used. The first new test fails on Ubuntu with actual [65] versus literal expected [65,66], exit101; saved linux-fault.log. Original adapter restored to its exact hash, affected test rerun and passes. This is regression-test sensitivity for existing behavior, not invented preimplementation TDD.",
+    "archive_root": "target/output-boundary-part17",
+    "receipt_checks": "Both bounded archived executions exited0 with untruncated stdout, empty stderr, no error and all nine named tests passing. Original cargo runs also passed; do not double-count replays. Fault/restored cargo output and scoped lint logs are retained.",
+    "limitations": "Fault binary was not separately archived; original/fault adapter sources, unchanged test source and the actual failing assertion log are retained. Both hosts share one physical machine. No timing/throughput claim or full-repository gate."
+  },
+  "archive_sha256": {
+    "adapter-original.rs": "ad12919a76a3eaf53e406f3b2600e0bbfdd247ac0d520ec47db87e28c817bbb7",
+    "adapter-fault.rs": "da4f593405794f9b126a56f2ba734b93f60f7d68d6e5807b0f505de7deedc7fe",
+    "tests.rs": "29ac134a82e7fdb74f76a272dd2e6da2ebe6d6b1551d1afe390dd7b63f500ce2",
+    "tests.windows.exe": "44b571f50191acd28eca0be5a08648e6fc5d2e455bc2da7d3d6dd26ab7f4ce77",
+    "tests.linux": "171fd91dab276e4c158c60ca004f22dcac9481fd65207d999e5e2914dd34b37d",
+    "windows-pass.json": "c061ad5cfe3d5cfb2cbd880a4fdedd94e9c010ca5941f83d32142323b81cd309",
+    "linux-pass.json": "3400e31e1691dfad78816cac3e8ff414b42ef2d1e482f95826fb24a830ad54fd",
+    "linux-fault.log": "dad0fe472d7140701939ed70b7a2e08450a960324789f959b42fca78c8d44aff",
+    "linux-restored.log": "6636d72d9f377995f0117d98c282165a8476facbe6f767ae2c28993e6171f47a"
+  },
+  "unchanged_sha256": {
+    "crates/anvl-host/examples/support/log_cli_adapter.rs": "ad12919a76a3eaf53e406f3b2600e0bbfdd247ac0d520ec47db87e28c817bbb7",
+    "crates/anvl-host/examples/anvl-log-worker.rs": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "target/release/examples/anvl-log-worker": "782f6242592b45c2b166225163cce8ca35824a38f98b1d1efde45e72a37e5edd",
+    "target/release/examples/anvl-log-worker.exe": "300229a40116962bb666238790061df539895b87deba6afc057ef67f8b3eabe1"
+  },
+  "pending": "Part15 failed4096-group capacity and part16 accounting/output-envelope findings remain. Await owner direction on scoped native prerequisites versus further source/reference work, and permission to qualify an8MiB output candidate; neither is silently approved. Stable profiles, applicable current A1/P03/routes, clean setup and final LOG005 gates stay open. Existing main-plan/generated-view write condition is unreconciled; latest results and coordination remain the fallback. No unchanged full gate/generation rerun, support/research counter changes, commit or push. Goal active, not complete."
+}

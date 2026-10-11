@@ -1,0 +1,21 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.55s
+     Running tests\array_update.rs (target\debug\deps\array_update-371c2118e9ba85e5.exe)
+
+running 1 test
+test frozen_array_update_sources_are_eligible_for_native_qualification ... FAILED
+
+failures:
+
+---- frozen_array_update_sources_are_eligible_for_native_qualification stdout ----
+
+thread 'frozen_array_update_sources_are_eligible_for_native_qualification' (464540) panicked at crates\anvl-native\tests\array_update.rs:23:9:
+"byte_snapshot"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+failures:
+    frozen_array_update_sources_are_eligible_for_native_qualification
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-native --test array_update`

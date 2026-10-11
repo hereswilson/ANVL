@@ -1,0 +1,4805 @@
+#![forbid(unsafe_code)]
+
+//! Direct bounded reference execution for ANVL Core-0.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use std::{error::Error, fmt};
+
+use anvl_semantic::{
+    AccessTransition, AdmissionBudget, AdmissionError, CheckedNominalContext, DigestDescriptor,
+    ValueCategory,
+};
+use anvl_type::{CanonicalType, Effect, PrimitiveType};
+
+mod admission;
+mod environment;
+pub use admission::{
+    OutputValidationError, OutputValidationFailure, StructurallyValidatedOutput, TypedInputError,
+    TypedInputFailure, TypedOutcome, TypedOutput, TypedOutputParts, ValidatedValue,
+    admit_function_arguments, admit_typed_arguments,
+};
+use environment::Environment;
+
+pub const EXECUTABLE_GRAPH_SCHEMA: &str = "anvl-tsg-exec/0.3";
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct NodeIndex(u32);
+
+impl NodeIndex {
+    pub const fn new(value: u32) -> Self {
+        Self(value)
+    }
+
+    pub const fn get(self) -> u32 {
+        self.0
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct DefinitionIndex(u32);
+
+impl DefinitionIndex {
+    pub const fn new(value: u32) -> Self {
+        Self(value)
+    }
+
+    pub const fn get(self) -> u32 {
+        self.0
+    }
+}
+
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub struct BinderId {
+    owner: DigestDescriptor,
+    scope_ordinal: u32,
+    binder_ordinal: u32,
+}
+
+impl BinderId {
+    pub const fn new(owner: DigestDescriptor, scope_ordinal: u32, binder_ordinal: u32) -> Self {
+        Self {
+            owner,
+            scope_ordinal,
+            binder_ordinal,
+        }
+    }
+
+    pub fn owner(&self) -> &DigestDescriptor {
+        &self.owner
+    }
+
+    pub const fn scope_ordinal(&self) -> u32 {
+        self.scope_ordinal
+    }
+
+    pub const fn binder_ordinal(&self) -> u32 {
+        self.binder_ordinal
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NodeSubject {
+    owner: DigestDescriptor,
+    structural_ordinal: u32,
+}
+
+impl NodeSubject {
+    pub const fn new(owner: DigestDescriptor, structural_ordinal: u32) -> Self {
+        Self {
+            owner,
+            structural_ordinal,
+        }
+    }
+
+    pub fn owner(&self) -> &DigestDescriptor {
+        &self.owner
+    }
+
+    pub const fn structural_ordinal(&self) -> u32 {
+        self.structural_ordinal
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IntegerWidth {
+    W8,
+    W16,
+    W32,
+    W64,
+    W128,
+    Pointer32,
+    Pointer64,
+}
+
+impl IntegerWidth {
+    pub const fn bits(self) -> u16 {
+        match self {
+            Self::W8 => 8,
+            Self::W16 => 16,
+            Self::W32 | Self::Pointer32 => 32,
+            Self::W64 | Self::Pointer64 => 64,
+            Self::W128 => 128,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TargetPointerWidth {
+    W32,
+    W64,
+}
+
+impl TargetPointerWidth {
+    pub const fn bits(self) -> u8 {
+        match self {
+            Self::W32 => 32,
+            Self::W64 => 64,
+        }
+    }
+
+    const fn maximum_extent(self) -> u64 {
+        match self {
+            Self::W32 => u32::MAX as u64,
+            Self::W64 => u64::MAX,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum RuntimeValue {
+    Unit,
+    Bool(bool),
+    Character(char),
+    Signed {
+        width: IntegerWidth,
+        value: i128,
+    },
+    Unsigned {
+        width: IntegerWidth,
+        value: u128,
+    },
+    Float32(u32),
+    Float64(u64),
+    Text(Box<str>),
+    Tuple(Box<[RuntimeValue]>),
+    Array(Box<[RuntimeValue]>),
+    Record {
+        definition: DigestDescriptor,
+        fields: Box<[RuntimeValue]>,
+    },
+    Variant {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+        payload: Option<Box<RuntimeValue>>,
+    },
+    LogicalBox {
+        allocation_ordinal: u64,
+        value: Box<RuntimeValue>,
+    },
+}
+
+impl RuntimeValue {
+    pub fn alloc_error(definition: DigestDescriptor, error: AllocError) -> Self {
+        Self::Variant {
+            definition,
+            variant_ordinal: match error {
+                AllocError::OutOfMemory => 0,
+                AllocError::CapacityOverflow => 1,
+            },
+            payload: None,
+        }
+    }
+
+    pub fn allocation_result(
+        subjects: &RuntimeNominalSubjects,
+        result: Result<RuntimeValue, AllocError>,
+    ) -> Self {
+        let (variant_ordinal, payload) = match result {
+            Ok(value) => (0, value),
+            Err(error) => (1, Self::alloc_error(subjects.alloc_error.clone(), error)),
+        };
+        Self::Variant {
+            definition: subjects.result.clone(),
+            variant_ordinal,
+            payload: Some(Box::new(payload)),
+        }
+    }
+
+    fn checked_shape(&self) -> Option<ValueShape> {
+        let mut shape = ValueShape::default();
+        let mut pending = vec![(self, 1_usize)];
+        while let Some((value, depth)) = pending.pop() {
+            shape.elements = shape.elements.checked_add(1)?;
+            shape.maximum_depth = shape.maximum_depth.max(depth);
+            let bytes = match value {
+                Self::Unit => 0,
+                Self::Bool(_) => 1,
+                Self::Character(_) => 4,
+                Self::Signed { width, .. } | Self::Unsigned { width, .. } => {
+                    usize::from(width.bits() / 8)
+                }
+                Self::Float32(_) => 4,
+                Self::Float64(_) => 8,
+                Self::Text(text) => text.len(),
+                Self::Tuple(values) | Self::Array(values) => {
+                    let next = depth.checked_add(1)?;
+                    pending.extend(values.iter().map(|value| (value, next)));
+                    0
+                }
+                Self::Record { fields, .. } => {
+                    let next = depth.checked_add(1)?;
+                    pending.extend(fields.iter().map(|value| (value, next)));
+                    0
+                }
+                Self::Variant { payload, .. } => {
+                    if let Some(value) = payload {
+                        pending.push((value, depth.checked_add(1)?));
+                    }
+                    0
+                }
+                Self::LogicalBox { value, .. } => {
+                    pending.push((value, depth.checked_add(1)?));
+                    0
+                }
+            };
+            shape.bytes = shape.bytes.checked_add(bytes)?;
+        }
+        Some(shape)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct ValueShape {
+    bytes: usize,
+    elements: usize,
+    maximum_depth: usize,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AllocError {
+    OutOfMemory,
+    CapacityOverflow,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RuntimeNominalSubjects {
+    result: DigestDescriptor,
+    alloc_error: DigestDescriptor,
+}
+
+impl RuntimeNominalSubjects {
+    pub const fn new(result: DigestDescriptor, alloc_error: DigestDescriptor) -> Self {
+        Self {
+            result,
+            alloc_error,
+        }
+    }
+
+    pub fn result(&self) -> &DigestDescriptor {
+        &self.result
+    }
+
+    pub fn alloc_error(&self) -> &DigestDescriptor {
+        &self.alloc_error
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BinaryOperator {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Remainder,
+    ShiftLeft,
+    ShiftRight,
+    BitAnd,
+    BitOr,
+    BitXor,
+    Equal,
+    NotEqual,
+    Less,
+    LessEqual,
+    Greater,
+    GreaterEqual,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum UnaryOperator {
+    Negate,
+    LogicalNot,
+    BitwiseNot,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ShortCircuitOperator {
+    And,
+    Or,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ContractPhase {
+    Requires,
+    Ensures,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ContractProofStatus {
+    Unknown,
+    Discharged,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PropagationFamily {
+    Option {
+        definition: DigestDescriptor,
+        success_ordinal: u32,
+        failure_ordinal: u32,
+    },
+    Result {
+        definition: DigestDescriptor,
+        success_ordinal: u32,
+        failure_ordinal: u32,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PanicPayload {
+    Explicit(Box<str>),
+    Overflow,
+    DivideByZero,
+    InvalidShift,
+    Bounds,
+    AssertionFailed,
+    ContractViolation { phase: ContractPhase, ordinal: u32 },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AllocationOperation {
+    Box,
+    TryBox,
+    TextClone,
+    TryTextClone,
+    TextConcat,
+    TryTextConcat,
+}
+
+impl AllocationOperation {
+    pub const fn is_fallible(self) -> bool {
+        matches!(
+            self,
+            Self::TryBox | Self::TryTextClone | Self::TryTextConcat
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ParameterMode {
+    Read,
+    Inout,
+    Take,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Parameter {
+    binder: BinderId,
+    mode: ParameterMode,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CallArgument {
+    value: NodeIndex,
+    mode: ParameterMode,
+    place: Option<BinderId>,
+}
+
+impl CallArgument {
+    pub const fn new(value: NodeIndex, mode: ParameterMode, place: Option<BinderId>) -> Self {
+        Self { value, mode, place }
+    }
+
+    pub const fn value(&self) -> NodeIndex {
+        self.value
+    }
+
+    pub const fn mode(&self) -> ParameterMode {
+        self.mode
+    }
+
+    pub fn place(&self) -> Option<&BinderId> {
+        self.place.as_ref()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum CheckedPattern {
+    Wildcard,
+    Bind(BinderId),
+    Literal(RuntimeValue),
+    Tuple(Box<[CheckedPattern]>),
+    Record {
+        definition: DigestDescriptor,
+        fields_by_ordinal: Box<[(u32, CheckedPattern)]>,
+    },
+    Variant {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+        payload: Option<Box<CheckedPattern>>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct MatchArm {
+    pattern: CheckedPattern,
+    guard: Option<NodeIndex>,
+    body: NodeIndex,
+}
+
+impl MatchArm {
+    pub const fn new(pattern: CheckedPattern, guard: Option<NodeIndex>, body: NodeIndex) -> Self {
+        Self {
+            pattern,
+            guard,
+            body,
+        }
+    }
+
+    pub fn pattern(&self) -> &CheckedPattern {
+        &self.pattern
+    }
+
+    pub const fn guard(&self) -> Option<NodeIndex> {
+        self.guard
+    }
+
+    pub const fn body(&self) -> NodeIndex {
+        self.body
+    }
+}
+
+impl Parameter {
+    pub const fn new(binder: BinderId, mode: ParameterMode) -> Self {
+        Self { binder, mode }
+    }
+
+    pub fn binder(&self) -> &BinderId {
+        &self.binder
+    }
+
+    pub const fn mode(&self) -> ParameterMode {
+        self.mode
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum SemanticOp {
+    Literal(RuntimeValue),
+    LocalRead {
+        binder: BinderId,
+    },
+    LocalWrite {
+        binder: BinderId,
+        value: NodeIndex,
+    },
+    IndexWrite {
+        binder: BinderId,
+        value: NodeIndex,
+        index: NodeIndex,
+    },
+    Block {
+        statements: Box<[NodeIndex]>,
+        tail: Option<NodeIndex>,
+    },
+    Let {
+        binder: BinderId,
+        initializer: NodeIndex,
+        body: NodeIndex,
+        affine: bool,
+    },
+    Binary {
+        operator: BinaryOperator,
+        left: NodeIndex,
+        right: NodeIndex,
+    },
+    Unary {
+        operator: UnaryOperator,
+        operand: NodeIndex,
+    },
+    ShortCircuit {
+        operator: ShortCircuitOperator,
+        left: NodeIndex,
+        right: NodeIndex,
+    },
+    If {
+        condition: NodeIndex,
+        then_node: NodeIndex,
+        else_node: NodeIndex,
+    },
+    Loop {
+        body: NodeIndex,
+    },
+    While {
+        condition: NodeIndex,
+        body: NodeIndex,
+    },
+    Break(Option<NodeIndex>),
+    Continue,
+    Call {
+        definition: DefinitionIndex,
+        arguments: Box<[CallArgument]>,
+    },
+    ConstructRecord {
+        definition: DigestDescriptor,
+        field_count: u32,
+        fields_in_evaluation_order: Box<[(u32, NodeIndex)]>,
+    },
+    ProjectField {
+        base: NodeIndex,
+        field_ordinal: u32,
+    },
+    ConstructVariant {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+        payload: Option<NodeIndex>,
+    },
+    Match {
+        scrutinee: NodeIndex,
+        arms: Box<[MatchArm]>,
+    },
+    Tuple(Box<[NodeIndex]>),
+    Array(Box<[NodeIndex]>),
+    ArrayRepeat {
+        seed: NodeIndex,
+        length: u64,
+    },
+    Index {
+        base: NodeIndex,
+        index: NodeIndex,
+    },
+    Propagate {
+        family: PropagationFamily,
+        operand: NodeIndex,
+    },
+    ContractCheck {
+        phase: ContractPhase,
+        ordinal: u32,
+        proof_status: ContractProofStatus,
+        condition: NodeIndex,
+    },
+    Assert {
+        condition: NodeIndex,
+    },
+    Copy {
+        operand: NodeIndex,
+    },
+    Move {
+        binder: BinderId,
+    },
+    Drop {
+        binder: BinderId,
+    },
+    ReplaceDrop {
+        binder: BinderId,
+        value: NodeIndex,
+    },
+    HostCall {
+        capability: Box<str>,
+        operation: Box<str>,
+        arguments: Box<[NodeIndex]>,
+    },
+    Allocate {
+        operation: AllocationOperation,
+        arguments: Box<[NodeIndex]>,
+    },
+    Panic(PanicPayload),
+    PanicExplicit {
+        message: NodeIndex,
+    },
+    Return(NodeIndex),
+}
+
+impl SemanticOp {
+    /// Returns the direct child nodes in source evaluation order.
+    pub fn child_indexes(&self) -> Box<[NodeIndex]> {
+        match self {
+            Self::Literal(_)
+            | Self::LocalRead { .. }
+            | Self::Move { .. }
+            | Self::Drop { .. }
+            | Self::Continue
+            | Self::Panic(_) => Box::new([]),
+            Self::LocalWrite { value, .. }
+            | Self::ArrayRepeat { seed: value, .. }
+            | Self::Copy { operand: value }
+            | Self::ReplaceDrop { value, .. }
+            | Self::Loop { body: value }
+            | Self::Propagate { operand: value, .. }
+            | Self::ContractCheck {
+                condition: value, ..
+            }
+            | Self::Assert { condition: value } => Box::new([*value]),
+            Self::IndexWrite { value, index, .. } => Box::new([*value, *index]),
+            Self::Unary { operand, .. } | Self::PanicExplicit { message: operand } => {
+                Box::new([*operand])
+            }
+            Self::Block { statements, tail } => statements
+                .iter()
+                .copied()
+                .chain(*tail)
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+            Self::Let {
+                initializer, body, ..
+            }
+            | Self::Binary {
+                left: initializer,
+                right: body,
+                ..
+            }
+            | Self::ShortCircuit {
+                left: initializer,
+                right: body,
+                ..
+            } => Box::new([*initializer, *body]),
+            Self::If {
+                condition,
+                then_node,
+                else_node,
+            } => Box::new([*condition, *then_node, *else_node]),
+            Self::While { condition, body }
+            | Self::Index {
+                base: condition,
+                index: body,
+            } => Box::new([*condition, *body]),
+            Self::Break(value) => value.iter().copied().collect(),
+            Self::Call { arguments, .. } => arguments
+                .iter()
+                .map(CallArgument::value)
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+            Self::ConstructRecord {
+                fields_in_evaluation_order,
+                ..
+            } => fields_in_evaluation_order
+                .iter()
+                .map(|(_, node)| *node)
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+            Self::ProjectField { base, .. } => Box::new([*base]),
+            Self::ConstructVariant { payload, .. } => payload.iter().copied().collect(),
+            Self::Match { scrutinee, arms } => std::iter::once(*scrutinee)
+                .chain(
+                    arms.iter()
+                        .flat_map(|arm| arm.guard.into_iter().chain([arm.body])),
+                )
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+            Self::Tuple(elements) | Self::Array(elements) => elements.clone(),
+            Self::HostCall { arguments, .. } | Self::Allocate { arguments, .. } => {
+                arguments.clone()
+            }
+            Self::Return(value) => Box::new([*value]),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExecutableNode {
+    subject: NodeSubject,
+    facts: ExecutableNodeFacts,
+    operation: SemanticOp,
+}
+
+impl ExecutableNode {
+    pub fn subject(&self) -> &NodeSubject {
+        &self.subject
+    }
+
+    pub fn operation(&self) -> &SemanticOp {
+        &self.operation
+    }
+
+    pub fn facts(&self) -> &ExecutableNodeFacts {
+        &self.facts
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ExecutableNodeFacts {
+    canonical_type: CanonicalType,
+    effects: Box<[Effect]>,
+    value_category: ValueCategory,
+    access: AccessTransition,
+    provenance_ordinal: Option<u32>,
+}
+
+impl ExecutableNodeFacts {
+    pub fn new(
+        canonical_type: CanonicalType,
+        effects: impl IntoIterator<Item = Effect>,
+        value_category: ValueCategory,
+        access: AccessTransition,
+        provenance_ordinal: u32,
+    ) -> Self {
+        let mut effects = effects.into_iter().collect::<Vec<_>>();
+        effects.sort();
+        effects.dedup();
+        Self {
+            canonical_type,
+            effects: effects.into_boxed_slice(),
+            value_category,
+            access,
+            provenance_ordinal: Some(provenance_ordinal),
+        }
+    }
+
+    fn synthetic() -> Self {
+        Self {
+            canonical_type: CanonicalType::Primitive(PrimitiveType::Unit),
+            effects: Box::new([]),
+            value_category: ValueCategory::Value,
+            access: AccessTransition::None,
+            provenance_ordinal: None,
+        }
+    }
+
+    pub fn canonical_type(&self) -> &CanonicalType {
+        &self.canonical_type
+    }
+
+    pub fn effects(&self) -> &[Effect] {
+        &self.effects
+    }
+
+    pub const fn value_category(&self) -> ValueCategory {
+        self.value_category
+    }
+
+    pub const fn access(&self) -> AccessTransition {
+        self.access
+    }
+
+    pub const fn provenance_ordinal(&self) -> Option<u32> {
+        self.provenance_ordinal
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExecutableDefinition {
+    subject: DigestDescriptor,
+    parameters: Box<[Parameter]>,
+    body: NodeIndex,
+    requires: Box<[NodeIndex]>,
+    ensures: Box<[NodeIndex]>,
+    result_binder: Option<BinderId>,
+}
+
+impl ExecutableDefinition {
+    pub fn new(
+        subject: DigestDescriptor,
+        parameters: impl IntoIterator<Item = Parameter>,
+        body: NodeIndex,
+    ) -> Self {
+        Self {
+            subject,
+            parameters: parameters.into_iter().collect(),
+            body,
+            requires: Box::new([]),
+            ensures: Box::new([]),
+            result_binder: None,
+        }
+    }
+
+    pub fn contracts(
+        mut self,
+        requires: impl IntoIterator<Item = NodeIndex>,
+        ensures: impl IntoIterator<Item = NodeIndex>,
+        result_binder: Option<BinderId>,
+    ) -> Self {
+        self.requires = requires.into_iter().collect();
+        self.ensures = ensures.into_iter().collect();
+        self.result_binder = result_binder;
+        self
+    }
+
+    pub fn subject(&self) -> &DigestDescriptor {
+        &self.subject
+    }
+
+    pub fn parameters(&self) -> &[Parameter] {
+        &self.parameters
+    }
+
+    pub const fn body(&self) -> NodeIndex {
+        self.body
+    }
+
+    pub fn requires(&self) -> &[NodeIndex] {
+        &self.requires
+    }
+
+    pub fn ensures(&self) -> &[NodeIndex] {
+        &self.ensures
+    }
+
+    pub fn result_binder(&self) -> Option<&BinderId> {
+        self.result_binder.as_ref()
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum GraphError {
+    UnknownSchema,
+    TooManyNodes,
+    TooManyDefinitions,
+    InvalidEntry,
+    InvalidNodeIndex,
+    InvalidDefinition,
+    ExpressionCycle,
+    InvalidBinderOwner,
+    DuplicateDefinition,
+    DuplicateBinder,
+    InvalidOperation,
+    InvalidValue,
+    InvalidCall,
+    UnreachableNode,
+    Capacity,
+}
+
+impl fmt::Display for GraphError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
+impl Error for GraphError {}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExecutableGraph {
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+    schema: Box<str>,
+    nodes: Box<[ExecutableNode]>,
+    definitions: Box<[ExecutableDefinition]>,
+    entry: DefinitionIndex,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    target_pointer_width: TargetPointerWidth,
+}
+
+impl ExecutableGraph {
+    pub fn nominal_context(&self) -> Option<Arc<anvl_semantic::CheckedNominalContext>> {
+        self.nominal_context.clone()
+    }
+
+    pub fn schema(&self) -> &str {
+        &self.schema
+    }
+
+    pub fn nodes(&self) -> &[ExecutableNode] {
+        &self.nodes
+    }
+
+    pub fn definitions(&self) -> &[ExecutableDefinition] {
+        &self.definitions
+    }
+
+    pub const fn entry(&self) -> DefinitionIndex {
+        self.entry
+    }
+
+    pub const fn target_pointer_width(&self) -> TargetPointerWidth {
+        self.target_pointer_width
+    }
+
+    pub fn runtime_nominals(&self) -> Option<&RuntimeNominalSubjects> {
+        self.runtime_nominals.as_ref()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExecutableGraphBuilder {
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+    schema: Box<str>,
+    nodes: Vec<ExecutableNode>,
+    definitions: Vec<ExecutableDefinition>,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    target_pointer_width: TargetPointerWidth,
+}
+
+impl ExecutableGraphBuilder {
+    pub fn nominal_context(mut self, context: Arc<anvl_semantic::CheckedNominalContext>) -> Self {
+        self.nominal_context = Some(context);
+        self
+    }
+
+    pub fn new(schema: &str) -> Self {
+        Self {
+            nominal_context: None,
+            schema: schema.into(),
+            nodes: Vec::new(),
+            definitions: Vec::new(),
+            runtime_nominals: None,
+            target_pointer_width: TargetPointerWidth::W64,
+        }
+    }
+
+    pub fn runtime_nominals(mut self, subjects: RuntimeNominalSubjects) -> Self {
+        self.runtime_nominals = Some(subjects);
+        self
+    }
+
+    pub fn target_pointer_width(mut self, width: TargetPointerWidth) -> Self {
+        self.target_pointer_width = width;
+        self
+    }
+
+    pub fn add_node(
+        &mut self,
+        owner: DigestDescriptor,
+        operation: SemanticOp,
+    ) -> Result<NodeIndex, GraphError> {
+        self.add_node_with_facts(owner, ExecutableNodeFacts::synthetic(), operation)
+    }
+
+    pub fn add_typed_node(
+        &mut self,
+        owner: DigestDescriptor,
+        facts: ExecutableNodeFacts,
+        operation: SemanticOp,
+    ) -> Result<NodeIndex, GraphError> {
+        self.add_node_with_facts(owner, facts, operation)
+    }
+
+    fn add_node_with_facts(
+        &mut self,
+        owner: DigestDescriptor,
+        facts: ExecutableNodeFacts,
+        operation: SemanticOp,
+    ) -> Result<NodeIndex, GraphError> {
+        let index = u32::try_from(self.nodes.len()).map_err(|_| GraphError::TooManyNodes)?;
+        let ordinal = u32::try_from(
+            self.nodes
+                .iter()
+                .filter(|node| node.subject.owner() == &owner)
+                .count(),
+        )
+        .map_err(|_| GraphError::TooManyNodes)?;
+        self.nodes
+            .try_reserve(1)
+            .map_err(|_| GraphError::Capacity)?;
+        self.nodes.push(ExecutableNode {
+            subject: NodeSubject::new(owner, ordinal),
+            facts,
+            operation,
+        });
+        Ok(NodeIndex(index))
+    }
+
+    pub fn add_definition(
+        &mut self,
+        definition: ExecutableDefinition,
+    ) -> Result<DefinitionIndex, GraphError> {
+        let index =
+            u32::try_from(self.definitions.len()).map_err(|_| GraphError::TooManyDefinitions)?;
+        self.definitions
+            .try_reserve(1)
+            .map_err(|_| GraphError::Capacity)?;
+        self.definitions.push(definition);
+        Ok(DefinitionIndex(index))
+    }
+
+    pub fn finish(self, entry: DefinitionIndex) -> Result<ExecutableGraph, GraphError> {
+        self.finish_inner(entry, None)
+    }
+
+    /// Repetition requires explicit bounded type admission, including raw graphs.
+    /// The legacy builder remains unchanged for graphs without that operation.
+    pub fn finish_with_admission_budget(
+        self,
+        entry: DefinitionIndex,
+        budget: &mut AdmissionBudget,
+    ) -> Result<ExecutableGraph, GraphError> {
+        self.finish_inner(entry, Some(budget))
+    }
+
+    fn finish_inner(
+        self,
+        entry: DefinitionIndex,
+        mut budget: Option<&mut AdmissionBudget>,
+    ) -> Result<ExecutableGraph, GraphError> {
+        if self.nominal_context.as_ref().is_some_and(|context| {
+            context.target_pointer_width() != u16::from(self.target_pointer_width.bits())
+        }) {
+            return Err(GraphError::InvalidDefinition);
+        }
+        if self.schema.as_ref() != EXECUTABLE_GRAPH_SCHEMA {
+            return Err(GraphError::UnknownSchema);
+        }
+        if usize::try_from(entry.0)
+            .ok()
+            .is_none_or(|index| index >= self.definitions.len())
+        {
+            return Err(GraphError::InvalidEntry);
+        }
+        let node_count = self.nodes.len();
+        for node in &self.nodes {
+            if node.subject.owner().domain() != "definition-v2" {
+                return Err(GraphError::InvalidDefinition);
+            }
+            if node.operation.child_indexes().iter().any(|index| {
+                usize::try_from(index.0)
+                    .ok()
+                    .is_none_or(|value| value >= node_count)
+            }) {
+                return Err(GraphError::InvalidNodeIndex);
+            }
+        }
+        for definition in &self.definitions {
+            if definition.subject.domain() != "definition-v2" {
+                return Err(GraphError::InvalidDefinition);
+            }
+            let body =
+                usize::try_from(definition.body.0).map_err(|_| GraphError::InvalidDefinition)?;
+            if body >= node_count || self.nodes[body].subject.owner() != &definition.subject {
+                return Err(GraphError::InvalidDefinition);
+            }
+            for (phase, contracts) in [
+                (ContractPhase::Requires, &definition.requires),
+                (ContractPhase::Ensures, &definition.ensures),
+            ] {
+                for (ordinal, contract) in contracts.iter().enumerate() {
+                    let contract =
+                        usize::try_from(contract.0).map_err(|_| GraphError::InvalidDefinition)?;
+                    if contract >= node_count
+                        || self.nodes[contract].subject.owner() != &definition.subject
+                        || !matches!(
+                            self.nodes[contract].operation,
+                            SemanticOp::ContractCheck {
+                                phase: actual_phase,
+                                ordinal: actual_ordinal,
+                                ..
+                            } if actual_phase == phase && usize::try_from(actual_ordinal) == Ok(ordinal)
+                        )
+                    {
+                        return Err(GraphError::InvalidDefinition);
+                    }
+                }
+            }
+            if (!definition.ensures.is_empty() && definition.result_binder.is_none())
+                || definition
+                    .result_binder
+                    .as_ref()
+                    .is_some_and(|binder| binder.owner() != &definition.subject)
+            {
+                return Err(GraphError::InvalidDefinition);
+            }
+            if definition
+                .parameters
+                .iter()
+                .any(|parameter| parameter.binder.owner() != &definition.subject)
+            {
+                return Err(GraphError::InvalidBinderOwner);
+            }
+            let mut binders = BTreeMap::new();
+            if definition
+                .parameters
+                .iter()
+                .any(|parameter| binders.insert(parameter.binder.clone(), ()).is_some())
+                || definition
+                    .result_binder
+                    .as_ref()
+                    .is_some_and(|binder| binders.insert(binder.clone(), ()).is_some())
+            {
+                return Err(GraphError::DuplicateBinder);
+            }
+        }
+        let mut subjects = BTreeMap::new();
+        if self
+            .definitions
+            .iter()
+            .any(|definition| subjects.insert(definition.subject.clone(), ()).is_some())
+        {
+            return Err(GraphError::DuplicateDefinition);
+        }
+        for node in &self.nodes {
+            if !self
+                .definitions
+                .iter()
+                .any(|definition| definition.subject() == node.subject.owner())
+            {
+                return Err(GraphError::InvalidDefinition);
+            }
+            if operation_binders(&node.operation)
+                .any(|binder| binder.owner() != node.subject.owner())
+            {
+                return Err(GraphError::InvalidBinderOwner);
+            }
+            validate_operation(
+                &node.operation,
+                &self.definitions,
+                self.runtime_nominals.as_ref(),
+                self.target_pointer_width,
+            )?;
+            if let SemanticOp::ArrayRepeat { seed, length } = &node.operation {
+                validate_array_repeat_type(
+                    node.facts.canonical_type(),
+                    self.nodes[seed.0 as usize].facts.canonical_type(),
+                    *length,
+                    self.nominal_context.as_deref(),
+                    self.target_pointer_width,
+                    budget.as_deref_mut().ok_or(GraphError::InvalidDefinition)?,
+                )
+                .map_err(|_| GraphError::InvalidDefinition)?;
+            }
+        }
+        validate_acyclic(&self.nodes)?;
+        validate_reachability(&self.nodes, &self.definitions)?;
+        Ok(ExecutableGraph {
+            nominal_context: self.nominal_context,
+            schema: self.schema,
+            nodes: self.nodes.into_boxed_slice(),
+            definitions: self.definitions.into_boxed_slice(),
+            entry,
+            runtime_nominals: self.runtime_nominals,
+            target_pointer_width: self.target_pointer_width,
+        })
+    }
+}
+
+/// Prove the compact operation's shape and Copy requirement at every length.
+/// Ownership flags and an empty runtime payload are not Copy evidence.
+pub fn validate_array_repeat_type(
+    result: &CanonicalType,
+    seed: &CanonicalType,
+    length: u64,
+    context: Option<&CheckedNominalContext>,
+    target: TargetPointerWidth,
+    budget: &mut AdmissionBudget,
+) -> Result<(), AdmissionError> {
+    budget.charge(1, false)?;
+    let CanonicalType::Array {
+        element,
+        length: result_length,
+    } = result
+    else {
+        return Err(AdmissionError::TypeMismatch);
+    };
+    if *result_length != length
+        || (target == TargetPointerWidth::W32 && length > u64::from(u32::MAX))
+    {
+        return Err(AdmissionError::TypeMismatch);
+    }
+    if let Some(context) = context {
+        let target = u16::from(target.bits());
+        context.validate_closed_type(result, target, budget)?;
+        context.compare_closed_types_at_depth(element, seed, target, budget, 2)?;
+        return if context.is_copy_type_at_depth(seed, target, budget, 2)? {
+            Ok(())
+        } else {
+            Err(AdmissionError::TypeMismatch)
+        };
+    }
+    // Context-free compatibility is structural only. Visit one child at a time
+    // so even a wide tuple cannot allocate a worklist before its fuel check.
+    let mut pending = vec![(element.as_ref(), seed, 2usize, 0usize)];
+    while let Some((left, right, depth, next)) = pending.pop() {
+        if next == 0 {
+            budget.charge(depth, false)?;
+            budget.charge(depth, false)?;
+        }
+        let child = match (left, right) {
+            (CanonicalType::Primitive(left), CanonicalType::Primitive(right))
+                if left == right && *left != PrimitiveType::Text =>
+            {
+                None
+            }
+            (CanonicalType::Tuple(left), CanonicalType::Tuple(right))
+                if left.len() == right.len() =>
+            {
+                left.get(next).zip(right.get(next))
+            }
+            (
+                CanonicalType::Array {
+                    element: left,
+                    length: left_length,
+                },
+                CanonicalType::Array {
+                    element: right,
+                    length: right_length,
+                },
+            ) if left_length == right_length
+                && (target != TargetPointerWidth::W32 || *left_length <= u64::from(u32::MAX)) =>
+            {
+                (next == 0).then_some((left.as_ref(), right.as_ref()))
+            }
+            _ => return Err(AdmissionError::TypeMismatch),
+        };
+        if let Some((child_left, child_right)) = child {
+            pending.push((left, right, depth, next + 1));
+            pending.push((child_left, child_right, depth + 1, 0));
+        }
+    }
+    Ok(())
+}
+
+fn validate_operation(
+    operation: &SemanticOp,
+    definitions: &[ExecutableDefinition],
+    runtime_nominals: Option<&RuntimeNominalSubjects>,
+    target_pointer_width: TargetPointerWidth,
+) -> Result<(), GraphError> {
+    match operation {
+        SemanticOp::Literal(value)
+            if !valid_runtime_value(value)
+                || !runtime_value_matches_target(value, target_pointer_width) =>
+        {
+            return Err(GraphError::InvalidValue);
+        }
+        SemanticOp::Call {
+            definition,
+            arguments,
+        } => {
+            let definition = usize::try_from(definition.0)
+                .ok()
+                .and_then(|index| definitions.get(index))
+                .ok_or(GraphError::InvalidCall)?;
+            if definition.parameters.len() != arguments.len()
+                || definition
+                    .parameters
+                    .iter()
+                    .zip(arguments)
+                    .any(|(parameter, argument)| parameter.mode != argument.mode)
+                || arguments.iter().any(|argument| {
+                    matches!(argument.mode, ParameterMode::Inout | ParameterMode::Take)
+                        != argument.place.is_some()
+                })
+            {
+                return Err(GraphError::InvalidCall);
+            }
+        }
+        SemanticOp::ConstructRecord {
+            field_count,
+            fields_in_evaluation_order,
+            ..
+        } => {
+            let field_count =
+                usize::try_from(*field_count).map_err(|_| GraphError::InvalidOperation)?;
+            let mut ordinals = fields_in_evaluation_order
+                .iter()
+                .map(|(ordinal, _)| *ordinal)
+                .collect::<Vec<_>>();
+            ordinals.sort_unstable();
+            if ordinals.len() != field_count
+                || ordinals
+                    .iter()
+                    .enumerate()
+                    .any(|(expected, actual)| usize::try_from(*actual) != Ok(expected))
+            {
+                return Err(GraphError::InvalidOperation);
+            }
+        }
+        SemanticOp::Match { arms, .. } => {
+            for arm in arms {
+                let mut binders = Vec::new();
+                collect_pattern_binders(&arm.pattern, &mut binders);
+                binders.sort();
+                if binders.windows(2).any(|pair| pair[0] == pair[1]) {
+                    return Err(GraphError::DuplicateBinder);
+                }
+            }
+        }
+        SemanticOp::Propagate { family, .. } => {
+            let (success, failure) = match family {
+                PropagationFamily::Option {
+                    success_ordinal,
+                    failure_ordinal,
+                    ..
+                }
+                | PropagationFamily::Result {
+                    success_ordinal,
+                    failure_ordinal,
+                    ..
+                } => (*success_ordinal, *failure_ordinal),
+            };
+            if success == failure {
+                return Err(GraphError::InvalidOperation);
+            }
+        }
+        SemanticOp::Allocate {
+            operation,
+            arguments,
+        } => {
+            let expected = match operation {
+                AllocationOperation::Box
+                | AllocationOperation::TryBox
+                | AllocationOperation::TextClone
+                | AllocationOperation::TryTextClone => 1,
+                AllocationOperation::TextConcat | AllocationOperation::TryTextConcat => 2,
+            };
+            if arguments.len() != expected {
+                return Err(GraphError::InvalidOperation);
+            }
+            if operation.is_fallible() && runtime_nominals.is_none() {
+                return Err(GraphError::InvalidOperation);
+            }
+        }
+        SemanticOp::HostCall {
+            capability,
+            operation,
+            ..
+        } if capability.is_empty() || operation.is_empty() => {
+            return Err(GraphError::InvalidOperation);
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn valid_runtime_value(root: &RuntimeValue) -> bool {
+    let Some(shape) = root.checked_shape() else {
+        return false;
+    };
+    if shape.maximum_depth > 256 || shape.elements > 1_000_000 || shape.bytes > 64 * 1024 * 1024 {
+        return false;
+    }
+    let mut pending = vec![root];
+    while let Some(value) = pending.pop() {
+        match value {
+            RuntimeValue::Signed { width, value } => {
+                if matches!(width, IntegerWidth::Pointer32 | IntegerWidth::Pointer64)
+                    || !signed_fits(*width, *value)
+                {
+                    return false;
+                }
+            }
+            RuntimeValue::Unsigned { width, value } if !unsigned_fits(*width, *value) => {
+                return false;
+            }
+            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
+                pending.extend(values.iter());
+            }
+            RuntimeValue::Record { fields, .. } => pending.extend(fields.iter()),
+            RuntimeValue::Variant { payload, .. } => {
+                pending.extend(payload.iter().map(Box::as_ref));
+            }
+            RuntimeValue::LogicalBox { value, .. } => pending.push(value),
+            _ => {}
+        }
+    }
+    true
+}
+
+fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool {
+    let mut pending = vec![root];
+    while let Some(value) = pending.pop() {
+        match value {
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::Pointer32,
+                ..
+            } if target != TargetPointerWidth::W32 => return false,
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::Pointer64,
+                ..
+            } if target != TargetPointerWidth::W64 => return false,
+            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
+                pending.extend(values.iter());
+            }
+            RuntimeValue::Record { fields, .. } => pending.extend(fields.iter()),
+            RuntimeValue::Variant { payload, .. } => {
+                pending.extend(payload.iter().map(Box::as_ref));
+            }
+            RuntimeValue::LogicalBox { value, .. } => pending.push(value),
+            _ => {}
+        }
+    }
+    true
+}
+
+fn validate_reachability(
+    nodes: &[ExecutableNode],
+    definitions: &[ExecutableDefinition],
+) -> Result<(), GraphError> {
+    let mut seen = vec![false; nodes.len()];
+    let mut pending = definitions
+        .iter()
+        .flat_map(|definition| {
+            std::iter::once(definition.body)
+                .chain(definition.requires.iter().copied())
+                .chain(definition.ensures.iter().copied())
+        })
+        .collect::<Vec<_>>();
+    while let Some(index) = pending.pop() {
+        let index = usize::try_from(index.0).map_err(|_| GraphError::InvalidNodeIndex)?;
+        if seen[index] {
+            continue;
+        }
+        seen[index] = true;
+        pending.extend(nodes[index].operation.child_indexes());
+    }
+    if seen.iter().any(|seen| !seen) {
+        return Err(GraphError::UnreachableNode);
+    }
+    Ok(())
+}
+
+fn operation_binders(operation: &SemanticOp) -> impl Iterator<Item = &BinderId> {
+    let mut binders = Vec::new();
+    match operation {
+        SemanticOp::LocalRead { binder }
+        | SemanticOp::LocalWrite { binder, .. }
+        | SemanticOp::IndexWrite { binder, .. }
+        | SemanticOp::Let { binder, .. }
+        | SemanticOp::Move { binder }
+        | SemanticOp::Drop { binder }
+        | SemanticOp::ReplaceDrop { binder, .. } => binders.push(binder),
+        SemanticOp::Call { arguments, .. } => {
+            binders.extend(arguments.iter().filter_map(CallArgument::place));
+        }
+        SemanticOp::Match { arms, .. } => {
+            for arm in arms {
+                collect_pattern_binders(&arm.pattern, &mut binders);
+            }
+        }
+        _ => {}
+    }
+    binders.into_iter()
+}
+
+fn collect_pattern_binders<'pattern>(
+    pattern: &'pattern CheckedPattern,
+    output: &mut Vec<&'pattern BinderId>,
+) {
+    let mut pending = vec![pattern];
+    while let Some(pattern) = pending.pop() {
+        match pattern {
+            CheckedPattern::Bind(binder) => output.push(binder),
+            CheckedPattern::Tuple(patterns) => pending.extend(patterns.iter()),
+            CheckedPattern::Record {
+                fields_by_ordinal, ..
+            } => pending.extend(fields_by_ordinal.iter().map(|(_, pattern)| pattern)),
+            CheckedPattern::Variant { payload, .. } => {
+                pending.extend(payload.iter().map(Box::as_ref))
+            }
+            CheckedPattern::Wildcard | CheckedPattern::Literal(_) => {}
+        }
+    }
+}
+
+fn validate_acyclic(nodes: &[ExecutableNode]) -> Result<(), GraphError> {
+    let mut colors = vec![0_u8; nodes.len()];
+    for root in 0..nodes.len() {
+        if colors[root] != 0 {
+            continue;
+        }
+        let mut stack = vec![(root, false)];
+        while let Some((index, exiting)) = stack.pop() {
+            if exiting {
+                colors[index] = 2;
+                continue;
+            }
+            match colors[index] {
+                1 => return Err(GraphError::ExpressionCycle),
+                2 => continue,
+                _ => {}
+            }
+            colors[index] = 1;
+            stack.push((index, true));
+            for child in nodes[index].operation.child_indexes().iter().rev() {
+                let child = usize::try_from(child.0).map_err(|_| GraphError::InvalidNodeIndex)?;
+                if colors[child] == 1 {
+                    return Err(GraphError::ExpressionCycle);
+                }
+                if colors[child] == 0 {
+                    stack.push((child, false));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AllocationResponse {
+    Success,
+    Failure,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AllocationRequest {
+    ordinal: u64,
+    operation: AllocationOperation,
+    fallible: bool,
+    logical_extent: u64,
+}
+
+impl AllocationRequest {
+    pub const fn ordinal(&self) -> u64 {
+        self.ordinal
+    }
+
+    pub const fn operation(&self) -> AllocationOperation {
+        self.operation
+    }
+
+    pub const fn fallible(&self) -> bool {
+        self.fallible
+    }
+
+    pub const fn logical_extent(&self) -> u64 {
+        self.logical_extent
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AllocationTranscriptEntry {
+    request: AllocationRequest,
+    response: AllocationResponse,
+}
+
+impl AllocationTranscriptEntry {
+    pub const fn new(
+        ordinal: u64,
+        operation: AllocationOperation,
+        logical_extent: u64,
+        response: AllocationResponse,
+    ) -> Self {
+        Self {
+            request: AllocationRequest {
+                ordinal,
+                operation,
+                fallible: operation.is_fallible(),
+                logical_extent,
+            },
+            response,
+        }
+    }
+
+    pub fn request(&self) -> &AllocationRequest {
+        &self.request
+    }
+
+    pub const fn response(&self) -> AllocationResponse {
+        self.response
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum HostResponse {
+    Value(RuntimeValue),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HostRequest {
+    ordinal: u64,
+    capability: Box<str>,
+    operation: Box<str>,
+    arguments: Box<[RuntimeValue]>,
+}
+
+impl HostRequest {
+    pub const fn ordinal(&self) -> u64 {
+        self.ordinal
+    }
+
+    pub fn capability(&self) -> &str {
+        &self.capability
+    }
+
+    pub fn operation(&self) -> &str {
+        &self.operation
+    }
+
+    pub fn arguments(&self) -> &[RuntimeValue] {
+        &self.arguments
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HostTranscriptEntry {
+    request: HostRequest,
+    response: HostResponse,
+}
+
+impl HostTranscriptEntry {
+    pub fn new(
+        ordinal: u64,
+        capability: &str,
+        operation: &str,
+        arguments: impl IntoIterator<Item = RuntimeValue>,
+        response: HostResponse,
+    ) -> Self {
+        Self {
+            request: HostRequest {
+                ordinal,
+                capability: capability.into(),
+                operation: operation.into(),
+                arguments: arguments.into_iter().collect(),
+            },
+            response,
+        }
+    }
+
+    pub fn request(&self) -> &HostRequest {
+        &self.request
+    }
+
+    pub fn response(&self) -> &HostResponse {
+        &self.response
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MachineLimits {
+    transitions: u64,
+    frames: usize,
+    continuations: usize,
+    locals: usize,
+    heap_objects: usize,
+    value_bytes: usize,
+    value_elements: usize,
+    value_depth: usize,
+    trace_events: usize,
+    allocator_requests: usize,
+    host_requests: usize,
+    report_frames: usize,
+}
+
+impl MachineLimits {
+    pub const fn generous() -> Self {
+        Self {
+            transitions: 1_000_000,
+            frames: 16_384,
+            continuations: 65_536,
+            locals: 65_536,
+            heap_objects: 65_536,
+            value_bytes: 64 * 1024 * 1024,
+            value_elements: 1_000_000,
+            value_depth: 256,
+            trace_events: 65_536,
+            allocator_requests: 65_536,
+            host_requests: 65_536,
+            report_frames: 4_096,
+        }
+    }
+
+    pub const fn with_transitions(mut self, transitions: u64) -> Self {
+        self.transitions = transitions;
+        self
+    }
+
+    pub const fn with_frames(mut self, frames: usize) -> Self {
+        self.frames = frames;
+        self
+    }
+
+    pub const fn with_continuations(mut self, continuations: usize) -> Self {
+        self.continuations = continuations;
+        self
+    }
+
+    pub const fn with_locals(mut self, locals: usize) -> Self {
+        self.locals = locals;
+        self
+    }
+
+    pub const fn with_heap_objects(mut self, heap_objects: usize) -> Self {
+        self.heap_objects = heap_objects;
+        self
+    }
+
+    pub const fn with_value_bytes(mut self, value_bytes: usize) -> Self {
+        self.value_bytes = value_bytes;
+        self
+    }
+
+    pub const fn with_value_elements(mut self, value_elements: usize) -> Self {
+        self.value_elements = value_elements;
+        self
+    }
+
+    pub const fn with_value_depth(mut self, value_depth: usize) -> Self {
+        self.value_depth = value_depth;
+        self
+    }
+
+    pub const fn with_trace_events(mut self, trace_events: usize) -> Self {
+        self.trace_events = trace_events;
+        self
+    }
+
+    pub const fn with_allocator_requests(mut self, allocator_requests: usize) -> Self {
+        self.allocator_requests = allocator_requests;
+        self
+    }
+
+    pub const fn with_host_requests(mut self, host_requests: usize) -> Self {
+        self.host_requests = host_requests;
+        self
+    }
+
+    pub const fn with_report_frames(mut self, report_frames: usize) -> Self {
+        self.report_frames = report_frames;
+        self
+    }
+
+    pub const fn transitions(&self) -> u64 {
+        self.transitions
+    }
+
+    pub const fn frames(&self) -> usize {
+        self.frames
+    }
+
+    pub const fn continuations(&self) -> usize {
+        self.continuations
+    }
+
+    pub const fn locals(&self) -> usize {
+        self.locals
+    }
+
+    pub const fn heap_objects(&self) -> usize {
+        self.heap_objects
+    }
+
+    pub const fn value_bytes(&self) -> usize {
+        self.value_bytes
+    }
+
+    pub const fn value_elements(&self) -> usize {
+        self.value_elements
+    }
+
+    pub const fn value_depth(&self) -> usize {
+        self.value_depth
+    }
+
+    pub const fn trace_events(&self) -> usize {
+        self.trace_events
+    }
+
+    pub const fn allocator_requests(&self) -> usize {
+        self.allocator_requests
+    }
+
+    pub const fn host_requests(&self) -> usize {
+        self.host_requests
+    }
+
+    pub const fn report_frames(&self) -> usize {
+        self.report_frames
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum InvalidInput {
+    AllocatorOrdinal,
+    HostOrdinal,
+    MissingAllocatorResponse,
+    ExtraAllocatorResponse,
+    AllocatorRequestMismatch,
+    MissingHostResponse,
+    ExtraHostResponse,
+    HostRequestMismatch,
+    UnknownBinder,
+    TypeMismatch,
+    InvalidAllocationArguments,
+    ValueSizeOverflow,
+    ValueDepth,
+    ValueElements,
+}
+
+impl fmt::Display for InvalidInput {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
+impl Error for InvalidInput {}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct MachineInput {
+    admission: Option<Arc<admission::InputAdmission>>,
+    arguments: Box<[RuntimeValue]>,
+    allocator: Box<[AllocationTranscriptEntry]>,
+    host: Box<[HostTranscriptEntry]>,
+    limits: MachineLimits,
+}
+
+impl MachineInput {
+    pub fn new(
+        arguments: impl IntoIterator<Item = RuntimeValue>,
+        allocator: impl IntoIterator<Item = AllocationTranscriptEntry>,
+        host: impl IntoIterator<Item = HostTranscriptEntry>,
+        limits: MachineLimits,
+    ) -> Result<Self, InvalidInput> {
+        let arguments = arguments.into_iter().collect::<Vec<_>>();
+        let allocator = allocator.into_iter().collect::<Vec<_>>();
+        if allocator
+            .iter()
+            .enumerate()
+            .any(|(index, entry)| entry.request.ordinal != index as u64)
+        {
+            return Err(InvalidInput::AllocatorOrdinal);
+        }
+        let host = host.into_iter().collect::<Vec<_>>();
+        if host
+            .iter()
+            .enumerate()
+            .any(|(index, entry)| entry.request.ordinal != index as u64)
+        {
+            return Err(InvalidInput::HostOrdinal);
+        }
+        for value in &arguments {
+            validate_input_value(value, limits)?;
+        }
+        for entry in &host {
+            for value in entry.request.arguments.iter() {
+                validate_input_value(value, limits)?;
+            }
+            let HostResponse::Value(value) = &entry.response;
+            validate_input_value(value, limits)?;
+        }
+        Ok(Self {
+            admission: None,
+            arguments: arguments.into_boxed_slice(),
+            allocator: allocator.into_boxed_slice(),
+            host: host.into_boxed_slice(),
+            limits,
+        })
+    }
+
+    pub fn arguments(&self) -> &[RuntimeValue] {
+        &self.arguments
+    }
+
+    pub fn allocator(&self) -> &[AllocationTranscriptEntry] {
+        &self.allocator
+    }
+
+    pub fn host(&self) -> &[HostTranscriptEntry] {
+        &self.host
+    }
+
+    pub const fn limits(&self) -> MachineLimits {
+        self.limits
+    }
+}
+
+fn validate_input_value(value: &RuntimeValue, limits: MachineLimits) -> Result<(), InvalidInput> {
+    let shape = value
+        .checked_shape()
+        .ok_or(InvalidInput::ValueSizeOverflow)?;
+    if shape.maximum_depth > limits.value_depth {
+        return Err(InvalidInput::ValueDepth);
+    }
+    if shape.elements > limits.value_elements {
+        return Err(InvalidInput::ValueElements);
+    }
+    if shape.bytes > limits.value_bytes {
+        return Err(InvalidInput::ValueSizeOverflow);
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ResourceAbort {
+    OutOfMemory,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PanicInfo {
+    definition: DigestDescriptor,
+    node: NodeSubject,
+    payload: PanicPayload,
+}
+
+impl PanicInfo {
+    pub const fn new(
+        definition: DigestDescriptor,
+        node: NodeSubject,
+        payload: PanicPayload,
+    ) -> Self {
+        Self {
+            definition,
+            node,
+            payload,
+        }
+    }
+
+    pub fn definition(&self) -> &DigestDescriptor {
+        &self.definition
+    }
+
+    pub fn node(&self) -> &NodeSubject {
+        &self.node
+    }
+
+    pub fn payload(&self) -> &PanicPayload {
+        &self.payload
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outcome {
+    Return(RuntimeValue),
+    Panic(PanicInfo),
+    ResourceAbort(ResourceAbort),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum EvaluationLimit {
+    Transitions,
+    Frames,
+    Continuations,
+    Locals,
+    HeapObjects,
+    ValueBytes,
+    ValueElements,
+    ValueDepth,
+    TraceEvents,
+    AllocatorRequests,
+    HostRequests,
+    ReportFrames,
+    CounterOverflow,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HostEvent {
+    request: HostRequest,
+    response: RuntimeValue,
+}
+
+impl HostEvent {
+    pub const fn new(request: HostRequest, response: RuntimeValue) -> Self {
+        Self { request, response }
+    }
+
+    pub fn request(&self) -> &HostRequest {
+        &self.request
+    }
+
+    pub fn response(&self) -> &RuntimeValue {
+        &self.response
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AuditCounters {
+    transitions: u64,
+    maximum_continuations: usize,
+    maximum_locals: usize,
+    maximum_call_frames: usize,
+    heap_objects: usize,
+    value_bytes: usize,
+    value_elements: usize,
+    drops: Box<[BinderId]>,
+    temporary_drops: Box<[NodeSubject]>,
+}
+
+impl AuditCounters {
+    pub const fn transitions(&self) -> u64 {
+        self.transitions
+    }
+
+    pub fn drops(&self) -> &[BinderId] {
+        &self.drops
+    }
+
+    pub fn temporary_drops(&self) -> &[NodeSubject] {
+        &self.temporary_drops
+    }
+
+    pub const fn maximum_continuations(&self) -> usize {
+        self.maximum_continuations
+    }
+
+    pub const fn maximum_locals(&self) -> usize {
+        self.maximum_locals
+    }
+
+    pub const fn maximum_call_frames(&self) -> usize {
+        self.maximum_call_frames
+    }
+
+    pub const fn heap_objects(&self) -> usize {
+        self.heap_objects
+    }
+
+    pub const fn value_bytes(&self) -> usize {
+        self.value_bytes
+    }
+
+    pub const fn value_elements(&self) -> usize {
+        self.value_elements
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Observation {
+    complete: bool,
+    outcome: Option<Outcome>,
+    limit: Option<EvaluationLimit>,
+    invalid: Option<InvalidInput>,
+    host_events: Box<[HostEvent]>,
+    allocation_events: Box<[AllocationTranscriptEntry]>,
+    inout_outputs: Box<[RuntimeValue]>,
+    audit: AuditCounters,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct SemanticObservation {
+    complete: bool,
+    outcome: Option<Outcome>,
+    limit: Option<EvaluationLimit>,
+    invalid: Option<InvalidInput>,
+    host_events: Box<[HostEvent]>,
+    allocation_events: Box<[AllocationTranscriptEntry]>,
+    inout_outputs: Box<[RuntimeValue]>,
+}
+
+impl SemanticObservation {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        complete: bool,
+        outcome: Option<Outcome>,
+        limit: Option<EvaluationLimit>,
+        invalid: Option<InvalidInput>,
+        host_events: impl IntoIterator<Item = HostEvent>,
+        allocation_events: impl IntoIterator<Item = AllocationTranscriptEntry>,
+        inout_outputs: impl IntoIterator<Item = RuntimeValue>,
+    ) -> Self {
+        Self {
+            complete,
+            outcome,
+            limit,
+            invalid,
+            host_events: host_events.into_iter().collect(),
+            allocation_events: allocation_events.into_iter().collect(),
+            inout_outputs: inout_outputs.into_iter().collect(),
+        }
+    }
+
+    pub const fn complete(&self) -> bool {
+        self.complete
+    }
+
+    pub fn outcome(&self) -> Option<&Outcome> {
+        self.outcome.as_ref()
+    }
+
+    pub const fn limit(&self) -> Option<EvaluationLimit> {
+        self.limit
+    }
+
+    pub fn invalid(&self) -> Option<&InvalidInput> {
+        self.invalid.as_ref()
+    }
+
+    pub fn host_events(&self) -> &[HostEvent] {
+        &self.host_events
+    }
+
+    pub fn allocation_events(&self) -> &[AllocationTranscriptEntry] {
+        &self.allocation_events
+    }
+
+    pub fn inout_outputs(&self) -> &[RuntimeValue] {
+        &self.inout_outputs
+    }
+}
+
+impl Observation {
+    /// Transfer semantic evidence without cloning payloads or event buffers.
+    /// Like `semantic_observation`, this omits interpreter audit counters and
+    /// establishes neither typed admissibility nor authentic external effects.
+    pub fn into_semantic_observation(self) -> SemanticObservation {
+        SemanticObservation {
+            complete: self.complete,
+            outcome: self.outcome,
+            limit: self.limit,
+            invalid: self.invalid,
+            host_events: self.host_events,
+            allocation_events: self.allocation_events,
+            inout_outputs: self.inout_outputs,
+        }
+    }
+
+    pub fn semantic_observation(&self) -> SemanticObservation {
+        SemanticObservation::new(
+            self.complete,
+            self.outcome.clone(),
+            self.limit,
+            self.invalid.clone(),
+            self.host_events.clone(),
+            self.allocation_events.clone(),
+            self.inout_outputs.clone(),
+        )
+    }
+
+    pub const fn complete(&self) -> bool {
+        self.complete
+    }
+
+    pub fn outcome(&self) -> Option<&Outcome> {
+        self.outcome.as_ref()
+    }
+
+    pub const fn limit(&self) -> Option<EvaluationLimit> {
+        self.limit
+    }
+
+    pub fn invalid(&self) -> Option<&InvalidInput> {
+        self.invalid.as_ref()
+    }
+
+    pub fn host_events(&self) -> &[HostEvent] {
+        &self.host_events
+    }
+
+    pub fn allocation_events(&self) -> &[AllocationTranscriptEntry] {
+        &self.allocation_events
+    }
+
+    pub fn inout_outputs(&self) -> &[RuntimeValue] {
+        &self.inout_outputs
+    }
+
+    pub const fn audit(&self) -> &AuditCounters {
+        &self.audit
+    }
+}
+
+#[derive(Clone, Debug)]
+enum Signal {
+    Value(RuntimeValue),
+    Return(RuntimeValue),
+    Break(RuntimeValue),
+    Continue,
+    Panic(PanicInfo),
+    ResourceAbort(ResourceAbort),
+    Limit(EvaluationLimit),
+    Invalid(InvalidInput),
+}
+
+#[derive(Clone, Debug)]
+enum Continuation {
+    IndexWriteValue {
+        binder: BinderId,
+        index: NodeIndex,
+        subject: NodeSubject,
+    },
+    IndexWriteIndex {
+        binder: BinderId,
+        value: RuntimeValue,
+        subject: NodeSubject,
+    },
+    Unary {
+        operator: UnaryOperator,
+        subject: NodeSubject,
+    },
+    PanicExplicit {
+        subject: NodeSubject,
+    },
+    BinaryLeft {
+        operator: BinaryOperator,
+        right: NodeIndex,
+        subject: NodeSubject,
+    },
+    BinaryRight {
+        operator: BinaryOperator,
+        left: RuntimeValue,
+        subject: NodeSubject,
+    },
+    ShortCircuitLeft {
+        operator: ShortCircuitOperator,
+        right: NodeIndex,
+    },
+    IfCondition {
+        then_node: NodeIndex,
+        else_node: NodeIndex,
+    },
+    Block {
+        statements: Box<[NodeIndex]>,
+        next: usize,
+        tail: Option<NodeIndex>,
+    },
+    LetInitializer {
+        binder: BinderId,
+        body: NodeIndex,
+        affine: bool,
+    },
+    LetScope {
+        binder: BinderId,
+        previous: Option<RuntimeValue>,
+        affine: bool,
+    },
+    LocalWrite {
+        binder: BinderId,
+    },
+    ReplaceDrop {
+        binder: BinderId,
+    },
+    LoopBody {
+        body: NodeIndex,
+    },
+    WhileCondition {
+        condition: NodeIndex,
+        body: NodeIndex,
+    },
+    WhileBody {
+        condition: NodeIndex,
+        body: NodeIndex,
+    },
+    BreakValue,
+    Return,
+    CallArguments {
+        definition: DefinitionIndex,
+        arguments: Box<[CallArgument]>,
+        next: usize,
+        values: Vec<RuntimeValue>,
+    },
+    CallScope {
+        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        inout: Vec<(BinderId, BinderId)>,
+        ensures: Box<[NodeIndex]>,
+        result_binder: Option<BinderId>,
+    },
+    ContractSequence {
+        contracts: Box<[NodeIndex]>,
+        next: usize,
+        body: NodeIndex,
+    },
+    EnsureSequence {
+        contracts: Box<[NodeIndex]>,
+        next: usize,
+        result: RuntimeValue,
+        result_binder: BinderId,
+        previous_result: Option<RuntimeValue>,
+        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        inout: Vec<(BinderId, BinderId)>,
+    },
+    AggregateElements {
+        tuple: bool,
+        elements: Box<[NodeIndex]>,
+        next: usize,
+        values: Vec<RuntimeValue>,
+    },
+    ArrayRepeat {
+        length: u64,
+    },
+    IndexBase {
+        index: NodeIndex,
+        subject: NodeSubject,
+    },
+    IndexValue {
+        base: RuntimeValue,
+        subject: NodeSubject,
+    },
+    IndexLocalValue {
+        binder: BinderId,
+        subject: NodeSubject,
+    },
+    Propagate {
+        family: PropagationFamily,
+    },
+    Contract {
+        phase: ContractPhase,
+        ordinal: u32,
+        subject: NodeSubject,
+    },
+    Assert {
+        subject: NodeSubject,
+    },
+    RecordFields {
+        definition: DigestDescriptor,
+        field_count: u32,
+        fields: Box<[(u32, NodeIndex)]>,
+        next: usize,
+        values: Vec<(u32, RuntimeValue)>,
+    },
+    ProjectField {
+        field_ordinal: u32,
+    },
+    VariantPayload {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+    },
+    MatchScrutinee {
+        arms: Box<[MatchArm]>,
+    },
+    MatchScope {
+        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+    },
+    MatchGuard {
+        scrutinee: RuntimeValue,
+        arms: Box<[MatchArm]>,
+        next: usize,
+        body: NodeIndex,
+        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+    },
+    HostArguments {
+        capability: Box<str>,
+        operation: Box<str>,
+        arguments: Box<[NodeIndex]>,
+        next: usize,
+        values: Vec<RuntimeValue>,
+    },
+    AllocationArguments {
+        operation: AllocationOperation,
+        arguments: Box<[NodeIndex]>,
+        next: usize,
+        values: Vec<RuntimeValue>,
+    },
+}
+
+pub struct Interpreter<'graph> {
+    graph: &'graph ExecutableGraph,
+    input: MachineInput,
+}
+
+impl<'graph> Interpreter<'graph> {
+    /// Require a context/function-bound typed input. Executable graph admission
+    /// remains a separate obligation during migration from the legacy API.
+    pub fn new_with_admitted_input(
+        graph: &'graph ExecutableGraph,
+        input: MachineInput,
+    ) -> Result<Self, anvl_semantic::AdmissionError> {
+        let context = graph
+            .nominal_context()
+            .ok_or(anvl_semantic::AdmissionError::ContextMismatch)?;
+        let entry = &graph.definitions[graph.entry.0 as usize];
+        input.check_admission(&context, entry.subject(), graph.target_pointer_width())?;
+        Ok(Self { graph, input })
+    }
+
+    pub const fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
+        Self { graph, input }
+    }
+
+    pub fn run(self) -> Observation {
+        Machine::new(self.graph, self.input).run()
+    }
+}
+
+struct Machine<'graph> {
+    graph: &'graph ExecutableGraph,
+    allocator: Box<[AllocationTranscriptEntry]>,
+    allocator_cursor: usize,
+    allocation_events: Vec<AllocationTranscriptEntry>,
+    host: Box<[HostTranscriptEntry]>,
+    host_cursor: usize,
+    host_events: Vec<HostEvent>,
+    limits: MachineLimits,
+    environment: Environment,
+    input_argument_count: usize,
+    entry_inout: Box<[BinderId]>,
+    continuations: Vec<Continuation>,
+    drops: Vec<BinderId>,
+    temporary_drops: Vec<NodeSubject>,
+    counters: MachineCounters,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct MachineCounters {
+    transitions: u64,
+    maximum_continuations: usize,
+    maximum_locals: usize,
+    heap_objects: usize,
+    value_bytes: usize,
+    value_elements: usize,
+    call_frames: usize,
+    maximum_call_frames: usize,
+}
+
+impl<'graph> Machine<'graph> {
+    fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
+        let entry = &graph.definitions[graph.entry.0 as usize];
+        let input_argument_count = input.arguments.len();
+        let mut environment = Environment::default();
+        for (parameter, argument) in entry.parameters.iter().zip(input.arguments.iter()) {
+            environment.insert(parameter.binder.clone(), argument.clone());
+        }
+        let entry_inout = entry
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == ParameterMode::Inout)
+            .map(|parameter| parameter.binder.clone())
+            .collect();
+        Self {
+            graph,
+            allocator: input.allocator,
+            allocator_cursor: 0,
+            allocation_events: Vec::new(),
+            host: input.host,
+            host_cursor: 0,
+            host_events: Vec::new(),
+            limits: input.limits,
+            environment,
+            input_argument_count,
+            entry_inout,
+            continuations: Vec::new(),
+            drops: Vec::new(),
+            temporary_drops: Vec::new(),
+            counters: MachineCounters {
+                maximum_locals: entry.parameters.len(),
+                ..MachineCounters::default()
+            },
+        }
+    }
+
+    fn run(mut self) -> Observation {
+        let entry = &self.graph.definitions[self.graph.entry.0 as usize];
+        if entry.parameters.len() != self.input_argument_count {
+            return self.finish(Signal::Invalid(InvalidInput::TypeMismatch));
+        }
+        if self
+            .environment
+            .values()
+            .any(|value| !runtime_value_matches_target(value, self.graph.target_pointer_width))
+        {
+            return self.finish(Signal::Invalid(InvalidInput::TypeMismatch));
+        }
+        let body = entry.body;
+        let requires = entry.requires.clone();
+        let ensures = entry.ensures.clone();
+        let result_binder = entry.result_binder.clone();
+        if let Err(limit) = self.push(Continuation::CallScope {
+            saved: Vec::new(),
+            inout: Vec::new(),
+            ensures,
+            result_binder,
+        }) {
+            return self.finish(Signal::Limit(limit));
+        }
+        let mut control = if let Some(first) = requires.first().copied() {
+            if let Err(limit) = self.push(Continuation::ContractSequence {
+                contracts: requires,
+                next: 1,
+                body,
+            }) {
+                return self.finish(Signal::Limit(limit));
+            }
+            Some(first)
+        } else {
+            Some(body)
+        };
+        let mut signal = None;
+        loop {
+            if let Some(index) = control.take() {
+                if let Err(limit) = self.charge_transition() {
+                    signal = Some(Signal::Limit(limit));
+                    continue;
+                }
+                let node = &self.graph.nodes[index.0 as usize];
+                match self.enter(node) {
+                    Step::Control(next) => control = Some(next),
+                    Step::Signal(next) => signal = Some(next),
+                }
+                continue;
+            }
+
+            let current = signal
+                .take()
+                .expect("machine always has control or a signal");
+            if !matches!(current, Signal::Value(_)) {
+                if let Signal::Return(value) = current {
+                    match self.catch_return(value) {
+                        Ok(Step::Control(next)) => control = Some(next),
+                        Ok(Step::Signal(next)) => signal = Some(next),
+                        Err(value) => return self.finish(Signal::Value(value)),
+                    }
+                    continue;
+                }
+                if matches!(current, Signal::Break(_) | Signal::Continue) {
+                    match self.catch_loop(current) {
+                        Step::Control(next) => control = Some(next),
+                        Step::Signal(next) => signal = Some(next),
+                    }
+                    continue;
+                }
+                if matches!(current, Signal::Panic(_)) {
+                    self.unwind_panic();
+                } else if matches!(current, Signal::ResourceAbort(_)) {
+                    self.commit_abrupt_inout();
+                }
+                return self.finish(current);
+            }
+            let Signal::Value(value) = current else {
+                unreachable!()
+            };
+            let Some(continuation) = self.continuations.pop() else {
+                return self.finish(Signal::Value(value));
+            };
+            match self.resume(continuation, value) {
+                Step::Control(next) => control = Some(next),
+                Step::Signal(next) => signal = Some(next),
+            }
+        }
+    }
+
+    fn enter(&mut self, node: &ExecutableNode) -> Step {
+        match &node.operation {
+            SemanticOp::IndexWrite {
+                binder,
+                value,
+                index,
+            } => self
+                .push(Continuation::IndexWriteValue {
+                    binder: binder.clone(),
+                    index: *index,
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*value),
+                ),
+            SemanticOp::Literal(value) => self.value(value.clone()),
+            SemanticOp::LocalRead { binder } => self.read_local(binder),
+            SemanticOp::LocalWrite { binder, value } => self
+                .push(Continuation::LocalWrite {
+                    binder: binder.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*value),
+                ),
+            SemanticOp::Block { statements, tail } => {
+                if let Some(first) = statements.first().copied() {
+                    let continuation = Continuation::Block {
+                        statements: statements.clone(),
+                        next: 1,
+                        tail: *tail,
+                    };
+                    self.push(continuation).map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(first),
+                    )
+                } else if let Some(tail) = tail {
+                    Step::Control(*tail)
+                } else {
+                    self.value(RuntimeValue::Unit)
+                }
+            }
+            SemanticOp::Let {
+                binder,
+                initializer,
+                body,
+                affine,
+            } => self
+                .push(Continuation::LetInitializer {
+                    binder: binder.clone(),
+                    body: *body,
+                    affine: *affine,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*initializer),
+                ),
+            SemanticOp::Binary {
+                operator,
+                left,
+                right,
+            } => self
+                .push(Continuation::BinaryLeft {
+                    operator: *operator,
+                    right: *right,
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*left),
+                ),
+            SemanticOp::Unary { operator, operand } => self
+                .push(Continuation::Unary {
+                    operator: *operator,
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*operand),
+                ),
+            SemanticOp::ShortCircuit {
+                operator,
+                left,
+                right,
+            } => self
+                .push(Continuation::ShortCircuitLeft {
+                    operator: *operator,
+                    right: *right,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*left),
+                ),
+            SemanticOp::If {
+                condition,
+                then_node,
+                else_node,
+            } => self
+                .push(Continuation::IfCondition {
+                    then_node: *then_node,
+                    else_node: *else_node,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*condition),
+                ),
+            SemanticOp::Loop { body } => self
+                .push(Continuation::LoopBody { body: *body })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*body),
+                ),
+            SemanticOp::While { condition, body } => self
+                .push(Continuation::WhileCondition {
+                    condition: *condition,
+                    body: *body,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*condition),
+                ),
+            SemanticOp::Break(Some(value)) => self.push(Continuation::BreakValue).map_or_else(
+                |limit| Step::Signal(Signal::Limit(limit)),
+                |_| Step::Control(*value),
+            ),
+            SemanticOp::Break(None) => Step::Signal(Signal::Break(RuntimeValue::Unit)),
+            SemanticOp::Continue => Step::Signal(Signal::Continue),
+            SemanticOp::Call {
+                definition,
+                arguments,
+            } => {
+                if let Some(first) = arguments.first() {
+                    self.push(Continuation::CallArguments {
+                        definition: *definition,
+                        arguments: arguments.clone(),
+                        next: 1,
+                        values: Vec::new(),
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(first.value),
+                    )
+                } else {
+                    self.begin_call(*definition, arguments, Box::new([]))
+                }
+            }
+            SemanticOp::ConstructRecord {
+                definition,
+                field_count,
+                fields_in_evaluation_order,
+            } => {
+                if let Some((_, first)) = fields_in_evaluation_order.first() {
+                    self.push(Continuation::RecordFields {
+                        definition: definition.clone(),
+                        field_count: *field_count,
+                        fields: fields_in_evaluation_order.clone(),
+                        next: 1,
+                        values: Vec::new(),
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(*first),
+                    )
+                } else if *field_count == 0 {
+                    self.value(RuntimeValue::Record {
+                        definition: definition.clone(),
+                        fields: Box::new([]),
+                    })
+                } else {
+                    Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+                }
+            }
+            SemanticOp::ProjectField {
+                base,
+                field_ordinal,
+            } => self
+                .push(Continuation::ProjectField {
+                    field_ordinal: *field_ordinal,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*base),
+                ),
+            SemanticOp::ConstructVariant {
+                definition,
+                variant_ordinal,
+                payload,
+            } => {
+                if let Some(payload) = payload {
+                    self.push(Continuation::VariantPayload {
+                        definition: definition.clone(),
+                        variant_ordinal: *variant_ordinal,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(*payload),
+                    )
+                } else {
+                    self.value(RuntimeValue::Variant {
+                        definition: definition.clone(),
+                        variant_ordinal: *variant_ordinal,
+                        payload: None,
+                    })
+                }
+            }
+            SemanticOp::Match { scrutinee, arms } => self
+                .push(Continuation::MatchScrutinee { arms: arms.clone() })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*scrutinee),
+                ),
+            SemanticOp::ArrayRepeat { length: 0, .. } => self.value(RuntimeValue::Array(Box::new([]))),
+            SemanticOp::ArrayRepeat { seed, length } => self
+                .push(Continuation::ArrayRepeat { length: *length })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*seed),
+                ),
+            SemanticOp::Tuple(elements) | SemanticOp::Array(elements) => {
+                if let Some(first) = elements.first().copied() {
+                    self.push(Continuation::AggregateElements {
+                        tuple: matches!(&node.operation, SemanticOp::Tuple(_)),
+                        elements: elements.clone(),
+                        next: 1,
+                        values: Vec::new(),
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(first),
+                    )
+                } else if matches!(&node.operation, SemanticOp::Tuple(_)) {
+                    self.value(RuntimeValue::Tuple(Box::new([])))
+                } else {
+                    self.value(RuntimeValue::Array(Box::new([])))
+                }
+            }
+            SemanticOp::Index { base, index } => self
+                .push(Continuation::IndexBase {
+                    index: *index,
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*base),
+                ),
+            SemanticOp::Propagate { family, operand } => self
+                .push(Continuation::Propagate {
+                    family: family.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*operand),
+                ),
+            SemanticOp::ContractCheck {
+                phase,
+                ordinal,
+                proof_status: _,
+                condition,
+            } => self
+                .push(Continuation::Contract {
+                    phase: *phase,
+                    ordinal: *ordinal,
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*condition),
+                ),
+            SemanticOp::Assert { condition } => self
+                .push(Continuation::Assert {
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*condition),
+                ),
+            SemanticOp::Copy { operand } => Step::Control(*operand),
+            SemanticOp::Move { binder } => self.environment.remove(binder).map_or(
+                Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder)),
+                |value| self.value(value),
+            ),
+            SemanticOp::Drop { binder } => {
+                if self.environment.remove(binder).is_none() {
+                    Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder))
+                } else {
+                    self.drops.push(binder.clone());
+                    self.value(RuntimeValue::Unit)
+                }
+            }
+            SemanticOp::ReplaceDrop { binder, value } => self
+                .push(Continuation::ReplaceDrop {
+                    binder: binder.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*value),
+                ),
+            SemanticOp::HostCall {
+                capability,
+                operation,
+                arguments,
+            } => {
+                if let Some(first) = arguments.first().copied() {
+                    self.push(Continuation::HostArguments {
+                        capability: capability.clone(),
+                        operation: operation.clone(),
+                        arguments: arguments.clone(),
+                        next: 1,
+                        values: Vec::new(),
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(first),
+                    )
+                } else {
+                    self.consume_host(capability, operation, Box::new([]))
+                }
+            }
+            SemanticOp::Allocate {
+                operation,
+                arguments,
+            } => {
+                if let Some(first) = arguments.first().copied() {
+                    self.push(Continuation::AllocationArguments {
+                        operation: *operation,
+                        arguments: arguments.clone(),
+                        next: 1,
+                        values: Vec::new(),
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(first),
+                    )
+                } else {
+                    self.consume_allocation(*operation, Box::new([]))
+                }
+            }
+            SemanticOp::Panic(payload) => Step::Signal(Signal::Panic(PanicInfo {
+                definition: node.subject.owner.clone(),
+                node: node.subject.clone(),
+                payload: payload.clone(),
+            })),
+            SemanticOp::PanicExplicit { message } => self
+                .push(Continuation::PanicExplicit {
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*message),
+                ),
+            SemanticOp::Return(value) => self.push(Continuation::Return).map_or_else(
+                |limit| Step::Signal(Signal::Limit(limit)),
+                |_| Step::Control(*value),
+            ),
+        }
+    }
+
+    fn resume(&mut self, continuation: Continuation, value: RuntimeValue) -> Step {
+        match continuation {
+            Continuation::Unary { operator, subject } => match apply_unary(operator, value) {
+                Ok(value) => self.value(value),
+                Err(BinaryError::Panic(payload)) => Step::Signal(Signal::Panic(PanicInfo {
+                    definition: subject.owner.clone(),
+                    node: subject,
+                    payload,
+                })),
+                Err(BinaryError::Invalid) => {
+                    Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+                }
+            },
+            Continuation::PanicExplicit { subject } => match value {
+                RuntimeValue::Text(message) => Step::Signal(Signal::Panic(PanicInfo {
+                    definition: subject.owner.clone(),
+                    node: subject,
+                    payload: PanicPayload::Explicit(message),
+                })),
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::BinaryLeft {
+                operator,
+                right,
+                subject,
+            } => self
+                .push(Continuation::BinaryRight {
+                    operator,
+                    left: value,
+                    subject,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(right),
+                ),
+            Continuation::BinaryRight {
+                operator,
+                left,
+                subject,
+            } => match apply_binary(operator, left, value) {
+                Ok(value) => self.value(value),
+                Err(BinaryError::Panic(payload)) => Step::Signal(Signal::Panic(PanicInfo {
+                    definition: subject.owner.clone(),
+                    node: subject,
+                    payload,
+                })),
+                Err(BinaryError::Invalid) => {
+                    Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+                }
+            },
+            Continuation::ShortCircuitLeft { operator, right } => match value {
+                RuntimeValue::Bool(left) => match (operator, left) {
+                    (ShortCircuitOperator::And, false) => self.value(RuntimeValue::Bool(false)),
+                    (ShortCircuitOperator::Or, true) => self.value(RuntimeValue::Bool(true)),
+                    _ => Step::Control(right),
+                },
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::IfCondition {
+                then_node,
+                else_node,
+            } => match value {
+                RuntimeValue::Bool(true) => Step::Control(then_node),
+                RuntimeValue::Bool(false) => Step::Control(else_node),
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::Block {
+                statements,
+                next,
+                tail,
+            } => {
+                if let Some(node) = statements.get(next).copied() {
+                    self.push(Continuation::Block {
+                        statements,
+                        next: next + 1,
+                        tail,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(node),
+                    )
+                } else if let Some(tail) = tail {
+                    Step::Control(tail)
+                } else {
+                    self.value(RuntimeValue::Unit)
+                }
+            }
+            Continuation::LetInitializer {
+                binder,
+                body,
+                affine,
+            } => {
+                if self.environment.len() >= self.limits.locals {
+                    return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+                }
+                let previous = self.environment.insert(binder.clone(), value);
+                self.counters.maximum_locals =
+                    self.counters.maximum_locals.max(self.environment.len());
+                self.push(Continuation::LetScope {
+                    binder,
+                    previous,
+                    affine,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(body),
+                )
+            }
+            Continuation::LetScope {
+                binder,
+                previous,
+                affine,
+            } => {
+                self.close_binding(binder, previous, affine);
+                self.value(value)
+            }
+            Continuation::LocalWrite { binder } => {
+                if !self.environment.contains_key(&binder) {
+                    return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                }
+                self.environment.insert(binder, value.clone());
+                self.value(value)
+            }
+            Continuation::IndexWriteValue {
+                binder,
+                index,
+                subject,
+            } => self
+                .push(Continuation::IndexWriteIndex {
+                    binder,
+                    value,
+                    subject,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(index),
+                ),
+            Continuation::IndexWriteIndex {
+                binder,
+                value: replacement,
+                subject,
+            } => {
+                let Some(index) = runtime_index(&value) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let Some(RuntimeValue::Array(values)) = self.environment.get_mut(&binder) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let Some(slot) = values.get_mut(index) else {
+                    return Step::Signal(Signal::Panic(PanicInfo {
+                        definition: subject.owner.clone(),
+                        node: subject,
+                        payload: PanicPayload::Bounds,
+                    }));
+                };
+                *slot = replacement;
+                self.value(RuntimeValue::Unit)
+            }
+            Continuation::ReplaceDrop { binder } => {
+                if self
+                    .environment
+                    .insert(binder.clone(), value.clone())
+                    .is_none()
+                {
+                    return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                }
+                self.drops.push(binder);
+                self.value(value)
+            }
+            Continuation::LoopBody { body } => {
+                self.push(Continuation::LoopBody { body }).map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(body),
+                )
+            }
+            Continuation::WhileCondition { condition, body } => match value {
+                RuntimeValue::Bool(true) => self
+                    .push(Continuation::WhileBody { condition, body })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(body),
+                    ),
+                RuntimeValue::Bool(false) => self.value(RuntimeValue::Unit),
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::WhileBody { condition, body } => self
+                .push(Continuation::WhileCondition { condition, body })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(condition),
+                ),
+            Continuation::BreakValue => Step::Signal(Signal::Break(value)),
+            Continuation::Return => Step::Signal(Signal::Return(value)),
+            Continuation::CallArguments {
+                definition,
+                arguments,
+                next,
+                mut values,
+            } => {
+                values.push(value);
+                if let Some(argument_value) = arguments.get(next).map(CallArgument::value) {
+                    self.push(Continuation::CallArguments {
+                        definition,
+                        arguments,
+                        next: next + 1,
+                        values,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(argument_value),
+                    )
+                } else {
+                    self.begin_call(definition, &arguments, values.into_boxed_slice())
+                }
+            }
+            Continuation::CallScope {
+                saved,
+                inout,
+                ensures,
+                result_binder,
+            } => self.complete_call_value(value, saved, inout, ensures, result_binder),
+            Continuation::ContractSequence {
+                contracts,
+                next,
+                body,
+            } => {
+                if let Some(contract) = contracts.get(next).copied() {
+                    self.push(Continuation::ContractSequence {
+                        contracts,
+                        next: next + 1,
+                        body,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(contract),
+                    )
+                } else {
+                    Step::Control(body)
+                }
+            }
+            Continuation::EnsureSequence {
+                contracts,
+                next,
+                result,
+                result_binder,
+                previous_result,
+                saved,
+                inout,
+            } => {
+                if let Some(contract) = contracts.get(next).copied() {
+                    self.push(Continuation::EnsureSequence {
+                        contracts,
+                        next: next + 1,
+                        result,
+                        result_binder,
+                        previous_result,
+                        saved,
+                        inout,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(contract),
+                    )
+                } else {
+                    self.environment.remove(&result_binder);
+                    if let Some(previous) = previous_result {
+                        self.environment.insert(result_binder, previous);
+                    }
+                    self.close_call(saved, inout);
+                    self.value(result)
+                }
+            }
+            Continuation::ArrayRepeat { length } => {
+                // Raw graph facts are not a proof about a caller-supplied payload.
+                // Keep this defense even at N0; checked admission proves the type.
+                if runtime_value_is_affine(&value) {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                }
+                let preflight = || {
+                    let length = usize::try_from(length).ok()?;
+                    std::alloc::Layout::array::<RuntimeValue>(length).ok()?;
+                    let shape = if length == 0 {
+                        ValueShape {
+                            bytes: 0,
+                            elements: 1,
+                            maximum_depth: 1,
+                        }
+                    } else {
+                        let seed = value.checked_shape()?;
+                        ValueShape {
+                            bytes: seed.bytes.checked_mul(length)?,
+                            elements: seed.elements.checked_mul(length)?.checked_add(1)?,
+                            maximum_depth: seed.maximum_depth.checked_add(1)?,
+                        }
+                    };
+                    Some((length, shape))
+                };
+                let Some((length, shape)) = preflight() else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::ValueSizeOverflow));
+                };
+                if let Err(limit) = self.charge_shape(shape) {
+                    return Step::Signal(Signal::Limit(limit));
+                }
+                let mut values = Vec::new();
+                if values.try_reserve_exact(length).is_err() {
+                    return Step::Signal(Signal::ResourceAbort(ResourceAbort::OutOfMemory));
+                }
+                values.resize(length, value);
+                // Already charged before reservation: ordinary self.value would double-charge.
+                Step::Signal(Signal::Value(RuntimeValue::Array(
+                    values.into_boxed_slice(),
+                )))
+            }
+            Continuation::AggregateElements {
+                tuple,
+                elements,
+                next,
+                mut values,
+            } => {
+                values.push(value);
+                if let Some(node) = elements.get(next).copied() {
+                    self.push(Continuation::AggregateElements {
+                        tuple,
+                        elements,
+                        next: next + 1,
+                        values,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(node),
+                    )
+                } else if tuple {
+                    self.value(RuntimeValue::Tuple(values.into_boxed_slice()))
+                } else {
+                    self.value(RuntimeValue::Array(values.into_boxed_slice()))
+                }
+            }
+            Continuation::IndexBase { index, subject } => self
+                .push(Continuation::IndexValue {
+                    base: value,
+                    subject,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(index),
+                ),
+            continuation @ (Continuation::IndexValue { .. }
+            | Continuation::IndexLocalValue { .. }) => {
+                let (base, subject) = match &continuation {
+                    Continuation::IndexValue { base, subject } => (base, subject),
+                    Continuation::IndexLocalValue { binder, subject } => {
+                        let Some(base) = self.environment.get(binder) else {
+                            return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                        };
+                        (base, subject)
+                    }
+                    _ => unreachable!(),
+                };
+                let Some(index) = runtime_index(&value) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let selected = match base {
+                    RuntimeValue::Array(values) | RuntimeValue::Tuple(values) => {
+                        values.get(index).cloned()
+                    }
+                    _ => return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+                };
+                selected.map_or_else(
+                    || {
+                        Step::Signal(Signal::Panic(PanicInfo {
+                            definition: subject.owner.clone(),
+                            node: subject.clone(),
+                            payload: PanicPayload::Bounds,
+                        }))
+                    },
+                    |value| self.value(value),
+                )
+            }
+            Continuation::Propagate { family } => match propagate(family, value) {
+                Ok(value) => self.value(value),
+                Err(value) => Step::Signal(Signal::Return(value)),
+            },
+            Continuation::Contract {
+                phase,
+                ordinal,
+                subject,
+            } => match value {
+                RuntimeValue::Bool(true) => self.value(RuntimeValue::Unit),
+                RuntimeValue::Bool(false) => Step::Signal(Signal::Panic(PanicInfo {
+                    definition: subject.owner.clone(),
+                    node: subject,
+                    payload: PanicPayload::ContractViolation { phase, ordinal },
+                })),
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::Assert { subject } => match value {
+                RuntimeValue::Bool(true) => self.value(RuntimeValue::Unit),
+                RuntimeValue::Bool(false) => Step::Signal(Signal::Panic(PanicInfo {
+                    definition: subject.owner.clone(),
+                    node: subject,
+                    payload: PanicPayload::AssertionFailed,
+                })),
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::RecordFields {
+                definition,
+                field_count,
+                fields,
+                next,
+                mut values,
+            } => {
+                values.push((fields[next - 1].0, value));
+                if let Some(node) = fields.get(next).map(|(_, node)| *node) {
+                    self.push(Continuation::RecordFields {
+                        definition,
+                        field_count,
+                        fields,
+                        next: next + 1,
+                        values,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(node),
+                    )
+                } else {
+                    let Ok(field_count) = usize::try_from(field_count) else {
+                        return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                    };
+                    if values.len() != field_count {
+                        return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                    }
+                    values.sort_by_key(|(ordinal, _)| *ordinal);
+                    if values
+                        .iter()
+                        .enumerate()
+                        .any(|(expected, (actual, _))| usize::try_from(*actual) != Ok(expected))
+                    {
+                        return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                    }
+                    self.value(RuntimeValue::Record {
+                        definition,
+                        fields: values
+                            .into_iter()
+                            .map(|(_, value)| value)
+                            .collect::<Vec<_>>()
+                            .into_boxed_slice(),
+                    })
+                }
+            }
+            Continuation::ProjectField { field_ordinal } => {
+                let RuntimeValue::Record { fields, .. } = value else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                usize::try_from(field_ordinal)
+                    .ok()
+                    .and_then(|ordinal| fields.get(ordinal).cloned())
+                    .map_or(
+                        Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+                        |value| self.value(value),
+                    )
+            }
+            Continuation::VariantPayload {
+                definition,
+                variant_ordinal,
+            } => self.value(RuntimeValue::Variant {
+                definition,
+                variant_ordinal,
+                payload: Some(Box::new(value)),
+            }),
+            Continuation::MatchScrutinee { arms } => self.begin_match(value, arms, 0),
+            Continuation::MatchScope { saved } => {
+                self.restore_bindings(saved);
+                self.value(value)
+            }
+            Continuation::MatchGuard {
+                scrutinee,
+                arms,
+                next,
+                body,
+                saved,
+            } => match value {
+                RuntimeValue::Bool(true) => {
+                    self.push(Continuation::MatchScope { saved }).map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(body),
+                    )
+                }
+                RuntimeValue::Bool(false) => {
+                    self.restore_bindings(saved);
+                    self.begin_match(scrutinee, arms, next)
+                }
+                _ => Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch)),
+            },
+            Continuation::HostArguments {
+                capability,
+                operation,
+                arguments,
+                next,
+                mut values,
+            } => {
+                values.push(value);
+                if let Some(node) = arguments.get(next).copied() {
+                    self.push(Continuation::HostArguments {
+                        capability,
+                        operation,
+                        arguments,
+                        next: next + 1,
+                        values,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(node),
+                    )
+                } else {
+                    self.consume_host(&capability, &operation, values.into_boxed_slice())
+                }
+            }
+            Continuation::AllocationArguments {
+                operation,
+                arguments,
+                next,
+                mut values,
+            } => {
+                values.push(value);
+                if let Some(node) = arguments.get(next).copied() {
+                    self.push(Continuation::AllocationArguments {
+                        operation,
+                        arguments,
+                        next: next + 1,
+                        values,
+                    })
+                    .map_or_else(
+                        |limit| Step::Signal(Signal::Limit(limit)),
+                        |_| Step::Control(node),
+                    )
+                } else {
+                    self.consume_allocation(operation, values.into_boxed_slice())
+                }
+            }
+        }
+    }
+
+    fn consume_host(
+        &mut self,
+        capability: &str,
+        operation: &str,
+        arguments: Box<[RuntimeValue]>,
+    ) -> Step {
+        if self.host_cursor >= self.limits.host_requests {
+            return Step::Signal(Signal::Limit(EvaluationLimit::HostRequests));
+        }
+        let Some(entry) = self.host.get(self.host_cursor).cloned() else {
+            return Step::Signal(Signal::Invalid(InvalidInput::MissingHostResponse));
+        };
+        let request = HostRequest {
+            ordinal: self.host_cursor as u64,
+            capability: capability.into(),
+            operation: operation.into(),
+            arguments,
+        };
+        if entry.request != request {
+            return Step::Signal(Signal::Invalid(InvalidInput::HostRequestMismatch));
+        }
+        if self.host_events.len() >= self.limits.trace_events {
+            return Step::Signal(Signal::Limit(EvaluationLimit::TraceEvents));
+        }
+        self.host_cursor += 1;
+        let HostResponse::Value(value) = entry.response;
+        self.host_events.push(HostEvent {
+            request,
+            response: value.clone(),
+        });
+        self.value(value)
+    }
+
+    fn begin_call(
+        &mut self,
+        definition: DefinitionIndex,
+        arguments: &[CallArgument],
+        values: Box<[RuntimeValue]>,
+    ) -> Step {
+        let Some(definition) = usize::try_from(definition.0)
+            .ok()
+            .and_then(|index| self.graph.definitions.get(index))
+        else {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        };
+        if definition.parameters.len() != values.len()
+            || arguments.len() != values.len()
+            || definition
+                .parameters
+                .iter()
+                .zip(arguments)
+                .any(|(parameter, argument)| parameter.mode != argument.mode)
+            || arguments.iter().any(|argument| {
+                matches!(argument.mode, ParameterMode::Inout | ParameterMode::Take)
+                    && argument.place.is_none()
+            })
+        {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        }
+        if self.counters.call_frames >= self.limits.frames {
+            return Step::Signal(Signal::Limit(EvaluationLimit::Frames));
+        }
+        if self
+            .environment
+            .len()
+            .checked_add(definition.parameters.len())
+            .is_none_or(|count| count > self.limits.locals)
+        {
+            return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+        }
+        let body = definition.body;
+        let parameters = definition.parameters.clone();
+        let requires = definition.requires.clone();
+        let ensures = definition.ensures.clone();
+        let result_binder = definition.result_binder.clone();
+        let mut saved = Vec::new();
+        let mut inout = Vec::new();
+        if saved.try_reserve(parameters.len()).is_err()
+            || inout.try_reserve(parameters.len()).is_err()
+        {
+            return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+        }
+        for ((parameter, argument), value) in parameters.iter().zip(arguments).zip(values) {
+            if argument.mode == ParameterMode::Take {
+                let Some(place) = &argument.place else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                if self.environment.remove(place).is_none() {
+                    return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                }
+            }
+            let previous = self.environment.insert(parameter.binder.clone(), value);
+            saved.push((parameter.binder.clone(), previous));
+            if argument.mode == ParameterMode::Inout {
+                inout.push((parameter.binder.clone(), argument.place.clone().unwrap()));
+            }
+        }
+        if let Err(limit) = self.push(Continuation::CallScope {
+            saved,
+            inout,
+            ensures,
+            result_binder,
+        }) {
+            return Step::Signal(Signal::Limit(limit));
+        }
+        self.counters.call_frames += 1;
+        self.counters.maximum_call_frames = self
+            .counters
+            .maximum_call_frames
+            .max(self.counters.call_frames);
+        self.counters.maximum_locals = self.counters.maximum_locals.max(self.environment.len());
+        if let Some(first) = requires.first().copied() {
+            self.push(Continuation::ContractSequence {
+                contracts: requires,
+                next: 1,
+                body,
+            })
+            .map_or_else(
+                |limit| Step::Signal(Signal::Limit(limit)),
+                |_| Step::Control(first),
+            )
+        } else {
+            Step::Control(body)
+        }
+    }
+
+    fn begin_match(&mut self, value: RuntimeValue, arms: Box<[MatchArm]>, start: usize) -> Step {
+        for index in start..arms.len() {
+            let arm = &arms[index];
+            let Some(bindings) = pattern_bindings(&arm.pattern, &value) else {
+                continue;
+            };
+            if self
+                .environment
+                .len()
+                .checked_add(bindings.len())
+                .is_none_or(|count| count > self.limits.locals)
+            {
+                return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+            }
+            let mut saved = Vec::new();
+            if saved.try_reserve(bindings.len()).is_err() {
+                return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+            }
+            for (binder, value) in bindings {
+                let previous = self.environment.insert(binder.clone(), value);
+                saved.push((binder, previous));
+            }
+            self.counters.maximum_locals = self.counters.maximum_locals.max(self.environment.len());
+            let body = arm.body;
+            return if let Some(guard) = arm.guard {
+                self.push(Continuation::MatchGuard {
+                    scrutinee: value,
+                    arms,
+                    next: index + 1,
+                    body,
+                    saved,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(guard),
+                )
+            } else {
+                self.push(Continuation::MatchScope { saved }).map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(body),
+                )
+            };
+        }
+        Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+    }
+
+    fn consume_allocation(
+        &mut self,
+        operation: AllocationOperation,
+        arguments: Box<[RuntimeValue]>,
+    ) -> Step {
+        let extent =
+            match allocation_extent(operation, &arguments, self.graph.target_pointer_width) {
+                Ok(value) => value,
+                Err(AllocationExtentError::Overflow) if operation.is_fallible() => {
+                    let subjects =
+                        self.graph.runtime_nominals.as_ref().expect(
+                            "fallible operations require validated runtime nominal subjects",
+                        );
+                    return self.value(RuntimeValue::allocation_result(
+                        subjects,
+                        Err(AllocError::CapacityOverflow),
+                    ));
+                }
+                Err(AllocationExtentError::Overflow) => {
+                    return Step::Signal(Signal::ResourceAbort(ResourceAbort::OutOfMemory));
+                }
+                Err(AllocationExtentError::Arguments) => {
+                    return Step::Signal(Signal::Invalid(InvalidInput::InvalidAllocationArguments));
+                }
+            };
+        if self.allocator_cursor >= self.limits.allocator_requests {
+            return Step::Signal(Signal::Limit(EvaluationLimit::AllocatorRequests));
+        }
+        let Some(entry) = self.allocator.get(self.allocator_cursor).cloned() else {
+            return Step::Signal(Signal::Invalid(InvalidInput::MissingAllocatorResponse));
+        };
+        let request = AllocationRequest {
+            ordinal: self.allocator_cursor as u64,
+            operation,
+            fallible: operation.is_fallible(),
+            logical_extent: extent,
+        };
+        if entry.request != request {
+            return Step::Signal(Signal::Invalid(InvalidInput::AllocatorRequestMismatch));
+        }
+        self.allocator_cursor += 1;
+        self.allocation_events.push(entry.clone());
+        match entry.response {
+            AllocationResponse::Failure if operation.is_fallible() => {
+                let subjects = self
+                    .graph
+                    .runtime_nominals
+                    .as_ref()
+                    .expect("fallible operations require validated runtime nominal subjects");
+                self.value(RuntimeValue::allocation_result(
+                    subjects,
+                    Err(AllocError::OutOfMemory),
+                ))
+            }
+            AllocationResponse::Failure => {
+                Step::Signal(Signal::ResourceAbort(ResourceAbort::OutOfMemory))
+            }
+            AllocationResponse::Success => {
+                let result = match operation {
+                    AllocationOperation::Box | AllocationOperation::TryBox => {
+                        if self.counters.heap_objects >= self.limits.heap_objects {
+                            return Step::Signal(Signal::Limit(EvaluationLimit::HeapObjects));
+                        }
+                        self.counters.heap_objects += 1;
+                        RuntimeValue::LogicalBox {
+                            allocation_ordinal: request.ordinal,
+                            value: Box::new(arguments[0].clone()),
+                        }
+                    }
+                    AllocationOperation::TextClone | AllocationOperation::TryTextClone => {
+                        arguments[0].clone()
+                    }
+                    AllocationOperation::TextConcat | AllocationOperation::TryTextConcat => {
+                        let (RuntimeValue::Text(left), RuntimeValue::Text(right)) =
+                            (&arguments[0], &arguments[1])
+                        else {
+                            return Step::Signal(Signal::Invalid(
+                                InvalidInput::InvalidAllocationArguments,
+                            ));
+                        };
+                        let mut text = String::new();
+                        if text.try_reserve(extent as usize).is_err() {
+                            return Step::Signal(Signal::ResourceAbort(ResourceAbort::OutOfMemory));
+                        }
+                        text.push_str(left);
+                        text.push_str(right);
+                        RuntimeValue::Text(text.into_boxed_str())
+                    }
+                };
+                if operation.is_fallible() {
+                    let subjects =
+                        self.graph.runtime_nominals.as_ref().expect(
+                            "fallible operations require validated runtime nominal subjects",
+                        );
+                    self.value(RuntimeValue::allocation_result(subjects, Ok(result)))
+                } else {
+                    self.value(result)
+                }
+            }
+        }
+    }
+
+    fn charge_transition(&mut self) -> Result<(), EvaluationLimit> {
+        if self.counters.transitions >= self.limits.transitions {
+            return Err(EvaluationLimit::Transitions);
+        }
+        self.counters.transitions = self
+            .counters
+            .transitions
+            .checked_add(1)
+            .ok_or(EvaluationLimit::CounterOverflow)?;
+        Ok(())
+    }
+
+    fn push(&mut self, continuation: Continuation) -> Result<(), EvaluationLimit> {
+        if self.continuations.len() >= self.limits.continuations {
+            return Err(EvaluationLimit::Continuations);
+        }
+        self.continuations
+            .try_reserve(1)
+            .map_err(|_| EvaluationLimit::Continuations)?;
+        self.continuations.push(continuation);
+        self.counters.maximum_continuations = self
+            .counters
+            .maximum_continuations
+            .max(self.continuations.len());
+        Ok(())
+    }
+
+    fn value(&mut self, value: RuntimeValue) -> Step {
+        if !runtime_value_matches_target(&value, self.graph.target_pointer_width) {
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        }
+        let Some(shape) = value.checked_shape() else {
+            return Step::Signal(Signal::Invalid(InvalidInput::ValueSizeOverflow));
+        };
+        match self.charge_shape(shape) {
+            Ok(()) => Step::Signal(Signal::Value(value)),
+            Err(limit) => Step::Signal(Signal::Limit(limit)),
+        }
+    }
+
+    fn charge_shape(&mut self, shape: ValueShape) -> Result<(), EvaluationLimit> {
+        if shape.maximum_depth > self.limits.value_depth {
+            return Err(EvaluationLimit::ValueDepth);
+        }
+        let Some(next_elements) = self.counters.value_elements.checked_add(shape.elements) else {
+            return Err(EvaluationLimit::CounterOverflow);
+        };
+        if next_elements > self.limits.value_elements {
+            return Err(EvaluationLimit::ValueElements);
+        }
+        let Some(next) = self.counters.value_bytes.checked_add(shape.bytes) else {
+            return Err(EvaluationLimit::CounterOverflow);
+        };
+        if next > self.limits.value_bytes {
+            return Err(EvaluationLimit::ValueBytes);
+        }
+        self.counters.value_elements = next_elements;
+        self.counters.value_bytes = next;
+        Ok(())
+    }
+
+    fn read_local(&mut self, binder: &BinderId) -> Step {
+        let Some(value) = self.environment.get(binder) else {
+            return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+        };
+        // Only a literal/local index is known not to mutate the base. Calls,
+        // blocks and all other index expressions retain the owned snapshot.
+        if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last()
+            && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
+            && matches!(
+                self.graph.nodes[index.0 as usize].operation,
+                SemanticOp::Literal(_) | SemanticOp::LocalRead { .. }
+            )
+        {
+            // Charge the exact logical base evaluation before evaluating
+            // the index, even though no physical array copy is necessary.
+            let shape = match self
+                .environment
+                .indexed_shape(binder, self.graph.target_pointer_width)
+            {
+                Ok(shape) => shape,
+                Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
+            };
+            if let Err(limit) = self.charge_shape(shape) {
+                return Step::Signal(Signal::Limit(limit));
+            }
+            let Some(Continuation::IndexBase { index, subject }) = self.continuations.pop() else {
+                unreachable!()
+            };
+            // Reuse the just-popped slot: identical continuation high-water
+            // mark and no skipped control-node transition.
+            self.continuations.push(Continuation::IndexLocalValue {
+                binder: binder.clone(),
+                subject,
+            });
+            return Step::Control(index);
+        }
+        let value = value.clone();
+        self.value(value)
+    }
+
+    fn close_binding(&mut self, binder: BinderId, previous: Option<RuntimeValue>, affine: bool) {
+        let removed = self.environment.remove(&binder);
+        if affine && removed.is_some() {
+            self.drops.push(binder.clone());
+        }
+        if let Some(value) = previous {
+            self.environment.insert(binder, value);
+        }
+    }
+
+    fn unwind_panic(&mut self) {
+        while let Some(continuation) = self.continuations.pop() {
+            match continuation {
+                Continuation::LetScope {
+                    binder,
+                    previous,
+                    affine,
+                } => self.close_binding(binder, previous, affine),
+                Continuation::MatchScope { saved } | Continuation::MatchGuard { saved, .. } => {
+                    self.restore_bindings(saved)
+                }
+                Continuation::CallScope { saved, inout, .. } => self.close_call(saved, inout),
+                Continuation::EnsureSequence {
+                    result_binder,
+                    previous_result,
+                    saved,
+                    inout,
+                    ..
+                } => {
+                    self.environment.remove(&result_binder);
+                    if let Some(previous) = previous_result {
+                        self.environment.insert(result_binder, previous);
+                    }
+                    self.close_call(saved, inout);
+                }
+                Continuation::AggregateElements {
+                    elements, values, ..
+                } => {
+                    for (index, value) in values.iter().enumerate().rev() {
+                        if runtime_value_is_affine(value) {
+                            let node = elements[index];
+                            self.temporary_drops
+                                .push(self.graph.nodes[node.0 as usize].subject.clone());
+                        }
+                    }
+                }
+                Continuation::RecordFields { fields, values, .. } => {
+                    for (index, (_, value)) in values.iter().enumerate().rev() {
+                        if runtime_value_is_affine(value) {
+                            let node = fields[index].1;
+                            self.temporary_drops
+                                .push(self.graph.nodes[node.0 as usize].subject.clone());
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn commit_abrupt_inout(&mut self) {
+        while let Some(continuation) = self.continuations.pop() {
+            match continuation {
+                Continuation::CallScope { saved, inout, .. } => self.close_call(saved, inout),
+                Continuation::EnsureSequence {
+                    result_binder,
+                    previous_result,
+                    saved,
+                    inout,
+                    ..
+                } => {
+                    self.environment.remove(&result_binder);
+                    if let Some(previous) = previous_result {
+                        self.environment.insert(result_binder, previous);
+                    }
+                    self.close_call(saved, inout);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn catch_return(&mut self, value: RuntimeValue) -> Result<Step, RuntimeValue> {
+        while let Some(continuation) = self.continuations.pop() {
+            match continuation {
+                Continuation::LetScope {
+                    binder,
+                    previous,
+                    affine,
+                } => self.close_binding(binder, previous, affine),
+                Continuation::MatchScope { saved } | Continuation::MatchGuard { saved, .. } => {
+                    self.restore_bindings(saved)
+                }
+                Continuation::CallScope {
+                    saved,
+                    inout,
+                    ensures,
+                    result_binder,
+                } => {
+                    return Ok(self.complete_call_value(
+                        value,
+                        saved,
+                        inout,
+                        ensures,
+                        result_binder,
+                    ));
+                }
+                Continuation::EnsureSequence { .. } => {
+                    return Err(value);
+                }
+                _ => {}
+            }
+        }
+        Err(value)
+    }
+
+    fn catch_loop(&mut self, signal: Signal) -> Step {
+        let break_value = match signal {
+            Signal::Break(value) => Some(value),
+            Signal::Continue => None,
+            other => return Step::Signal(other),
+        };
+        while let Some(continuation) = self.continuations.pop() {
+            match continuation {
+                Continuation::LetScope {
+                    binder,
+                    previous,
+                    affine,
+                } => self.close_binding(binder, previous, affine),
+                Continuation::MatchScope { saved } | Continuation::MatchGuard { saved, .. } => {
+                    self.restore_bindings(saved)
+                }
+                Continuation::LoopBody { body } => {
+                    return if let Some(value) = break_value {
+                        self.value(value)
+                    } else {
+                        self.push(Continuation::LoopBody { body }).map_or_else(
+                            |limit| Step::Signal(Signal::Limit(limit)),
+                            |_| Step::Control(body),
+                        )
+                    };
+                }
+                Continuation::WhileBody { condition, body } => {
+                    return if let Some(value) = break_value {
+                        self.value(value)
+                    } else {
+                        self.push(Continuation::WhileCondition { condition, body })
+                            .map_or_else(
+                                |limit| Step::Signal(Signal::Limit(limit)),
+                                |_| Step::Control(condition),
+                            )
+                    };
+                }
+                Continuation::CallScope { saved, inout, .. } => {
+                    self.close_call(saved, inout);
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                }
+                Continuation::EnsureSequence {
+                    result_binder,
+                    previous_result,
+                    saved,
+                    inout,
+                    ..
+                } => {
+                    self.environment.remove(&result_binder);
+                    if let Some(previous) = previous_result {
+                        self.environment.insert(result_binder, previous);
+                    }
+                    self.close_call(saved, inout);
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                }
+                _ => {}
+            }
+        }
+        Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+    }
+
+    fn restore_bindings(&mut self, saved: Vec<(BinderId, Option<RuntimeValue>)>) {
+        for (binder, previous) in saved.into_iter().rev() {
+            self.environment.remove(&binder);
+            if let Some(value) = previous {
+                self.environment.insert(binder, value);
+            }
+        }
+    }
+
+    fn close_call(
+        &mut self,
+        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        inout: Vec<(BinderId, BinderId)>,
+    ) {
+        let updates = inout
+            .into_iter()
+            .filter_map(|(parameter, caller)| {
+                self.environment
+                    .get(&parameter)
+                    .cloned()
+                    .map(|value| (caller, value))
+            })
+            .collect::<Vec<_>>();
+        self.restore_bindings(saved);
+        for (caller, value) in updates {
+            self.environment.insert(caller, value);
+        }
+        self.counters.call_frames = self.counters.call_frames.saturating_sub(1);
+    }
+
+    fn complete_call_value(
+        &mut self,
+        value: RuntimeValue,
+        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        inout: Vec<(BinderId, BinderId)>,
+        ensures: Box<[NodeIndex]>,
+        result_binder: Option<BinderId>,
+    ) -> Step {
+        let Some(first) = ensures.first().copied() else {
+            self.close_call(saved, inout);
+            return self.value(value);
+        };
+        let Some(result_binder) = result_binder else {
+            self.close_call(saved, inout);
+            return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+        };
+        let previous_result = self
+            .environment
+            .insert(result_binder.clone(), value.clone());
+        let continuation = Continuation::EnsureSequence {
+            contracts: ensures,
+            next: 1,
+            result: value,
+            result_binder: result_binder.clone(),
+            previous_result,
+            saved,
+            inout,
+        };
+        let push_error = if self.continuations.len() >= self.limits.continuations {
+            Some(EvaluationLimit::Continuations)
+        } else {
+            self.continuations
+                .try_reserve(1)
+                .err()
+                .map(|_| EvaluationLimit::Continuations)
+        };
+        if let Some(limit) = push_error {
+            let Continuation::EnsureSequence {
+                previous_result,
+                saved,
+                inout,
+                ..
+            } = continuation
+            else {
+                unreachable!()
+            };
+            self.environment.remove(&result_binder);
+            if let Some(previous) = previous_result {
+                self.environment.insert(result_binder, previous);
+            }
+            self.close_call(saved, inout);
+            Step::Signal(Signal::Limit(limit))
+        } else {
+            self.continuations.push(continuation);
+            self.counters.maximum_continuations = self
+                .counters
+                .maximum_continuations
+                .max(self.continuations.len());
+            Step::Control(first)
+        }
+    }
+
+    fn finish(self, signal: Signal) -> Observation {
+        let signal = match signal {
+            Signal::Return(value) | Signal::Value(value) => Signal::Value(value),
+            other => other,
+        };
+        let signal = if matches!(signal, Signal::Panic(_)) && self.limits.report_frames == 0 {
+            Signal::Limit(EvaluationLimit::ReportFrames)
+        } else if !matches!(signal, Signal::Limit(_) | Signal::Invalid(_))
+            && self.allocator_cursor != self.allocator.len()
+        {
+            Signal::Invalid(InvalidInput::ExtraAllocatorResponse)
+        } else if !matches!(signal, Signal::Limit(_) | Signal::Invalid(_))
+            && self.host_cursor != self.host.len()
+        {
+            Signal::Invalid(InvalidInput::ExtraHostResponse)
+        } else {
+            signal
+        };
+        let (complete, outcome, limit, invalid) = match signal {
+            Signal::Value(value) => (true, Some(Outcome::Return(value)), None, None),
+            Signal::Panic(info) => (true, Some(Outcome::Panic(info)), None, None),
+            Signal::ResourceAbort(abort) => (true, Some(Outcome::ResourceAbort(abort)), None, None),
+            Signal::Limit(limit) => (false, None, Some(limit), None),
+            Signal::Invalid(invalid) => (false, None, None, Some(invalid)),
+            Signal::Return(_) | Signal::Break(_) | Signal::Continue => unreachable!(),
+        };
+        let inout_outputs = self
+            .entry_inout
+            .iter()
+            .filter_map(|binder| self.environment.get(binder).cloned())
+            .collect::<Vec<_>>()
+            .into_boxed_slice();
+        Observation {
+            complete,
+            outcome,
+            limit,
+            invalid,
+            host_events: self.host_events.into_boxed_slice(),
+            allocation_events: self.allocation_events.into_boxed_slice(),
+            inout_outputs,
+            audit: AuditCounters {
+                transitions: self.counters.transitions,
+                maximum_continuations: self.counters.maximum_continuations,
+                maximum_locals: self.counters.maximum_locals,
+                maximum_call_frames: self.counters.maximum_call_frames,
+                heap_objects: self.counters.heap_objects,
+                value_bytes: self.counters.value_bytes,
+                value_elements: self.counters.value_elements,
+                drops: self.drops.into_boxed_slice(),
+                temporary_drops: self.temporary_drops.into_boxed_slice(),
+            },
+        }
+    }
+}
+
+/// Payload defense for raw execution; this is not a declaration-aware Copy proof.
+pub fn runtime_value_is_affine(root: &RuntimeValue) -> bool {
+    let mut pending = vec![root];
+    while let Some(value) = pending.pop() {
+        match value {
+            RuntimeValue::Text(_) | RuntimeValue::LogicalBox { .. } => return true,
+            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
+                pending.extend(values.iter());
+            }
+            RuntimeValue::Record { fields, .. } => {
+                pending.extend(fields.iter());
+            }
+            RuntimeValue::Variant { payload, .. } => {
+                if let Some(value) = payload.as_deref() {
+                    pending.push(value);
+                }
+            }
+            RuntimeValue::Unit
+            | RuntimeValue::Bool(_)
+            | RuntimeValue::Character(_)
+            | RuntimeValue::Signed { .. }
+            | RuntimeValue::Unsigned { .. }
+            | RuntimeValue::Float32(_)
+            | RuntimeValue::Float64(_) => {}
+        }
+    }
+    false
+}
+
+enum Step {
+    Control(NodeIndex),
+    Signal(Signal),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum AllocationExtentError {
+    Overflow,
+    Arguments,
+}
+
+fn allocation_extent(
+    operation: AllocationOperation,
+    arguments: &[RuntimeValue],
+    target_pointer_width: TargetPointerWidth,
+) -> Result<u64, AllocationExtentError> {
+    match operation {
+        AllocationOperation::Box | AllocationOperation::TryBox if arguments.len() == 1 => Ok(1),
+        AllocationOperation::TextClone | AllocationOperation::TryTextClone
+            if matches!(arguments, [RuntimeValue::Text(_)]) =>
+        {
+            let RuntimeValue::Text(text) = &arguments[0] else {
+                unreachable!()
+            };
+            let length = u64::try_from(text.len()).map_err(|_| AllocationExtentError::Overflow)?;
+            checked_text_extent(length, 0, target_pointer_width)
+        }
+        AllocationOperation::TextConcat | AllocationOperation::TryTextConcat
+            if matches!(arguments, [RuntimeValue::Text(_), RuntimeValue::Text(_)]) =>
+        {
+            let (RuntimeValue::Text(left), RuntimeValue::Text(right)) =
+                (&arguments[0], &arguments[1])
+            else {
+                unreachable!()
+            };
+            let left = u64::try_from(left.len()).map_err(|_| AllocationExtentError::Overflow)?;
+            let right = u64::try_from(right.len()).map_err(|_| AllocationExtentError::Overflow)?;
+            checked_text_extent(left, right, target_pointer_width)
+        }
+        _ => Err(AllocationExtentError::Arguments),
+    }
+}
+
+fn checked_text_extent(
+    left: u64,
+    right: u64,
+    target_pointer_width: TargetPointerWidth,
+) -> Result<u64, AllocationExtentError> {
+    let extent = left
+        .checked_add(right)
+        .ok_or(AllocationExtentError::Overflow)?;
+    if extent > target_pointer_width.maximum_extent() {
+        Err(AllocationExtentError::Overflow)
+    } else {
+        Ok(extent)
+    }
+}
+
+fn pattern_bindings(
+    pattern: &CheckedPattern,
+    value: &RuntimeValue,
+) -> Option<Vec<(BinderId, RuntimeValue)>> {
+    let mut pending = vec![(pattern, value)];
+    let mut bindings = BTreeMap::new();
+    while let Some((pattern, value)) = pending.pop() {
+        match pattern {
+            CheckedPattern::Wildcard => {}
+            CheckedPattern::Bind(binder) => {
+                if bindings.insert(binder.clone(), value.clone()).is_some() {
+                    return None;
+                }
+            }
+            CheckedPattern::Literal(expected) if language_equal(expected, value) => {}
+            CheckedPattern::Literal(_) => return None,
+            CheckedPattern::Tuple(patterns) => {
+                let RuntimeValue::Tuple(values) = value else {
+                    return None;
+                };
+                if patterns.len() != values.len() {
+                    return None;
+                }
+                pending.extend(patterns.iter().zip(values.iter()));
+            }
+            CheckedPattern::Record {
+                definition,
+                fields_by_ordinal,
+            } => {
+                let RuntimeValue::Record {
+                    definition: actual,
+                    fields,
+                } = value
+                else {
+                    return None;
+                };
+                if definition != actual {
+                    return None;
+                }
+                for (ordinal, pattern) in fields_by_ordinal {
+                    let field = usize::try_from(*ordinal)
+                        .ok()
+                        .and_then(|ordinal| fields.get(ordinal))?;
+                    pending.push((pattern, field));
+                }
+            }
+            CheckedPattern::Variant {
+                definition,
+                variant_ordinal,
+                payload,
+            } => {
+                let RuntimeValue::Variant {
+                    definition: actual,
+                    variant_ordinal: actual_ordinal,
+                    payload: actual_payload,
+                } = value
+                else {
+                    return None;
+                };
+                if definition != actual || variant_ordinal != actual_ordinal {
+                    return None;
+                }
+                match (payload, actual_payload) {
+                    (None, None) => {}
+                    (Some(pattern), Some(value)) => pending.push((pattern, value)),
+                    _ => return None,
+                }
+            }
+        }
+    }
+    Some(bindings.into_iter().collect())
+}
+
+fn runtime_index(value: &RuntimeValue) -> Option<usize> {
+    match value {
+        RuntimeValue::Unsigned { value, .. } => usize::try_from(*value).ok(),
+        _ => None,
+    }
+}
+
+fn propagate(family: PropagationFamily, value: RuntimeValue) -> Result<RuntimeValue, RuntimeValue> {
+    let (definition, success_ordinal, failure_ordinal) = match family {
+        PropagationFamily::Option {
+            definition,
+            success_ordinal,
+            failure_ordinal,
+        }
+        | PropagationFamily::Result {
+            definition,
+            success_ordinal,
+            failure_ordinal,
+        } => (definition, success_ordinal, failure_ordinal),
+    };
+    let RuntimeValue::Variant {
+        definition: actual,
+        variant_ordinal,
+        payload,
+    } = &value
+    else {
+        return Err(value);
+    };
+    if actual != &definition {
+        return Err(value);
+    }
+    if *variant_ordinal == failure_ordinal {
+        return Err(value);
+    }
+    if *variant_ordinal != success_ordinal {
+        return Err(value);
+    }
+    Ok(payload.as_deref().cloned().unwrap_or(RuntimeValue::Unit))
+}
+
+enum BinaryError {
+    Panic(PanicPayload),
+    Invalid,
+}
+
+fn apply_binary(
+    operator: BinaryOperator,
+    left: RuntimeValue,
+    right: RuntimeValue,
+) -> Result<RuntimeValue, BinaryError> {
+    if matches!(
+        operator,
+        BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight
+    ) {
+        return shift_binary(operator, left, right);
+    }
+    match (&left, &right) {
+        (
+            RuntimeValue::Signed {
+                width: left_width,
+                value: left,
+            },
+            RuntimeValue::Signed {
+                width: right_width,
+                value: right,
+            },
+        ) if left_width == right_width => {
+            return signed_binary(operator, *left_width, *left, *right);
+        }
+        (
+            RuntimeValue::Unsigned {
+                width: left_width,
+                value: left,
+            },
+            RuntimeValue::Unsigned {
+                width: right_width,
+                value: right,
+            },
+        ) if left_width == right_width => {
+            return unsigned_binary(operator, *left_width, *left, *right);
+        }
+        (RuntimeValue::Float32(left), RuntimeValue::Float32(right)) => {
+            return float32_binary(operator, *left, *right);
+        }
+        (RuntimeValue::Float64(left), RuntimeValue::Float64(right)) => {
+            return float64_binary(operator, *left, *right);
+        }
+        _ => {}
+    }
+    match operator {
+        BinaryOperator::Equal => Ok(RuntimeValue::Bool(language_equal(&left, &right))),
+        BinaryOperator::NotEqual => Ok(RuntimeValue::Bool(!language_equal(&left, &right))),
+        BinaryOperator::Less
+        | BinaryOperator::LessEqual
+        | BinaryOperator::Greater
+        | BinaryOperator::GreaterEqual => ordered_binary(operator, &left, &right),
+        _ => Err(BinaryError::Invalid),
+    }
+}
+
+fn shift_binary(
+    operator: BinaryOperator,
+    left: RuntimeValue,
+    right: RuntimeValue,
+) -> Result<RuntimeValue, BinaryError> {
+    let width = match &left {
+        RuntimeValue::Signed { width, value }
+            if !matches!(width, IntegerWidth::Pointer32 | IntegerWidth::Pointer64)
+                && signed_fits(*width, *value) =>
+        {
+            *width
+        }
+        RuntimeValue::Unsigned { width, value } if unsigned_fits(*width, *value) => *width,
+        _ => return Err(BinaryError::Invalid),
+    };
+    let count = match right {
+        RuntimeValue::Signed { width, value }
+            if !matches!(width, IntegerWidth::Pointer32 | IntegerWidth::Pointer64)
+                && signed_fits(width, value) =>
+        {
+            u128::try_from(value).map_err(|_| BinaryError::Panic(PanicPayload::InvalidShift))?
+        }
+        RuntimeValue::Unsigned { width, value } if unsigned_fits(width, value) => value,
+        _ => return Err(BinaryError::Invalid),
+    };
+    if count >= u128::from(width.bits()) {
+        return Err(BinaryError::Panic(PanicPayload::InvalidShift));
+    }
+    let count = count as u32;
+    match left {
+        RuntimeValue::Signed { value, .. } => {
+            let shifted = if operator == BinaryOperator::ShiftLeft {
+                value << count
+            } else {
+                value >> count
+            };
+            let extension = 128 - width.bits();
+            Ok(RuntimeValue::Signed {
+                width,
+                value: (shifted << extension) >> extension,
+            })
+        }
+        RuntimeValue::Unsigned { value, .. } => {
+            let mask = u128::MAX >> (128 - width.bits());
+            let shifted = if operator == BinaryOperator::ShiftLeft {
+                value << count
+            } else {
+                value >> count
+            };
+            Ok(RuntimeValue::Unsigned {
+                width,
+                value: shifted & mask,
+            })
+        }
+        _ => unreachable!("integer left operand was checked above"),
+    }
+}
+
+fn signed_binary(
+    operator: BinaryOperator,
+    width: IntegerWidth,
+    left: i128,
+    right: i128,
+) -> Result<RuntimeValue, BinaryError> {
+    let value = match operator {
+        BinaryOperator::Add => left.checked_add(right),
+        BinaryOperator::Subtract => left.checked_sub(right),
+        BinaryOperator::Multiply => left.checked_mul(right),
+        BinaryOperator::Divide if right == 0 => {
+            return Err(BinaryError::Panic(PanicPayload::DivideByZero));
+        }
+        BinaryOperator::Divide => left.checked_div(right),
+        BinaryOperator::Remainder if right == 0 => {
+            return Err(BinaryError::Panic(PanicPayload::DivideByZero));
+        }
+        BinaryOperator::Remainder
+            if right == -1
+                && left
+                    .checked_neg()
+                    .is_none_or(|value| !signed_fits(width, value)) =>
+        {
+            return Err(BinaryError::Panic(PanicPayload::Overflow));
+        }
+        BinaryOperator::Remainder => left.checked_rem(right),
+        BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
+            unreachable!("shifts dispatch before same-type arithmetic")
+        }
+        BinaryOperator::BitAnd => Some(left & right),
+        BinaryOperator::BitOr => Some(left | right),
+        BinaryOperator::BitXor => Some(left ^ right),
+        BinaryOperator::Equal => return Ok(RuntimeValue::Bool(left == right)),
+        BinaryOperator::NotEqual => return Ok(RuntimeValue::Bool(left != right)),
+        BinaryOperator::Less => return Ok(RuntimeValue::Bool(left < right)),
+        BinaryOperator::LessEqual => return Ok(RuntimeValue::Bool(left <= right)),
+        BinaryOperator::Greater => return Ok(RuntimeValue::Bool(left > right)),
+        BinaryOperator::GreaterEqual => return Ok(RuntimeValue::Bool(left >= right)),
+    }
+    .filter(|value| signed_fits(width, *value))
+    .ok_or(BinaryError::Panic(PanicPayload::Overflow))?;
+    Ok(RuntimeValue::Signed { width, value })
+}
+
+fn unsigned_binary(
+    operator: BinaryOperator,
+    width: IntegerWidth,
+    left: u128,
+    right: u128,
+) -> Result<RuntimeValue, BinaryError> {
+    let value = match operator {
+        BinaryOperator::Add => left.checked_add(right),
+        BinaryOperator::Subtract => left.checked_sub(right),
+        BinaryOperator::Multiply => left.checked_mul(right),
+        BinaryOperator::Divide if right == 0 => {
+            return Err(BinaryError::Panic(PanicPayload::DivideByZero));
+        }
+        BinaryOperator::Divide => left.checked_div(right),
+        BinaryOperator::Remainder if right == 0 => {
+            return Err(BinaryError::Panic(PanicPayload::DivideByZero));
+        }
+        BinaryOperator::Remainder => left.checked_rem(right),
+        BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
+            unreachable!("shifts dispatch before same-type arithmetic")
+        }
+        BinaryOperator::BitAnd => Some(left & right),
+        BinaryOperator::BitOr => Some(left | right),
+        BinaryOperator::BitXor => Some(left ^ right),
+        BinaryOperator::Equal => return Ok(RuntimeValue::Bool(left == right)),
+        BinaryOperator::NotEqual => return Ok(RuntimeValue::Bool(left != right)),
+        BinaryOperator::Less => return Ok(RuntimeValue::Bool(left < right)),
+        BinaryOperator::LessEqual => return Ok(RuntimeValue::Bool(left <= right)),
+        BinaryOperator::Greater => return Ok(RuntimeValue::Bool(left > right)),
+        BinaryOperator::GreaterEqual => return Ok(RuntimeValue::Bool(left >= right)),
+    }
+    .filter(|value| unsigned_fits(width, *value))
+    .ok_or(BinaryError::Panic(PanicPayload::Overflow))?;
+    Ok(RuntimeValue::Unsigned { width, value })
+}
+
+fn signed_fits(width: IntegerWidth, value: i128) -> bool {
+    let bits = width.bits();
+    bits == 128 || {
+        let limit = 1_i128 << (bits - 1);
+        (-limit..limit).contains(&value)
+    }
+}
+
+fn unsigned_fits(width: IntegerWidth, value: u128) -> bool {
+    width.bits() == 128 || value < (1_u128 << width.bits())
+}
+
+fn float32_binary(
+    operator: BinaryOperator,
+    left_bits: u32,
+    right_bits: u32,
+) -> Result<RuntimeValue, BinaryError> {
+    let left = f32::from_bits(left_bits);
+    let right = f32::from_bits(right_bits);
+    match operator {
+        BinaryOperator::Add
+        | BinaryOperator::Subtract
+        | BinaryOperator::Multiply
+        | BinaryOperator::Divide
+        | BinaryOperator::Remainder => {
+            let result = match operator {
+                BinaryOperator::Add => left + right,
+                BinaryOperator::Subtract => left - right,
+                BinaryOperator::Multiply => left * right,
+                BinaryOperator::Divide => left / right,
+                BinaryOperator::Remainder => left % right,
+                _ => unreachable!(),
+            };
+            Ok(RuntimeValue::Float32(if result.is_nan() {
+                0x7fc0_0000
+            } else {
+                result.to_bits()
+            }))
+        }
+        BinaryOperator::Equal => Ok(RuntimeValue::Bool(left == right)),
+        BinaryOperator::NotEqual => Ok(RuntimeValue::Bool(left != right)),
+        BinaryOperator::Less => Ok(RuntimeValue::Bool(left < right)),
+        BinaryOperator::LessEqual => Ok(RuntimeValue::Bool(left <= right)),
+        BinaryOperator::Greater => Ok(RuntimeValue::Bool(left > right)),
+        BinaryOperator::GreaterEqual => Ok(RuntimeValue::Bool(left >= right)),
+        BinaryOperator::ShiftLeft
+        | BinaryOperator::ShiftRight
+        | BinaryOperator::BitAnd
+        | BinaryOperator::BitOr
+        | BinaryOperator::BitXor => Err(BinaryError::Invalid),
+    }
+}
+
+fn float64_binary(
+    operator: BinaryOperator,
+    left_bits: u64,
+    right_bits: u64,
+) -> Result<RuntimeValue, BinaryError> {
+    let left = f64::from_bits(left_bits);
+    let right = f64::from_bits(right_bits);
+    match operator {
+        BinaryOperator::Add
+        | BinaryOperator::Subtract
+        | BinaryOperator::Multiply
+        | BinaryOperator::Divide
+        | BinaryOperator::Remainder => {
+            let result = match operator {
+                BinaryOperator::Add => left + right,
+                BinaryOperator::Subtract => left - right,
+                BinaryOperator::Multiply => left * right,
+                BinaryOperator::Divide => left / right,
+                BinaryOperator::Remainder => left % right,
+                _ => unreachable!(),
+            };
+            Ok(RuntimeValue::Float64(if result.is_nan() {
+                0x7ff8_0000_0000_0000
+            } else {
+                result.to_bits()
+            }))
+        }
+        BinaryOperator::Equal => Ok(RuntimeValue::Bool(left == right)),
+        BinaryOperator::NotEqual => Ok(RuntimeValue::Bool(left != right)),
+        BinaryOperator::Less => Ok(RuntimeValue::Bool(left < right)),
+        BinaryOperator::LessEqual => Ok(RuntimeValue::Bool(left <= right)),
+        BinaryOperator::Greater => Ok(RuntimeValue::Bool(left > right)),
+        BinaryOperator::GreaterEqual => Ok(RuntimeValue::Bool(left >= right)),
+        BinaryOperator::ShiftLeft
+        | BinaryOperator::ShiftRight
+        | BinaryOperator::BitAnd
+        | BinaryOperator::BitOr
+        | BinaryOperator::BitXor => Err(BinaryError::Invalid),
+    }
+}
+
+fn ordered_binary(
+    operator: BinaryOperator,
+    left: &RuntimeValue,
+    right: &RuntimeValue,
+) -> Result<RuntimeValue, BinaryError> {
+    let order = match (left, right) {
+        (RuntimeValue::Character(left), RuntimeValue::Character(right)) => left.partial_cmp(right),
+        (RuntimeValue::Text(left), RuntimeValue::Text(right)) => left.partial_cmp(right),
+        _ => return Err(BinaryError::Invalid),
+    };
+    let result = match operator {
+        BinaryOperator::Less => order.is_some_and(|order| order.is_lt()),
+        BinaryOperator::LessEqual => order.is_some_and(|order| order.is_le()),
+        BinaryOperator::Greater => order.is_some_and(|order| order.is_gt()),
+        BinaryOperator::GreaterEqual => order.is_some_and(|order| order.is_ge()),
+        _ => return Err(BinaryError::Invalid),
+    };
+    Ok(RuntimeValue::Bool(result))
+}
+
+fn apply_unary(operator: UnaryOperator, value: RuntimeValue) -> Result<RuntimeValue, BinaryError> {
+    match (operator, value) {
+        (UnaryOperator::LogicalNot, RuntimeValue::Bool(value)) => Ok(RuntimeValue::Bool(!value)),
+        (UnaryOperator::Negate, RuntimeValue::Signed { width, value }) => value
+            .checked_neg()
+            .filter(|value| signed_fits(width, *value))
+            .map(|value| RuntimeValue::Signed { width, value })
+            .ok_or(BinaryError::Panic(PanicPayload::Overflow)),
+        (UnaryOperator::BitwiseNot, RuntimeValue::Signed { width, value }) => {
+            let value = if width.bits() == 128 {
+                !value
+            } else {
+                let shift = 128 - width.bits();
+                (!value << shift) >> shift
+            };
+            Ok(RuntimeValue::Signed { width, value })
+        }
+        (UnaryOperator::BitwiseNot, RuntimeValue::Unsigned { width, value }) => {
+            let mask = if width.bits() == 128 {
+                u128::MAX
+            } else {
+                (1_u128 << width.bits()) - 1
+            };
+            Ok(RuntimeValue::Unsigned {
+                width,
+                value: !value & mask,
+            })
+        }
+        _ => Err(BinaryError::Invalid),
+    }
+}
+
+fn language_equal(left: &RuntimeValue, right: &RuntimeValue) -> bool {
+    let mut pending = vec![(left, right)];
+    while let Some((left, right)) = pending.pop() {
+        match (left, right) {
+            (RuntimeValue::Unit, RuntimeValue::Unit) => {}
+            (RuntimeValue::Bool(left), RuntimeValue::Bool(right)) if left == right => {}
+            (RuntimeValue::Character(left), RuntimeValue::Character(right)) if left == right => {}
+            (
+                RuntimeValue::Signed {
+                    width: left_width,
+                    value: left,
+                },
+                RuntimeValue::Signed {
+                    width: right_width,
+                    value: right,
+                },
+            ) if left_width == right_width && left == right => {}
+            (
+                RuntimeValue::Unsigned {
+                    width: left_width,
+                    value: left,
+                },
+                RuntimeValue::Unsigned {
+                    width: right_width,
+                    value: right,
+                },
+            ) if left_width == right_width && left == right => {}
+            (RuntimeValue::Float32(left), RuntimeValue::Float32(right))
+                if f32::from_bits(*left) == f32::from_bits(*right) => {}
+            (RuntimeValue::Float64(left), RuntimeValue::Float64(right))
+                if f64::from_bits(*left) == f64::from_bits(*right) => {}
+            (RuntimeValue::Text(left), RuntimeValue::Text(right)) if left == right => {}
+            (RuntimeValue::Tuple(left), RuntimeValue::Tuple(right))
+            | (RuntimeValue::Array(left), RuntimeValue::Array(right))
+                if left.len() == right.len() =>
+            {
+                pending.extend(left.iter().zip(right.iter()));
+            }
+            (
+                RuntimeValue::Record {
+                    definition: left_definition,
+                    fields: left,
+                },
+                RuntimeValue::Record {
+                    definition: right_definition,
+                    fields: right,
+                },
+            ) if left_definition == right_definition && left.len() == right.len() => {
+                pending.extend(left.iter().zip(right.iter()));
+            }
+            (
+                RuntimeValue::Variant {
+                    definition: left_definition,
+                    variant_ordinal: left_ordinal,
+                    payload: left,
+                },
+                RuntimeValue::Variant {
+                    definition: right_definition,
+                    variant_ordinal: right_ordinal,
+                    payload: right,
+                },
+            ) if left_definition == right_definition && left_ordinal == right_ordinal => {
+                match (left, right) {
+                    (None, None) => {}
+                    (Some(left), Some(right)) => pending.push((left, right)),
+                    _ => return false,
+                }
+            }
+            (
+                RuntimeValue::LogicalBox { value: left, .. },
+                RuntimeValue::LogicalBox { value: right, .. },
+            ) => pending.push((left, right)),
+            _ => return false,
+        }
+    }
+    true
+}
+
+#[cfg(test)]
+mod metadata_probe;
+
+#[cfg(test)]
+mod tests {
+    use super::{AllocationExtentError, TargetPointerWidth, checked_text_extent};
+
+    #[test]
+    fn consuming_observation_preserves_payload_buffers_and_stopped_evidence() {
+        use super::*;
+        for stopped in [false, true] {
+            let observation = Observation {
+                complete: !stopped,
+                outcome: (!stopped).then(|| Outcome::Return(RuntimeValue::Text("return".into()))),
+                limit: stopped.then_some(EvaluationLimit::Transitions),
+                invalid: None,
+                host_events: Box::new([]),
+                allocation_events: Box::new([]),
+                inout_outputs: Box::new([RuntimeValue::Text("inout".into())]),
+                audit: AuditCounters {
+                    transitions: 1,
+                    maximum_continuations: 0,
+                    maximum_locals: 0,
+                    maximum_call_frames: 0,
+                    heap_objects: 0,
+                    value_bytes: 0,
+                    value_elements: 0,
+                    drops: Box::new([]),
+                    temporary_drops: Box::new([]),
+                },
+            };
+            let expected = observation.semantic_observation();
+            let inout_pointer = observation.inout_outputs.as_ptr();
+            let RuntimeValue::Text(inout) = &observation.inout_outputs[0] else {
+                panic!()
+            };
+            let text_pointer = inout.as_ptr();
+            let return_pointer = match &observation.outcome {
+                Some(Outcome::Return(RuntimeValue::Text(value))) => Some(value.as_ptr()),
+                _ => None,
+            };
+            let semantic = observation.into_semantic_observation();
+            assert_eq!(semantic, expected);
+            assert_eq!(semantic.inout_outputs.as_ptr(), inout_pointer);
+            let RuntimeValue::Text(inout) = &semantic.inout_outputs[0] else {
+                panic!()
+            };
+            assert_eq!(inout.as_ptr(), text_pointer);
+            if let Some(Outcome::Return(RuntimeValue::Text(value))) = &semantic.outcome {
+                assert_eq!(Some(value.as_ptr()), return_pointer);
+            }
+        }
+    }
+
+    #[test]
+    fn logical_text_extent_respects_the_explicit_target_width() {
+        let overflow = checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W32);
+        assert_eq!(overflow, Err(AllocationExtentError::Overflow));
+        assert_eq!(
+            checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W64),
+            Ok(u32::MAX as u64 + 1)
+        );
+    }
+}

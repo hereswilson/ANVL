@@ -1,0 +1,231 @@
+{
+  "schema": "anvl-delivery-vertical-results/1",
+  "task_id": "DELIVERY-002",
+  "date": "2026-09-05",
+  "status": "complete_at_bounded_source_scope",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "source": "examples/telemetry-validation/validator.anvl",
+  "input_hashes": {
+    "crates/anvl-elaborate/src/lib.rs": "sha256:67d5b9bd15c036ae1d0eed5bb2bd4753da93995e592505ee94e4ed6ccec642eb",
+    "crates/anvl-elaborate/src/bin/anvl.rs": "sha256:29f14dcafc9225669344f155f3ae92d09eba8c063b6e1b37cf26fa4a5b47824d",
+    "crates/anvl-elaborate/tests/cli.rs": "sha256:46188c9d71d6fe799b8e9847162a9c1133500ab0a6b3e78405fd9b296846d05a",
+    "crates/anvl-elaborate/tests/source_elaboration.rs": "sha256:6b7ee1e85415edf81c0f6b11577c0b758b1a926a80d7326033f74b994f7b2500",
+    "crates/anvl-ssa/src/lib.rs": "sha256:ce664bdcecb226e757ac2a17670e2e5aa9c1f40c97cb4858eea20152eecb6150",
+    "crates/anvl-wasm/src/lib.rs": "sha256:69e3ad5928bda1afba3a9ae7edfb0450b2352d8fe65a88aadeeb828a5f3d8269",
+    "crates/anvl-wasm/tests/delivery_vertical.rs": "sha256:efa6a5e5cb28c66741a3a357acd480f03428119341a5c5d29dd7392a2e20a3df",
+    "crates/anvl-host/Cargo.toml": "sha256:ea5475c206d552357c67e147f0ae9e7864a7841f05cf19ce1e357b70167353a8",
+    "crates/anvl-host/tests/delivery_vertical.rs": "sha256:a396ec8e97b7f73984654fa13e784c2aec281fb5281f1187c3ebe4d646ad0d67",
+    "examples/telemetry-validation/validator.anvl": "sha256:47618dca0a1a2d571967dc75dc50136d2f3420f15c13311bd201ce78b7c11a98",
+    "experiments/delivery-vertical-001/README.md": "sha256:fd7146878e71ad64054cf0a0a742b6e248c0f243b206dd2c5ad20ae9ff61f4f6",
+    "Cargo.lock": "sha256:19707675bb482c5b9b83c9447f1bf2713df4f265a5165e3246a704981441681c",
+    "supply-chain/sbom.spdx.json": "sha256:78d985d99edc697cf1f4a95679b5d782b6d0e2393d04898334492eba97795e4e",
+    "spec/operators.json": "sha256:d830f1b53825fafe3f8d474ac1e10a928c60b47266a6bf15fc570c21da7d01ca",
+    "spec/spec-graph.json": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c"
+  },
+  "authority": {
+    "source_semantics_changed": false,
+    "public_schema_changed": false,
+    "wasm_allowlist_changed": false,
+    "capabilities_added": [],
+    "new_external_packages": 0,
+    "normal_dependency_edges_changed": false,
+    "test_only_dependency_edges_added": [
+      "anvl-host -> anvl-elaborate",
+      "anvl-host -> anvl-runtime",
+      "anvl-host -> anvl-ssa",
+      "anvl-host -> already-pinned wasmparser 0.258.0"
+    ]
+  },
+  "implementation": [
+    "Elaborate six u8 comparisons, bool equality/inequality and lazy &&/|| through checked operators and existing executable TSG operations.",
+    "Emit pure comparisons using existing admitted Wasm integer/control instructions; preserve source/reference/SSA seam, result encoding and typed Component adapter.",
+    "Fix modern zero-argument panic-capable SSA calls being mistaken for legacy calls solely because both have empty argument metadata. Preserve scalar legacy result support; five malformed modern variants reject.",
+    "Extend the existing CLI run command with exact-arity read-only decimal-u8 and true/false arguments (maximum 128), rejecting inout rather than concealing updates."
+  ],
+  "development_cycles": [
+    {
+      "name": "source-operators",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical"
+      ],
+      "red_log": "target/delivery-vertical-001/red.log",
+      "red_reason": "Three actual source tests rejected missing operators.",
+      "green_log": "target/delivery-vertical-001/green.log"
+    },
+    {
+      "name": "zero-argument-call",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical",
+        "zero_argument_panicking_calls_are_not_misclassified_as_legacy_ssa"
+      ],
+      "red_log": "target/delivery-vertical-001/zero-call-red.log",
+      "red_reason": "A zero-argument panic-capable u8 call rejected even with a constant successful body.",
+      "green_log": "target/delivery-vertical-001/zero-call-green.log"
+    },
+    {
+      "name": "typed-cli-arguments",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "cli"
+      ],
+      "red_log": "target/delivery-vertical-001/cli-red.log",
+      "red_reason": "Existing CLI rejected the documented five-argument program as invalid usage.",
+      "green_log": "target/delivery-vertical-001/cli-green.log"
+    }
+  ],
+  "observations_per_environment": {
+    "reference_ssa": {
+      "target_widths": [
+        32,
+        64
+      ],
+      "predicate_cases": 1484,
+      "lazy_cases": 20,
+      "zero_argument_call_cases": 4,
+      "telemetry_cases": 10648,
+      "malformed_ssa_call_controls": 5,
+      "excluded_frontier_and_resource_regressions": "retained; lazy-boolean exclusion replaced by still-unsupported unary ! and positive lazy coverage"
+    },
+    "real_core_engines": {
+      "engines": [
+        "Wasmtime 48.0.1",
+        "Wasmi 2.0.0"
+      ],
+      "exhaustive_comparison_invocations": 786432,
+      "telemetry_invocations": 10648,
+      "lazy_call_and_panic_invocations": 30,
+      "binary_valid_wrong_code_detected": 18,
+      "invalid_foreign_argument_rejections": 66,
+      "comparison_stream_sha256": "7d783f257bbf2121dce5d777e5f44290e5542b23ceb5dd72a2edac0020642f54",
+      "telemetry_stream_sha256": "e3762bc0b17cb79083384995951b336f2e28eed509536a8cdc261513f0b424ef",
+      "core_bytes": 711,
+      "component_bytes": 1347,
+      "fuel_per_test_invocation": 1000000,
+      "wasm_stack_bytes": 524288
+    },
+    "regression_tests": {
+      "first_full_crate_suite_passed": 107,
+      "ignored": 2,
+      "final_cli_suite_passed": 3,
+      "note": "The 107 includes the earlier two-test CLI suite; its separate final three-test replay adds one unique regression, not three additional unique tests."
+    }
+  },
+  "platforms": [
+    {
+      "name": "Windows x86-64",
+      "engines_log": "target/delivery-vertical-001/engines-windows-pass.log",
+      "engine_suite_seconds": 8.92,
+      "regressions_log": "target/delivery-vertical-001/regressions-windows-pass.log",
+      "cli_log": "target/delivery-vertical-001/cli-final-windows.log"
+    },
+    {
+      "name": "Ubuntu/WSL x86-64",
+      "engines_log": "target/delivery-vertical-001/engines-ubuntu.log",
+      "engine_suite_seconds": 14.98,
+      "regressions_log": "target/delivery-vertical-001/regressions-ubuntu.log",
+      "cli_log": "target/delivery-vertical-001/cli-final-ubuntu.log",
+      "cargo_target_dir": "/home/wilson/.cache/anvl-m2-target"
+    }
+  ],
+  "retained_failures": [
+    {
+      "logs": ["target/delivery-vertical-001/layout-revalidation-red.log", "target/delivery-vertical-001/layout-revalidation-green.log", "target/delivery-vertical-001/layout-revalidation-ubuntu.log", "target/delivery-vertical-001/layout-revalidation-windows-pass.log", "target/delivery-vertical-001/layout-revalidation-ubuntu-pass.log"],
+      "finding": "All five are FAILED attempts regardless of their prospective filenames: old SSA origin binding, remaining source-test origin binding, missing Cargo PATH under non-login Ubuntu invocation, then historical corpus CRLF checkout identity on both hosts. All are retained; only the final logs below passed. No frozen result was rewritten."
+    },
+    {
+      "log": "target/delivery-vertical-001/full-gate-3.log",
+      "sha256": "4b8b869a151ab2fd48891187855587c2fe0a5acbe95f6aa10b24d8c489b125c7",
+      "finding": "Aggregate gate passes the earlier maintenance corrections but stops building the frozen M3 layout bridge: its origin contract still requires the pre-fix SSA bytes. No frozen layout input/hash, owner packet or native campaign has been changed. Current-producer requalification and historical-input separation remain necessary before DELIVERY-002 can close."
+    },
+    {
+      "log": "target/delivery-vertical-001/gate-tail.log",
+      "sha256": "2d776d24a5664d086e502bbc3d0656a39ad427ceb8b763afaff3cc80fc525959",
+      "finding": "Auxiliary partial-gate invocation failed with exit 101; nested PowerShell EncodedCommand stderr deserialization obscured the native error. The normal File-mode full-gate-3 replay exposes the layout-origin mismatch clearly. This auxiliary run is not counted as aggregate success."
+    },
+    {
+      "log": "target/delivery-vertical-001/full-gate-2.log",
+      "sha256": "f006543bbf90f2a0590261bf2ae810aa7137ea8972bdee4619d9ad2621f591a6",
+      "finding": "Historical M2-003 closure demanded a later DELIVERY-002 test from the old campaign because it enumerated current files but hashed the old revision. Fixed by enumerating that same historical revision; old records stay unchanged. Focused inventory red/green logs retain the real failure and five rejection controls."
+    },
+    {
+      "log": "target/delivery-vertical-001/full-gate.log",
+      "sha256": "38dda50ad6b19639cd430213852d5631c777f5efe64662d86d2dd6cca48ff3cb",
+      "finding": "Aggregate gate detected the stale live Core-SSA implementation hash after the verifier fix. Refresh only that live hash, retaining the previous hash and original historical campaign with a separate DELIVERY-002 revalidation note. No checker bypass or frozen campaign rewrite."
+    },
+    {
+      "log": "target/delivery-vertical-001/attempt-1.log",
+      "finding": "Test harness mistakenly selected the trace-import-only restricted admission for pure Core; corrected to existing zero-capability Component admission, retaining rejection by the wrong profile."
+    },
+    {
+      "log": "target/delivery-vertical-001/attempt-2.log",
+      "finding": "Source lazy-call case exposed the pre-existing SSA zero-argument-call bug; reduced separately before fixing."
+    },
+    {
+      "log": "target/delivery-vertical-001/regressions-windows.log",
+      "finding": "Historical live exclusion test still expected && to reject. Its slot now checks unsupported unary !; positive lazy cases and frozen historical records are retained."
+    },
+    {
+      "log": "target/delivery-vertical-001/engines-attempt-1.log",
+      "finding": "Test harness compile error: SHA2 0.11 result lacks LowerHex. Use bytewise formatting."
+    },
+    {
+      "log": "target/delivery-vertical-001/engines-windows.log",
+      "finding": "Test harness compile error: pinned parser instruction offsets are u64. Use checked conversion to usize before slicing."
+    }
+  ],
+  "layout_requalification": {
+    "status": "passed_windows_and_ubuntu",
+    "live_inputs": "experiments/native-backend-001/layout-live-inputs.json",
+    "historical_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+    "historical_checkout_reconstruction": "Hash actual Git content; only production-corpus.json reconstructs its captured CRLF bytes from stored LF. No claimed-hash substitution or arbitrary normalization.",
+    "windows": {"log": "target/delivery-vertical-001/layout-revalidation-windows-final.log", "sha256": "44e125843987b7347f9c91b04f7725cc75bd83aa7170496471c7e15cd632a812", "exit_code": 0},
+    "ubuntu": {"log": "target/delivery-vertical-001/layout-revalidation-ubuntu-final.log", "sha256": "facf469c7b775f9ca6b34d317b0850bddcf503ff165975da859c78fecdd13462", "exit_code": 0},
+    "per_environment": {"source_cells": 18, "complete_observations": 306, "exact_replays": 18, "transport_faults": 40, "process_rejections": 3, "codec_emission_tests": 2, "mutation_texts": 54, "native_executions": 0},
+    "current_input_controls": {"red": "target/delivery-vertical-001/layout-input-controls-red.log", "green": "target/delivery-vertical-001/layout-input-controls-green.log", "rejections": 8},
+    "checkout_identity_cycle": {"red": "target/delivery-vertical-001/layout-crlf-red.log", "green": "target/delivery-vertical-001/layout-crlf-green.log"},
+    "closeout_controls": {"log": "target/delivery-vertical-001/layout-closeout-controls-final.log", "passed": 15},
+    "scope": "Current source and code-generation correspondence only. Original native campaigns, admission controls, owner packet and architecture recommendation remain historical and unchanged. The current verification package was resealed, not the owner's embedded reviewed package."
+  },
+  "aggregate_validation": {
+    "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+    "log": "target/delivery-vertical-001/full-gate-4.log",
+    "sha256": "947cb051d9e9f4474b66412ae8db00eb4cd377532b3fb65682e8d1f55c308301",
+    "exit_code": 0,
+    "scope": "Full Windows repository gate after code/input maintenance. Final task status and prose bookkeeping followed, with separate record/freshness checks; no production code changed during or after this passing aggregate. Focused Ubuntu reproduction is separately recorded above.",
+    "bookkeeping_controls": [
+      {"log": "target/delivery-vertical-001/final-records.log", "sha256": "b768a29c26d5f66347e337e8f4cacb6e69dcbd4bafeaa163c485c8bd0582a344", "exit_code": 0},
+      {"log": "target/delivery-vertical-001/final-design-controls.log", "sha256": "82b7eab92098a19105b960971bc7d4ee28cc0d02c8b03d0e582969e0898393ab", "exit_code": 0}
+    ]
+  },
+  "limitations": [
+    "DELIVERY-002 is complete at its bounded source/component scope. DELIVERY-003 through DELIVERY-005 and the overall goal remain incomplete.",
+    "Two environments on one machine and two existing runtime engines, not new ISA/hardware support or independent human review.",
+    "All 65536 u8 pairs are covered for each of six comparisons in both engines, not the entire 256^3 times four telemetry input space. Telemetry uses the explicit 11-value boundary product.",
+    "Typed Component bytes and nested admission were checked and packaged; new execution observations cover the exact semantic Core, not a fresh end-to-end Canonical-ABI invocation campaign.",
+    "Current validator has no imports or effects. Direct engine harnesses execute owned compiler fixtures with fuel and stack limits; they do not widen the production restricted host or establish whole-process containment.",
+    "CLI runs reference and checked SSA, not Wasm. Packaging emits a real experimental Component but does not grant execution permission.",
+    "Timings are test-suite wall time without build time, not a runtime speed comparison. Memory, source/wire/task tokenizer counts and broader cost comparisons belong to DELIVERY-005.",
+    "Unary operators, loops, aggregates and broader source/runtime forms remain excluded where previously unsupported. Accepted M3 architecture and frozen benchmark results are unchanged."
+  ]
+}

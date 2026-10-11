@@ -1,0 +1,223 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "M3-001",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Owner-approved active staged native/log goal. Part30 qualifies the minimum explicit hidden static copy leaf, then all seven frozen aggregate-read sources at O0/O2 and four wrong artifacts. Reuse unchanged18 objects in a separate receipt; failed part29 evidence preserved. Read-only review corrects guard-map and receipt-symlink gaps with focused checks. No ambient libc, real log speed/capacity or whole M3-001/LOG005 completion, semantic/default/accounting expansion."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "ENG-002",
+      "LLVM-001",
+      "REPRO-001",
+      "SUPPLY-001",
+      "TST-001",
+      "TST-003"
+    ],
+    "context_hash": "sha256:b193cd7254dd74f3a44411e0b63cc77fbd45a08b29ac3ea40724eb199c8ffa44"
+  },
+  "changes": {
+    "files": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates/anvl-native/Cargo.toml",
+      "crates/anvl-native/src/lib.rs",
+      "crates/anvl-native/tests/admission.rs",
+      "crates/anvl-native/src/toolchain.rs",
+      "crates/anvl-native/src/toolchain/protocol.rs",
+      "crates/anvl-native/src/toolchain/tests.rs",
+      "crates/anvl-native/src/scalar.rs",
+      "crates/anvl-native/tests/scalar_contract.rs",
+      "crates/anvl-native/src/emit.rs",
+      "crates/anvl-native/tests/scalar_emit.rs",
+      "crates/anvl-native/examples/scalar_execution.rs",
+      "tasks/M3-001.json",
+      "evidence/quality/M3-001.json",
+      "experiments/log-cli-001/native-delivery-plan.md",
+      "experiments/log-cli-001/native-admission-part22-results.json",
+      "experiments/log-cli-001/native-toolchain-part23-plan.json",
+      "experiments/log-cli-001/native-toolchain-part23-results.json",
+      "experiments/log-cli-001/native-scalar-contract-part24-plan.json",
+      "experiments/log-cli-001/native-scalar-contract-part24-results.json",
+      "experiments/log-cli-001/native-scalar-execution-part25-plan.json",
+      "experiments/log-cli-001/native-scalar-execution-part25-results.json",
+      "experiments/log-cli-001/native-phi-control-part25-plan.json",
+      "experiments/log-cli-001/native-scalar-part25.py",
+      "experiments/log-cli-001/native-scalar-part25-runner.c",
+      "experiments/log-cli-001/native-scalar-part25-phi.py",
+      "experiments/log-cli-001/native-contract-results.json",
+      "crates/anvl-native/tests/scalar_arithmetic.rs",
+      "crates/anvl-native/examples/scalar_arithmetic.rs",
+      "experiments/log-cli-001/native-arithmetic-part26.py",
+      "experiments/log-cli-001/native-arithmetic-part26-plan.json",
+      "experiments/log-cli-001/native-arithmetic-part26-results.json",
+      "experiments/log-cli-001/plan.md",
+      "experiments/process-018/comparative-research-progress.json",
+      "crates/anvl-native/src/layout.rs",
+      "crates/anvl-native/tests/layout.rs",
+      "crates/anvl-native/examples/aggregate_layout.rs",
+      "experiments/log-cli-001/native-layout-part27-plan.json",
+      "experiments/log-cli-001/native-layout-part27-results.json",
+      "experiments/log-cli-001/native-layout-part27.py",
+      "crates/anvl-native/tests/aggregate_read.rs",
+      "crates/anvl-native/examples/aggregate_read.rs",
+      "experiments/log-cli-001/native-aggregate-part28-plan.json",
+      "experiments/log-cli-001/native-aggregate-part28-results.json",
+      "experiments/log-cli-001/native-aggregate-part28.py",
+      "crates/anvl-native/tests/memory_storage.rs",
+      "experiments/log-cli-001/native-memory-part29-plan.json",
+      "experiments/log-cli-001/native-memory-part29-results.json",
+      "experiments/log-cli-001/native-memory-part29.py",
+      "experiments/log-cli-001/native-memory-runtime-part30-plan.json",
+      "experiments/log-cli-001/native-memory-runtime-part30-results.json",
+      "experiments/log-cli-001/native-memory-runtime-part30.py",
+      "experiments/log-cli-001/native-memory-part30.s",
+      "experiments/log-cli-001/native-memory-part30-probe.c",
+      "experiments/log-cli-001/native-memory-part30-probe.s",
+      "experiments/log-cli-001/native-memory-part30-receipt-check.py",
+      "experiments/log-cli-001/native-memory-runtime-part30-red.txt",
+      "experiments/log-cli-001/native-memory-runtime-part30-green.txt",
+      "experiments/log-cli-001/native-memory-runtime-part30-relink-green.txt",
+      "experiments/log-cli-001/native-memory-runtime-part30-relink-setup-failure.txt",
+      "experiments/log-cli-001/native-memory-part30-receipt-red.txt",
+      "experiments/log-cli-001/native-memory-part30-receipt-green.txt"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "anvl-native",
+        "--test",
+        "admission"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:66e809fa5215082167945acb9829de883a7ffe5a99806c4f3ed36b7935b44bab"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "anvl-native",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8ac0e2185ce143fcede759bd856a58ddda6ad45eef084290ded70ce80daa77eb"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "anvl-native",
+        "--test",
+        "scalar_arithmetic"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:50dbc733dab5bb2380973e20d2703e85ac2b4c28b82799388486d896e6c13267"
+    },
+    {
+      "argv": [
+        "python3",
+        "experiments/log-cli-001/native-arithmetic-part26.py",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part26-source-02"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:013c1001492ac8565fc727167670a857d457b528f477112ff2eb674fa0e8803c"
+    },
+    {
+      "argv": [
+        "python3",
+        "experiments/log-cli-001/native-layout-part27.py",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part27-layout-01"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3db5e9dac730c2b2cb3d57b018e09d7945e5209e23c40e64970896bb9cf50771"
+    },
+    {
+      "argv": [
+        "cargo",
+        "run",
+        "--offline",
+        "--locked",
+        "-p",
+        "anvl-native",
+        "--example",
+        "aggregate_read",
+        "--",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part28-source-01"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:5c08c1e2af6485c67afd6e2b06c1eedaf7b3f836459af3f9ec2721d8d9cbe0f4"
+    },
+    {
+      "argv": [
+        "python3",
+        "experiments/log-cli-001/native-memory-part29.py",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part29-source-02"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:b5683026e599a3669883e80d27b9359f53802d3f411b7a93785be771e49fe283"
+    },
+    {
+      "argv": ["python3", "experiments/log-cli-001/native-memory-runtime-part30.py", "--primitive-only"],
+      "exit_code": 0,
+      "output_hash": "sha256:0e6adc5c4ca9be2ed9754f3e71e3470ddc64afb0fc806a32d90ec35b332059f8"
+    },
+    {
+      "argv": ["python3", "-B", "experiments/log-cli-001/native-memory-runtime-part30.py", "target/native-toolchain-tests/part30-primitive-__m911k0", "--relink-only"],
+      "exit_code": 0,
+      "output_hash": "sha256:66615eed6c2a2383e6b5e427af3140e3271dbaf29f984315672e03a3236fc38e"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": ["python3", "experiments/log-cli-001/native-memory-runtime-part30.py", "--primitive-only"],
+      "exit_code": 1,
+      "output_hash": "sha256:55b9e801eea299abc447b42a3a923a9cea96c2d60ceabb94fec33c2efee80af9",
+      "expected_failure": "Part30 non-copying private leaf completes but independent positive byte observations report error1. Same auto-directory primitive governing check fails before implementation and passes after. Earlier bytes/Path harness setup failures are not intended reds; older part29 structural/name-collision TDD and native failure stay dated. Separate receipt-symlink regression also has red/green."
+    },
+    "green": {
+      "argv": ["python3", "experiments/log-cli-001/native-memory-runtime-part30.py", "--primitive-only"],
+      "exit_code": 0,
+      "output_hash": "sha256:0e6adc5c4ca9be2ed9754f3e71e3470ddc64afb0fc806a32d90ec35b332059f8"
+    }
+  },
+  "results": {
+    "tests_passed": 46,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Part30 read slice supersedes part29 pending-copy wording below:26 independent primitive rows/five faults;80 normal aggregate native rows and four controls pass across seven sources O0/O2. All18 source objects reused, failed receipt preserved. Guard map and receipt symlink corrections checked/reviewed. results.tests_passed46 remains dated part29 Windows ordinary suite count, not fresh tests, native Windows or a count of features; Ubuntu48 likewise dated. Actual source aggregate arguments/calls/update/copyback/hosts, real log speed/capacity, physical peak/accounting, production admission/reproducibility/containment and original LOG005 gates remain. Current exact bindings/limits: native-memory-runtime-part30-results.json.",
+    "Part29 remains partial/unpromoted: all18 objects compile after fixing the harness fault target;29 full source/reference/SSA/literal assertions,74 normal native rows and three controls pass. Six old fixtures O0/O2 plus swap O0 pass; swap O2 static link requires memcpy, snapshot fault unexecuted.46 Windows/48 Ubuntu scoped checks, same host, not native Windows or real log4096-record capacity. Explicit scratch summary is not physical peak/stack/accounting. Current failed receipts/source bindings and exact limits: native-memory-part29-results.json. Next explicit pure static-copy qualification/internal runtime, then calls/update/copyback/hosts; no ambient fallback or original gate change.",
+    "Part28 is NOT qualified/promoted:19 source/reference/SSA/literal rows assert agreement; nine partial objects produced, then full4096-group O0 llc crashes during SelectionDAG. No final manifest/guest execution/fault killing; empty/loop producer and Group O2 not reached.44 Windows/46 Ubuntu scoped checks, same machine, bounded receipts (Windows capture truncated). Next compact memory-backed aggregate correction remains internal authorized work. Part28 results own bindings, integer/lifetime/fmt repairs and native failure; no feature/performance/LOG005 inflation.",
+    "Part27 qualifies compact memory layouts only: ten current checked-source roots,43 independent target queries at O0/O2 and two wrong-layout artifacts caught.35 Windows/37 Ubuntu native-crate checks, same physical machine, not native Windows. Group[4096] layout1179648 bytes/eight metadata nodes is not measured peak memory or execution. Actual source aggregate/call/copyback/host execution remains pending; part27 results own current selected bindings and collector-only debug/provenance limitations.",
+    "Part26 supersedes part25 checked-arithmetic pending wording:120 source/reference/SSA/literal rows,256 normal native O0/O2 rows and three targeted wrong-artifact controls pass.30 distinct Windows/32 Ubuntu checks across all-target plus added full-fixture runs. Mixed-width shifts not execution-qualified; bitwise/unary/else-if frontend gaps remain. Production execution admission/accounting/runtime and real log path pending; part26 results own exact bindings/limits.",
+    "Part23 closed compiler-tool adapter implemented.14 checks Windows/16 Ubuntu; same physical machine. Original re-admission bypass and two new boundary faults caught on Windows/restored. Tests do not imply ANVL native execution.",
+    "Initial raw fixture failed at legacy link, then corrected and intended red rerun before implementation. Full detail and saved outputs: experiments/log-cli-001/native-admission-part22-results.json.",
+    "Part24 codec added, source-derived literal bool/width/status/unused/reserved controls and two faults caught/restored.22 checks Windows/24 Ubuntu, eight new codec tests; no native execution. u16 codec-only, frontend unsupported. PanicIndex parsing bound not PanicInfo or artifact evidence.",
+    "Part25 adds actual ANVL normal scalar/control-flow native execution at O0/O2 through test-only SysV caller/containment.26 checks Windows/28 Ubuntu; three actual branch/bool/phi fault artifacts fail literals, synthetic edge predecessor fault caught/restored. Checked PanicInfo, full artifact/reproducibility/runtime accounting/containment remain pending. No log speed/capacity, full M3-001/LOG005 or native Windows claim; part25 results own source/binary/IR/journal limits.",
+    "Whole-task quality checkpoint pending. Selected source hashes are not complete transitive/toolchain evidence; no full repository gate. Public/semantic/profile/release authority unchanged.",
+    "Read-only agent review covers admission/SDK closure and adapter gaps. Reused-handle shadow/alias gap fixed before final SDK run. Trust remains local SDK, not hostile concurrent filesystem mutation; parent capture relies on pinned runner. Agent agreement is not independent-person review or proof."
+  ],
+  "review": {
+    "reviewer": "Main implements/readbacks copy/oracle/closed relink; existing same-model read-only reviewer checks ABI/oracles/bindings and identifies mutant guard-map and receipt-symlink gaps. Both corrected, focused check rerun and narrow rereview clean. Native handles awaited serially. Not independent-person proof; part30 results retain dated controller identities, failures and limits.",
+    "status": "scoped_review_no_material_issue"
+  }
+}

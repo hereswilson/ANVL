@@ -1,0 +1,598 @@
+PROCESS-018 B7 host adapters and boundary replays, 2026-09-29
+Scope and preregistration: host-boundary-review.md (Frozen bounded comparison and Current implementation replays sections).
+Research-only Rust wire adapter, not a new ANVL ABI or backend benchmark.
+Source SHA256 fae5233b66d483c72f47dd6c3334bece0451340d3bc2b669e8d46b80c47e7f2d
+Allocator SHA256 774822a5ae7d18ba93bc3e7b1a87bb21fdbd6dcef1940f64d1ba84d7a9dd3e19
+Cargo.lock SHA256 4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+Worker tests invoke --sealed-worker directly; no current OS containment qualification.
+
+=== Schema/decoder stubs: expected red COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+New-Item -ItemType Directory -Force target/process-018-b7 | Out-Null
+Run-Bounded rustc @('--version','--verbose') 30
+Run-Bounded rustc @('--edition=2024','--test','experiments/process-018/host-adapters.rs','-o','target/process-018-b7/adapters-red.exe') 60
+if ($script:probeExit -ne 0) { throw 'red compile failed' }
+Run-Bounded (Join-Path $PWD 'target/process-018-b7/adapters-red.exe') @('--test-threads=1') 60
+if ($script:probeExit -eq 0) { throw 'expected failing red suite' }
+
+=== Schema/decoder stubs: expected red OUTPUT; shell exit=0 ===
+COMMAND rustc --version --verbose
+EXIT 0
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-pc-windows-msvc
+release: 1.96.0
+LLVM version: 22.1.2
+
+COMMAND rustc --edition=2024 --test experiments/process-018/host-adapters.rs -o target/process-018-b7/adapters-red.exe
+EXIT 0
+warning: field `offsets` is never read
+  --> experiments/process-018/host-adapters.rs:16:15
+   |
+16 | struct Plan { offsets: [usize; 5] }
+   |        ----   ^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = note: `Plan` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Version`, `Bool`, `Length`, `Text`, and `Allocation` are never constructed
+  --> experiments/process-018/host-adapters.rs:18:30
+   |
+18 | enum Error { Schema, Header, Version, Bool, Length, Text, Allocation }
+   |      -----                   ^^^^^^^  ^^^^  ^^^^^^  ^^^^  ^^^^^^^^^^
+   |      |
+   |      variants in this enum
+   |
+   = note: `Error` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: 2 warnings emitted
+
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b7\adapters-red.exe --test-threads=1
+EXIT 101
+
+running 10 tests
+test tests::allocator_counter_self_check ... ok
+test tests::literal_manual ... FAILED
+test tests::literal_plan ... FAILED
+test tests::literal_schema ... FAILED
+test tests::malformed_manual ... ok
+test tests::malformed_plan ... ok
+test tests::malformed_schema ... ok
+test tests::owned_copy_survives_input_reuse ... FAILED
+test tests::rejected_schemas ... ok
+test tests::reordered_layout ... FAILED
+
+failures:
+
+---- tests::literal_manual stdout ----
+
+thread 'tests::literal_manual' (40292) panicked at experiments/process-018/host-adapters.rs:35:44:
+called `Result::unwrap()` on an `Err` value: Schema
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::literal_plan stdout ----
+
+thread 'tests::literal_plan' (26852) panicked at experiments/process-018/host-adapters.rs:35:44:
+called `Result::unwrap()` on an `Err` value: Schema
+
+---- tests::literal_schema stdout ----
+
+thread 'tests::literal_schema' (44104) panicked at experiments/process-018/host-adapters.rs:35:44:
+called `Result::unwrap()` on an `Err` value: Schema
+
+---- tests::owned_copy_survives_input_reuse stdout ----
+
+thread 'tests::owned_copy_survives_input_reuse' (39824) panicked at experiments/process-018/host-adapters.rs:35:44:
+called `Result::unwrap()` on an `Err` value: Schema
+
+---- tests::reordered_layout stdout ----
+
+thread 'tests::reordered_layout' (38244) panicked at experiments/process-018/host-adapters.rs:75:107:
+called `Result::unwrap()` on an `Err` value: Schema
+
+
+failures:
+    tests::literal_manual
+    tests::literal_plan
+    tests::literal_schema
+    tests::owned_copy_survives_input_reuse
+    tests::reordered_layout
+
+test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+=== Decoder stub after schema implementation: expected red COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustc @('--edition=2024','--test','experiments/process-018/host-adapters.rs','-o','target/process-018-b7/adapters-red-decode.exe') 60
+if ($script:probeExit -ne 0) { throw 'red decoder compile failed' }
+Run-Bounded (Join-Path $PWD 'target/process-018-b7/adapters-red-decode.exe') @('--test-threads=1') 60
+if ($script:probeExit -eq 0) { throw 'expected decoder assertion failures' }
+
+=== Decoder stub after schema implementation: expected red OUTPUT; shell exit=0 ===
+COMMAND rustc --edition=2024 --test experiments/process-018/host-adapters.rs -o target/process-018-b7/adapters-red-decode.exe
+EXIT 0
+warning: field `offsets` is never read
+  --> experiments/process-018/host-adapters.rs:16:15
+   |
+16 | struct Plan { offsets: [usize; 5] }
+   |        ----   ^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = note: `Plan` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Version`, `Bool`, `Length`, `Text`, and `Allocation` are never constructed
+  --> experiments/process-018/host-adapters.rs:18:30
+   |
+18 | enum Error { Schema, Header, Version, Bool, Length, Text, Allocation }
+   |      -----                   ^^^^^^^  ^^^^  ^^^^^^  ^^^^  ^^^^^^^^^^
+   |      |
+   |      variants in this enum
+   |
+   = note: `Error` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: 2 warnings emitted
+
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b7\adapters-red-decode.exe --test-threads=1
+EXIT 101
+
+running 10 tests
+test tests::allocator_counter_self_check ... ok
+test tests::literal_manual ... FAILED
+test tests::literal_plan ... FAILED
+test tests::literal_schema ... FAILED
+test tests::malformed_manual ... ok
+test tests::malformed_plan ... ok
+test tests::malformed_schema ... ok
+test tests::owned_copy_survives_input_reuse ... FAILED
+test tests::rejected_schemas ... ok
+test tests::reordered_layout ... FAILED
+
+failures:
+
+---- tests::literal_manual stdout ----
+
+thread 'tests::literal_manual' (23064) panicked at experiments/process-018/host-adapters.rs:55:13:
+assertion `left == right` failed: literal Manual
+  left: Err(Header)
+ right: Ok(Record { active: false, sequence: 0, label: "" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::literal_plan stdout ----
+
+thread 'tests::literal_plan' (2680) panicked at experiments/process-018/host-adapters.rs:55:13:
+assertion `left == right` failed: literal Cached
+  left: Err(Header)
+ right: Ok(Record { active: false, sequence: 0, label: "" })
+
+---- tests::literal_schema stdout ----
+
+thread 'tests::literal_schema' (37124) panicked at experiments/process-018/host-adapters.rs:55:13:
+assertion `left == right` failed: literal PerMessage
+  left: Err(Header)
+ right: Ok(Record { active: false, sequence: 0, label: "" })
+
+---- tests::owned_copy_survives_input_reuse stdout ----
+
+thread 'tests::owned_copy_survives_input_reuse' (36372) panicked at experiments/process-018/host-adapters.rs:103:56:
+called `Result::unwrap()` on an `Err` value: Header
+
+---- tests::reordered_layout stdout ----
+
+thread 'tests::reordered_layout' (17896) panicked at experiments/process-018/host-adapters.rs:89:9:
+assertion `left == right` failed
+  left: Err(Header)
+ right: Ok(Record { active: true, sequence: 305419896, label: "Z" })
+
+
+failures:
+    tests::literal_manual
+    tests::literal_plan
+    tests::literal_schema
+    tests::owned_copy_survives_input_reuse
+    tests::reordered_layout
+
+test result: FAILED. 5 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+=== Green, targeted faults and frozen measurements COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/host-adapters.rs') 60
+if ($script:probeExit -ne 0) { throw 'format failed' }
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','experiments/process-018/host-adapters.rs','-o','target/process-018-b7/adapters-green.exe') 60
+if ($script:probeExit -ne 0) { throw 'green compile failed' }
+Run-Bounded (Join-Path $PWD 'target/process-018-b7/adapters-green.exe') @('--test-threads=1') 60
+if ($script:probeExit -ne 0) { throw 'green suite failed' }
+foreach ($fault in @('b7_bad_bool','b7_bad_endian')) {
+  Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','--cfg',$fault,'experiments/process-018/host-adapters.rs','-o',"target/process-018-b7/$fault.exe") 60
+  if ($script:probeExit -ne 0) { throw 'fault compile failed' }
+  Run-Bounded (Join-Path $PWD "target/process-018-b7/$fault.exe") @('--test-threads=1') 60
+  if ($script:probeExit -eq 0) { throw 'fault survived' }
+}
+Run-Bounded rustc @('--edition=2024','-O','-Dwarnings','experiments/process-018/host-adapters.rs','-o','target/process-018-b7/adapters.exe') 60
+if ($script:probeExit -ne 0) { throw 'release compile failed' }
+Run-Bounded (Join-Path $PWD 'target/process-018-b7/adapters.exe') @() 60
+if ($script:probeExit -ne 0) { throw 'measurements failed' }
+
+=== Green, targeted faults and frozen measurements OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/host-adapters.rs
+EXIT 0
+
+COMMAND rustc --edition=2024 --test -Dwarnings experiments/process-018/host-adapters.rs -o target/process-018-b7/adapters-green.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b7\adapters-green.exe --test-threads=1
+EXIT 0
+
+running 10 tests
+test tests::allocator_counter_self_check ... ok
+test tests::literal_manual ... ok
+test tests::literal_plan ... ok
+test tests::literal_schema ... ok
+test tests::malformed_manual ... ok
+test tests::malformed_plan ... ok
+test tests::malformed_schema ... ok
+test tests::owned_copy_survives_input_reuse ... ok
+test tests::rejected_schemas ... ok
+test tests::reordered_layout ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b7_bad_bool experiments/process-018/host-adapters.rs -o target/process-018-b7/b7_bad_bool.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b7\b7_bad_bool.exe --test-threads=1
+EXIT 101
+
+running 10 tests
+test tests::allocator_counter_self_check ... ok
+test tests::literal_manual ... ok
+test tests::literal_plan ... ok
+test tests::literal_schema ... ok
+test tests::malformed_manual ... FAILED
+test tests::malformed_plan ... ok
+test tests::malformed_schema ... ok
+test tests::owned_copy_survives_input_reuse ... ok
+test tests::rejected_schemas ... ok
+test tests::reordered_layout ... ok
+
+failures:
+
+---- tests::malformed_manual stdout ----
+
+thread 'tests::malformed_manual' (33188) panicked at experiments/process-018/host-adapters.rs:202:13:
+malformed Manual [1, 2, 0, 0, 0, 0, 0, 0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::malformed_manual
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b7_bad_endian experiments/process-018/host-adapters.rs -o target/process-018-b7/b7_bad_endian.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b7\b7_bad_endian.exe --test-threads=1
+EXIT 101
+
+running 10 tests
+test tests::allocator_counter_self_check ... ok
+test tests::literal_manual ... ok
+test tests::literal_plan ... FAILED
+test tests::literal_schema ... ok
+test tests::malformed_manual ... ok
+test tests::malformed_plan ... ok
+test tests::malformed_schema ... ok
+test tests::owned_copy_survives_input_reuse ... ok
+test tests::rejected_schemas ... ok
+test tests::reordered_layout ... FAILED
+
+failures:
+
+---- tests::literal_plan stdout ----
+
+thread 'tests::literal_plan' (25048) panicked at experiments/process-018/host-adapters.rs:159:13:
+assertion `left == right` failed: literal Cached
+  left: Ok(Record { active: true, sequence: 2018915346, label: "A\0é" })
+ right: Ok(Record { active: true, sequence: 305419896, label: "A\0é" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::reordered_layout stdout ----
+
+thread 'tests::reordered_layout' (16968) panicked at experiments/process-018/host-adapters.rs:242:9:
+assertion `left == right` failed
+  left: Ok(Record { active: true, sequence: 2018915346, label: "Z" })
+ right: Ok(Record { active: true, sequence: 305419896, label: "Z" })
+
+
+failures:
+    tests::literal_plan
+    tests::reordered_layout
+
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND rustc --edition=2024 -O -Dwarnings experiments/process-018/host-adapters.rs -o target/process-018-b7/adapters.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b7\adapters.exe 
+EXIT 0
+PLAN_BYTES 40
+SETUP round=0 count=100000 ns=793400 requested=0 peak=0 residual=0
+CELL round=0 length=0 form=Manual count=50000 ns=457900 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=0 length=0 form=PerMessage count=50000 ns=989700 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=0 length=0 form=Cached count=50000 ns=482000 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=0 length=8 form=Manual count=50000 ns=2763700 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=0 length=8 form=PerMessage count=50000 ns=3442000 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=0 length=8 form=Cached count=50000 ns=2684200 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=0 length=32 form=Manual count=50000 ns=2733000 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=0 length=32 form=PerMessage count=50000 ns=3307600 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=0 length=32 form=Cached count=50000 ns=2789400 requested=1600000 peak=32 residual=0 checksum=3750000
+SETUP round=1 count=100000 ns=842300 requested=0 peak=0 residual=0
+CELL round=1 length=0 form=PerMessage count=50000 ns=898900 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=1 length=0 form=Cached count=50000 ns=478400 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=1 length=0 form=Manual count=50000 ns=489200 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=1 length=8 form=PerMessage count=50000 ns=3399600 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=1 length=8 form=Cached count=50000 ns=2852300 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=1 length=8 form=Manual count=50000 ns=2856200 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=1 length=32 form=PerMessage count=50000 ns=3363800 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=1 length=32 form=Cached count=50000 ns=2960300 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=1 length=32 form=Manual count=50000 ns=3191600 requested=1600000 peak=32 residual=0 checksum=3750000
+SETUP round=2 count=100000 ns=948800 requested=0 peak=0 residual=0
+CELL round=2 length=0 form=Cached count=50000 ns=534000 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=2 length=0 form=Manual count=50000 ns=539800 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=2 length=0 form=PerMessage count=50000 ns=1028500 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=2 length=8 form=Cached count=50000 ns=3279800 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=2 length=8 form=Manual count=50000 ns=3225800 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=2 length=8 form=PerMessage count=50000 ns=4749100 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=2 length=32 form=Cached count=50000 ns=3061800 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=2 length=32 form=Manual count=50000 ns=3180600 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=2 length=32 form=PerMessage count=50000 ns=3761900 requested=1600000 peak=32 residual=0 checksum=3750000
+SETUP round=3 count=100000 ns=949800 requested=0 peak=0 residual=0
+CELL round=3 length=0 form=Manual count=50000 ns=525700 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=3 length=0 form=PerMessage count=50000 ns=1035900 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=3 length=0 form=Cached count=50000 ns=543400 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=3 length=8 form=Manual count=50000 ns=3311100 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=3 length=8 form=PerMessage count=50000 ns=3910700 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=3 length=8 form=Cached count=50000 ns=3234100 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=3 length=32 form=Manual count=50000 ns=3181800 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=3 length=32 form=PerMessage count=50000 ns=3842700 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=3 length=32 form=Cached count=50000 ns=3236100 requested=1600000 peak=32 residual=0 checksum=3750000
+SETUP round=4 count=100000 ns=965100 requested=0 peak=0 residual=0
+CELL round=4 length=0 form=PerMessage count=50000 ns=1032700 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=4 length=0 form=Cached count=50000 ns=546500 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=4 length=0 form=Manual count=50000 ns=555600 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=4 length=8 form=PerMessage count=50000 ns=3880600 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=4 length=8 form=Cached count=50000 ns=3244000 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=4 length=8 form=Manual count=50000 ns=3065500 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=4 length=32 form=PerMessage count=50000 ns=3449400 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=4 length=32 form=Cached count=50000 ns=2899900 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=4 length=32 form=Manual count=50000 ns=2889000 requested=1600000 peak=32 residual=0 checksum=3750000
+SETUP round=5 count=100000 ns=853100 requested=0 peak=0 residual=0
+CELL round=5 length=0 form=Cached count=50000 ns=480800 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=5 length=0 form=Manual count=50000 ns=479100 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=5 length=0 form=PerMessage count=50000 ns=913300 requested=0 peak=0 residual=0 checksum=2150000
+CELL round=5 length=8 form=Cached count=50000 ns=2964600 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=5 length=8 form=Manual count=50000 ns=2972800 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=5 length=8 form=PerMessage count=50000 ns=3455400 requested=400000 peak=8 residual=0 checksum=2550000
+CELL round=5 length=32 form=Cached count=50000 ns=2709300 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=5 length=32 form=Manual count=50000 ns=2834200 requested=1600000 peak=32 residual=0 checksum=3750000
+CELL round=5 length=32 form=PerMessage count=50000 ns=3412000 requested=1600000 peak=32 residual=0 checksum=3750000
+
+
+=== Current ANVL host/Component replays COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-host','--test','contract','exact_external_grant_is_required','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'exact_external_grant_is_required failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-host','--test','contract','independent_engines_agree_on_value_inout_effect_prefix','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'independent_engines_agree_on_value_inout_effect_prefix failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-host','--test','contract','invocation_transport_is_bounded_and_cannot_select_unaligned_memory','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'invocation_transport_is_bounded_and_cannot_select_unaligned_memory failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-host','--test','worker_protocol','fresh_workers_use_bounded_acknowledged_effect_protocol','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'fresh_workers_use_bounded_acknowledged_effect_protocol failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-host','--test','worker_protocol','revocation_after_first_committed_effect_preserves_exact_prefix','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'revocation_after_first_committed_effect_preserves_exact_prefix failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-host','--test','worker_protocol','cancellation_and_malformed_control_preserve_one_effect_and_one_final','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'cancellation_and_malformed_control_preserve_one_effect_and_one_final failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-wasm','--test','component_host','unapproved_host_interface_shapes_fail_closed','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'unapproved_host_interface_shapes_fail_closed failed' }
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-wasm','--test','component_host','host_codec_rejects_missing_collection_and_malformed_events','--','--exact','--test-threads=1') 120
+if ($script:probeExit -ne 0) { throw 'host_codec_rejects_missing_collection_and_malformed_events failed' }
+
+=== Current ANVL host/Component replays OUTPUT; shell exit=0 ===
+COMMAND cargo test --locked --offline -p anvl-host --test contract exact_external_grant_is_required -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test exact_external_grant_is_required ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.78s
+     Running tests\contract.rs (target\debug\deps\contract-dfd1ad259463d2fe.exe)
+
+COMMAND cargo test --locked --offline -p anvl-host --test contract independent_engines_agree_on_value_inout_effect_prefix -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test independent_engines_agree_on_value_inout_effect_prefix ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.06s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests\contract.rs (target\debug\deps\contract-dfd1ad259463d2fe.exe)
+
+COMMAND cargo test --locked --offline -p anvl-host --test contract invocation_transport_is_bounded_and_cannot_select_unaligned_memory -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test invocation_transport_is_bounded_and_cannot_select_unaligned_memory ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests\contract.rs (target\debug\deps\contract-dfd1ad259463d2fe.exe)
+
+COMMAND cargo test --locked --offline -p anvl-host --test worker_protocol fresh_workers_use_bounded_acknowledged_effect_protocol -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test fresh_workers_use_bounded_acknowledged_effect_protocol ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.17s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests\worker_protocol.rs (target\debug\deps\worker_protocol-b7888e29fbcab92a.exe)
+
+COMMAND cargo test --locked --offline -p anvl-host --test worker_protocol revocation_after_first_committed_effect_preserves_exact_prefix -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test revocation_after_first_committed_effect_preserves_exact_prefix ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests\worker_protocol.rs (target\debug\deps\worker_protocol-b7888e29fbcab92a.exe)
+
+COMMAND cargo test --locked --offline -p anvl-host --test worker_protocol cancellation_and_malformed_control_preserve_one_effect_and_one_final -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test cancellation_and_malformed_control_preserve_one_effect_and_one_final ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests\worker_protocol.rs (target\debug\deps\worker_protocol-b7888e29fbcab92a.exe)
+
+COMMAND cargo test --locked --offline -p anvl-wasm --test component_host unapproved_host_interface_shapes_fail_closed -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test unapproved_host_interface_shapes_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.61s
+     Running tests\component_host.rs (target\debug\deps\component_host-cbe21de3a1ee9620.exe)
+
+COMMAND cargo test --locked --offline -p anvl-wasm --test component_host host_codec_rejects_missing_collection_and_malformed_events -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test host_codec_rejects_missing_collection_and_malformed_events ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\component_host.rs (target\debug\deps\component_host-cbe21de3a1ee9620.exe)

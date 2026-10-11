@@ -1,8 +1,18 @@
 {
   "schema": "anvl-m1-closure-reconciliation/0.2.0",
   "authority": {
-    "specification_graph_hash": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+    "specification_graph_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9",
     "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314"
+  },
+  "current_authority_requalification": {
+    "decision": "0047",
+    "previous_graph": "sha256:3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c",
+    "scope": "Current unchanged M1 obligation/claim inventory is rechecked after approved nominal identity and generated-schema migration. No historical post_closure_assessment, counts, arithmetic expectations or scored campaign is relabeled. Current executable qualification belongs to PROCESS-016, not the dated M1 assessment."
+  },
+  "historical_authority_requalification_0046": {
+    "decision": "0046",
+    "previous_graph": "sha256:4b6aaac41c760a54dbd5135420a40f15d982009109e4643e178a4e07fddc7728",
+    "scope": "Recheck the unchanged obligation inventory and claims against current authority. The dated post_closure_assessment remains historical, including its protocol 0.4.1 and gate observations; it is not evidence of a current full gate pass."
   },
   "scope": ["M1A", "M1B", "M1C", "M1D", "M1E"],
   "summary": {

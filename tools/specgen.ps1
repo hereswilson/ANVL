@@ -10,7 +10,7 @@ $decisionPath = Join-Path $repoRoot "spec/decisions/0001-authority-bootstrap.md"
 $decisionFiles = @(Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "spec/decisions") -Filter "*.md" | Sort-Object Name)
 $generatorPath = $PSCommandPath
 $releaseVersion = "0.4.1"
-$coreVersion = "0.3.2"
+$coreVersion = "0.3.4"
 $protocolVersion = "0.4.1"
 $edition = "core0-2026"
 $externalAssets = @(
@@ -645,7 +645,7 @@ function Build-Bundle([string]$OutputRoot) {
         integer_divisor_zero = [ordered]@{ family = "integer"; operand = 1; condition = "equals_zero"; panic = "DivideByZero" }
         signed_min_div_neg_one = [ordered]@{ family = "signed_integer"; operands = @("type_minimum", "negative_one"); panic = "Overflow" }
         signed_min_rem_neg_one = [ordered]@{ family = "signed_integer"; operands = @("type_minimum", "negative_one"); panic = "Overflow" }
-        shift_count_out_of_range = [ordered]@{ left_family = "integer"; count_operand = 1; condition = "count_not_less_than_left_bit_width"; panic = "InvalidShift" }
+        shift_count_out_of_range = [ordered]@{ left_family = "integer"; count_operand = 1; condition = "count_negative_or_not_less_than_left_bit_width_before_narrowing"; panic = "InvalidShift" }
         signed_min_negation = [ordered]@{ family = "signed_integer"; operand = 0; condition = "equals_type_minimum"; panic = "Overflow" }
     }
     $operators = @(
@@ -658,7 +658,7 @@ function Build-Bundle([string]$OutputRoot) {
         [ordered]@{ symbols = @("%"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("integer_divisor_zero", "signed_min_rem_neg_one"); const_eligible = $true },
         [ordered]@{ symbols = @("&", "|", "^"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ same_type_as = 0 }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @(); const_eligible = $true },
         [ordered]@{ symbols = @("~"); operands = @([ordered]@{ family = "integer" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "strict"; failures = @(); const_eligible = $true },
-        [ordered]@{ symbols = @("<<", ">>"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ exact = "usize" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("shift_count_out_of_range"); const_eligible = $true },
+        [ordered]@{ symbols = @("<<", ">>"); operands = @([ordered]@{ family = "integer" }, [ordered]@{ family = "integer" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "left_to_right"; failures = @("shift_count_out_of_range"); const_eligible = $true },
         [ordered]@{ symbols = @("-"); operands = @([ordered]@{ family = "signed_numeric" }); result = [ordered]@{ same_type_as = 0 }; evaluation = "strict"; failures = @("signed_min_negation"); const_eligible = $true }
     )
     Add-Json "operators.json" ([ordered]@{
@@ -874,7 +874,7 @@ function Build-Bundle([string]$OutputRoot) {
     Add-Json "runtime-model.json" ([ordered]@{
         schema = "anvl-runtime-model/0.2"
         executable_graph = [ordered]@{
-            schema = "anvl-tsg-exec/0.2"
+schema = "anvl-tsg-exec/0.3"
             v1_direct_execution = $false
             operation_shape = "closed_kind_specific_named_roles"
             binder_identity = @("exact_definition_subject", "structural_scope_ordinal", "structural_binder_ordinal")
@@ -2684,7 +2684,7 @@ function Build-Bundle([string]$OutputRoot) {
         required = @("schema", "domain", "algorithm", "digest")
         properties = [ordered]@{
             schema = [ordered]@{ const = "anvl-digest/1" }
-            domain = [ordered]@{ enum = @("node-v1", "definition-v1", "recursive-component-v1", "core0-source-interface-v1", "anvl-rule-set-v1", "anvl-semantic-configuration-v1", "agent-projection-v1") }
+            domain = [ordered]@{ enum = @("node-v1", "definition-v1", "recursive-component-v1", "definition-v2", "recursive-component-v2", "core0-source-interface-v1", "anvl-rule-set-v1", "anvl-semantic-configuration-v1", "agent-projection-v1") }
             algorithm = [ordered]@{ const = "sha256" }
             digest = [ordered]@{ type = "string"; pattern = '^[0-9a-f]{64}$' }
         }
@@ -2776,7 +2776,7 @@ function Build-Bundle([string]$OutputRoot) {
     $nodeGroups = @(
         [ordered]@{ kinds = @("reference", "operator", "call", "copy", "move", "drop", "replacement_drop", "checked_arithmetic", "allocation_boundary"); payload = $textPayload },
         [ordered]@{ kinds = @("literal"); payload = [ordered]@{ oneOf = @($nonePayload, $textPayload, $booleanPayload, $integerPayload, $floatPayload, $characterPayload) } },
-        [ordered]@{ kinds = @("tuple", "array", "record", "variant", "field", "index", "if", "match", "loop", "while", "block", "binding", "assignment", "return", "break", "continue", "checked_index", "propagate", "contract_check", "hole", "error"); payload = $nonePayload }
+        [ordered]@{ kinds = @("tuple", "array", "array_repeat", "record", "variant", "field", "index", "if", "match", "loop", "while", "block", "binding", "assignment", "return", "break", "continue", "checked_index", "propagate", "contract_check", "hole", "error"); payload = $nonePayload }
     )
     foreach ($group in $nodeGroups) {
         $semanticNodeVariants += [ordered]@{
@@ -2809,7 +2809,8 @@ function Build-Bundle([string]$OutputRoot) {
         required = @("symbol", "subject", "component", "ordinal")
         properties = [ordered]@{
             symbol = [ordered]@{ type = "string"; pattern = '^s:sha256:[0-9a-f]{64}$' }
-            subject = $semanticDigest; component = $semanticDigest
+            subject = [ordered]@{ allOf = @($semanticDigest, [ordered]@{ properties = [ordered]@{ domain = [ordered]@{ const = "definition-v2" } } }) }
+            component = [ordered]@{ allOf = @($semanticDigest, [ordered]@{ properties = [ordered]@{ domain = [ordered]@{ const = "recursive-component-v2" } } }) }
             ordinal = [ordered]@{ type = "integer"; minimum = 0 }
         }
     }
@@ -2870,6 +2871,7 @@ function Build-Bundle([string]$OutputRoot) {
         match = @("scrutinee", "arms")
         tuple = @("elements")
         array = @("elements")
+        array_repeat = @("seed", "length")
         index = @("base", "index")
         propagate = @("family", "operand")
         contract_check = @("phase", "ordinal", "proof_status", "condition")
@@ -2949,7 +2951,7 @@ function Build-Bundle([string]$OutputRoot) {
         )
     }
     $schemas["executable-semantic-graph.schema.json"] = New-StrictSchema "anvl-executable-semantic-graph" @("schema", "nodes", "definitions", "entry", "runtime_nominals", "target_pointer_width") ([ordered]@{
-        schema = [ordered]@{ const = "anvl-tsg-exec/0.2" }
+        schema = [ordered]@{ const = "anvl-tsg-exec/0.3" }
         nodes = [ordered]@{ type = "array"; items = $execNode }
         definitions = [ordered]@{ type = "array"; minItems = 1; items = $execDefinition }
         entry = [ordered]@{ type = "integer"; minimum = 0 }
@@ -3029,6 +3031,77 @@ function Build-Bundle([string]$OutputRoot) {
     $schemas["executable-manifest.schema.json"] = New-StrictSchema "anvl-executable-manifest" @("schema", "edition", "profile", "capabilities", "target_descriptor_hash", "backend", "assurance_policy", "semantic_configuration_hash", "compiler_version", "dependency_lock_hash") ([ordered]@{
         schema = [ordered]@{ const = "anvl-executable-manifest/$releaseVersion" }; edition = $string; profile = $string; capabilities = $stringArray; target_descriptor_hash = $hashString; backend = $string; assurance_policy = $stringArray; semantic_configuration_hash = $hashString; compiler_version = $string; dependency_lock_hash = $hashString
     })
+
+    # Decision 0045: build explicit successors without changing the published 0.4.1 schemas.
+    function Update-SessionSchema([object]$Node) {
+        if ($Node -is [System.Collections.IDictionary]) {
+            foreach ($key in @($Node.Keys)) { Update-SessionSchema $Node[$key] }
+            if ($Node.Contains('properties')) {
+                $properties = $Node['properties']
+                if ($properties.Contains('max_header_bytes') -and $properties.Contains('max_diagnostics')) {
+                    foreach ($name in @('max_retained_cancellations', 'max_applied_transactions')) {
+                        $properties[$name] = [ordered]@{ type = 'integer'; minimum = 1 }
+                        $Node['required'] = @($Node['required']) + @($name)
+                    }
+                }
+                if ($properties.Contains('protocol_version')) { $properties['protocol_version']['const'] = '0.4.2' }
+                if ($properties.Contains('method_version') -and $properties['method_version'].Contains('const')) {
+                    $properties['method_version']['const'] = '2'
+                }
+            }
+            if ($Node.Contains('const')) {
+                $replacements = @{
+                    'anvl-protocol-payloads/1' = 'anvl-protocol-payloads/2'
+                    'anvl-transaction-proposal/2' = 'anvl-transaction-proposal/3'
+                    'anvl-protocol-response/1' = 'anvl-protocol-response/2'
+                    'anvl-initialize-result/1' = 'anvl-initialize-result/2'
+                    'anvl-patch-propose-result/1' = 'anvl-patch-propose-result/2'
+                    'anvl-patch-validate-result/1' = 'anvl-patch-validate-result/2'
+                    'anvl-patch-approval-check-result/1' = 'anvl-patch-approval-check-result/2'
+                    'anvl-patch-apply-result/1' = 'anvl-patch-apply-result/2'
+                    'anvl-patch-replay-result/1' = 'anvl-patch-replay-result/2'
+                }
+                if ($Node['const'] -is [string] -and $replacements.ContainsKey($Node['const'])) {
+                    $Node['const'] = $replacements[$Node['const']]
+                }
+            }
+        } elseif ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [string]) {
+            foreach ($item in $Node) { Update-SessionSchema $item }
+        }
+    }
+    foreach ($successor in @(
+        @('protocol-limits.schema.json', 'protocol-limits-v2.schema.json', 'anvl-protocol-limits/2'),
+        @('protocol-context.schema.json', 'protocol-context-0.4.2.schema.json', 'anvl-protocol-context/0.4.2'),
+        @('transaction-proposal-v2.schema.json', 'transaction-proposal-v3.schema.json', 'anvl-transaction-proposal/3'),
+        @('protocol-payloads.schema.json', 'protocol-payloads-v2.schema.json', 'anvl-protocol-payloads/2')
+    )) {
+        $copy = $schemas[$successor[0]] | ConvertTo-Json -Depth 100 | ConvertFrom-Json -AsHashtable
+        Update-SessionSchema $copy
+        $copy['$id'] = "https://anvl.dev/schemas/$($successor[2])"
+        $schemas[$successor[1]] = $copy
+    }
+
+    $currentMethods = $protocolMethodRows | ConvertTo-Json -Depth 100 | ConvertFrom-Json -AsHashtable
+    foreach ($method in $currentMethods) {
+        $method['method_version'] = if ($method['name'].StartsWith('anvl/document/')) { '1' } else { '2' }
+        foreach ($field in @('request_schema', 'result_schema')) {
+            $method[$field] = $method[$field].Replace('protocol-payloads.schema.json', 'protocol-payloads-v2.schema.json')
+        }
+    }
+    Add-Json 'protocol-methods-v2.json' ([ordered]@{
+        schema = 'anvl-protocol-methods/0.4.2'; protocol_version = '0.4.2'
+        transport = 'JSON-RPC 2.0'; baseline = 'transport-neutral kernel with LSP 3.18 stdio facade'
+        status = 'implemented_m1e_003_verified_transactions'; payload_schema_gate = 'satisfied_M1E-003'
+        methods = $currentMethods
+    })
+    $currentMethodSchema = $schemas['protocol-methods.schema.json'] | ConvertTo-Json -Depth 100 | ConvertFrom-Json -AsHashtable
+    $currentMethodSchema['$id'] = 'https://anvl.dev/schemas/anvl-protocol-methods/0.4.2'
+    $currentMethodSchema.properties.schema.const = 'anvl-protocol-methods/0.4.2'
+    $currentMethodSchema.properties.protocol_version.const = '0.4.2'
+    foreach ($field in @('request_schema', 'result_schema')) {
+        $currentMethodSchema.properties.methods.items.properties[$field].pattern = '^protocol-payloads-v2\.schema\.json#/\$defs/[a-z][a-z0-9_]*$'
+    }
+    $schemas['protocol-methods-v2.schema.json'] = $currentMethodSchema
 
     foreach ($schemaFile in $schemas.Keys) {
         Add-Json "schemas/$schemaFile" $schemas[$schemaFile]

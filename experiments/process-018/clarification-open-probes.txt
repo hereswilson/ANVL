@@ -1,0 +1,31 @@
+Command: cargo test --locked --offline -p anvl-elaborate --test authority_clarifications -- --ignored
+Host: Windows; logical targets W32/W64. No production fix made.
+Exit: 1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 2 tests
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... FAILED
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... FAILED
+
+failures:
+
+---- omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates stdout ----
+
+thread 'omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates' (17500) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"signature\")"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- place_preparation_failure_keeps_earlier_updates_without_entering_callee stdout ----
+
+thread 'place_preparation_failure_keeps_earlier_updates_without_entering_callee' (31444) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"inout_place\")"))
+
+
+failures:
+    omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates
+    place_preparation_failure_keeps_earlier_updates_without_entering_callee
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`

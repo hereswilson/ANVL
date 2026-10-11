@@ -1,0 +1,552 @@
+{
+  "schema": 1,
+  "checkpoint": "016",
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "families": [
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "exact_question_ids": [
+      "F10.classes",
+      "F10.constructors",
+      "F10.field_visibility",
+      "F10.opaque_types",
+      "F10.value_semantics",
+      "F10.object_identity",
+      "F10.composition",
+      "F11.methods",
+      "F11.properties",
+      "F11.extension_methods",
+      "F11.operator_overloading",
+      "F11.overload_resolution",
+      "F11.multiple_dispatch",
+      "F11.indexer",
+      "F12.interfaces",
+      "F12.structural_conformance",
+      "F12.default_methods",
+      "F12.retroactive_conformance",
+      "F12.type_classes",
+      "F12.coherence",
+      "F12.behavioral_laws",
+      "F13.dynamic_dispatch",
+      "F13.type_erasure",
+      "F13.dynamic_loading",
+      "F13.plugin_abi",
+      "F13.checked_downcast",
+      "F13.hot_reload",
+      "F14.single_inheritance",
+      "F14.multiple_inheritance",
+      "F14.overriding",
+      "F14.mixins",
+      "F14.delegation",
+      "F14.sealed_hierarchy"
+    ],
+    "questions_per_language": 33,
+    "total_pairs": 66,
+    "question_file": "research/language-matrix/subfeatures.json",
+    "question_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme": "research/language-matrix/README.md",
+    "campaign": "experiments/process-018/comparative-research-campaign.md",
+    "amendment": "Original assignment incorrectly named F10-F13. Owner edits were held until the separate pre-edit scope amendment was received. Original baseline retained; no repeated research credit."
+  },
+  "counts": {
+    "total_reviewed": 66,
+    "new_classifications": 48,
+    "new_explicit_classifications": 48,
+    "prior_unknown_resolutions": 0,
+    "new_investigated_unknowns": 6,
+    "inherited_classifications_reviewed": 12,
+    "new_explicit_cells": 54,
+    "inherited_label_changes": 0,
+    "partial_cells": 17,
+    "by_language": {
+      "racket": {
+        "reviewed": 33,
+        "inherited_classification_ids": [
+          "F10.classes",
+          "F10.composition",
+          "F10.constructors",
+          "F11.methods",
+          "F12.interfaces",
+          "F13.dynamic_dispatch",
+          "F14.mixins",
+          "F14.single_inheritance"
+        ],
+        "new_classification_ids": [
+          "F10.field_visibility",
+          "F10.object_identity",
+          "F10.opaque_types",
+          "F10.value_semantics",
+          "F11.extension_methods",
+          "F11.indexer",
+          "F11.operator_overloading",
+          "F11.overload_resolution",
+          "F11.properties",
+          "F12.behavioral_laws",
+          "F12.coherence",
+          "F12.default_methods",
+          "F12.structural_conformance",
+          "F13.checked_downcast",
+          "F13.dynamic_loading",
+          "F13.hot_reload",
+          "F13.type_erasure",
+          "F14.delegation",
+          "F14.multiple_inheritance",
+          "F14.overriding",
+          "F14.sealed_hierarchy"
+        ],
+        "investigated_unknown_ids": [
+          "F11.multiple_dispatch",
+          "F12.retroactive_conformance",
+          "F12.type_classes",
+          "F13.plugin_abi"
+        ],
+        "prior_unknown_resolution_ids": [],
+        "inherited_label_changes": [],
+        "support_counts": {
+          "language": 15,
+          "partial": 7,
+          "standard_library": 5,
+          "constructible": 1,
+          "third_party": 1,
+          "unknown": 4
+        }
+      },
+      "clojure": {
+        "reviewed": 33,
+        "inherited_classification_ids": [
+          "F12.coherence",
+          "F12.interfaces",
+          "F12.retroactive_conformance",
+          "F13.dynamic_dispatch"
+        ],
+        "new_classification_ids": [
+          "F10.classes",
+          "F10.composition",
+          "F10.constructors",
+          "F10.field_visibility",
+          "F10.object_identity",
+          "F10.opaque_types",
+          "F10.value_semantics",
+          "F11.extension_methods",
+          "F11.indexer",
+          "F11.methods",
+          "F11.multiple_dispatch",
+          "F11.operator_overloading",
+          "F11.overload_resolution",
+          "F11.properties",
+          "F12.behavioral_laws",
+          "F12.default_methods",
+          "F12.structural_conformance",
+          "F13.checked_downcast",
+          "F13.dynamic_loading",
+          "F13.hot_reload",
+          "F13.type_erasure",
+          "F14.delegation",
+          "F14.mixins",
+          "F14.multiple_inheritance",
+          "F14.overriding",
+          "F14.sealed_hierarchy",
+          "F14.single_inheritance"
+        ],
+        "investigated_unknown_ids": [
+          "F12.type_classes",
+          "F13.plugin_abi"
+        ],
+        "prior_unknown_resolution_ids": [],
+        "inherited_label_changes": [],
+        "support_counts": {
+          "language": 12,
+          "standard_library": 8,
+          "partial": 10,
+          "unknown": 2,
+          "tooling": 1
+        }
+      }
+    }
+  },
+  "versions": {
+    "racket": "9.3-labelled rolling primary manuals. Base racket/class/racket/generic versus Typed Racket experimental class types and separately acquired Algebraic Racket/Swindle. Interface default bodies explicitly require base 8.17.0.4 or later. Provider manuals are not release execution evidence.",
+    "clojure": "Rolling Clojure reference plus 1.12.4 API and fixed 1.12.4 JVM Compiler.java/core_proxy.clj/core_deftype.clj. Functional-interface conversion is attributed to rolling interop documentation, not assumed in every older release. algo.generic 0.1.4-SNAPSHOT and Cats 2.2.0 are separately scoped; JDK 21 ServiceLoader is host evidence, not CLJS."
+  },
+  "source_accounting": {
+    "cited_language_source_entries": 36,
+    "appended_entries": 23,
+    "reused_entries_fresh_section_inspection": 13,
+    "distinct_cited_urls": 36,
+    "by_language": {
+      "racket": {
+        "used_source_ids": [
+          "D14",
+          "D50",
+          "D59",
+          "D60",
+          "D61",
+          "D62",
+          "D63",
+          "D64",
+          "D65",
+          "D66",
+          "D67",
+          "D68",
+          "D69",
+          "D70",
+          "D71",
+          "D72",
+          "D73",
+          "D74",
+          "S1",
+          "S10",
+          "S4"
+        ],
+        "appended_source_ids": [
+          "D59",
+          "D60",
+          "D61",
+          "D62",
+          "D63",
+          "D64",
+          "D65",
+          "D66",
+          "D67",
+          "D68",
+          "D69",
+          "D70",
+          "D71",
+          "D72",
+          "D73",
+          "D74"
+        ],
+        "reused_source_ids": [
+          "D14",
+          "D50",
+          "S1",
+          "S10",
+          "S4"
+        ]
+      },
+      "clojure": {
+        "used_source_ids": [
+          "D1",
+          "D10",
+          "D58",
+          "D59",
+          "D60",
+          "D61",
+          "D62",
+          "D63",
+          "D64",
+          "D9",
+          "S1",
+          "S3",
+          "S5",
+          "S8",
+          "S9"
+        ],
+        "appended_source_ids": [
+          "D58",
+          "D59",
+          "D60",
+          "D61",
+          "D62",
+          "D63",
+          "D64"
+        ],
+        "reused_source_ids": [
+          "D1",
+          "D10",
+          "D9",
+          "S1",
+          "S3",
+          "S5",
+          "S8",
+          "S9"
+        ]
+      }
+    },
+    "limits": "Selected actual sections/functions and concrete documented constructions, not entire-manual or implementation audits. Racket Inside and Swindle are explicitly overview-level routes; Swindle detailed author manual failed. Unused search hits and failed fetches are not positive capability evidence."
+  },
+  "source_groups": [
+    {
+      "language": "racket",
+      "ids": [
+        "S4",
+        "D59",
+        "D60",
+        "D65",
+        "D66"
+      ],
+      "inspected": "Class creation/init and errors; methods/inherit/super; nominal interfaces, default-body version/conflicts; local member names; mixins and trait composition; runtime contract examples; object identity, is-a?, inspector reflection, class-seal callbacks.",
+      "consequence": "Privacy is authority-relative; nominal membership is not structural conformance; defaults do not prove laws; one superclass is distinct from composed behavior."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "D14",
+        "D67",
+        "D74",
+        "D62"
+      ],
+      "inspected": "Opaque/transparent/generative structures, #:sealed, mutable-in-immutable representation counterexamples; experimental Typed Racket Class/Object/Instance point witness.",
+      "consequence": "No deep-copy inference, privileged-inspector secrecy, closed protocol family, or all-dialect static guarantee."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "D50",
+        "D61",
+        "D63",
+        "D64",
+        "D68",
+        "D69",
+        "D73"
+      ],
+      "inspected": "case-lambda first matching arity; receiver-generic/default/fallback/wrapper constructions; alist gen:dict lookup/update; surrogate forwarding/lifecycle; Algebraic Eq explicit instances; identifier getter/setter macro construction; Swindle overview only.",
+      "consequence": "Explicit dictionaries, custom index API and syntactic construction remain separate from inferred constraints, bracket syntax and qualified multiple dispatch."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "S1",
+        "S10",
+        "D70",
+        "D71",
+        "D72"
+      ],
+      "inspected": "Evaluation model Module Redeclarations; actual FFI type/error adaptation; dynamic-require phase/export/registry failures; rerequire first-loader restriction and timestamps; CS/BC C API overview.",
+      "consequence": "Loading/rebinding does not imply stable binary plugin evolution or migration of retained values and active frames."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "S1",
+        "S3",
+        "S5",
+        "S8",
+        "S9",
+        "D1",
+        "D10"
+      ],
+      "inspected": "Value versus identity; fn arity; protocol/reify/extend witness, metadata/direct/external priority and unrelated-interface ambiguity; datatype public representation; Java members/hints/functional-interface conversion; AOT loaders, gen-class and direct linking; bean/cast/identical?/require/proxy APIs.",
+      "consequence": "Conformance is open and mostly explicit; current-host adapters are distinct from native syntax and CLJS behavior. Previously vague coherence is now explicitly unspecified for unrelated matching interfaces, with label retained."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "D58",
+        "D59",
+        "D60",
+        "D61"
+      ],
+      "inspected": "Multimethod vector isa?/prefer-method ambiguity example; fixed compiler generated class/field flags; proxy filtering, method forwarding and bean reflective read closures; record valAt/assoc/without, Java mutation failures and factory arity guard.",
+      "consequence": "Computed bean reads can have effects; functional indexing is not assignment. Generated final leaves do not seal an open protocol. Proxy rules do not settle every host default-method inheritance path."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "D9",
+        "D62",
+        "D63",
+        "D64"
+      ],
+      "inspected": "spec fdef relational laws, instrument versus check, test.check dependency; algo.generic operator dispatch and minimal operations; Cats protocols/explicit and dynamic contexts; JDK 21 provider registration, factories, lazy caches and failures.",
+      "consequence": "Sampled laws are not proofs; package operator names are not core arithmetic overloads; dynamic contexts do not establish constrained inference; host discovery is not a versioned plugin ABI."
+    }
+  ],
+  "gaps_and_routes": [
+    {
+      "language": "racket",
+      "ids": [
+        "F11.multiple_dispatch"
+      ],
+      "routes": [
+        "Inspected define-generics single designated receiver contract.",
+        "Inspected official Swindle overview, attempted linked barzilay.org/Swindle manual (fetch failed); targeted Swindle defmethod search returned no usable primary selection chapter."
+      ],
+      "gap": "No inspected multiple-argument applicability, precedence and ambiguity contract.",
+      "consequence": "Do not promise multi-dispatch or infer it from CLOS lineage.",
+      "next_check": "When an actual multi-type consumer exists, obtain a versioned Swindle generic/method chapter or source resolver with a two-type ambiguity witness."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "routes": [
+        "Nominal class/interface definition-time implementation checked.",
+        "define-generics defaults and actual string/wrapper examples checked; these introduce the abstraction or a wrapper, not old-type/old-interface adoption."
+      ],
+      "gap": "Identity-preserving extension of both preexisting parties is not established; inaccessible Swindle details do not resolve it.",
+      "consequence": "Keep explicit adapters/wrappers as the bounded alternative.",
+      "next_check": "Inspect a named provider's existing-interface extension operation and conflicting-extension behavior before a same-value conformance trial."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "F12.type_classes"
+      ],
+      "routes": [
+        "Receiver-table generic contract.",
+        "Algebraic Racket explicit lexical instance/minimal-member contract, which lacks type constraints."
+      ],
+      "gap": "Constraint-selected dictionary evidence is not demonstrated.",
+      "consequence": "Use explicit instances as comparison controls, not inferred-evidence semantics.",
+      "next_check": "Require a concrete constrained resolver witness and overlap rules from a selected #lang/provider."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F12.type_classes"
+      ],
+      "routes": [
+        "Protocol function maps and runtime receiver dispatch.",
+        "Cats 2.2.0 Context/Functor and with-context/bind/return dynamic-context examples."
+      ],
+      "gap": "No constraint-selected dictionary inference was established.",
+      "consequence": "Explicit/dynamic context remains a viable bounded alternative, not a type-class guarantee.",
+      "next_check": "Inspect a versioned provider's constrained selection and conflict diagnostics for an actual consumer."
+    },
+    {
+      "language": "both",
+      "ids": [
+        "F13.plugin_abi"
+      ],
+      "routes": [
+        "Racket dynamic module access plus actual FFI declarations and CS/BC C-interface split.",
+        "Clojure AOT/gen-class plus JDK 21 ServiceLoader provider contracts."
+      ],
+      "gap": "Neither route supplies a named version-negotiated plugin binary evolution, ownership and retained-state contract.",
+      "consequence": "Loading and FFI are not sufficient for a stable public plugin boundary.",
+      "next_check": "Only at a real two-provider/version consumer, select the explicit ABI and inspect compatible/incompatible-version and lifetime rules."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F14.multiple_inheritance"
+      ],
+      "routes": [
+        "gen-class/proxy/deftype/reify class APIs constrain concrete superclass selection.",
+        "Protocol reference Basics explicitly documents implementations inherited through multiple host interfaces: more-derived wins; unrelated selection is unspecified."
+      ],
+      "gap": "Partial protocol-mediated implementation inheritance is established. Host Java default-method behavior is not qualified uniformly across all class-producing facilities.",
+      "consequence": "Do not generalize protocol inheritance to multiple concrete state bases or unspecified Java default-method behavior.",
+      "next_check": "Only if a consumer needs host default methods rather than the documented protocol route, inspect its exact fixed JVM/compiler path with conflicting interfaces."
+    },
+    {
+      "language": "racket",
+      "ids": [],
+      "routes": [
+        "Initial objectclasses.html, ts-guide/typed-classes.html and racket-rerequire/index.html routes failed.",
+        "Recovered actual mzlib_class.html, ts-reference/Typed_Classes.html and reference/interactive.html sections."
+      ],
+      "gap": "Recovered documentation routing only; no semantic unknown added from a failed URL.",
+      "consequence": "Failed lookup is not absence.",
+      "next_check": "Use recovered canonical chapter links."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "owners": "Existing B3/B4/B5/B7/B9 two-provider/two-package abstraction consumer; LOG owned-codec/provider boundary",
+      "alternatives": "Free functions with explicit state versus nominal objects/protocols, explicit instance dictionaries, wrapper adapters and runtime multimethods.",
+      "falsifier": "Hold observable outputs constant, then change provider and introduce two unrelated applicable extensions: acceptance of an unintended implementation, silently changed behavior or reliance on a hidden constructor falsifies the claimed abstraction/coherence guarantee.",
+      "bounds": "No new syntax, package, privacy authority or ABI policy adopted; record dispatch and allocation costs only in a later authorized experiment."
+    },
+    {
+      "owners": "Existing B5/B6 resource/type consumers and LOG callback/state owners",
+      "alternatives": "Immutable reachable values versus shallow immutable records holding mutable references; direct member access versus bean/surrogate forwarding.",
+      "falsifier": "Mutate a retained inner component or use an effectful failing getter: any independence, exactly-once forwarding or rollback claim contradicted by the resulting value/effect trace fails.",
+      "bounds": "Structural equality, read-only views and final fields alone are not deep immutability. No runtime trace was produced here."
+    },
+    {
+      "owners": "Existing B6/B10 law/proof boundary and B3 interface consumers",
+      "alternatives": "Signatures only versus explicit boundary contracts versus finite spec-generated law checks.",
+      "falsifier": "Supply a method preserving its signature but violating the stated input/output law, and compare internal versus boundary calls; unobserved failures or assuming instrument checked :fn falsifies the claimed law coverage.",
+      "bounds": "Report property domain, generated cases, checker assumptions, callbacks and overhead separately; no proof or test success inferred."
+    },
+    {
+      "owners": "Existing B9/M4/M5/M7/MIG0 package/version migration consumers",
+      "alternatives": "Restart/versioned adapter boundary versus namespace reload/Var rebinding versus explicit delegate replacement.",
+      "falsifier": "Retain an old value and callable, enable a direct-linked call, then replace the provider/interface: if old/new behavior or an active frame is silently treated as migrated, reject the claimed reload/ABI equivalence.",
+      "bounds": "Require explicit host/compiler/version, loader authority, failure and retained-value rules; no migration mechanism selected."
+    }
+  ],
+  "preservation": {
+    "baseline_original": {
+      "path": "experiments/process-018/comparative-research-baseline-016.json",
+      "sha256": "b06c603231d85fe797ecb1b6ac7c663bd9bbb5f9d5d4878b910e2a04d57b69ea"
+    },
+    "baseline_amendment": {
+      "path": "experiments/process-018/comparative-research-baseline-016-scope-amendment.json",
+      "sha256": "40e10732c30f8d046c9679bda7e7799df017a35cc796e82e6e4f00df425be7d2"
+    },
+    "canonicalization": "SHA256 UTF-8 sorted-key compact JSON, ensure_ascii=False; expanded claims omit ids; arrays preserve order.",
+    "outside_cells": 298,
+    "original_detail_source_objects": 115,
+    "by_language": {
+      "racket": {
+        "outside_cells": 162,
+        "outside_sha256": "14f569f172d8988238af57c268db37e5ac991b283a70f3bf82a60d0f97226c8e",
+        "old_source_objects": 58,
+        "old_sources_sha256": "f8ee88ff5e9793d782900f25e92c74184523b80841d5029ce9393e664ac871ae",
+        "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231",
+        "old_sources_and_order_unchanged": true,
+        "metadata_unchanged": true
+      },
+      "clojure": {
+        "outside_cells": 136,
+        "outside_sha256": "c0c89bafac3a70487a5239840362ef5b4e2506288b0960ba87cbe3f3cb30f6b0",
+        "old_source_objects": 57,
+        "old_sources_sha256": "95721374e2a97e824694768adaf4bcb8297190d2144f201e2a078c1391088763",
+        "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e",
+        "old_sources_and_order_unchanged": true,
+        "metadata_unchanged": true
+      }
+    }
+  },
+  "owner_sha256": {
+    "research/language-matrix/details/racket.json": "f2b0e651474e64876cc8f16704e54d1b2811b6829ea51e17400801b0b8fcafe8",
+    "research/language-matrix/details/clojure.json": "273b59fee83274902ef74c324d133c408fe3bef755e38199cca204f0196102ee"
+  },
+  "admission": {
+    "json_parse": true,
+    "exact_ids_equal_question_scope": true,
+    "unique_ids_and_source_references": true,
+    "baseline_replay": true,
+    "git_diff_check": true,
+    "read_only_summary_exit_code": 0,
+    "summary_limit": "Read-only --summary admission was run; concurrent author lanes make its global live counts non-publication totals. No generator/test suite executed.",
+    "self_correction": "Before initial freeze, changed tentative Clojure multiple-inheritance absence to investigated unknown because concrete-base constraints alone do not settle host default-method behavior. Peer correction subsequently classified the explicitly documented protocol-mediated mechanism as partial.",
+    "write_scope": "Only the two owned detail files and this new receipt; all inherited notes re-read and expanded, all 12 inherited labels retained.",
+    "skills": "No available skill was triggered by documentary JSON-only editing; no Markdown or PDF artifact was created."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 22:11:25 UTC",
+    "author_admission_finished_utc": "2026-10-03 22:23:38 UTC",
+    "author_elapsed_seconds": 733,
+    "scope_hold": "Included in author interval; exact hold subinterval was not separately clocked. Scope correction occurred before edits and produced no duplicate review credit.",
+    "receipt_started_utc": "2026-10-03 22:23:38 UTC",
+    "receipt_prepared_utc": "2026-10-03 22:24:47 UTC",
+    "receipt_preparation_seconds": 69,
+    "final_hash_readback": "Reported separately in handoff after this receipt is written; not hidden inside the author interval."
+  },
+  "acceptance": {
+    "author_self_accepted": false,
+    "independent_peer_required": true,
+    "scope": "Documentary proposal only. No language execution, benchmarks, installs, generators, semantic adoption, commits or pushes."
+  },
+  "peer_requested_correction": {
+    "question_id": "clojure:F14.multiple_inheritance",
+    "change": "Unknown to partial using the already inspected S5 protocol Basics inheritance witness; more-derived interface wins and unrelated-interface selection is unspecified. Java default methods remain outside the established scope.",
+    "count_effect": "One new explicit unknown becomes a new explicit classification within this unpublished packet; not a baseline prior-unknown resolution. Final 66=48 new classifications+6 new unknowns+12 inherited; 17 partial.",
+    "preserved": "All other claims, source objects/order and owner metadata unchanged; Racket unchanged.",
+    "source_confirmation": "S5 Basics paragraphs on implement-a-protocol-on-an-interface re-read. Algebraic D68 class_core section 3.1 opening paragraph re-confirmed typing-constraint limitation; no Racket edit.",
+    "repair_started_utc": "2026-10-03 22:28:13 UTC",
+    "owner_edit_finished_utc": "2026-10-03 22:28:30 UTC",
+    "final_readback": "Receipt finalization and hashes reported separately in handoff."
+  }
+}

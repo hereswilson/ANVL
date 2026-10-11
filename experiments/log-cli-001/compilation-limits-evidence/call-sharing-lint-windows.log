@@ -1,0 +1,20 @@
+    Checking itoa v1.0.18
+    Checking memchr v2.8.3
+    Checking zmij v1.0.23
+    Checking serde_core v1.0.229
+    Checking anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Checking anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Checking anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Checking serde_json v1.0.151
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+   --> crates\anvl-ssa\tests\ssa_execution.rs:792:13
+    |
+792 |             assert_eq!(output.inout_outputs(), [changed.clone()]);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#cloned_ref_to_slice_refs
+    = note: `-D clippy::cloned-ref-to-slice-refs` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cloned_ref_to_slice_refs)]`
+
+error: could not compile `anvl-ssa` (test "ssa_execution") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

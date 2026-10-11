@@ -1,0 +1,115 @@
+{
+  "date": "2026-10-01",
+  "task": "PROCESS-018",
+  "status": "complete_scoped",
+  "request": "Yes let's combine everything to be centralized and self updating or cascading.",
+  "contract": "PROGRESS.md is a deterministic generated view, not a new status authority. Tasks, quality records, feature inventory, current LOG execution, native roadmap, proof-application portfolio and ecosystem plan retain ownership. No inferred completion percentages or approval/qualification promotion.",
+  "cascade": "Documentation RecordReview regenerates progress before recording the review snapshot. Normal checks verify bytes without writes. Existing repository CI runs focused generator tests and rejects stale progress; no background watcher, service, dependency, network, commit or push.",
+  "tests": "Literal fixture anchors for task/dependency/quality rows and copied feature/native/program rows; task additions/status changes, feature and execution changes must propagate; missing sections, malformed/duplicate IDs and invalid task status reject; modified output is stale; regeneration is deterministic; local links are rebased and missing roadmap cards remain explicit. A constant-output stub must fail the first literal task assertion before implementation.",
+  "limits": "Generates recorded facts, not a fresh test run, scientific review, task completion inference or whole-repository qualification. Existing broader PROCESS018 and LOG005 gates remain separate.",
+  "implementation": {
+    "generator": "tools/progress.ps1",
+    "generator_sha256": "66f004d7d3e35f0484560de23550833fc9902537474674872851153c4a704cd7",
+    "tests": "tools/progress.tests.ps1",
+    "tests_sha256": "16d9cb009348b88defa7fdd4d1d39d62153032fd4c746d2675a1cf56ada0aaac",
+    "design_check_sha256": "f926fddd128c5573098a29fbbb6aff8ee4db10f81c7f2ccc29d9eff64e655556",
+    "repository_check_sha256": "5cafa1989b054da59ef3c577811968d24069ac31bfe66bffa28c1508c366c06f",
+    "dashboard_sha256_at_checkpoint": "c9c822ab91eeb442a8f4a98b31ddbf62df94373c0b8f74373dac809c5bcde8f9",
+    "ownership": "Existing records remain editable owners. PROGRESS.md is their generated view; README and DESIGN link it. CONTRIBUTING owns update/review cadence. No second tracker or external service was added.",
+    "refresh": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview",
+    "preview": "pwsh -NoProfile -File tools/progress.ps1",
+    "read_only_check": "pwsh -NoProfile -File tools/design-check.ps1",
+    "ci_integration": "scripts/check.ps1 runs progress.tests.ps1 before existing design tests and the read-only design check. Existing Windows/Ubuntu CI already invokes this entry point; no workflow change or remote CI run in this slice."
+  },
+  "development_cycle": {
+    "strategy": "tdd",
+    "command": ["pwsh", "-NoProfile", "-File", "tools/progress.tests.ps1"],
+    "red": {
+      "exit_code": 1,
+      "expected_failure": "Missing literal: | [LOG-002](tasks/LOG-002.json) | in_progress |",
+      "cause": "Get-ProgressDashboard returned a constant Not implemented view. This was an assertion failure, not missing setup.",
+      "source_snapshot": "progress-evidence/red-generator.ps1",
+      "source_sha256": "29c2d4df1d2ca664489976eb9b4610023dfc1dcda3e6efb33a7879b92189ad44",
+      "test_snapshot": "progress-evidence/tests.ps1",
+      "test_sha256": "e1ba6d4cdd652cd813659a0c4213de07ac2f1b3a7d552f303876396522ec570f",
+      "log": "progress-evidence/red-windows.log",
+      "log_sha256": "d1cbe873617fe8a30b7c500fc692b5f6b7c9fbb29b11ffe7c496171449dabddf"
+    },
+    "green": {
+      "exit_code": 0,
+      "source_snapshot": "progress-evidence/green-generator.ps1",
+      "test_snapshot": "progress-evidence/green-tests.ps1",
+      "test_sha256": "114f1d92406346b7f0b703f3d1856e797edd20baac1347019330f0224ed9d32c",
+      "logs": ["progress-evidence/green-windows.log", "progress-evidence/green-ubuntu.log"],
+      "each_log_sha256": "5e1cd10e2477d2de6b4dfb06922e316eb9007e3ba7ff428e6964699b8a470dfb",
+      "test_changes": "Original literal/stale/change-propagation assertions remain. Added compound IDs, literal family counts, malformed/duplicate sections, quality identity/status checks and output/input preservation; Linux additionally checks symlink refusal. No expectation was weakened."
+    },
+    "fault_control": {
+      "mutation": "Render every task-detail row as complete instead of its actual status.",
+      "command_unchanged": true,
+      "tests_unchanged_sha256": "114f1d92406346b7f0b703f3d1856e797edd20baac1347019330f0224ed9d32c",
+      "source_snapshot": "progress-evidence/false-completion-generator.ps1",
+      "source_sha256": "0f75aad1c959d3a3f8ec95c0a4ebf7837832462406a319cb3022e80e40c86b06",
+      "exit_code": 1,
+      "expected_failure": "Missing literal: | [LOG-002](tasks/LOG-002.json) | in_progress |",
+      "log": "progress-evidence/false-completion-windows.log",
+      "log_sha256": "d1cbe873617fe8a30b7c500fc692b5f6b7c9fbb29b11ffe7c496171449dabddf",
+      "restoration": "Compared SHA256 with green-generator.ps1 before rerunning the unchanged suite; byte-identical correct generator passes (restored-windows.log). No mutation remains."
+    },
+    "final_test_follow_through": {
+      "changes": "Move Linux-only scratch fixtures from the Windows mount to native temporary storage; add dangling-output symlink rejection. Assertions and production generator remain unchanged.",
+      "snapshot": "progress-evidence/protected-output-tests.ps1",
+      "windows": "progress-evidence/protected-output-windows.log",
+      "ubuntu": "progress-evidence/dangling-output-ubuntu.log",
+      "exit_code_each": 0,
+      "each_log_sha256": "5e1cd10e2477d2de6b4dfb06922e316eb9007e3ba7ff428e6964699b8a470dfb",
+      "ubuntu_command": ["wsl", "-d", "Ubuntu", "--", "pwsh", "-NoProfile", "-File", "/mnt/c/Users/Wilson/dev/repos/AILang/tools/progress.tests.ps1"]
+    }
+  },
+  "integration": {
+    "initial_cascade": "progress-evidence/initial-cascade-windows.log",
+    "stale_control": {
+      "command": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1"],
+      "change": "Temporarily replace the generated dashboard title with a deliberate stale-output marker.",
+      "exit_code": 1,
+      "expected_failure": "stale progress dashboard",
+      "log": "progress-evidence/stale-integration-windows.log",
+      "log_sha256": "e5fad462c9aac48ee1620fd1cfe7d798d805a2d1111076966bf68bf383024442"
+    },
+    "restored_cascade": "RecordReview regenerated the original dashboard bytes; SHA256 matched the prior reviewed PROGRESS.md hash. The normal read-only design check then passed. Logs: restored-cascade-windows.log and verified-cascade-windows.log under progress-evidence.",
+    "cross_host_bytes": {
+      "command": ["wsl", "-d", "Ubuntu", "--", "pwsh", "-NoProfile", "-File", "/mnt/c/Users/Wilson/dev/repos/AILang/tools/progress.ps1", "-Verify"],
+      "exit_code": 0,
+      "log": "progress-evidence/verify-ubuntu.log",
+      "log_sha256": "9891ee8ad3af30917917c0bcac87c32a0ba098e8ed8ea0f0cbdfd51c7580fa05"
+    },
+    "existing_design_tests": {
+      "command": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"],
+      "ubuntu_prefix": ["wsl", "-d", "Ubuntu", "--"],
+      "exit_code_each": 0,
+      "scope": "Valid/deterministic snapshot, Markdown inventory/hash/order, excluded directories and 21 stale/invalid controls on both hosts; Ubuntu additionally checks case-distinct and literal-backslash filenames.",
+      "windows_log": "progress-evidence/design-tests-windows.log",
+      "windows_log_sha256": "ec7c67f352cf08baa4cbb28276c3f0460f5cfbb0bbe359bfd982678a944f2ede",
+      "ubuntu_log": "progress-evidence/design-tests-ubuntu.log",
+      "ubuntu_log_sha256": "039326074a059635283f8d0d01f2ad3e78c243c86e010f676e5b7129721a2359"
+    },
+    "metadata": "tools/schema-check.ps1 and tools/development-check.ps1 both exit 0 on Windows; schemas-windows.log and development-windows.log retain output. These checks do not qualify the broader task.",
+    "dashboard_review": {
+      "task_cards": 83,
+      "feature_rows": 34,
+      "native_roadmap_slices": 7,
+      "proof_program_directions": 13,
+      "local_link_occurrences_resolved": 151,
+      "log": "progress-evidence/dashboard-review.log",
+      "log_sha256": "49ccf95440f068313de52ab581150a5ef6274dcbb973964f9ae58da85c81311f",
+      "limits": "Dated counts and file-link existence, not feature parity, all-path coverage, web-link validation, rendered UI audit or readiness percentages. Current LOG section is copied without historical sections; source dates and qualification limits are preserved."
+    }
+  },
+  "iteration_notes": [
+    "The first implemented fixture run caught a newly created native task link being incorrectly rebased relative to the proposal. Rebase source cells first, then insert the root-relative task link; unchanged assertion subsequently passes.",
+    "The first real-repository preview rejected existing compound ID M1-CLOSE-001. Added a literal compound-ID fixture, reproduced its rejection, then corrected task/dependency ID validation to accept existing multi-component IDs.",
+    "Initial WSL lookup was denied by the read-only execution sandbox before tests ran. Scoped execution permission allowed the actual Ubuntu runs; this is environment setup, not behavioral red.",
+    "The initial Ubuntu fixture run passed but incurred repeated Windows-mount I/O. The final suite uses native Linux temporary storage and passes both output-link controls. No performance superiority claim or fixed timing threshold is made.",
+    "No full scripts/check.ps1/compiler aggregate, benchmark, fresh runtime qualification or remote CI run was attempted. Prior current-input qualification blockers remain with their existing owners; documentation refresh does not repair those."
+  ]
+}

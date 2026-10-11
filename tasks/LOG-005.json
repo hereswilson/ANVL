@@ -1,0 +1,67 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "planned",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "REPRO-001"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "LOG-005",
+  "objective": "Qualify useful source-written log analysis and publish reproducible results and native handoff.",
+  "non_goals": [
+    "No automatic approval of new source rules, public ABI, host grants or stable runtime profiles.",
+    "No duplicate compiler, host-side application logic, commit, push, release claim or unrelated PDF access."
+  ],
+  "depends_on": [
+    "LOG-004"
+  ],
+  "allowed_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "supply-chain/sbom.spdx.json",
+    "crates/anvl-native/**",
+    "tasks/M3-*.json",
+    "evidence/agent/M3-*.json",
+    "evidence/quality/M3-*.json",
+    "experiments/native-backend-001/**",
+    "tasks/LOG-*.json",
+    "evidence/agent/LOG-*.json",
+    "experiments/log-cli-001/**",
+    "examples/log-analysis/**",
+    "DESIGN.md",
+    "design-review.json",
+    "README.md",
+    "crates/anvl-elaborate/**",
+    "crates/anvl-runtime/**",
+    "crates/anvl-ssa/**",
+    "crates/anvl-wasm/**",
+    "crates/anvl-host/**"
+  ],
+  "acceptance": [
+    "Clean Windows/Ubuntu commands, real command-line acceptance, hostile fixtures and measured stream-memory behavior pass.",
+    "Report reference/SSA/available portable coverage explicitly; unsupported native paths are not passed.",
+    "Revisit deferred production-limit tuning with complete real workloads before CLI qualification: measure compiler-stage capacity, runtime work, physical memory and deadline enforcement before proposing stable profiles. Revisit earlier only for a reproducible capacity failure, unsafe resource use or a changed trust boundary; diagnose the cause before requesting any policy/API change. Existing defaults and safeguards remain in force; diagnostic overrides are not production qualification.",
+    "Record independent results, timing/memory/artifact metrics, full repository gate and limitations; no claim of production release."
+  ],
+  "required_outputs": [
+    "experiments/log-cli-001/plan.md",
+    "experiments/log-cli-001/results.json",
+    "examples/log-analysis"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Capture real failing behavior tests, implement the smallest approved capability, rerun and retain negative controls and reproducible logs."
+  }
+}

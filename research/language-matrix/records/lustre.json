@@ -1,0 +1,310 @@
+{
+  "id": "lustre",
+  "name": "Lustre",
+  "version_scope": "Lustre V4 tutorial (2002/revised 2007), V6 reference v6.112.1 (2025 cover), and Vélus selected verified subset; not interchangeable implementations.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Lustre V4 tutorial",
+      "url": "https://www-verimag.imag.fr/DIST-TOOLS/SYNCHRONE/lustre-v4/distrib/lustre_tutorial.pdf",
+      "inspected": "Synchronous streams, pre/initialization, clocks, nodes and static structures.",
+      "limits": "Historical V4; not all V6 or industrial variants."
+    },
+    {
+      "id": "S2",
+      "title": "Lustre V6 reference",
+      "url": "https://www-verimag.imag.fr/DIST-TOOLS/SYNCHRONE/lustre-v6/doc/lv6-ref-man.pdf",
+      "inspected": "Data types, expressions, clocks, iterators, packages and parameterized models.",
+      "limits": "V6 reference not Vélus feature-completeness evidence."
+    },
+    {
+      "id": "S3",
+      "title": "Vélus compiler structure",
+      "url": "https://velus.inria.fr/compiler.html",
+      "inspected": "Intermediate languages, trace-preserving transformations and Clight/CompCert boundary.",
+      "limits": "Proofs apply to specified models/passes."
+    },
+    {
+      "id": "S4",
+      "title": "Vélus repository",
+      "url": "https://github.com/INRIA/velus",
+      "inspected": "Supported pipeline, build context and simulation/verified wrapper distinctions.",
+      "limits": "No local build or proof checking."
+    },
+    {
+      "id": "S5",
+      "title": "Verified Lustre compiler paper",
+      "url": "https://www.di.ens.fr/~pouzet/bib/pldi2017.pdf",
+      "inspected": "2017 stream semantics, normalization/scheduling, imperative translation and proof boundary.",
+      "limits": "Historical selected subset, not proof of every current language/tool."
+    },
+    {
+      "id": "S6",
+      "title": "Inherited Lustre review",
+      "url": "../../languages/lustre.md",
+      "inspected": "2026-09-29 clock/reset and transition-system comparisons.",
+      "limits": "Local host witnesses were not a Lustre execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Equations, arithmetic and conditional expressions.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Stream recurrence/array iteration, not imperative early exits.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tuples/records/enumerations; ADT breadth differs.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Static arrays, not dynamic map/heap collections.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "unknown",
+      "note": "General Unicode/text ecosystem not established.",
+      "sources": []
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Boolean/integer/real types; machine precision implementation-dependent.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Static higher-order node parameters/iterators.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Streams/iterators, not demand-driven generators.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Node inputs/static parameters; optional calls unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Nodes and packages encapsulate state.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "absent",
+      "note": "No object-method/property model in reference grammar.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Parameterized models, not class interfaces.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "absent",
+      "note": "Static node topology, not runtime plugin dispatch.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "No class hierarchy in reference grammar.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Parameterized models/static size specialization.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Clocked absence, not nullable pointer semantics.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Clock/type checking and static sizes; dependent types unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Packages/models and imports.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "not_applicable",
+      "note": "Stream equations do not expose mutable pointer aliases.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "not_applicable",
+      "note": "Static node state; host resource cleanup separate.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F21": {
+      "support": "not_applicable",
+      "note": "No general cyclic heap in selected synchronous model.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Generated host code; low-level operations external.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Assertions/invalid-program rejection, not general exceptions.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Clock/causality constraints and external verification.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "not_applicable",
+      "note": "Synchronous ticks, not asynchronous task/cancel model.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Logical concurrency, not OS threads/actors.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Node reset/history, not durable distributed recovery.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Static instantiation/iteration; macros unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "absent",
+      "note": "Runtime reflection absent from reference grammar.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F30": {
+      "support": "not_applicable",
+      "note": "Application I/O supplied by environment/host wrapper.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Language packages; ecosystem resolution unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Compiler, simulator and proof-oriented pipeline.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Imperative/Clight/native lowering for supported subset.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Checked agent repair workflow not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Model reactive systems as clocked stream equations, separating logical tick behavior from physical scheduling [S1,S2].",
+    "implementation": "Vélus lowers through explicitly modeled intermediate languages to Clight and CompCert; proofs preserve input/output traces under each pass's assumptions [S3,S5].",
+    "strengths": "Explicit initialization, clocks and state history provide independent transition oracles; static structure supports analyzable resource use [S1,S5].",
+    "tradeoffs": "Logical synchrony assumes the environment can meet deadlines. Dynamic topology, arbitrary services and general heap structures belong elsewhere; verified lowering still has a bounded trusted interface [S2,S3,S5].",
+    "boundary": "Worked case: an absent subclock event is not false data; initialization applies at the first active tick of that stream. A proof of the step function does not certify an unverified simulation wrapper, hardware deadline or sensor specification [S1,S4,S5].",
+    "alternatives": "Compare explicit state transitions, event reducers and clocked dataflow. A small internal reactive profile may capture the benefit without turning ANVL into a synchronous-only language [S6].",
+    "anvl_action": "F24/F26/F27/F33 route B5/B6/B7/B10; reuse recovery/transition and historical-dataflow owners. Do not advertise reset as distributed self-stabilization [S6].",
+    "experiment": "Proposed B5/B10: first tick, delayed activation, reset priority, missing events and causality cycles; compare independent traces with generated code. Include a faulty wrapper to test proof-boundary reporting [S6].",
+    "ai_native": "B8/P02 can expose state/clock summaries and reject stale transition assumptions. Formal translation evidence helps constrain an agent, but cannot choose the correct application specification [S3,S5].",
+    "open_questions": "No proof checker or compiler ran in this pass. Exact target timing, industrial-tool coverage, package ecosystem and AI outcomes remain outside this bounded documentary review [S4,S5]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

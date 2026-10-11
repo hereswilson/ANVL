@@ -1,0 +1,620 @@
+{
+  "id": "swift-kotlin-delivery-ai-review-021",
+  "checkpoint": "021",
+  "reviewed_on": "2026-10-04",
+  "status": "author_proposal_pending_independent_review",
+  "scope": {
+    "languages": [
+      "swift",
+      "kotlin"
+    ],
+    "families": [
+      "F31",
+      "F32",
+      "F33",
+      "F34"
+    ],
+    "exact_question_ids": [
+      "F31.artifact_integrity",
+      "F31.build_sandbox",
+      "F31.lockfile",
+      "F31.offline_build",
+      "F31.package_manager",
+      "F31.reproducible_build",
+      "F31.vulnerability_audit",
+      "F31.workspace",
+      "F32.debugger",
+      "F32.formatter",
+      "F32.fuzzing",
+      "F32.incremental_compilation",
+      "F32.language_server",
+      "F32.linter",
+      "F32.profiler",
+      "F32.property_testing",
+      "F32.repl",
+      "F32.structured_diagnostics",
+      "F32.test_runner",
+      "F33.aot_native",
+      "F33.bytecode_vm",
+      "F33.c_abi",
+      "F33.cross_compile",
+      "F33.embedding",
+      "F33.gpu",
+      "F33.interpreter",
+      "F33.jit",
+      "F33.static_binary",
+      "F33.wasm",
+      "F34.ai_task_evaluation",
+      "F34.authority_separation",
+      "F34.bounded_context",
+      "F34.freshness_checks",
+      "F34.provider_independence",
+      "F34.recovery",
+      "F34.replayable_evidence",
+      "F34.semantic_edits",
+      "F34.stable_identity",
+      "F34.transactional_edits"
+    ],
+    "questions_per_language": 39,
+    "total_question_language_pairs": 78,
+    "scope_confirmation": "Before edits, baseline021 and both owner byte hashes matched, exact 39 IDs matched frozen questions, and prior accepted Swift/Kotlin F01-F30 scopes had no overlap. All inherited entries were freshly examined; no F01-F30 re-review credit.",
+    "partition": {
+      "new_classifications": 66,
+      "new_explicit_classifications": 65,
+      "new_investigated_unknowns": 9,
+      "inherited_classifications_revalidated": 3,
+      "prior_unknown_resolutions": 1,
+      "inherited_label_corrections": 0
+    },
+    "per_language": {
+      "swift": {
+        "questions": 39,
+        "new_classified_ids": [
+          "F31.artifact_integrity",
+          "F31.build_sandbox",
+          "F31.lockfile",
+          "F31.reproducible_build",
+          "F31.vulnerability_audit",
+          "F31.workspace",
+          "F32.debugger",
+          "F32.formatter",
+          "F32.fuzzing",
+          "F32.incremental_compilation",
+          "F32.language_server",
+          "F32.linter",
+          "F32.profiler",
+          "F32.property_testing",
+          "F32.repl",
+          "F32.structured_diagnostics",
+          "F32.test_runner",
+          "F33.aot_native",
+          "F33.bytecode_vm",
+          "F33.c_abi",
+          "F33.cross_compile",
+          "F33.embedding",
+          "F33.gpu",
+          "F33.interpreter",
+          "F33.jit",
+          "F33.static_binary",
+          "F33.wasm",
+          "F34.authority_separation",
+          "F34.freshness_checks",
+          "F34.provider_independence",
+          "F34.replayable_evidence",
+          "F34.semantic_edits",
+          "F34.stable_identity"
+        ],
+        "new_unknown_ids": [
+          "F31.offline_build",
+          "F34.ai_task_evaluation",
+          "F34.bounded_context",
+          "F34.recovery",
+          "F34.transactional_edits"
+        ],
+        "inherited_classified_ids": [
+          "F31.package_manager"
+        ],
+        "prior_unknown_resolutions": [
+          "F34.semantic_edits"
+        ],
+        "support_counts": {
+          "tooling": 24,
+          "partial": 8,
+          "unknown": 5,
+          "third_party": 1,
+          "language": 1
+        }
+      },
+      "kotlin": {
+        "questions": 39,
+        "new_classified_ids": [
+          "F31.lockfile",
+          "F31.offline_build",
+          "F31.reproducible_build",
+          "F31.vulnerability_audit",
+          "F31.workspace",
+          "F32.debugger",
+          "F32.formatter",
+          "F32.fuzzing",
+          "F32.incremental_compilation",
+          "F32.language_server",
+          "F32.linter",
+          "F32.profiler",
+          "F32.property_testing",
+          "F32.repl",
+          "F32.structured_diagnostics",
+          "F32.test_runner",
+          "F33.aot_native",
+          "F33.bytecode_vm",
+          "F33.c_abi",
+          "F33.cross_compile",
+          "F33.embedding",
+          "F33.gpu",
+          "F33.interpreter",
+          "F33.jit",
+          "F33.static_binary",
+          "F33.wasm",
+          "F34.authority_separation",
+          "F34.bounded_context",
+          "F34.freshness_checks",
+          "F34.provider_independence",
+          "F34.replayable_evidence",
+          "F34.semantic_edits",
+          "F34.stable_identity"
+        ],
+        "new_unknown_ids": [
+          "F31.build_sandbox",
+          "F34.ai_task_evaluation",
+          "F34.recovery",
+          "F34.transactional_edits"
+        ],
+        "inherited_classified_ids": [
+          "F31.artifact_integrity",
+          "F31.package_manager"
+        ],
+        "prior_unknown_resolutions": [],
+        "support_counts": {
+          "tooling": 22,
+          "partial": 9,
+          "unknown": 4,
+          "third_party": 2,
+          "platform_api": 2
+        }
+      }
+    },
+    "inherited_scope_refinement": "Swift package manager and Kotlin package manager/artifact integrity remain tooling. Swift semantic_edits changes inherited unknown to partial because actual SourceKit-LSP rename/refactoring and its validation limits were inspected; the resolution is included once in new_classifications, not added again."
+  },
+  "timing": {
+    "started_utc": "2026-10-04 00:37:12 UTC",
+    "content_freeze_utc": "2026-10-04 00:53:58 UTC",
+    "receipt_prepared_utc": "2026-10-04 00:55:01 UTC",
+    "author_research_and_owner_seconds": 1006,
+    "receipt_and_admission_seconds": 63,
+    "total_through_receipt_preparation_seconds": 1069,
+    "boundary": "Observed wall intervals include source routes, drafting, two failed apply_patch attempts and successful minimal patches, source deduplication and read-only admission. Receipt writing/hash/handoff overhead is reported separately to coordinator; no performance speedup claim."
+  },
+  "method": {
+    "instructions": "Matrix README, current campaign, exact question wording, current record/detail sources and immutable full-field baseline021 were inspected. All 78 exact pairs considered independently, including inherited cells. This is documentary research, not executable qualification or adoption.",
+    "layers": "Compiler/language exports, native/Wasm/VM targets, bundled tooling, external providers and host policy are distinct. Runtime inclusion is not fully static linking; lock resolution is not trusted bytes; process isolation is not a sandbox; compiler/index identities are not durable authority.",
+    "source_limits": "Selected relevant primary API/design/implementation sections, not complete source audits. Rolling main/current pages are dated 2026-10-04 snapshots, not commit-pinned installed artifacts. Swift 6.3 @c, Swift 6.4 SDKs, Swift 6 testing, Gradle 9.8/current, Kotlin 2.4.20 examples, IDEA 2026.2, Kotest 6.2 and Java SE21 HotSpot are separately scoped. Historical path-remapping discussion and versioned benchmark papers are not current tool guarantees.",
+    "counterevidence": [
+      "SwiftPM TOFU and strict/warning signing choices versus trusted bootstrap; Gradle arbitrary build authority and optimistic verification bootstrap versus confinement.",
+      "SourceKit-LSP stale-index/local fallback and skipped mismatches versus whole-project checked acceptance; IntelliJ PSI can construct malformed trees and command undo is not expected-state atomic commit.",
+      "WasmKit is an actual IR interpreter; Swift immediate execution is JIT. HotSpot -Xint and mixed execution are provider modes, not Kotlin semantics. GPU evidence is Metal source or KSL DSL, not unrestricted source offload.",
+      "SwiftEval and Kotlin ML Pack provide correctness evidence but do not satisfy the inspected correctness-plus-measured-agent-cost conjunction. Configuration-driven approval and cache reset do not prove non-bypassable authority or tested bounded recovery."
+    ]
+  },
+  "source_accounting": {
+    "swift": {
+      "cited_source_ids": [
+        "D100",
+        "D207",
+        "D208",
+        "D209",
+        "D210",
+        "D211",
+        "D212",
+        "D213",
+        "D214",
+        "D215",
+        "D216",
+        "D217",
+        "D218",
+        "D219",
+        "D220",
+        "D221",
+        "D222",
+        "D223",
+        "D224",
+        "D225",
+        "D226",
+        "D227",
+        "D228",
+        "D229",
+        "D230",
+        "D231",
+        "D232",
+        "D233",
+        "D234",
+        "D235",
+        "D236",
+        "D237",
+        "D238"
+      ],
+      "cited_source_count": 33,
+      "new_source_ids": [
+        "D207",
+        "D208",
+        "D209",
+        "D210",
+        "D211",
+        "D212",
+        "D213",
+        "D214",
+        "D215",
+        "D216",
+        "D217",
+        "D218",
+        "D219",
+        "D220",
+        "D221",
+        "D222",
+        "D223",
+        "D224",
+        "D225",
+        "D226",
+        "D227",
+        "D228",
+        "D229",
+        "D230",
+        "D231",
+        "D232",
+        "D233",
+        "D234",
+        "D235",
+        "D236",
+        "D237",
+        "D238"
+      ],
+      "new_source_count": 32,
+      "reused_source_ids": [
+        "D100"
+      ],
+      "old_source_objects_preserved": 206,
+      "final_detail_source_count": 238
+    },
+    "kotlin": {
+      "cited_source_ids": [
+        "D102",
+        "D116",
+        "D127",
+        "D160",
+        "D216",
+        "D217",
+        "D218",
+        "D219",
+        "D220",
+        "D221",
+        "D222",
+        "D223",
+        "D224",
+        "D225",
+        "D227",
+        "D229",
+        "D230",
+        "D231",
+        "D232",
+        "D233",
+        "D234",
+        "D235",
+        "D236",
+        "D237",
+        "D238",
+        "D239",
+        "D240",
+        "S13",
+        "S8"
+      ],
+      "cited_source_count": 29,
+      "new_source_ids": [
+        "D216",
+        "D217",
+        "D218",
+        "D219",
+        "D220",
+        "D221",
+        "D222",
+        "D223",
+        "D224",
+        "D225",
+        "D227",
+        "D229",
+        "D230",
+        "D231",
+        "D232",
+        "D233",
+        "D234",
+        "D235",
+        "D236",
+        "D237",
+        "D238",
+        "D239",
+        "D240"
+      ],
+      "new_source_count": 23,
+      "reused_source_ids": [
+        "D102",
+        "D116",
+        "D127",
+        "D160",
+        "S13",
+        "S8"
+      ],
+      "old_source_objects_preserved": 215,
+      "final_detail_source_count": 238
+    },
+    "total_cited_source_ids": 62,
+    "distinct_cited_urls": 62,
+    "new_detail_sources": 55,
+    "reused_existing_source_ids": 7,
+    "fresh_reuse_sections": {
+      "swift_D100": "Compiler architecture AST/semantic checking -> SIL -> LLVM -> machine output.",
+      "kotlin_S8": "Gradle integration: dependency/build/package workflow.",
+      "kotlin_S13": "Verification trust bootstrap, checksum/signature policy and limits.",
+      "kotlin_D160": "Build-script authority, isolation guidance and reproducible archive/toolchain inputs.",
+      "kotlin_D102": "Kotest current 6.2 property-testing setup/generation, separately supplemented by D227 shrinking.",
+      "kotlin_D116": "Current compiler target/runtime packaging flags, -Xrepl and internal diagnostic names.",
+      "kotlin_D127": "Native final-binary versus klib host/target support table."
+    },
+    "inspection_groups": [
+      {
+        "families": [
+          "F31"
+        ],
+        "focus": "Resolution replay, trusted bytes, plugin/host authority, offline versus resolution-only controls, advisory coverage and explicit reproduction inputs."
+      },
+      {
+        "families": [
+          "F32"
+        ],
+        "focus": "Named tooling contracts, discovery/shrinking/feedback, structured location/code limits, index/invalidation and measured versus available tools."
+      },
+      {
+        "families": [
+          "F33"
+        ],
+        "focus": "Compiler pipeline and concrete C export, SDK, WasmKit, HotSpot, Metal/KSL provider boundaries; host/target and remaining runtime/system dependencies."
+      },
+      {
+        "families": [
+          "F34"
+        ],
+        "focus": "Actual rename, symbol pointers/lifetimes and agent tool interfaces; separate conditional atomicity, context bounds, admission/replay/recovery and task study costs."
+      }
+    ],
+    "bounded_route_failures": "A guessed Swift package-security route and old driver Options.td route failed; current registry usage and Options.swift bodies supplied evidence. Guessed Swift USRGeneration and Kotlin MessageCollector raw paths failed; no negative feature claim derives from them. SourceKit-LSP recovery-test search/fetch did not establish the stronger tested-fault contract. Apple external-agent article used indexed official body where direct HTML body extraction failed."
+  },
+  "unresolved": [
+    {
+      "language": "swift",
+      "ids": [
+        "F31.offline_build"
+      ],
+      "routes": [
+        "D209 build flags",
+        "D211 plugin sandbox"
+      ],
+      "gap": "No whole-build network denial contract.",
+      "consequence": "FORGE hermeticity cannot follow from forced pins or skipped updates.",
+      "next_check": "Pinned host network-denial policy with missing-cache and plugin-network faults."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F31.build_sandbox"
+      ],
+      "routes": [
+        "D160 build security/isolated-host recommendation",
+        "D217 dependency cache/offline controls"
+      ],
+      "gap": "No inspected enforcement of all undeclared authority/inputs.",
+      "consequence": "Dependency installation/building remains a trust decision.",
+      "next_check": "Concrete host confinement policy and denied read/network test witness."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F34.transactional_edits"
+      ],
+      "routes": [
+        "D232 actual rename edit construction",
+        "D233 refactoring workflow"
+      ],
+      "gap": "No atomic expected-workspace-version commit.",
+      "consequence": "FORGE must retain its own admission/rollback oracle.",
+      "next_check": "Named client apply implementation and stale-version/partial-write cases."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F34.bounded_context"
+      ],
+      "routes": [
+        "D234 project-agent access",
+        "D216 index service scope"
+      ],
+      "gap": "No inspected relevant-context bound plus completeness/truncation contract.",
+      "consequence": "M1E context budgets cannot be equated.",
+      "next_check": "Concrete MCP schema and oversized-query behavior."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "routes": [
+        "D237 controlled correctness study",
+        "D235 agent-tool documentation"
+      ],
+      "gap": "Measured correctness-plus-agent-cost conjunction not established.",
+      "consequence": "No productivity or cost advantage accepted.",
+      "next_check": "M1E matched workload with independently scored correctness and generation/tool/time cost."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "routes": [
+        "D240 Kotlin ML Pack methods/results",
+        "D223 tool documentation"
+      ],
+      "gap": "Timeout threshold and correctness outcomes do not establish measured agent cost.",
+      "consequence": "No task efficiency comparison accepted.",
+      "next_check": "Matched task study with recorded cost accounting."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F34.recovery"
+      ],
+      "routes": [
+        "D216 build/index refresh",
+        "D238 restart/index configuration",
+        "Targeted primary recovery-test route, without established witness"
+      ],
+      "gap": "No inspected tested bounded interrupted/corrupt-state model.",
+      "consequence": "Restart advice cannot qualify FORGE recovery.",
+      "next_check": "Provider fault test with fresh-state oracle and recovery budget."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F34.transactional_edits"
+      ],
+      "routes": [
+        "D223 agent edits",
+        "D237 document commands/undo"
+      ],
+      "gap": "Expected-state atomic commit not established.",
+      "consequence": "Undo grouping cannot replace FORGE admission.",
+      "next_check": "Conditional-write implementation and fault tests."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F34.recovery"
+      ],
+      "routes": [
+        "D239 cache reset instructions",
+        "D220 compiler cache behavior"
+      ],
+      "gap": "No inspected fault-model test establishes recovery bound.",
+      "consequence": "Manual rebuilding does not qualify interrupted agent state.",
+      "next_check": "Named interruption/corruption tests versus clean rebuild."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "B9 / FORGE dependency and build workflow",
+      "baseline": "A manually pinned clean build of the same small package; compare SwiftPM/Gradle resolution and external host isolation as alternatives, not selected dependencies.",
+      "independent_oracle": "Expected dependency bytes, declared input manifest and known output hashes prepared independently of the agent.",
+      "faults": "Tampered bootstrap artifact, missing offline cache, plugin network/undeclared read, path/JDK/SDK drift.",
+      "metrics": "Success/failure accuracy, network attempts, undeclared reads, output hash equality, cold/warm time and retained bytes.",
+      "falsifier": "Any undeclared access or output drift under claimed fixed inputs defeats the proposed hermetic/reproducible scope."
+    },
+    {
+      "consumer": "B8 / FORGE semantic edit and recovery",
+      "baseline": "Manual checked rename plus full clean compilation/tests versus source-text replacement; fresh snapshot remains the independent control.",
+      "independent_oracle": "Hand-enumerated declarations/references and expected diagnostics, not the same index that proposes edits.",
+      "faults": "Stale index, renamed/deleted symbol, concurrent edit, truncated context, partial write, interrupted cache update.",
+      "metrics": "Incorrect/skipped edits, stale accepts, bounded context omissions, time-to-correct-result and recovery work.",
+      "falsifier": "A stale or partial proposal accepted as one atomic transaction, or missing references reported complete, defeats the stronger AI/tool contract."
+    },
+    {
+      "consumer": "B7 / B10 delivery and native boundary",
+      "baseline": "Minimal C host and equivalent manually built target artifact, with explicit runtime/system dependency manifest.",
+      "independent_oracle": "Known host-call results, exported ABI inspection and separately authorized target execution; cross-compile success alone is insufficient.",
+      "faults": "Wrong SDK/host, dynamic-only dependency, unsupported GPU backend or Wasm import, leaked exported handle.",
+      "metrics": "Artifact/dependency size, cold start, boundary allocation/cleanup and target qualification failures.",
+      "falsifier": "Undeclared runtime dependency or an unsupported target reported qualified rejects the claimed delivery scope."
+    },
+    {
+      "consumer": "M1E / B8 agent task comparison",
+      "baseline": "Same frozen tasks, source revisions, tools, context budgets and manual/no-agent control; generic model availability is not the alternative's result.",
+      "independent_oracle": "Held-out expected outputs and fault cases authored separately from both generated patch and its tests.",
+      "faults": "Context truncation, approval bypass, stale evidence, wrong symbol restoration, interrupted derived state.",
+      "metrics": "Correctness, full generation/tool/time cost, retries, retained evidence and authority violations.",
+      "falsifier": "Higher pass rate without matched cost/authority accounting, or reruns using changed inputs, cannot establish the proposed advantage."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-021.json",
+      "sha256": "2b8157b19f128ee95e8a08d5c176c748676eae0b8b0e479f83210217ecf2bd07"
+    },
+    "canonicalization": "Every non-ids claim field is expanded per exact ID; recursively ordinal-keyed compact UTF-8 JSON SHA256, ordered arrays. All 652 outside cells, 421 old source objects/order and both captured metadata objects replay-match. Baseline unchanged.",
+    "owners": {
+      "kotlin": {
+        "outside_count": 326,
+        "old_sources": 215,
+        "ids_match": true,
+        "outside_match": true,
+        "baseline_ids_match": true,
+        "before_sha256": "83b8790845c7c8ce3449232af5519089ce763e16d179c56db3b569893c7700a6",
+        "source_order_match": true,
+        "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+        "bad_refs": [],
+        "sources_match": true,
+        "metadata_match": true,
+        "count": 39,
+        "sha256": "c38f8f797ead878306a2596778cc597fcfd72c5c44d7debb4332e1c0ee154c99",
+        "sources_sha256": "a9566e151a0466e3838687ca568b40479ae114692dd3ddf44f1883944faa02ba",
+        "outside_sha256": "420224a9759fbbe52c61bffd3a14fb079d1e766eb177be696bee3fabf52988ab"
+      },
+      "swift": {
+        "outside_count": 326,
+        "old_sources": 206,
+        "ids_match": true,
+        "outside_match": true,
+        "baseline_ids_match": true,
+        "before_sha256": "123212e73bbb99af1a405044151360d75bb7fd48609ebd6e888c622c73978cf4",
+        "source_order_match": true,
+        "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+        "bad_refs": [],
+        "sources_match": true,
+        "metadata_match": true,
+        "count": 39,
+        "sha256": "721fcedc64ef427abd060ba921aa646387a04a11b8a0e732de46015ee2fbcda6",
+        "sources_sha256": "abf8ab9855cd309cdb0d83904f623f7793756aee919477914a3e14c985bb6fff",
+        "outside_sha256": "80f167049a8ac0a3a5a8521e5bc93561f2d136ca0523ee5e4be999a06effedc9"
+      }
+    }
+  },
+  "author_repairs": [
+    {
+      "started_utc": "2026-10-04 00:57:26 UTC",
+      "content_finished_utc": "2026-10-04 00:57:32 UTC",
+      "receipt_prepared_utc": "2026-10-04 00:57:47 UTC",
+      "scope": "Kotlin F32.debugger note only: replace unsupported expiry terminology with stopped/unavailable sessions. Fresh D223 sessionId/status sections distinguish stopped, timed-out and disappeared sessions. Label/count/references/source objects unchanged.",
+      "content_seconds": 6,
+      "prior_kotlin_sha256": "39da01cf437bb2981d7cb11f75c3417e17a56cfdd1961b2e946c8a6f80ae6c3d",
+      "final_kotlin_sha256": "c38f8f797ead878306a2596778cc597fcfd72c5c44d7debb4332e1c0ee154c99",
+      "peer_status": "pending_independent_delta_readback"
+    }
+  ],
+  "checks_performed": [
+    "JSON parse, exactly39 unique scoped IDs each, frozen taxonomy equality, no duplicate expanded IDs, no unresolved source references.",
+    "Full-field outside/source-order/metadata digest replay against immutable021; current source URL reuse checked and two redundant proposed entries removed in favor of existing IDs.",
+    "Bundled Python -B tools/language_matrix.py --summary passed as structural read-only admission; no generation or runtime tests."
+  ],
+  "peer_review": {
+    "status": "pending",
+    "reviewer": "campaign_c_cpp_control_005",
+    "limits": "Author proposal is not self-accepted; independent peer must inspect all78 exact pairs and consequence-selected primary sections."
+  },
+  "input_sha256": {
+    "research/language-matrix/details/swift.json": "721fcedc64ef427abd060ba921aa646387a04a11b8a0e732de46015ee2fbcda6",
+    "research/language-matrix/details/kotlin.json": "c38f8f797ead878306a2596778cc597fcfd72c5c44d7debb4332e1c0ee154c99"
+  }
+}

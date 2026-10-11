@@ -1,0 +1,11 @@
+Group: size288, align8, strideNone, metadata7
+ServiceKey: size272, align8, strideNone, metadata5
+SelectedRecord: size288, align8, strideNone, metadata8
+FoldResult: size16, align8, strideNone, metadata3
+Decimal: size16, align8, strideNone, metadata3
+groups: size1179648, align8, strideSome(288), metadata8
+order: size32768, align8, strideSome(8), metadata2
+line: size65536, align1, strideSome(1), metadata2
+chunk: size4096, align1, strideSome(1), metadata2
+bytes: size256, align1, strideSome(1), metadata2
+41 actual-source functions admitted; four LLVM layout probes ready, not ANVL aggregate execution.

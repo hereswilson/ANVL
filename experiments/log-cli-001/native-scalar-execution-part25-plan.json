@@ -1,0 +1,26 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part25",
+  "state": "frozen_before_source_emitter_implementation",
+  "previous_goal_turn": "progress: closed pinned tool adapter, scalar transport, eight new codec tests and two caught scalar faults;22 checks Windows/24 Ubuntu; source-native execution still missing. Auxiliary matrix snapshot write failed, direct delivery views refreshed. Not an implementation blocker.",
+  "need": "First actual ANVL-source native vertical: qualify private SysV entry/caller and source-bound scalar control-flow before checked arithmetic/aggregate/host implementation for LOG005.",
+  "owner": "main implementer; bounded read-only review",
+  "decision": "Reuse admitted SSA and the typed tool adapter to emit constants/copies/drops/jumps/branches/returns. Use LLVM phi nodes and one generated trampoline per SSA edge to preserve distinct edge arguments even when edges share a target. Explicitly reject all unsupported operations/types; no speculative general backend framework.",
+  "reuse": ["experiments/log-cli-001/native-delivery-plan.md", "experiments/log-cli-001/native-toolchain-part23-results.json", "experiments/log-cli-001/native-scalar-contract-part24-results.json", "experiments/native-backend-001/native.py", "experiments/native-backend-001/start.s"],
+  "research": {"source": "https://llvm.org/docs/LangRef.html", "checked": "2026-10-06", "sections": ["Calling Conventions", "phi Instruction", "br Instruction"], "lesson": "Default C calling convention must match target caller; phi incoming values are paired with predecessor blocks and precede other instructions; conditional br requires i1. Generated edge trampolines preserve SSA edge identity before optimization.", "limit": "Current official reference is specification guidance, not proof of LLVM23 behavior. Actual pinned O0/O2 checks remain required."},
+  "alternatives_counterevidence": "Using only predecessor blocks can lose distinct SSA edges to the same target. Reimplementing the experiment containment/process framework or routing through old u8/top-bit transport is unnecessary and incorrect for full u64. Fresh emitted text/LLVM verification alone cannot show source correctness. The existing Python supervisor is experimental, not the production native launcher.",
+  "workload": {
+    "source": "module main; fn main(a: u64, choose: bool, byte: u8) -> u64 { var go = choose; var selected = 42_u64; while go { selected = a; go = false; }; if choose { selected } else { 42_u64 } }",
+    "pre_execution_amendment": "Before any native execution, make loop-carried selected value observable; the original go-only loop could be removed without changing returns. Literal expected outputs remain unchanged. No benchmark or existing native result used to choose this amendment.",
+    "valid_rows": [[18446744073709551615,1,255],[18446744073709551615,0,0],[0,1,1],[4294967296,1,127]],
+    "literal_valid_outputs": [[0,18446744073709551615,0],[0,42,0],[0,0,0],[0,4294967296,0]],
+    "invalid_rows": [[7,2,0],[7,1,256]],
+    "literal_invalid_output": [2,0,0],
+    "controls": "Compile valid-but-wrong branch-to-false and bool-guard-widened artifacts at O2; independently expected rows must reject each. Candidate mutations are confined to test artifacts; production emitter unchanged. Test malformed/truncated transport and already-supported syscall-denial controls in the private freestanding caller.",
+    "observations": "Before native run, compare source-owned reference, admitted SSA and independent literal returns with complete/invalid/limit/host/allocation/inout fields. Native table outputs compare against literals and those no-effect outcomes. No panic-support claim from this no-panic subset."
+  },
+  "limits": "Emitter preflight:512 blocks/4096 instructions/8192 definitions/8192 edge arguments; IR <=1MiB. Compiler tools retain part23 limits. Test caller at most4096 fixed24-byte input/output rows; each process memory2GiB/CPU60s/file4MiB, native timeout5s, empty filesystem except read-only static executable, no network/process/memory-map syscalls via reused bwrap/seccomp infrastructure. These are local experiment ceilings, not stable language profiles.",
+  "promotion": "Retain source emitter after intended TDD, actual O0/O2 private caller results and killed branch/guard controls. No runtime latency/capacity threshold or optimization claim in this correctness slice. Do not complete LOG005 or claim logical-resource accounting/full production containment from this prototype.",
+  "stop_reopen": "Reduce/fix real internal failures in place; preserve evidence. Stop new SDK/host authority needs for owner input; no installations/substitution. Native guest never runs in compiler process. No unchanged broad research or full repository gate.",
+  "next": "Artifact-owned PanicInfo and checked arithmetic/typed pure comparisons, deeper loops; then compact aggregates/calls/copyback/host needs. Preserve original LOG005 gates and current normal defaults."
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "name": "model",
+    "executable": "/opt/microsoft/powershell/7/pwsh",
+    "argv": [
+      "-NoProfile",
+      "-File",
+      "semantics/independent/operator-model.ps1"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "d62f311c2c72e65c527a4509ab67e924d4544aa05fbc3ceb44e3c2bd7b6610e1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "emitted-model",
+    "executable": "/opt/microsoft/powershell/7/pwsh",
+    "argv": [
+      "-NoProfile",
+      "-File",
+      "semantics/independent/operator-model.ps1",
+      "-Emit"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "90e21d48c45bee52ac28e467879137a0f2c5baa36dccd4e4441c2dda6300b96f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "controls",
+    "executable": "/opt/microsoft/powershell/7/pwsh",
+    "argv": [
+      "-NoProfile",
+      "-File",
+      "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/process-016/operator-requalification-20260930/controls.ps1",
+      "-RunRoot",
+      "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/process-016/operator-requalification-20260930/ubuntu_wsl/controls"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "83443037614cc7fab53c1383ea888911c21c0b2b2902c3a3be9a425fd5d78cf5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "rust-operator-typing",
+    "executable": "/home/wilson/.cargo/bin/cargo",
+    "argv": [
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "anvl-type",
+      "--test",
+      "operator_typing"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "1e556f3c95efe1d515af0def0fb2412ff4ec5ff501b993da28eafda484a8719b",
+    "stderr_sha256": "1f3674077de070f52323cc4bbce4824513554b2e83bf2a8dc5d6fb886b03f7a9"
+  }
+]

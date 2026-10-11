@@ -1,0 +1,10 @@
+
+running 4 tests
+test combined_byte_scan_record_calls_and_failure_controls ... ok
+test combined_scan_rejects_malformed_and_read_only_mutations ... ok
+test copy_record_signature_support_does_not_admit_affine_generic_or_public_records ... ok
+test short_circuit_preserves_affine_environment_on_both_edges_and_rhs_panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+

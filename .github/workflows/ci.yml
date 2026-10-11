@@ -27,4 +27,16 @@ jobs:
 
       - name: Check foundation
         shell: pwsh
-        run: ./scripts/check.ps1
+        run: |
+          New-Item -ItemType Directory -Force target/ci-logs | Out-Null
+          & pwsh -NoProfile -File ./scripts/check.ps1 2>&1 | Tee-Object -FilePath target/ci-logs/check.log
+          exit $LASTEXITCODE
+
+      - name: Retain check log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: foundation-log-${{ matrix.os }}-${{ github.run_attempt }}
+          path: target/ci-logs/check.log
+          retention-days: 7
+          if-no-files-found: warn

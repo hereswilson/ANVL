@@ -1,0 +1,5 @@
+
+thread 'call_copy_gate_w64' (39100) panicked at crates\anvl-elaborate\tests\json_costs.rs:155:29:
+call-copy gate: capacity65536, inline13236548, called215655140
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

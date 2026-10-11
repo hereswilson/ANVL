@@ -1,0 +1,21 @@
+{
+  "files": 145,
+  "problems": [
+    {
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "line": 1021,
+      "kind": "table-width",
+      "expected_pipes": 7,
+      "actual_pipes": 3,
+      "text": "| --- | --- |"
+    },
+    {
+      "path": "spec/decisions/0011-unicode-17-lossless-lexer.md",
+      "line": 71,
+      "kind": "table-width",
+      "expected_pipes": 7,
+      "actual_pipes": 8,
+      "text": "| --- | --- | --- | --- | --- | --- | --- |"
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+{
+  "schema": 1,
+  "checkpoint": "019",
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "families": [
+      "F23",
+      "F24",
+      "F25"
+    ],
+    "exact_question_ids": [
+      "F23.option",
+      "F23.result",
+      "F23.exceptions",
+      "F23.checked_exceptions",
+      "F23.error_propagation",
+      "F23.panic_abort",
+      "F23.conditions_restarts",
+      "F23.error_causes",
+      "F24.contracts",
+      "F24.invariants",
+      "F24.effect_types",
+      "F24.effect_polymorphism",
+      "F24.effect_handlers",
+      "F24.capabilities",
+      "F24.purity",
+      "F24.information_flow",
+      "F24.formal_verification",
+      "F25.async_await",
+      "F25.futures",
+      "F25.structured_tasks",
+      "F25.cancellation",
+      "F25.deadlines",
+      "F25.async_context",
+      "F25.coroutines",
+      "F25.backpressure"
+    ],
+    "languages": [
+      "racket",
+      "clojure"
+    ],
+    "questions_per_language": 25,
+    "reviewed_pairs": 50,
+    "prior_scope_disjoint": "Checkpoint018 covered F19-F22, not these IDs; 5 older inherited cells were freshly reviewed."
+  },
+  "counts": {
+    "new_classified": 35,
+    "new_explicit_classified": 35,
+    "prior_unknown_resolutions": 0,
+    "new_investigated_unknown": 10,
+    "inherited_classified": 5,
+    "inherited_unknown_reinvestigated": 0,
+    "new_explicit_records": 45,
+    "partial_cells": 11
+  },
+  "partitions": {
+    "racket": {
+      "new_classified": [
+        "F23.option",
+        "F23.panic_abort",
+        "F23.result",
+        "F24.effect_handlers",
+        "F24.effect_types",
+        "F24.formal_verification",
+        "F24.invariants",
+        "F24.purity",
+        "F25.async_await",
+        "F25.async_context",
+        "F25.backpressure",
+        "F25.cancellation",
+        "F25.coroutines",
+        "F25.deadlines",
+        "F25.futures",
+        "F25.structured_tasks"
+      ],
+      "new_unknown": [
+        "F23.checked_exceptions",
+        "F23.conditions_restarts",
+        "F23.error_causes",
+        "F23.error_propagation",
+        "F24.effect_polymorphism",
+        "F24.information_flow"
+      ],
+      "inherited": [
+        "F23.exceptions",
+        "F24.capabilities",
+        "F24.contracts"
+      ],
+      "partial": [
+        "F24.capabilities",
+        "F24.effect_handlers",
+        "F24.effect_types",
+        "F24.purity",
+        "F25.async_await",
+        "F25.structured_tasks"
+      ]
+    },
+    "clojure": {
+      "new_classified": [
+        "F23.checked_exceptions",
+        "F23.conditions_restarts",
+        "F23.error_causes",
+        "F23.error_propagation",
+        "F23.option",
+        "F23.panic_abort",
+        "F23.result",
+        "F24.capabilities",
+        "F24.formal_verification",
+        "F24.invariants",
+        "F24.purity",
+        "F25.async_await",
+        "F25.async_context",
+        "F25.backpressure",
+        "F25.cancellation",
+        "F25.coroutines",
+        "F25.deadlines",
+        "F25.futures",
+        "F25.structured_tasks"
+      ],
+      "new_unknown": [
+        "F24.effect_handlers",
+        "F24.effect_polymorphism",
+        "F24.effect_types",
+        "F24.information_flow"
+      ],
+      "inherited": [
+        "F23.exceptions",
+        "F24.contracts"
+      ],
+      "partial": [
+        "F24.capabilities",
+        "F24.contracts",
+        "F24.purity",
+        "F25.async_await",
+        "F25.backpressure"
+      ]
+    }
+  },
+  "inherited_corrections": [
+    {
+      "language": "racket",
+      "id": "F24.contracts",
+      "before": "language",
+      "after": "standard_library",
+      "reason": "The inspected mechanism is racket/contract's runtime boundary machinery. Exception control remains language; other inherited support labels unchanged."
+    }
+  ],
+  "source_accounting": {
+    "cited_language_source_bindings": 39,
+    "canonical_distinct_urls": 39,
+    "appended_source_objects": 19,
+    "reused_source_bindings": 20,
+    "selected_contract_urls_inspected": 38,
+    "inventory_only_gap_urls": 1,
+    "note": "Selected sections, not whole-manual or release qualification. Clojure D89 was reread via the raw mirror of its existing GitHub source path; the mirror is not a second credited source. Darkleaf D101 is an access-gap record, not mechanism evidence.",
+    "languages": {
+      "racket": {
+        "cited": [
+          "D10",
+          "D102",
+          "D112",
+          "D113",
+          "D114",
+          "D115",
+          "D116",
+          "D117",
+          "D118",
+          "D119",
+          "D120",
+          "D121",
+          "D4",
+          "D56",
+          "D75",
+          "D97",
+          "S2",
+          "S7"
+        ],
+        "appended": [
+          "D112",
+          "D113",
+          "D114",
+          "D115",
+          "D116",
+          "D117",
+          "D118",
+          "D119",
+          "D120",
+          "D121"
+        ],
+        "reused": [
+          "D10",
+          "D102",
+          "D4",
+          "D56",
+          "D75",
+          "D97",
+          "S2",
+          "S7"
+        ]
+      },
+      "clojure": {
+        "cited": [
+          "D100",
+          "D101",
+          "D3",
+          "D52",
+          "D54",
+          "D55",
+          "D67",
+          "D71",
+          "D88",
+          "D89",
+          "D93",
+          "D94",
+          "D95",
+          "D96",
+          "D97",
+          "D98",
+          "D99",
+          "S11",
+          "S3",
+          "S4",
+          "S8"
+        ],
+        "appended": [
+          "D93",
+          "D94",
+          "D95",
+          "D96",
+          "D97",
+          "D98",
+          "D99",
+          "D100",
+          "D101"
+        ],
+        "reused": [
+          "D3",
+          "D52",
+          "D54",
+          "D55",
+          "D67",
+          "D71",
+          "D88",
+          "D89",
+          "S11",
+          "S3",
+          "S4",
+          "S8"
+        ]
+      }
+    }
+  },
+  "inspected_sections": [
+    {
+      "language": "racket",
+      "sources": [
+        "D112",
+        "D113",
+        "D114",
+        "D121"
+      ],
+      "sections": "raise/call-with-exception-handler/with-handlers and exn fields; Option Values constructors, flat-map and contracts; Results variants/result-case/result/c/body wrapper; Exiting exit-handler default and override."
+    },
+    {
+      "language": "racket",
+      "sources": [
+        "S2",
+        "D116",
+        "D115",
+        "D75"
+      ],
+      "sections": "Contract boundaries; Guide 7.3.5-7.3.7 argument/result and account/state-change witnesses; Effect Racket store/amb, deep/shallow resumption and ->e/pure/c; Typed Racket arrow and All grammar.",
+      "version_boundary": "9.3-labelled rolling base manuals; hosted Rebellion manual labels do not identify package release (Results page labelled9.1); Effect Racket explicitly unreleased. No static effect-row claim."
+    },
+    {
+      "language": "racket",
+      "sources": [
+        "D117",
+        "S7",
+        "D10"
+      ],
+      "sections": "Guard creation/parent and retained-port access; sandbox escaped-value hazards; Rosette assumptions/midpoint verify, reasoning precision and symbolic evaluation.",
+      "version_boundary": "Rosette modeled proof, solver/translation trust and bitwidth/termination costs, not arbitrary host correctness."
+    },
+    {
+      "language": "racket",
+      "sources": [
+        "D118",
+        "D119",
+        "D120",
+        "D102",
+        "D97",
+        "D4",
+        "D56"
+      ],
+      "sections": "delay/force/sync/thread promises; sync/timeout/alarm-evt; parameter thread cells/inheritance; nested threads/break delivery; default masking with explicit override; prompt/captured frames; bounded async-channel item queue."
+    },
+    {
+      "language": "clojure",
+      "sources": [
+        "S3",
+        "S8",
+        "S11",
+        "S4",
+        "D3",
+        "D99",
+        "D100"
+      ],
+      "sections": "try/throw/finally and fn :pre/:post; member access; ex-info/ex-cause/ex-data, validators, future/promise/deref; Ref pre-commit validation; Var binding conveyance; JDK21 Runtime.halt; historical checked-exception interop decision.",
+      "version_boundary": "Core API labelled1.12.4, rolling language reference. New1.13 forms on current page not credited. JDK21 platform and 2011 implemented design decision explicitly separate."
+    },
+    {
+      "language": "clojure",
+      "sources": [
+        "D93",
+        "D94",
+        "D95"
+      ],
+      "sections": "Cats2.2.0 Maybe/Either constructors, branch-right and try-either; Farolero restart-case/handler-bind/cerror/invoke-restart, default debugger and lazy dynamic-extent warning.",
+      "version_boundary": "Historical Cats API and Farolero README1.5.1 do not qualify current installation or every CLJS host."
+    },
+    {
+      "language": "clojure",
+      "sources": [
+        "D96",
+        "D97",
+        "D67",
+        "D98",
+        "D71"
+      ],
+      "sections": "Beichte budgets/flags/custom registry and infer-effect selected AST cases; Typed Clojure ann function signatures/checker interface; SCI injected namespace values/allow-deny/classes; LaTTe implication-reflexivity proof and kernel/axioms.",
+      "version_boundary": "Unpinned provider sources, optional gates/guest interpreter/proof DSL, not ordinary Clojure enforcement."
+    },
+    {
+      "language": "clojure",
+      "sources": [
+        "D55",
+        "D88",
+        "D89",
+        "D52",
+        "D54"
+      ],
+      "sections": "core.async go/parking, fixed/dropping/sliding buffers and close pending puts; Missionary task tutorial join/failure plus core via/sleep/join/timeout/?/!; cloroutine stackless and shift/reset construction.",
+      "version_boundary": "core.async is first-party but separately acquired; Missionary/cloroutine third-party. JVM/CLJS executor and lexical-capture limits explicit."
+    },
+    {
+      "language": "clojure",
+      "sources": [
+        "D101"
+      ],
+      "sections": "Repository file inventory/minimal README only; raw README route failed. No implementation witness."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "language": "racket",
+      "ids": [
+        "F23.checked_exceptions",
+        "F24.effect_polymorphism"
+      ],
+      "routes": [
+        "Typed Racket arrow/All grammar",
+        "Effect Racket runtime effect contracts"
+      ],
+      "gap": "No checked exception-family or caller-effect-set signature witness.",
+      "consequence": "Cannot size static propagation/abstraction guarantees from dynamic contracts.",
+      "next_check": "Inspect an actual typed extension's annotated call and rejected unhandled/effect-instantiation case."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "routes": [
+        "Rebellion Result wrapping/case",
+        "Option flat-map absence forwarding"
+      ],
+      "gap": "No inspected Result short-circuit bind/forwarder.",
+      "consequence": "Explicit branching remains comparison baseline.",
+      "next_check": "Inspect a named provider's failure-forwarding implementation, including callback exceptions."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "F23.conditions_restarts",
+        "F23.error_causes"
+      ],
+      "routes": [
+        "Exception handler protocol/exn fields",
+        "Effect Racket resumptions and Rebellion failure payloads; targeted primary-manual search"
+      ],
+      "gap": "No named failure-site recovery-choice witness or inspected causal wrapper/traversal.",
+      "consequence": "Continuation and stack context do not establish restart/cause identity.",
+      "next_check": "Obtain concrete restart provider and cause-preserving exception subtype examples before B3/LOG reliance."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F24.effect_types",
+        "F24.effect_polymorphism"
+      ],
+      "routes": [
+        "Beichte registry/AST budgets",
+        "Typed Clojure ann signatures and Cats monadic contexts"
+      ],
+      "gap": "No checked effect signature or quantified caller-effect-set contract.",
+      "consequence": "Optional analyzer gate is not a callable type guarantee.",
+      "next_check": "Inspect checker rejection and effect-variable instantiation on higher-order calls."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F24.effect_handlers"
+      ],
+      "routes": [
+        "Farolero conditions and cloroutine lexical continuation witness",
+        "Darkleaf repository inventory plus failed raw README fetch"
+      ],
+      "gap": "No inspected algebraic perform/handler/resume implementation.",
+      "consequence": "Do not promote adjacent control mechanisms to algebraic effects.",
+      "next_check": "Retrieve provider implementation/resumption semantics when an effect-interpreter consumer needs it."
+    },
+    {
+      "language": "both",
+      "ids": [
+        "F24.information_flow"
+      ],
+      "routes": [
+        "Racket guards/sandbox and Effect Racket contracts",
+        "Clojure SCI exposure policy and Beichte effects; primary IFC search"
+      ],
+      "gap": "Neither examined route establishes sensitive-label joins, implicit-flow control and declassification.",
+      "consequence": "Authority/effect restrictions are not secrecy guarantees.",
+      "next_check": "Inspect a concrete IFC checker/dialect with secret-dependent branching and declassification examples."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "consumers": [
+        "B3",
+        "LOG"
+      ],
+      "alternatives": "Explicit Result branching versus exceptions versus Farolero failure-site restarts.",
+      "oracle": "Exact recovery choice and preserved cause chain; no duplicated committed effect on resumption.",
+      "faults": [
+        "Delayed work outliving handler extent",
+        "Callback throws while forwarding failure",
+        "Multiple resumption attempts"
+      ],
+      "metrics": [
+        "Handler/continuation lifetime",
+        "Effect count",
+        "Retained causal links"
+      ],
+      "falsifier": "Recovery is claimed after the documented dynamic extent, or retry repeats an already committed mutation."
+    },
+    {
+      "consumers": [
+        "B6",
+        "LOG"
+      ],
+      "alternatives": "Explicit capability parameters/runtime guards versus Effect Racket contracts or Beichte analyzer budgets.",
+      "oracle": "Denied operations stay unperformed; random/throw flags and raw-host escape routes are separately accounted.",
+      "faults": [
+        "Custom registry misannotation",
+        "Reflective/foreign operation",
+        "Sandbox-returned executable value",
+        "Aliased mutable context"
+      ],
+      "metrics": [
+        "Unauthorized effect count",
+        "False accept/reject rate",
+        "Boundary-check cost"
+      ],
+      "falsifier": "A claimed pure/secrecy guarantee accepts an observable forbidden effect or treats access restriction as noninterference."
+    },
+    {
+      "consumers": [
+        "B3",
+        "B6"
+      ],
+      "alternatives": "Bounded queue with explicit join/cleanup versus nested-thread or Missionary participating-task scope.",
+      "oracle": "Parent completion follows required child cleanup; timeout and successful enqueue are not producer-stop or durable-commit acknowledgements.",
+      "faults": [
+        "Breaks disabled or re-enabled inside cleanup",
+        "Blocking worker ignores interruption",
+        "Channel closed with parked puts",
+        "Oversized queued values"
+      ],
+      "metrics": [
+        "Live child count",
+        "Cancel-to-cleanup latency",
+        "Queued bytes and items",
+        "Timeout overrun"
+      ],
+      "falsifier": "The comparison assumes timeout stopped work, join returned before required cleanup, or item capacity proved a byte-memory ceiling."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-019.json",
+    "baseline_sha256": "c277f524d440b9941e7339fd11c51e5bf372110c6fe4a71a0f455a7ae54ddd1e",
+    "canonical_scope": "ALL non-ids fields of every expanded outside claim, including optional remaining; source prefix objects/order; full non-claims/non-sources owner metadata.",
+    "outside_cells": 470,
+    "original_source_objects": 203,
+    "metadata_objects": 2,
+    "languages": {
+      "racket": {
+        "before_sha256": "304cded592cf101b85e16b3530feee1df0f498b4ffcfa828be358d1d4e1e86d2",
+        "outside_cells": 241,
+        "outside_sha256": "b010b52ec08c0fc51f5060f1e9c7af2685694db50c646413cd3b65d6331f1e27",
+        "original_sources": 111,
+        "original_sources_sha256": "aa0536f0c7ee4affa103c5e4238f8b2b223b655634a29c52e19f4623d22588c6",
+        "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231",
+        "final_owner_sha256": "b9273fe98982d2aa8070898ff15cb36c3caf058f7d37d8cbf04346a9dd95a97c"
+      },
+      "clojure": {
+        "before_sha256": "1030e3adc6f90d3b95104f10284e591ca748728e20ae75a43c21322e37f1e270",
+        "outside_cells": 229,
+        "outside_sha256": "51773594793f26f31b0230b1ed21e1f3bb241a59be53cfd6f587f30e6d3ebb72",
+        "original_sources": 92,
+        "original_sources_sha256": "eaa402d0b0e62bcb08aa8b74a575fed5bfbc9d803e022aae90b633e95dc94f35",
+        "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e",
+        "final_owner_sha256": "5fa11389aa23a2e834fd769e15a3d7114b6b5d5a0f6e9db7108b90ee8fce7e23"
+      }
+    }
+  },
+  "admission": {
+    "json_parse": "pass",
+    "exact_ids": "25 per language, matches immutable baseline and actual subfeatures",
+    "unique_claim_ids": "pass",
+    "source_refs": "pass",
+    "old_source_prefix_order": "pass",
+    "canonical_preservation": "pass",
+    "summary": "Read-only tools/language_matrix.py --summary exit0; no generator/test execution.",
+    "diff_check": "pass; scoped git diff --check, with separate receipt JSON/partition readback"
+  },
+  "timing": {
+    "author_start_utc": "2026-10-03 23:34:48 UTC",
+    "author_end_utc": "2026-10-03 23:44:04 UTC",
+    "author_seconds": 556,
+    "author_scope": "Question/source review, drafting, owner patches, preservation/summary admission and final reused-interop section check.",
+    "receipt_start_utc": "2026-10-03 23:44:04 UTC",
+    "receipt_end_utc": "2026-10-03 23:45:09 UTC",
+    "receipt_seconds": 65,
+    "final_handoff": "Reported separately after immutable receipt SHA readback; no self-hash embedded."
+  },
+  "limits": [
+    "Documentary proposal only; separate peer acceptance required.",
+    "No language/provider execution, installation, benchmark, generated artifact, semantic adoption or authority change.",
+    "No inferred absence from a failed route; Clojure native checked-exception absence has affirmative scoped primary evidence.",
+    "No source-object refresh, metadata edits or outside-claim field loss; baseline never rewritten."
+  ]
+}

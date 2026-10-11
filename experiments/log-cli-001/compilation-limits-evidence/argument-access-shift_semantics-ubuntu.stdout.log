@@ -1,0 +1,13 @@
+
+running 7 tests
+test counts_use_the_left_width_and_are_checked_before_any_narrowing ... ok
+test every_integer_count_kind_is_accepted_without_changing_the_left_type ... ok
+test left_shift_discards_bits_and_signed_results_reinterpret_the_left_width ... ok
+test malformed_inputs_and_mixed_arithmetic_do_not_become_language_shift_panics ... ok
+test shifted_signed_minimum_still_triggers_remainder_overflow ... ok
+test shifts_cannot_bypass_checked_control_flow_as_pure_operations ... ok
+test signed_minimum_remainder_negative_one_overflows_at_every_width ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

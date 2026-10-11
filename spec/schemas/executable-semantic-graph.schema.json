@@ -44,6 +44,8 @@
                             "node-v1",
                             "definition-v1",
                             "recursive-component-v1",
+                            "definition-v2",
+                            "recursive-component-v2",
                             "core0-source-interface-v1",
                             "anvl-rule-set-v1",
                             "anvl-semantic-configuration-v1",
@@ -124,6 +126,8 @@
                           "node-v1",
                           "definition-v1",
                           "recursive-component-v1",
+                          "definition-v2",
+                          "recursive-component-v2",
                           "core0-source-interface-v1",
                           "anvl-rule-set-v1",
                           "anvl-semantic-configuration-v1",
@@ -171,6 +175,8 @@
                   "node-v1",
                   "definition-v1",
                   "recursive-component-v1",
+                  "definition-v2",
+                  "recursive-component-v2",
                   "core0-source-interface-v1",
                   "anvl-rule-set-v1",
                   "anvl-semantic-configuration-v1",
@@ -573,6 +579,22 @@
               {
                 "additionalProperties": false,
                 "properties": {
+                  "kind": {
+                    "const": "array_repeat"
+                  },
+                  "length": {},
+                  "seed": {}
+                },
+                "required": [
+                  "kind",
+                  "seed",
+                  "length"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
                   "base": {},
                   "index": {},
                   "kind": {
@@ -787,6 +809,8 @@
                       "node-v1",
                       "definition-v1",
                       "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
                       "core0-source-interface-v1",
                       "anvl-rule-set-v1",
                       "anvl-semantic-configuration-v1",
@@ -860,6 +884,8 @@
                     "node-v1",
                     "definition-v1",
                     "recursive-component-v1",
+                    "definition-v2",
+                    "recursive-component-v2",
                     "core0-source-interface-v1",
                     "anvl-rule-set-v1",
                     "anvl-semantic-configuration-v1",
@@ -893,6 +919,8 @@
                     "node-v1",
                     "definition-v1",
                     "recursive-component-v1",
+                    "definition-v2",
+                    "recursive-component-v2",
                     "core0-source-interface-v1",
                     "anvl-rule-set-v1",
                     "anvl-semantic-configuration-v1",
@@ -921,7 +949,7 @@
       ]
     },
     "schema": {
-      "const": "anvl-tsg-exec/0.2"
+      "const": "anvl-tsg-exec/0.3"
     },
     "target_pointer_width": {
       "enum": [

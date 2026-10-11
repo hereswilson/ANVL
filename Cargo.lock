@@ -57,6 +57,12 @@ dependencies = [
 name = "anvl-host"
 version = "0.0.0"
 dependencies = [
+ "anvl-elaborate",
+ "anvl-resolve",
+ "anvl-runtime",
+ "anvl-semantic",
+ "anvl-ssa",
+ "anvl-type",
  "anvl-wasm",
  "base64",
  "serde",
@@ -64,7 +70,23 @@ dependencies = [
  "sha2 0.11.0",
  "wasm-encoder 0.258.0",
  "wasmi",
+ "wasmparser 0.258.0",
  "wasmtime",
+]
+
+[[package]]
+name = "anvl-native"
+version = "0.0.0"
+dependencies = [
+ "anvl-elaborate",
+ "anvl-runtime",
+ "anvl-semantic",
+ "anvl-ssa",
+ "anvl-type",
+ "base64",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
 ]
 
 [[package]]
@@ -108,9 +130,12 @@ version = "0.0.0"
 dependencies = [
  "anvl-change",
  "anvl-diagnostic",
+ "anvl-elaborate",
  "anvl-resolve",
+ "anvl-runtime",
  "anvl-semantic",
  "anvl-spec",
+ "anvl-ssa",
  "anvl-syntax",
  "anvl-type",
  "serde",

@@ -1,0 +1,8 @@
+
+thread 'aliased_flush_done_and_all_failures_have_literal_results_and_one_exact_event' (160040) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:45:99:
+called `Result::unwrap()` on an `Err` value: "LimitExceeded(Imports)"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'pure_route_and_pure_caller_do_not_gain_io' (128180) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:84:5:
+must reject the missing effect, not setup: LimitExceeded(Imports)
+

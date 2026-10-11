@@ -59,6 +59,15 @@ fn receipt(kind: ValidationKind, input: &DocumentInput) -> ValidationReceipt {
     ValidationReceipt::success(kind, authority(), [input.snapshot()], complete()).unwrap()
 }
 
+fn report_for_span(text: &[u8], span: ByteSpan) -> DiagnosticReport {
+    let mut builder = basic_builder(text, complete());
+    let origin = builder
+        .push_origin(Origin::primary("test", span, None).unwrap())
+        .unwrap();
+    builder.push_diagnostic(mismatch("root", origin)).unwrap();
+    builder.publish().unwrap()
+}
+
 #[test]
 fn governing_report_is_causal_complete_and_repairs_are_verified() {
     let text = b"fn main() { take value; }\n";
@@ -201,7 +210,7 @@ fn byte_only_origins_and_scoped_incompleteness_are_honest() {
 
 #[test]
 fn deterministic_order_and_identity_ignore_input_order_and_presentation() {
-    fn build(reverse: bool) -> DiagnosticReport {
+    fn build(reverse: bool, alternate_message: bool) -> DiagnosticReport {
         let text = b"fn main() { x + y; }\n";
         let mut builder = basic_builder(text, complete());
         let left = builder
@@ -210,31 +219,69 @@ fn deterministic_order_and_identity_ignore_input_order_and_presentation() {
         let right = builder
             .push_origin(Origin::primary("test", ByteSpan::new(16, 17).unwrap(), None).unwrap())
             .unwrap();
-        let diagnostics = [mismatch("left", left), mismatch("right", right)];
+        let diagnostics = [("left", left), ("right", right)].map(|(key, origin)| {
+            DiagnosticDraft::new(
+                key,
+                "T3001",
+                Severity::Error,
+                Phase::Type,
+                "type_mismatch",
+                ["TYP-003"],
+                origin,
+                Message::new(
+                    if alternate_message {
+                        "different_wording"
+                    } else {
+                        "type_mismatch"
+                    },
+                    [FactValue::Integer(if alternate_message { 2 } else { 1 })],
+                )
+                .unwrap(),
+                complete(),
+            )
+            .unwrap()
+        });
         for index in if reverse { [1, 0] } else { [0, 1] } {
             builder.push_diagnostic(diagnostics[index].clone()).unwrap();
         }
         builder.publish().unwrap()
     }
 
-    let forward = build(false);
-    let reverse = build(true);
-    assert_eq!(forward.id(), reverse.id());
-    assert_eq!(
-        forward
-            .diagnostics()
-            .iter()
-            .map(Diagnostic::id)
-            .collect::<Vec<_>>(),
-        reverse
-            .diagnostics()
-            .iter()
-            .map(Diagnostic::id)
-            .collect::<Vec<_>>()
-    );
+    let forward = build(false, false);
+    let reverse = build(true, false);
+    let reworded = build(false, true);
+    for report in [&forward, &reverse, &reworded] {
+        assert_eq!(
+            report
+                .diagnostics()
+                .iter()
+                .map(Diagnostic::key)
+                .collect::<Vec<_>>(),
+            ["left", "right"]
+        );
+    }
+    for report in [&reverse, &reworded] {
+        assert_eq!(forward.id(), report.id());
+        assert_eq!(
+            forward
+                .diagnostics()
+                .iter()
+                .map(Diagnostic::id)
+                .collect::<Vec<_>>(),
+            report
+                .diagnostics()
+                .iter()
+                .map(Diagnostic::id)
+                .collect::<Vec<_>>()
+        );
+    }
     assert_eq!(
         render_message(&forward.diagnostics()[0], "en-US"),
-        render_message(&forward.diagnostics()[0], "fr-FR")
+        "type_mismatch 1"
+    );
+    assert_eq!(
+        render_message(&reworded.diagnostics()[0], "en-US"),
+        "different_wording 2"
     );
 }
 
@@ -310,6 +357,150 @@ fn stale_incomplete_choice_and_rank_never_grant_automatic_application() {
             .unwrap()
             .is_machine_applicable()
     );
+}
+
+#[test]
+fn repair_snapshot_and_validation_faults_fail_closed() {
+    let text = b"fn main() { value; }\n";
+    let input = document(text);
+    let other_version = DocumentInput::new("test", 8, text).unwrap();
+    // Same length and same edited bytes; only the surrounding content changes.
+    let other_content = document(b"fn main() { value  }\n");
+    let operation = |input: &DocumentInput, original: &[u8]| {
+        Replacement::new(
+            input.snapshot(),
+            ByteSpan::new(12, 17).unwrap(),
+            original,
+            b"x",
+        )
+        .unwrap()
+    };
+    let partial = Completeness::approximate(
+        "unfinished_validation",
+        Minimality::NotClaimed,
+        ["remaining_checks"],
+    )
+    .unwrap();
+    let valid_operation = operation(&input, b"value");
+    let valid_receipt = receipt(ValidationKind::Parse, &input);
+    for (label, operation, validation, report_completeness, expected) in [
+        (
+            "current",
+            valid_operation.clone(),
+            valid_receipt.clone(),
+            complete(),
+            RepairState::Ready,
+        ),
+        (
+            "operation_version",
+            operation(&other_version, b"value"),
+            valid_receipt.clone(),
+            complete(),
+            RepairState::Stale,
+        ),
+        (
+            "operation_content",
+            operation(&other_content, b"value"),
+            valid_receipt.clone(),
+            complete(),
+            RepairState::Stale,
+        ),
+        (
+            "operation_original",
+            operation(&input, b"other"),
+            valid_receipt.clone(),
+            complete(),
+            RepairState::Stale,
+        ),
+        (
+            "receipt_version",
+            valid_operation.clone(),
+            receipt(ValidationKind::Parse, &other_version),
+            complete(),
+            RepairState::Stale,
+        ),
+        (
+            "receipt_content",
+            valid_operation.clone(),
+            receipt(ValidationKind::Parse, &other_content),
+            complete(),
+            RepairState::Stale,
+        ),
+        (
+            "receipt_authority",
+            valid_operation.clone(),
+            ValidationReceipt::success(
+                ValidationKind::Parse,
+                AuthorityContext::new(hash('9'), hash('2'), hash('3'), hash('4'), "core0-2026")
+                    .unwrap(),
+                [input.snapshot()],
+                complete(),
+            )
+            .unwrap(),
+            complete(),
+            RepairState::Stale,
+        ),
+        (
+            "receipt_failed",
+            valid_operation.clone(),
+            ValidationReceipt::failure(
+                ValidationKind::Parse,
+                authority(),
+                [input.snapshot()],
+                complete(),
+            )
+            .unwrap(),
+            complete(),
+            RepairState::Unvalidated,
+        ),
+        (
+            "receipt_partial",
+            valid_operation.clone(),
+            ValidationReceipt::success(
+                ValidationKind::Parse,
+                authority(),
+                [input.snapshot()],
+                partial.clone(),
+            )
+            .unwrap(),
+            complete(),
+            RepairState::Unvalidated,
+        ),
+        (
+            "report_partial",
+            valid_operation,
+            valid_receipt,
+            partial,
+            RepairState::Unvalidated,
+        ),
+    ] {
+        let mut builder = basic_builder(text, report_completeness);
+        builder
+            .push_repair(
+                RepairDraft::new(
+                    label,
+                    AutomationClass::MachineSafe,
+                    SemanticImpact::Preserving,
+                    authority(),
+                    None,
+                    [operation],
+                    [ValidationKind::Parse],
+                    [validation],
+                    0,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let report = builder.publish().unwrap();
+        assert_eq!(report.repairs().len(), 1, "{label}");
+        let repair = report.repair(label).unwrap();
+        assert_eq!(repair.state(), expected, "{label}");
+        assert_eq!(
+            repair.is_machine_applicable(),
+            label == "current",
+            "{label}"
+        );
+    }
 }
 
 #[test]
@@ -422,6 +613,134 @@ fn canonical_and_projected_byte_limits_fail_before_partial_publication() {
 }
 
 #[test]
+fn reversed_public_spans_are_rejected_by_primary_origins() {
+    for span in [
+        ByteSpan { start: 9, end: 3 },
+        ByteSpan {
+            start: u64::MAX,
+            end: 0,
+        },
+    ] {
+        assert_eq!(
+            Origin::primary("test", span, None).unwrap_err().code(),
+            "invalid_span"
+        );
+    }
+    assert!(Origin::primary("test", ByteSpan { start: 3, end: 3 }, None).is_ok());
+}
+
+#[test]
+fn fact_payload_bytes_cannot_bypass_the_report_limit() {
+    let text = b"x";
+    for repetitions in [100, 2000] {
+        let mut builder = ReportBuilder::new(
+            authority(),
+            AnalysisScope::new(
+                AnalysisMode::Build,
+                SemanticView::Elaborated,
+                [Phase::Type],
+                ["main"],
+            )
+            .unwrap(),
+            [document(text)],
+            complete(),
+            ReportLimits::uniform(8)
+                .unwrap()
+                .with_byte_limits(4096, 4096)
+                .unwrap(),
+            ExportPolicy::Canonical,
+        )
+        .unwrap();
+        let origin = builder
+            .push_origin(Origin::primary("test", ByteSpan { start: 0, end: 1 }, None).unwrap())
+            .unwrap();
+        builder
+            .push_diagnostic(
+                mismatch("root", origin).with_facts([Fact::new(
+                    FactKind::ExpectedType,
+                    FactValue::CanonicalType("u8,".repeat(repetitions).into()),
+                )
+                .unwrap()]),
+            )
+            .unwrap();
+        if repetitions == 100 {
+            assert_eq!(builder.publish().unwrap().work_used().facts, 1);
+        } else {
+            assert_eq!(builder.publish().unwrap_err().code(), "report_limit");
+        }
+    }
+}
+
+#[test]
+fn message_nesting_is_charged_to_the_report_depth_limit() {
+    for (limit, expected_depth) in [(1, None), (2, Some(2))] {
+        let mut builder = ReportBuilder::new(
+            authority(),
+            AnalysisScope::new(
+                AnalysisMode::Build,
+                SemanticView::Elaborated,
+                [Phase::Type],
+                ["main"],
+            )
+            .unwrap(),
+            [document(b"x")],
+            complete(),
+            ReportLimits::uniform(limit).unwrap(),
+            ExportPolicy::Canonical,
+        )
+        .unwrap();
+        let origin = builder
+            .push_origin(Origin::primary("test", ByteSpan { start: 0, end: 1 }, None).unwrap())
+            .unwrap();
+        builder
+            .push_diagnostic(
+                DiagnosticDraft::new(
+                    "root",
+                    "T3001",
+                    Severity::Error,
+                    Phase::Type,
+                    "type_mismatch",
+                    ["TYP-003"],
+                    origin,
+                    Message::new(
+                        "type_mismatch",
+                        [FactValue::List(vec![FactValue::Integer(1)].into())],
+                    )
+                    .unwrap(),
+                    complete(),
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        match expected_depth {
+            None => assert_eq!(builder.publish().unwrap_err().code(), "report_limit"),
+            Some(depth) => assert_eq!(
+                builder.publish().unwrap().work_used().maximum_nesting_depth,
+                depth
+            ),
+        }
+    }
+}
+
+#[test]
+fn reversed_public_spans_are_rejected_by_replacements_without_panicking() {
+    let input = document(b"abcd");
+    for span in [
+        ByteSpan { start: 3, end: 1 },
+        ByteSpan {
+            start: u64::MAX,
+            end: 0,
+        },
+    ] {
+        let outcome =
+            std::panic::catch_unwind(|| Replacement::new(input.snapshot(), span, b"", b"x"));
+        assert!(outcome.is_ok(), "malformed span must not panic: {span:?}");
+        assert_eq!(outcome.unwrap().unwrap_err().code(), "invalid_replacement");
+    }
+    assert!(Replacement::new(input.snapshot(), ByteSpan { start: 4, end: 4 }, b"", b"x").is_ok());
+}
+
+#[test]
 fn rendering_and_tokens_block_control_and_host_data() {
     assert_eq!(
         escape_presentation("line\r\n\u{1b}[31m"),
@@ -502,6 +821,129 @@ fn lsp_projection_pins_snapshot_and_utf16_conversion() {
             .code(),
         "stale_snapshot"
     );
+    for conflict in [
+        DocumentInput::new("test", 8, text).unwrap(),
+        document(b"\n\n0123456789abcdef\n"),
+    ] {
+        for inputs in [
+            [conflict.clone(), document(text)],
+            [document(text), conflict.clone()],
+        ] {
+            assert_eq!(
+                project_lsp(&report, inputs, PositionEncoding::Utf16)
+                    .unwrap_err()
+                    .code(),
+                "stale_snapshot"
+            );
+        }
+    }
+    let duplicate = project_lsp(
+        &report,
+        [document(text), document(text)],
+        PositionEncoding::Utf16,
+    )
+    .unwrap();
+    assert_eq!(duplicate, projection);
+}
+
+#[test]
+fn lsp_positions_follow_all_source_line_endings() {
+    for (prefix, expected_line) in [("a\n", 1), ("a\r\n", 1), ("a\r", 1), ("a\rb\r\nc\n", 3)] {
+        let text = format!("{prefix}é💡");
+        let span = ByteSpan::new(prefix.len() as u64, text.len() as u64).unwrap();
+        let report = report_for_span(text.as_bytes(), span);
+        for (encoding, end_character) in [
+            (PositionEncoding::Utf8, 6),
+            (PositionEncoding::Utf16, 3),
+            (PositionEncoding::Utf32, 2),
+        ] {
+            let projection = project_lsp(&report, [document(text.as_bytes())], encoding).unwrap();
+            assert_eq!(
+                projection.diagnostics()[0].range(),
+                Range {
+                    start: Position {
+                        line: expected_line,
+                        character: 0
+                    },
+                    end: Position {
+                        line: expected_line,
+                        character: end_character
+                    },
+                },
+                "{prefix:?}, {encoding:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn lsp_rejects_positions_inside_crlf_without_rejecting_line_boundaries() {
+    let text = b"a\r\nb";
+    for encoding in [
+        PositionEncoding::Utf8,
+        PositionEncoding::Utf16,
+        PositionEncoding::Utf32,
+    ] {
+        for span in [
+            ByteSpan { start: 2, end: 2 },
+            ByteSpan { start: 1, end: 2 },
+            ByteSpan { start: 2, end: 3 },
+        ] {
+            let report = report_for_span(text, span);
+            assert_eq!(
+                project_lsp(&report, [document(text)], encoding)
+                    .unwrap_err()
+                    .code(),
+                "invalid_text_boundary"
+            );
+        }
+        for (offset, expected) in [
+            (
+                0,
+                Position {
+                    line: 0,
+                    character: 0,
+                },
+            ),
+            (
+                1,
+                Position {
+                    line: 0,
+                    character: 1,
+                },
+            ),
+            (
+                3,
+                Position {
+                    line: 1,
+                    character: 0,
+                },
+            ),
+            (
+                4,
+                Position {
+                    line: 1,
+                    character: 1,
+                },
+            ),
+        ] {
+            let report = report_for_span(
+                text,
+                ByteSpan {
+                    start: offset,
+                    end: offset,
+                },
+            );
+            let projection = project_lsp(&report, [document(text)], encoding).unwrap();
+            assert_eq!(
+                projection.diagnostics()[0].range(),
+                Range {
+                    start: expected,
+                    end: expected
+                }
+            );
+        }
+    }
 }
 
 #[test]
@@ -511,9 +953,6 @@ fn sarif_projection_exports_only_verified_safe_fixes_and_never_authority() {
     let mut builder = basic_builder(text, complete());
     let origin = builder
         .push_origin(Origin::primary("test", ByteSpan::new(12, 17).unwrap(), None).unwrap())
-        .unwrap();
-    builder
-        .push_diagnostic(mismatch("root", origin).with_repairs(["safe"]).unwrap())
         .unwrap();
     let edit = Replacement::new(
         input.snapshot(),
@@ -530,7 +969,7 @@ fn sarif_projection_exports_only_verified_safe_fixes_and_never_authority() {
                 SemanticImpact::Preserving,
                 authority(),
                 Some(origin),
-                [edit],
+                [edit.clone()],
                 [ValidationKind::Parse],
                 [receipt(ValidationKind::Parse, &input)],
                 0,
@@ -538,17 +977,105 @@ fn sarif_projection_exports_only_verified_safe_fixes_and_never_authority() {
             .unwrap(),
         )
         .unwrap();
+    let mut safe_only = builder.clone();
+    safe_only
+        .push_diagnostic(mismatch("root", origin).with_repairs(["safe"]).unwrap())
+        .unwrap();
+    let safe_only = safe_only.publish().unwrap();
+    assert!(safe_only.repair("safe").unwrap().is_machine_applicable());
+    let expected = project_sarif(&safe_only, true).unwrap();
+    assert_eq!(expected.results().len(), 1);
+    assert_eq!(expected.results()[0].fixes().len(), 1);
+
+    builder
+        .push_diagnostic(
+            mismatch("root", origin)
+                .with_repairs(["safe", "choice", "stale", "unvalidated"])
+                .unwrap(),
+        )
+        .unwrap();
+    let mut expected_states = Vec::new();
+    for (key, class, repair_authority, receipts, state, applicable) in [
+        (
+            "choice",
+            AutomationClass::RequiresChoice,
+            authority(),
+            vec![receipt(ValidationKind::Parse, &input)],
+            RepairState::Ready,
+            false,
+        ),
+        (
+            "stale",
+            AutomationClass::MachineSafe,
+            AuthorityContext::new(hash('9'), hash('2'), hash('3'), hash('4'), "core0-2026")
+                .unwrap(),
+            vec![receipt(ValidationKind::Parse, &input)],
+            RepairState::Stale,
+            false,
+        ),
+        (
+            "unvalidated",
+            AutomationClass::MachineSafe,
+            authority(),
+            vec![],
+            RepairState::Unvalidated,
+            false,
+        ),
+        (
+            "unrelated",
+            AutomationClass::MachineSafe,
+            authority(),
+            vec![receipt(ValidationKind::Parse, &input)],
+            RepairState::Ready,
+            true,
+        ),
+    ] {
+        builder
+            .push_repair(
+                RepairDraft::new(
+                    key,
+                    class,
+                    SemanticImpact::Preserving,
+                    repair_authority,
+                    Some(origin),
+                    [edit.clone()],
+                    [ValidationKind::Parse],
+                    receipts,
+                    1,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        expected_states.push((key, state, applicable));
+    }
     let report = builder.publish().unwrap();
+    // Establish each negative's intended state independently of the exporter.
+    for (key, state, applicable) in expected_states {
+        assert_eq!(report.repair(key).unwrap().state(), state, "{key}");
+        assert_eq!(
+            report.repair(key).unwrap().is_machine_applicable(),
+            applicable,
+            "{key}"
+        );
+    }
+    assert_eq!(report.repairs().len(), 5);
+    assert_eq!(
+        report.repair("safe").unwrap().id(),
+        safe_only.repair("safe").unwrap().id()
+    );
     let without = project_sarif(&report, false).unwrap();
     let with = project_sarif(&report, true).unwrap();
+    assert_eq!(without.results().len(), 1);
+    assert_eq!(with.results().len(), 1);
     assert!(without.results()[0].fixes().is_empty());
-    assert_eq!(with.results()[0].fixes().len(), 1);
+    // SarifFix equality checks the repair ID and operations, not just the count.
+    assert_eq!(with.results()[0].fixes(), expected.results()[0].fixes());
     assert!(!with.authority_import_allowed());
     assert!(with.losses().contains(&AdapterLoss::ApplicationAuthority));
 }
 
 #[test]
-fn all_frozen_cases_and_mutations_have_production_detectors() {
+fn frozen_case_and_counterfactual_mutation_ids_match_recorded_inventory() {
     const CASES: &[&str] = &[
         "D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "D13",
         "D14", "D15", "D16", "D17", "D18", "D19", "D20", "D21", "D22", "D23", "D24", "D25", "D26",

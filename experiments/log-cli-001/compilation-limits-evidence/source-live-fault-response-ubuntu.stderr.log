@@ -1,0 +1,7 @@
+
+thread 'discarded_malformed_response_stops_before_a_second_effect' (701) panicked at crates/anvl-elaborate/tests/log_stream_live.rs:215:9:
+assertion `left == right` failed
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,217 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-004",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Approved Decision0049 startup implemented in ANVL with independent TDD and bounded two-host measurements. No compiler production change survives, no defaults/grants/dependencies/stable-policy changes, no commit/push."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "REPRO-001",
+      "ARR-002",
+      "CST-001",
+      "CST-004"
+    ],
+    "context_hash": "sha256:dc4c4e9db8a528224395326337b9fd536ae5ecef3064d909f3c1eca982ef89b6"
+  },
+  "changes": {
+    "files": [
+      "crates/anvl-host/src/lib.rs",
+      "crates/anvl-host/src/log_stream.rs",
+      "crates/anvl-host/tests/log_stream.rs",
+      "tasks/LOG-004.json",
+      "evidence/agent/LOG-004.json",
+      "evidence/quality/LOG-004.json",
+      "experiments/log-cli-001/plan.md",
+      "experiments/log-cli-001/results.json",
+      "experiments/log-cli-001/stream-transport-results.json",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json",
+      "examples/log-analysis/log-stream-0.1/types.anvl",
+      "examples/log-analysis/log-stream-0.1/bindings.json",
+      "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+      "experiments/log-cli-001/check-binding-assets.ps1",
+      "experiments/log-cli-001/binding-assets-results.json",
+      "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+      "crates/anvl-resolve/src/lib.rs",
+      "crates/anvl-resolve/tests/trusted_log_stream.rs",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/effects.rs",
+      "crates/anvl-type/tests/trusted_log_stream.rs",
+      "crates/anvl-semantic/src/lib.rs",
+      "crates/anvl-semantic/tests/trusted_log_stream.rs",
+      "experiments/log-cli-001/decoder-evidence/trusted-semantic-successor.json",
+      "experiments/log-cli-001/decoder-evidence/trusted-compiler-successor.json",
+      "experiments/log-cli-001/decoder-evidence/trusted-resolve-identity-vector.json",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-elaborate/src/log_stream.rs",
+      "crates/anvl-runtime/src/admission.rs",
+      "crates/anvl-elaborate/tests/log_stream_execution.rs",
+      "crates/anvl-elaborate/tests/log_stream_source_boundary.rs",
+      "experiments/log-cli-001/decoder-evidence/trusted-execution-successor.json",
+      "spec/decisions/0049-copy-array-repetition.md",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "anvl_unified_development_guide_v0_4.md",
+      "tools/specgen.ps1",
+      "spec/grammar/core0.ebnf",
+      "spec/rules.json",
+      "spec/rule-obligations.json",
+      "spec/semantic-config.json",
+      "spec/syntax-kinds.json",
+      "spec/spec-graph.json",
+      "spec/checksums.sha256",
+      "spec/schemas/semantic-node.schema.json",
+      "crates/anvl-spec/src/generated.rs",
+      "crates/anvl-syntax/src/parser.rs",
+      "crates/anvl-syntax/tests/fixtures/all-syntax.anvl",
+      "crates/anvl-type/src/ownership.rs",
+      "crates/anvl-type/src/const_eval.rs",
+      "crates/anvl-type/tests/array_repeat.rs",
+      "crates/anvl-semantic/tests/semantic_graph.rs",
+      "crates/anvl-elaborate/tests/array_repeat.rs",
+      "experiments/log-cli-001/decoder-evidence/array-repeat-frontend-successor.json",
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-runtime/tests/array_repeat_admission.rs",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-ssa/src/interpreter.rs",
+      "crates/anvl-wasm/tests/rejections.rs",
+      "crates/anvl-wasm/tests/cli_admission.rs",
+      "tools/runtime-schema-check.ps1",
+      "spec/schemas/executable-semantic-graph.schema.json",
+      "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+      "experiments/log-cli-001/decoder-evidence/array-repeat-execution-successor.json",
+      "examples/log-analysis/startup.anvl",
+      "crates/anvl-elaborate/tests/log_startup.rs",
+      "evidence/quality/LOG-003.json",
+      "experiments/log-cli-001/decoder-evidence/startup-successor.json"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/final/constructor-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:72048511b9342be924c80bcc6b3a183cc89f1a79ab0c825f909313f2b23cd598"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\final\\constructor-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:72048511b9342be924c80bcc6b3a183cc89f1a79ab0c825f909313f2b23cd598"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:9a3362906843564f46c3df2eaeba672dcd1760cb3529e17c4994402fb8843381"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:46cb31e471ce5e2b8b9629c67171d0f8f62a41279de484f4ffd9917424a9a622"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/ubuntu",
+        "measure_source_owned_startup",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:686a55cc91bf255cb917be52e5cda18bbb3c2fc54d697980ac603c0d4e5c2f9f"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+        "measure_source_owned_startup",
+        "--exact",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ac0885f9bb1fe9513f533f8dabab1d89a4d4003a0cf657d933f31186454ad819"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:a1b7d04922a00e1345b9af66bd67a195a819d5d5b4e0a23942da26f72ff473f3",
+      "expected_failure": "Missing Workspace/start_workspace causes InvalidCanonicalType; actual startup and default-rejection tests fail before the ANVL initializer exists. Rust harness compile mistakes are not the red. See startup-successor.json."
+    },
+    "green": {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:46cb31e471ce5e2b8b9629c67171d0f8f62a41279de484f4ffd9917424a9a622"
+    }
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/log-cli-001/owner-approval-0046.json"
+    },
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/log-cli-001/owner-approval-startup-and-bindings.json"
+    }
+  ],
+  "results": {
+    "tests_passed": 32,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Final14 constructor plus2 startup tests pass per host; one ignored measurement is run separately per host. Three intended faults caught per host; exact production restore and replay. See startup-successor.json for current scoped evidence.",
+    "Every source/stream hash and all final, measurement and fault binaries reconcile. One early Windows13-test binary was overwritten before archival and exact reconstruction failed; preserved as an explicit historical exception. Later14-test archived replay includes all13 tests.",
+    "Workspace is actually initialized in ANVL without host arguments under explicit diagnostic compiler/admission/8M-element runtime allowances; default1M rejection remains. Not a full CLI or qualified application profile.",
+    "Instrumented startup plus structural output validation exposes SSA326MB versus reference112MB incremental requested-heap peaks. Actual live driver dataflow, memory/deadlines and stable policy remain unqualified; no RSS or general speed claim.",
+    "Finish public errors/line numbers/partial-write suffixes/flush, live dispatch and containment, file/stdin CLI and LOG005 workload/build-from-empty/current A1/P03/full gates. Raw terminal-flow tests do not promote source Return/Break.",
+    "Goal remains active, LOG003/004 in_progress, LOG005 planned. No defaults, host grants, support labels, dependency, stable ABI, native backend, release, commit or push changes. Prior agent record retained in startup-archive/log004-agent-before.snapshot."
+  ],
+  "review": {
+    "reviewer": "Root integrator with authorized disjoint cli_evidence_triage test support",
+    "status": "Reviewed full zero-value oracle, record sibling independence, literal list comparison, raw terminal control flow, three meaningful assertion faults, exact restores and two-host final replay. Measurements expose a remaining live-dataflow cost. One early binary archive exception retained honestly. No full integration or external certification claim."
+  }
+}

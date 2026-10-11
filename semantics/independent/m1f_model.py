@@ -520,9 +520,10 @@ class Machine:
             raise ModelError(f"unknown operation: {kind!r}")
 
     def integer_binary(self, node: JSON, left: JSON, right: JSON) -> JSON:
-        if left["kind"] not in {"signed", "unsigned"} or _value_type(left) != _value_type(right):
-            self.fail("invalid", "TypeMismatch", node)
         operator = node["operator"]
+        if (left["kind"] not in {"signed", "unsigned"} or right["kind"] not in {"signed", "unsigned"}
+                or (operator not in {"shift_left", "shift_right"} and _value_type(left) != _value_type(right))):
+            self.fail("invalid", "TypeMismatch", node)
         a, b = left["value"], right["value"]
         bits = self.target_width if left["width"].startswith("usize") else int(left["width"][1:])
         signed = left["kind"] == "signed"
@@ -533,6 +534,8 @@ class Machine:
             if self.mutant == "U02":
                 return {"kind": left["kind"], "width": left["width"], "value": 0}
             self.fail("panic", "DivideByZero", node)
+        if operator in {"divide", "remainder"} and signed and a == -(1 << (bits - 1)) and b == -1 and self.mutant != "U01":
+            self.fail("panic", "Overflow", node)
         if operator in {"shift_left", "shift_right"} and not 0 <= b < bits:
             self.fail("panic", "InvalidShift", node)
         if operator == "add":
@@ -547,7 +550,9 @@ class Machine:
             quotient = abs(a) // abs(b) * (-1 if (a < 0) != (b < 0) else 1)
             value = a - quotient * b
         elif operator == "shift_left":
-            value = a << b
+            value = (a << b) % (1 << bits)
+            if signed and value >= 1 << (bits - 1):
+                value -= 1 << bits
         elif operator == "shift_right":
             value = a >> b
         elif operator == "bit_and":

@@ -1,0 +1,69 @@
+{
+  "checkpoint": "language-subfeature-refinement",
+  "reviewed_on": "2026-10-03",
+  "status": "inventory_refinement_complete_with_open_research",
+  "scope": {
+    "subjects": "Existing 62 comparators plus ANVL; no new language adoption or implementation.",
+    "owners": ["research/language-matrix/subfeatures.json", "research/language-matrix/details", "research/language-matrix/anvl-details.json"],
+    "parents": "Existing F01-F34 family owners, intent and consumer routes; no duplicate normative feature registry.",
+    "meaning": "Source-qualified fine-grained inventory with explicit unknowns, not an exhaustive language specification or completion percentage.",
+    "new_comparator_executions": 0,
+    "new_anvl_runtime_executions": 0,
+    "counts": {
+      "subfeatures": 308,
+      "comparator_languages_or_families": 62,
+      "comparator_cells": 19096,
+      "explicitly_reviewed_comparator_cells": 4013,
+      "classified_comparator_cells": 3890,
+      "explicit_unknown_comparator_cells": 123,
+      "total_unknown_comparator_cells": 15206,
+      "additional_source_entries_not_unique_publications": 146,
+      "explicit_anvl_dispositions": 154,
+      "default_unassessed_unselected_anvl_cells": 154,
+      "explicit_anvl_current": {"bounded": 33, "specified": 41, "unassessed": 51, "deferred": 27, "excluded": 2}
+    }
+  },
+  "method": {
+    "research": "Three disjoint primary-source comparator groups; root definition, local ANVL authority/implementation/witness inspection and cross-review. Inherited S references keep their scope; D references identify additional primary-source reviews.",
+    "representation": "Each question belongs to one existing F group. A grouped claim must establish every referenced child. Missing children render unknown; no parent support is inherited. Standard library, ecosystem, tool and documented user construction are distinct from source syntax.",
+    "anvl": "Intent is retain/candidate/deferred/unselected/exclude; current evidence is bounded/specified/deferred/unassessed/excluded. Existing Core-0 exclusions are not missing implementation. Bounded claims require implementation and test references structurally; source interpretation, test adequacy and fresh runtime qualification remain separate duties.",
+    "routing": "Read a precise gap with its existing parent consumer/B route. Choose the smallest relevant comparison and independent oracle; do not require every comparator feature or all research completion before developer alpha."
+  },
+  "tdd": {
+    "red": "Four new test methods before implementation: 12 methods ran with 11 errors including subtests because build_detail_outputs did not exist. Original eight methods passed.",
+    "green": "After implementation all 12 methods passed on Windows. A fixture link was corrected from an erroneous two-parent profile path to the actual sibling profile path before implementing generation.",
+    "incremental_red_green": [
+      "The thirteenth method failed because an invalid subfeature diagnostic omitted the owning language; adding owner context made it pass.",
+      "The fourteenth method failed because deliberate ANVL exclusions were rejected by the schema; adding sourced exclude/excluded states preserved NAM-005 and the assignment-statement grammar instead of treating them as missing implementations."
+    ],
+    "independent_checks": [
+      "Literal fixture distinguishes a resizable contiguous vector from an unreviewed linked list even when parent F04 says library.",
+      "ANVL candidate family intent never auto-selects a child or changes its unassessed state.",
+      "Duplicate/unknown child IDs, unsourced absence, orphan/missing records, bad dates and missing family coverage are rejected.",
+      "Changed source claims cascade to feature/language views without changing broad parent records.",
+      "Bounded ANVL claims require implementation plus test evidence, not just specification or a desired feature.",
+      "Existing duplicate JSON, stale/orphan view and source-reference fault checks remain active.",
+      "Deliberate existing ANVL exclusions remain visibly distinct from unselected or unimplemented capabilities."
+    ]
+  },
+  "validation": {
+    "windows_unit": "14 methods passed",
+    "ubuntu_unit": "14 methods passed in existing Ubuntu WSL",
+    "generated_views": "Final frozen inputs generated successfully and --check passed. --require-classified rejected the remaining unknown children as expected; --require-documented rejected the existing partial Hazel broad review as expected. Local Markdown QA checked 196 matrix Markdown files (195 generated views plus README), 61,685 local link occurrences and 2,555 tables, with valid local targets, selected generated source/group anchors and consistent table columns.",
+    "upkeep": "Final documentation cascade passed: progress dashboard verified; traceability verified 381 research files, 10 routes and 238 code files while retaining all 8 existing stale watchpoints; design snapshot verified 198 local references, 437 Markdown files, 49 decisions and 83 task states. Normal generator freshness checks also passed on Windows and Ubuntu WSL. This refresh records inputs, not approval or behavioral requalification.",
+    "regressions": "Existing design-check, progress and traceability regression suites passed; development check passed 71 enforced tasks/13 method checks/43 completion-classified tasks/8 dependency checks; schema check passed 22 schemas/110 checks/49 decision reviews. Existing PROCESS-018 coverage check passed F34/P9/B10/dimension14 and HC19/RI51/RX13/AI11/frontier34 with negative controls.",
+    "invocation_note": "An extra attempted check-research-coverage.ps1 invocation failed because that script does not exist; the actual existing check-coverage.ps1 passed. No result was attributed to the nonexistent script.",
+    "tracking_note": "The task's acceptance/required outputs and README link this new checkpoint. Scoped apply_patch attempts to extend evidence/agent/PROCESS-018.json failed to write even with the approved helper invocation; the existing aggregate evidence file was left unchanged, not replaced or bypassed. This checkpoint records the new work independently without rewriting historical results.",
+    "limits": "No new foreign runtime or ANVL compiler execution, benchmark, package installation, commit or push. The full aggregate was not rerun for this documentation/generator refinement; its previously observed stale Core SSA artifact and eight traceability watchpoints are not cleared by this research."
+  },
+  "cross_review": [
+    "Concrete singly/doubly/intrusive/persistent representations are not inferred from the name List; copied array slices are not aliasing views.",
+    "TypeScript readonly is not a borrow/alias discipline; SwiftSyntax expansion is not checked acceptance of proposed edits; Node process permissions are not possession-of-a-value object capabilities.",
+    "C imports/embedding do not establish C ABI exports; Unison, Lua and Perl retain the narrower boundary.",
+    "Ordinary Python threads share process memory despite the GIL; optional free threading changes parallelism, not the existence of threads.",
+    "Rust/C++ interface signatures are not behavioral-law proofs; lifetime, tail-call and self-stabilization guarantees require exact evidence.",
+    "Pony loop else result semantics differ from Python normal-exhaustion clauses; the non-equivalence remains explicit.",
+    "ANVL Component admission and emitted Core-Wasm two-engine execution are distinct; source grammar, checker/layer tests and executable source witnesses are not conflated.",
+    "Corrected the Self World broad source URL to the official selfwrld.html chapter map, preserving the unavailable original URL in its limits and narrow sources in the granular record."
+  ]
+}

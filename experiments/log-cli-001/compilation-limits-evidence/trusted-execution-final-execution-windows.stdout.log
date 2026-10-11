@@ -1,0 +1,20 @@
+
+running 9 tests
+test aliased_flush_done_and_all_failures_have_literal_results_and_one_exact_event ... ok
+test compilation_lowers_all_three_authenticated_aliases_without_library_bodies ... FAILED
+test discarded_malformed_first_response_rejects_before_replay_not_just_at_return ... ok
+test ordinary_same_name_function_stays_an_ordinary_call ... ok
+test pure_route_and_pure_caller_do_not_gain_io ... ok
+test replay_is_narrow_and_budgets_are_not_reset_per_response ... ok
+test replay_rejects_invalid_request_identity_channel_arity_and_ordinal ... ok
+test replay_stops_on_missing_extra_or_source_mismatched_requests ... ok
+test source_owned_replay_admits_both_channels_and_all_literal_results ... ok
+
+failures:
+
+failures:
+    compilation_lowers_all_three_authenticated_aliases_without_library_bodies
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+

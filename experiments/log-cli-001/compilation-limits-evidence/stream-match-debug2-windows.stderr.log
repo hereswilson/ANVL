@@ -1,0 +1,8 @@
+lowered pattern 0: Variant { definition: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "cd435e37c1cc6c6234102bab12bbc8af42dbabdea1dddd3034953982352e34ac" }, variant_ordinal: 0, payload: Some(Tuple([])) }
+missing match binder BinderId { owner: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "d4c905c34484fae1dedd2a9ae6be4230d99c487b31cb03749d2c8a8f5cb9d298" }, scope_ordinal: 4, binder_ordinal: 3 }
+match arm body 0 failed Signature
+
+thread 'source_match_projects_data_payload_and_distinguishes_end_and_each_failure' (111228) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:646:88:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Signature"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

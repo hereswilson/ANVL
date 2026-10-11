@@ -1,0 +1,207 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "retained_bounded_compiler_optimization",
+  "plan": "experiments/log-cli-001/live-cli/span-index-plan.json",
+  "receipts": "experiments/log-cli-001/live-cli/span-index-receipts.json",
+  "requirement": "Reduce measured fixed compilation cost on the actual LOG004 reference CLI before LOG005 qualification.",
+  "decision": "Retain one per-module std::collections::BTreeMap from exact syntax byte span to the last highest-priority node. Keep original syntax vector order for other lookups. No new dependency, public API, parser policy, graph identity, interpreter accounting or resource/profile limit.",
+  "complexity": "Replaces this helper's O(E*N) repeated node-span scans with O(N log U + E log U), plus O(U) index storage; N syntax nodes, E checked expressions, U unique spans. This is not a whole-compiler complexity claim. Remaining expression containment/declaration/operator scans are unchanged.",
+  "method": {
+    "host": "Ubuntu WSL performance, Rust 1.96.0 release locked/offline. Windows and Ubuntu affected regression tests. One root, serial builds/runs; no subagents.",
+    "inputs": "Unchanged part4 primary bytes: four ordinary records, or one record with a128-byte ignored value. Same kernel, compiler/runtime limits, native1GiB/60s/one-task/output1MiB containment.",
+    "measurement": "One13-stage instrumented pair per variant, then three normal actual-CLI pairs per variant in baseline/candidate alternating order. Compiler totals sum parse through residual compile, excluding precompile/admit/run. Phase timing includes profiler overhead; actualCLI does not. Allocation is cumulative requested bytes, not RSS. Phase extra peaks are not additive. Cgroup peak is whole supervised process.",
+    "small_control": "Existing 212-byte semantic-only benchmark,101 iterations per run, three runs per variant. Followup counterevidence was declared after initial regression; original retention thresholds unchanged.",
+    "scope": "53 selected ordinary tests per host, four baseline graph witnesses at W32/W64, matched on Ubuntu and Windows candidate, strict clippy both hosts, rustfmt check, one wrong-tie fault on Ubuntu. Linux actual CLI performance only; Windows final worker empty-input smoke is not a full CLI corpus."
+  },
+  "tests": {
+    "baseline": "Literal selection passes; actual counted span reads32768 fail the <=512 setup-plus-query budget on256nodes/128misses. Initial fixture mistakenly created an empty identifier; corrected to an empty node before this frozen red.",
+    "candidate": "Both new tests pass; build inspects256 spans, lookups perform no further node-span reads. This test measures instrumented span reads, not BTree key comparisons, and is absent from production builds.",
+    "literal_contract": "Exact spans, missing spans, zero-length nodes, UTF8 byte width, greatest priority, last equal-priority winner in both traversal orders and independent modules.",
+    "graph_witnesses": [
+      {
+        "functions": 1,
+        "widths": [
+          32,
+          64
+        ],
+        "bytes": 4512,
+        "sha256": "98a69775f5cf9be0ec1a5f3d9488838a2dcaf10056c27d51a7a494540074339f"
+      },
+      {
+        "functions": 8,
+        "widths": [
+          32,
+          64
+        ],
+        "bytes": 32054,
+        "sha256": "a1c0f42d666cea4f1c0b2e007baca3474d13c7bd9dde9f1b168366f39fb232e0"
+      }
+    ],
+    "graph_scope": "Frozen baseline compatibility witnesses, not independent semantic proofs. Existing literal identity/admission/source-execution tests supply complementary oracles. Witness test stays opt-in and explicitly labeled.",
+    "qualified_per_host": {
+      "library": 8,
+      "semantic_graph": 30,
+      "trusted_log_stream": 5,
+      "source_boundary": 3,
+      "source_elaboration": 7,
+      "total": 53
+    },
+    "fault": ">= changed to > fails specifically on expected final multiply node; faulty source/binary/log archived. Correct source restored byte-for-byte and both focused tests pass again. Fault was run on Ubuntu, not Windows.",
+    "normal_workers": "Both rebuilt after exact profiler restoration. Linux binary matches measured candidate SHA256. Linux primary inputs, file-two-records and silent direct/forged bypass pass; final Windows empty worker passes exact JSON, return0, flush/no boundary failure and reaping.",
+    "gates": "All preregistered primary retention bounds pass; no post-hoc threshold relaxation. Test counters in the older LOG004 agent receipt remain historical, not relabeled."
+  },
+  "measurements": [
+    {
+      "name": "ordinary",
+      "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad",
+      "baseline_semantic_ns": 842412749,
+      "candidate_semantic_ns": 294318393,
+      "semantic_reduction_percent": 65.06244790936799,
+      "baseline_compiler_ns": 1658404829,
+      "candidate_compiler_ns": 1049995036,
+      "compiler_reduction_percent": 36.68644605713458,
+      "baseline_compiler_requested_bytes": 350893235,
+      "candidate_compiler_requested_bytes": 351349667,
+      "compiler_requested_growth_percent": 0.13007717290416387,
+      "baseline_semantic_extra_peak": 6517262,
+      "candidate_semantic_extra_peak": 6971638,
+      "baseline_diagnostic_process_peak_bytes": 234860544,
+      "candidate_diagnostic_process_peak_bytes": 234598400,
+      "baseline_cli_ns": [
+        2880628720,
+        2831427698,
+        2789892777
+      ],
+      "candidate_cli_ns": [
+        2301617895,
+        2413129627,
+        2276951111
+      ],
+      "baseline_cli_median_ns": 2831427698,
+      "candidate_cli_median_ns": 2301617895,
+      "cli_median_reduction_percent": 18.711754616733987,
+      "logical_work": {
+        "heap_objects": 0,
+        "maximum_call_frames": 10,
+        "maximum_continuations": 113,
+        "maximum_locals": 124,
+        "transitions": 153267,
+        "value_bytes": 163417929,
+        "value_elements": 160526797
+      }
+    },
+    {
+      "name": "long-value",
+      "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e",
+      "baseline_semantic_ns": 701067767,
+      "candidate_semantic_ns": 311668173,
+      "semantic_reduction_percent": 55.543787965935685,
+      "baseline_compiler_ns": 1471653568,
+      "candidate_compiler_ns": 1081191067,
+      "compiler_reduction_percent": 26.53222942479898,
+      "baseline_compiler_requested_bytes": 350893235,
+      "candidate_compiler_requested_bytes": 351349667,
+      "compiler_requested_growth_percent": 0.13007717290416387,
+      "baseline_semantic_extra_peak": 6517262,
+      "candidate_semantic_extra_peak": 6971638,
+      "baseline_diagnostic_process_peak_bytes": 234790912,
+      "candidate_diagnostic_process_peak_bytes": 234532864,
+      "baseline_cli_ns": [
+        2261769939,
+        2266278876,
+        2175917984
+      ],
+      "candidate_cli_ns": [
+        1742183062,
+        1651637400,
+        1757851101
+      ],
+      "baseline_cli_median_ns": 2261769939,
+      "candidate_cli_median_ns": 1742183062,
+      "cli_median_reduction_percent": 22.9725786005329,
+      "logical_work": {
+        "heap_objects": 0,
+        "maximum_call_frames": 10,
+        "maximum_continuations": 113,
+        "maximum_locals": 124,
+        "transitions": 109821,
+        "value_bytes": 125588307,
+        "value_elements": 124320449
+      }
+    }
+  ],
+  "small_program": {
+    "source_bytes": 212,
+    "iterations_per_sample": 101,
+    "baseline_median_ns": [
+      140498,
+      138921,
+      170767
+    ],
+    "candidate_median_ns": [
+      232248,
+      226320,
+      170124
+    ],
+    "median_of_medians_ns": {
+      "baseline": 140498,
+      "candidate": 226320
+    },
+    "difference_ns": 85822,
+    "interpretation": "Counterevidence: about61.1% slower at median-of-medians, +85.8 microseconds absolute. Map construction is not free. Keep for the large actual application wins; no tiny-program speedup claim. Reopen if small repeated compilations become a measured material workload; no speculative hybrid threshold now.",
+    "unchanged_add_subject": "c602502f85843f4f8e215bd119a1dd80c6034dc93ebf85c93910f594c5b2dd69"
+  },
+  "tradeoffs": [
+    "Compiler requested allocation increases456432 bytes (0.1301%); semantic phase extra live peak increases454376 bytes. Whole-process peak stays approximately234.5-234.9MB; no meaningful memory saving claimed.",
+    "Compiler diagnostic time reduction26.5-36.7% and actual CLI median reduction18.7-23.0% are scoped to this host, build, source and two workloads. Three command samples do not establish distribution tails or universal performance.",
+    "Runtime logical counters and requested allocation traffic are unchanged. This fixed compiler improvement does not fix large-input cumulative runtime limits or qualify a stable profile."
+  ],
+  "restoration": {
+    "temporary_files": "elaborate/lib.rs, elaborate/log_stream.rs, elaborate/pipeline.rs and host/examples/anvl-log-worker.rs restore by baseline hash. Disposable profiler source removed; source/binary retained in both compiler archives.",
+    "final_hashes": [
+      {
+        "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da",
+        "path": "crates/anvl-semantic/src/lib.rs"
+      },
+      {
+        "sha256": "850f4484590329eeb40668d156d1c32c985fed9802b021c3736fbcad45b1fd30",
+        "path": "crates/anvl-semantic/src/span_index_tests.rs"
+      },
+      {
+        "sha256": "50b011e7ae66bfa2a15f2d26e95d277529e1f5a7fd4f3b246851bf3297328526",
+        "path": "crates/anvl-semantic/tests/semantic_graph.rs"
+      },
+      {
+        "sha256": "3870ac2a69cf23232ff7917b959dc5f50ceb1f0e9993119f19053cf2033d3fd2",
+        "path": "target/release/examples/anvl-log-worker"
+      },
+      {
+        "sha256": "b80aa35e5520a175864807702f7efc116266b99a8a720b66b3cdec9209910a57",
+        "path": "target/release/examples/anvl-log-worker.exe"
+      },
+      {
+        "sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+        "path": "crates/anvl-runtime/src/lib.rs"
+      },
+      {
+        "sha256": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+        "path": "examples/log-analysis/kernel.anvl"
+      }
+    ],
+    "unchanged": "Runtime source, application kernel, resource ceilings, grants and dependency manifests remain unchanged by this slice."
+  },
+  "process": {
+    "reconciliation_followup": "On the next owner-authorized slice (So do next), the same in-place plan.md/results.json patches succeeded without forced replacement. Current execution and LOG-004-current now record part5 and its successor. The pending_reconciliation object below preserves the previous closure's historical write failures; it is no longer an outstanding source-owner update. Generated freshness is recorded by the succeeding stream-growth slice.",
+    "skill": "Ponytail kept the implementation to one existing standard-library map and focused tests; no dependency, framework, cache or speculative hybrid.",
+    "research": "Primary Rust max_by_key tie semantics and BTreeMap cost tradeoffs reused; links and alternative sorted-vector approach are in the plan. No new language-matrix campaign.",
+    "documentation": "Saved results/receipt manifest; LOG004 evidence and comparative-research-progress.goal_control updated with current state and stale-queue warning. In-place writes to experiments/log-cli-001/plan.md and experiments/log-cli-001/results.json failed; both preserve the previous part4 checkpoint. Those two source-owner updates remain pending, not completed. No new public capability/support status, normative change or DESIGN/README navigation required.",
+    "generated_freshness": "Not refreshed or claimed current. The prior batch already failed on a user-mapped design-review.json file; this batch still cannot update its source plan/result owner. Do not repeat the expensive unchanged cascade or forcibly replace locked files. After locks clear, reconcile the two source-owner records from this result, then run the existing design-check -RecordReview once. PROGRESS/design-review/traceability are not evidence of this slice until then.",
+    "pending_reconciliation": {
+      "experiments/log-cli-001/plan.md": "Prepend the retained part5 result, measured wins and tiny-program/allocation tradeoffs under Current execution. Link span-index-plan/results/receipts.json. Mark part4 next-step wording historical. Next is bounded larger-stream/cross-host candidate-profile qualification; do not repeat the index experiment or auto-rewrite remaining compiler phases.",
+      "experiments/log-cli-001/results.json": "Add LOG-004-current.span_index_followup pointing to span-index-results.json and its scoped retention/tests/limits. Keep older followups as dated history. No task/support completion promotion.",
+      "locked_plan_sha256": "54ee1b7e86e85dbe8fa4e034b32cb9bb3ee027de590e82a291632fd3d08a8923"
+    },
+    "limits": "No full repository/A1/P03/LOG005 final gates, full Windows CLI corpus, expert review, release, commit or push. No app goal recreation/resume and no feature/support-label promotion.",
+    "next": "Return to bounded larger-stream and cross-host candidate-profile qualification with the optimized compiler. If another compiler optimization is needed, first discriminate remaining semantic containment versus elaboration; do not automatically combine rewrites. JSON cache remains deferred."
+  }
+}

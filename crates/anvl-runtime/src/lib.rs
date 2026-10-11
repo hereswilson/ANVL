@@ -3,12 +3,27 @@
 //! Direct bounded reference execution for ANVL Core-0.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::{error::Error, fmt};
 
-use anvl_semantic::{AccessTransition, DigestDescriptor, ValueCategory};
+use anvl_semantic::{
+    AccessTransition, AdmissionBudget, AdmissionError, CheckedNominalContext, DigestDescriptor,
+    ValueCategory,
+};
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 
-pub const EXECUTABLE_GRAPH_SCHEMA: &str = "anvl-tsg-exec/0.2";
+mod admission;
+mod environment;
+mod live;
+pub use admission::{
+    OutputValidationError, OutputValidationFailure, StructurallyValidatedOutput, TypedInputError,
+    TypedInputFailure, TypedOutcome, TypedOutput, TypedOutputParts, ValidatedValue,
+    admit_function_arguments, admit_typed_arguments,
+};
+use environment::{Environment, StoredValue};
+pub use live::{LiveMetrics, LiveObservation, LiveOutputState, LiveSummary, LiveValidatedOutput};
+
+pub const EXECUTABLE_GRAPH_SCHEMA: &str = "anvl-tsg-exec/0.3";
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct NodeIndex(u32);
@@ -469,6 +484,11 @@ pub enum SemanticOp {
         binder: BinderId,
         value: NodeIndex,
     },
+    IndexWrite {
+        binder: BinderId,
+        value: NodeIndex,
+        index: NodeIndex,
+    },
     Block {
         statements: Box<[NodeIndex]>,
         tail: Option<NodeIndex>,
@@ -531,6 +551,10 @@ pub enum SemanticOp {
     },
     Tuple(Box<[NodeIndex]>),
     Array(Box<[NodeIndex]>),
+    ArrayRepeat {
+        seed: NodeIndex,
+        length: u64,
+    },
     Index {
         base: NodeIndex,
         index: NodeIndex,
@@ -588,6 +612,7 @@ impl SemanticOp {
             | Self::Continue
             | Self::Panic(_) => Box::new([]),
             Self::LocalWrite { value, .. }
+            | Self::ArrayRepeat { seed: value, .. }
             | Self::Copy { operand: value }
             | Self::ReplaceDrop { value, .. }
             | Self::Loop { body: value }
@@ -596,6 +621,7 @@ impl SemanticOp {
                 condition: value, ..
             }
             | Self::Assert { condition: value } => Box::new([*value]),
+            Self::IndexWrite { value, index, .. } => Box::new([*value, *index]),
             Self::Unary { operand, .. } | Self::PanicExplicit { message: operand } => {
                 Box::new([*operand])
             }
@@ -833,6 +859,7 @@ impl Error for GraphError {}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ExecutableGraph {
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
     schema: Box<str>,
     nodes: Box<[ExecutableNode]>,
     definitions: Box<[ExecutableDefinition]>,
@@ -842,6 +869,10 @@ pub struct ExecutableGraph {
 }
 
 impl ExecutableGraph {
+    pub fn nominal_context(&self) -> Option<Arc<anvl_semantic::CheckedNominalContext>> {
+        self.nominal_context.clone()
+    }
+
     pub fn schema(&self) -> &str {
         &self.schema
     }
@@ -869,6 +900,7 @@ impl ExecutableGraph {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ExecutableGraphBuilder {
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
     schema: Box<str>,
     nodes: Vec<ExecutableNode>,
     definitions: Vec<ExecutableDefinition>,
@@ -877,8 +909,14 @@ pub struct ExecutableGraphBuilder {
 }
 
 impl ExecutableGraphBuilder {
+    pub fn nominal_context(mut self, context: Arc<anvl_semantic::CheckedNominalContext>) -> Self {
+        self.nominal_context = Some(context);
+        self
+    }
+
     pub fn new(schema: &str) -> Self {
         Self {
+            nominal_context: None,
             schema: schema.into(),
             nodes: Vec::new(),
             definitions: Vec::new(),
@@ -953,6 +991,29 @@ impl ExecutableGraphBuilder {
     }
 
     pub fn finish(self, entry: DefinitionIndex) -> Result<ExecutableGraph, GraphError> {
+        self.finish_inner(entry, None)
+    }
+
+    /// Repetition requires explicit bounded type admission, including raw graphs.
+    /// The legacy builder remains unchanged for graphs without that operation.
+    pub fn finish_with_admission_budget(
+        self,
+        entry: DefinitionIndex,
+        budget: &mut AdmissionBudget,
+    ) -> Result<ExecutableGraph, GraphError> {
+        self.finish_inner(entry, Some(budget))
+    }
+
+    fn finish_inner(
+        self,
+        entry: DefinitionIndex,
+        mut budget: Option<&mut AdmissionBudget>,
+    ) -> Result<ExecutableGraph, GraphError> {
+        if self.nominal_context.as_ref().is_some_and(|context| {
+            context.target_pointer_width() != u16::from(self.target_pointer_width.bits())
+        }) {
+            return Err(GraphError::InvalidDefinition);
+        }
         if self.schema.as_ref() != EXECUTABLE_GRAPH_SCHEMA {
             return Err(GraphError::UnknownSchema);
         }
@@ -964,6 +1025,9 @@ impl ExecutableGraphBuilder {
         }
         let node_count = self.nodes.len();
         for node in &self.nodes {
+            if node.subject.owner().domain() != "definition-v2" {
+                return Err(GraphError::InvalidDefinition);
+            }
             if node.operation.child_indexes().iter().any(|index| {
                 usize::try_from(index.0)
                     .ok()
@@ -973,6 +1037,9 @@ impl ExecutableGraphBuilder {
             }
         }
         for definition in &self.definitions {
+            if definition.subject.domain() != "definition-v2" {
+                return Err(GraphError::InvalidDefinition);
+            }
             let body =
                 usize::try_from(definition.body.0).map_err(|_| GraphError::InvalidDefinition)?;
             if body >= node_count || self.nodes[body].subject.owner() != &definition.subject {
@@ -1055,10 +1122,22 @@ impl ExecutableGraphBuilder {
                 self.runtime_nominals.as_ref(),
                 self.target_pointer_width,
             )?;
+            if let SemanticOp::ArrayRepeat { seed, length } = &node.operation {
+                validate_array_repeat_type(
+                    node.facts.canonical_type(),
+                    self.nodes[seed.0 as usize].facts.canonical_type(),
+                    *length,
+                    self.nominal_context.as_deref(),
+                    self.target_pointer_width,
+                    budget.as_deref_mut().ok_or(GraphError::InvalidDefinition)?,
+                )
+                .map_err(|_| GraphError::InvalidDefinition)?;
+            }
         }
         validate_acyclic(&self.nodes)?;
         validate_reachability(&self.nodes, &self.definitions)?;
         Ok(ExecutableGraph {
+            nominal_context: self.nominal_context,
             schema: self.schema,
             nodes: self.nodes.into_boxed_slice(),
             definitions: self.definitions.into_boxed_slice(),
@@ -1067,6 +1146,82 @@ impl ExecutableGraphBuilder {
             target_pointer_width: self.target_pointer_width,
         })
     }
+}
+
+/// Prove the compact operation's shape and Copy requirement at every length.
+/// Ownership flags and an empty runtime payload are not Copy evidence.
+pub fn validate_array_repeat_type(
+    result: &CanonicalType,
+    seed: &CanonicalType,
+    length: u64,
+    context: Option<&CheckedNominalContext>,
+    target: TargetPointerWidth,
+    budget: &mut AdmissionBudget,
+) -> Result<(), AdmissionError> {
+    budget.charge(1, false)?;
+    let CanonicalType::Array {
+        element,
+        length: result_length,
+    } = result
+    else {
+        return Err(AdmissionError::TypeMismatch);
+    };
+    if *result_length != length
+        || (target == TargetPointerWidth::W32 && length > u64::from(u32::MAX))
+    {
+        return Err(AdmissionError::TypeMismatch);
+    }
+    if let Some(context) = context {
+        let target = u16::from(target.bits());
+        context.validate_closed_type(result, target, budget)?;
+        context.compare_closed_types_at_depth(element, seed, target, budget, 2)?;
+        return if context.is_copy_type_at_depth(seed, target, budget, 2)? {
+            Ok(())
+        } else {
+            Err(AdmissionError::TypeMismatch)
+        };
+    }
+    // Context-free compatibility is structural only. Visit one child at a time
+    // so even a wide tuple cannot allocate a worklist before its fuel check.
+    let mut pending = vec![(element.as_ref(), seed, 2usize, 0usize)];
+    while let Some((left, right, depth, next)) = pending.pop() {
+        if next == 0 {
+            budget.charge(depth, false)?;
+            budget.charge(depth, false)?;
+        }
+        let child = match (left, right) {
+            (CanonicalType::Primitive(left), CanonicalType::Primitive(right))
+                if left == right && *left != PrimitiveType::Text =>
+            {
+                None
+            }
+            (CanonicalType::Tuple(left), CanonicalType::Tuple(right))
+                if left.len() == right.len() =>
+            {
+                left.get(next).zip(right.get(next))
+            }
+            (
+                CanonicalType::Array {
+                    element: left,
+                    length: left_length,
+                },
+                CanonicalType::Array {
+                    element: right,
+                    length: right_length,
+                },
+            ) if left_length == right_length
+                && (target != TargetPointerWidth::W32 || *left_length <= u64::from(u32::MAX)) =>
+            {
+                (next == 0).then_some((left.as_ref(), right.as_ref()))
+            }
+            _ => return Err(AdmissionError::TypeMismatch),
+        };
+        if let Some((child_left, child_right)) = child {
+            pending.push((left, right, depth, next + 1));
+            pending.push((child_left, child_right, depth + 1, 0));
+        }
+    }
+    Ok(())
 }
 
 fn validate_operation(
@@ -1274,6 +1429,7 @@ fn operation_binders(operation: &SemanticOp) -> impl Iterator<Item = &BinderId> 
     match operation {
         SemanticOp::LocalRead { binder }
         | SemanticOp::LocalWrite { binder, .. }
+        | SemanticOp::IndexWrite { binder, .. }
         | SemanticOp::Let { binder, .. }
         | SemanticOp::Move { binder }
         | SemanticOp::Drop { binder }
@@ -1645,6 +1801,7 @@ impl Error for InvalidInput {}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct MachineInput {
+    admission: Option<Arc<admission::InputAdmission>>,
     arguments: Box<[RuntimeValue]>,
     allocator: Box<[AllocationTranscriptEntry]>,
     host: Box<[HostTranscriptEntry]>,
@@ -1686,6 +1843,7 @@ impl MachineInput {
             validate_input_value(value, limits)?;
         }
         Ok(Self {
+            admission: None,
             arguments: arguments.into_boxed_slice(),
             allocator: allocator.into_boxed_slice(),
             host: host.into_boxed_slice(),
@@ -1934,6 +2092,21 @@ impl SemanticObservation {
 }
 
 impl Observation {
+    /// Transfer semantic evidence without cloning payloads or event buffers.
+    /// Like `semantic_observation`, this omits interpreter audit counters and
+    /// establishes neither typed admissibility nor authentic external effects.
+    pub fn into_semantic_observation(self) -> SemanticObservation {
+        SemanticObservation {
+            complete: self.complete,
+            outcome: self.outcome,
+            limit: self.limit,
+            invalid: self.invalid,
+            host_events: self.host_events,
+            allocation_events: self.allocation_events,
+            inout_outputs: self.inout_outputs,
+        }
+    }
+
     pub fn semantic_observation(&self) -> SemanticObservation {
         SemanticObservation::new(
             self.complete,
@@ -1993,6 +2166,16 @@ enum Signal {
 
 #[derive(Clone, Debug)]
 enum Continuation {
+    IndexWriteValue {
+        binder: BinderId,
+        index: NodeIndex,
+        subject: NodeSubject,
+    },
+    IndexWriteIndex {
+        binder: BinderId,
+        value: RuntimeValue,
+        subject: NodeSubject,
+    },
     Unary {
         operator: UnaryOperator,
         subject: NodeSubject,
@@ -2030,7 +2213,7 @@ enum Continuation {
     },
     LetScope {
         binder: BinderId,
-        previous: Option<RuntimeValue>,
+        previous: Option<StoredValue>,
         affine: bool,
     },
     LocalWrite {
@@ -2056,10 +2239,10 @@ enum Continuation {
         definition: DefinitionIndex,
         arguments: Box<[CallArgument]>,
         next: usize,
-        values: Vec<RuntimeValue>,
+        values: Vec<StoredValue>,
     },
     CallScope {
-        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
         inout: Vec<(BinderId, BinderId)>,
         ensures: Box<[NodeIndex]>,
         result_binder: Option<BinderId>,
@@ -2074,8 +2257,8 @@ enum Continuation {
         next: usize,
         result: RuntimeValue,
         result_binder: BinderId,
-        previous_result: Option<RuntimeValue>,
-        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        previous_result: Option<StoredValue>,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
         inout: Vec<(BinderId, BinderId)>,
     },
     AggregateElements {
@@ -2084,12 +2267,19 @@ enum Continuation {
         next: usize,
         values: Vec<RuntimeValue>,
     },
+    ArrayRepeat {
+        length: u64,
+    },
     IndexBase {
         index: NodeIndex,
         subject: NodeSubject,
     },
     IndexValue {
         base: RuntimeValue,
+        subject: NodeSubject,
+    },
+    IndexLocalValue {
+        binder: BinderId,
         subject: NodeSubject,
     },
     Propagate {
@@ -2121,14 +2311,14 @@ enum Continuation {
         arms: Box<[MatchArm]>,
     },
     MatchScope {
-        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
     },
     MatchGuard {
         scrutinee: RuntimeValue,
         arms: Box<[MatchArm]>,
         next: usize,
         body: NodeIndex,
-        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
     },
     HostArguments {
         capability: Box<str>,
@@ -2145,22 +2335,84 @@ enum Continuation {
     },
 }
 
+/// Reference-only accounting experiment. Neither variant describes physical
+/// memory, and selecting it does not change SSA accounting or host containment.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ReferenceCostPolicy {
+    #[default]
+    Legacy,
+    /// One root charge for an already-borrowed literal/local index base; selected
+    /// values and all other paths retain their proportional legacy charges.
+    BorrowedIndexV1,
+}
+
 pub struct Interpreter<'graph> {
     graph: &'graph ExecutableGraph,
     input: MachineInput,
+    cost_policy: ReferenceCostPolicy,
 }
 
 impl<'graph> Interpreter<'graph> {
+    /// Require a context/function-bound typed input. Executable graph admission
+    /// remains a separate obligation during migration from the legacy API.
+    pub fn new_with_admitted_input(
+        graph: &'graph ExecutableGraph,
+        input: MachineInput,
+    ) -> Result<Self, anvl_semantic::AdmissionError> {
+        let context = graph
+            .nominal_context()
+            .ok_or(anvl_semantic::AdmissionError::ContextMismatch)?;
+        let entry = &graph.definitions[graph.entry.0 as usize];
+        input.check_admission(&context, entry.subject(), graph.target_pointer_width())?;
+        Ok(Self::new(graph, input))
+    }
+
     pub const fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
-        Self { graph, input }
+        Self {
+            graph,
+            input,
+            cost_policy: ReferenceCostPolicy::Legacy,
+        }
+    }
+
+    /// Opt in explicitly; legacy remains the default for all existing callers.
+    pub const fn with_cost_policy(mut self, policy: ReferenceCostPolicy) -> Self {
+        self.cost_policy = policy;
+        self
     }
 
     pub fn run(self) -> Observation {
-        Machine::new(self.graph, self.input).run()
+        Machine::new(self.graph, self.input, self.cost_policy).run()
+    }
+
+    /// Experimental callback boundary, not a host grant or containment proof.
+    /// The trusted caller must validate each request and response before resumption.
+    pub fn run_with_host(
+        self,
+        host: &mut impl FnMut(&HostRequest) -> Result<HostResponse, InvalidInput>,
+    ) -> LiveObservation {
+        let mut audit = live::LiveAudit::default();
+        let mut machine = Machine::new(self.graph, self.input, self.cost_policy);
+        // Never silently discard a supplied replay transcript to run effects.
+        let observation = if machine.host.is_empty() {
+            machine.live = Some(LiveHost {
+                dispatch: host,
+                audit: &mut audit,
+            });
+            machine.run()
+        } else {
+            machine.finish(Signal::Invalid(InvalidInput::ExtraHostResponse))
+        };
+        LiveObservation::new(observation, audit.finish())
     }
 }
 
-struct Machine<'graph> {
+struct LiveHost<'host> {
+    dispatch: &'host mut dyn FnMut(&HostRequest) -> Result<HostResponse, InvalidInput>,
+    audit: &'host mut live::LiveAudit,
+}
+
+struct Machine<'graph, 'host> {
     graph: &'graph ExecutableGraph,
     allocator: Box<[AllocationTranscriptEntry]>,
     allocator_cursor: usize,
@@ -2168,8 +2420,10 @@ struct Machine<'graph> {
     host: Box<[HostTranscriptEntry]>,
     host_cursor: usize,
     host_events: Vec<HostEvent>,
+    live: Option<LiveHost<'host>>,
     limits: MachineLimits,
-    environment: BTreeMap<BinderId, RuntimeValue>,
+    environment: Environment,
+    cost_policy: ReferenceCostPolicy,
     input_argument_count: usize,
     entry_inout: Box<[BinderId]>,
     continuations: Vec<Continuation>,
@@ -2190,13 +2444,17 @@ struct MachineCounters {
     maximum_call_frames: usize,
 }
 
-impl<'graph> Machine<'graph> {
-    fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
+impl<'graph, 'host> Machine<'graph, 'host> {
+    fn new(
+        graph: &'graph ExecutableGraph,
+        input: MachineInput,
+        cost_policy: ReferenceCostPolicy,
+    ) -> Self {
         let entry = &graph.definitions[graph.entry.0 as usize];
         let input_argument_count = input.arguments.len();
-        let mut environment = BTreeMap::new();
-        for (parameter, argument) in entry.parameters.iter().zip(input.arguments.iter()) {
-            environment.insert(parameter.binder.clone(), argument.clone());
+        let mut environment = Environment::default();
+        for (parameter, argument) in entry.parameters.iter().zip(input.arguments) {
+            environment.insert(parameter.binder.clone(), argument);
         }
         let entry_inout = entry
             .parameters
@@ -2212,8 +2470,10 @@ impl<'graph> Machine<'graph> {
             host: input.host,
             host_cursor: 0,
             host_events: Vec::new(),
+            live: None,
             limits: input.limits,
             environment,
+            cost_policy,
             input_argument_count,
             entry_inout,
             continuations: Vec::new(),
@@ -2237,6 +2497,9 @@ impl<'graph> Machine<'graph> {
             .any(|value| !runtime_value_matches_target(value, self.graph.target_pointer_width))
         {
             return self.finish(Signal::Invalid(InvalidInput::TypeMismatch));
+        }
+        if self.environment.len() > self.limits.locals {
+            return self.finish(Signal::Limit(EvaluationLimit::Locals));
         }
         let body = entry.body;
         let requires = entry.requires.clone();
@@ -2264,6 +2527,13 @@ impl<'graph> Machine<'graph> {
         };
         let mut signal = None;
         loop {
+            if self
+                .live
+                .as_ref()
+                .is_some_and(|live| live.audit.summary.counter_overflow)
+            {
+                return self.finish(Signal::Limit(EvaluationLimit::CounterOverflow));
+            }
             if let Some(index) = control.take() {
                 if let Err(limit) = self.charge_transition() {
                     signal = Some(Signal::Limit(limit));
@@ -2318,11 +2588,22 @@ impl<'graph> Machine<'graph> {
 
     fn enter(&mut self, node: &ExecutableNode) -> Step {
         match &node.operation {
+            SemanticOp::IndexWrite {
+                binder,
+                value,
+                index,
+            } => self
+                .push(Continuation::IndexWriteValue {
+                    binder: binder.clone(),
+                    index: *index,
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*value),
+                ),
             SemanticOp::Literal(value) => self.value(value.clone()),
-            SemanticOp::LocalRead { binder } => self.environment.get(binder).cloned().map_or(
-                Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder)),
-                |value| self.value(value),
-            ),
+            SemanticOp::LocalRead { binder } => self.read_local(binder),
             SemanticOp::LocalWrite { binder, value } => self
                 .push(Continuation::LocalWrite {
                     binder: binder.clone(),
@@ -2517,6 +2798,12 @@ impl<'graph> Machine<'graph> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(*scrutinee),
                 ),
+            SemanticOp::ArrayRepeat { seed, length } => self
+                .push(Continuation::ArrayRepeat { length: *length })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*seed),
+                ),
             SemanticOp::Tuple(elements) | SemanticOp::Array(elements) => {
                 if let Some(first) = elements.first().copied() {
                     self.push(Continuation::AggregateElements {
@@ -2578,13 +2865,13 @@ impl<'graph> Machine<'graph> {
             SemanticOp::Copy { operand } => Step::Control(*operand),
             SemanticOp::Move { binder } => self.environment.remove(binder).map_or(
                 Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder)),
-                |value| self.value(value),
+                |value| self.value(value.into_owned()),
             ),
             SemanticOp::Drop { binder } => {
                 if self.environment.remove(binder).is_none() {
                     Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder))
                 } else {
-                    self.drops.push(binder.clone());
+                    self.record_drop(binder.clone());
                     self.value(RuntimeValue::Unit)
                 }
             }
@@ -2779,6 +3066,41 @@ impl<'graph> Machine<'graph> {
                 self.environment.insert(binder, value.clone());
                 self.value(value)
             }
+            Continuation::IndexWriteValue {
+                binder,
+                index,
+                subject,
+            } => self
+                .push(Continuation::IndexWriteIndex {
+                    binder,
+                    value,
+                    subject,
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(index),
+                ),
+            Continuation::IndexWriteIndex {
+                binder,
+                value: replacement,
+                subject,
+            } => {
+                let Some(index) = runtime_index(&value) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let Some(RuntimeValue::Array(values)) = self.environment.get_mut(&binder) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                let Some(slot) = values.get_mut(index) else {
+                    return Step::Signal(Signal::Panic(PanicInfo {
+                        definition: subject.owner.clone(),
+                        node: subject,
+                        payload: PanicPayload::Bounds,
+                    }));
+                };
+                *slot = replacement;
+                self.value(RuntimeValue::Unit)
+            }
             Continuation::ReplaceDrop { binder } => {
                 if self
                     .environment
@@ -2787,7 +3109,7 @@ impl<'graph> Machine<'graph> {
                 {
                     return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
                 }
-                self.drops.push(binder);
+                self.record_drop(binder);
                 self.value(value)
             }
             Continuation::LoopBody { body } => {
@@ -2818,24 +3140,8 @@ impl<'graph> Machine<'graph> {
                 definition,
                 arguments,
                 next,
-                mut values,
-            } => {
-                values.push(value);
-                if let Some(argument_value) = arguments.get(next).map(CallArgument::value) {
-                    self.push(Continuation::CallArguments {
-                        definition,
-                        arguments,
-                        next: next + 1,
-                        values,
-                    })
-                    .map_or_else(
-                        |limit| Step::Signal(Signal::Limit(limit)),
-                        |_| Step::Control(argument_value),
-                    )
-                } else {
-                    self.begin_call(definition, &arguments, values.into_boxed_slice())
-                }
-            }
+                values,
+            } => self.advance_call_argument(definition, arguments, next, values, value.into()),
             Continuation::CallScope {
                 saved,
                 inout,
@@ -2893,6 +3199,47 @@ impl<'graph> Machine<'graph> {
                     self.value(result)
                 }
             }
+            Continuation::ArrayRepeat { length } => {
+                // Raw graph facts are not a proof about a caller-supplied payload.
+                // Keep this defense even at N0; checked admission proves the type.
+                if runtime_value_is_affine(&value) {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                }
+                let preflight = || {
+                    let length = usize::try_from(length).ok()?;
+                    std::alloc::Layout::array::<RuntimeValue>(length).ok()?;
+                    let shape = if length == 0 {
+                        ValueShape {
+                            bytes: 0,
+                            elements: 1,
+                            maximum_depth: 1,
+                        }
+                    } else {
+                        let seed = value.checked_shape()?;
+                        ValueShape {
+                            bytes: seed.bytes.checked_mul(length)?,
+                            elements: seed.elements.checked_mul(length)?.checked_add(1)?,
+                            maximum_depth: seed.maximum_depth.checked_add(1)?,
+                        }
+                    };
+                    Some((length, shape))
+                };
+                let Some((length, shape)) = preflight() else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::ValueSizeOverflow));
+                };
+                if let Err(limit) = self.charge_shape(shape) {
+                    return Step::Signal(Signal::Limit(limit));
+                }
+                let mut values = Vec::new();
+                if values.try_reserve_exact(length).is_err() {
+                    return Step::Signal(Signal::ResourceAbort(ResourceAbort::OutOfMemory));
+                }
+                values.resize(length, value);
+                // Already charged before reservation: ordinary self.value would double-charge.
+                Step::Signal(Signal::Value(RuntimeValue::Array(
+                    values.into_boxed_slice(),
+                )))
+            }
             Continuation::AggregateElements {
                 tuple,
                 elements,
@@ -2926,7 +3273,18 @@ impl<'graph> Machine<'graph> {
                     |limit| Step::Signal(Signal::Limit(limit)),
                     |_| Step::Control(index),
                 ),
-            Continuation::IndexValue { base, subject } => {
+            continuation @ (Continuation::IndexValue { .. }
+            | Continuation::IndexLocalValue { .. }) => {
+                let (base, subject) = match &continuation {
+                    Continuation::IndexValue { base, subject } => (base, subject),
+                    Continuation::IndexLocalValue { binder, subject } => {
+                        let Some(base) = self.environment.get(binder) else {
+                            return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+                        };
+                        (base, subject)
+                    }
+                    _ => unreachable!(),
+                };
                 let Some(index) = runtime_index(&value) else {
                     return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
                 };
@@ -2940,7 +3298,7 @@ impl<'graph> Machine<'graph> {
                     || {
                         Step::Signal(Signal::Panic(PanicInfo {
                             definition: subject.owner.clone(),
-                            node: subject,
+                            node: subject.clone(),
                             payload: PanicPayload::Bounds,
                         }))
                     },
@@ -3120,6 +3478,47 @@ impl<'graph> Machine<'graph> {
         if self.host_cursor >= self.limits.host_requests {
             return Step::Signal(Signal::Limit(EvaluationLimit::HostRequests));
         }
+        if let Some(live) = &mut self.live {
+            // TraceEvents retains its existing accepted-host-event meaning,
+            // independent of whether event payloads are retained.
+            if self.host_cursor >= self.limits.trace_events {
+                return Step::Signal(Signal::Limit(EvaluationLimit::TraceEvents));
+            }
+            let Ok(ordinal) = u64::try_from(self.host_cursor) else {
+                return Step::Signal(Signal::Limit(EvaluationLimit::CounterOverflow));
+            };
+            let request = HostRequest {
+                ordinal,
+                capability: capability.into(),
+                operation: operation.into(),
+                arguments,
+            };
+            live.audit.event(0, &request);
+            if live.audit.summary.counter_overflow {
+                return Step::Signal(Signal::Limit(EvaluationLimit::CounterOverflow));
+            }
+            let value = match (live.dispatch)(&request) {
+                Ok(HostResponse::Value(value)) => value,
+                Err(error) => {
+                    live.audit.event(5, &error);
+                    return Step::Signal(Signal::Invalid(error));
+                }
+            };
+            // The cursor cannot overflow: it is strictly below the usize cap.
+            self.host_cursor += 1;
+            // The trusted adapter validates every response. Defend this lower
+            // raw boundary too: never recursively format an unbounded payload.
+            match validate_input_value(&value, self.limits) {
+                Ok(()) => live.audit.event(1, &value),
+                Err(error) => {
+                    live.audit.event(1, &"response omitted");
+                    live.audit.event(6, &error);
+                }
+            }
+            // Record the returned response BEFORE cumulative value accounting,
+            // so a later resource stop cannot erase a callback's effects.
+            return self.value(value);
+        }
         let Some(entry) = self.host.get(self.host_cursor).cloned() else {
             return Step::Signal(Signal::Invalid(InvalidInput::MissingHostResponse));
         };
@@ -3144,11 +3543,36 @@ impl<'graph> Machine<'graph> {
         self.value(value)
     }
 
+    fn advance_call_argument(
+        &mut self,
+        definition: DefinitionIndex,
+        arguments: Box<[CallArgument]>,
+        next: usize,
+        mut values: Vec<StoredValue>,
+        value: StoredValue,
+    ) -> Step {
+        values.push(value);
+        if let Some(argument_value) = arguments.get(next).map(CallArgument::value) {
+            self.push(Continuation::CallArguments {
+                definition,
+                arguments,
+                next: next + 1,
+                values,
+            })
+            .map_or_else(
+                |limit| Step::Signal(Signal::Limit(limit)),
+                |_| Step::Control(argument_value),
+            )
+        } else {
+            self.begin_call(definition, &arguments, values.into_boxed_slice())
+        }
+    }
+
     fn begin_call(
         &mut self,
         definition: DefinitionIndex,
         arguments: &[CallArgument],
-        values: Box<[RuntimeValue]>,
+        values: Box<[StoredValue]>,
     ) -> Step {
         let Some(definition) = usize::try_from(definition.0)
             .ok()
@@ -3324,7 +3748,11 @@ impl<'graph> Machine<'graph> {
             return Step::Signal(Signal::Invalid(InvalidInput::AllocatorRequestMismatch));
         }
         self.allocator_cursor += 1;
-        self.allocation_events.push(entry.clone());
+        if let Some(live) = &mut self.live {
+            live.audit.event(2, &entry);
+        } else {
+            self.allocation_events.push(entry.clone());
+        }
         match entry.response {
             AllocationResponse::Failure if operation.is_fallible() => {
                 let subjects = self
@@ -3419,33 +3847,150 @@ impl<'graph> Machine<'graph> {
         let Some(shape) = value.checked_shape() else {
             return Step::Signal(Signal::Invalid(InvalidInput::ValueSizeOverflow));
         };
+        match self.charge_shape(shape) {
+            Ok(()) => Step::Signal(Signal::Value(value)),
+            Err(limit) => Step::Signal(Signal::Limit(limit)),
+        }
+    }
+
+    fn charge_shape(&mut self, shape: ValueShape) -> Result<(), EvaluationLimit> {
         if shape.maximum_depth > self.limits.value_depth {
-            return Step::Signal(Signal::Limit(EvaluationLimit::ValueDepth));
+            return Err(EvaluationLimit::ValueDepth);
         }
         let Some(next_elements) = self.counters.value_elements.checked_add(shape.elements) else {
-            return Step::Signal(Signal::Limit(EvaluationLimit::CounterOverflow));
+            return Err(EvaluationLimit::CounterOverflow);
         };
         if next_elements > self.limits.value_elements {
-            return Step::Signal(Signal::Limit(EvaluationLimit::ValueElements));
+            return Err(EvaluationLimit::ValueElements);
         }
         let Some(next) = self.counters.value_bytes.checked_add(shape.bytes) else {
-            return Step::Signal(Signal::Limit(EvaluationLimit::CounterOverflow));
+            return Err(EvaluationLimit::CounterOverflow);
         };
         if next > self.limits.value_bytes {
-            return Step::Signal(Signal::Limit(EvaluationLimit::ValueBytes));
+            return Err(EvaluationLimit::ValueBytes);
         }
         self.counters.value_elements = next_elements;
         self.counters.value_bytes = next;
-        Step::Signal(Signal::Value(value))
+        Ok(())
     }
 
-    fn close_binding(&mut self, binder: BinderId, previous: Option<RuntimeValue>, affine: bool) {
+    fn read_local(&mut self, binder: &BinderId) -> Step {
+        let Some(value) = self.environment.get(binder) else {
+            return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
+        };
+        // Only a literal/local index is known not to mutate the base. Calls,
+        // blocks and all other index expressions retain the owned snapshot.
+        if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last()
+            && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
+            && matches!(
+                self.graph.nodes[index.0 as usize].operation,
+                SemanticOp::Literal(_) | SemanticOp::LocalRead { .. }
+            )
+        {
+            // Validate the entire exact-version base even when borrowing one
+            // element. Only the explicit experiment changes the debit; cached
+            // facts and physical Rc counts never decide its cost.
+            let shape = match self
+                .environment
+                .indexed_shape(binder, self.graph.target_pointer_width)
+            {
+                Ok(shape) => shape,
+                Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
+            };
+            let charge = match self.cost_policy {
+                ReferenceCostPolicy::Legacy => shape,
+                ReferenceCostPolicy::BorrowedIndexV1 => ValueShape {
+                    elements: 1,
+                    bytes: 0,
+                    maximum_depth: shape.maximum_depth,
+                },
+            };
+            if let Err(limit) = self.charge_shape(charge) {
+                return Step::Signal(Signal::Limit(limit));
+            }
+            let Some(Continuation::IndexBase { index, subject }) = self.continuations.pop() else {
+                unreachable!()
+            };
+            // Reuse the just-popped slot: identical continuation high-water
+            // mark and no skipped control-node transition.
+            self.continuations.push(Continuation::IndexLocalValue {
+                binder: binder.clone(),
+                subject,
+            });
+            return Step::Control(index);
+        }
+        if matches!(self.continuations.last(), Some(Continuation::CallArguments { arguments, values, .. })
+            if arguments.get(values.len()).is_some_and(|argument| (argument.mode == ParameterMode::Read
+                || (argument.mode == ParameterMode::Inout && argument.place.as_ref() == Some(binder)))
+                && matches!(&self.graph.nodes[argument.value.0 as usize].operation,
+                    SemanticOp::LocalRead { binder: original } if original == binder)))
+            && matches!(
+                value,
+                RuntimeValue::Array(_) | RuntimeValue::Tuple(_) | RuntimeValue::Record { .. }
+            )
+            && !self
+                .environment
+                .is_affine(binder)
+                .expect("read binding exists")
+        {
+            // Same target/shape validation and cumulative charge as self.value.
+            // The existing cache is bound to this exact logical value version.
+            // An inout snapshot captures this argument now; later writes split
+            // it through Environment::get_mut, and existing copyback stays ordered.
+            let shape = match self
+                .environment
+                .indexed_shape(binder, self.graph.target_pointer_width)
+            {
+                Ok(shape) => shape,
+                Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
+            };
+            if let Err(limit) = self.charge_shape(shape) {
+                return Step::Signal(Signal::Limit(limit));
+            }
+            let value = self
+                .environment
+                .snapshot(binder)
+                .expect("read binding exists");
+            let Some(Continuation::CallArguments {
+                definition,
+                arguments,
+                next,
+                values,
+            }) = self.continuations.pop()
+            else {
+                unreachable!()
+            };
+            // Signal/resume does not charge a transition. Reuse the same advance
+            // path and continuation push so every control/limit boundary stays.
+            return self.advance_call_argument(definition, arguments, next, values, value);
+        }
+        let value = value.clone();
+        self.value(value)
+    }
+
+    fn close_binding(&mut self, binder: BinderId, previous: Option<StoredValue>, affine: bool) {
         let removed = self.environment.remove(&binder);
         if affine && removed.is_some() {
-            self.drops.push(binder.clone());
+            self.record_drop(binder.clone());
         }
         if let Some(value) = previous {
             self.environment.insert(binder, value);
+        }
+    }
+
+    fn record_drop(&mut self, binder: BinderId) {
+        if let Some(live) = &mut self.live {
+            live.audit.event(3, &binder);
+        } else {
+            self.drops.push(binder);
+        }
+    }
+
+    fn record_temporary_drop(&mut self, subject: NodeSubject) {
+        if let Some(live) = &mut self.live {
+            live.audit.event(4, &subject);
+        } else {
+            self.temporary_drops.push(subject);
         }
     }
 
@@ -3480,8 +4025,9 @@ impl<'graph> Machine<'graph> {
                     for (index, value) in values.iter().enumerate().rev() {
                         if runtime_value_is_affine(value) {
                             let node = elements[index];
-                            self.temporary_drops
-                                .push(self.graph.nodes[node.0 as usize].subject.clone());
+                            self.record_temporary_drop(
+                                self.graph.nodes[node.0 as usize].subject.clone(),
+                            );
                         }
                     }
                 }
@@ -3489,8 +4035,9 @@ impl<'graph> Machine<'graph> {
                     for (index, (_, value)) in values.iter().enumerate().rev() {
                         if runtime_value_is_affine(value) {
                             let node = fields[index].1;
-                            self.temporary_drops
-                                .push(self.graph.nodes[node.0 as usize].subject.clone());
+                            self.record_temporary_drop(
+                                self.graph.nodes[node.0 as usize].subject.clone(),
+                            );
                         }
                     }
                 }
@@ -3616,7 +4163,7 @@ impl<'graph> Machine<'graph> {
         Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
     }
 
-    fn restore_bindings(&mut self, saved: Vec<(BinderId, Option<RuntimeValue>)>) {
+    fn restore_bindings(&mut self, saved: Vec<(BinderId, Option<StoredValue>)>) {
         for (binder, previous) in saved.into_iter().rev() {
             self.environment.remove(&binder);
             if let Some(value) = previous {
@@ -3627,15 +4174,16 @@ impl<'graph> Machine<'graph> {
 
     fn close_call(
         &mut self,
-        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
         inout: Vec<(BinderId, BinderId)>,
     ) {
+        // Stage every callee value before restoring recursive caller bindings.
+        // These slots are discarded by restoration; move their COW storage.
         let updates = inout
             .into_iter()
             .filter_map(|(parameter, caller)| {
                 self.environment
-                    .get(&parameter)
-                    .cloned()
+                    .remove(&parameter)
                     .map(|value| (caller, value))
             })
             .collect::<Vec<_>>();
@@ -3649,7 +4197,7 @@ impl<'graph> Machine<'graph> {
     fn complete_call_value(
         &mut self,
         value: RuntimeValue,
-        saved: Vec<(BinderId, Option<RuntimeValue>)>,
+        saved: Vec<(BinderId, Option<StoredValue>)>,
         inout: Vec<(BinderId, BinderId)>,
         ensures: Box<[NodeIndex]>,
         result_binder: Option<BinderId>,
@@ -3708,18 +4256,25 @@ impl<'graph> Machine<'graph> {
         }
     }
 
-    fn finish(self, signal: Signal) -> Observation {
+    fn finish(mut self, signal: Signal) -> Observation {
         let signal = match signal {
             Signal::Return(value) | Signal::Value(value) => Signal::Value(value),
             other => other,
         };
-        let signal = if matches!(signal, Signal::Panic(_)) && self.limits.report_frames == 0 {
+        let signal = if self
+            .live
+            .as_ref()
+            .is_some_and(|live| live.audit.summary.counter_overflow)
+        {
+            Signal::Limit(EvaluationLimit::CounterOverflow)
+        } else if matches!(signal, Signal::Panic(_)) && self.limits.report_frames == 0 {
             Signal::Limit(EvaluationLimit::ReportFrames)
         } else if !matches!(signal, Signal::Limit(_) | Signal::Invalid(_))
             && self.allocator_cursor != self.allocator.len()
         {
             Signal::Invalid(InvalidInput::ExtraAllocatorResponse)
         } else if !matches!(signal, Signal::Limit(_) | Signal::Invalid(_))
+            && self.live.is_none()
             && self.host_cursor != self.host.len()
         {
             Signal::Invalid(InvalidInput::ExtraHostResponse)
@@ -3737,7 +4292,7 @@ impl<'graph> Machine<'graph> {
         let inout_outputs = self
             .entry_inout
             .iter()
-            .filter_map(|binder| self.environment.get(binder).cloned())
+            .filter_map(|binder| self.environment.remove(binder).map(StoredValue::into_owned))
             .collect::<Vec<_>>()
             .into_boxed_slice();
         Observation {
@@ -3763,7 +4318,8 @@ impl<'graph> Machine<'graph> {
     }
 }
 
-fn runtime_value_is_affine(root: &RuntimeValue) -> bool {
+/// Payload defense for raw execution; this is not a declaration-aware Copy proof.
+pub fn runtime_value_is_affine(root: &RuntimeValue) -> bool {
     let mut pending = vec![root];
     while let Some(value) = pending.pop() {
         match value {
@@ -3972,6 +4528,12 @@ fn apply_binary(
     left: RuntimeValue,
     right: RuntimeValue,
 ) -> Result<RuntimeValue, BinaryError> {
+    if matches!(
+        operator,
+        BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight
+    ) {
+        return shift_binary(operator, left, right);
+    }
     match (&left, &right) {
         (
             RuntimeValue::Signed {
@@ -4016,6 +4578,64 @@ fn apply_binary(
     }
 }
 
+fn shift_binary(
+    operator: BinaryOperator,
+    left: RuntimeValue,
+    right: RuntimeValue,
+) -> Result<RuntimeValue, BinaryError> {
+    let width = match &left {
+        RuntimeValue::Signed { width, value }
+            if !matches!(width, IntegerWidth::Pointer32 | IntegerWidth::Pointer64)
+                && signed_fits(*width, *value) =>
+        {
+            *width
+        }
+        RuntimeValue::Unsigned { width, value } if unsigned_fits(*width, *value) => *width,
+        _ => return Err(BinaryError::Invalid),
+    };
+    let count = match right {
+        RuntimeValue::Signed { width, value }
+            if !matches!(width, IntegerWidth::Pointer32 | IntegerWidth::Pointer64)
+                && signed_fits(width, value) =>
+        {
+            u128::try_from(value).map_err(|_| BinaryError::Panic(PanicPayload::InvalidShift))?
+        }
+        RuntimeValue::Unsigned { width, value } if unsigned_fits(width, value) => value,
+        _ => return Err(BinaryError::Invalid),
+    };
+    if count >= u128::from(width.bits()) {
+        return Err(BinaryError::Panic(PanicPayload::InvalidShift));
+    }
+    let count = count as u32;
+    match left {
+        RuntimeValue::Signed { value, .. } => {
+            let shifted = if operator == BinaryOperator::ShiftLeft {
+                value << count
+            } else {
+                value >> count
+            };
+            let extension = 128 - width.bits();
+            Ok(RuntimeValue::Signed {
+                width,
+                value: (shifted << extension) >> extension,
+            })
+        }
+        RuntimeValue::Unsigned { value, .. } => {
+            let mask = u128::MAX >> (128 - width.bits());
+            let shifted = if operator == BinaryOperator::ShiftLeft {
+                value << count
+            } else {
+                value >> count
+            };
+            Ok(RuntimeValue::Unsigned {
+                width,
+                value: shifted & mask,
+            })
+        }
+        _ => unreachable!("integer left operand was checked above"),
+    }
+}
+
 fn signed_binary(
     operator: BinaryOperator,
     width: IntegerWidth,
@@ -4033,17 +4653,17 @@ fn signed_binary(
         BinaryOperator::Remainder if right == 0 => {
             return Err(BinaryError::Panic(PanicPayload::DivideByZero));
         }
+        BinaryOperator::Remainder
+            if right == -1
+                && left
+                    .checked_neg()
+                    .is_none_or(|value| !signed_fits(width, value)) =>
+        {
+            return Err(BinaryError::Panic(PanicPayload::Overflow));
+        }
         BinaryOperator::Remainder => left.checked_rem(right),
         BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
-            let shift = u32::try_from(right)
-                .ok()
-                .filter(|shift| *shift < u32::from(width.bits()))
-                .ok_or(BinaryError::Panic(PanicPayload::InvalidShift))?;
-            if operator == BinaryOperator::ShiftLeft {
-                left.checked_shl(shift)
-            } else {
-                left.checked_shr(shift)
-            }
+            unreachable!("shifts dispatch before same-type arithmetic")
         }
         BinaryOperator::BitAnd => Some(left & right),
         BinaryOperator::BitOr => Some(left | right),
@@ -4079,15 +4699,7 @@ fn unsigned_binary(
         }
         BinaryOperator::Remainder => left.checked_rem(right),
         BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
-            let shift = u32::try_from(right)
-                .ok()
-                .filter(|shift| *shift < u32::from(width.bits()))
-                .ok_or(BinaryError::Panic(PanicPayload::InvalidShift))?;
-            if operator == BinaryOperator::ShiftLeft {
-                left.checked_shl(shift)
-            } else {
-                left.checked_shr(shift)
-            }
+            unreachable!("shifts dispatch before same-type arithmetic")
         }
         BinaryOperator::BitAnd => Some(left & right),
         BinaryOperator::BitOr => Some(left | right),
@@ -4329,18 +4941,162 @@ fn language_equal(left: &RuntimeValue, right: &RuntimeValue) -> bool {
 }
 
 #[cfg(test)]
+mod metadata_probe;
+
+#[cfg(test)]
 mod tests {
     use super::{AllocationExtentError, TargetPointerWidth, checked_text_extent};
 
     #[test]
-    fn logical_text_extent_respects_the_explicit_target_width() {
-        let mut allocator_cursor = 0;
-        let overflow = checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W32);
-        if overflow.is_ok() {
-            allocator_cursor += 1;
+    fn borrowed_base_guard_checks_depth_target_and_cached_budget_before_index() {
+        use super::*;
+        let owner =
+            DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"a".repeat(64))
+                .unwrap();
+        let binder = BinderId::new(owner.clone(), 0, 0);
+        let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
+            .target_pointer_width(TargetPointerWidth::W32);
+        let index = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::Literal(RuntimeValue::Unsigned {
+                    width: IntegerWidth::Pointer32,
+                    value: 0,
+                }),
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, [], index))
+            .unwrap();
+        let graph = builder.finish(entry).unwrap();
+        let subject = graph.nodes[index.0 as usize].subject.clone();
+        let mut machine = Machine::new(
+            &graph,
+            MachineInput::new([], [], [], MachineLimits::generous()).unwrap(),
+            ReferenceCostPolicy::BorrowedIndexV1,
+        );
+        // Deliberately exercise the private read boundary AFTER input admission.
+        // Public entry-admission rejection cannot stand in for these defenses.
+        machine.environment.insert(
+            binder.clone(),
+            RuntimeValue::Array(vec![RuntimeValue::Array(vec![RuntimeValue::Unit].into())].into()),
+        );
+        machine.limits = machine.limits.with_value_depth(2);
+        machine.continuations.push(Continuation::IndexBase {
+            index,
+            subject: subject.clone(),
+        });
+        assert!(matches!(
+            machine.read_local(&binder),
+            Step::Signal(Signal::Limit(EvaluationLimit::ValueDepth))
+        ));
+        assert_eq!(machine.counters.value_elements, 0);
+        machine.limits = machine.limits.with_value_depth(256);
+        machine.environment.insert(
+            binder.clone(),
+            RuntimeValue::Array(
+                vec![
+                    RuntimeValue::Unit,
+                    RuntimeValue::Unsigned {
+                        width: IntegerWidth::Pointer64,
+                        value: 0,
+                    },
+                ]
+                .into(),
+            ),
+        );
+        assert!(matches!(
+            machine.read_local(&binder),
+            Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch))
+        ));
+        machine.environment.insert(
+            binder.clone(),
+            RuntimeValue::Array(vec![RuntimeValue::Unit; 4].into()),
+        );
+        machine.limits = machine.limits.with_value_elements(1);
+        assert!(matches!(machine.read_local(&binder), Step::Control(next) if next == index));
+        assert_eq!(
+            (
+                machine.counters.value_elements,
+                machine.counters.value_bytes
+            ),
+            (1, 0)
+        );
+        machine.continuations.clear();
+        machine
+            .continuations
+            .push(Continuation::IndexBase { index, subject });
+        assert!(matches!(
+            machine.read_local(&binder),
+            Step::Signal(Signal::Limit(EvaluationLimit::ValueElements))
+        ));
+        machine.limits = machine.limits.with_value_elements(usize::MAX);
+        machine.counters.value_elements = usize::MAX;
+        machine.counters.value_bytes = 13;
+        assert!(matches!(
+            machine.read_local(&binder),
+            Step::Signal(Signal::Limit(EvaluationLimit::CounterOverflow))
+        ));
+        assert_eq!(
+            (
+                machine.counters.value_elements,
+                machine.counters.value_bytes
+            ),
+            (usize::MAX, 13)
+        );
+    }
+
+    #[test]
+    fn consuming_observation_preserves_payload_buffers_and_stopped_evidence() {
+        use super::*;
+        for stopped in [false, true] {
+            let observation = Observation {
+                complete: !stopped,
+                outcome: (!stopped).then(|| Outcome::Return(RuntimeValue::Text("return".into()))),
+                limit: stopped.then_some(EvaluationLimit::Transitions),
+                invalid: None,
+                host_events: Box::new([]),
+                allocation_events: Box::new([]),
+                inout_outputs: Box::new([RuntimeValue::Text("inout".into())]),
+                audit: AuditCounters {
+                    transitions: 1,
+                    maximum_continuations: 0,
+                    maximum_locals: 0,
+                    maximum_call_frames: 0,
+                    heap_objects: 0,
+                    value_bytes: 0,
+                    value_elements: 0,
+                    drops: Box::new([]),
+                    temporary_drops: Box::new([]),
+                },
+            };
+            let expected = observation.semantic_observation();
+            let inout_pointer = observation.inout_outputs.as_ptr();
+            let RuntimeValue::Text(inout) = &observation.inout_outputs[0] else {
+                panic!()
+            };
+            let text_pointer = inout.as_ptr();
+            let return_pointer = match &observation.outcome {
+                Some(Outcome::Return(RuntimeValue::Text(value))) => Some(value.as_ptr()),
+                _ => None,
+            };
+            let semantic = observation.into_semantic_observation();
+            assert_eq!(semantic, expected);
+            assert_eq!(semantic.inout_outputs.as_ptr(), inout_pointer);
+            let RuntimeValue::Text(inout) = &semantic.inout_outputs[0] else {
+                panic!()
+            };
+            assert_eq!(inout.as_ptr(), text_pointer);
+            if let Some(Outcome::Return(RuntimeValue::Text(value))) = &semantic.outcome {
+                assert_eq!(Some(value.as_ptr()), return_pointer);
+            }
         }
+    }
+
+    #[test]
+    fn logical_text_extent_respects_the_explicit_target_width() {
+        let overflow = checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W32);
         assert_eq!(overflow, Err(AllocationExtentError::Overflow));
-        assert_eq!(allocator_cursor, 0);
         assert_eq!(
             checked_text_extent(u32::MAX as u64, 1, TargetPointerWidth::W64),
             Ok(u32::MAX as u64 + 1)

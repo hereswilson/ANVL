@@ -1,0 +1,44 @@
+{
+  "status": "component_validated_candidate_paired_stage_comparison_pending",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG005 execution-copy cost, without changing language behavior, logical accounting or worker defaults.",
+  "plan": "experiments/log-cli-001/live-cli/inout-return-batch.json",
+  "manifest": "experiments/log-cli-001/live-cli/inout-return-receipts.json",
+  "implementation": "Machine::close_call now removes and stages callee StoredValue bindings, restores ALL saved bindings, then applies updates in original order. This avoids clone-before-discard and preserves COW storage. No entry/argument copy elision, new dependency/API, unsafe implementation or language feature. Candidate remains in the working tree; broader performance qualification is pending.",
+  "tests": {
+    "regular_per_host": 88,
+    "isolated_allocation_per_host": 1,
+    "scope": "Windows and Ubuntu release: runtime library and six integration suites; elaborate inout, reference snapshots, indexed reads, output abort and new recursive return-copy suite. Final raw suite has three tests, replacing its earlier two-test receipt; reruns are not additional tests. Logical W32/W64 where fixtures select them, not native32-bit hosts. Existing unrelated ignored experiments not rerun.",
+    "oracles": "Source literal arrays/returns/panic payloads plus SSA comparison for completed source outcomes; frozen pre-change reference audit counters for recursive permutation, child/outer panic and a specific transition stop. Raw literal duplicate-caller last-write behavior, moved/missing parameters, explicit early return and nested deterministic allocation denial. Nested abort verifies two copybacks, skipped later writes, exact failed Box event and no ordinary affine unwind; independently derived10 elements/12 bytes/17 transitions match both baseline and candidate on both hosts.",
+    "resource_red": "Both original-host runs fail the W32 allocation bound at6216084 additional requested bytes versus3801088. That failure stops each loop before W64, so no W64 red is claimed. Candidate passes both widths on both hosts. Independent unchanged full array/return and logical counters are checked.",
+    "fault_control": "Temporary apply-updates-before-restoration fault produces normal recursive arrays[2,2]/[7,9], rejected against unchanged literal[2,4]/[3,9]. Ubuntu exit101; archived fault source/binary. Exact candidate source restored and positive source replay passes. One fault, not one per host or coverage of every possible fault.",
+    "fixture_corrections": "Two initial Ubuntu semantic fixture failures are preserved, not called optimization bugs or mutation kills: source explicit return is unsupported, so existing runtime behavior is covered raw; a transition-limit fixture incorrectly expected completed copyback, corrected to diagnostic entry arrays[1,2]/[7,8] after Decision0028/control-flow review. Generic Signal::Limit does not unwind; individual calls may already close before another limit, so this is not a universal no-copyback rule.",
+    "lint": "Strict focused clippy passes on both hosts and new-test rustfmt check passes. First elaborate lint rejected a constant assertion and unnecessary expected-slice clone; reused existing release guard and slice::from_ref, then rebuilt and reran only that test binary including allocation on both hosts. This did not change production behavior or the measured allocation interval. No full-repository gate claim."
+  },
+  "isolated_measurements": {
+    "unit": "requested allocation bytes, not RSS or native32-bit layout",
+    "case": "1 versus8 no-op inout calls over4096 u8 slots, warmup then isolated counted release execution; compilation/input cloning excluded",
+    "baseline_w32_each_host": {"one_call":1711516,"eight_calls":7927600,"additional":6216084,"incremental_peak":792092},
+    "candidate_w32_w64_each_host": {"one_call":1318300,"eight_calls":4781872,"additional":3463572,"incremental_peak":462316},
+    "saved_additional_bytes":2752512,
+    "interpretation": "Exactly seven4096-slot RuntimeValue payload copies disappear. Existing argument copies remain. Bound permits those plus1MiB metadata slack and is not a stable language/resource policy. Reference transitions5/33, logicalbytes4100/32786 and elements4101/32794 remain exact."
+  },
+  "actual_worker": {
+    "success": "Eight original-limit Linux worker cases pass again: direct/forged bypass, wrong cap, empty stdin, selected two-record file with decoy stdin, filtered table stdin, long-filter validation, redacted invocation/open errors, blocked selected opening with native termination/reaping. Literal/Python output, expected validated completion, flush and boundary/adapter checks remain independent. No host application rewrite or profiler.",
+    "receipt": "target/log-inout-return/worker-default/results.json",
+    "binary_sha256": "96c777ece95d8bc1a595e3b614e441d3c5d0681cb76a3ba8950d74daa6b127d3",
+    "dated_comparison": "Earlier target/log-live-worker/ubuntu-worker-restored-1/results.json, not a fresh interleaved benchmark. Same file/table input and output bytes and logical work are retained; single samples do not establish statistical speedup or general bounded memory.",
+    "columns": ["worker_ms", "supervisor_ms", "cgroup_peak_bytes"],
+    "two_record_file_before": [2410,2636,443469824],
+    "two_record_file_candidate": [1682,1825,339660800],
+    "table_filter_before": [2878,3099,443547648],
+    "table_filter_candidate": [1699,1862,339664896],
+    "sixteen_record_failure": {"receipt":"target/log-inout-return/worker-default-growth/results.json","exit_code":125,"limit":"ValueElements","transitions":234647,"value_elements":255969583,"value_bytes":259462515,"worker_ms":2277,"supervisor_ms":2440,"cgroup_peak_bytes":339472384,"stdout_bytes":0,"dispatched_calls":1},
+    "interpretation": "Physical-copy reduction does not reduce cumulative logical charges. The same16-record acceptance case still fails at precisely the previous charge/transition boundary, not OOM/deadline; preserved as a failure, not qualification. Native1GiB/60s/one-task/output1MiB and all original compiler/admission/runtime limits remain unchanged. cgroup peak is not process-only RSS or requested heap."
+  },
+  "permission_boundary": "Auto-review rejected restoring the previously used temporary phase hook/wrapper and higher diagnostic work profile. Hash checks show none applied; worker/elaborate source remain byte-identical to stage-source-1/before.json, no wrapper exists. Owner approval requested specifically for that temporary paired2/16 comparison; do not bypass rejection. Separate Windows native-query approval also remains pending. Earlier approval of three internal dev edges authorizes neither request.",
+  "evidence": "44 focused execution receipts reconcile16324 archived input bindings. Two new worker receipts verify734 bindings; the dated comparison baseline verifies another361 (1095 total worker bindings). These are hash checks, not test/features counts. All variant binaries, runtime and fixtures retained under target/log-inout-return; nine unchanged orchestration/runner inputs copied after execution only when matching recorded hashes, explicitly not pre-run chronology proof. Lint diagnostics/results are also in thread tool outputs. Final current-input/full-repository qualification remains open.",
+  "collaboration": "Root owns runtime/source tests/serial executions; one disjoint raw-test helper requested gpt-6.1-sol/high, one read-only boundary reviewer requested gpt-6-astra/high. Actual runtime identity/usage unavailable. Reviewer identified nested abort gap, now tested. Ponytail kept the existing staged vector, environment mutation boundary, allocator counter and native worker runner; no new profiling framework or dependency.",
+  "next": "Await narrow temporary-profile permission before same2/16 stage comparison; do not call that preregistered gate done. Windows query/integration remains separately permission-dependent. Then qualify useful larger/hostile workloads, measured stable-profile proposal, user-facing launcher and current A1/P03/build-from-empty/full-repository LOG005 gates. No blanket research or repeated unchanged component campaign; no commit/push/release.",
+  "claims": {"runtime_candidate_implemented":true,"scoped_component_checks":true,"unchanged_limit_linux_worker":true,"paired_stage_comparison":false,"stable_profile":false,"qualified_public_cli":false,"windows_worker":false,"log005_complete":false}
+}

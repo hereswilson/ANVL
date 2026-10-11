@@ -1,0 +1,5 @@
+
+thread 'report::sorted_sequences_w32' (22700) panicked at crates\anvl-elaborate\tests\support\report.rs:98:92:
+called `Result::unwrap()` on an `Err` value: Source("program rejected: [TypeDiagnostic { code: \"T3007\", expression: \"type-check\", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some(\"s:sha256:aa0e6bf8667a3350e5735fc1e91d4229468205fdec273e47387120a9579c49ce\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }]")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

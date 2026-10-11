@@ -1,0 +1,8 @@
+
+running 2 tests
+test tests::pinned_unicode_security_data_applies_uts39_internal_skeleton_steps ... ok
+test tests::resolver_diagnostics_normalize_into_the_shared_contract ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

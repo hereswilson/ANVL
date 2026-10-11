@@ -1,0 +1,139 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "008",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "families": [
+      "F19",
+      "F20",
+      "F21",
+      "F22"
+    ],
+    "reviewed_count": 32,
+    "reviewed_ids": [
+      "F19.affine_ownership",
+      "F19.moves",
+      "F19.shared_borrow",
+      "F19.exclusive_borrow",
+      "F19.lifetimes",
+      "F19.regions",
+      "F19.copy_semantics",
+      "F19.inout",
+      "F19.alias_control",
+      "F20.destructors",
+      "F20.defer",
+      "F20.finally",
+      "F20.resource_scope",
+      "F20.failure_cleanup",
+      "F20.async_cleanup",
+      "F20.cancellation_cleanup",
+      "F21.tracing_gc",
+      "F21.reference_counting",
+      "F21.cycle_collection",
+      "F21.weak_references",
+      "F21.finalizers",
+      "F21.gc_controls",
+      "F21.pinning",
+      "F22.raw_pointers",
+      "F22.explicit_layout",
+      "F22.ffi",
+      "F22.ffi_callbacks",
+      "F22.inline_assembly",
+      "F22.atomics",
+      "F22.volatile",
+      "F22.freestanding",
+      "F22.unsafe_boundary"
+    ],
+    "baseline_explicit": 17,
+    "baseline_implicit": 15,
+    "coverage": "Exact evidence/intent audit, not new implementation."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/anvl-details.json": "e6e108e197107e547f82eaa406a8725858cccc6064cf8c770a49ccc13966e9e0",
+    "spec/grammar/core0.ebnf": "80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983",
+    "anvl_unified_development_guide_v0_4.md": "933237d71c0650cde987d3406900b19b28751abdabbfd56d6369c6f6dedb53fb",
+    "crates/anvl-type/src/ownership.rs": "4977995fe077bf726c3777fc07fd94f1b698ba52ab7c8f353223aaffc96d49ae",
+    "crates/anvl-type/tests/access_checking.rs": "99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a",
+    "crates/anvl-type/tests/affine_flow.rs": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
+    "crates/anvl-runtime/src/lib.rs": "971f9341a2ce0667468ff1f1138f4b88e06bf3ecae3a618e3eb3a0e35842d448",
+    "crates/anvl-runtime/tests/reference_interpreter.rs": "9d3023e937407461d4a786ce0baadf68c06f1d514693267e2b4bbe1b5a599e03",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-elaborate/tests/source_records_text.rs": "007ccfb0b468278f9b0bd5c05d69fc13620b8120e6383791104a27f9088bc236",
+    "crates/anvl-elaborate/tests/source_arrays.rs": "01cbc58e6c5d09fd1f3bbe091bfdfc1ede9e316aafabf01723de10df0279ea95",
+    "crates/anvl-elaborate/tests/authority_clarifications.rs": "983ca43ed481b33f03f5aa47a4492a9e2d45ca89830221bd4cb8d8d0b92437a5",
+    "spec/decisions/0023-profile-explicit-memory-architecture.md": "40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca",
+    "experiments/process-018/memory-concurrency-review.md": "146467055041632a555b5460dfbffb2dc6a450a26bbdbe774035be84ea46b242",
+    "experiments/process-018/failure-effects-review.md": "a3308e06db4c816ed4113f93c7fe0b15079e7a3b319806383f816f6a2111d5a8",
+    "experiments/process-018/host-boundary-review.md": "e2a0aa72b0c01f10b884206d25bbc91192f1e6c48e63bcf5c9bf7b32bb475889",
+    "experiments/native-backend-001/closeout/research.md": "669efd037cfcca11bdbc517764befc0476160005b2de943d88053414ba59f95b"
+  },
+  "findings": [
+    "Corrected F20.destructors deferred to specified for already-defined built-in drops; inherited intent deferred still applies to user-defined destruction. Graph-built runtime audit witnesses are not general source external-resource cleanup.",
+    "New lifetime/resource-scope/failure-cleanup entries distinguish restricted nonescaping read/inout and infallible affine drops from first-class lifetime types, user scope actions, catch/finally and failing cleanup.",
+    "Region/Shared/Graph/Raw, async cleanup, atomics and FFI remain gated. A host Arc, test event clock or native bridge is not an ANVL source mechanism.",
+    "Private layout/freestanding experiment evidence remains dated and target-limited; logical W32/W64 and cross objects do not imply separate runtime target qualification."
+  ],
+  "source_review": {
+    "selected_sections": [
+      "Guide Core-0 feature boundary, OWN/ACC/LIFE/ERR004 and future PROV/FFI; Decision0023 architecture and activation boundary.",
+      "Ownership reserve/access_allowed/close_scope and named access positive/negative O4003/4/5/7 witnesses; Copy versus affine take and initialized joins.",
+      "Runtime close_binding/unwind_panic and graph-built literal [inner,outer] drop oracle; source text transfer helper uses literal expected return and complete observation, not engine agreement alone.",
+      "Current source record/array and inout preparation/entered-call boundaries; reused B5/B6/B7 and dated native closeout without renewing execution."
+    ],
+    "fresh_execution": 0
+  },
+  "handoff": {
+    "owners": [
+      "B3",
+      "B5",
+      "B6",
+      "B7",
+      "B10",
+      "M3",
+      "M6",
+      "M7"
+    ],
+    "next": "Consumer first: preserve current owned/inout baseline; propose storage, user cleanup or foreign retention only at the existing gate, with exact per-question next probes in the owner.",
+    "falsifiers": [
+      "Require successful legal disjoint access as well as conflict rejection; reject-all is not alias safety.",
+      "Require acquired-prefix cleanup exactly once and literal order; distinguish panic from abort and external cancellation.",
+      "A late retained callback, lost acknowledgement or strong cycle must not be dismissed because ordinary owned text works.",
+      "Measure memory/latency and actual target closure only after correctness; no structural counter, proof stub or source-row count substitutes for execution."
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-008.json",
+    "outside_expanded_cells": 210,
+    "outside_digest_pass": true,
+    "original_sources": 56,
+    "source_digest_pass": true,
+    "inherited_intents_preserved": true,
+    "authority_changes": 0,
+    "implementation_edits": 0
+  },
+  "validation": {
+    "json_readback": "pass",
+    "scope_unique_ids": 32,
+    "new_sources": 9,
+    "scoped_status_counts": {
+      "bounded": 4,
+      "specified": 7,
+      "deferred": 18,
+      "unassessed": 3
+    },
+    "fresh_runtime_executions": 0,
+    "new_probes": 0,
+    "performance_claims": false
+  },
+  "effort": {
+    "start": "2026-10-03 17:41:43 UTC",
+    "author_content_freeze": "2026-10-03 17:51:27 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 584,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval includes baseline/coordination and source latency; do not sum the two root packets. No new runtime execution. Corrections before freeze: oversized read caused a rejected full-file patch; targeted patch hunks reordered top-to-bottom and comma-exact; invalid source kind research changed to existing evidence. Some guessed paths failed read-only; remaining paths taken from source records. UTF-8 flag fixed one PDF text-console encoding error. None of these failures contributed evidence or partial acceptance."
+  }
+}

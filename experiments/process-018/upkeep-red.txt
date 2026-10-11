@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.tests.ps1:79
+Line |
+  79 |  … t $rejected) { throw "Accepted corrupt design state: $($case.name)" }
+     |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Accepted corrupt design state: unlinked document changed

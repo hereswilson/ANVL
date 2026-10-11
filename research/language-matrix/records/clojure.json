@@ -1,0 +1,353 @@
+{
+  "id": "clojure",
+  "name": "Clojure",
+  "version_scope": "Rolling Clojure reference; 1.12-specific interop behavior distinguished from historical design rationale.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "State design",
+      "url": "https://clojure.org/about/state",
+      "inspected": "Values versus identity, persistent state, refs versus agents; design argument not comparative benchmark.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Data structures",
+      "url": "https://clojure.org/reference/data_structures",
+      "inspected": "Persistent collections, nil, numeric overflow/promotion, ratios and JVM text.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Special forms",
+      "url": "https://clojure.org/reference/special_forms",
+      "inspected": "Lexical binding, variadic functions, destructuring, recur, pre/post conditions and exceptions.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Refs and transactions",
+      "url": "https://clojure.org/reference/refs",
+      "inspected": "MVCC, retry, commute, ensure and prohibition on side effects in retried transactions.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Protocols",
+      "url": "https://clojure.org/reference/protocols",
+      "inspected": "Open type extension, generated JVM interfaces and ambiguous unrelated-interface extension.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Macros",
+      "url": "https://clojure.org/reference/macros",
+      "inspected": "Compiler extension, macroexpand, lexical expansion environment and standard macros.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Dependency configuration",
+      "url": "https://clojure.org/reference/deps_edn",
+      "inspected": "Maven/git/local coordinates, aliases, commit selection and divergent git failure.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "Java interop",
+      "url": "https://clojure.org/reference/java_interop",
+      "inspected": "Members, method values, reflection fallback, primitives, arrays and host interface implementation.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S9",
+      "title": "Compilation",
+      "url": "https://clojure.org/reference/compilation",
+      "inspected": "Namespace AOT/class generation, load-time effects and runtime closure.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Clojure test API",
+      "url": "https://clojure.github.io/clojure/clojure.test-api.html",
+      "inspected": "deftest metadata, test composition and fixture function interface.",
+      "limits": "1.12.4 API; no executed test/framework performance comparison."
+    },
+    {
+      "id": "S11",
+      "title": "Core reader authority",
+      "url": "https://clojure.github.io/clojure/clojure.core-api.html",
+      "inspected": "read-eval default, untrusted-source warning, disabled eval/record reading and explicit unknown mode.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lexical let bindings and expression-valued special forms support direct functional computation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "loop/recur provides explicit tail-position iteration without growing recursive frames; other traversal uses collection functions.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Destructured maps/sequences and records/protocol objects; exhaustive algebraic matching not established.",
+      "sources": [
+        "S2",
+        "S3",
+        "S5"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Persistent lists/vectors/maps/sets integrate with Java collection interfaces.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "JVM strings and host interop; binary/Unicode edge policies need separate library review.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Primitive numeric operations, explicit promoting operators, ratios and big decimals; not all vector domains.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "fn creates lexical closures; functions are ordinary values usable by higher-order collection APIs.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Lazy-sequence macros and collection sequencing; resource-lifetime implications need explicit treatment.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Multiple arities, rest arguments and destructuring support flexible calls; arbitrary named/default parameters are not inferred.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Lexical closures and JVM classes hide state; ordinary maps remain open data representations.",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Protocol operations and Java member access provide method-style APIs without requiring all data to become classes.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Protocols describe open sets of operations and can extend existing types; extension coherence must be controlled.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Protocol calls dispatch on receiver type, including implementations supplied separately from the data definition.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Host class extension exists; composition/protocol extension differs from a native class hierarchy.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Dynamic function reuse and Java type hints support generic operations, not a proved static specialization contract.",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Dynamic heterogeneous values and nil model alternatives; static union narrowing is not established by those mechanisms.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Advanced static associated/GADT/type-computation relationships are not established by dynamic type hints or runtime dispatch.",
+      "sources": []
+    },
+    "F18": {
+      "support": "language",
+      "note": "Namespaced vars and private metadata provide module-level organization.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Persistent values reduce alias mutation; mutable Java objects remain reachable.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "with-open and try/finally scope cleanup; lazy work must not outlive resources.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Managed JVM objects support shared references; detailed collector behavior depends on JVM.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Java arrays/primitives and host interop, not a freestanding ownership/layout contract.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Thrown exceptions, try/catch/finally and nil-based absence.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Runtime pre/post conditions depend on assertions; io! guards marked side effects, not global effect safety.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Agents provide asynchronous state actions; a complete structured cancellation model not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Refs/transactions and agents distinguish coordinated state from independent asynchronous updates.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Actor-style supervision, distributed recovery and upgrade protocols were not reviewed.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Macros transform forms and macroexpand exposes results; compile/load and reader evaluation can execute code, so generated forms are authority-bearing.",
+      "sources": [
+        "S6",
+        "S9",
+        "S11"
+      ]
+    },
+    "F29": {
+      "support": "language",
+      "note": "Metadata and JVM reflective access enable dynamic adaptation.",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Java interoperability exposes host libraries; concrete driver/security API semantics not inspected.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "deps.edn resolves Maven/git/local dependencies; commit identity is not a trust policy.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "REPL/macroexpand plus clojure.test deftest and composable fixtures support feedback; enabled test loading is explicit configuration.",
+      "sources": [
+        "S10",
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "AOT emits JVM classfiles per namespace/functions, can omit delivered source and generate Java-facing classes; it still requires Clojure/JVM runtime closure.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Data-shaped code and explicit dependencies aid tooling; read-eval defaults to executable reader features and must not consume untrusted agent content.",
+      "sources": [
+        "S11",
+        "S7"
+      ]
+    }
+  },
+  "review": {
+    "design": "Separates immutable values from identities whose state evolves; protocols and macros keep the surface extensible while JVM interop supplies ecosystem reach. [S1,S5,S6,S8]",
+    "implementation": "Protocols generate JVM interfaces; unresolved overloaded method values can use reflection. Refs coordinate immutable snapshots through MVCC transactions and retries. [S4,S5,S8]",
+    "strengths": "Persistent data makes snapshots/replay naturally comparable, and coordinated state has explicit transaction boundaries. Open protocols decouple data ownership from operation ownership. [S1,S2,S4,S5]",
+    "tradeoffs": "Dynamic type errors and macro expansion remain runtime/tooling concerns. STM helps in-memory invariants but retries make external side effects hazardous. [S4,S6,S8]",
+    "boundary": "A transaction that sends external mail can send it again after a retry. Two unrelated protocol extensions can yield unspecified dispatch selection; neither is fixed by persistent collections. Deserializing untrusted content with the default full reader can execute code; source-as-data does not imply inert data. [S4,S5,S11]",
+    "alternatives": "Compare immutable snapshots plus a single owner/actor with STM; compare closed variants with open protocols when extension coherence matters.",
+    "anvl_action": "B4/B5/B8/B9: test persistent revision snapshots and explicit state owners first; consider STM only if multi-object invariants justify retries. Reuse F12/F26/F28 rather than create new feature families.",
+    "experiment": "Unrun proposal: use an independently specified two-account invariant with conflict schedules, an external counter forbidden during retries, and an ambiguous protocol fixture. Any duplicate irreversible effect or inconsistent selection falsifies the chosen transfer model.",
+    "ai_native": "Hypothesis: immutable state snapshots aid bounded repair and reproducible traces; macro-generated names and dynamic dispatch can erase that advantage unless tools expose resolved expansions. [S1,S4,S6]",
+    "open_questions": "F27 distributed supervision remains an unselected library contract, not a Clojure promise. Structured cancellation and host deployment/performance are workload validation questions; documentary JVM/AOT/test/reader authority boundaries are now covered."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

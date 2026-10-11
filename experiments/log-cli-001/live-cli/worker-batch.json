@@ -1,0 +1,25 @@
+{
+  "status": "preregistered",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-004/005: real ANVL-source file/stdin worker, containment before compilation/opening, honest completion and bounded resource evidence.",
+  "previous_batch": "Linux supervisor and source/transport adapter qualified at component scope; no actual CLI or stable profile claim. Exact three internal host dev edges subsequently approved and applied.",
+  "ownership": "Root owns worker/containment/launch integration and serial builds/runs. log_cli_invocation owns only private program assembly/parser and its tests; requested routing gpt-6.1-sol/high. live_boundary_review provides read-only native-boundary review; requested routing gpt-6-astra/high. Per-worker usage/actual runtime identity not independently available.",
+  "reuse": [
+    "experiments/log-cli-001/live-cli/linux-adapter-results.json",
+    "experiments/log-cli-001/live-cli/windows-supervisor-results.json",
+    "experiments/log-cli-001/decoder-evidence/source-live.json",
+    "experiments/log-cli-001/decoder-evidence/reference-snapshots.json",
+    "experiments/log-cli-001/contract_model.py",
+    "examples/log-analysis/application.anvl"
+  ],
+  "decision": "Reuse existing ANVL application plus fixed parameterized entry; CLI option data enters as typed values, never source text. Parse without I/O. Verify actual OS resource configuration before compilation and selected-file opening; flags/environment alone are insufficient. Linux safe proc/cgroup readback first. Windows private read-only QueryInformationJobObject wrapper remains separately owner-gated.",
+  "alternatives_counterevidence": "An attestation pipe needs peer identity and does not remove the native trust boundary. A custom loader adds FFI/artifacts. Current-cap readback proves neither launcher identity nor past containment nor the external watchdog; trust the qualified launcher for wall-clock enforcement and reap. Same-user malicious native code is outside this resource-containment claim. No filesystem/network sandbox claim.",
+  "sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-queryinformationjobobject",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information",
+    "https://docs.kernel.org/admin-guide/cgroup-v2.html"
+  ],
+  "tests": "Literal invocation red before implementation; preserve Unicode/NUL/duplicate/range/separator semantics. Bare/forged/wrong-cap worker rejects before compile/open. Real supervised file/stdin output versus independent fixtures; nonzero application errors retained, success requires validated u8 zero with no source/adapter failure and final stdout flush. Real blocked selected input must terminate/reap under existing supervisor. Fault controls target containment/completion, not test literals.",
+  "diagnostic_scope": "Initial worker: W64/reference, existing controller frontend limits, MachineLimits::generous plus value_elements256000000 and value_bytes1073741824, two AdmissionLimits(16000000,10000,128) budgets. OS memory1073741824 bytes, one process/task, native deadline60000ms, accepted stdout+stderr ceiling1048576 bytes. This freezes diagnostic bounds before the first contained worker run; it is not a default/stable-profile approval. No high record-count success claim until full workloads measured.",
+  "stop_reopen": "Close only measured component/worker checks. Preserve failures and executed source/binary variants. Reassess bottlenecks before tuning. Windows unsafe query awaits explicit approval; continue safe work. Broad research stays backlog; no commit/push or LOG005 closure until original gates pass."
+}

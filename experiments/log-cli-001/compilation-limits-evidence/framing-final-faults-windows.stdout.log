@@ -1,0 +1,11 @@
+
+running 1 test
+test framing::wrong_framing_is_detected_by_unchanged_literal_oracles ... intended framing assertion kill W32: frame state/cursor
+intended framing assertion kill W32: frame complete buffer
+intended framing assertion kill W64: frame state/cursor
+intended framing assertion kill W64: frame complete buffer
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 175 filtered out; finished in 13.81s
+
+

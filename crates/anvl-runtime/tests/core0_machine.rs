@@ -11,7 +11,7 @@ use anvl_semantic::DigestDescriptor;
 fn subject(byte: char) -> DigestDescriptor {
     DigestDescriptor::parse(
         "anvl-digest/1",
-        "definition-v1",
+        "definition-v2",
         "sha256",
         &byte.to_string().repeat(64),
     )
@@ -440,14 +440,27 @@ fn exact_transcripts_reject_mismatch_and_extra_entries() {
 #[test]
 fn executable_graph_rejects_unknown_schema_and_expression_cycles() {
     let owner = subject('b');
-    let mut unknown = ExecutableGraphBuilder::new("anvl-tsg-exec/999");
-    let root = unknown
+    let mut current = ExecutableGraphBuilder::new("anvl-tsg-exec/0.3");
+    let root = current
         .add_node(owner.clone(), SemanticOp::Literal(RuntimeValue::Unit))
         .unwrap();
-    let entry = unknown
+    let entry = current
         .add_definition(ExecutableDefinition::new(owner.clone(), [], root))
         .unwrap();
-    assert_eq!(unknown.finish(entry), Err(GraphError::UnknownSchema));
+    assert_eq!(
+        run(current, entry, [], []).outcome(),
+        Some(&Outcome::Return(RuntimeValue::Unit))
+    );
+    for schema in ["anvl-tsg-exec/0.2", "anvl-tsg-exec/999"] {
+        let mut unknown = ExecutableGraphBuilder::new(schema);
+        let root = unknown
+            .add_node(owner.clone(), SemanticOp::Literal(RuntimeValue::Unit))
+            .unwrap();
+        let entry = unknown
+            .add_definition(ExecutableDefinition::new(owner.clone(), [], root))
+            .unwrap();
+        assert_eq!(unknown.finish(entry), Err(GraphError::UnknownSchema));
+    }
 
     let mut cyclic = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
     let root = cyclic
@@ -787,7 +800,7 @@ fn checked_index_reports_bounds_without_host_panic() {
 }
 
 #[test]
-fn false_match_guard_releases_bindings_before_the_next_arm() {
+fn false_match_guard_skips_its_body_and_selects_the_next_arm() {
     let owner = subject('d');
     let first = BinderId::new(owner.clone(), 1, 0);
     let second = BinderId::new(owner.clone(), 2, 0);
@@ -804,9 +817,7 @@ fn false_match_guard_releases_bindings_before_the_next_arm() {
     let unreachable_body = builder
         .add_node(
             owner.clone(),
-            SemanticOp::LocalRead {
-                binder: first.clone(),
-            },
+            SemanticOp::Literal(RuntimeValue::Bool(false)),
         )
         .unwrap();
     let selected_body = builder

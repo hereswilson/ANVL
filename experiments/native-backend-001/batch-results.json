@@ -1,0 +1,166 @@
+{
+  "schema": "anvl-native-batch-results/1",
+  "task_id": "M3-GATE",
+  "date": "2026-09-05",
+  "status": "probe_execution_passed_architecture_pending",
+  "repository_gate": {
+    "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+    "python": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "exit_code": 0,
+    "artifact": "target/native-backend-001/batch-repository-gate.log",
+    "sha256": "5a72c09982ed6fc9ff0d81f64910ab566fc88c5b39482ef08e4aefc3afcf1711",
+    "scope": "Full repository gate including focused batch controllers; heavy campaign receipts are separate. Subsequent receipt/document-only updates receive fresh schema/status/hash/diff checks."
+  },
+  "scratch_budget": {"retained_bytes": 8049603943, "limit_bytes": 12884901888, "within_limit": true},
+  "source_semantics_changed": false,
+  "production_backend_authorized": false,
+  "owner_decision": "0044 remains pending",
+  "protocol": "experiments/native-backend-001/batch-probes.json",
+  "attempts": [
+    {
+      "artifact": "target/native-backend-001/batch-9x61_t1y/batch.json",
+      "sha256": "d814f22842e3b66fa1b984811bd244b55643d8da8356872539255a6537a7e2b4",
+      "log": {
+        "artifact": "target/native-backend-001/batch-attempt-1.log",
+        "sha256": "004fd998fdcd95d865125f76f6abdf3965c0de8eb07aa459048afe730d760ba7"
+      },
+      "exit_code": 1,
+      "groups": {
+        "P04": "passed",
+        "P05": "failed",
+        "P07": "passed",
+        "P08": "blocked_by_prerequisite",
+        "P06": "passed"
+      },
+      "failure_evidence": {
+        "artifact": "target/native-backend-001/scalar-k1yukzao/P05.json",
+        "sha256": "1b0b2ceb5146156575dde02e1cdb16e689e6932cb205f66d3c1873489c3909c3"
+      },
+      "failed_p05_cells": 32,
+      "causes": [
+        "Duplicate Debug Info Version in the MLIR debug wrapper",
+        "Different output filenames embedded in COFF debug information"
+      ],
+      "preserved_source_directory": "target/native-backend-001/batch-9x61_t1y"
+    },
+    {
+      "artifact": "target/native-backend-001/batch-tj96x64w/batch.json",
+      "sha256": "2159dbc8bb7116da6de8ecea1ded15df19339043ac1013ceda3a138a5bedd9a8",
+      "log": {
+        "artifact": "target/native-backend-001/batch-attempt-2.log",
+        "sha256": "1702ebdc0dac25b5cf8cb4dec6df7c50472c9b9af73744dbac3f02cb85aac331"
+      },
+      "exit_code": 0,
+      "groups": {
+        "P05": "passed",
+        "P08": "passed"
+      }
+    }
+  ],
+  "execution": {
+    "P04": {
+      "status": "passed",
+      "qualification": {
+        "artifact": "target/native-backend-001/scalar-004an4rs/p04-qualification.json",
+        "sha256": "63ebbf899e22849d8a2d552c16d9e8634dd0f8b4f1492aae1248b9b4946a3ed6",
+        "cells": 44
+      },
+      "source": {
+        "artifact": "target/native-backend-001/scalar-vkbnw4h_/p04-source.json",
+        "sha256": "e5f3919898987fd0f3f0d932e538d62028d64b24c27cd91f6421b9ec0fe93d13",
+        "groups": 180,
+        "complete_observation_comparisons": 2196,
+        "wrong_oracle_controls": 180
+      }
+    },
+    "P05": {
+      "status": "passed",
+      "artifact": "target/native-backend-001/scalar-8gkr_yey/P05.json",
+      "sha256": "56880cd884618d63d566f91a1e4cb7ad713cebeafc2870b6b3a2bedec238920b",
+      "objects": 104,
+      "repeat_pairs": 52,
+      "debug_loss_controls": 52,
+      "llvm_object_targets": 6,
+      "gcc_object_targets": 1,
+      "new_executed_platforms": 0
+    },
+    "P06": {
+      "status": "passed",
+      "artifact": "target/native-backend-001/scalar-zjev5nwp/P06.json",
+      "sha256": "b43d5ce975bcaa29c0cb14028dd682b5d9cbb7769841b33835b94809719eecd8",
+      "sample_groups": 72,
+      "warmup_groups": 12,
+      "measured_groups": 60,
+      "configurations": 12,
+      "measured_repetitions_each": 5,
+      "compiler_child_samples": 336,
+      "zero_reported_compiler_peak_rss_samples": 0,
+      "runtime_processes": 144,
+      "scope": "Two runtime-dependent microprobes, three routes, O0/O2. Outer timing includes controller/containment; contained RSS is not guest-only memory. Shared unoptimized driver and host noise prevent a defensible runtime winner."
+    },
+    "P07": {
+      "status": "passed",
+      "artifact": "target/native-backend-001/scalar-l45_kdp_/P07.json",
+      "sha256": "9c9bf34a9838461f0f324ea81d23545d3d4a3c5cc2b181b4bf78160aa71090c0",
+      "rejected_controls": 11,
+      "rigidity_controls_included": 1,
+      "compiled_executions": 6,
+      "ordinary_boundary_observations": 30,
+      "held_out_witness_observations": 6,
+      "checker_samples": 6,
+      "measured_checker_samples": 5,
+      "checks_per_sample": 100,
+      "receipt_bytes": 545,
+      "scope": "Closed-template checker catches a seeded rare-input bug missed by five boundary inputs, but rejects equivalent spelling. Not arbitrary LLVM equivalence, clean-room independence or proof of benefit over exhaustive checking."
+    },
+    "P08": {
+      "status": "passed",
+      "artifact": "target/native-backend-001/scalar-xnlibfj8/P08.json",
+      "sha256": "5bec829cfcfa56348430f3716dc9260e3167df2c8c7349a2757bc5c938d90dbe",
+      "receipts": 104,
+      "rejected_controls": 1248,
+      "controls_per_receipt": 12,
+      "scope": "Actual P05 object/debug hashes and contained paths checked before receipt generation. Exact context/byte bindings, not semantic proof or agent-productivity evidence."
+    }
+  },
+  "development": {
+    "initial": "experiments/native-backend-001/batch-development.json",
+    "repair_red": {
+      "artifact": "target/native-backend-001/batch-repair-red.log",
+      "sha256": "27ec2ffcecc98589242254412a4a74764591d562941764635b74e81f188dfee6",
+      "exit_code": 1
+    },
+    "repair_windows": {
+      "artifact": "target/native-backend-001/batch-repair-windows-green.log",
+      "sha256": "a3ec6d60dfbccb86074e314c07d762af71ef9bfdfd45ac3c44f7820edf2dc577",
+      "exit_code": 0,
+      "tests": 8
+    },
+    "repair_linux": {
+      "artifact": "target/native-backend-001/batch-repair-linux-green.log",
+      "sha256": "2e13b0d3ae2ef88e8952bda638014f0d905c14ebe0720f61d8e9e2879cde5453",
+      "exit_code": 0,
+      "tests": 8
+    },
+    "verifier_reproduction": {
+      "artifact": "target/native-backend-001/p05-debug-verifier-repro.log",
+      "sha256": "9460a2e99cbf030dcf77324d642661e66884c5217031a314bddd9ae9fd4551c9",
+      "exit_code": 134
+    },
+    "repair_scope": [
+      "p05.py",
+      "p08.py",
+      "test-batch.py"
+    ],
+    "unchanged_campaigns": "P04/P06/P07 transitive execution code and fixture inputs are unchanged; first-attempt receipts retained. Only P05/P08 and focused checks were rerun. These are composed qualified campaign receipts, not a claim of a second full-batch run."
+  },
+  "limits": [
+    "Only experiment files, controller integration and tracking documentation changed; no new dependency, production backend, semantic rule, ABI or target tier.",
+    "Object output alone supplies no platform SDK, link/runtime execution or cross-ISA conformance.",
+    "Source/SSA projection, common admission/transport and LLVM remain correlated; finite fixtures and seeded faults are not a whole-language proof.",
+    "Raw timings, all repetitions and outliers remain retained. No memory/runtime superiority, application performance, certification or market-adoption conclusion.",
+    "Scratch reports are local execution artifacts. Missing scratch on another checkout is not fresh execution.",
+    "The aggregate gate includes focused P04-P08 controller tests; full batch evidence admission/coverage reconciliation and the final native-gate completion checker remain pending.",
+    "Eight-candidate hard-constraint/weighted comparison, uncertainty/sensitivity, recommendation, ordered M3 slices and owner Decision 0044 remain required."
+  ]
+}

@@ -1,0 +1,8 @@
+Command: cargo test --offline --locked -p anvl-native --all-targets
+Observed terminal exit_code: 0
+Final run after equality guard and six-fixture plan amendment.
+Native crate: 13 unit checks, 4 admission, 9 aggregate_read, 5 layout,
+4 scalar_arithmetic, 6 scalar_contract, 3 scalar_emit = 44 passed.
+One old literal SDK smoke ignored. Example builds have zero tests and do not count.
+Tool capture was truncated; this is a bounded result receipt, not a complete
+byte-for-byte stdout/stderr transcript. No native Windows execution claim.

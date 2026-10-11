@@ -1,0 +1,293 @@
+{
+  "id": "bend2",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Bend 2 repository/guide, explicitly not Bend 1 or HVM; no compiler/proof execution.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Bend 2 base source",
+      "url": "https://raw.githubusercontent.com/bendlang/bend/main/bend2/base.bend",
+      "inspected": "List nil/cons, head/tail/get/set/map/fold and core collection declarations.",
+      "limits": "Selected source declarations; no independent layout/performance qualification."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.direct_functions",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Bindings/functions and match-based alternatives form the functional core.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Recursive safe definitions face structural termination checks; unsafe escapes are outside the proved fragment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "unknown",
+      "note": "Recursive combinators are documented; a distinct condition/range/iterator loop contract was not established.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Data constructors and dependent pairs encode products/alternatives with structural matching.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Arrays have restricted power-of-two shapes and nested dimensions; this is not a general growable vector.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "partial",
+      "note": "Base defines recursive nil/cons List values and head/tail traversal; backend pointer layout was not independently checked.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "partial",
+      "note": "List.set reconstructs a prefix while retaining the tail under quantity constraints; affine elements cannot be duplicated arbitrarily.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.ordered_map"
+      ],
+      "support": "unknown",
+      "note": "Base's Map name alone does not establish hashing or sorted traversal guarantees.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Base supplies Set operations under its element/quantity contracts; no representation-performance claim.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Word/U32/F32 are documented primitives with runtime-specific numeric boundaries.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "language",
+      "note": "Nat represents unbounded natural values; machine Word is a separate representation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order",
+        "F07.once_callable"
+      ],
+      "support": "language",
+      "note": "Affine closures restrict duplicate invocation/capture; reusable data and function quantities differ.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.value_parameters",
+        "F17.dependent_types"
+      ],
+      "support": "language",
+      "note": "Type/value parameters and dependent indices operate within the checked quantity/termination fragment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F17.linear_types"
+      ],
+      "support": "unknown",
+      "note": "Affine use restrictions are not an exactly-once linear-use guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F17.proof_terms",
+        "F17.termination_checking",
+        "F24.formal_verification"
+      ],
+      "support": "partial",
+      "note": "BendTT checks a formal fragment; source translation fidelity, primitive models and unsafe exclusions remain explicit obligations.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws"
+      ],
+      "support": "partial",
+      "note": "Guide law checking applies to modeled definitions; unproved translation prevents treating every compiler verdict as end-to-end proof.",
+      "sources": [
+        "S1",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves"
+      ],
+      "support": "language",
+      "note": "Quantity checking controls consumption and sharing; not an unrestricted borrow/lifetime system.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi"
+      ],
+      "support": "partial",
+      "note": "Foreign effects/handles have draft ABI/ownership rules; the effect notes explicitly await human review.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "IO separates effectful programs from checked pure definitions, subject to modeled foreign primitives.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F26.parallel_collections"
+      ],
+      "support": "language",
+      "note": "Parallel composition is documented; backend scheduling and sequential JS behavior limit performance claims.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F25.deadlines"
+      ],
+      "support": "language",
+      "note": "Timeout can return before losing work completes; timeout is not guaranteed cancellation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "Guide package workflow is documented, not an audited resolver or hermetic-build guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.gpu"
+      ],
+      "support": "tooling",
+      "note": "Native/C and GPU pathways are documented with supported-fragment constraints; no independent benchmark.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "unknown",
+      "note": "AI-authored design notes and structured verdicts are not controlled AI task evaluations.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    }
+  ]
+}

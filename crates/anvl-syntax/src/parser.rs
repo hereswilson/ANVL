@@ -119,6 +119,7 @@ impl From<TreeError> for ParseError {
 pub struct Parsed {
     green: GreenNode,
     diagnostics: Box<[ParseDiagnostic]>,
+    lexical_accepted: bool,
     complete: bool,
     recovered: bool,
     build_accepted: bool,
@@ -131,6 +132,10 @@ impl Parsed {
 
     pub fn diagnostics(&self) -> &[ParseDiagnostic] {
         &self.diagnostics
+    }
+
+    pub const fn is_lexically_accepted(&self) -> bool {
+        self.lexical_accepted
     }
 
     pub const fn is_complete(&self) -> bool {
@@ -151,6 +156,9 @@ pub fn parse(
     lexed: &Lexed,
     limits: ParseLimits,
 ) -> Result<Parsed, ParseError> {
+    if !source.is_accepted() {
+        return Err(ParseError::SourceRejected);
+    }
     let text = source.text().ok_or(ParseError::SourceRejected)?;
     validate_lexical_input(text, lexed.items())?;
     let lexical_accepted = lexed.is_complete()
@@ -173,6 +181,7 @@ pub fn parse(
             Ok(Parsed {
                 green,
                 diagnostics: parser.diagnostics.into_boxed_slice(),
+                lexical_accepted,
                 complete,
                 recovered,
                 build_accepted: complete
@@ -193,6 +202,7 @@ pub fn parse(
                 found,
             }]
             .into_boxed_slice(),
+            lexical_accepted,
             complete: false,
             recovered: true,
             build_accepted: false,
@@ -507,6 +517,13 @@ fn validate_lexical_input(text: &str, items: &[LexicalItem]) -> Result<(), Parse
             || !text.is_char_boundary(item.span.start)
             || !text.is_char_boundary(item.span.end)
             || item.kind == LexicalKind::Token(TokenKind::Eof)
+        {
+            return Err(ParseError::InvalidLexicalInput);
+        }
+        if let LexicalKind::Token(kind) = item.kind
+            && kind
+                .spelling()
+                .is_some_and(|spelling| spelling != &text[item.span.start..item.span.end])
         {
             return Err(ParseError::InvalidLexicalInput);
         }
@@ -1499,6 +1516,18 @@ impl<'a> Parser<'a> {
         self.bump(&mut children)?;
         if !self.at(TokenKind::RightBracket) {
             children.push(self.expression(true)?.into());
+            if self.at(TokenKind::Semicolon) {
+                self.bump(&mut children)?;
+                let mut literal = Vec::new();
+                self.expect(
+                    TokenKind::IntegerLiteral,
+                    &[TokenKind::RightBracket],
+                    &mut literal,
+                )?;
+                children.push(self.node(SyntaxKind::IntegerLiteral, literal)?.into());
+                self.expect(TokenKind::RightBracket, &[], &mut children)?;
+                return self.node(SyntaxKind::ArrayRepeatExpression, children);
+            }
             while self.at(TokenKind::Comma) {
                 self.bump(&mut children)?;
                 if self.at(TokenKind::RightBracket) {

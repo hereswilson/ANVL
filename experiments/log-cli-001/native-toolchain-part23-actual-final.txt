@@ -1,0 +1,10 @@
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.49s
+     Running unittests src/lib.rs (target/runtime-attribution-part10/linux-build/debug/deps/anvl_native-d1931bfc72389a8d)
+
+running 1 test
+test toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels has been running for over 60 seconds
+test toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 106.88s
+

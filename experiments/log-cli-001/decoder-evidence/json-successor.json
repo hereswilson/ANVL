@@ -1,0 +1,389 @@
+{
+  "schema": "anvl-local-json-replay/1",
+  "date": "2026-09-30",
+  "status": "focused_two_host_pass",
+  "shared_source_inputs": 324,
+  "tests_per_host": {
+    "windows": 28,
+    "ubuntu": 28
+  },
+  "runs": [
+    {
+      "envelope": "json-split-arbitrary_keys_do_not_inherit_service_name_length_cap-ubuntu.envelope.json",
+      "envelope_sha256": "69116bd9f438c8301615a3bee130094711226e8b39b96444a5cbc9e30faf8250",
+      "inputs": "json-split-arbitrary_keys_do_not_inherit_service_name_length_cap-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-arbitrary_keys_do_not_inherit_service_name_length_cap-windows.envelope.json",
+      "envelope_sha256": "a3440df9cd412fc63be8e098d8c9f228e8373d53019fccd339cede904ae0ca6e",
+      "inputs": "json-split-arbitrary_keys_do_not_inherit_service_name_length_cap-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-compilation-limits-ubuntu.envelope.json",
+      "envelope_sha256": "b0377b20ed2066f9318d32f5319075fec7567b74ca5a60757d58623980a3b470",
+      "inputs": "json-split-compilation-limits-ubuntu.inputs.json",
+      "inputs_sha256": "e9fa04df8f3a795d3ec00f5cfcdedcd2c38acc9df205f4a5af5e417c56205312",
+      "passed": 5
+    },
+    {
+      "envelope": "json-split-compilation-limits-windows.envelope.json",
+      "envelope_sha256": "b269184d93896cf768ac223d1355c5b84618d2cfd11bd5852e9a32a15e3249eb",
+      "inputs": "json-split-compilation-limits-windows.inputs.json",
+      "inputs_sha256": "5ac83d4947e7e5b56db2b60c7652bf2e28896a3225b6618daa0419e6195d954c",
+      "passed": 5
+    },
+    {
+      "envelope": "json-split-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.envelope.json",
+      "envelope_sha256": "ffad6c276fb1285ba58d75b643c22903437d3c2e016492920c99602892ed36d9",
+      "inputs": "json-split-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.envelope.json",
+      "envelope_sha256": "938f8587fa1d89cbce30c6b5d2d76e5cdd5e6040be4bdd11c980a8796c59099a",
+      "inputs": "json-split-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-ubuntu.envelope.json",
+      "envelope_sha256": "77715c203796bbdac5cdbfac654d928bc0a3438f8874fa4f7a93cbfaae106e0b",
+      "inputs": "json-split-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-windows.envelope.json",
+      "envelope_sha256": "69f5a8eaf8a3111704c73a6750c3b65a3def5356f98d6477402b25c7af3747f8",
+      "inputs": "json-split-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "ffe5fda7529f5194a5684a10651ed7f2073cb24e9c87c70ff05be4b929502776",
+      "inputs": "json-split-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_unit_fault_controls_require_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "a9c80bf5b506222f9d3f62588d2e17af8e8ddbf119d710e24ca7b0ca23a0b3d5",
+      "inputs": "json-split-decoded_unit_fault_controls_require_specific_wrong_results-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_units_preserve_codepoints_and_cursors_w32-ubuntu.envelope.json",
+      "envelope_sha256": "c3de9847d8de1173ee2b98045753ca4ce8ce8ea223a083cf0f9a46355002b583",
+      "inputs": "json-split-decoded_units_preserve_codepoints_and_cursors_w32-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_units_preserve_codepoints_and_cursors_w32-windows.envelope.json",
+      "envelope_sha256": "2db5ad7635cc876edcb8aaea3f71d6a9b6434cd20e6682152610dab6737c8481",
+      "inputs": "json-split-decoded_units_preserve_codepoints_and_cursors_w32-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_units_preserve_codepoints_and_cursors_w64-ubuntu.envelope.json",
+      "envelope_sha256": "271c3ab6b3bd24efd9c66593c2c4aea5be2b119741b194f8c009a19e1b0b6d09",
+      "inputs": "json-split-decoded_units_preserve_codepoints_and_cursors_w64-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-decoded_units_preserve_codepoints_and_cursors_w64-windows.envelope.json",
+      "envelope_sha256": "6a60a66cf849ec6436747b56ed96622d1ea5460e888f8f45fd45105cb5243bf9",
+      "inputs": "json-split-decoded_units_preserve_codepoints_and_cursors_w64-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_container_depth_composes_with_preflight-ubuntu.envelope.json",
+      "envelope_sha256": "c256a84500d798e76cde86bd42829ed074ccb65fb63521253f01f886ceddaf9e",
+      "inputs": "json-split-json_container_depth_composes_with_preflight-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_container_depth_composes_with_preflight-windows.envelope.json",
+      "envelope_sha256": "d62197eed792f871f97891d001387f87492210821c66ffaa325c93f0ec63277d",
+      "inputs": "json-split-json_container_depth_composes_with_preflight-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_duplicates_are_decoded_and_scoped_to_each_object-ubuntu.envelope.json",
+      "envelope_sha256": "c58396dd4b588b29188918595cf90fbb1d5722e888ff8aaa9c3716fde4d76871",
+      "inputs": "json-split-json_duplicates_are_decoded_and_scoped_to_each_object-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_duplicates_are_decoded_and_scoped_to_each_object-windows.envelope.json",
+      "envelope_sha256": "42e88ac96986f43091166243e32b205635b3ffd6016c1f5992262bcf15dfcf80",
+      "inputs": "json-split-json_duplicates_are_decoded_and_scoped_to_each_object-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_faults_expose_duplicate_scope_skip_and_error_precedence-ubuntu.envelope.json",
+      "envelope_sha256": "38dcd5f146d7566d5241e4f079c4d9fbb12c9f8d38a2f31743d0573c3e354537",
+      "inputs": "json-split-json_faults_expose_duplicate_scope_skip_and_error_precedence-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_faults_expose_duplicate_scope_skip_and_error_precedence-windows.envelope.json",
+      "envelope_sha256": "e9ce03c52e02294bcabda4a8b7ce14ee0c36258fbc3f22544f5fc74466aaaeab",
+      "inputs": "json-split-json_faults_expose_duplicate_scope_skip_and_error_precedence-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_numbers_validate_grammar_w32-ubuntu.envelope.json",
+      "envelope_sha256": "90c45bcd07a9d999ce909081d0e79d33c42983b13fd27d4e9db95df8045c1b1b",
+      "inputs": "json-split-json_numbers_validate_grammar_w32-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_numbers_validate_grammar_w32-windows.envelope.json",
+      "envelope_sha256": "862b2fff9c6884de70c74b4bb67894ca6765b69e65a0cedceb116e7d471c9621",
+      "inputs": "json-split-json_numbers_validate_grammar_w32-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_numbers_validate_grammar_w64-ubuntu.envelope.json",
+      "envelope_sha256": "68c7af03ea2bd0771ff63613b354dfd966f0acb13b7af11485896839e45e26e2",
+      "inputs": "json-split-json_numbers_validate_grammar_w64-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_numbers_validate_grammar_w64-windows.envelope.json",
+      "envelope_sha256": "141dc0e2d41864f8df21ac85c1a275aff06cc69556f5747f99bb991a5785a423",
+      "inputs": "json-split-json_numbers_validate_grammar_w64-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_retains_prior_reference_stop_and_accepts_long_keys-ubuntu.envelope.json",
+      "envelope_sha256": "7730ab24cd2010f1e9998d03eca051e7f707f0c24f6e1e1bc260dbee89c3a180",
+      "inputs": "json-split-json_retains_prior_reference_stop_and_accepts_long_keys-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_retains_prior_reference_stop_and_accepts_long_keys-windows.envelope.json",
+      "envelope_sha256": "38c2781419032986216869a65526fe7188d8c8a2f180273cc78b71f1ad3467e9",
+      "inputs": "json-split-json_retains_prior_reference_stop_and_accepts_long_keys-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_spans_do_not_read_completing_bytes_outside_end-ubuntu.envelope.json",
+      "envelope_sha256": "7019b8a7cd84446b8c7ceffdbe68bdb090f9ac3b422c0697c7a410b980cf2733",
+      "inputs": "json-split-json_spans_do_not_read_completing_bytes_outside_end-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_spans_do_not_read_completing_bytes_outside_end-windows.envelope.json",
+      "envelope_sha256": "8913168ec3c89a05e91bd118134f96b185157ef35a8847b441e55254ac848d0e",
+      "inputs": "json-split-json_spans_do_not_read_completing_bytes_outside_end-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_string_scanning_preserves_spans_w32-ubuntu.envelope.json",
+      "envelope_sha256": "c877c5e5b9eff2b1a86021598deda9febcd407524f9c83956390d87b95ecb7c0",
+      "inputs": "json-split-json_string_scanning_preserves_spans_w32-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_string_scanning_preserves_spans_w32-windows.envelope.json",
+      "envelope_sha256": "32fc05e58e46ef512f249d66185f8b948a050dc8b9cd9d5993060199c6f39579",
+      "inputs": "json-split-json_string_scanning_preserves_spans_w32-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_string_scanning_preserves_spans_w64-ubuntu.envelope.json",
+      "envelope_sha256": "c5f0c67da1901cb6a2d781fa0b0225777fc61909fca030663af379e377a6d929",
+      "inputs": "json-split-json_string_scanning_preserves_spans_w64-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_string_scanning_preserves_spans_w64-windows.envelope.json",
+      "envelope_sha256": "c1aea0c5679d011ae15ee1a9035d942127c4130126a7871e6c1e62769641cae6",
+      "inputs": "json-split-json_string_scanning_preserves_spans_w64-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_syntax_and_duplicates_precede_deferred_unicode_errors-ubuntu.envelope.json",
+      "envelope_sha256": "2539760e1b1fc3c46536b73a9f87a7ac6f92fcdaf170f4bf26e5565171fa7a71",
+      "inputs": "json-split-json_syntax_and_duplicates_precede_deferred_unicode_errors-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_syntax_and_duplicates_precede_deferred_unicode_errors-windows.envelope.json",
+      "envelope_sha256": "6fd6c2aa962aee30f7de389f80f332fba2c53eb5ade473653f1ea2073f82be54",
+      "inputs": "json-split-json_syntax_and_duplicates_precede_deferred_unicode_errors-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_values_validate_nested_grammar_and_complete_input-ubuntu.envelope.json",
+      "envelope_sha256": "9dc8cda37f23f40f22c10d952320e59f196af035494c066489d15bd3e43f5112",
+      "inputs": "json-split-json_values_validate_nested_grammar_and_complete_input-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-json_values_validate_nested_grammar_and_complete_input-windows.envelope.json",
+      "envelope_sha256": "4a2aea54de3ba81a6a54bfb1e3ef356b0592d4b830e235e52b09809cc35c4804",
+      "inputs": "json-split-json_values_validate_nested_grammar_and_complete_input-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-key_equality_faults_return_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "684afc6457743222285c81a69da74a8b5e5f2c7f4769a7c7bb484d6788dae60a",
+      "inputs": "json-split-key_equality_faults_return_specific_wrong_results-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-key_equality_faults_return_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "57f7f4940afb92d1c23f92af584089aa379447ec2db96358b147ea5000792657",
+      "inputs": "json-split-key_equality_faults_return_specific_wrong_results-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.envelope.json",
+      "envelope_sha256": "c9495988eac7ac471571d703edc9bb4570956b8eacc5bee4c1145fb0deb3b5c7",
+      "inputs": "json-split-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.envelope.json",
+      "envelope_sha256": "c42fccb23e261dba2366a879ac11927380048dca1e583497ca68567020d75ea3",
+      "inputs": "json-split-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.envelope.json",
+      "envelope_sha256": "077a9899a48e8fcab3cdeeba9b6bd9124b6b79cff203021774e415a2cf8ab6c6",
+      "inputs": "json-split-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-line_preflight_preserves_error_precedence_and_lexical_depth-windows.envelope.json",
+      "envelope_sha256": "457a3dead2b58d2152eb1140b9d00cb96ae29cab6dd6ad9e97a015254f5c7227",
+      "inputs": "json-split-line_preflight_preserves_error_precedence_and_lexical_depth-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-number_grammar_faults_produce_specific_wrong_tokens-ubuntu.envelope.json",
+      "envelope_sha256": "b536cc4f51c0c0008f7d15d5999565deb2bd4493b63558fb39b38f133cea8ba1",
+      "inputs": "json-split-number_grammar_faults_produce_specific_wrong_tokens-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-number_grammar_faults_produce_specific_wrong_tokens-windows.envelope.json",
+      "envelope_sha256": "19ce5d0367fd31234371a878fcdff0016cd0291c71f29892d8501be920f98722",
+      "inputs": "json-split-number_grammar_faults_produce_specific_wrong_tokens-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-string_scan_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "61d94131cf8315721c25a7b0e8d374578051bb8c3361573a808736f5a92d669a",
+      "inputs": "json-split-string_scan_fault_controls_require_specific_wrong_results-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-string_scan_fault_controls_require_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "ebfc9e2436b9b8b1cbc40c8b1de76c08fcdc5b6b43d483d2fcbe9680d4c84273",
+      "inputs": "json-split-string_scan_fault_controls_require_specific_wrong_results-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-ubuntu.envelope.json",
+      "envelope_sha256": "dc0c73f1e9d53f20a018d0e4578c346115c15695f5a684283c320008bd2a277a",
+      "inputs": "json-split-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-ubuntu.inputs.json",
+      "inputs_sha256": "d1ef1652b0d7bf0dc0968f0a0eca76c134c1e8859ca3c0cca276055a788b7373",
+      "passed": 1
+    },
+    {
+      "envelope": "json-split-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-windows.envelope.json",
+      "envelope_sha256": "47c4bb5ae17b6b6b13e74f18a389de8a6a81613493195bbb9b7cc594006ef80e",
+      "inputs": "json-split-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-windows.inputs.json",
+      "inputs_sha256": "60d7db8f02f70383873897ac04b81d72a49ae7d1e92ce057048b589ba00099a5",
+      "passed": 1
+    }
+  ],
+  "json_cases_per_host": {
+    "paired_observations": 332,
+    "completed_engine_executions": 664,
+    "expected_reference_stops": 2,
+    "total_engine_executions": 666,
+    "faulty_engine_executions": 20,
+    "original_fault_controls": 40
+  },
+  "compilation": {
+    "semantic_nodes": 1839,
+    "provenance_records": 1839,
+    "executable_nodes": 2617,
+    "functions": 15,
+    "ssa_instructions": 1350,
+    "diagnostic_semantic_node_limit": 2048,
+    "diagnostic_provenance_limit": 2048,
+    "diagnostic_executable_limit": 4096,
+    "default_limits_unchanged": true
+  },
+  "diagnostic_execution": {
+    "reference_json_elements": 128000000,
+    "ssa_elements": 16000000,
+    "logical_bytes": 1073741824,
+    "process_seconds": 60,
+    "output_bytes": 1048576
+  },
+  "snapshots": [
+    "json-green.anvl",
+    "json-green-tests.rs",
+    "json-costs-baseline.rs"
+  ],
+  "source_sha256": "a28d01d295f9d32a1409b37e8da74f83ea1dfcd6d05e9db6f550e750f38f5131",
+  "test_sha256": "ca054c6d1e9e75372cd52e2473ec5ae9b12e377e666b97470029e8fd568bdde4",
+  "retained_attempts": [
+    "json-red-windows",
+    "json-green-attempt1-windows",
+    "json-first-json_duplicates_are_decoded_and_scoped_to_each_object-windows",
+    "json-v2-json_faults_expose_duplicate_scope_skip_and_error_precedence-windows",
+    "json-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-windows"
+  ],
+  "scope": "23 whole-kernel tests plus five compiler-limit controls per host. JSON grammar/duplicates/deferred Unicode under diagnostic profiles; width splitting preserves all cases. No record validation, CLI, full-line/stable profile, physical RSS or whole-repository qualification."
+}

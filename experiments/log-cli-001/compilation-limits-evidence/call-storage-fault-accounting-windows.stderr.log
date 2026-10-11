@@ -1,0 +1,7 @@
+
+thread 'internal_call_sharing_does_not_deduplicate_logical_limits' (20664) panicked at crates\anvl-elaborate\tests\inout.rs:214:17:
+assertion `left == right` failed: W32 u8: SemanticObservation { complete: true, outcome: Some(Return(Array([Unsigned { width: W8, value: 7 }, Unsigned { width: W8, value: 8 }]))), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+  left: None
+ right: Some(ValueElements)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

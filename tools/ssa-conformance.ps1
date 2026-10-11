@@ -37,4 +37,4 @@ if (-not $SkipRust) {
     }
 }
 
-Write-Host "Core SSA conformance verified: $(@($fixture.rust_tests).Count) focused tests and one canonical independent-dominance artifact."
+Write-Host "Core SSA corpus metadata verified: $(@($fixture.rust_tests).Count) declared test entries; Rust tests/artifact execution skipped: $SkipRust."

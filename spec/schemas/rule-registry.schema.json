@@ -4,7 +4,7 @@
   "additionalProperties": false,
   "properties": {
     "core_source_semantics": {
-      "const": "0.3.2"
+      "const": "0.3.4"
     },
     "rules": {
       "items": {

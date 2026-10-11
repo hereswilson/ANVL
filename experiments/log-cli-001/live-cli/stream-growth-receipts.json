@@ -1,0 +1,522 @@
+{
+  "date_utc": "2026-10-05",
+  "scope": "Eight selected receipts/3176 archived input bindings verified; one intentional checker-red receipt is not relabeled passed. Local target archives must be preserved separately before cleanup.",
+  "receipts": [
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/windows-checker-red/64-anvl-log-worker.rs",
+          "sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751"
+        }
+      ],
+      "cases": [
+        {
+          "name": "file-two-records",
+          "passed": false,
+          "error": "KeyError('main_status')",
+          "elapsed_ms": 5203
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/windows-checker-red/396-anvl-log-worker.exe",
+          "sha256": "b80aa35e5520a175864807702f7efc116266b99a8a720b66b3cdec9209910a57"
+        }
+      ],
+      "run": "windows-checker-red",
+      "path": "target/stream-growth-part6/windows-checker-red/results.json",
+      "sha256": "76a05d21d46df4470c3469cf10042457a360991eb487943b2e4366b3e9df1177"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/windows-checker-green/64-anvl-log-worker.rs",
+          "sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751"
+        }
+      ],
+      "cases": [
+        {
+          "name": "file-two-records",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "ProcessId": 384036,
+              "ExitCode": 0,
+              "DeadlineExceeded": false,
+              "Reaped": true,
+              "PeakJobCommitBytes": 231997440,
+              "PeakProcessCommitBytes": 231997440,
+              "ElapsedMilliseconds": 2669
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 7,
+              "elapsed_ms": 2384,
+              "exit_code": 0,
+              "host_attempts": 7,
+              "host_responses": 7,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 77666,
+                "value_bytes": 82802105,
+                "value_elements": 80825664
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 145,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0
+          },
+          "elapsed_ms": 4953
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/windows-checker-green/396-anvl-log-worker.exe",
+          "sha256": "b80aa35e5520a175864807702f7efc116266b99a8a720b66b3cdec9209910a57"
+        }
+      ],
+      "run": "windows-checker-green",
+      "path": "target/stream-growth-part6/windows-checker-green/results.json",
+      "sha256": "823f299a3dd1b3460d9fb28b80c49e1059d2ae7e57e3d468e4146138ce6adc64"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/linux-16/64-anvl-log-worker.rs",
+          "sha256": "ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92"
+        }
+      ],
+      "cases": [
+        {
+          "name": "candidate-profile-16",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "unit": "anvl-log-23a34eeda5a44354a23d6f9743bb9950.service",
+              "cgroup_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/anvl-log-23a34eeda5a44354a23d6f9743bb9950.service",
+              "main_pid": null,
+              "main_code": 1,
+              "main_status": 0,
+              "main_result": "success",
+              "unit_result": "success",
+              "deadline_exceeded": false,
+              "client_status": 0,
+              "peak_memory_bytes": 234590208,
+              "peak_source": "cgroup.memory.peak_stop_post",
+              "reaped": true,
+              "elapsed_ms": 5090
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 6,
+              "elapsed_ms": 4851,
+              "exit_code": 0,
+              "host_attempts": 6,
+              "host_responses": 6,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 586803,
+                "value_bytes": 637943131,
+                "value_elements": 628232623
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 83,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0,
+            "records": 16,
+            "input_bytes": 784,
+            "input_sha256": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+            "cli_elapsed_ns": 4847911779,
+            "cli_exit": 0
+          },
+          "elapsed_ms": 10016
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/linux-16/396-anvl-log-worker",
+          "sha256": "28b56b972d87dfdd39bdc98be4823d019cc9b6d8c98f287197463acee006afb9"
+        }
+      ],
+      "run": "linux-16",
+      "path": "target/stream-growth-part6/linux-16/results.json",
+      "sha256": "b0dfba0672cb0a3d7f46751da446f0f43f3846923cb5b386ef569a8e18d18a81"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/linux-64/64-anvl-log-worker.rs",
+          "sha256": "ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92"
+        }
+      ],
+      "cases": [
+        {
+          "name": "candidate-profile-64",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "unit": "anvl-log-d409f0437a2e4b33836518f2dedaf4ae.service",
+              "cgroup_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/anvl-log-d409f0437a2e4b33836518f2dedaf4ae.service",
+              "main_pid": null,
+              "main_code": 1,
+              "main_status": 0,
+              "main_result": "success",
+              "unit_result": "success",
+              "deadline_exceeded": false,
+              "client_status": 0,
+              "peak_memory_bytes": 234602496,
+              "peak_source": "cgroup.memory.peak_stop_post",
+              "reaped": true,
+              "elapsed_ms": 14714
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 6,
+              "elapsed_ms": 14497,
+              "exit_code": 0,
+              "host_attempts": 6,
+              "host_responses": 6,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 2320167,
+                "value_bytes": 2536040185,
+                "value_elements": 2499055255
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 83,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0,
+            "records": 64,
+            "input_bytes": 3136,
+            "input_sha256": "a6f6d1c7f916dd10cb7cbe30e3ef66b1ffbc756e3bd937aa54811ce3f59913d5",
+            "cli_elapsed_ns": 15139992890,
+            "cli_exit": 0
+          },
+          "elapsed_ms": 29943
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/linux-64/396-anvl-log-worker",
+          "sha256": "28b56b972d87dfdd39bdc98be4823d019cc9b6d8c98f287197463acee006afb9"
+        }
+      ],
+      "run": "linux-64",
+      "path": "target/stream-growth-part6/linux-64/results.json",
+      "sha256": "805e1dcd88d632f212cfe63cc7458a07e06df2ac673d1c1533961376f342392d"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/linux-128/64-anvl-log-worker.rs",
+          "sha256": "ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92"
+        }
+      ],
+      "cases": [
+        {
+          "name": "candidate-profile-128",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "unit": "anvl-log-b5c1dc61aec14d2898bd99e00c83bc8d.service",
+              "cgroup_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/anvl-log-b5c1dc61aec14d2898bd99e00c83bc8d.service",
+              "main_pid": null,
+              "main_code": 1,
+              "main_status": 0,
+              "main_result": "success",
+              "unit_result": "success",
+              "deadline_exceeded": false,
+              "client_status": 0,
+              "peak_memory_bytes": 234782720,
+              "peak_source": "cgroup.memory.peak_stop_post",
+              "reaped": true,
+              "elapsed_ms": 29127
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 7,
+              "elapsed_ms": 28890,
+              "exit_code": 0,
+              "host_attempts": 7,
+              "host_responses": 7,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 4631826,
+                "value_bytes": 5066915981,
+                "value_elements": 4993563708
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 85,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0,
+            "records": 128,
+            "input_bytes": 6272,
+            "input_sha256": "11da57b33ae407cab91eef1015c243b258052bd2821d6f339bc6b2a8e80e3313",
+            "cli_elapsed_ns": 28721541784,
+            "cli_exit": 0
+          },
+          "elapsed_ms": 57910
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/linux-128/396-anvl-log-worker",
+          "sha256": "28b56b972d87dfdd39bdc98be4823d019cc9b6d8c98f287197463acee006afb9"
+        }
+      ],
+      "run": "linux-128",
+      "path": "target/stream-growth-part6/linux-128/results.json",
+      "sha256": "b7b562b5a2c07564a9a9587324b459631ff772b883b14803345e703c9bf86868"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/windows-16/64-anvl-log-worker.rs",
+          "sha256": "ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92"
+        }
+      ],
+      "cases": [
+        {
+          "name": "candidate-profile-16",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "ProcessId": 381176,
+              "ExitCode": 0,
+              "DeadlineExceeded": false,
+              "Reaped": true,
+              "PeakJobCommitBytes": 232431616,
+              "PeakProcessCommitBytes": 232431616,
+              "ElapsedMilliseconds": 6608
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 6,
+              "elapsed_ms": 6329,
+              "exit_code": 0,
+              "host_attempts": 6,
+              "host_responses": 6,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 586803,
+                "value_bytes": 637943131,
+                "value_elements": 628232623
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 83,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0,
+            "records": 16,
+            "input_bytes": 784,
+            "input_sha256": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+            "cli_elapsed_ns": 10422000000,
+            "cli_exit": 0
+          },
+          "elapsed_ms": 18891
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/windows-16/396-anvl-log-worker.exe",
+          "sha256": "66d87138d8507f2ddd064b3fb6bf8a8bd900047bcf2089716d2fe7656fdb9b35"
+        }
+      ],
+      "run": "windows-16",
+      "path": "target/stream-growth-part6/windows-16/results.json",
+      "sha256": "7f803693432a961d3ebf30b89ddcd54ecf8ac23044d64ba96a23d8a63561de09"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/windows-64/64-anvl-log-worker.rs",
+          "sha256": "ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92"
+        }
+      ],
+      "cases": [
+        {
+          "name": "candidate-profile-64",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "ProcessId": 326264,
+              "ExitCode": 0,
+              "DeadlineExceeded": false,
+              "Reaped": true,
+              "PeakJobCommitBytes": 232341504,
+              "PeakProcessCommitBytes": 232341504,
+              "ElapsedMilliseconds": 32115
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 6,
+              "elapsed_ms": 32050,
+              "exit_code": 0,
+              "host_attempts": 6,
+              "host_responses": 6,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 2320167,
+                "value_bytes": 2536040185,
+                "value_elements": 2499055255
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 83,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0,
+            "records": 64,
+            "input_bytes": 3136,
+            "input_sha256": "a6f6d1c7f916dd10cb7cbe30e3ef66b1ffbc756e3bd937aa54811ce3f59913d5",
+            "cli_elapsed_ns": 19047000000,
+            "cli_exit": 0
+          },
+          "elapsed_ms": 53156
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/windows-64/396-anvl-log-worker.exe",
+          "sha256": "66d87138d8507f2ddd064b3fb6bf8a8bd900047bcf2089716d2fe7656fdb9b35"
+        }
+      ],
+      "run": "windows-64",
+      "path": "target/stream-growth-part6/windows-64/results.json",
+      "sha256": "3d89d55051a674acc078bdf8172223d27a64a94842fecf34c5b9991176bc2ff0"
+    },
+    {
+      "bindings": 397,
+      "source": [
+        {
+          "archive": "target/stream-growth-part6/windows-128/64-anvl-log-worker.rs",
+          "sha256": "ab04f56517e0c4224d2d263de1ce0dd88b6f078cbc71a938605c54dd69a07d92"
+        }
+      ],
+      "cases": [
+        {
+          "name": "candidate-profile-128",
+          "passed": true,
+          "detail": {
+            "supervisor": {
+              "ProcessId": 215844,
+              "ExitCode": 0,
+              "DeadlineExceeded": false,
+              "Reaped": true,
+              "PeakJobCommitBytes": 233181184,
+              "PeakProcessCommitBytes": 233181184,
+              "ElapsedMilliseconds": 33795
+            },
+            "worker": {
+              "adapter_failure": null,
+              "boundary_failure": null,
+              "diagnostic_memory_bytes": 1073741824,
+              "dispatched_calls": 7,
+              "elapsed_ms": 33778,
+              "exit_code": 0,
+              "host_attempts": 7,
+              "host_responses": 7,
+              "metrics": {
+                "heap_objects": 0,
+                "maximum_call_frames": 10,
+                "maximum_continuations": 113,
+                "maximum_locals": 124,
+                "transitions": 4631826,
+                "value_bytes": 5066915981,
+                "value_elements": 4993563708
+              },
+              "source_bytes": 68567,
+              "state": "complete",
+              "stderr_bytes": 0,
+              "stdout_bytes": 85,
+              "stdout_flushed": true,
+              "validated_return": 0
+            },
+            "independent_expected_exit": 0,
+            "records": 128,
+            "input_bytes": 6272,
+            "input_sha256": "11da57b33ae407cab91eef1015c243b258052bd2821d6f339bc6b2a8e80e3313",
+            "cli_elapsed_ns": 35329000000,
+            "cli_exit": 0
+          },
+          "elapsed_ms": 70438
+        }
+      ],
+      "binary": [
+        {
+          "archive": "target/stream-growth-part6/windows-128/396-anvl-log-worker.exe",
+          "sha256": "66d87138d8507f2ddd064b3fb6bf8a8bd900047bcf2089716d2fe7656fdb9b35"
+        }
+      ],
+      "run": "windows-128",
+      "path": "target/stream-growth-part6/windows-128/results.json",
+      "sha256": "e90ca8ad3af8d3946f403a415287c675d2a1355aad7ad5c5d5ccdc67844b4b3f"
+    }
+  ],
+  "replay": {
+    "script": "target/stream-growth-part6/replay_checker.py",
+    "script_sha256": "1ec4f3f3fe2964eccd6148d1186fcc6f8217796965d4214a7d3a929d9c72dae5",
+    "log": "target/stream-growth-part6/checker-replay.log",
+    "log_sha256": "600e39626272b055bddeeb6c84383dac4e43f509a0fbdfc72af5fa9d42a6eb90",
+    "checker_sha256": "c8ba454aefcafd3416909ab66c7f824226ec2d1e3a6050b1ad5d631ed11f3035"
+  },
+  "reproduction": "Build frozen variant with release/locked/offline, then worker_tests.py --worker target/release/examples/anvl-log-worker[.exe] --evidence <fresh-directory> --case candidate-profile-16|64|128 on its host. Windows supervisor uses the fixed normal executable path, so archive and restore it exactly. Commands require scoped authorization; this record is not approval to repeat/expand the experiment. Plan, source and both executable variants are in each receipt inventory."
+}

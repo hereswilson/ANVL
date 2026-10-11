@@ -1,0 +1,14 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.14s
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 6 tests
+test wrong_argument_count_type_width_and_unused_words_fail_closed ... ok
+test status_reserved_word_and_panic_indices_are_not_result_values ... ok
+test full_width_result_and_three_typed_arguments_have_literal_transport ... ok
+test boolean_and_unit_words_must_be_canonical ... ok
+test each_unsigned_width_checks_one_past_max_without_truncation ... ok
+test unsupported_entry_types_modes_and_arity_are_not_silently_widened ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

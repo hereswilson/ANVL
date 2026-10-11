@@ -1,0 +1,354 @@
+{
+  "checkpoint": "part28",
+  "date_utc": "2026-10-06",
+  "state": "frozen_before_aggregate_read_implementation",
+  "need": "Execute real source record construction/projection, fixed arrays/repeat, aggregate edge transport and checked dynamic indexing. These are required by the real grouping app; source aggregate arguments/calls/mutation and hosts remain subsequent dependencies.",
+  "owner": "main implementer; one controller helper and read-only review permitted",
+  "decision": "Extend the existing emitter, scalar caller and artifact-owned PanicInfo. Internal aggregates are typed LLVM values with compact natural memory types from part27. Entry arguments/results remain scalar words. Narrow scalar fields convert explicitly between canonical i64 registers and compact memory kinds; unit is zero-size. Construction uses admitted field ordinals, not evaluation-order positions. Dynamic indices use checked unsigned bounds and a safe executed address; zero-length arrays never load. Repeat initialization and index spill allocations are hoisted to function entry, not repeatedly allocated in source loops. Caller-owned layout admission fuel is shared and exact semantic types may reuse layouts. No stable/public ABI, source/default/accounting/grant change.",
+  "reuse": [
+    "native-delivery-plan.md",
+    "native-layout-part27-results.json",
+    "native-arithmetic-part26-results.json",
+    "native-scalar-part25-runner.c",
+    "../../crates/anvl-native/src/emit.rs",
+    "../../crates/anvl-ssa/src/interpreter.rs",
+    "../../examples/log-analysis/kernel.anvl"
+  ],
+  "research": {
+    "source": "https://llvm.org/docs/LangRef.html",
+    "checked": "2026-10-06",
+    "sections": [
+      "extractvalue/insertvalue",
+      "alloca/load/store",
+      "getelementptr",
+      "freeze"
+    ],
+    "lesson": "Aggregate field indices are constant and in bounds; dynamic array reads require memory. Uninitialized loads and insufficient stack are not safe. Allocate fixed spill slots once, fully initialize value elements, select a valid index before any load, and never execute a zero-length load. LLVM values preserve snapshots unlike reused mutable pointer roots.",
+    "limit": "Pinned LLVM23 O0/O2 execution is required. Emitted stack-slot accounting excludes LLVM backend spills; this prototype does not establish production stack/memory safety or acceptable large-value compile/runtime cost."
+  },
+  "alternatives_counterevidence": "Immutable pointer roots avoid large LLVM by-value copies but need lifetime/snapshot/parallel-phi and allocator/resource failure contracts. Reused mutable slots can corrupt loop-carried snapshots. Per-iteration alloca risks unbounded stack growth. Per-leaf flattening or unrolled65536-element initialization bloats metadata/IR. Use correctness-first compact typed values with a counted initialization loop here; inspect the real4096-group fixture rather than substituting a smaller array if this representation fails. Reopen representation on concrete compiler/resource/copy evidence before app promotion.",
+  "fixtures": [
+    {
+      "name": "record",
+      "bits": 64,
+      "max": 18446744073709551615,
+      "source": "module main; struct Inner { tiny:u8, wide:u64, } struct Wrap { flag:bool, nested:Inner, tail:u32, } fn main(a:u8,b:u64,flag:bool)->u64 { let item=Wrap{tail:4294967295_u32,nested:Inner{wide:b,tiny:a},flag:flag}; if item.flag { if item.nested.tiny == a { item.nested.wide } else { 11_u64 } } else { if item.tail == 4294967295_u32 { 19_u64 } else { 23_u64 } } }",
+      "rows": [
+        {
+          "input": [
+            3,
+            18446744073709551615,
+            1
+          ],
+          "return": 18446744073709551615
+        },
+        {
+          "input": [
+            255,
+            9223372036854775808,
+            1
+          ],
+          "return": 9223372036854775808
+        },
+        {
+          "input": [
+            0,
+            7,
+            0
+          ],
+          "return": 19
+        }
+      ],
+      "invalid": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "name": "array",
+      "bits": 64,
+      "max": 18446744073709551615,
+      "source": "module main; fn main(a:u64,b:u64,index:usize)->u64 !{panic} { let values=[a,b,17_u64]; values[index] }",
+      "rows": [
+        {
+          "input": [
+            5,
+            9,
+            0
+          ],
+          "return": 5
+        },
+        {
+          "input": [
+            5,
+            9,
+            1
+          ],
+          "return": 9
+        },
+        {
+          "input": [
+            5,
+            9,
+            2
+          ],
+          "return": 17
+        },
+        {
+          "input": [
+            18446744073709551615,
+            1,
+            0
+          ],
+          "return": 18446744073709551615
+        },
+        {
+          "input": [
+            5,
+            9,
+            3
+          ],
+          "panic": "Bounds"
+        },
+        {
+          "input": [
+            5,
+            9,
+            18446744073709551615
+          ],
+          "panic": "Bounds"
+        }
+      ],
+      "invalid": [],
+      "faults": [
+        "bounds-fault",
+        "element-fault"
+      ]
+    },
+    {
+      "name": "branch",
+      "bits": 8,
+      "max": 255,
+      "source": "module main; fn main(seed:u8,index:usize,choose:bool)->u8 !{panic} { let left=[seed;256]; let right=[9_u8;256]; let bytes=if choose { left } else { right }; bytes[index] }",
+      "rows": [
+        {
+          "input": [
+            255,
+            0,
+            1
+          ],
+          "return": 255
+        },
+        {
+          "input": [
+            37,
+            255,
+            1
+          ],
+          "return": 37
+        },
+        {
+          "input": [
+            37,
+            255,
+            0
+          ],
+          "return": 9
+        },
+        {
+          "input": [
+            37,
+            256,
+            1
+          ],
+          "panic": "Bounds"
+        },
+        {
+          "input": [
+            37,
+            18446744073709551615,
+            0
+          ],
+          "panic": "Bounds"
+        }
+      ],
+      "invalid": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "faults": [
+        "narrow-fault"
+      ]
+    },
+    {
+      "name": "groups",
+      "bits": 8,
+      "max": 255,
+      "kernel_declarations": true,
+      "source": "fn main(seed:u8,index:usize)->u8 !{panic} { let bytes=[seed;256]; let empty=Group{maximum:0_u64,sum:0_u64,count:0_u64,bytes:bytes,length:1_usize}; let groups=[empty;4096]; let other=Group{maximum:0_u64,sum:0_u64,count:0_u64,bytes:[17_u8;256],length:1_usize}; let pair=[empty,other]; if index < 2_usize { pair[index].bytes[255_usize] } else { groups[index].bytes[255_usize] } }",
+      "rows": [
+        {
+          "input": [
+            37,
+            0,
+            0
+          ],
+          "return": 37
+        },
+        {
+          "input": [
+            37,
+            1,
+            0
+          ],
+          "return": 17
+        },
+        {
+          "input": [
+            255,
+            4095,
+            0
+          ],
+          "return": 255
+        },
+        {
+          "input": [
+            1,
+            4096,
+            0
+          ],
+          "panic": "Bounds"
+        },
+        {
+          "input": [
+            1,
+            18446744073709551615,
+            0
+          ],
+          "panic": "Bounds"
+        }
+      ],
+      "invalid": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "name": "empty",
+      "bits": 8,
+      "max": 255,
+      "source": "module main; fn main(index:usize)->u8 !{panic} { let empty=[7_u8;0]; empty[index] }",
+      "rows": [
+        {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "panic": "Bounds"
+        },
+        {
+          "input": [
+            18446744073709551615,
+            0,
+            0
+          ],
+          "panic": "Bounds"
+        }
+      ],
+      "invalid": [
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "name": "loop",
+      "bits": 8,
+      "max": 255,
+      "source": "module main; fn main(seed:u8,n:usize)->u8 !{panic} { var values=[seed;256]; var previous=[7_u8;256]; var i=0_usize; while i<n { previous=values; values=[9_u8;256]; i=i+1_usize; }; previous[255_usize] }",
+      "rows": [
+        {
+          "input": [
+            255,
+            0,
+            0
+          ],
+          "return": 7
+        },
+        {
+          "input": [
+            255,
+            1,
+            0
+          ],
+          "return": 255
+        },
+        {
+          "input": [
+            37,
+            2,
+            0
+          ],
+          "return": 9
+        },
+        {
+          "input": [
+            37,
+            32,
+            0
+          ],
+          "return": 9
+        }
+      ],
+      "invalid": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "faults": []
+    }
+  ],
+  "observations": "Independent numeric/payload literals; exact source-reference/admitted-SSA complete observations and original artifact-owned PanicInfo. No host/allocation/inout effects in this restricted source set. Native mutant outcomes resolve only against the original table. Invalid scalar/unused words reach the caller unfiltered.",
+  "controls": "Valid-but-wrong O2 artifacts: bounds tag always succeeds while the actual address stays safe; array element0 replaced with element1; narrow loaded byte masked to127. Each must execute cleanly and fail its intended literal. Existing scalar branch/phi/SDK/framing/denial controls retained dated, not repeated unchanged.",
+  "limits": "Existing emitter block/instruction/definition/edge/IR and layout ceilings retained. Private emitted spill slots total<=4MiB, not a production physical stack bound. Six source fixtures O0/O2 and three targeted faults. Reference/SSA larger-fixture diagnostic ValueElements ceiling64M preserves accounting and is not a default/stable-profile change. Native test timeout5s. Builds/native runs serial. No SDK installation, production execution/admission/accounting, native Windows or speed/capacity claim.",
+  "promotion_stop_reopen": "Retain only after source TDD, literal full-observation comparison, O0/O2 execution and killed controls. Preserve concrete large-shape failures; improve representation rather than reduce4096 groups or claim app completion. Reject unsupported signatures/types/operations; no authority expansion. No full repository/matrix/SDK repetition.",
+  "next": "Aggregate argument/value transport, actual grouping calls and snapshot-correct updates/normal and panic copyback, then restricted hosts and original LOG005 qualification. Measure representation/compile/copy/resource costs before performance promotion.",
+  "pre_execution_review_amendment": "Before native production, add a sixth fixture for repeated constructors and old/new loop-carried array snapshots, high-bit u32 projection in the record fixture, and distinct nested Group elements alongside—not instead of—the full4096-group array. Added regressions are not fabricated red cycles. Reviewer finds aggregate equality must reject rather than emit scalar icmp: a separate focused behavioral red precedes the scalar guard. Add running IR-size checks at emission/array-construction boundaries; final-size ceiling alone is insufficient."
+}

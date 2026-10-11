@@ -1,0 +1,456 @@
+{
+  "schema": "anvl.comparative-research.packet.v1",
+  "checkpoint": "011",
+  "packet": "Common Lisp and Scheme F01/F02 basics",
+  "status": "author_frozen_pending_independent_review",
+  "authority": "Documentary comparator proposal only. No ANVL semantic adoption, runtime execution, compiler/probe tests, benchmarks, installation, generator run or production/toolchain qualification.",
+  "scope": {
+    "owners": [
+      "research/language-matrix/details/common-lisp.json",
+      "research/language-matrix/details/scheme.json"
+    ],
+    "exact_ids_each": [
+      "F01.assignment_expression",
+      "F01.conditionals",
+      "F01.constants",
+      "F01.definite_initialization",
+      "F01.direct_functions",
+      "F01.dynamic_scope",
+      "F01.early_return",
+      "F01.evaluation_order",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.mutable_binding",
+      "F01.recursion",
+      "F01.shadowing",
+      "F01.short_circuit",
+      "F02.break",
+      "F02.continue",
+      "F02.do_while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.goto",
+      "F02.infinite_loop",
+      "F02.labeled_exit",
+      "F02.loop_contracts",
+      "F02.loop_else",
+      "F02.loop_value",
+      "F02.nested_loops",
+      "F02.tail_calls",
+      "F02.while"
+    ],
+    "exact_questions_source": "research/language-matrix/subfeatures.json",
+    "pair_count": 56,
+    "total_inherited_classifications_reviewed": 34,
+    "total_new_classifications": 20,
+    "total_investigated_unknowns": 2,
+    "total_prior_unknown_resolutions": 0,
+    "matrix_explicit_cell_delta": 22,
+    "partition": "56 = 34 inherited classifications + 20 new classifications + 2 new investigated unknowns. All 34 inherited notes were freshly checked and made question-specific; no inherited support label changed.",
+    "languages": {
+      "common-lisp": {
+        "exact_pair_count": 28,
+        "inherited_classifications_reviewed": 18,
+        "previous_explicit_unknowns": 0,
+        "unknowns_resolved": 0,
+        "inherited_ids": [
+          "F01.conditionals",
+          "F01.definite_initialization",
+          "F01.direct_functions",
+          "F01.dynamic_scope",
+          "F01.early_return",
+          "F01.evaluation_order",
+          "F01.immutable_binding",
+          "F01.lexical_scope",
+          "F01.mutable_binding",
+          "F01.recursion",
+          "F01.shadowing",
+          "F02.break",
+          "F02.for_counted",
+          "F02.for_each",
+          "F02.goto",
+          "F02.loop_value",
+          "F02.nested_loops",
+          "F02.while"
+        ],
+        "new_classification_ids": [
+          "F01.assignment_expression",
+          "F01.constants",
+          "F01.short_circuit",
+          "F02.continue",
+          "F02.do_while",
+          "F02.infinite_loop",
+          "F02.labeled_exit",
+          "F02.loop_else",
+          "F02.tail_calls"
+        ],
+        "investigated_unknown_ids": [
+          "F02.loop_contracts"
+        ],
+        "changed_inherited_support_labels": [],
+        "new_explicit_cells": 10,
+        "reviewed_source_ids": [
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "D14",
+          "D15",
+          "D16",
+          "D17",
+          "D18",
+          "D19",
+          "D20",
+          "D21",
+          "D22",
+          "D23",
+          "S6",
+          "S21",
+          "S22",
+          "S23"
+        ],
+        "appended_source_ids": [
+          "D6",
+          "D7",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "D14",
+          "D15",
+          "D16",
+          "D17",
+          "D18",
+          "D19",
+          "D20",
+          "D21",
+          "D22",
+          "D23"
+        ]
+      },
+      "scheme": {
+        "exact_pair_count": 28,
+        "inherited_classifications_reviewed": 16,
+        "previous_explicit_unknowns": 0,
+        "unknowns_resolved": 0,
+        "inherited_ids": [
+          "F01.conditionals",
+          "F01.direct_functions",
+          "F01.early_return",
+          "F01.evaluation_order",
+          "F01.lexical_scope",
+          "F01.mutable_binding",
+          "F01.recursion",
+          "F01.shadowing",
+          "F01.short_circuit",
+          "F02.break",
+          "F02.for_counted",
+          "F02.for_each",
+          "F02.loop_value",
+          "F02.nested_loops",
+          "F02.tail_calls",
+          "F02.while"
+        ],
+        "new_classification_ids": [
+          "F01.assignment_expression",
+          "F01.constants",
+          "F01.definite_initialization",
+          "F01.dynamic_scope",
+          "F01.immutable_binding",
+          "F02.continue",
+          "F02.do_while",
+          "F02.goto",
+          "F02.infinite_loop",
+          "F02.labeled_exit",
+          "F02.loop_else"
+        ],
+        "investigated_unknown_ids": [
+          "F02.loop_contracts"
+        ],
+        "changed_inherited_support_labels": [],
+        "new_explicit_cells": 12,
+        "reviewed_source_ids": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "S1"
+        ],
+        "appended_source_ids": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5"
+        ]
+      }
+    }
+  },
+  "method": {
+    "instructions_read": [
+      "research/language-matrix/README.md",
+      "experiments/process-018/comparative-research-campaign.md",
+      "records/common-lisp.json and records/scheme.json source entries/current detail owners",
+      "exact F01/F02 taxonomy questions",
+      "existing B1/B3/B4/B6 consumer table"
+    ],
+    "source_method": "Read primary operator/chapter sections and inspected constructions; grouped reuse rather than per-cell searches. Standard, implementation, optional SRFI and user construction are separate. R6RS and R7RS-small are not merged dialect promises.",
+    "skill": "PDF reading guidance used for the R7RS report. Relevant semantic text/grammar sections inspected; a web PDF screenshot request returned no inspectable image, so no visual PDF QA is claimed.",
+    "bounds": "No CLHS cleanup-issue link was treated as normative text; no performance number from SRFI 42 or TSPL was adopted. Generic invariant-search results did not yield an applicable primary provider and were not evidence of absence."
+  },
+  "inspected_sources": {
+    "cited_unique_primary_urls": 32,
+    "appended_source_objects": 23,
+    "reused_source_entries": 9,
+    "extra_substantive_counterevidence_urls": [
+      "https://www.lispworks.com/documentation/HyperSpec/Body/06_adb.htm"
+    ],
+    "source_count_limit": "33 distinct substantive primary URLs inspected, of which 32 are cited through owner source IDs; chapter navigation/status-only pages and search hits excluded. This is not a completeness/page-count metric.",
+    "common_lisp_reuse": [
+      {
+        "ids": [
+          "S23"
+        ],
+        "sections": "LET/LET*: init order, lexical versus SPECIAL binding, initializer scope, default NIL and incompatible declaration example."
+      },
+      {
+        "ids": [
+          "S21"
+        ],
+        "sections": "DO/DO*: initialization/stepping, body-end transition, implicit TAGBODY/BLOCK, result forms, nested and forever examples."
+      },
+      {
+        "ids": [
+          "S22"
+        ],
+        "sections": "IF selection, results and omitted else."
+      },
+      {
+        "ids": [
+          "D2",
+          "D3"
+        ],
+        "sections": "DEFUN direct/recursive functions and implicit block; FLET/LABELS recursive scope and mutual-recursion example."
+      },
+      {
+        "ids": [
+          "D4",
+          "D5"
+        ],
+        "sections": "DOLIST iteration binding ambiguity; DEFCONSTANT assignment/rebinding and compile/load-time restrictions."
+      },
+      {
+        "ids": [
+          "S6"
+        ],
+        "sections": "Live SBCL manual identifies 2.6.9; sections 5.3.4 Debug Tail Recursion and 5.6 Debugger Policy Control: frame elimination and DEBUG > 2 disabling it."
+      }
+    ],
+    "common_lisp_new": "D6-D23 contain exact inspected ANSI CL operator/section URLs and limits; all appended records are used. D18 complete LOOP grammar plus D23 ASSERT are the bounded native/runtime contract investigation.",
+    "scheme_reuse": [
+      {
+        "ids": [
+          "S1"
+        ],
+        "version": "R7RS-small, report dated 2021-02-13",
+        "sections": "1.1/1.3.2; 2.4; 3.1/3.4/3.5; 4.1.1-4.1.6; 4.2.1-4.2.4 and 4.2.6; 5.2/5.3; 6.10 FOR-EACH/CALL/CC/VALUES/DYNAMIC-WIND; 7.1.3 expression grammar. Read relevant prose, restrictions and examples, not the complete report or a formal proof."
+      }
+    ],
+    "scheme_new": "D1 R6RS 2007 base 11.4.4/11.4.6/11.14; D2 TSPL fourth edition 5.4/5.6; D3 Chez 10.0 control introduction and one-shot/multishot 6.3; D4 final SRFI 42 2003-07-07 qualifiers, generator pre/post skeleton and historical reference-implementation scope; D5 TSPL fourth edition 3.3 RETRY/unconditional named-LET constructions."
+  },
+  "consequential_boundaries": [
+    "Binding restriction is not deep referent immutability: CL DEFCONSTANT violations can be undefined; R7RS imported-binding mutation is an error without mandatory detection and has a REPL exception.",
+    "R7RS premature LETREC references and unspecified results are not R6RS mandatory initialization-reference checks. Neither is a static branch proof.",
+    "CL arguments are left-to-right but operator-definition lookup timing is unspecified; Scheme operator/arguments may use a different sequential order on each call. Conditional syntax supplies its own order.",
+    "CL BLOCK/GO targets are lexical with dynamic extent; Scheme continuations have unlimited reusable extent and can re-enter dynamic scopes. Named continuation variables are not statement labels.",
+    "CL LOOP FINALLY is normal completion, not unconditional cleanup. R7RS DO result expressions plus the documented escape construction distinguish normal completion without a LOOP-ELSE keyword.",
+    "CL continue-like GO-to-body-end is a bounded primitive composition; Scheme SRFI 42 qualifier filtering is only a comprehension-level skip. Optional :DO/:UNTIL is post-payload, not a claim that R7RS DO is post-test.",
+    "SBCL policy-conditioned frame elimination differs from R7RS mandatory proper-tail semantics. Neither bounds all heap retention or guarantees termination."
+  ],
+  "unresolved": [
+    {
+      "language": "common-lisp",
+      "id": "F02.loop_contracts",
+      "routes": [
+        "CLHS LOOP complete clause grammar and termination semantics (D18/D19).",
+        "CLHS ASSERT runtime error/restart semantics (D23); named compiler policy inspection does not establish a proof facility."
+      ],
+      "gap": "No inspected route establishes both preservation and progress checking over general CL loops and nonlocal exits.",
+      "consequence": "B1/B4 cannot treat a true ASSERT or LOOP ALWAYS result as static invariant/termination evidence.",
+      "next_check": "At a real loop-proof consumer, inspect a pinned checker/subset route such as ACL2's admitted iteration and measure/decrease documentation; first establish which general-CL forms, effects and escapes it admits. Do not transfer subset guarantees to ANSI CL.",
+      "checkpoint": "Stopped after distinct native-loop and runtime-assertion routes; lack of a qualified provider is unknown, not absence."
+    },
+    {
+      "language": "scheme",
+      "id": "F02.loop_contracts",
+      "routes": [
+        "R7RS DO/named-LET and continuation rules (S1).",
+        "Distinct R6RS ASSERT (D1) and Chez 10.0 documented control extensions (D3)."
+      ],
+      "gap": "Runtime assertions and control mechanisms do not document complete loop invariant/progress enforcement or continuation re-entry obligations.",
+      "consequence": "B1/B4 must preserve user obligations and proof-scope limits, rather than promoting assertion success to a termination contract.",
+      "next_check": "Only when required, select a pinned verifier/macro provider and inspect its invariant/ranking-function interface and admissible Scheme dialect. A Racket/Rosette route would require an explicit dialect boundary and bounded/unbounded proof analysis, not automatic R7RS coverage.",
+      "checkpoint": "No further optional provider hunt; two distinct report/runtime routes plus a named implementation route were inspected."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "owners": [
+        "B1",
+        "LOG-002",
+        "LOG-003"
+      ],
+      "existing_route": "experiments/process-018/core-execution-review.md; experiments/log-cli-001/plan.md",
+      "alternatives": "Retain accepted bounded source loops versus compare explicit state/tail recursion or normal-completion clauses only for an actual execution gap.",
+      "falsifier": "A port changes first/last processed index, performs a skipped operand effect, executes completion code after abrupt exit, or silently changes checked progress obligations.",
+      "next_action": "Freeze literal hand-calculated zero-trip/one-trip/early-exit traces before any approved source/SSA replay; no replay performed here."
+    },
+    {
+      "owners": [
+        "B3",
+        "B6"
+      ],
+      "existing_route": "experiments/access-model-001/research.json; experiments/effect-contract-resource-001/research.json",
+      "alternatives": "Explicit return/state callback baseline versus lexically scoped escape versus reusable continuation; explicit context parameter versus dynamic parameter object.",
+      "falsifier": "A second resumption repeats an irreversible log write or releases a resource twice; an expired CL target is accepted; dynamic parameter conversion/restoration changes an admitted effect trace.",
+      "next_action": "Reuse existing callable/cleanup failure comparison before any callable ABI or effect-identity change. Do not infer one-shot behavior from the word escape."
+    },
+    {
+      "owners": [
+        "B4",
+        "B1"
+      ],
+      "existing_route": "experiments/type-system-001/research.json; research/feature-design-evidence-audit-2026.md",
+      "alternatives": "Explicit runtime assertion baseline versus a separately qualified invariant/ranking checker and restricted control subset.",
+      "falsifier": "A successful runtime predicate is reported as proof of all iterations or termination; a checker omits an exit/re-entry path; a supposedly immutable binding allows unintended referent mutation.",
+      "next_action": "Resolve the exact admitted proof/control subset only at a real consumer; two investigated unknowns remain documentary gaps, not new adoption tasks."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-011.json",
+    "baseline_sha256": "326275f20ff7b01f0eaf95d2f6bb7122427ad99a3ac3db9b99ded99a18a11446",
+    "canonicalization": "SHA256 of UTF-8 JSON sorted keys, compact separators, ensure_ascii=false; no trailing newline. Expand each claim ID to all fields except ids. Existing source objects selected in original order.",
+    "common_lisp": {
+      "language": "common-lisp",
+      "owner_sha256": "1ce7af4dd3f0ca61a390d1a1ba5706b56112244d92fed14376b269863d53bbcb",
+      "scoped_count": 28,
+      "scoped_ids": [
+        "F01.assignment_expression",
+        "F01.conditionals",
+        "F01.constants",
+        "F01.definite_initialization",
+        "F01.direct_functions",
+        "F01.dynamic_scope",
+        "F01.early_return",
+        "F01.evaluation_order",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.mutable_binding",
+        "F01.recursion",
+        "F01.shadowing",
+        "F01.short_circuit",
+        "F02.break",
+        "F02.continue",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.goto",
+        "F02.infinite_loop",
+        "F02.labeled_exit",
+        "F02.loop_contracts",
+        "F02.loop_else",
+        "F02.loop_value",
+        "F02.nested_loops",
+        "F02.tail_calls",
+        "F02.while"
+      ],
+      "outside_count": 57,
+      "outside_sha256": "59b24e67d2421f974a52f79520bc4845de554785b26ec32e4855cff85335ddb4",
+      "old_source_count": 5,
+      "old_source_sha256": "fed24decfaa1376836c485af70cc4ef751c9e2a4a34597bff48f6812d20e9ace",
+      "old_source_order": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "total_detail_sources": 23,
+      "duplicates": [],
+      "unresolved_refs": [],
+      "scoped_sha256": "0bc58f466bbaf065853c5c10f5c4ab0713fdc330866527783813f2ce923d4a8d"
+    },
+    "scheme": {
+      "language": "scheme",
+      "owner_sha256": "e7183311618919d1c5597728eedaf134a0b7550b3b7bcf672060efe9e0a7036a",
+      "scoped_count": 28,
+      "scoped_ids": [
+        "F01.assignment_expression",
+        "F01.conditionals",
+        "F01.constants",
+        "F01.definite_initialization",
+        "F01.direct_functions",
+        "F01.dynamic_scope",
+        "F01.early_return",
+        "F01.evaluation_order",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.mutable_binding",
+        "F01.recursion",
+        "F01.shadowing",
+        "F01.short_circuit",
+        "F02.break",
+        "F02.continue",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.goto",
+        "F02.infinite_loop",
+        "F02.labeled_exit",
+        "F02.loop_contracts",
+        "F02.loop_else",
+        "F02.loop_value",
+        "F02.nested_loops",
+        "F02.tail_calls",
+        "F02.while"
+      ],
+      "outside_count": 41,
+      "outside_sha256": "f9bf6652382e822ae6f364d5a670178e1562294dadea181a42c7ff4b7f853c87",
+      "old_source_count": 0,
+      "old_source_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "old_source_order": [],
+      "total_detail_sources": 5,
+      "duplicates": [],
+      "unresolved_refs": [],
+      "scoped_sha256": "1e05d4512e70cd7a7cbb660d11ffdfa11970120b5c8eb82eaf29fad097482fb9"
+    },
+    "totals": {
+      "outside_cells_preserved": 98,
+      "old_detail_source_objects_preserved": 5
+    },
+    "exact_delta": "Only scoped F01/F02 claim objects were replaced/split and 23 source records appended. All outside expanded claims, old source objects/order and other owner fields remain unchanged; broad records and baseline were not edited.",
+    "checks": "Owners parse as JSON; exact taxonomy set is 28 each; no duplicate IDs or unresolved source references; git diff --check clean. Read-only structural checks only, not repository generator/test suites.",
+    "patch_note": "First patch was rejected because its source block followed later claim blocks in patch order; both original owner hashes were verified unchanged. Reordered scoped blocks then applied successfully."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 19:26:25 UTC",
+    "author_completed_utc": "2026-10-03 19:34:34 UTC",
+    "author_elapsed_seconds": 489,
+    "author_end_definition": "Owner writes plus first JSON/hash/preservation readback completed.",
+    "receipt_finalization_started_utc": "2026-10-03 19:34:34 UTC",
+    "receipt_prewrite_clock_utc": "2026-10-03 19:35:56 UTC",
+    "receipt_freeze_readback": "Recorded externally after receipt serialization and final hash readback; not backdated into author elapsed."
+  },
+  "independent_review": "Required from a separate reviewer. This author packet does not self-accept."
+}

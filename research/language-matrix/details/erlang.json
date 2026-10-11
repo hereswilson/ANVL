@@ -1,0 +1,327 @@
+{
+  "id": "erlang",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Erlang/OTP 29.1.1, erts 17.1, stdlib 8.1; native records experimental.",
+  "coverage_note": "Core terms, OTP libraries and type-analysis annotations are kept distinct. Functional arrays are not silently called contiguous vectors.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "OTP functional arrays",
+      "url": "https://www.erlang.org/doc/apps/stdlib/array.html",
+      "inspected": "Fixed/extendable zero-index arrays, unset defaults, growth and explicit resize.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Single-assignment variables and function clauses provide expression computation; calls select matching clauses.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "absent",
+      "note": "An already-bound variable is matched, not assigned a new value; evolving state is passed to another call.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F03.pattern_matching",
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "case/if and function clauses select guarded patterns; unmatched cases can fail at runtime.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "language",
+      "note": "Documented tail calls reuse the current function context; non-tail recursion is different.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each",
+        "F02.for_counted"
+      ],
+      "support": "partial",
+      "note": "Comprehension generators and recursion cover traversal; not an imperative for statement.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F03.destructuring",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Tuples and head/tail list patterns represent recursive term structures.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "partial",
+      "note": "Traditional records expand to tuples; OTP 29 native records are explicitly experimental.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "List terms decompose into a head and remaining tail; constructing a head preserves the prior tail.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "array:new(10) checks the chosen extent; explicit resize and OTP29 append/prepend can return a different-sized array even when fixed.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "stdlib array is functional and extendable; documentation deliberately leaves physical representation unspecified.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Fixed arrays reject out-of-range access; extendable arrays return defaults and can grow on set.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "language",
+      "note": "Binaries and arbitrary bitstrings are separate term representations from character lists.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "Quoted strings are character lists; UTF-8 binary construction is explicit, not one enforced String encoding.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "note": "fun values are first-class callables with fixed arity.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "List, bitstring and map comprehensions include strict/zip generators in versioned OTP releases.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments",
+        "F09.named_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "absent",
+      "note": "Core function identity includes fixed arity; extra arities are separate definitions, not these parameter forms.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F16.union_types",
+        "F16.nominal_typing"
+      ],
+      "support": "tooling",
+      "note": "Typespecs express parameterized, union, opaque and nominal relations for tools, not runtime enforcement.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Modules export named function arities; code loading distinguishes current and old generations.",
+      "sources": [
+        "S4",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F13.hot_reload"
+      ],
+      "support": "language",
+      "note": "Current/old module code can coexist during replacement; running state compatibility remains explicit.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.gc_controls"
+      ],
+      "support": "partial",
+      "note": "BEAM process heaps use a generational collector with runtime-specific tuning and shared off-heap cases.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "standard_library",
+      "note": "NIF APIs call trusted native functions that can corrupt or crash the whole VM.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Errors, throws and exits participate in documented catch/try handling and process failure.",
+      "sources": [
+        "S7",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F25.deadlines"
+      ],
+      "support": "language",
+      "note": "receive after bounds waiting; it does not prove a sender or remote operation stopped.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F26.channels",
+        "F26.isolation"
+      ],
+      "support": "language",
+      "note": "Processes own state and exchange signals/messages; NIFs can bypass safe isolation.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "partial",
+      "note": "Distribution provides cross-node signaling; transport loss and TLS configuration remain explicit.",
+      "sources": [
+        "S2",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F27.supervision",
+        "F27.restart_policy"
+      ],
+      "support": "standard_library",
+      "note": "OTP supervisor strategies bound restart intensity and escalation, not exactly-once external effects.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "Rebar3 builds/tests/releases dependencies; documented test-profile-only dependencies are not locked.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm"
+      ],
+      "support": "tooling",
+      "note": "Module compilation/loading targets the BEAM runtime with versioned code generations.",
+      "sources": [
+        "S4"
+      ]
+    }
+  ]
+}

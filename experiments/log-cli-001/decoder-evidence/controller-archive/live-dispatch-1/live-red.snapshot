@@ -1,0 +1,56 @@
+//! Bootstrap-only bounded evidence. No semantic hash domain or replay conversion.
+use crate::{EvaluationLimit, InvalidInput, Observation, Outcome, RuntimeValue};
+
+/// Counts are observations, not proof of external effects or a full transcript.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct LiveSummary {
+    pub host_attempts: u64,
+    pub host_responses: u64,
+    pub allocations: u64,
+    pub drops: u64,
+    pub temporary_drops: u64,
+    pub digest: [u8; 32],
+    pub counter_overflow: bool,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LiveMetrics {
+    pub transitions: u64,
+    pub maximum_continuations: usize,
+    pub maximum_locals: usize,
+    pub maximum_call_frames: usize,
+    pub heap_objects: usize,
+    pub value_bytes: usize,
+    pub value_elements: usize,
+}
+
+/// Cannot be converted to a history-empty replay Observation/SemanticObservation.
+#[derive(Debug)]
+pub struct LiveObservation {
+    observation: Observation,
+    summary: LiveSummary,
+}
+
+impl LiveObservation {
+    pub(super) fn new(observation: Observation, summary: LiveSummary) -> Self {
+        Self { observation, summary }
+    }
+    pub fn complete(&self) -> bool { self.observation.complete }
+    pub fn outcome(&self) -> Option<&Outcome> { self.observation.outcome.as_ref() }
+    pub fn limit(&self) -> Option<&EvaluationLimit> { self.observation.limit.as_ref() }
+    pub fn invalid(&self) -> Option<&InvalidInput> { self.observation.invalid.as_ref() }
+    pub fn inout_outputs(&self) -> &[RuntimeValue] { &self.observation.inout_outputs }
+    pub fn summary(&self) -> &LiveSummary { &self.summary }
+    pub fn metrics(&self) -> LiveMetrics {
+        let audit = &self.observation.audit;
+        LiveMetrics {
+            transitions: audit.transitions,
+            maximum_continuations: audit.maximum_continuations,
+            maximum_locals: audit.maximum_locals,
+            maximum_call_frames: audit.maximum_call_frames,
+            heap_objects: audit.heap_objects,
+            value_bytes: audit.value_bytes,
+            value_elements: audit.value_elements,
+        }
+    }
+}

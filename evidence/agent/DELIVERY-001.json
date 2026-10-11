@@ -1,0 +1,148 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "DELIVERY-001",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Approved implementation-closure goal; Ponytail reuse; fail-first backlog lifecycle correction; preserve authority and historical evidence."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "TST-006",
+      "REPRO-001",
+      "AGENT-006"
+    ],
+    "context_hash": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c"
+  },
+  "changes": {
+    "files": [
+      "tools/development-check.ps1",
+      "scripts/check.ps1",
+      "tasks/DELIVERY-001.json",
+      "tasks/DELIVERY-002.json",
+      "tasks/DELIVERY-003.json",
+      "tasks/DELIVERY-004.json",
+      "tasks/DELIVERY-005.json",
+      "evidence/agent/DELIVERY-001.json",
+      "experiments/design-coverage-001/delivery-plan.md",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "README.md",
+      "CONTRIBUTING.md",
+      "DESIGN.md",
+      "design-review.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/development-check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1e4f86ee2d606d8e48978163265831df76a07fceae148e6c98258b1a291fa31f"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/development-check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e6f5c7c81e06b6bfe522351ea7402dbecb44360eb27f4c5b15950ffca4307dd7"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "$repoRoot = (Get-Location).Path\n$deliveryGateSource = Get-Content -Raw scripts/check.ps1\n& ([scriptblock]::Create($deliveryGateSource.Substring($deliveryGateSource.IndexOf('$taskRoot = Join-Path'))))"
+      ],
+      "exit_code": 4,
+      "output_hash": "sha256:857db0881424e7b929c22472903087d6c76196f71899c8b026b9dbff8653c72e"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "$repoRoot = (Get-Location).Path\n$deliveryGateSource = Get-Content -Raw scripts/check.ps1\n& ([scriptblock]::Create($deliveryGateSource.Substring($deliveryGateSource.IndexOf('$taskRoot = Join-Path'))))"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f63eab22a1692222fe56cf0389b6dc96514f8dd845ae1f9f629e313fcdba0a7a"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/design-check.tests.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:82b7eab92098a19105b960971bc7d4ee28cc0d02c8b03d0e582969e0898393ab"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:25b5a38670a3158c258c406a9f06c33e3c41fa02da98e95bce1bb9111a8d5ced"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/development-check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1e4f86ee2d606d8e48978163265831df76a07fceae148e6c98258b1a291fa31f",
+      "expected_failure": "A correctly classified planned task without fabricated evidence was rejected by the old development policy before implementation."
+    },
+    "green": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/development-check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e6f5c7c81e06b6bfe522351ea7402dbecb44360eb27f4c5b15950ffca4307dd7"
+    }
+  },
+  "results": {
+    "tests_passed": 5,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "DELIVERY-001 complete: development-method, aggregate record-gate integration, Ubuntu record reproduction, handbook-control suites and the full repository gate passed. The broader DELIVERY-002 through DELIVERY-005 goal remains incomplete.",
+    "Retained red/green logs: target/delivery-closure-001/planned-{red,green}.log exercise the 13 method controls; records-{red,green}.log exercise the real aggregate task/evidence section. The latter initially rejected DELIVERY-002 solely because its planned record had no execution evidence.",
+    "Ubuntu records-ubuntu-green.log is byte-identical to the Windows records-green.log (sha256:f63eab22a1692222fe56cf0389b6dc96514f8dd845ae1f9f629e313fcdba0a7a). The first WSL -Command attempt lost variable quoting before the script ran; its ParserError remains in records-ubuntu.log, and the successful retry used UTF-16LE -EncodedCommand. This was invocation failure, not an ANVL test failure.",
+    "tests_passed counts four focused passing suites/reproductions and the full aggregate suite, not individual assertions. Authority schema check separately passed; aggregate record checks validate all task/evidence schemas and identities. The full gate is recorded at target/delivery-closure-001/full-gate.log, sha256:25b5a38670a3158c258c406a9f06c33e3c41fa02da98e95bce1bb9111a8d5ced. ANVL_NATIVE_PROBE_PYTHON selected the existing bundled Python. Final status/snapshot bookkeeping is followed by focused record/freshness checks; production code is unchanged by that bookkeeping.",
+    "The current decision/frontier summaries now cite the scored M1E-004 negative/neutral results. Frozen experiment inputs, analysis, scores and authority assets are unchanged. The delivery plan maps all 15 near-disposition recovered ideas to explicit next tests or triggers; it does not count research as implementation.",
+    "No source execution or repair authority has changed. Planned DELIVERY-002 through DELIVERY-005 contain no fabricated execution evidence. The active tool goal remains incomplete.",
+    "Original M3 work, frozen agent benchmark and unrelated PDF are preserved. No commit or push. The Ponytail skill led to reuse of existing task/evidence gates and a small two-caller fix, not a new tracking system."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "complete_at_bounded_scope_not_independent"
+  },
+  "external_validations": []
+}

@@ -1,0 +1,1178 @@
+{
+  "measurement": "instrumented interpreter execution; input clone included, compilation excluded; requested Rust heap bytes, not RSS",
+  "reports": [
+    {
+      "raw_file": "experiments/log-cli-001/index-borrow-windows.csv",
+      "sha256": "c4e8979b60de6946c0bb3c191abb72a6f8270af5c5c970dab37247454e41f935",
+      "rows": 168,
+      "summary": [
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 19200,
+            "allocation_calls": 115,
+            "requested_bytes": 16852,
+            "peak_extra_requested_bytes": 8440,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 18400,
+          "max_ns": 25400
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 38800,
+            "allocation_calls": 252,
+            "requested_bytes": 39700,
+            "peak_extra_requested_bytes": 18424,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 36700,
+          "max_ns": 54600
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 401700,
+            "allocation_calls": 3391,
+            "requested_bytes": 73300,
+            "peak_extra_requested_bytes": 8440,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 398100,
+          "max_ns": 434600
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 482400,
+            "allocation_calls": 3528,
+            "requested_bytes": 96148,
+            "peak_extra_requested_bytes": 18424,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 469500,
+          "max_ns": 508100
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 41400,
+            "allocation_calls": 115,
+            "requested_bytes": 139732,
+            "peak_extra_requested_bytes": 58360,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 29100,
+          "max_ns": 52600
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 164900,
+            "allocation_calls": 252,
+            "requested_bytes": 392980,
+            "peak_extra_requested_bytes": 160504,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 143900,
+          "max_ns": 177200
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 423600,
+            "allocation_calls": 3391,
+            "requested_bytes": 196180,
+            "peak_extra_requested_bytes": 58360,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 316900,
+          "max_ns": 586000
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 662500,
+            "allocation_calls": 3528,
+            "requested_bytes": 449428,
+            "peak_extra_requested_bytes": 160504,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 628900,
+          "max_ns": 707700
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1414100,
+            "allocation_calls": 115,
+            "requested_bytes": 2105812,
+            "peak_extra_requested_bytes": 857080,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1172800,
+          "max_ns": 2603300
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 4109900,
+            "allocation_calls": 252,
+            "requested_bytes": 6045460,
+            "peak_extra_requested_bytes": 2433784,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 3523900,
+          "max_ns": 20264800
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1667900,
+            "allocation_calls": 3391,
+            "requested_bytes": 2162260,
+            "peak_extra_requested_bytes": 857080,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1360400,
+          "max_ns": 2292800
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 3587000,
+            "allocation_calls": 3528,
+            "requested_bytes": 6101908,
+            "peak_extra_requested_bytes": 2433784,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 2979200,
+          "max_ns": 4253500
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 38100,
+            "allocation_calls": 233,
+            "requested_bytes": 27660,
+            "peak_extra_requested_bytes": 17776,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 36300,
+          "max_ns": 42700
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 59900,
+            "allocation_calls": 393,
+            "requested_bytes": 43788,
+            "peak_extra_requested_bytes": 27664,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 58100,
+          "max_ns": 65800
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1106900,
+            "allocation_calls": 8864,
+            "requested_bytes": 498900,
+            "peak_extra_requested_bytes": 18016,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 1089100,
+          "max_ns": 2981000
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1238100,
+            "allocation_calls": 9024,
+            "requested_bytes": 561396,
+            "peak_extra_requested_bytes": 27664,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 1202600,
+          "max_ns": 1252500
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 108700,
+            "allocation_calls": 233,
+            "requested_bytes": 183180,
+            "peak_extra_requested_bytes": 132976,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 106300,
+          "max_ns": 120600
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 151400,
+            "allocation_calls": 393,
+            "requested_bytes": 199308,
+            "peak_extra_requested_bytes": 142864,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 132000,
+          "max_ns": 188000
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1526600,
+            "allocation_calls": 8864,
+            "requested_bytes": 2589780,
+            "peak_extra_requested_bytes": 137056,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 1232100,
+          "max_ns": 2248500
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1628300,
+            "allocation_calls": 9024,
+            "requested_bytes": 2652276,
+            "peak_extra_requested_bytes": 142864,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 1568900,
+          "max_ns": 2081800
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 2105200,
+            "allocation_calls": 233,
+            "requested_bytes": 2671500,
+            "peak_extra_requested_bytes": 2035272,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1827200,
+          "max_ns": 3024000
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1824800,
+            "allocation_calls": 393,
+            "requested_bytes": 2687628,
+            "peak_extra_requested_bytes": 2039000,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1654200,
+          "max_ns": 2530900
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 31321600,
+            "allocation_calls": 8864,
+            "requested_bytes": 36043860,
+            "peak_extra_requested_bytes": 2041696,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 20320300,
+          "max_ns": 224799100
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 23543700,
+            "allocation_calls": 9024,
+            "requested_bytes": 36106356,
+            "peak_extra_requested_bytes": 2041696,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 17234700,
+          "max_ns": 26298800
+        }
+      ]
+    },
+    {
+      "raw_file": "experiments/log-cli-001/index-compact-windows.csv",
+      "sha256": "461e4011f21ffd1014cd511e3f1890ed18a76ad153505f9450210ef67de05880",
+      "rows": 168,
+      "summary": [
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 16500,
+            "allocation_calls": 115,
+            "requested_bytes": 16852,
+            "peak_extra_requested_bytes": 8440,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 15600,
+          "max_ns": 33900
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 41000,
+            "allocation_calls": 252,
+            "requested_bytes": 39700,
+            "peak_extra_requested_bytes": 18424,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 38000,
+          "max_ns": 153000
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 606100,
+            "allocation_calls": 3391,
+            "requested_bytes": 73300,
+            "peak_extra_requested_bytes": 8440,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 445000,
+          "max_ns": 727400
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 487100,
+            "allocation_calls": 3528,
+            "requested_bytes": 96148,
+            "peak_extra_requested_bytes": 18424,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 454400,
+          "max_ns": 696100
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 43700,
+            "allocation_calls": 115,
+            "requested_bytes": 139732,
+            "peak_extra_requested_bytes": 58360,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 19000,
+          "max_ns": 77900
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 291000,
+            "allocation_calls": 252,
+            "requested_bytes": 392980,
+            "peak_extra_requested_bytes": 160504,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 233300,
+          "max_ns": 361100
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 472100,
+            "allocation_calls": 3391,
+            "requested_bytes": 196180,
+            "peak_extra_requested_bytes": 58360,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 432700,
+          "max_ns": 767700
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 619200,
+            "allocation_calls": 3528,
+            "requested_bytes": 449428,
+            "peak_extra_requested_bytes": 160504,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 599800,
+          "max_ns": 648800
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1165300,
+            "allocation_calls": 115,
+            "requested_bytes": 2105812,
+            "peak_extra_requested_bytes": 857080,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 837600,
+          "max_ns": 1274700
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 3552800,
+            "allocation_calls": 252,
+            "requested_bytes": 6045460,
+            "peak_extra_requested_bytes": 2433784,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 2322600,
+          "max_ns": 19887300
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1614900,
+            "allocation_calls": 3391,
+            "requested_bytes": 2162260,
+            "peak_extra_requested_bytes": 857080,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1469300,
+          "max_ns": 2488800
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 4063700,
+            "allocation_calls": 3528,
+            "requested_bytes": 6101908,
+            "peak_extra_requested_bytes": 2433784,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 3194300,
+          "max_ns": 5482000
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 31500,
+            "allocation_calls": 223,
+            "requested_bytes": 25084,
+            "peak_extra_requested_bytes": 14736,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 30700,
+          "max_ns": 36600
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 64300,
+            "allocation_calls": 383,
+            "requested_bytes": 41212,
+            "peak_extra_requested_bytes": 24624,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 62100,
+          "max_ns": 73600
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1450400,
+            "allocation_calls": 8476,
+            "requested_bytes": 366292,
+            "peak_extra_requested_bytes": 14736,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 1183900,
+          "max_ns": 1929600
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1391700,
+            "allocation_calls": 8636,
+            "requested_bytes": 428788,
+            "peak_extra_requested_bytes": 24624,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 1103700,
+          "max_ns": 3660800
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 76300,
+            "allocation_calls": 223,
+            "requested_bytes": 142924,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 54700,
+          "max_ns": 108500
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 241800,
+            "allocation_calls": 383,
+            "requested_bytes": 159052,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 186700,
+          "max_ns": 586000
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1144500,
+            "allocation_calls": 8476,
+            "requested_bytes": 499252,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 1103000,
+          "max_ns": 2365600
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1374500,
+            "allocation_calls": 8636,
+            "requested_bytes": 561748,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 1236700,
+          "max_ns": 2308300
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1259600,
+            "allocation_calls": 223,
+            "requested_bytes": 2028364,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1068500,
+          "max_ns": 2086000
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1065400,
+            "allocation_calls": 383,
+            "requested_bytes": 2044492,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 890900,
+          "max_ns": 1352800
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 2935200,
+            "allocation_calls": 8476,
+            "requested_bytes": 2626612,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 2332700,
+          "max_ns": 3751500
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 2421100,
+            "allocation_calls": 8636,
+            "requested_bytes": 2689108,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 2304200,
+          "max_ns": 3062700
+        }
+      ]
+    },
+    {
+      "raw_file": "experiments/log-cli-001/index-compact-ubuntu.csv",
+      "sha256": "09df80158a6a14bd98070f9c6c6d63f58fbe1adf69fcf771c973eddc93cab02a",
+      "rows": 168,
+      "summary": [
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 38425,
+            "allocation_calls": 115,
+            "requested_bytes": 16852,
+            "peak_extra_requested_bytes": 8440,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 24832,
+          "max_ns": 50279
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 41815,
+            "allocation_calls": 252,
+            "requested_bytes": 39700,
+            "peak_extra_requested_bytes": 18424,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 29406,
+          "max_ns": 123805
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 312201,
+            "allocation_calls": 3391,
+            "requested_bytes": 73300,
+            "peak_extra_requested_bytes": 8440,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 159723,
+          "max_ns": 1630342
+        },
+        {
+          "engine": "reference",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 359022,
+            "allocation_calls": 3528,
+            "requested_bytes": 96148,
+            "peak_extra_requested_bytes": 18424,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 327063,
+          "max_ns": 421075
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 41239,
+            "allocation_calls": 115,
+            "requested_bytes": 139732,
+            "peak_extra_requested_bytes": 58360,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 34857,
+          "max_ns": 54563
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 58966,
+            "allocation_calls": 252,
+            "requested_bytes": 392980,
+            "peak_extra_requested_bytes": 160504,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 47674,
+          "max_ns": 101066
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 293461,
+            "allocation_calls": 3391,
+            "requested_bytes": 196180,
+            "peak_extra_requested_bytes": 58360,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 175219,
+          "max_ns": 387816
+        },
+        {
+          "engine": "reference",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 440141,
+            "allocation_calls": 3528,
+            "requested_bytes": 449428,
+            "peak_extra_requested_bytes": 160504,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 378164,
+          "max_ns": 492770
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 413696,
+            "allocation_calls": 115,
+            "requested_bytes": 2105812,
+            "peak_extra_requested_bytes": 857080,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 272943,
+          "max_ns": 770022
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 2387181,
+            "allocation_calls": 252,
+            "requested_bytes": 6045460,
+            "peak_extra_requested_bytes": 2433784,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1683090,
+          "max_ns": 2973055
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 848459,
+            "allocation_calls": 3391,
+            "requested_bytes": 2162260,
+            "peak_extra_requested_bytes": 857080,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 615818,
+          "max_ns": 1095840
+        },
+        {
+          "engine": "reference",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1266557,
+            "allocation_calls": 3528,
+            "requested_bytes": 6101908,
+            "peak_extra_requested_bytes": 2433784,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1030500,
+          "max_ns": 2875573
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 41282,
+            "allocation_calls": 223,
+            "requested_bytes": 25084,
+            "peak_extra_requested_bytes": 14736,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 36149,
+          "max_ns": 56127
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 69460,
+            "allocation_calls": 383,
+            "requested_bytes": 41212,
+            "peak_extra_requested_bytes": 24624,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 26109,
+          "max_ns": 163886
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 763882,
+            "allocation_calls": 8476,
+            "requested_bytes": 366292,
+            "peak_extra_requested_bytes": 14736,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 489298,
+          "max_ns": 1817200
+        },
+        {
+          "engine": "ssa",
+          "length": 16,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 885216,
+            "allocation_calls": 8636,
+            "requested_bytes": 428788,
+            "peak_extra_requested_bytes": 24624,
+            "retained_extra_requested_bytes": 1632
+          },
+          "min_ns": 699873,
+          "max_ns": 924441
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 54095,
+            "allocation_calls": 223,
+            "requested_bytes": 142924,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 46018,
+          "max_ns": 101118
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 77545,
+            "allocation_calls": 383,
+            "requested_bytes": 159052,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 44731,
+          "max_ns": 116540
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 797290,
+            "allocation_calls": 8476,
+            "requested_bytes": 499252,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 472845,
+          "max_ns": 873621
+        },
+        {
+          "engine": "ssa",
+          "length": 256,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 898570,
+            "allocation_calls": 8636,
+            "requested_bytes": 561748,
+            "peak_extra_requested_bytes": 99128,
+            "retained_extra_requested_bytes": 24672
+          },
+          "min_ns": 722147,
+          "max_ns": 1092477
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 1008357,
+            "allocation_calls": 223,
+            "requested_bytes": 2028364,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 491661,
+          "max_ns": 1113374
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 1,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1015632,
+            "allocation_calls": 383,
+            "requested_bytes": 2044492,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 791084,
+          "max_ns": 2202026
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 0,
+          "samples": 7,
+          "median": {
+            "ns": 2169976,
+            "allocation_calls": 8476,
+            "requested_bytes": 2626612,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 1968533,
+          "max_ns": 8264869
+        },
+        {
+          "engine": "ssa",
+          "length": 4096,
+          "writes": 64,
+          "snapshots": 4,
+          "samples": 7,
+          "median": {
+            "ns": 1150686,
+            "allocation_calls": 8636,
+            "requested_bytes": 2689108,
+            "peak_extra_requested_bytes": 1577528,
+            "retained_extra_requested_bytes": 393312
+          },
+          "min_ns": 874590,
+          "max_ns": 2682863
+        }
+      ]
+    }
+  ]
+}

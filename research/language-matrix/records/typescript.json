@@ -1,0 +1,420 @@
+{
+  "id": "typescript",
+  "name": "TypeScript",
+  "version_scope": "Rolling official handbook/design wiki inspected 2026-10-03; checker configuration and compiler version must be pinned for execution. JavaScript host features are inherited, not owned by TypeScript.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Everyday types",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+      "inspected": "Arrays, object/function types, inference and any escape hatch.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Narrowing",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+      "inspected": "Flow/equality/truthiness discrimination and empty-string counterexample.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Type compatibility",
+      "url": "https://www.typescriptlang.org/docs/handbook/type-compatibility.html",
+      "inspected": "Structural assignment and explicitly admitted unsoundness.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Types from types",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/types-from-types.html",
+      "inspected": "Generic, indexed, mapped, conditional and template-literal type operations.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Design goals",
+      "url": "https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals",
+      "inspected": "Erasure, JS compatibility and deliberate non-goals for soundness/runtime/build pipeline.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "ECMAScript statements",
+      "url": "https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html",
+      "inspected": "Inherited loop/abrupt-completion semantics, not an independent TS runtime.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Node permissions",
+      "url": "https://nodejs.org/api/permissions.html",
+      "inspected": "Host authority limitations inherited when deploying on Node.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "Class semantics",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/classes.html",
+      "inspected": "Construction, methods/getters, inheritance, TS private versus runtime # privacy.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Function semantics",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html",
+      "inspected": "Optional/default/rest parameters, generic functions and destructuring.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Explicit resource management",
+      "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-2.html",
+      "inspected": "using/await using, reverse disposal and SuppressedError; target polyfill caveat is release-era.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Host-defined modules",
+      "url": "https://www.typescriptlang.org/docs/handbook/modules/theory.html",
+      "inspected": "ESM/CJS, module/moduleResolution and host-defined specifier resolution.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "npm clean install",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/",
+      "inspected": "Frozen lock mismatch errors, installation flags and script controls.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "V8 tracing collector",
+      "url": "https://v8.dev/blog/trash-talk",
+      "inspected": "Historical Orinoco reachability tracing, generations, sweeping/compaction.",
+      "limits": "Specific implementation design; other JS engines need their own runtime evidence."
+    },
+    {
+      "id": "S14",
+      "title": "Node worker threads",
+      "url": "https://nodejs.org/api/worker_threads.html",
+      "inspected": "Parallel workers, clone/transfer/share modes and abrupt termination.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "Readonly and aliasing",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html",
+      "inspected": "Shallow readonly checks and documented mutable-alias counterexample.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S16",
+      "title": "ECMAScript text processing",
+      "url": "https://tc39.es/ecma262/multipage/text-processing.html",
+      "inspected": "UTF-16 code units/code points and Unicode-regexp modes.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S17",
+      "title": "ECMAScript numbers",
+      "url": "https://tc39.es/ecma262/multipage/numbers-and-dates.html",
+      "inspected": "Safe integer limit and Number/BigInt arithmetic sections.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S18",
+      "title": "ECMAScript keyed collections",
+      "url": "https://tc39.es/ecma262/multipage/keyed-collections.html",
+      "inspected": "Map/Set surface and SameValueZero key identity.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S19",
+      "title": "Conditional type semantics",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/conditional-types.html",
+      "inspected": "Conditional constraint branches, infer extraction, last-overload inference and distributivity with tuple-wrapped opt-out.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S20",
+      "title": "Mapped type semantics",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html",
+      "inspected": "Key iteration, readonly/optional modifier addition/removal, as key remapping and never filtering.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "JavaScript bindings, expressions and calls receive static checking; emitted execution remains host JavaScript.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "JavaScript loops and abrupt completion are inherited; annotations do not replace their runtime control-flow rules.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Typed tuples/objects and discriminated unions; exhaustiveness depends on the encoded checks.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "JS arrays plus generic typed Map/Set interfaces; indexed/collection mutation remains JavaScript behavior.",
+      "sources": [
+        "S1",
+        "S18"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "JS UTF-16 strings and RegExp; byte-buffer operations are host/typed-array facilities.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "JS Number and BigInt, not arbitrary precision decimal or general SIMD types; safe Number integers stop at 2^53-1.",
+      "sources": [
+        "S17"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Typed functions over JS callables.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "JS iterator/generator and async iteration forms are supported; no compiler-owned scheduler.",
+      "sources": [
+        "S6",
+        "S9"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Default/optional/rest parameters and destructured option objects; no distinct named-argument call syntax.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Constructors and classes support encapsulation; TS private is soft while # fields retain runtime privacy.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Instance/static methods and get/set accessors; object extension follows JS semantics.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Structural interfaces constrain required members; assignability allows deliberate compatibility relaxations rather than universal soundness.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Interface-typed heterogeneous values dispatch to object methods; declarations add static checking, not new runtime dispatch.",
+      "sources": [
+        "S8",
+        "S3"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Classes extend a base class and override methods; structural types coexist with prototype inheritance.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic function/type parameters preserve argument relationships and enable inference; constraints determine allowed operations, without runtime specialization.",
+      "sources": [
+        "S9",
+        "S4",
+        "S5"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Unions, narrowing and optional/null types with configuration-sensitive checking.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "language",
+      "note": "Conditional types use extends/infer and can distribute over unions; mapped types transform keyed shapes and readonly/optional modifiers.",
+      "sources": [
+        "S19",
+        "S20"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "ESM import/export plus compile-time type-only structure; actual file resolution follows the configured host.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "readonly limits writes through one typed view, but mutable aliases can change it; no ownership/borrow guarantee.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "using and await using invoke disposal at scope exit in reverse order; target support/polyfills must be pinned.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "JS engines manage shared/cyclic object graphs by tracing reachability; V8 collector details are implementation-specific.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Typed buffers/shared-memory worker interfaces exist; raw native ABI/freestanding access is outside TypeScript.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "JS throw/try/finally plus explicit union results/absence; disposal failures preserve suppressed errors.",
+      "sources": [
+        "S10",
+        "S2",
+        "S6"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Static annotations do not grant authority or validate runtime inputs; host enforcement is separate.",
+      "sources": [
+        "S5",
+        "S7"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Promises/async-await provide asynchronous sequencing; structured cancellation requires a host/library contract.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Node worker_threads provides parallel isolates, message channels and shared ArrayBuffers; not arbitrary shared JS objects.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Worker exit/error signals are documented; a chosen durable supervision/upgrade library has not been reviewed.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Checker-level conditional/mapped transformations are erased; they are not arbitrary compile-time execution or runtime optimization.",
+      "sources": [
+        "S19",
+        "S20",
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "JS classes/properties are introspectable; erased TS interfaces are not runtime schemas.",
+      "sources": [
+        "S8",
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Host APIs such as file IO and workers are available; external declarations do not verify their runtime contracts.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "npm clean install enforces lock/manifest consistency; flags and script authority remain separate.",
+      "sources": [
+        "S12",
+        "S11"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Checker diagnostics and module modeling support editors; host test tooling remains independent.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Emits JS for chosen runtime; does not itself establish native/embedded support.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Structured types/checker feedback can assist repair; no safe-edit or agent-productivity guarantee.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "An erasable structural checker deliberately fits JavaScript patterns and compatibility constraints. This is a valuable gradual-adoption strategy, not a claim of universally sound or runtime-validated types [S5].",
+    "implementation": "Mapped and conditional types extend the checker; runtime semantics remain JavaScript. Options and type escape hatches matter. No compiler was run or performance inference made from the planned/native compiler port. [S5,S19,S20]",
+    "strengths": "Expressive descriptions of existing APIs, local inference and flow refinement can expose mistakes without requiring a new application runtime. [S1,S2,S9]",
+    "tradeoffs": "Complex type expressions can impose diagnostic and maintenance costs. Structural compatibility admits deliberate unsound cases; any disables useful checking. A declaration file is not an input decoder. [S1,S3,S5]",
+    "boundary": "A truthiness guard can discard valid empty strings. A structurally accepted value or asserted type can still violate live input expectations; Node permissions also do not become a hostile-code sandbox. ToArray<string | number> can produce string[] | number[], while a tuple-wrapped test produces (string | number)[]. infer over overloads observes the last signature rather than resolving a call. [S2,S3,S7,S19]",
+    "alternatives": "Compare nominal APIs and explicit variants with structural narrowing; compare handwritten decoders and generated checked adapters with declarations-only as an intentionally inadequate boundary control.",
+    "anvl_action": "B2/B4/B7 retain actual input validation; B8 measures repair cost and type-computation diagnostics; B9 pins schema/config identities. Transfer ergonomic lessons only when they preserve approved ANVL invariants.",
+    "experiment": "Unrun: missing/null/empty/zero/false/wrong-kind corpus, changed schema, incompatible callback and unchecked index. Freeze checker options and independent input oracle; accepting forbidden input or rejecting valid false-like input falsifies equivalence before measuring tokens/checker time. B4 adds union-distribution, overloaded-return and renamed-key fixtures with independently expected accepted/rejected clients.",
+    "ai_native": "Hypothesis: machine-readable API types improve agent context. Require independently correct runtime results and stale-schema negatives; optional Effect-like libraries remain libraries, not language-wide effect/authority proofs. [S1,S5]",
+    "open_questions": "Runtime/declaration/schema versions and compiler options must be pinned; current native-compiler parity and durable supervision remain uninspected. Existing Effect/Convex research is separate evidence, not TypeScript-wide semantics."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

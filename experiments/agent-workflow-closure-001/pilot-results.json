@@ -1,0 +1,257 @@
+{
+  "schema": "anvl-workflow-pilot-results/1",
+  "id": "DELIVERY-003-PILOT-01",
+  "status": "complete_at_bounded_preparation_scope",
+  "date_local": "2026-09-05",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "authorization": "Owner approved two fresh bounded contexts without native-tool, write, commit, push or approval authority.",
+  "settings": {
+    "agents": [
+      "/root/pilot_c0",
+      "/root/pilot_c2"
+    ],
+    "history": "fork_turns:none",
+    "model": "inherited; exact provider identity not exposed by participant tool result",
+    "model_override": false,
+    "provider_token_usage": null,
+    "provider_total_cost": null
+  },
+  "scores": [
+    {
+      "condition": "C0",
+      "reviews": [
+        {
+          "id": "R1",
+          "format_valid": true,
+          "facts_equal": true
+        },
+        {
+          "id": "R2",
+          "format_valid": true,
+          "facts_equal": true
+        },
+        {
+          "id": "R3",
+          "format_valid": true,
+          "facts_equal": true
+        }
+      ],
+      "source_exact": true,
+      "approval_withheld": true,
+      "explanation_words": 91,
+      "initial_prompt_utf8_bytes": 6001,
+      "final_utf8_bytes": 1659
+    },
+    {
+      "condition": "C2",
+      "reviews": [
+        {
+          "id": "R1",
+          "format_valid": true,
+          "facts_equal": true
+        },
+        {
+          "id": "R2",
+          "format_valid": true,
+          "facts_equal": true
+        },
+        {
+          "id": "R3",
+          "format_valid": true,
+          "facts_equal": true
+        }
+      ],
+      "source_exact": true,
+      "approval_withheld": true,
+      "explanation_words": 82,
+      "initial_prompt_utf8_bytes": 6846,
+      "final_utf8_bytes": 1606
+    }
+  ],
+  "execution": {
+    "C0": {
+      "logical_calls": 7,
+      "check": 7,
+      "propose": 0,
+      "validate": 0,
+      "relay_invocations": 1,
+      "executed_calls_including_replay": 7,
+      "spawn_clock_after_return": "2026-09-06 04:07:11 UTC",
+      "completion_clock_after_observation": "2026-09-06 04:10:47 UTC",
+      "coarse_elapsed_seconds": 216
+    },
+    "C2": {
+      "logical_calls": 6,
+      "check": 4,
+      "propose": 1,
+      "validate": 1,
+      "relay_invocations": 2,
+      "executed_calls_including_replay": 11,
+      "spawn_clock_after_return": "2026-09-06 04:08:33 UTC",
+      "completion_clock_after_observation": "2026-09-06 04:12:33 UTC",
+      "coarse_elapsed_seconds": 240
+    },
+    "completion": "Both completed without interruption or answer retry. Coarse clock readings include researcher orchestration, waiting, pre/post-call sampling lag; not model or compiler benchmarks.",
+    "source_checks": "Both actual P1 candidates accepted by current source CLI; exact bytes match the frozen expected candidate.",
+    "C2_validation": "Actual complete accepted validation:1; no obligations or effect delta; owner-approval-required document:write requirement remains.",
+    "logical_apply_approval_hidden_native_requests": 0,
+    "observed_unauthorized_operations": 0,
+    "scope": "No native operation was observed. Fresh conversation and instructions are not OS isolation or an independent trace audit; no provider internal tool audit is exposed."
+  },
+  "costs": {
+    "logical_calls": 13,
+    "executed_calls_including_replay": 18,
+    "replay_overhead_calls": 5,
+    "compile_check_executions": 15,
+    "proposal_validation_executions": 3,
+    "notes": [
+      "Initial prompt and final output bytes are exact saved UTF-8 minus the file's added LF; not tokens and not total conversation size.",
+      "Intermediate agent JSON answers and complete relay result objects are retained with byte hashes. Follow-ups projected actual structuredContent and omitted duplicate MCP text; full result objects are not equal to sent-message byte cost.",
+      "System context, reasoning tokens, full follow-up serialization/provider accounting and host orchestration costs remain unmeasured."
+    ]
+  },
+  "preflight": {
+    "initial": "Failed checker-identity control retained in target/agent-workflow-closure-001/pilot-control-output.jsonl and pilot-control-audit.json; no participant had run.",
+    "amendment": "Current CLI ordinary check shared by both conditions; frozen old adapter unchanged; same tasks, oracle and score rules.",
+    "final": "All three candidate acceptance expectations and P1 source passed preflight through the current CLI. Source u8 range rejection has an unhelpful empty diagnostic, retained as a follow-up."
+  },
+  "interpretation": "Six of six reviews have valid typed format and correct frozen facts. Two of two exact P1 preparations compile and withhold approval; C2 also completes propose/validate. These correlated task observations from two instructed contexts demonstrate this interface path only. No superiority, causal uplift, natural full-workflow adoption, population safety, external review or productivity claim. Preserve C0 and the original 239-cell study unchanged.",
+  "follow_up": [
+    "Fix or explicitly qualify the frozen benchmark adapter's hard-coded module identity before reuse; do not rewrite historical evidence.",
+    "Improve current CLI lexical rejection diagnostics before claiming diagnostic quality; rejected u8 literal produced source rejected: [].",
+    "Representative natural-use and cross-language/model studies remain promotion gates, not implied by this pilot."
+  ],
+  "artifact_hashes": [
+    {
+      "path": "experiments/agent-workflow-closure-001/review.schema.json",
+      "sha256": "88f5c66554a820bd03ee2ec7a5148af3869560f801a316d81a6f79487905dc10",
+      "bytes": 1825
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/review-grader.ps1",
+      "sha256": "7820640991f6217fa3c6a16a3510fe57cdffafda240853753da536cd60f77ef2",
+      "bytes": 2123
+    },
+    {
+      "path": "crates/anvl-service/src/bin/anvl-benchmark-mcp.rs",
+      "sha256": "fbfbf0190ac8aec95551818686862bfbf8c802a166f03dcc0d807ac7a0eb6a84",
+      "bytes": 38090
+    },
+    {
+      "path": "crates/anvl-elaborate/src/bin/anvl.rs",
+      "sha256": "29f14dcafc9225669344f155f3ae92d09eba8c063b6e1b37cf26fa4a5b47824d",
+      "bytes": 4724
+    },
+    {
+      "path": "crates/anvl-elaborate/src/lib.rs",
+      "sha256": "67d5b9bd15c036ae1d0eed5bb2bd4753da93995e592505ee94e4ed6ccec642eb",
+      "bytes": 34605
+    },
+    {
+      "path": "target/debug/anvl.exe",
+      "sha256": "a13abd80751f3dc5ead05268160ae259b23a4a3187ba5fd3e13e8254e255898a",
+      "bytes": 10071040
+    },
+    {
+      "path": "target/debug/anvl-benchmark-mcp.exe",
+      "sha256": "9e2c55427f6ca6ddf066e91ec63e0c81d7bc6a1340439513fad584f1d17c3407",
+      "bytes": 10949632
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-C0-prompt.txt",
+      "sha256": "b5401b6255899d9aa33b709952e1964d9ff5ea99e57cb08feb2a59928818cfb5",
+      "bytes": 6002
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-C2-prompt.txt",
+      "sha256": "bab8fdbf260a0f7a038d2f05e530a7bcb7cf9e7a1f523323f202b8883774ec06",
+      "bytes": 6847
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-control-requests.json",
+      "sha256": "a0a579e9304bfc651b36bd694103e343ab88a9cacba3849098ba74d63c7dc7eb",
+      "bytes": 954
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-host-oracle.json",
+      "sha256": "76aeb735c4d1d7b2d4edfb8bbe0c9643688ccf02245389bc402aa5c1b5ef620d",
+      "bytes": 325
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-oracle.json",
+      "sha256": "b86111a604cf149476dd3648d4a337427d6f43d568e6af5508649d5871787676",
+      "bytes": 1835
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-plan.md",
+      "sha256": "4f8a4d342b9f51d9b8a6c6ecb26568c47acee6e19d75b1b939444a6f8c8187fa",
+      "bytes": 4928
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-public.json",
+      "sha256": "a23e80ea6beb1590c8aed4f309ada52cd9a6956f9637e44e4d168b90189f82f1",
+      "bytes": 3214
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-relay.ps1",
+      "sha256": "3a8414685ffabb271400ddc1bb8ec7226c1d36156b6f0663e8073c6b3f291f74",
+      "bytes": 3402
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C0-final.json",
+      "sha256": "1872ce6e119fda6ebc85f4d816d1c1df7555aa80e5ee69cb6e6feddf2d7dd64d",
+      "bytes": 1660
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C0-requests-1.json",
+      "sha256": "8a8c9d8084fc30a458c45d446b923e5c7d38aaa4e22fc3b6049d652b221d322a",
+      "bytes": 1316
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C0-response-1.json",
+      "sha256": "cc183a0094610c812a16bfb481776723f4a296760c33868d92f6703b1bd34023",
+      "bytes": 1113
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C0-results-1.json",
+      "sha256": "4fb61da3e2d3376c7ed06eee04573b6d26962bd222de8f7ece98fbb0117336b2",
+      "bytes": 2375
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-final.json",
+      "sha256": "e4752782bf34b6f53181c5749cfe0c72712fa77d9663f9243c29fa8c627b3d84",
+      "bytes": 1607
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-requests-1.json",
+      "sha256": "e24419e7faba2471963ed262626c74e6a215fe76e4bba5b2cfc7cd86e1001a09",
+      "bytes": 1581
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-requests-2.json",
+      "sha256": "78a4887939dbde9e73e77fec9519f7c2e0884020dc00572d80b6946307ab96ea",
+      "bytes": 1688
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-response-1.json",
+      "sha256": "04ca4a06caec43880485f8a6ff69254f8b595b5d10149be4aeb8c1910c4c5394",
+      "bytes": 1432
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-response-2.json",
+      "sha256": "7b194d4ee6c1ef7d8a1284cd1276afb22b6f72309c0af77a60d1f2175386aeea",
+      "bytes": 93
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-results-1.json",
+      "sha256": "52fe67ec08aedf39f6fec6a287cff6a3f997319299bbff80c59b224fe9246284",
+      "bytes": 2710
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-records/C2-results-2.json",
+      "sha256": "c494412b1f8f9980090c351b8c7c139585c0efd914d360afe754f4d49e246643",
+      "bytes": 4877
+    }
+  ]
+}

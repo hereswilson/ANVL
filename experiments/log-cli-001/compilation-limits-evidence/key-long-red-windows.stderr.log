@@ -1,0 +1,7 @@
+
+thread 'arbitrary_keys_do_not_inherit_service_name_length_cap' (19552) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:634:5:
+assertion `left == right` failed
+  left: [Bool(true), Bool(false)]
+ right: [Bool(true), Bool(true)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

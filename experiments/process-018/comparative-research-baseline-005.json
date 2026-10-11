@@ -1,0 +1,1043 @@
+{
+  "schema": "anvl-comparative-research-baseline/1",
+  "checkpoint": "005",
+  "captured_on": "2026-10-03",
+  "purpose": "Pre-edit preservation evidence, not source review or acceptance.",
+  "canonicalization": "SHA256 of UTF-8 json.dumps(value, sort_keys=True, separators=(comma,colon), ensure_ascii=False), no trailing newline. Expanded claim maps copy every property except ids under each individual id.",
+  "owners": {
+    "research/language-matrix/details/c.json": {
+      "before_sha256": "447fc2ec309071f96ecea3add8b9393b2d748a26762626b6f1994339a6e8981e",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "Objects, block scopes, shadowing and constant expressions are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Objects, block scopes, shadowing and constant expressions are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.shadowing": {
+          "support": "language",
+          "note": "Objects, block scopes, shadowing and constant expressions are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.constants": {
+          "support": "language",
+          "note": "Objects, block scopes, shadowing and constant expressions are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "partial",
+          "note": "const restricts modification, distinguishing pointers from referents.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.definite_initialization": {
+          "support": "absent",
+          "note": "Automatic objects can remain indeterminate; declarations do not establish definite-assignment checking.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "if/switch, short-circuit operators, recursive calls and value-producing assignments are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.short_circuit": {
+          "support": "language",
+          "note": "if/switch, short-circuit operators, recursive calls and value-producing assignments are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "if/switch, short-circuit operators, recursive calls and value-producing assignments are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "if/switch, short-circuit operators, recursive calls and value-producing assignments are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.assignment_expression": {
+          "support": "language",
+          "note": "if/switch, short-circuit operators, recursive calls and value-producing assignments are specified.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.evaluation_order": {
+          "support": "partial",
+          "note": "Some sequencing is specified, but operand/argument order is not generally left-to-right.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.while": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.do_while": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.infinite_loop": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.continue": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.nested_loops": {
+          "support": "language",
+          "note": "while/do/for differ in test order; for with omitted condition repeats unconditionally.",
+          "sources": [
+            "S1"
+          ]
+        }
+      },
+      "outside_cell_count": 29,
+      "outside_cells_sha256": "eb094086a9dec179659e90ccf5f72ed6310c19e256eebf8f57d4c4fbdb625387",
+      "source_ids_before": [
+        "D1",
+        "D2"
+      ],
+      "sources_before_sha256": "626c5c97729d91cc941c2cf976a87855528338f858a84376eb3d8593dfb87d96"
+    },
+    "research/language-matrix/details/cpp.json": {
+      "before_sha256": "acc38cb971a1d7a246dd47e1c3a60dc1f6bf7eaf3b150572a7fbbde01b3cfb21",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "Named functions accept arguments and return values through call expressions.",
+          "sources": [
+            "D3"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "if/else and switch select statement branches.",
+          "sources": [
+            "D4"
+          ]
+        },
+        "F01.early_return": {
+          "support": "language",
+          "note": "return transfers control from the current function to its caller, optionally carrying a result.",
+          "sources": [
+            "D5"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "Ordinary objects can mutate; const qualification restricts access, not necessarily aliased deep state. constexpr adds constant evaluation.",
+          "sources": [
+            "S1",
+            "S7"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "language",
+          "note": "Ordinary objects can mutate; const qualification restricts access, not necessarily aliased deep state. constexpr adds constant evaluation.",
+          "sources": [
+            "S1",
+            "S7"
+          ]
+        },
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Ordinary objects can mutate; const qualification restricts access, not necessarily aliased deep state. constexpr adds constant evaluation.",
+          "sources": [
+            "S1",
+            "S7"
+          ]
+        },
+        "F01.constants": {
+          "support": "language",
+          "note": "Ordinary objects can mutate; const qualification restricts access, not necessarily aliased deep state. constexpr adds constant evaluation.",
+          "sources": [
+            "S1",
+            "S7"
+          ]
+        },
+        "F02.while": {
+          "support": "language",
+          "note": "while, do, classic for and range-for have distinct test ordering; omitted for condition repeats unconditionally.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.do_while": {
+          "support": "language",
+          "note": "while, do, classic for and range-for have distinct test ordering; omitted for condition repeats unconditionally.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "while, do, classic for and range-for have distinct test ordering; omitted for condition repeats unconditionally.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.for_each": {
+          "support": "language",
+          "note": "while, do, classic for and range-for have distinct test ordering; omitted for condition repeats unconditionally.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.infinite_loop": {
+          "support": "language",
+          "note": "while, do, classic for and range-for have distinct test ordering; omitted for condition repeats unconditionally.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.nested_loops": {
+          "support": "language",
+          "note": "while, do, classic for and range-for have distinct test ordering; omitted for condition repeats unconditionally.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "break and continue affect the innermost eligible enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.continue": {
+          "support": "language",
+          "note": "break and continue affect the innermost eligible enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        }
+      },
+      "outside_cell_count": 43,
+      "outside_cells_sha256": "36800c135265348d7c28721ecc45dbbb59315ac0a925a70529bc16d27f94ca9e",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D5",
+        "D1",
+        "D2"
+      ],
+      "sources_before_sha256": "b0ed91e9aeedc6f94a0dd58dd588517dbcd106a66b09357253ab60634b300ea4"
+    },
+    "research/language-matrix/details/java.json": {
+      "before_sha256": "263084b23f166d8b1621f405b9adc1ed5095abe359ee52db439e36630e090d84",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Declaration scope determines where a simple name is visible; pattern-variable scopes also depend on specified control-flow conditions.",
+          "sources": [
+            "D3"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "Named instance/static methods declare parameters and results and are called through method invocation; they are not unrestricted nested free-function declarations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F01.early_return": {
+          "support": "language",
+          "note": "return transfers control to the enclosing method/constructor's invoker, subject to finally/resource cleanup.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "Methods can recurse; excessive depth can raise StackOverflowError, so this is not a stack-bounded recursion guarantee.",
+          "sources": [
+            "D4"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "Locals may reassign unless final; initialization/assignment rules depend on declaration and control flow.",
+          "sources": [
+            "S1",
+            "S3"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "language",
+          "note": "Locals may reassign unless final; initialization/assignment rules depend on declaration and control flow.",
+          "sources": [
+            "S1",
+            "S3"
+          ]
+        },
+        "F01.definite_initialization": {
+          "support": "language",
+          "note": "Locals may reassign unless final; initialization/assignment rules depend on declaration and control flow.",
+          "sources": [
+            "S1",
+            "S3"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.while": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.do_while": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.for_each": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.continue": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.labeled_exit": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F02.nested_loops": {
+          "support": "language",
+          "note": "if, while/do, basic and enhanced for have specified abrupt completion; labels select enclosing exit targets.",
+          "sources": [
+            "S3"
+          ]
+        }
+      },
+      "outside_cell_count": 57,
+      "outside_cells_sha256": "0a43dc2a6bc2ccdad2a49916ab61f1b67a40108e67775ef4cdb1c5883b4d5e4c",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2"
+      ],
+      "sources_before_sha256": "68496852c770ed4a62a33ef825c98d92c7090918d8e5dd965418a33641a398e0"
+    },
+    "research/language-matrix/details/csharp.json": {
+      "before_sha256": "b5d176a22eea1a30aec1cb6a02b36d86d665c9e34f1b00fc1965e6ce2a3de4cc",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Named local functions are scoped within the containing member, can capture its locals and can recursively call themselves; static local functions cannot capture.",
+          "sources": [
+            "D4"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "Named local functions are scoped within the containing member, can capture its locals and can recursively call themselves; static local functions cannot capture.",
+          "sources": [
+            "D4"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "Named local functions are scoped within the containing member, can capture its locals and can recursively call themselves; static local functions cannot capture.",
+          "sources": [
+            "D4"
+          ]
+        },
+        "F01.early_return": {
+          "support": "language",
+          "note": "return exits the enclosing function before later statements; finally/disposal obligations still apply.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "partial",
+          "note": "const introduces non-reassignable local constants restricted to constant expressions; this does not establish a general immutable runtime-binding form.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "Locals, assignment and conditionals obey definite-assignment rules.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F01.definite_initialization": {
+          "support": "language",
+          "note": "Locals, assignment and conditionals obey definite-assignment rules.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "Locals, assignment and conditionals obey definite-assignment rules.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.while": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.do_while": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.for_each": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.continue": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F02.nested_loops": {
+          "support": "language",
+          "note": "Iteration statements include while/do/for/foreach; break and continue target their applicable enclosing construct.",
+          "sources": [
+            "S2"
+          ]
+        }
+      },
+      "outside_cell_count": 58,
+      "outside_cells_sha256": "24e60b55ce9f469b047f5a1153b174b2a02c1fd761ea93155bca20c696a02370",
+      "source_ids_before": [
+        "D4",
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "sources_before_sha256": "356ce5cb91034c0f40c6fba23cb90ad8317a22c95eee40163ed6f905c3b4f5b7"
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "before_sha256": "874e16b1c5d168e441d5fe1111290cc5bde0fe8d5a720176f0aa98ee39595ac6",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Local functions capture outer locals and can recurse; return exits the function. Recursive expression-bodied functions need explicit result types.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "Local functions capture outer locals and can recurse; return exits the function. Recursive expression-bodied functions need explicit result types.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F01.early_return": {
+          "support": "language",
+          "note": "Local functions capture outer locals and can recurse; return exits the function. Recursive expression-bodied functions need explicit result types.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "var permits reassignment; val does not imply an immutable referent; if can yield a value.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "language",
+          "note": "var permits reassignment; val does not imply an immutable referent; if can yield a value.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "var permits reassignment; val does not imply an immutable referent; if can yield a value.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "var permits reassignment; val does not imply an immutable referent; if can yield a value.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F02.while": {
+          "support": "language",
+          "note": "for follows iterator operations/ranges; while/do test before/after the body; exits are explicit.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F02.do_while": {
+          "support": "language",
+          "note": "for follows iterator operations/ranges; while/do test before/after the body; exits are explicit.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "for follows iterator operations/ranges; while/do test before/after the body; exits are explicit.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F02.for_each": {
+          "support": "language",
+          "note": "for follows iterator operations/ranges; while/do test before/after the body; exits are explicit.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "for follows iterator operations/ranges; while/do test before/after the body; exits are explicit.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F02.continue": {
+          "support": "language",
+          "note": "for follows iterator operations/ranges; while/do test before/after the body; exits are explicit.",
+          "sources": [
+            "D1"
+          ]
+        }
+      },
+      "outside_cell_count": 55,
+      "outside_cells_sha256": "9ebf6875cd0222391de6e9026947354c3cc745b276a4a6dd1b2cfb9f8f6d4cb3",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "sources_before_sha256": "1974de4e5b27e6b6e15e58deee3931b29a7a1c1de468b379bb0dfc46c3f39710"
+    },
+    "research/language-matrix/details/swift.json": {
+      "before_sha256": "b8716871171373cdc463110363031116029deeb0f7df3bff2c3477a0c34e4515",
+      "scoped_families": [
+        "F01.",
+        "F02."
+      ],
+      "scoped_before": {
+        "F01.lexical_scope": {
+          "support": "language",
+          "note": "Nested function declarations belong to the enclosing function's scope; the enclosing function can return them as values.",
+          "sources": [
+            "S6"
+          ]
+        },
+        "F01.early_return": {
+          "support": "language",
+          "note": "return exits a function early, including a failing guard path; pending defer actions still run on ordinary exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F01.recursion": {
+          "support": "language",
+          "note": "Functions may recurse to evaluate recursive data; the guide's expression evaluator makes direct recursive calls without claiming bounded stack use.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F01.mutable_binding": {
+          "support": "language",
+          "note": "var versus let controls rebinding; initialization must precede use; let is not deep immutability of class objects.",
+          "sources": [
+            "S1",
+            "S6"
+          ]
+        },
+        "F01.immutable_binding": {
+          "support": "language",
+          "note": "var versus let controls rebinding; initialization must precede use; let is not deep immutability of class objects.",
+          "sources": [
+            "S1",
+            "S6"
+          ]
+        },
+        "F01.definite_initialization": {
+          "support": "language",
+          "note": "var versus let controls rebinding; initialization must precede use; let is not deep immutability of class objects.",
+          "sources": [
+            "S1",
+            "S6"
+          ]
+        },
+        "F01.direct_functions": {
+          "support": "language",
+          "note": "var versus let controls rebinding; initialization must precede use; let is not deep immutability of class objects.",
+          "sources": [
+            "S1",
+            "S6"
+          ]
+        },
+        "F01.conditionals": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.while": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.do_while": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.for_counted": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.for_each": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.break": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.continue": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F02.labeled_exit": {
+          "support": "language",
+          "note": "if/guard, while/repeat-while and range/sequence for-in provide structured flow and labeled exits.",
+          "sources": [
+            "S7"
+          ]
+        }
+      },
+      "outside_cell_count": 56,
+      "outside_cells_sha256": "f067be59c438c8a86ea59a6c51c249c1eb6909b14dd0a5f0d692e0c6292ad641",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1"
+      ],
+      "sources_before_sha256": "ccec20c0fb305ed212b8e8e73486f727e0e9faac3ba4029b132c20c163114d63"
+    },
+    "research/language-matrix/anvl-details.json": {
+      "before_sha256": "424bfb61f0855f1d495a1081818d5fd19faca5a91f3bd4c6a9e450f2a30801a5",
+      "scoped_families": [
+        "F07.",
+        "F08.",
+        "F09."
+      ],
+      "scoped_before": {
+        "F08.iterator_protocol": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Broader iteration is an existing comparison direction, not an implemented for construct or selected iterator protocol.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare range/collection protocols, early cleanup and mutation before choosing syntax and implementation."
+        },
+        "F07.function_values": {
+          "current": "specified",
+          "intent": "unselected",
+          "note": "Function-type notation exists, but the family owner records that current source lowering rejects function types; a general callable representation/capture ABI remains open.",
+          "sources": [
+            "A1",
+            "A11"
+          ],
+          "remaining": "Resolve callable/capture representation at the existing comparison gate before claiming first-class source execution."
+        },
+        "F07.lexical_capture": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F07.mutable_capture": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F07.escaping_closure": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F07.higher_order": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F08.generators": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F08.lazy_sequence": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F08.comprehension": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing callable and streaming comparisons consider capture lifetimes and pull/generator/lazy/comprehension alternatives; none is selected by this inventory.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the same callback/streaming workload, early stop, allocation and state ownership; select only warranted mechanisms."
+        },
+        "F09.named_arguments": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing ergonomic-call comparison includes these forms against ordinary calls and options records; core direct calls are not equivalent coverage.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Measure ambiguity, diagnostics, token/readability and compatibility costs on the same API workload."
+        },
+        "F09.default_arguments": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing ergonomic-call comparison includes these forms against ordinary calls and options records; core direct calls are not equivalent coverage.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Measure ambiguity, diagnostics, token/readability and compatibility costs on the same API workload."
+        },
+        "F09.variadic_arguments": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing ergonomic-call comparison includes these forms against ordinary calls and options records; core direct calls are not equivalent coverage.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Measure ambiguity, diagnostics, token/readability and compatibility costs on the same API workload."
+        }
+      },
+      "outside_cell_count": 163,
+      "outside_cells_sha256": "a2d01a2deb2a0ae102ab74e6202149acab479ae39db2261cf5a9f62460baa6ae",
+      "source_ids_before": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
+      ],
+      "sources_before_sha256": "f157aa995811fe81c0e4d821015d86ae29737d0fe8974bcc24174e547e1dd365"
+    },
+    "research/historical-concepts-2026.json": {
+      "before_sha256": "1c3e5763c771db9aa0641ddfb7728591450dcbd3f60eb6f53cefc02c5439fa7e",
+      "scoped_ids": [
+        "HC-INFORMATION-HIDING",
+        "HC-LITERATE-ARTIFACTS"
+      ],
+      "outside_concepts_sha256": "8fe6877e50ae556a65dd28a81537151c6ea696403015446729089f13a96e0a84",
+      "all_dispositions": {
+        "HC-SELF-STABILIZATION": "adopt_now",
+        "HC-END-TO-END": "embodied",
+        "HC-LCF-KERNEL": "embodied",
+        "HC-ASSUMPTION-MAINTENANCE": "experiment",
+        "HC-SAGAS": "experiment",
+        "HC-RECOVERY-BLOCKS": "embodied",
+        "HC-ABSTRACT-INTERPRETATION": "adopt_now",
+        "HC-VIEW-UPDATE": "experiment",
+        "HC-SUPERVISION-MICROREBOOT": "experiment",
+        "HC-ATTRIBUTE-GRAMMARS": "experiment",
+        "HC-DECLARATIVE-FIXPOINTS": "experiment",
+        "HC-PER-PROCESS-NAMESPACES": "experiment",
+        "HC-INFORMATION-HIDING": "embodied",
+        "HC-SOFTWARE-REJUVENATION": "adopt_now",
+        "HC-LITERATE-ARTIFACTS": "experiment",
+        "HC-N-VERSION-DIVERSITY": "embodied",
+        "HC-CAPABILITY-SEMANTICS": "embodied",
+        "HC-BLACKBOARD-COORDINATION": "decline",
+        "HC-PARTIAL-EVALUATION": "defer"
+      },
+      "source_ids_before": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29"
+      ],
+      "unchanged_source_ids": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S17",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29"
+      ],
+      "unchanged_sources_sha256": "7939251ba82cf9a30f8cdcf32b07217358d79454cb5e04a424daaf1f081e0e83"
+    }
+  }
+}

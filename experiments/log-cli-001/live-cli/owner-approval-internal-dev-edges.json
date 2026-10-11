@@ -1,0 +1,14 @@
+{
+  "status": "approved",
+  "date_utc": "2026-10-04",
+  "attestor_kind": "repository_owner",
+  "attested_by": "hereswilson",
+  "statement": "I approve the three as well",
+  "request": "Add three internal dev-dependency edges from anvl-host to the existing anvl-semantic, anvl-resolve and anvl-type crates so the internal LOG worker can reuse checked types and budgets directly.",
+  "edges": [
+    "anvl-host dev -> anvl-semantic",
+    "anvl-host dev -> anvl-resolve",
+    "anvl-host dev -> anvl-type"
+  ],
+  "scope": "Cargo manifest and necessary lockfile/supply-chain coherence for these existing workspace crates. No third-party package/version changes, production-dependency promotion, language feature, stable API, grant or numeric profile approval."
+}

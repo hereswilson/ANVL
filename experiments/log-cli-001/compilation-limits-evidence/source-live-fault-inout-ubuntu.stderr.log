@@ -1,0 +1,7 @@
+
+thread 'live_output_preserves_inout_on_success_late_validation_failure_and_panic' (559) panicked at crates/anvl-elaborate/tests/log_stream_live.rs:717:17:
+assertion `left == right` failed
+  left: []
+ right: [Unsigned { width: W8, value: 7 }, Unsigned { width: W8, value: 9 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

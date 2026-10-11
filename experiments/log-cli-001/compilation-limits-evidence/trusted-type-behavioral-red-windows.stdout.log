@@ -1,0 +1,12 @@
+
+running 1 test
+test authenticated_aliases_have_exact_signatures_copy_and_io_facts ... FAILED
+
+failures:
+
+failures:
+    authenticated_aliases_have_exact_signatures_copy_and_io_facts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+

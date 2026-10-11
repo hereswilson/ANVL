@@ -1,0 +1,9 @@
+Private primitive directory: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-lf2jlioi
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-memory-runtime-part30.py", line 190, in <module>
+    runtime = primitive(args.primitive_directory)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-memory-runtime-part30.py", line 135, in primitive
+    raise ValueError("private copy primitive fails independent byte/extent/return/ABI/DF observations")
+ValueError: private copy primitive fails independent byte/extent/return/ABI/DF observations
+

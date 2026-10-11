@@ -1,0 +1,22 @@
+
+running 16 tests
+test causal_diagnostics_obey_explanation_and_response_budgets ... ok
+test checked_operations_and_allocation_produce_precise_effects ... ok
+test clauses_distinguish_omission_unknown_names_and_duplicates ... ok
+test contextual_function_effect_inclusion_only_widens ... ok
+test contract_proof_status_is_bounded_and_public_panic_remains ... ok
+test contracts_enforce_scope_phase_type_and_totality ... ok
+test declared_bounds_and_contract_panic_have_one_causal_diagnostic ... ok
+test effect_work_uses_the_existing_operation_budget_without_partial_acceptance ... ok
+test exact_checked_proofs_remove_only_concrete_panic_observations ... ok
+test exact_usize_proofs_respect_the_target_pointer_width ... ok
+test explicit_callee_summaries_are_requirements_not_body_guesses ... ok
+test function_calls_are_forbidden_in_contracts_even_when_pure ... ok
+test generated_text_bindings_preserve_allocation_and_pure_queries ... ok
+test imported_effect_summaries_propagate_across_modules ... ok
+test omitted_private_effects_reach_a_recursive_least_fixed_point ... ok
+test static_possibility_includes_branches_and_short_circuit_but_not_dead_suffixes ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

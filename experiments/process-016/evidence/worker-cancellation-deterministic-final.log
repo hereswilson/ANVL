@@ -1,0 +1,21 @@
+   Compiling anvl-host v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.30s
+     Running unittests src\lib.rs (target\debug\deps\anvl_host-a9249a04832e4840.exe)
+
+running 1 test
+test engines::tests::received_sequence_zero_cancellation_overrides_actual_guest_fuel_trap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests\worker_protocol.rs (target\debug\deps\worker_protocol-b7888e29fbcab92a.exe)
+
+running 7 tests
+test revocation_after_first_committed_effect_preserves_exact_prefix ... ok
+test revoked_grant_fails_preflight_without_a_worker_record ... ok
+test cancellation_racing_guest_fuel_exhaustion_preserves_one_terminal_sequence ... ok
+test cancellation_and_malformed_control_preserve_one_effect_and_one_final ... ok
+test fresh_workers_use_bounded_acknowledged_effect_protocol ... ok
+test terminal_controls_reject_stale_or_future_effect_sequences ... ok
+test sealed_worker_rejects_truncated_or_oversized_initial_frames_without_protocol_output ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s

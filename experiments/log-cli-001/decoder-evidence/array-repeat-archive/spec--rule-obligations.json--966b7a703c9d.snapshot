@@ -1,0 +1,2190 @@
+{
+  "obligations": [
+    {
+      "expectation": "Delayed native ABI commitment. Internal ANVL ABI remains compiler-versioned. Source compatibility, module stability, component ABI, C ABI, and a future resilient native ABI are separate commitments; frozen layout is explicit and irreversible within that ABI version. [R96]",
+      "id": "OBL-ABI-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "ABI-001"
+    },
+    {
+      "expectation": "Second-class access. read and inout are parameter and projection modes, not constructible types. A program cannot spell Ref<T>, &T, or a lifetime in Core-0.",
+      "id": "OBL-ACC-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "ACC-001"
+    },
+    {
+      "expectation": "Access overlap. During one call, multiple read accesses may overlap. Every parameter-mode read place, including a Copy place, remains active through the call. Any inout access must be disjoint from every other active read or inout access. The compiler compares root places and projections; distinct struct fields and unequal known in-bounds fixed-array indices are disjoint. An unknown index does not itself prove separation, but comparison continues so a later unequal field or known index may do so.",
+      "id": "OBL-ACC-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "ACC-002"
+    },
+    {
+      "expectation": "Argument order. The callee and arguments are evaluated left-to-right exactly once. For a read or inout place argument, storage designation evaluates its value-producing base and index subexpressions and performs bounds checks before reserving the resolved place; designation itself does not read stored contents. Earlier reservations remain active during later designation. Every established reservation remains active until the call completes, and failure releases it without executing the call. A fixed-array index is contextually `usize`; successful bounded CST-002 evaluation supplies a known canonical key, while an ineligible, runtime-dependent, or failed optional evaluation supplies `unknown` without a const-only diagnostic. Checking-budget exhaustion remains T3007.",
+      "id": "OBL-ACC-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "ACC-003"
+    },
+    {
+      "expectation": "Mutation visibility. Assignment through inout changes the caller’s value directly. Local mutation and inout use are represented in the semantic graph but do not add an externally observable effect label.",
+      "id": "OBL-ACC-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "ACC-004"
+    },
+    {
+      "expectation": "The default startup workflow MUST minimize time from installation to running, testing, and deploying a useful application while retaining explicit escape hatches.",
+      "id": "OBL-ADOPT-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-001"
+    },
+    {
+      "expectation": "The enterprise contract MUST include LTS editions, deterministic migration, offline and vendored builds, policy enforcement, provenance, signed updates, mixed-language repositories, audit reports, and maintained target support.",
+      "id": "OBL-ADOPT-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-002"
+    },
+    {
+      "expectation": "The first-party toolchain MUST provide install or doctor, new, build, run, check, test, bench, format, lint, document, migrate, audit, profile, package, and deployment hooks with stable machine-readable output.",
+      "id": "OBL-ADOPT-003",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-003"
+    },
+    {
+      "expectation": "Adoption milestones MUST produce value before full migration through interoperable libraries, components, services, or modules.",
+      "id": "OBL-ADOPT-004",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-004"
+    },
+    {
+      "expectation": "Startup and enterprise pilots MUST measure time-to-first-run, first-test, first-deploy, incremental feedback, artifact size, operational dependencies, migration effort, review burden, and defect rate.",
+      "id": "OBL-ADOPT-005",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-005"
+    },
+    {
+      "expectation": "Stable adoption promises MUST state source, semantic, component, native ABI, package, edition, profile, and target compatibility separately.",
+      "id": "OBL-ADOPT-006",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-006"
+    },
+    {
+      "expectation": "Each stable profile and domain pack MUST include an end-to-end tutorial, migration guide, diagnostic examples, production deployment guide, and support and deprecation policy.",
+      "id": "OBL-ADOPT-007",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-007"
+    },
+    {
+      "expectation": "Projects MUST be able to consume and expose canonical interfaces without adopting the entire ANVL runtime or package ecosystem.",
+      "id": "OBL-ADOPT-008",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-008"
+    },
+    {
+      "expectation": "Current comparison floor. Before designing, promoting, or publicly positioning a material developer-facing capability, the project MUST record the strongest relevant current mainstream and directly AI-oriented comparators, exact versions and access dates, evidenced strengths and limits, ANVL's current status, and the milestone responsible for closing or deliberately declining each material gap. The record is refreshed before its experiment and public preview and whenever a comparator materially changes.",
+      "id": "OBL-ADOPT-009",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-009"
+    },
+    {
+      "expectation": "Parity, advantage, frontier. Each such review MUST define an end-to-end parity target, at least one falsifiable beyond-baseline advantage hypothesis, a conservative control, and at least one serious first-principles or synthesized candidate. A competitor feature is not copied into Core or a stable profile without passing the ordinary constitution, cost, migration, and promotion gates.",
+      "id": "OBL-ADOPT-010",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-010"
+    },
+    {
+      "expectation": "End-to-end parity. A similarly named feature, compiling demo, or isolated microbenchmark MUST NOT establish parity. Applicable installation, learning, editing, checking, testing, debugging, dependency, security, packaging, deployment, migration, operation, support, and recovery work is measured through a useful verified outcome.",
+      "id": "OBL-ADOPT-011",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-011"
+    },
+    {
+      "expectation": "Fair and fresh comparison. Cross-language evidence MUST pin toolchains, agents, prompts or policies, tasks, correctness oracles, dependencies, targets, hardware, limits, tuning effort, repetitions, and dates; publish failures and unsupported cases; distinguish vendor reports from ANVL reproduction; and reopen after a material baseline, evaluator, or workload change.",
+      "id": "OBL-ADOPT-012",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-012"
+    },
+    {
+      "expectation": "Evidence-scoped public claims. `design target`, `implemented`, `measured`, `independently reproduced`, `pilot validated`, and `production validated` are distinct claim states. Public ANVL capability claims using `AI-native`, parity, safer, faster, more efficient, more productive, general-purpose, or superiority language MUST name the state, scope, evidence, comparator where applicable, and known limitations; the literal project-name expansion is identified as a design target, and marketing text or model output never becomes language authority.",
+      "id": "OBL-ADOPT-013",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-013"
+    },
+    {
+      "expectation": "Hard constraints and advantage gate. No aggregate score or token, speed, size, or convenience gain may compensate for a correctness, safety, security, authority, compatibility, or declared resource failure. Broad competitive positioning requires the applicable parity floor plus a reproduced meaningful advantage on at least one important dimension with all material regressions visible; otherwise ANVL reports the gap and keeps the baseline or foreign component.",
+      "id": "OBL-ADOPT-014",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-014"
+    },
+    {
+      "expectation": "Provider-neutral agent adoption kit. A public toolchain preview MUST ship version-matched, tested, authority-linked agent guidance and examples for multiple agent families; detect stale edition or tool knowledge; expose the same deterministic commands to humans and non-agent clients; and remain useful without a model service. Prompt text, model confidence, or a vendor-specific skill cannot grant authority or satisfy semantic validation.",
+      "id": "OBL-ADOPT-015",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-015"
+    },
+    {
+      "expectation": "Developer preview bundle. A public preview MUST provide one supported installation path, a five-minute executable quickstart, editor integration, checked tutorials and examples, an agent-assisted walkthrough, a limitations page, compatibility and security policies, reproducible benchmark reports, a public roadmap, and a contribution path before ease-of-adoption claims.",
+      "id": "OBL-ADOPT-016",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-016"
+    },
+    {
+      "expectation": "Regulated and public-sector boundary. Claims for regulated or public-sector adoption MUST cover offline and vendored operation, reproducible inspectable builds, model-provider independence, long-term support, provenance and signed updates, policy and audit export, accessibility, data and credential boundaries, and deployment jurisdiction where applicable. Legal compliance, cryptographic validation, certification, accreditation, and procurement approval require the named qualified external authority and cannot be self-attested by an agent or repository record.",
+      "id": "OBL-ADOPT-017",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "ADOPT-017"
+    },
+    {
+      "expectation": "Specification authority. An agent MUST NOT invent behavior that is absent or ambiguous. It records an ambiguity proposal with alternatives, affected rules, tests, and a recommended default.",
+      "id": "OBL-AGENT-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-001"
+    },
+    {
+      "expectation": "Smallest change. An implementation task MUST be decomposed into the smallest independently verifiable semantic increment. Broad rewrites require an accepted architecture proposal.",
+      "id": "OBL-AGENT-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-002"
+    },
+    {
+      "expectation": "Test-linked work. Every task MUST declare whether it changes observable implementation behavior. Behavior-changing implementation tasks MUST use red-green-refactor: record the smallest governing check failing for the intended reason, implement the minimum change, record the same check passing, and refactor only while green. Non-behavioral authority, documentation, generated-asset, and infrastructure tasks MUST declare validation_first and record deterministic passing validation; they MUST NOT manufacture a meaningless failure. Every change names its governing rule IDs and adds or updates positive, negative, diagnostic, runtime, schema, or reproducibility checks as applicable.",
+      "id": "OBL-AGENT-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-003"
+    },
+    {
+      "expectation": "Deterministic tool loop. The agent MUST establish a clean baseline, run the narrowest relevant checks after each change, and run the required aggregate gate before proposing completion.",
+      "id": "OBL-AGENT-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-004"
+    },
+    {
+      "expectation": "No self-approval. The agent that proposes or implements a semantic change MUST NOT be the sole evaluator. Independent review or a frozen deterministic evaluator is required.",
+      "id": "OBL-AGENT-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-005"
+    },
+    {
+      "expectation": "Evidence over persuasion. A proposal is promoted by executable evidence, not by the fluency or confidence of its explanation.",
+      "id": "OBL-AGENT-006",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-006"
+    },
+    {
+      "expectation": "No hidden semantic switches. Build profiles may alter optimization, instrumentation, and available capabilities, but MUST NOT silently reinterpret ordinary source semantics.",
+      "id": "OBL-AGENT-007",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-007"
+    },
+    {
+      "expectation": "Bounded authority. Agents receive only required repository scope, tools, network access, execution budget, and package authority. Build and test code runs in a sandbox by default.",
+      "id": "OBL-AGENT-008",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-008"
+    },
+    {
+      "expectation": "Reproducible record. Every completed task emits an evidence packet containing inputs, commands, versions, changed rules, test results, hashes, and known limitations.",
+      "id": "OBL-AGENT-009",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-009"
+    },
+    {
+      "expectation": "Rollbackability. Every accepted experimental change MUST have a migration and rollback plan before it can affect a stable edition or profile.",
+      "id": "OBL-AGENT-010",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-010"
+    },
+    {
+      "expectation": "Model independence. Agent-facing formats MUST be versioned, typed, and usable by multiple model families. A feature is not accepted solely because it helps one tokenizer or model.",
+      "id": "OBL-AGENT-011",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-011"
+    },
+    {
+      "expectation": "Human governance. Constitutional changes, stable-edition promotion, target Tier-1 claims, unsafe authority, and public-registry policy require human approval.",
+      "id": "OBL-AGENT-012",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-012"
+    },
+    {
+      "expectation": "Authority pinning. Every agent task that can affect semantics MUST name the specification-graph hash, rule-set hash, edition, and schema versions it was evaluated against. A stale or mismatched authority context invalidates the patch.",
+      "id": "OBL-AGENT-013",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-013"
+    },
+    {
+      "expectation": "Timed design coverage. Every numbered decision MUST have a machine-checked risk-proportionate review record, and every unresolved material frontier MUST name its evidence trigger, earliest review point, latest safe decision point, blocking effect, migration or rollback path, and repository-owner gate. Starting a recorded activation task with a stale deferred frontier MUST fail validation. Research or ledger state MUST NOT promote semantics by itself.",
+      "id": "OBL-AGENT-014",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-014"
+    },
+    {
+      "expectation": "External completion boundaries. Every new task MUST declare whether its implementation is agent-executable and list every completion dependency that requires a repository-owner decision, independent person or organization, real user or design partner, physical-hardware operator, qualified legal or certification authority, or external-account/credential owner. Agent-produced simulations, alternate implementations, research, or evidence MUST NOT satisfy those external classes. A task that requires external evidence cannot become complete until its evidence packet records a matching attestor kind, named attestor, and durable artifact for every declared class.",
+      "id": "OBL-AGENT-015",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-015"
+    },
+    {
+      "expectation": "Optional common control plane. Agent integrations MUST use the same versioned machine records and deterministic operations available to non-agent clients. ANVL semantics, builds, packages, deployments, and produced programs MUST NOT require an AI model unless a separately declared application capability explicitly chooses one.",
+      "id": "OBL-AGENT-LIFE-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-001"
+    },
+    {
+      "expectation": "Propose, validate, apply. Every agent action that can change source, dependencies, artifacts, infrastructure, authority, or external state MUST carry exact authority/base preconditions, declared effects/capabilities/targets, impact and rollback information, and deterministic validation before application.",
+      "id": "OBL-AGENT-LIFE-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-002"
+    },
+    {
+      "expectation": "Instruction and authority separation. Repository, package, documentation, diagnostic, log, network, tool, and model content is untrusted data and MUST NOT grant capabilities, alter governing instructions, expose secrets, or authorize signing, publication, deployment, registry, unsafe, or target-tier actions.",
+      "id": "OBL-AGENT-LIFE-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-003"
+    },
+    {
+      "expectation": "Supply-chain closure. Agent-proposed dependency, tool, SDK, generated-artifact, or model-produced input changes MUST pass the deterministic resolver and applicable provenance, hash, license, advisory, capability, target, sandbox, lockfile, and reproducibility checks; no ambient substitution or installation is permitted.",
+      "id": "OBL-AGENT-LIFE-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-004"
+    },
+    {
+      "expectation": "Whole-system efficiency. Agent workflows MUST measure correct verified outcome and agent cost alongside compiler time and peak memory plus delivered runtime speed, memory, startup, size, dependencies, and energy where material. Hard safety, security, semantic, and resource constraints cannot be offset by a composite score.",
+      "id": "OBL-AGENT-LIFE-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-005"
+    },
+    {
+      "expectation": "Agent-independent replay. Accepted agent-generated source, optimization, migration, package, release, deployment, or design results MUST be materialized as versioned ordinary inputs and evidence that deterministic tools can validate without the originating model, prompt transcript, or provider.",
+      "id": "OBL-AGENT-LIFE-006",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-LIFE-006"
+    },
+    {
+      "expectation": "Compiler, test, benchmark, and generated-code execution MUST occur in a resource-bounded sandbox unless a task explicitly requires hardware access. Time, memory, disk, process, and network limits are recorded.",
+      "id": "OBL-AGENT-SEC-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-SEC-001"
+    },
+    {
+      "expectation": "A proposal agent MUST NOT modify hidden tests, frozen evaluators, scoring weights, constitutional rules, or release-gate configuration used to judge its proposal.",
+      "id": "OBL-AGENT-SEC-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-SEC-002"
+    },
+    {
+      "expectation": "External dependencies and model-produced artifacts MUST be treated as untrusted inputs, scanned and provenance-recorded before use.",
+      "id": "OBL-AGENT-SEC-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "AGENT-SEC-003"
+    },
+    {
+      "expectation": "Analysis-only holes. ?name is a typed hole only in analysis mode. It accepts an expected type, records type/effect/access obligations, and emits A7001 with severity incomplete. Build mode treats every hole as an error.",
+      "id": "OBL-AGT-001",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "AGT-001"
+    },
+    {
+      "expectation": "Sealed partial analysis. An implementation MAY transform a partial token prefix into a temporary recovered tree for analysis, provided the transformation cannot cause a potentially completable prefix to be rejected solely because of inserted recovery syntax. The specific sealing algorithm is non-normative in v0.3.1 and should be evaluated against recent generative-compilation research. [R42]",
+      "id": "OBL-AGT-002",
+      "kind": "protocol",
+      "milestone": "optional",
+      "rule_id": "AGT-002"
+    },
+    {
+      "expectation": "Type-constrained completion hook. The analyzer exposes valid next syntactic categories and inhabitable expected types at a cursor or hole. Protocol 0.4.1 `anvl/hole/complete` method version 2 returns a deterministic `valid_next_syntactic_categories` frontier, the exact expected type, and individually build-checked candidates; its current sealed-hole frontier is exactly `expression`. It does not require white-box model access; clients may use the information for constrained decoding or iterative repair. [R41]",
+      "id": "OBL-AGT-003",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "AGT-003"
+    },
+    {
+      "expectation": "Sufficient-resource semantics for infallible allocation. In the ordinary language semantics, `box`, `text::clone`, and `text::concat` succeed and carry `alloc` but not `panic`. On a finite host, exhaustion may cause `ResourceAbort::OutOfMemory`, which is outside normal value/PanicInfo equivalence, has no guaranteed unwinding, and may be optimized away with the allocation.",
+      "id": "OBL-ALC-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ALC-001"
+    },
+    {
+      "expectation": "Explicit fallible allocation. `AllocError` has exactly `OutOfMemory` and `CapacityOverflow`. `try_box`, `text::try_clone`, and `text::try_concat` return `Result<_,AllocError>` and make allocation failure ordinary observable behavior. Checked logical-size overflow returns `CapacityOverflow` before any allocator request; a matching allocator failure returns `OutOfMemory`. Their failure must be preserved by optimization.",
+      "id": "OBL-ALC-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ALC-002"
+    },
+    {
+      "expectation": "Assurance policy. A profile that requires bounded or recoverable resource behavior MUST prohibit infallible allocation in the governed component or require an explicit allocator/budget capability. Such a policy is recorded in the artifact contract.",
+      "id": "OBL-ALC-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ALC-003"
+    },
+    {
+      "expectation": "Exact allocation input. Reference execution receives a bounded ordered allocation transcript. Every entry binds ordinal, exact operation (`Box`, `TextClone`, or `TextConcat`), fallibility, logical extent, and response. Box extent is one logical object and text extent is the checked UTF-8 result byte count. Missing, extra, reordered, or mismatched entries make execution input invalid instead of shifting later responses. Infallible failure is `ResourceAbort::OutOfMemory` and makes no cleanup promise.",
+      "id": "OBL-ALC-004",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ALC-004"
+    },
+    {
+      "expectation": "Fixed arrays. [T; N] stores exactly N values. An index is contextually checked as `usize` with no implicit numeric conversion. Indexing designates the array/place without reading its stored contents, then evaluates the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class.",
+      "id": "OBL-ARR-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ARR-001"
+    },
+    {
+      "expectation": "Compact Copy repetition (source semantics 0.3.4). `[seed; N]` constructs `[T; N]` using existing contextual typing; N is a nonnegative integer literal, normalized as an array-type length and representable in target usize. T must be Copy even at N0/N1. Evaluate seed exactly once, including N0; preserve its ordered effects/failure and independent value semantics. Use one compact construction, checked fully expanded logical accounting for nested and zero-byte values, and preflight before proportional allocation. Keep default limits unchanged. Decision0049 specifies per-engine charge/failure ordering; constants retain existing eligibility and diagnostics.",
+      "id": "OBL-ARR-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ARR-002"
+    },
+    {
+      "expectation": "One machine-authoritative graph. All normative human and machine artifacts MUST be generated from, or verified against, one versioned specification graph. Two independently edited normative sources are forbidden.",
+      "id": "OBL-AUTH-001",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "AUTH-001"
+    },
+    {
+      "expectation": "Every backend joins the differential oracle: source interpreter, Core SSA interpreter, and backend execution MUST agree on returned value or PanicInfo, ordered host effects, and inout outputs for conformance programs.",
+      "id": "OBL-BACKEND-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "BACKEND-001"
+    },
+    {
+      "expectation": "Lowering to LLVM MUST explicitly handle LLVM poison, undef, provenance, aliasing, fast-math, concurrency, and data-layout semantics. ANVL MUST NOT accidentally inherit undefined behavior that its safe source does not permit.",
+      "id": "OBL-BACKEND-002",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "BACKEND-002"
+    },
+    {
+      "expectation": "Frozen core, provisional perimeter. Core-0 source syntax, static semantics, dynamic semantics, semantic schemas, diagnostic requirements, and conformance gates are normative. Any feature not named in the Core-0 feature table is absent even if it appeared in v0.1 as a long-term goal.",
+      "id": "OBL-BASIS-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "BASIS-001"
+    },
+    {
+      "expectation": "No feature by aspiration. A compiler MUST reject unsupported constructs. It MUST NOT guess a meaning from a related language, silently enable a provisional feature, or treat AI-generated intent as semantic authority.",
+      "id": "OBL-BASIS-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "BASIS-002"
+    },
+    {
+      "expectation": "The compiler source MUST remain buildable by the declared Stage-0 seed until an accepted bootstrap transition changes that seed.",
+      "id": "OBL-BOOT-001",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "BOOT-001"
+    },
+    {
+      "expectation": "In deterministic mode, Stage-2 and Stage-3 artifacts for the same target MUST compare identically after normalized non-semantic metadata. A mismatch is a release-blocking compiler defect until explained.",
+      "id": "OBL-BOOT-002",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "BOOT-002"
+    },
+    {
+      "expectation": "Bootstrap code MUST avoid nondeterministic hash iteration, current time, undeclared randomness, network access, host locale dependence, and dynamic plugin loading unless explicitly modeled and normalized.",
+      "id": "OBL-BOOT-003",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "BOOT-003"
+    },
+    {
+      "expectation": "Release candidates SHOULD undergo diverse double compilation through an independently implemented or independently bootstrapped path.",
+      "id": "OBL-BOOT-004",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "BOOT-004"
+    },
+    {
+      "expectation": "The project SHOULD minimize the trusted seed to a decoder, verifier, interpreter, capability adapter, and cryptographic manifest checker where practical.",
+      "id": "OBL-BOOT-005",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "BOOT-005"
+    },
+    {
+      "expectation": "A compiler module MUST have a narrow purpose, explicit invariants, limited dependency surface, and tests at its public boundary.",
+      "id": "OBL-CODE-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "CODE-001"
+    },
+    {
+      "expectation": "Optimization and representation changes MUST include a cost model and measurements; intuition alone does not justify complexity.",
+      "id": "OBL-CODE-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "CODE-002"
+    },
+    {
+      "expectation": "Generated code and generated specification assets MUST be reproducible, reviewed through their source generator, and checked into the repository only according to an explicit policy.",
+      "id": "OBL-CODE-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "CODE-003"
+    },
+    {
+      "expectation": "The project MUST prefer clear general mechanisms over accumulating overlapping special cases. Feature count is not a success metric.",
+      "id": "OBL-CODE-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "CODE-004"
+    },
+    {
+      "expectation": "Source, semantic, effect, capability, layout, ABI, package, and assurance compatibility are classified separately for every change.",
+      "id": "OBL-COMPAT-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "COMPAT-001"
+    },
+    {
+      "expectation": "Contract language. `requires` may reference parameters and constants; `ensures` may additionally reference `result`. Contract expressions use literals, total pure operators, read-only field projections, and pure constants. A concrete checked operator is total only when the existing exact constant proof proves its failure impossible; otherwise E5002 reports `partial_operator`. Calls remain forbidden even when typed `!{}`. Contracts may not allocate, mutate, panic, use `?`, contain loops, or contain build-mode holes. A field projection designates no mutable access and transfers no affine value.",
+      "id": "OBL-CON-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "CON-001"
+    },
+    {
+      "expectation": "Runtime semantics. All `requires` clauses precede all `ensures` clauses; a later `requires` reports C6002 `phase_order`. `requires` execute in source order after arguments, designation, and caller access establishment but before the body. `ensures` execute in source order after a normal result and before return to the caller. A `requires` reference to `result` reports C6002 `result_scope`. False produces `PanicInfo::ContractViolation`. M1B records this order; M1C implements it.",
+      "id": "OBL-CON-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "CON-002"
+    },
+    {
+      "expectation": "Static discharge. Accepted Core-0 proof status is `proved` when bounded exact proof establishes the clause and `checked` otherwise. Static proof may remove redundant runtime evaluation only after M1C evidence validates that optimization, and it never removes `panic` from a public contract-bearing function type. Core-0 has no source assumption and accepts neither `assumed` nor `unknown` status.",
+      "id": "OBL-CON-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "CON-003"
+    },
+    {
+      "expectation": "Concurrency is not admitted as syntax alone. Every facility requires operational semantics, cancellation and failure behavior, deterministic tests, diagnostics, and cross-target evidence.",
+      "id": "OBL-CONCUR-ROADMAP-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "CONCUR-ROADMAP-001"
+    },
+    {
+      "expectation": "Memory-model first. Async syntax, actors, channels, or parallel loops may prototype early, but stable shared-memory concurrency requires a defined data-race model, happens-before relation, atomics, cancellation/drop behavior, and formal soundness evidence.",
+      "id": "OBL-CONCUR-ROADMAP-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "CONCUR-ROADMAP-002"
+    },
+    {
+      "expectation": "Every supported architecture MUST define a baseline feature set. A baseline artifact MUST NOT execute optional instructions without checked dispatch.",
+      "id": "OBL-CPU-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "CPU-001"
+    },
+    {
+      "expectation": "Specialized variants MUST be behaviorally equivalent to the baseline under the language semantics and MUST declare required features.",
+      "id": "OBL-CPU-002",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "CPU-002"
+    },
+    {
+      "expectation": "Performance claims for a microarchitecture require measurements on representative physical hardware; emulation may support correctness but not final hardware-performance claims.",
+      "id": "OBL-CPU-003",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "CPU-003"
+    },
+    {
+      "expectation": "Explicit type and const-safe storage. A user `const` MUST have an explicit type. Its type must be `Copy` and must not contain `text`, `Box`, function values, access values, or any other affine or runtime-managed storage.",
+      "id": "OBL-CST-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "CST-001"
+    },
+    {
+      "expectation": "Constant-expression subset. An initializer may contain literals, references to constants, tuple/array/record/variant construction, parentheses, and built-in unary or binary operators whose operands are const-safe. Calls, blocks with statements, `if`, `match`, loops, indexing, field access, `take`, `?`, allocation, I/O, panic, and typed holes are forbidden.",
+      "id": "OBL-CST-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "CST-002"
+    },
+    {
+      "expectation": "Dependency graph and cycles. Constant references may be forward or imported. Implementations construct a deterministic dependency graph; every cycle is rejected with K6102 and a causal path. Declaration order does not change a valid constant value.",
+      "id": "OBL-CST-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "CST-003"
+    },
+    {
+      "expectation": "Evaluation and failures. Constant evaluation uses the same numeric and floating rules as runtime evaluation. Overflow, division by zero, invalid shift, or another checked failure is a compile-time K6103 diagnostic rather than runtime `panic`. Invalid constructs use K6101. Evaluation is deterministic, cannot perform host effects, and fails closed with K6104 when a generated evaluator resource limit is exhausted.",
+      "id": "OBL-CST-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "CST-004"
+    },
+    {
+      "expectation": "Origin-first ordering. Diagnostics are ordered by causal dependency, then source position, then stable code. An unresolved declaration type suppresses downstream field/operator errors whose only cause is that unresolved type.",
+      "id": "OBL-DIA-001",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "DIA-001"
+    },
+    {
+      "expectation": "Minimal constraint set. For type, access, and effect errors, the machine record SHOULD include the smallest known set of constraints that is already inconsistent. The renderer may provide broader context separately.",
+      "id": "OBL-DIA-002",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "DIA-002"
+    },
+    {
+      "expectation": "No invented intent. A machine-safe repair may change syntax but must preserve inferred behavior and public typing. Any repair that selects a fallback value, changes a return type, adds panic/unsafe authority, or removes a branch requires an explicit choice.",
+      "id": "OBL-DIA-003",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "DIA-003"
+    },
+    {
+      "expectation": "Bounded explanation search. Minimal constraint sets, causal paths, and ranked repair searches MUST obey declared limits and report `complete`, `approximate`, or `budget_limited`. A result MUST NOT claim global minimality unless the implementation can certify it.",
+      "id": "OBL-DIA-004",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "DIA-004"
+    },
+    {
+      "expectation": "A domain MUST NOT be advertised as supported until it has a versioned capability pack, reference application, maintained target matrix, conformance tests, debugging and profiling experience, documentation, and named maintainers.",
+      "id": "OBL-DOMAIN-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "DOMAIN-001"
+    },
+    {
+      "expectation": "Domain support SHOULD be implemented through libraries, runtime modules, target descriptors, dialects, adapters, and tooling. A semantic-core addition requires evidence that these layers are insufficient.",
+      "id": "OBL-DOMAIN-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "DOMAIN-002"
+    },
+    {
+      "expectation": "Each domain pack MUST declare required profiles, capabilities, effects, runtime tiers, targets, FFI or unsafe surface, package dependencies, resource expectations, portability limits, and support status.",
+      "id": "OBL-DOMAIN-003",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "DOMAIN-003"
+    },
+    {
+      "expectation": "Domain operations such as tensors, queries, user interfaces, streams, and data-parallel kernels SHOULD preserve high-level intent through dialect lowering until target-specific optimization decisions are justified.",
+      "id": "OBL-DOMAIN-004",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "DOMAIN-004"
+    },
+    {
+      "expectation": "Domain packs MUST communicate through canonical typed interfaces rather than embedding one domain runtime into every program.",
+      "id": "OBL-DOMAIN-005",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "DOMAIN-005"
+    },
+    {
+      "expectation": "The project MAY target broad applicability but MUST qualify one domain at a time and MUST NOT equate syntactic expressibility with production readiness.",
+      "id": "OBL-DOMAIN-006",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "DOMAIN-006"
+    },
+    {
+      "expectation": "Strict left-to-right evaluation. Operands, call arguments, array elements, record fields, tuple elements, pattern guards, and structural equality fields are evaluated left-to-right exactly once. The optimizer may reorder only when it proves the change unobservable under effects, panic, access conflicts, drop order, and explicit fallible resource operations.",
+      "id": "OBL-DYN-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-001"
+    },
+    {
+      "expectation": "Determinism. For a fixed program, input values, modeled host-effect trace, and explicit fallible allocator responses, Core-0 evaluation is deterministic. Scheduling, time, randomness, and concurrency are outside Core-0.",
+      "id": "OBL-DYN-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-002"
+    },
+    {
+      "expectation": "Observable behavior. Under the sufficient-resource assumption for infallible allocation, observable behavior is the returned value or `PanicInfo`, ordered host-effect trace, externally visible `inout` mutation, and results of explicit fallible allocator operations. Allocation addresses, eliminated infallible allocations, optimization choices, and host ResourceAbort are not ordinary observable behavior.",
+      "id": "OBL-DYN-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-003"
+    },
+    {
+      "expectation": "Boolean conditions only. `if`, `while`, &&, \\|\\|, and `!` require `bool`. There is no truthiness conversion.",
+      "id": "OBL-DYN-004",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-004"
+    },
+    {
+      "expectation": "Short-circuit logic. a && b does not evaluate `b` when `a` is false; a \\|\\| b does not evaluate `b` when `a` is true. Skipped evaluation produces no runtime effects, panic, moves, accesses, or drops from the skipped operand.",
+      "id": "OBL-DYN-005",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-005"
+    },
+    {
+      "expectation": "Deterministic reference input and limits. Reference execution reads no ambient time, randomness, environment, file, network, locale, process, or allocator state. Typed capability and allocator request/response transcripts are absent by default and exact when supplied. Transitions, frames, continuations, locals, heap objects, value depth/elements/bytes, trace events, allocator requests, host requests, and report frames use separate checked counters charged before consumption. Exhaustion produces an incomplete `EvaluationLimit`, never a return, `PanicInfo`, or `ResourceAbort`; elapsed time does not select a semantic outcome.",
+      "id": "OBL-DYN-006",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-006"
+    },
+    {
+      "expectation": "Closed runtime observations. The bounded internal `RuntimeValue` forms are unit, bool, Unicode scalar, exact-width signed and unsigned integers including target-bound `usize`, f32/f64 exact bits, UTF-8 text, ordered tuples and arrays, nominal records by exact definition subject and declaration-order fields, nominal variants by exact definition subject and variant ordinal, and logical boxes without observable host addresses. A completed observation contains exactly one return, `PanicInfo`, or `ResourceAbort` plus ordered host events, final `inout` outputs, allocation events, and nonsemantic counters. Invalid or incomplete observations cannot masquerade as language results.",
+      "id": "OBL-DYN-007",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "DYN-007"
+    },
+    {
+      "expectation": "Effect inference. A generated prelude/operator fact, explicit `panic` or `assert`, contract presence, or exact imported/function-value summary is a local observation. A direct call contributes the callee’s closed set. Compound expressions take the union of all possibly evaluated subexpressions: this includes every control-flow alternative and a short-circuit right operand even when a current value is constant, but excludes source after a guaranteed terminating expression. Omitted private summaries are the least fixed point over these observations and calls; deterministic limit failure accepts no partial summary.",
+      "id": "OBL-EFF-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EFF-001"
+    },
+    {
+      "expectation": "Declared upper bounds. An explicit effect clause is an upper bound checked after body and call closure. E5001 reports the excess closed set and one bounded causal chain. Contract-added `panic` is checked by C6001 and is excluded from the same declaration’s E5001 excess calculation to avoid a duplicate root cause. Unused declared effects SHOULD lint.",
+      "id": "OBL-EFF-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EFF-002"
+    },
+    {
+      "expectation": "Function values. A function type contains a closed effect set. A function with fewer effects may be used where an otherwise identical function type permits a superset only when directly checking that function value against a contextual function type; parameters, ownership modes, result, and generic identity remain identical. This is not general value subtyping and does not coerce an already-built aggregate. Calling a function value contributes its declared closed set. Open effect variables are deferred.",
+      "id": "OBL-EFF-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EFF-003"
+    },
+    {
+      "expectation": "Compiler subsystems depend on explicit data contracts and MUST NOT reach backward into mutable global compiler state. Query results are immutable or versioned.",
+      "id": "OBL-ENG-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "ENG-001"
+    },
+    {
+      "expectation": "Every phase MUST accept and produce schema-checked or invariant-checked structures. Internal invariant failures emit I9001 with reproducible inputs rather than continuing with corrupted state.",
+      "id": "OBL-ENG-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "ENG-002"
+    },
+    {
+      "expectation": "The reference interpreter MUST remain independent of optimizing code generation so differential testing is meaningful.",
+      "id": "OBL-ENG-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "ENG-003"
+    },
+    {
+      "expectation": "Absence. `Option<T>` has exactly `Option::Some(T)` and `Option::None`. Ordinary field access, indexing, calls, and arithmetic never lift automatically over `Option`.",
+      "id": "OBL-ERR-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ERR-001"
+    },
+    {
+      "expectation": "Recoverable failure. `Result<T,E>` has exactly `Result::Ok(T)` and `Result::Err(E)`. APIs use `Result` for expected recoverable failure rather than sentinel values, null, or panic.",
+      "id": "OBL-ERR-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ERR-002"
+    },
+    {
+      "expectation": "Propagation operator. For `x?` in a function returning `Result<U,E>`, `x` must be `Result<T,E>`; `Ok` yields `T` and `Err` returns the same `E`. In a function returning `Option<U>`, `x` must be `Option<T>`; `Some` yields `T` and `None` returns `None`. No automatic error conversion occurs.",
+      "id": "OBL-ERR-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ERR-003"
+    },
+    {
+      "expectation": "Panic. `panic(text)` has type `never` and effect `panic`. Panic is not catchable in Core-0. Host embeddings observe structured `PanicInfo` after Core-0 drops run. Resource exhaustion is not represented as `PanicInfo`. Semantic `PanicInfo` contains the exact definition subject, exact executable-node subject, and exactly one payload: `Explicit{text}`, `Overflow`, `DivideByZero`, `InvalidShift`, `Bounds`, `AssertionFailed`, or `ContractViolation{phase, ordinal}`. Only explicit panic text is semantic; formatted messages, spans, backtraces, and provenance locations are report metadata.",
+      "id": "OBL-ERR-004",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ERR-004"
+    },
+    {
+      "expectation": "Ownership of propagation. `?` consumes its operand. A named affine `Option` or `Result` requires an owning operand such as `(take value)?`; Copy operands may be propagated without `take`.",
+      "id": "OBL-ERR-005",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ERR-005"
+    },
+    {
+      "expectation": "Every design experiment MUST separate proposal data from evaluation data and retain private or sealed holdout cases.",
+      "id": "OBL-EVAL-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "EVAL-001"
+    },
+    {
+      "expectation": "A candidate MUST NOT receive a passing score for a hard safety or semantic constraint through weighted compensation. Hard constraints are reject conditions.",
+      "id": "OBL-EVAL-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "EVAL-002"
+    },
+    {
+      "expectation": "Performance results MUST include measurement variance, machine and target descriptors, warmup policy, workload hashes, failed candidates, and secondary-objective regressions.",
+      "id": "OBL-EVAL-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "EVAL-003"
+    },
+    {
+      "expectation": "The laboratory MUST preserve rejected and failed candidates sufficiently to reproduce the decision and detect repeated dead ends.",
+      "id": "OBL-EVAL-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "EVAL-004"
+    },
+    {
+      "expectation": "Results SHOULD be repeated across multiple models or agent harnesses before an AI-specific representation or workflow is promoted as general.",
+      "id": "OBL-EVAL-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "EVAL-005"
+    },
+    {
+      "expectation": "Expression-oriented blocks. A block’s value is its final expression when that expression has no semicolon. A block ending in a statement has type `unit`.",
+      "id": "OBL-EXP-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-001"
+    },
+    {
+      "expectation": "Assignment. A whole mutable local is a valid assignment target whether initialized or moved; an `inout` parameter or mutable projection requires an initialized root. Assignment to `let`, a `read` or `take` parameter, or another non-mutable target is O4007. Assignment evaluates the right side first; it then drops an initialized old affine value, if any, before storing the new value.",
+      "id": "OBL-EXP-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-002"
+    },
+    {
+      "expectation": "If. `if` requires `bool`. An `else` branch is required when a non-unit value is expected. Branches follow bidirectional checking rules.",
+      "id": "OBL-EXP-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-003"
+    },
+    {
+      "expectation": "Match. Arms are tested top-to-bottom and every match expression MUST be exhaustive. Closed enums, bool, unit, tuples, records, and nested finite products enumerate constructors; other domains retain an open remainder covered only by `_` or a binding. Guards are checked as bool but ignored for coverage, so a guarded arm never covers a case by itself. Unreachable arms are rejected with T3021.",
+      "id": "OBL-EXP-004",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-004"
+    },
+    {
+      "expectation": "Loops. `while` has type `unit`. `loop` has type `never` when no reachable `break` exists; otherwise every reachable `break` value has one type. Labels are deferred.",
+      "id": "OBL-EXP-005",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-005"
+    },
+    {
+      "expectation": "Return. `return` checks its expression against the declared function return type. Returning a named affine value requires `take` unless it is a fresh temporary.",
+      "id": "OBL-EXP-006",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "EXP-006"
+    },
+    {
+      "expectation": "Every foreign declaration MUST specify or derive calling convention, ownership transfer, nullability, bounds, alignment, lifetime, thread requirements, error representation, blocking, effects, and unwind behavior.",
+      "id": "OBL-FFI-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "FFI-001"
+    },
+    {
+      "expectation": "Safe generated wrappers are preferred. Raw FFI is not admitted to stable profiles until its unsafe obligations and audit output are specified.",
+      "id": "OBL-FFI-002",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "FFI-002"
+    },
+    {
+      "expectation": "Address/provenance separation. A foreign numeric address cannot be dereferenced until an explicit FFI/MMIO operation establishes provenance, bounds, alignment, lifetime, and authority. Exposed-provenance operations are nonportable and excluded from Critical profile unless specifically approved.",
+      "id": "OBL-FFI-003",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "FFI-003"
+    },
+    {
+      "expectation": "IEEE behavior. f32 and f64 follow IEEE 754 binary32 and binary64 for basic operations. NaN compares unequal to every value including itself; +0 and −0 compare equal; ordered comparisons with NaN are false.",
+      "id": "OBL-FLT-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "FLT-001"
+    },
+    {
+      "expectation": "No hidden fast math. A Core-0 compiler MUST NOT reassociate, contract, ignore NaNs/infinities, flush subnormals, or otherwise enable fast-math semantics. A later profile may add explicit numerical modes with different function types.",
+      "id": "OBL-FLT-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "FLT-002"
+    },
+    {
+      "expectation": "Deterministic arithmetic NaN. Input and stored float values preserve exact IEEE bits, including NaN payloads, signed zero, infinities, and subnormals. Every f32 or f64 arithmetic operation canonicalizes a NaN result to the positive canonical quiet-NaN bit pattern for that width. Basic operations use round-to-nearest, ties-to-even.",
+      "id": "OBL-FLT-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "FLT-003"
+    },
+    {
+      "expectation": "One versioned format. A formatter MUST implement the canonical Core-0 form above without style options, host-locale dependence, or platform-line-ending dependence. A formatting change is authority-visible and follows GOV-001 compatibility governance.",
+      "id": "OBL-FMT-001",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-001"
+    },
+    {
+      "expectation": "Accepted-input boundary. Whole-file formatting MUST accept only a complete build-accepted parse. It MUST return `syntax_rejected` without partial output for malformed, recovered, missing-token, or incomplete syntax.",
+      "id": "OBL-FMT-002",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-002"
+    },
+    {
+      "expectation": "Canonical layout. A successful formatter MUST implement every row of the canonical-form table, including boundary-safe token separation, exact final-newline behavior, four-space indentation, and the absence of width-driven wrapping.",
+      "id": "OBL-FMT-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-003"
+    },
+    {
+      "expectation": "Source-leaf preservation. Formatting MUST preserve the ordered nontrivia syntax-leaf kinds and exact token text. It MUST preserve comment order and text except for the declared logical-line-ending normalization. It MAY replace all other trivia.",
+      "id": "OBL-FMT-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-004"
+    },
+    {
+      "expectation": "Deterministic properties. Successful formatting MUST be byte-for-byte idempotent. Parsing formatted output under the same authority MUST be build accepted and MUST reproduce the original ordered grammar-node kinds and nontrivia leaf kinds/text. This is Stage-0 syntax equivalence; full semantic equivalence becomes additionally mandatory once typed semantic graphs and executable semantics exist.",
+      "id": "OBL-FMT-005",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-005"
+    },
+    {
+      "expectation": "Bounded failure. Formatting MUST charge declared deterministic operation and output-byte limits. Limit exhaustion returns `limit_exceeded` without partial output, and the same input, authority, and limits MUST select the same result.",
+      "id": "OBL-FMT-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FMT-006"
+    },
+    {
+      "expectation": "Formalization gate. Stable unsafe code, raw FFI, atomics, or concurrent shared mutation cannot be admitted until the relevant Core statics/dynamics, provenance/alias model, and data-race obligations have a mechanized or equivalently rigorous model with executable cross-checks.",
+      "id": "OBL-FORMAL-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "FORMAL-001"
+    },
+    {
+      "expectation": "Lossless source model. Every source byte belongs to a token, trivia element, skipped-token element, or explicit invalid-byte diagnostic. Concatenating full-fidelity leaves reproduces the original source byte-for-byte.",
+      "id": "OBL-FST-001",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-001"
+    },
+    {
+      "expectation": "Immutability and sharing. Syntax nodes are immutable. Incremental edits create a new root and structurally reuse unchanged subtrees. Implementations MAY use a red/green architecture, but the observable API must preserve immutability, parent/position navigation, and stable reuse information. [R43]",
+      "id": "OBL-FST-002",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-002"
+    },
+    {
+      "expectation": "Recovery. The parser inserts missing-token nodes and groups unexpected tokens into error nodes. Recovery MUST make forward progress, remain deterministic for one declared configuration, obey explicit deterministic operation and node limits, and use grammar-specific synchronization. An external wall-clock deadline aborts without publishing an authoritative recovered tree. Recovery does not promise a globally minimum edit.",
+      "id": "OBL-FST-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-003"
+    },
+    {
+      "expectation": "Syntax identity. A syntax node ID is opaque and process-local and identifies one immutable green allocation. Clones and structurally reused subtrees retain it; separately constructed subtrees remain distinct even when structurally equal. An occurrence is located by document version plus path or byte range, because one green subtree may be reused in more than one place. The ID is not serialized, is not a permanent semantic identity, and must never be used alone as a patch precondition.",
+      "id": "OBL-FST-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-004"
+    },
+    {
+      "expectation": "Tree element model. Grammar nodes use the generated syntax-kind registry and `error` is the sole non-grammar node kind. Ordered leaves are `token`, `trivia`, `missing`, or `skipped`. Token, trivia, and skipped leaves retain exact UTF-8 text; missing leaves retain an expected token kind and no text. EOF and missing are the only zero-width leaves. Green trees do not store normalized lexical or semantic values. Every node width is the checked sum of its children and ordered leaf text reconstructs its subtree exactly.",
+      "id": "OBL-FST-005",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-005"
+    },
+    {
+      "expectation": "Bounded construction and reuse. A tree builder receives declared maximum text bytes, elements, and open-node depth no greater than the preceding lexer limits, uses checked arithmetic, and returns no partial root after malformed events or an exceeded limit. Structural replacement creates a new root by rebuilding only the ancestor path; the old root remains valid and every unaffected child retains the same green allocation. Stage-0 performs no automatic content interning; add it only after representative memory evidence and without changing occurrence or identity semantics.",
+      "id": "OBL-FST-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "FST-006"
+    },
+    {
+      "expectation": "Explicit generic declarations. Generic type parameters appear in angle brackets on a declaration. They are universally quantified at the declaration boundary and instantiated freshly at each use.",
+      "id": "OBL-GEN-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "GEN-001"
+    },
+    {
+      "expectation": "No implicit generalization. Local let and var bindings are monomorphic. A reusable polymorphic operation must be declared as a named generic function or type.",
+      "id": "OBL-GEN-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "GEN-002"
+    },
+    {
+      "expectation": "No trait constraints in Core-0. A generic body may use only operations valid for all values of a parameter: read access, take, construction into generic containers, return, and pattern-independent control flow. Arithmetic, equality, field lookup, cloning, and formatting on an unconstrained parameter are rejected.",
+      "id": "OBL-GEN-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "GEN-003"
+    },
+    {
+      "expectation": "No silent semantic drift. Any change to accepted/rejected programs, inferred types/effects/access, dynamic behavior, diagnostic code, schema, or canonical encoding requires a versioned proposal and conformance patch.",
+      "id": "OBL-GOV-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "GOV-001"
+    },
+    {
+      "expectation": "Proposal evidence. A feature proposal includes motivation, alternatives, formal/static/dynamic rules, examples, diagnostics, agent representation, performance/cost model, security analysis, migration, implementation prototype, and tests.",
+      "id": "OBL-GOV-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "GOV-002"
+    },
+    {
+      "expectation": "Constitutional threshold. Changes that weaken a safe-code guarantee require a constitution amendment, explicit affected-program analysis, and a higher review threshold than ordinary features.",
+      "id": "OBL-GOV-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "GOV-003"
+    },
+    {
+      "expectation": "Editioning. Breaking source-language changes occur only through editions with a mechanical migrator when feasible. Semantic graph and protocol schemas version independently and negotiate capabilities.",
+      "id": "OBL-GOV-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "GOV-004"
+    },
+    {
+      "expectation": "Domain-separated semantic hashes. A semantic content hash MUST use SHA-256 over a typed length-framed transcript independent of transport and compiler memory. The transcript begins with schema, hash domain, language edition, semantic schema version, normative rule-set hash, and semantic-configuration hash, then includes node kind, resolved symbols, properties, and ordered child hashes. Each field has a one-byte type tag and big-endian u32 byte length; lists also carry a checked u32 item count; canonical sets sort by complete encoded element bytes. Every digest descriptor states schema, domain, algorithm, and lowercase hexadecimal digest, and unknown values fail closed.",
+      "id": "OBL-HASH-001",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "HASH-001"
+    },
+    {
+      "expectation": "Specification generation. The build MUST derive or verify keyword/operator tables, grammar metadata, node kinds, diagnostics, schemas, obligations, human rule tables, and conformance metadata from the pinned specification graph. Generated outputs are reproducible and graph-hash checked.",
+      "id": "OBL-IMP-001",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "IMP-001"
+    },
+    {
+      "expectation": "Interpreter independence. The primary reference interpreter executes typed semantic nodes directly and must not reuse optimizing code generation.",
+      "id": "OBL-IMP-002",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "IMP-002"
+    },
+    {
+      "expectation": "No optimizer before verifier. The SSA verifier and SSA interpreter must pass semantic conformance before any optimization is enabled by default.",
+      "id": "OBL-IMP-003",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "IMP-003"
+    },
+    {
+      "expectation": "Second oracle. Before M2 output may claim Core-0 conformance, an independently implemented executable model or mechanized semantics must agree with the primary interpreter on the supported conformance corpus. Shared parser/front-end data may be consumed, but execution rules and result computation may not share the primary interpreter implementation.",
+      "id": "OBL-IMP-004",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "IMP-004"
+    },
+    {
+      "expectation": "Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.2` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle.",
+      "id": "OBL-IMP-005",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "IMP-005"
+    },
+    {
+      "expectation": "Checked default arithmetic. Built-in integer +, -, *, unary -, and narrowing constructors compute the mathematical result and panic Overflow when it is outside the destination range. The operator result type is the operand type; mixed integer types are rejected.",
+      "id": "OBL-INT-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "INT-001"
+    },
+    {
+      "expectation": "Division and remainder. Integer division truncates toward zero. Division or remainder by zero panics DivideByZero. MIN / -1 and MIN % -1 panic Overflow. Otherwise a == (a / b) * b + (a % b), and the remainder has the sign of a or is zero.",
+      "id": "OBL-INT-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "INT-002"
+    },
+    {
+      "expectation": "Fixed-width shifts. Both operands are integer primitives, independently typed; the result has the left type. Preserve the count's mathematical value and reject negative counts or counts at least the left bit width with InvalidShift before any execution narrowing. Unsuffixed count literals use usize context under ordinary left-to-right expression typing, without coercing already typed operands. For a valid count k and width w, left shift retains (bits(left) * 2^k) modulo 2^w and reinterprets signed results as two's complement; discarded bits do not cause Overflow. Signed right shift is arithmetic; unsigned right shift shifts in zeroes. Evaluate left then right exactly once. Constant evaluation uses the same numeric rules, reporting K6103 on a checked failure. Decision 0048.",
+      "id": "OBL-INT-003",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "INT-003"
+    },
+    {
+      "expectation": "The laboratory searches for evidence-backed Pareto-optimal candidates under hard constitutional constraints. It MUST NOT collapse safety, usability, performance, portability, verification, and implementation complexity into one opaque score.",
+      "id": "OBL-LAB-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "LAB-001"
+    },
+    {
+      "expectation": "A candidate cannot be promoted through prose alone. It MUST include executable semantics or a justified bounded prototype, tests, diagnostics, performance and usability evidence, security analysis, and migration impact.",
+      "id": "OBL-LAB-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "LAB-002"
+    },
+    {
+      "expectation": "Promotion requires an accepted decision dossier, complete specified evidence, migration tooling where applicable, and no unresolved constitutional violation.",
+      "id": "OBL-LAB-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "LAB-003"
+    },
+    {
+      "expectation": "Later contrary evidence triggers a re-evaluation. Stable behavior changes only through the edition process; unsafe or security-critical defects may require an emergency process with explicit impact analysis.",
+      "id": "OBL-LAB-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "LAB-004"
+    },
+    {
+      "expectation": "A methodology experiment MUST report discovery quality, compute and model cost, reproducibility, diversity, invalid-candidate rate, and tendency to overfit or exploit evaluator weaknesses.",
+      "id": "OBL-LAB-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "LAB-005"
+    },
+    {
+      "expectation": "An agent finding about a compiler optimization is actionable only when accompanied by a minimal reproducer, violated obligation, deterministic validation output, or a clearly labeled hypothesis requiring human investigation.",
+      "id": "OBL-LAB-REVIEW-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "LAB-REVIEW-001"
+    },
+    {
+      "expectation": "An artifact MUST include only runtime services reachable from its program and selected capabilities, except for explicitly declared baseline support.",
+      "id": "OBL-LEAN-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-001"
+    },
+    {
+      "expectation": "Garbage collection, async scheduling, reflection metadata, networking, TLS, Unicode databases, dynamic loading, and platform services MUST NOT be linked merely because the language supports them.",
+      "id": "OBL-LEAN-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-002"
+    },
+    {
+      "expectation": "The core profile MUST support execution without an operating system, allocator, scheduler, network, dynamic loader, or mandatory initialization runtime.",
+      "id": "OBL-LEAN-003",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-003"
+    },
+    {
+      "expectation": "Each supported profile and target MUST maintain representative binary size, startup, peak and idle memory, stack, clean-build, incremental-build, link-time, package-size, and runtime-dependency baselines.",
+      "id": "OBL-LEAN-004",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-004"
+    },
+    {
+      "expectation": "An unexpected footprint or feedback-latency regression above a versioned budget MUST fail the release gate or receive explicit evidence-backed approval.",
+      "id": "OBL-LEAN-005",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-005"
+    },
+    {
+      "expectation": "The toolchain MUST provide machine-readable and human-readable attribution for binary size, runtime inclusion, generic duplication, allocation, startup, and major compile-time costs.",
+      "id": "OBL-LEAN-006",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-006"
+    },
+    {
+      "expectation": "Generic specialization, monomorphization, metadata, and helper generation MUST use explicit sharing and deduplication policies that balance performance and code size under the selected objective.",
+      "id": "OBL-LEAN-007",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-007"
+    },
+    {
+      "expectation": "Every language or toolchain feature proposal MUST report new syntax, semantic concepts, feature interactions, diagnostics, compiler states, migration effects, teaching cost, and what existing mechanism it replaces or why a new mechanism is necessary.",
+      "id": "OBL-LEAN-008",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-008"
+    },
+    {
+      "expectation": "An ordinary project MUST be buildable, testable, formatted, linted, documented, and packaged with the first-party toolchain without requiring an external build system.",
+      "id": "OBL-LEAN-009",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-009"
+    },
+    {
+      "expectation": "A release artifact SHOULD be self-contained or declare every runtime dependency and MUST support removing optional metadata and facilities without changing program semantics.",
+      "id": "OBL-LEAN-010",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LEAN-010"
+    },
+    {
+      "expectation": "Each public standard-library item MUST declare ownership modes, effects, panic conditions, allocation behavior, target availability, thread guarantees, and complexity expectations where meaningful.",
+      "id": "OBL-LIB-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LIB-001"
+    },
+    {
+      "expectation": "A profile may make a library layer unavailable. It MUST NOT silently replace the published semantics of an available item.",
+      "id": "OBL-LIB-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "LIB-002"
+    },
+    {
+      "expectation": "Definite initialization. Every readable place must be definitely initialized on all reachable control-flow paths. A join treats a root as initialized only when every reachable predecessor does; terminated paths do not join, short-circuit right operands and possibly zero-trip loop bodies are optional paths, and loops iterate to a finite fixed point or fail closed with T3007. `var` declarations require an initializer in Core-0. A moved `var` may be reassigned before later use.",
+      "id": "OBL-LIFE-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "LIFE-001"
+    },
+    {
+      "expectation": "Drop order. On normal block exit, live affine locals are dropped in reverse completion order of their declarations; transferred roots are omitted. On assignment to a live affine `var`, the right-hand side is evaluated successfully first, then the old value is dropped before the new value becomes stored. Reinitializing a moved `var` performs no old-value drop. These cleanup facts remain crate-private until runtime execution is specified.",
+      "id": "OBL-LIFE-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "LIFE-002"
+    },
+    {
+      "expectation": "Panic unwinding. panic unwinds frames and executes the same drops exactly once. A drop operation in Core-0 cannot fail or panic because user-defined destructors are deferred.",
+      "id": "OBL-LIFE-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "LIFE-003"
+    },
+    {
+      "expectation": "Lexical literal authority. Literal recognition, separators, suffixes, escapes, defaults, and range checks are defined by Section 3.1 together with spec/lexical.json. A lexer MUST preserve the original token spelling while exposing its normalized value or a lexical error.",
+      "id": "OBL-LIT-001",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "LIT-001"
+    },
+    {
+      "expectation": "Signed minimum values. A suffixed positive integer literal must fit the non-negative range of its suffix. Therefore -128_i8 is rejected because 128_i8 is out of range; the exact minimum is written i8::MIN. The same rule applies to every signed width and avoids context-sensitive token-range exceptions.",
+      "id": "OBL-LIT-002",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "LIT-002"
+    },
+    {
+      "expectation": "Maximal malformed number. Once a decimal digit begins a numeric token, the lexer consumes the maximal adjacent ASCII alphanumeric, underscore, exponent-sign, and syntactically participating decimal-point candidate. A malformed radix digit, separator, suffix, fraction, or exponent reports one L1007 over that complete candidate rather than splitting it into misleading valid tokens.",
+      "id": "OBL-LIT-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "LIT-003"
+    },
+    {
+      "expectation": "Literal recovery and values. Unterminated text and character literals stop before a raw logical line break or at EOF and report L1008 or L1009. Invalid escapes report L1010; a decoded character value containing other than exactly one scalar reports L1011. A numeric magnitude outside u128 or the explicit fixed-width suffix range reports L1012. Malformed literals preserve their original token span and expose no normalized value.",
+      "id": "OBL-LIT-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "LIT-004"
+    },
+    {
+      "expectation": "Defense in depth. LLVM attributes or assumptions such as `nonnull`, `noundef`, alignment, aliasing, lifetime, range, and fast-math are emitted only from established facts. Native conformance combines Core SSA verification, independent semantics, translation validation where supported, differential execution, debug/optimized comparison, optimization-directed fuzzing, and target-specific validation. [R59] [R73] [R74]",
+      "id": "OBL-LLVM-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "LLVM-001"
+    },
+    {
+      "expectation": "Pattern semantics. Patterns test literals and constructors structurally. In `match take x`, `x` moves as a whole and payload bindings own their values.",
+      "id": "OBL-MAT-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-001"
+    },
+    {
+      "expectation": "Constructor qualification. A bare identifier pattern always introduces a binding. Unit/tuple enum constructors in patterns MUST use a syntactically qualified path containing at least one `::`, such as `Option::Some`. Record patterns are disambiguated by `{`, but enum variants still require their declared qualified path during resolution.",
+      "id": "OBL-MAT-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-002"
+    },
+    {
+      "expectation": "Non-consuming match access lifetime. A non-consuming match creates a read access to the scrutinee for each candidate arm. For the selected arm, that access and every affine payload read binding remain active through the guard and the complete arm body, then end before control leaves the arm. A false guard releases that arm’s accesses before the next arm is tested. Such bindings cannot escape or be stored.",
+      "id": "OBL-MAT-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-003"
+    },
+    {
+      "expectation": "Record patterns. Without `..`, a record pattern MUST name every declared field exactly once. A single `..` MAY appear only after all named fields and explicitly ignores every unlisted field. Source field order is irrelevant; checking and witnesses use declaration order. Unknown fields, duplicate fields or bindings, non-final or duplicate `..`, and omission without `..` are rejected before usefulness. This marker does not introduce ranges, slices, array rest, spread, or record update.",
+      "id": "OBL-MAT-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-004"
+    },
+    {
+      "expectation": "Usefulness and witnesses. Valid arms are analyzed top-to-bottom against only earlier valid unguarded rows. T3021 identifies a wholly covered later arm. Final virtual-wildcard usefulness emits T3020 with exactly one deterministic smallest source-shaped missing witness in declaration order. Primary resolution, pattern typing, poison, or limit failure suppresses dependent T3020/T3021 diagnostics. `never` and zero-variant enums are uninhabited: an empty match is exhaustive and every supplied arm is unreachable.",
+      "id": "OBL-MAT-005",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-005"
+    },
+    {
+      "expectation": "Bounded pattern analysis. Pattern depth, usefulness specialization steps, simultaneously live matrix cells, witness nodes, and witnesses per match use generated positive Core-0 limits with checked counters charged before consumption. Exhaustion emits T3007 with stable resource facts, clears partially accepted checked state, and MUST NOT select a semantic result from elapsed time or cancellation.",
+      "id": "OBL-MAT-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "MAT-006"
+    },
+    {
+      "expectation": "No project-wide compiler flag may reinterpret an ordinary owned value as shared mutable state or managed graph storage. Storage and authority differences are explicit in types, regions, capabilities, or elaborated constructs.",
+      "id": "OBL-MEM-ROADMAP-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "MEM-ROADMAP-001"
+    },
+    {
+      "expectation": "Automated or agent-assisted translation MUST first preserve source-observable behavior and declared compatibility before safety lifting, idiomatization, or optimization.",
+      "id": "OBL-MIG-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-001"
+    },
+    {
+      "expectation": "Each supported source-language frontend MUST lower into a versioned Foreign Semantic Graph that records source constructs, evaluation order, types, lifetime and ownership facts, foreign effects, unresolved semantics, and source provenance before ANVL elaboration.",
+      "id": "OBL-MIG-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-002"
+    },
+    {
+      "expectation": "Every translated construct MUST be classified as exact, adapter, checked, foreign, unsafe_obligation, manual_choice, or unsupported. Unsupported or unresolved constructs MUST NOT be silently guessed.",
+      "id": "OBL-MIG-003",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-003"
+    },
+    {
+      "expectation": "Every generated ANVL node, adapter, and boundary MUST retain source span or symbol identity, mapping rule, source and target tool versions, and migration-manifest identity sufficient for audit and rollback.",
+      "id": "OBL-MIG-004",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-004"
+    },
+    {
+      "expectation": "Mechanical translation, compatibility verification, safety lifting, idiomatization, and optimization MUST be separate reviewable stages with separate evidence.",
+      "id": "OBL-MIG-005",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-005"
+    },
+    {
+      "expectation": "A behavior-preservation claim MUST use source-versus-target differential tests or an independent oracle that covers return values, failures, effects, external I/O, explicitly observable resource contracts, and supported target platforms.",
+      "id": "OBL-MIG-006",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-006"
+    },
+    {
+      "expectation": "Mixed-language repositories and incremental module replacement MUST be supported as valid stable adoption states. A complete rewrite MUST NOT be required before a project receives value.",
+      "id": "OBL-MIG-007",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-007"
+    },
+    {
+      "expectation": "Foreign semantics MUST remain explicit at boundaries and MUST NOT silently weaken the guarantees of safe ANVL. Safety may be claimed only after obligations are discharged or guarded by checked adapters.",
+      "id": "OBL-MIG-008",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-008"
+    },
+    {
+      "expectation": "A tool MUST NOT claim lossless round-trip translation unless both directions preserve the defined source and target semantics for the stated subset. Otherwise it reports directional fidelity, retained foreign behavior, and known losses.",
+      "id": "OBL-MIG-009",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-009"
+    },
+    {
+      "expectation": "A migration plan MUST select whole-program, subsystem, or incremental strategy from coupling, test independence, release constraints, platform coverage, and rollback evidence rather than treating one strategy as universally superior.",
+      "id": "OBL-MIG-010",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-010"
+    },
+    {
+      "expectation": "A large migration SHOULD use implementation-language-independent tests, a pilot slice, separate implementer and adversarial-review contexts, and process-level fixes for recurring defect classes.",
+      "id": "OBL-MIG-011",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-011"
+    },
+    {
+      "expectation": "A source-language feature that would force pervasive foreign semantics into the ANVL core MUST remain in an explicit interop domain, foreign type, or adapter unless separately admitted through the language-design process.",
+      "id": "OBL-MIG-012",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MIG-012"
+    },
+    {
+      "expectation": "A configuration that changes observable semantics MUST be represented in source types, effects, contracts, an explicit artifact contract, or a distinct edition. It MUST NOT be an unrecorded command-line preference.",
+      "id": "OBL-MODE-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MODE-001"
+    },
+    {
+      "expectation": "Every package artifact MUST record edition, profile, capabilities, target descriptor, backend, assurance policy, semantic options, compiler version, and dependency lock hash.",
+      "id": "OBL-MODE-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MODE-002"
+    },
+    {
+      "expectation": "Profiles MUST be monotonic restrictions or capability selections over the language constitution. They MUST NOT permit null references, safe undefined behavior, forged authority, or untracked semantic weakening.",
+      "id": "OBL-MODE-003",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MODE-003"
+    },
+    {
+      "expectation": "Curated additive capabilities. Package capabilities SHOULD be additive and monotonic. Mutually exclusive runtime models require an explicit profile/component boundary and cannot be an arbitrary dependency feature combination. [R95]",
+      "id": "OBL-MODE-004",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "MODE-004"
+    },
+    {
+      "expectation": "Module declaration. A file MAY begin with one module declaration. If present, its path MUST equal the module path assigned by the build graph. Module segments use lowercase ASCII identifiers in Core-0 project metadata even though local identifiers may use Unicode.",
+      "id": "OBL-NAM-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-001"
+    },
+    {
+      "expectation": "Explicit imports. use declarations import named symbols. Grouped imports are allowed. Wildcard imports are absent. An imported local name may be changed with as.",
+      "id": "OBL-NAM-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-002"
+    },
+    {
+      "expectation": "Visibility. Declarations are private to their module unless prefixed pub. A pub use re-exports an imported symbol.",
+      "id": "OBL-NAM-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-003"
+    },
+    {
+      "expectation": "No overloading. A scope contains at most one symbol for a given normalized name. Functions are not overloaded by argument type, arity, effect set, or generic count in Core-0.",
+      "id": "OBL-NAM-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-004"
+    },
+    {
+      "expectation": "No active-path shadowing. A new local binding MUST NOT reuse a name visible on its active lexical path. Separate match arms may reuse a binding name because their scopes do not overlap. The compiler emits N2002 and proposes a distinct name.",
+      "id": "OBL-NAM-005",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-005"
+    },
+    {
+      "expectation": "Explicit module graph. Core-0 resolution consumes a finite declared graph and MUST NOT discover modules from the filesystem, environment, network, or source order. Each graph entry has a nonempty package_id without U+0000, one package-local canonical module path, and exactly one build-accepted source file; the pair `(package_id, module_path)` MUST be unique. `package_id` denotes the exact immutable authorized package instance, separate from source-local aliases and package lineage. A canonical module path is one or more lowercase ASCII identifier segments separated by `::`; a present module declaration MUST match it. Invalid graph metadata or a deterministic graph limit fails resolution without a partial graph. Multiple-file module fragments require a future governed rule.",
+      "id": "OBL-NAM-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-006"
+    },
+    {
+      "expectation": "Deterministic import resolution. Declarations are collected before imports. Every use path is absolute in the declared graph: for an ungrouped use the final segment names the symbol and preceding segments name its package-local module path; a grouped use prefix names that path and each item names one symbol. The module path first selects the matching module in the importing package instance. Until the separately governed source-local dependency-alias layer replaces this compatibility bridge, absence of that local module selects a different package instance only when exactly one graph entry has the requested module path; zero or multiple external candidates are unresolved and MUST NOT bind by graph order. A one-segment ungrouped use has no module prefix and is unresolved. Public re-export chains resolve to a deterministic fixed point and retain the original declaration's symbol_id. Cycles without a reachable declaration are unresolved. Graph-entry order MUST NOT affect any output. On build-accepted graphs, semantic symbol IDs, bindings, and exports MUST be independent of declaration and import order; source spans remain tied to their actual text, and diagnostics are canonically sorted.",
+      "id": "OBL-NAM-007",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-007"
+    },
+    {
+      "expectation": "Import conflicts and access. A private declaration is accessible only from its defining module and MUST NOT be exposed by an import or public re-export from another module. Two imports that bind the same NFC-normalized local name emit N2003 even if they target the same declaration. A local declaration conflicting with an imported name, or two declarations with the same normalized name, emits N2002. Missing modules, symbols, and ungrounded re-export cycles emit N2001; a declared/assigned module mismatch emits N2004; private access emits N2005.",
+      "id": "OBL-NAM-008",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-008"
+    },
+    {
+      "expectation": "Scoped identifier security. NFC remains the only identifier-identity transformation. When distinct NFC-normalized declaration names in one module scope have the same Unicode 17.0.0 UTS #39 internal skeleton, resolution emits N2006 as a warning and does not alias or reject either name. The internal skeleton is NFD, removal of Default_Ignorable_Code_Point, the Unicode 17.0.0 `confusables.txt` MA mapping per scalar, then NFD. Script mixing alone does not warn. This Stage-0 same-scope check is intentionally not a claim of full bidi-skeleton or UTS #55 source-security conformance. The exact Unicode data files are normative hashed authority assets.",
+      "id": "OBL-NAM-009",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "NAM-009"
+    },
+    {
+      "expectation": "Exact operator authority. Operand families, result types, evaluation order, short-circuiting, const eligibility, and failure behavior are defined only by `spec/operators.json` and the rules above.",
+      "id": "OBL-OP-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OP-001"
+    },
+    {
+      "expectation": "No implicit operator conversion. Binary operators require the exact operand relationship named by the registry. A potentially representable literal may use contextual typing; an already typed value is never widened or coerced.",
+      "id": "OBL-OP-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OP-002"
+    },
+    {
+      "expectation": "Structural equality. Aggregate equality is available only when every stored component is equality-comparable. It follows declaration/index order and has no hidden allocation or user dispatch.",
+      "id": "OBL-OP-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OP-003"
+    },
+    {
+      "expectation": "Unsupported operations. An operator/type combination outside the registry is rejected with T3040. When the sole problem is an unavailable implicit numeric conversion, T3003 remains the primary diagnostic.",
+      "id": "OBL-OP-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OP-004"
+    },
+    {
+      "expectation": "Every transformation MUST state legality conditions, semantic assumptions, effects on analyses, target requirements, and a counterexample-oriented test plan.",
+      "id": "OBL-OPT-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "OPT-001"
+    },
+    {
+      "expectation": "Performance measurements select among semantically valid candidates. They never establish validity.",
+      "id": "OBL-OPT-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "OPT-002"
+    },
+    {
+      "expectation": "Correlated agreement is insufficient. Source, SSA, and backend implementations that share one erroneous semantic helper do not count as independent evidence. Oracle provenance, implementation language/tool, assumptions, and overlap are recorded.",
+      "id": "OBL-ORACLE-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "ORACLE-001"
+    },
+    {
+      "expectation": "Copy derivation. unit, bool, integer, floating, char, and never are Copy. Tuples, fixed arrays, structs, and enums are Copy exactly when every stored component is Copy. text, Box<T>, and any aggregate containing them are affine. Type aliases do not change Copy status. An unconstrained generic type is potentially affine in its generic body; the concrete instantiation decides Copy status at the call site. Recursive classification fails closed within the declared type-depth and checking-operation limits.",
+      "id": "OBL-OWN-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OWN-001"
+    },
+    {
+      "expectation": "Use of Copy values. Reading a Copy place produces a copy and leaves the place initialized. A compiler MAY optimize the physical copy but MUST preserve value behavior. This ordinary value production does not shorten a parameter-mode `read` access established under ACC-002 and ACC-003.",
+      "id": "OBL-OWN-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OWN-002"
+    },
+    {
+      "expectation": "Taking affine values. A named affine root in an owning position requires `take`; a fresh temporary transfers without a marker. Owning positions are binding initializers, assignment right-hand sides, returns, value-carrying `break`, `take`-parameter arguments, stored aggregate or variant fields, and by-value affine pattern bindings. Read and default-parameter arguments, operators, conditions, indices, projection tests, and non-consuming patterns do not transfer. After `take`, the root is uninitialized until reassigned if it is a `var`. Reading, taking, or dropping an uninitialized place is O4001; omitting the required marker is O4002.",
+      "id": "OBL-OWN-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OWN-003"
+    },
+    {
+      "expectation": "No partial moves. `take` may name an entire local, parameter owned by `take`, or complete aggregate place. It MUST NOT move one field or indexed element from an aggregate in Core-0; that is O4006 and leaves the root unchanged. A consuming match transfers the aggregate as a whole into a private match temporary before pattern tests. Failed patterns and guards consume no components; only the selected arm receives by-value bindings, and the temporary retains any unbound remainder for cleanup.",
+      "id": "OBL-OWN-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OWN-004"
+    },
+    {
+      "expectation": "take on Copy values. take is valid for a Copy place and produces an ordinary copy while leaving the place initialized. This permits one generic body to express ownership transfer for both Copy and affine instantiations without specialization.",
+      "id": "OBL-OWN-005",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "OWN-005"
+    },
+    {
+      "expectation": "Unwinding. `panic` stops normal evaluation, creates structured `PanicInfo`, and unwinds to the host boundary. Every completed live affine local is dropped exactly once; partially initialized aggregates drop completed fields in reverse initialization order. Host ResourceAbort is separate and makes no unwinding promise.",
+      "id": "OBL-PAN-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "PAN-001"
+    },
+    {
+      "expectation": "Explicit abrupt control. The primary interpreter represents panic, return, break, continue, incomplete evaluation, invalid input, and resource abort as explicit machine state. Rust panic and Rust stack unwinding do not implement Core-0 control. Panic unwinds explicit frames and cleanup entries in reverse completion order; `ResourceAbort` does not promise or report that cleanup.",
+      "id": "OBL-PAN-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "PAN-002"
+    },
+    {
+      "expectation": "Full-fidelity recovery. A parser MUST produce a navigable immutable full-fidelity tree for valid, invalid, and incomplete source. Missing-token and error nodes are permitted in analysis trees; build mode rejects every missing or recovered node.",
+      "id": "OBL-PAR-001",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-001"
+    },
+    {
+      "expectation": "Precedence and associativity. The table and normative EBNF jointly define parsing. Postfix forms bind tighter than prefix forms; prefix forms nest right-to-left; ordinary binary operators are left-associative.",
+      "id": "OBL-PAR-002",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-002"
+    },
+    {
+      "expectation": "Control-head brace disambiguation. In the unparenthesized condition or scrutinee of `if`, `while`, or `match`, a left brace following a path begins the body or arm list rather than a record initializer. A record value in that position MUST be parenthesized.",
+      "id": "OBL-PAR-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-003"
+    },
+    {
+      "expectation": "Bounded deterministic recovery. Analysis recovery MUST use declared deterministic operation and node budgets, deterministic tie-breaking, guaranteed forward progress, grammar-specific synchronization, and a fallback error node. A caller MAY additionally impose a wall-clock deadline or cancellation, but that aborts the invocation without an authoritative recovered tree; elapsed time MUST NOT change a completed conformance result. Recovery MUST NOT claim globally minimum edit distance. When a deterministic budget limits recovery, the analysis result reports `complete: false` and emits P1103.",
+      "id": "OBL-PAR-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-004"
+    },
+    {
+      "expectation": "Nested generic close. Under maximal-munch lexing, while closing type arguments the parser MUST contextually decompose one `>>` lexical token into two ordered `>` syntax-token leaves with exact one-byte text. No other compound punctuation is contextually decomposed; whitespace is required where another compound spelling would otherwise be formed.",
+      "id": "OBL-PAR-005",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-005"
+    },
+    {
+      "expectation": "Reuse-aware incremental reparse. Given a complete prior lossless parse and one replacement edit whose endpoints are UTF-8 scalar boundaries, incremental reparse MUST produce the same new source, diagnostics, completeness, build acceptance, and non-trivia syntax structure as a clean parse under the same authority and deterministic limits. It MUST reuse every maximal prior green subtree wholly outside the edit that maps to an exact structurally equivalent kind-and-text match in the new tree, and MUST report non-overlapping reused-node and reused-byte counts. Stage-0 MAY clean-parse before grafting reusable subtrees and therefore makes no sublinear latency claim; region-incremental lexing or parsing requires representative editor-workload evidence.",
+      "id": "OBL-PAR-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "PAR-006"
+    },
+    {
+      "expectation": "Preconditions. Every operation names an exact document version, generation, content hash, byte length, target node identity and kind, node-content hash, UTF-8 byte range, and original-byte hash. Semantic anchors additionally match compiler provenance; syntax anchors are limited to exact sealed typed-hole nodes. A stale, ambiguous, recovered, incomplete, out-of-range, or mismatched anchor rejects before candidate construction and never falls back to text search.",
+      "id": "OBL-PAT-001",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "PAT-001"
+    },
+    {
+      "expectation": "Atomicity. All non-overlapping operations in one proposal first construct and completely validate one isolated candidate. The M1E-003 bootstrap applies only to one open in-memory document and performs exactly one version-and-generation transition after every precondition, response bound, validation receipt, and external approval check succeeds; any failure preserves the exact pre-state. Broader workspace transactions and rename are deferred until separately specified.",
+      "id": "OBL-PAT-002",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "PAT-002"
+    },
+    {
+      "expectation": "Security. The deterministic service derives capability requirements from the checked candidate and compares them exactly with the proposal. Application requires a separately configured trusted host and an externally issued grant whose issuer, approver, subject, audience, resource, actions, scope, policy, generation interval, lineage, attenuation, and revocation epoch all match current authority. The proposer cannot self-authorize, unknown mappings fail closed, and the default command-line service has no application authority. Core-0 patches cannot introduce deferred features.",
+      "id": "OBL-PAT-003",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "PAT-003"
+    },
+    {
+      "expectation": "The meaning of safe source and Core SSA MUST NOT depend on compiler host, native byte order, object format, or backend, except where an explicit target-dependent operation is named.",
+      "id": "OBL-PORT-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "PORT-001"
+    },
+    {
+      "expectation": "Every emitted artifact MUST name a versioned target descriptor and the semantic configuration under which it was built.",
+      "id": "OBL-PORT-002",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "PORT-002"
+    },
+    {
+      "expectation": "The standard library MUST distinguish language text from operating-system strings, paths, and arbitrary bytes. Conversions that can fail are explicit and return Result.",
+      "id": "OBL-PORT-005",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "PORT-005"
+    },
+    {
+      "expectation": "Prelude authority. Signatures, effects, ownership modes, panic cases, resource-abort cases, constants, and intrinsic names in `spec/prelude.json` are normative. Additional libraries are not implicitly in scope and cannot alter Core-0 operator behavior.",
+      "id": "OBL-PRE-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "PRE-001"
+    },
+    {
+      "expectation": "Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.4 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority.",
+      "id": "OBL-PRO-001",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "PRO-001"
+    },
+    {
+      "expectation": "Bounded sufficient slices. `anvl/slice` returns a deterministic sufficient slice under explicit node, byte, operation, and response budgets, not a theoretically smallest slice. Responses carry an exact `complete`, `approximate`, or `budget_limited` status, included roots, explicit omissions, and `minimality: not_claimed`. `complete_only` rejects any omitted dependency. Final patch validation always uses complete compiler state.",
+      "id": "OBL-PRO-002",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "PRO-002"
+    },
+    {
+      "expectation": "Bounded staged proofs. Every reference program MUST declare a useful vertical slice, prerequisites, non-goals, comparison class, and expansion gate. A proof program MUST NOT make an unreached later workstream a dependency of an earlier language milestone.",
+      "id": "OBL-PROOF-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-001"
+    },
+    {
+      "expectation": "Fair comparison. Comparable correctness or conformance workloads, targets, hardware, configurations, dependencies, warmup, measurement method, and tuning budgets MUST be fixed and published before optimization claims; baseline defects or incompatible semantics are reported rather than scored as ANVL wins.",
+      "id": "OBL-PROOF-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-002"
+    },
+    {
+      "expectation": "Correctness before performance. A reference program MUST pass its declared functional, adversarial, security, durability, recovery, and resource gates before speed, memory, size, energy, portability, or productivity results are promoted.",
+      "id": "OBL-PROOF-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-003"
+    },
+    {
+      "expectation": "Whole-system evidence. Each proof reports human and agent effort, verified-change efficiency, compiler time and peak memory, runtime speed and memory, startup, artifact/package size, dependencies and supply-chain state, portability, security findings, failed candidates, and reproducibility where applicable.",
+      "id": "OBL-PROOF-004",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-004"
+    },
+    {
+      "expectation": "Evidence-driven repair. Proof-program findings MUST be classified as implementation, library, target, runtime/backend, language, domain, or suitability issues and addressed through the narrowest governed layer. No proof program may silently redefine source semantics or force a domain feature into the core.",
+      "id": "OBL-PROOF-005",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "PROOF-005"
+    },
+    {
+      "expectation": "Strict provenance default. Future pointer types carry provenance/authority distinct from an integer address. `Address` is not dereferenceable; address-to-pointer construction requires a provenance-bearing operation or an explicit exposed-provenance/MMIO capability. [R94]",
+      "id": "OBL-PROV-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "PROV-001"
+    },
+    {
+      "expectation": "A release build MUST publish hashes and provenance sufficient to reproduce the artifact from source, toolchain, target, lockfile, configuration, and declared environment.",
+      "id": "OBL-REPRO-001",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "REPRO-001"
+    },
+    {
+      "expectation": "Design proposals MUST identify evidence class, date, scope, assumptions, conflicts, and whether the result has been independently reproduced or adopted in production.",
+      "id": "OBL-RESEARCH-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "RESEARCH-001"
+    },
+    {
+      "expectation": "Time-sensitive implementation facts MUST be rechecked when a proposal is executed. The reference list records the basis date, not a promise that external projects remain unchanged.",
+      "id": "OBL-RESEARCH-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "RESEARCH-002"
+    },
+    {
+      "expectation": "Before a difficult-to-reverse frontier is promoted, its research MUST search relevant historical and adjacent disciplines as well as current leaders, and record the original problem, why each recovered candidate was limited, material conditions that changed, enduring mechanism, ANVL conflicts, conservative baseline, owner and earliest gate, falsifiable success evidence, and kill or reopen criterion. Historical importance, novelty, agent enthusiasm, or precedent MUST NOT grant semantic or operational authority.",
+      "id": "OBL-RESEARCH-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "RESEARCH-003"
+    },
+    {
+      "expectation": "A later workstream may prototype early, but it cannot become a release dependency before its declared prerequisites and semantic gates pass.",
+      "id": "OBL-ROADMAP-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "ROADMAP-001"
+    },
+    {
+      "expectation": "Runtime services MUST expose versioned contracts and be replaceable only when the replacement preserves those contracts for the selected profile and target.",
+      "id": "OBL-RUNTIME-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "RUNTIME-001"
+    },
+    {
+      "expectation": "Fail-closed authority schemas. Unknown fields or enum values in authority-bearing semantic, patch, capability, target, package, and execution records MUST be rejected unless a negotiated schema version explicitly defines them.",
+      "id": "OBL-SCHEMA-001",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "SCHEMA-001"
+    },
+    {
+      "expectation": "Debug format. JSON is the readable representation and uses JSON Schema Draft 2020-12. Presentation-only diagnostic extensions may be ignored only after capability negotiation.",
+      "id": "OBL-SER-001",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SER-001"
+    },
+    {
+      "expectation": "Compact format. Deterministic CBOR is the compact transport/cache representation. Definite lengths, preferred integer encodings, deterministic map ordering, normalized text, and schema-version tags are mandatory.",
+      "id": "OBL-SER-002",
+      "kind": "property",
+      "milestone": "M4+",
+      "rule_id": "SER-002"
+    },
+    {
+      "expectation": "No semantic null. External envelopes may use format-level null where required, but language values encode explicit `Option` variants; omitted optional protocol fields are preferred.",
+      "id": "OBL-SER-003",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SER-003"
+    },
+    {
+      "expectation": "Fail closed for authority. Semantic nodes, patches, target/capability records, executable manifests, and package metadata reject unknown semantic fields and unknown enum values unless the negotiated schema explicitly defines them.",
+      "id": "OBL-SER-004",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SER-004"
+    },
+    {
+      "expectation": "Encoding. A source file MUST be UTF-8 without a byte-order mark. A compiler MUST reject an invalid byte sequence before tokenization and report L1001 with the offending byte range. A leading UTF-8 byte-order mark MUST be rejected before tokenization as L1003 over bytes 0..3.",
+      "id": "OBL-SRC-001",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-001"
+    },
+    {
+      "expectation": "Line endings. LF and CRLF are accepted and normalized to a logical line break for source locations. A bare CR is accepted as a line break and MUST produce portability warning L1004 over the CR byte.",
+      "id": "OBL-SRC-002",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-002"
+    },
+    {
+      "expectation": "Identifiers. Core-0 pins Unicode 17.0.0. An identifier starts with XID_Start or `_`, continues with XID_Continue, is normalized to NFC for identity, preserves its original spelling for display, and excludes reserved words after normalization. A standalone `_` is the wildcard token, not an identifier. Bidirectional controls U+061C, U+200E..U+200F, U+202A..U+202E, and U+2066..U+2069 are forbidden outside text literals and comments as L1002. Confusable and mixed-script security analysis is performed when declarations enter a symbol scope, where comparisons are actionable, rather than by the lexer in isolation. Under the Stage-0 NAM-009 profile, script mixing warns only when distinct normalized names are confusable; script plurality alone does not warn. [R46] [R119] [R121]",
+      "id": "OBL-SRC-003",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-003"
+    },
+    {
+      "expectation": "Whitespace and separators. Horizontal trivia is U+0009 TAB or U+0020 SPACE. Logical line-break trivia is LF, CRLF, or bare CR under SRC-002. Other control or spacing characters are not implicit separators and produce L1005 unless they are inside a text literal or comment. Core-0 never inserts semicolons. Every statement production that ends in a semicolon requires the source token.",
+      "id": "OBL-SRC-004",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-004"
+    },
+    {
+      "expectation": "Comments. Line comments begin with `//` and continue to but do not include the logical line end. Block comments use `/* ... */` and nest. `///` is documentation-line trivia unless followed by `/`; `/**` is documentation-block trivia unless followed by `*`. All other line and block comments are ordinary comment trivia. Documentation comments remain byte-preserved and have no Core-0 semantic effect. An unterminated block comment consumes through EOF and reports L1006.",
+      "id": "OBL-SRC-005",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-005"
+    },
+    {
+      "expectation": "Keywords. The reserved words are: module, use, as, pub, struct, enum, type, const, fn, let, var, read, inout, take, if, else, match, loop, while, break, continue, return, requires, ensures, assert, panic, true, false. The spellings null, undefined, and nil are recognized solely to produce T3011 rather than an unresolved-name cascade.",
+      "id": "OBL-SRC-006",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-006"
+    },
+    {
+      "expectation": "Source coordinates. Source bytes MUST be preserved unchanged. Machine spans are zero-based, half-open raw-source byte ranges [start, end), and byte offsets are authoritative. For valid UTF-8, positions MUST fall on a Unicode-scalar boundary or EOF; machine line and Unicode-scalar column indexes are zero-based, while human-facing renderers display them one-based. Empty input begins at line 0, column 0. At an offset, the line is the count of complete preceding logical line breaks and the column is the scalar count since the preceding break; CRLF completes one break only after LF. Invalid UTF-8 is rejected before this derived mapping: L1001 begins after the longest valid prefix and covers the first offending byte, except that a structurally valid scalar prefix truncated only by EOF covers all remaining bytes.",
+      "id": "OBL-SRC-007",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-007"
+    },
+    {
+      "expectation": "Lexical products. `spec/lexical.json` is the closed authority for token kinds, trivia kinds, spellings, longest-match precedence, literal normalization, and lexical diagnostic recovery. Every accepted source byte belongs to exactly one nonempty token or trivia span; the zero-width EOF token is last. Concatenating non-EOF spans MUST reproduce the original source byte-for-byte.",
+      "id": "OBL-SRC-008",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-008"
+    },
+    {
+      "expectation": "Deterministic lexical recovery. A malformed number, text literal, character literal, escape, comment, or source character produces the stable diagnostic defined by the lexical registry and a byte-preserving lexical item. Recovery is deterministic, consumes at least one Unicode scalar or reaches EOF on every step, and does not reinterpret a malformed prefix differently in build and analysis modes.",
+      "id": "OBL-SRC-009",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-009"
+    },
+    {
+      "expectation": "Unicode lexical authority. XID recognition and NFC normalization use Unicode 17.0.0. The authority pins the official `DerivedCoreProperties.txt` and `NormalizationTest.txt` URLs, byte lengths, and SHA-256 hashes. An implementation dependency that supplies these semantics MUST expose the same Unicode version; changing the accepted identifier set is a governed compatibility change. [R119] [R120] [R122] [R123]",
+      "id": "OBL-SRC-010",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-010"
+    },
+    {
+      "expectation": "Lexical resource bound. A lexer invocation declares a maximum accepted source-byte count. Exceeding it emits L1013, marks the result incomplete, and represents the entire source as one error token without tokenizing it. Within the bound, item count is at most source bytes plus EOF, block-comment depth is at most half the source bytes, and scanning uses linear forward progress.",
+      "id": "OBL-SRC-011",
+      "kind": "property",
+      "milestone": "M1A",
+      "rule_id": "SRC-011"
+    },
+    {
+      "expectation": "Structure. A function contains typed basic blocks. Blocks have typed parameters. Instructions produce typed SSA values. Terminators are return, jump, branch, switch, or panic.",
+      "id": "OBL-SSA-001",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SSA-001"
+    },
+    {
+      "expectation": "Explicit operations. Copies, moves, drops, checked integer operations, bounds checks, allocations, host effects, contract checks, and panic edges are explicit operations. Effectful operations retain source node IDs.",
+      "id": "OBL-SSA-002",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SSA-002"
+    },
+    {
+      "expectation": "Verification. The SSA verifier checks dominance, unique definitions, operand/result types, block-argument arity, ownership state, drop completeness, effect declarations, and terminator completeness before interpretation or code generation.",
+      "id": "OBL-SSA-003",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SSA-003"
+    },
+    {
+      "expectation": "Lowering correctness gate. For each conformance program, source interpretation and SSA interpretation must produce the same value or PanicInfo and the same ordered host-effect trace. Optimization begins only after this equivalence gate passes.",
+      "id": "OBL-SSA-004",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "SSA-004"
+    },
+    {
+      "expectation": "Explicit stabilization contract. A subsystem described as self-stabilizing, convergent, self-healing, or automatically recoverable MUST name its legitimate operational and safe-degraded states, authoritative and reconstructible state, included and excluded fault span, scheduling and quiescence assumptions, and the milestone that owns executable evidence.",
+      "id": "OBL-STAB-001",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-001"
+    },
+    {
+      "expectation": "Convergence and closure. From every state in the declared fault span, the subsystem MUST reach a named legitimate state within a stated operation or resource bound, or enter explicit fail-closed quarantine; every permitted transition from a legitimate state MUST preserve its invariants. Wall-clock liveness claims require separately evidenced resource and scheduling assumptions.",
+      "id": "OBL-STAB-002",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-002"
+    },
+    {
+      "expectation": "Authority and cascade boundary. Recovery MUST NOT synthesize or widen source, semantic truth, capabilities, approval, identity, keys, or external-effect success. Replay and compensation MUST be idempotent or explicitly deduplicated, recovery MUST use ordinary validators, and retry, restart, repair, and compensation cascades MUST have scoped blast radii and hard bounds.",
+      "id": "OBL-STAB-003",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-003"
+    },
+    {
+      "expectation": "Executable recovery evidence. Before promotion, fault injection MUST cover every included fault class, convergence transition, closure invariant, quarantine path, restart/replay path, cascade bound, and an adversarial mutation for authority creation; exclusions and unsupported recovery states remain observable in schemas, diagnostics, runbooks, and claims.",
+      "id": "OBL-STAB-004",
+      "kind": "protocol",
+      "milestone": "M1E",
+      "rule_id": "STAB-004"
+    },
+    {
+      "expectation": "Provenance plus secure distribution. Reproducible/SLSA provenance does not replace repository compromise resistance; public package clients verify both artifact provenance and TUF-style update metadata.",
+      "id": "OBL-SUPPLY-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "SUPPLY-001"
+    },
+    {
+      "expectation": "Threshold and role separation. Root trust uses offline threshold keys; online timestamp/snapshot/targets roles have limited authority, expiry, rotation, and delegated scope. A single ordinary online key must not authorize arbitrary permanent package replacement.",
+      "id": "OBL-SUPPLY-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "SUPPLY-002"
+    },
+    {
+      "expectation": "Human-readable and machine-readable output MUST derive from the same diagnostic, test, build, benchmark, and package records.",
+      "id": "OBL-TOOL-001",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "TOOL-001"
+    },
+    {
+      "expectation": "Every command used by automation MUST support deterministic exit codes, structured output, version negotiation, and a no-color/noninteractive mode.",
+      "id": "OBL-TOOL-002",
+      "kind": "policy",
+      "milestone": "ongoing",
+      "rule_id": "TOOL-002"
+    },
+    {
+      "expectation": "Materialized semantics. A dependency-free typed arena with checked indexes is the production boundary. Every expression node records its canonical type, closed effects, value category, access transition, ordered children, and provenance. Every name reference records symbol_id. Every implicit operation—copy, move, drop, replacement drop, checked arithmetic or indexing, Option/Result propagation, contract check, and allocation boundary—is represented explicitly.",
+      "id": "OBL-TSG-001",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-001"
+    },
+    {
+      "expectation": "Error-tolerant semantics. Analysis may produce typed error and hole nodes with partial constraints and `complete = false`. A build graph contains only the closed executable kind set and `complete = true`. An incomplete or limit-exhausted analysis cannot convert to a build graph or publish a build digest, interface fingerprint, executable artifact, or applying transaction.",
+      "id": "OBL-TSG-002",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-002"
+    },
+    {
+      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.2` projection is executable. Core-SSA remains reserved and rejected until M1D.",
+      "id": "OBL-TSG-003",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-003"
+    },
+    {
+      "expectation": "Content hashes and exact subjects. `content_hash` follows HASH-001 over kind, resolved symbols, explicit/inferred properties, and ordered child hashes. Exact declaration subjects additionally bind exact TSG-005 symbol identity, declaration kind, canonical checked signature/body facts, and dependency subjects. Recursive definitions use dependency-first strongly connected components whose members are sorted by symbol_id, whose internal references use checked local ordinals, and whose external references use exact descriptors. Rename or move creates a new exact subject; separately validated successor evidence may record lineage but never equality, compatibility, or authority. Session IDs, source coordinates, provenance, trivia, diagnostics, and document version are excluded.",
+      "id": "OBL-TSG-004",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-004"
+    },
+    {
+      "expectation": "Symbol identifiers. symbol_id is `s:sha256:` followed by lowercase hexadecimal SHA-256 of the UTF-8 fields package_id, canonical module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity, in that order, joined by exactly four U+0000 bytes with no leading or trailing separator. declaration_kind is exactly `struct`, `enum`, `type`, `const`, or `fn`; generic_arity is canonical unsigned ASCII decimal with no leading zero except `0`. A rename, move, kind change, package change, or arity change creates a new symbol_id. An import alias or public re-export retains the target declaration's identifier.",
+      "id": "OBL-TSG-005",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-005"
+    },
+    {
+      "expectation": "Closed executable projection. `anvl-tsg-exec/0.2` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order.",
+      "id": "OBL-TSG-006",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "TSG-006"
+    },
+    {
+      "expectation": "Rule obligations. Every normative rule has one or more machine-readable conformance obligations classified as acceptance, rejection/diagnostic, execution, schema, protocol, property, security/policy, review, or formal proof. M1 completion requires every applicable obligation to be implemented.",
+      "id": "OBL-TST-001",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "TST-001"
+    },
+    {
+      "expectation": "Negative programs are normative. Accepting a required-rejection program is non-conforming even if execution appears safe. Stable diagnostic code and primary cause are conformance data; exact English prose is not.",
+      "id": "OBL-TST-002",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "TST-002"
+    },
+    {
+      "expectation": "Differential execution. Executable tests run through the primary source interpreter and Core SSA interpreter. The independent oracle and later backends join the comparison at their milestone gates. Results compare value/PanicInfo, host-effect trace, `inout` outputs, and explicit fallible-allocation responses.",
+      "id": "OBL-TST-003",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "TST-003"
+    },
+    {
+      "expectation": "Fuzzing quality. Parser and semantic fuzzing must report grammar/rule coverage, feature combinations, ownership/access state transitions, diagnostic origins, unique internal paths, mutation score where practical, and minimized regressions. Raw case count alone is not an exit criterion.",
+      "id": "OBL-TST-004",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "TST-004"
+    },
+    {
+      "expectation": "Metamorphic properties. Required staged properties include formatter idempotence and parse-print-parse syntax equivalence at M1A; typed semantic and execution equivalence join once their authoritative oracles exist. Later applicable properties include alpha-renaming, dead pure-let insertion, source/SSA agreement, optimization-level agreement, and baseline/specialized target agreement. A milestone MUST NOT claim an equivalence whose observations are not yet implemented.",
+      "id": "OBL-TST-005",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "TST-005"
+    },
+    {
+      "expectation": "Feature-sensitive and semantic-path coverage. Test generation SHOULD target intended semantic rules and rare feature interactions, not merely syntactic variety. Coverage reports identify untested rule branches and optimizer/backend assumptions. [R101] [R102]",
+      "id": "OBL-TST-006",
+      "kind": "schema",
+      "milestone": "M0",
+      "rule_id": "TST-006"
+    },
+    {
+      "expectation": "An autotuning run MUST state objective, constraints, workloads, target, measurement method, search budget, seed, and stopping rule.",
+      "id": "OBL-TUNE-001",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "TUNE-001"
+    },
+    {
+      "expectation": "A selected tuning result MUST be replayable without rerunning search and MUST retain a compatible validated fallback unless the artifact explicitly requires stronger features.",
+      "id": "OBL-TUNE-002",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "TUNE-002"
+    },
+    {
+      "expectation": "Autotuning MUST NOT silently weaken arithmetic, floating-point, panic, effect, ownership, contract, or safety semantics.",
+      "id": "OBL-TUNE-003",
+      "kind": "review",
+      "milestone": "ongoing",
+      "rule_id": "TUNE-003"
+    },
+    {
+      "expectation": "Text validity. text is a sequence of Unicode scalar values with a canonical UTF-8 storage representation. Invalid UTF-8 can inhabit byte arrays but not text.",
+      "id": "OBL-TXT-001",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "TXT-001"
+    },
+    {
+      "expectation": "No ambiguous indexing. text does not implement the integer index operator. The Core-0 prelude exposes text::byte_len, text::scalar_count, and text::scalar_at(read text, usize) -> Option<char>. General variable-length byte collections and UTF-8 conversion APIs are deferred.",
+      "id": "OBL-TXT-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "TXT-002"
+    },
+    {
+      "expectation": "Non-nullability. A value of type T is always a valid T. There is no null, nil, undefined, nullable reference, platform type, or force-unwrap operator. Absence is Option<T>. This follows the sound non-null-by-default direction used by modern null-safe systems. [R45]",
+      "id": "OBL-TYP-001",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-001"
+    },
+    {
+      "expectation": "No implicit conversions. The compiler MUST NOT insert numeric widening, narrowing, signedness conversion, float/integer conversion, text/number conversion, bool conversion, or user-defined conversion. Contextual typing of a literal is not a conversion and succeeds only when the mathematical literal is representable.",
+      "id": "OBL-TYP-002",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-002"
+    },
+    {
+      "expectation": "No general subtyping. Type equality is nominal for structs/enums and structural for tuples, arrays, functions, and primitives. never is the only bottom type. Effect-set inclusion is checked separately and is not value subtyping.",
+      "id": "OBL-TYP-003",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-003"
+    },
+    {
+      "expectation": "Recursive types. A nominal type is rejected when its storage graph contains itself without crossing Box<T>. Option<T> and Result<T,E> do not create indirection by themselves.",
+      "id": "OBL-TYP-004",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-004"
+    },
+    {
+      "expectation": "Public boundary explicitness. Every function parameter and return type is explicit. Omitted, explicit empty, and explicit nonempty effect clauses are distinct source states. A public function MUST include an effect clause, including !{} for no observable effects; omission reports E5003 `missing_public_clause`. Private functions MAY omit the clause and receive an inferred closed set. Unknown and duplicate effect names report E5003 before canonical closed-set creation.",
+      "id": "OBL-TYP-005",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-005"
+    },
+    {
+      "expectation": "Checked-type separation. A build-eligible `CanonicalType` is immutable and complete and contains only primitive types, stable-symbol nominal types with invariant arguments, structural tuples, fixed arrays, structural functions, and declaration-ordinal type parameters. Invocation-local inference variables, typed-hole obligations, diagnostic-backed error poison, interners, caches, source aliases, and allocation identity are distinct categories and MUST NOT be representable as canonical checked types.",
+      "id": "OBL-TYP-006",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-006"
+    },
+    {
+      "expectation": "Canonical type identity. Version 1 canonical type bytes are UTF-8 JSON arrays with no insignificant whitespace: `[\"primitive\",name]`, `[\"nominal\",symbol_id,[arguments...]]`, `[\"tuple\",[elements...]]`, `[\"array\",element,length_decimal_string]`, `[\"function\",[[mode,type]...],result,[effects...]]`, and `[\"parameter\",declaration_ordinal_decimal_string]`. Array lengths and parameter ordinals use canonical unsigned decimal without leading zeroes except zero; effects are exact lowercase names, deduplicated, and sorted. The lowercase type identity is SHA-256 over `UTF8(\"anvl:type:1\") || 0x00 || canonical_bytes`. This is a checked-type identity, not a stable binary ABI or complete public-interface format.",
+      "id": "OBL-TYP-007",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-007"
+    },
+    {
+      "expectation": "Bounded checking. Every type operation receives positive caller-declared maxima for canonical type depth, checking operations, simultaneously live inference variables, gathered generic evidence, emitted diagnostics, explanation operations, and response bytes. Counters use checked arithmetic. Exhaustion emits T3007 and publishes no canonical module or partially build-accepted result; elapsed wall time and cancellation may abort but MUST NOT choose a semantic outcome. Default values are implementation measurements, not language semantics.",
+      "id": "OBL-TYP-008",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-008"
+    },
+    {
+      "expectation": "Causal type failures. A primary type diagnostic records a causal expression identity, stable code, canonical expected and actual types when known, relevant stable declaration or parameter identity, a bounded causal chain, and completeness. An `ErrorType` requires an unforgeable token returned by emitting that primary diagnostic. Dependent operations propagate the token and suppress diagnostics whose only cause is the poisoned value. Typed holes remain separate incomplete obligations and never become build types.",
+      "id": "OBL-TYP-009",
+      "kind": "acceptance_rejection",
+      "milestone": "M1B",
+      "rule_id": "TYP-009"
+    },
+    {
+      "expectation": "Honest representation claims. Only transitions explicitly designated reversible may be called lossless. Other transitions are described by elaboration, refinement, equivalence, or provenance relations.",
+      "id": "OBL-VIEW-001",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "VIEW-001"
+    },
+    {
+      "expectation": "Provenance retention. Every semantic/lowering stage MUST retain sufficient stable provenance to explain types, effects, ownership, diagnostics, optimizations, and debug locations, without claiming exact source reconstruction after information-losing transforms. TSG provenance is a caller-bounded deduplicated arena of source origins (document identity/version and authoritative byte span) and derived origins (exact rule, generated operation, and ordered unique input origins); provenance is excluded from semantic identity.",
+      "id": "OBL-VIEW-002",
+      "kind": "property",
+      "milestone": "M1D",
+      "rule_id": "VIEW-002"
+    },
+    {
+      "expectation": "Portable artifacts MUST pin Component Model, WASI package, canonical ABI, and runtime compatibility versions in the lockfile and build manifest.",
+      "id": "OBL-WASM-001",
+      "kind": "property",
+      "milestone": "M2+",
+      "rule_id": "WASM-001"
+    }
+  ],
+  "policy": "Every normative rule has at least one implementation-neutral obligation; implementation claims and linked cases are tracked separately.",
+  "schema": "anvl-rule-obligations/0.4.1"
+}

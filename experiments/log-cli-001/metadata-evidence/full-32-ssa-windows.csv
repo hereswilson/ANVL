@@ -1,0 +1,3 @@
+workload,engine,width,length,work,sample,compile_ns,input_ns,run_ns,output_ns,transitions,value_elements,value_bytes
+utf8,ssa,32,65536,65536,1,21685800,8177500,2251108000,11200,NA,NA,NA
+

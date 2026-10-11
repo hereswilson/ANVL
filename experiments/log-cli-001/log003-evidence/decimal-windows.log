@@ -1,0 +1,47 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.24s
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+default-budget W32 [48]: complete
+default-budget W32 [55]: complete
+default-budget W32 [56]: complete
+default-budget W32 [52, 50, 57, 52, 57, 54, 55, 50, 57, 53]: complete
+default-budget W32 [52, 50, 57, 52, 57, 54, 55, 50, 57, 54]: complete
+default-budget W32 [49, 56, 52, 52, 54, 55, 52, 52, 48, 55, 51, 55, 48, 57, 53, 53, 49, 54, 49, 53]: SemanticObservation { complete: false, outcome: None, limit: Some(ValueElements), invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+default-budget W32 [49, 56, 52, 52, 54, 55, 52, 52, 48, 55, 51, 55, 48, 57, 53, 53, 49, 54, 49, 54]: SemanticObservation { complete: false, outcome: None, limit: Some(ValueElements), invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+default-budget W32 []: complete
+default-budget W32 [48, 48]: complete
+default-budget W32 [48, 49]: complete
+default-budget W32 [45, 48]: complete
+default-budget W32 [43, 49]: complete
+default-budget W32 [49, 46, 48]: complete
+default-budget W32 [49, 101, 48]: complete
+default-budget W32 [116, 114, 117, 101]: complete
+default-budget W32 [34, 55, 34]: complete
+default-budget W32 [32, 55]: complete
+default-budget W32 [55, 32]: complete
+default-budget W32 [255]: complete
+default-budget W64 [48]: complete
+default-budget W64 [55]: complete
+default-budget W64 [56]: complete
+default-budget W64 [52, 50, 57, 52, 57, 54, 55, 50, 57, 53]: complete
+default-budget W64 [52, 50, 57, 52, 57, 54, 55, 50, 57, 54]: complete
+default-budget W64 [49, 56, 52, 52, 54, 55, 52, 52, 48, 55, 51, 55, 48, 57, 53, 53, 49, 54, 49, 53]: SemanticObservation { complete: false, outcome: None, limit: Some(ValueElements), invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+default-budget W64 [49, 56, 52, 52, 54, 55, 52, 52, 48, 55, 51, 55, 48, 57, 53, 53, 49, 54, 49, 54]: SemanticObservation { complete: false, outcome: None, limit: Some(ValueElements), invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+default-budget W64 []: complete
+default-budget W64 [48, 48]: complete
+default-budget W64 [48, 49]: complete
+default-budget W64 [45, 48]: complete
+default-budget W64 [43, 49]: complete
+default-budget W64 [49, 46, 48]: complete
+default-budget W64 [49, 101, 48]: complete
+default-budget W64 [116, 114, 117, 101]: complete
+default-budget W64 [34, 55, 34]: complete
+default-budget W64 [32, 55]: complete
+default-budget W64 [55, 32]: complete
+default-budget W64 [255]: complete
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.65s
+

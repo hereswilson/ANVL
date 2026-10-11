@@ -1,0 +1,12 @@
+
+running 1 test
+test grouping_reference_charge_probe ... width,profile,complete,limit,transitions,elements,logical_bytes
+32,reference128M,false,Some(ValueElements),21621,127620037,138275658
+32,reference_full_table,true,None,762390,4432783363,4802848105
+64,reference128M,false,Some(ValueElements),21621,127620037,140239982
+64,reference_full_table,true,None,762390,4432783363,4871085625
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 70 filtered out; finished in 4.16s
+
+

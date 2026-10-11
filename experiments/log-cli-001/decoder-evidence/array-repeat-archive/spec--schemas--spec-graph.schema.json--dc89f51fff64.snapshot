@@ -1,0 +1,169 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "core_source_semantics": {
+      "const": "0.3.4"
+    },
+    "diagnostic_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "edition": {
+      "const": "core0-2026"
+    },
+    "generation": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "serializer": {
+          "const": "anvl-canonical-json/1"
+        },
+        "source_rendering": {
+          "type": "string"
+        },
+        "source_rendering_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "tool_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "tool_hash",
+        "serializer",
+        "source_rendering",
+        "source_rendering_hash",
+        "decision_hash"
+      ],
+      "type": "object"
+    },
+    "known_limits": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "migration": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "type": "string"
+        },
+        "semantics_changed": {
+          "type": "boolean"
+        },
+        "source_guide_version": {
+          "type": "string"
+        },
+        "unavailable_declared_graph_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_guide_version",
+        "unavailable_declared_graph_hash",
+        "decision",
+        "semantics_changed"
+      ],
+      "type": "object"
+    },
+    "normative_assets": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "data",
+              "decision",
+              "grammar",
+              "registry",
+              "schema"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "obligation_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "release_date": {
+      "format": "date",
+      "type": "string"
+    },
+    "rule_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "rule_set_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "anvl-spec-graph/0.4.1"
+    },
+    "schema_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "semantic_configuration_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "specification_version": {
+      "const": "0.4.1"
+    },
+    "status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "specification_version",
+    "core_source_semantics",
+    "edition",
+    "release_date",
+    "status",
+    "migration",
+    "generation",
+    "rule_set_hash",
+    "semantic_configuration_hash",
+    "rule_count",
+    "obligation_count",
+    "diagnostic_count",
+    "schema_ids",
+    "normative_assets",
+    "known_limits"
+  ],
+  "title": "anvl-spec-graph",
+  "type": "object"
+}

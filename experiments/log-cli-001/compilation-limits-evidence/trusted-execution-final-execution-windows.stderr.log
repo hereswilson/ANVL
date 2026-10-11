@@ -1,0 +1,5 @@
+
+thread 'compilation_lowers_all_three_authenticated_aliases_without_library_bodies' (152168) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:585:85:
+called `Result::unwrap()` on an `Err` value: "source rejected: [ParseDiagnostic { code: \"P1102\", span: ByteSpan { start: 211, end: 215 }, expected: None, found: Some(KwRead) }, ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 215, end: 215 }, expected: Some(Identifier), found: Some(LeftParen) }]"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

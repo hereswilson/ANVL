@@ -1,0 +1,11 @@
+
+running 5 tests
+test allocation_failures_preserve_the_semantic_boundary ... ok
+test deterministic_limits_are_incomplete_not_language_results ... ok
+test evaluates_strict_order_with_exact_host_transcript ... ok
+test panic_drops_only_completed_affine_aggregate_fields_in_reverse_order ... ok
+test panic_unwinds_affine_bindings_in_reverse_completion_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

@@ -1,0 +1,384 @@
+{
+  "id": "elixir",
+  "name": "Elixir",
+  "version_scope": "Elixir/Mix docs displayed 1.20.4; OTP is a separately pinned runtime. Typespecs and emerging gradual set-theoretic checking must not be conflated.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Introduction",
+      "url": "https://elixir.hexdocs.pm/introduction.html",
+      "inspected": "IEx, compiler/scripts and module/data learning surface.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Typespecs",
+      "url": "https://elixir.hexdocs.pm/typespecs.html",
+      "inspected": "Documentation/Dialyzer contracts and distinction from emerging set-theoretic types.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Gradual types",
+      "url": "https://elixir.hexdocs.pm/gradual-set-theoretic-types.html",
+      "inspected": "Type-system design, dynamic compatibility and set operations.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Protocols",
+      "url": "https://elixir.hexdocs.pm/protocols.html",
+      "inspected": "Type-directed extensible dispatch and implementation conventions.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Macros",
+      "url": "https://elixir.hexdocs.pm/macros.html",
+      "inspected": "Quote/expansion, hygiene and explicit hygiene escape.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Supervisor",
+      "url": "https://elixir.hexdocs.pm/Supervisor.html",
+      "inspected": "Child ordering, restart/shutdown policy and strategies.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Mix release",
+      "url": "https://mix.hexdocs.pm/Mix.Tasks.Release.html",
+      "inspected": "Release assembly, runtime closure, target triples and system dependencies.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "BEAM GC",
+      "url": "https://www.erlang.org/doc/apps/erts/garbagecollection.html",
+      "inspected": "Inherited runtime memory architecture, not an independent Elixir collector.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S9",
+      "title": "Streams",
+      "url": "https://elixir.hexdocs.pm/Stream.html",
+      "inspected": "Lazy composition versus eager Enum, observable evaluation order and resource start/next/after callbacks.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Hex and Mix dependencies",
+      "url": "https://hex.pm/docs/usage",
+      "inspected": "Version constraints, lock/get/update, repository choices and resolution conflict scope.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Hex repositories",
+      "url": "https://hex.hexdocs.pm/Mix.Tasks.Hex.Repo.html",
+      "inspected": "Repository selection, transitive default source and registry key fingerprint configuration.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "BEAM TLS distribution",
+      "url": "https://www.erlang.org/doc/apps/ssl/ssl_distribution.html",
+      "inspected": "Inherited transport default, explicit TLS/certificate setup and application bootstrap closure.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "Basic data representations",
+      "url": "https://elixir.hexdocs.pm/basic-types.html",
+      "inspected": "Numeric division and 64-bit float, UTF-8 binaries versus grapheme length, strict versus coercing numeric equality.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S14",
+      "title": "Modules and call contracts",
+      "url": "https://elixir.hexdocs.pm/modules-and-functions.html",
+      "inspected": "Public/private functions, clause/guard matching, call-time default evaluation and module alias identity.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "Process messaging and links",
+      "url": "https://elixir.hexdocs.pm/processes.html",
+      "inspected": "Spawn, nonblocking send, selective receive/timeouts and explicit failure links; illustrative scale claims not independently measured.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Modules group public/private functions; expression-based arithmetic and guarded clauses form the ordinary core.",
+      "sources": [
+        "S13",
+        "S14"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Functional traversal and stream enumeration provide repetition; early termination depends on the chosen enumerable operation.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tuples/maps and pattern-selected function clauses represent structured cases; runtime clause mismatch raises failure, not static exhaustiveness.",
+      "sources": [
+        "S2",
+        "S14"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "BEAM lists, tuples and maps provide persistent structural data; lazy stream pipelines are separate from storage.",
+      "sources": [
+        "S2",
+        "S9",
+        "S13"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings are UTF-8 binaries; byte_size counts bytes while String.length counts graphemes.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer division uses div/rem; slash returns a float, with 64-bit floating precision and distinct strict numeric equality.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Callable values power stream transformations and spawned computations; callback execution policy belongs to the consuming API.",
+      "sources": [
+        "S9",
+        "S15"
+      ]
+    },
+    "F08": {
+      "support": "library",
+      "note": "Stream composes lazy enumerables; Enum consumes eagerly. Equivalent final collections can have different effect order and intermediate allocation.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Functions support default arguments evaluated at the call needing them; multi-clause defaults require a separate head.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Modules hide private functions and group public behavior; process ownership can encapsulate evolving state.",
+      "sources": [
+        "S14",
+        "S15"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Module functions and protocol operations offer discoverable APIs without class-bound properties.",
+      "sources": [
+        "S14",
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Protocols define operations with implementations selected for data types; typespecs document/check callable expectations.",
+      "sources": [
+        "S4",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Protocol dispatch selects an implementation by data type; it is distinct from remote process messaging.",
+      "sources": [
+        "S4",
+        "S15"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Protocol-based extension is an alternative to class inheritance, not identical semantics.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "tooling",
+      "note": "Parameterized typespecs describe reusable type relationships; compiler/checker coverage differs from dynamic execution.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Set-theoretic unions/intersections refine clauses; dynamic ranges can permit calls that work for only a subset, and inference is best-effort.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "The developing set-theoretic system computes type intersections/unions; this does not establish associated/GADT-style dependent guarantees.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules/private definitions and compiler-managed organization.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Inherited immutable-term runtime; not static borrow/lifetime checking.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Stream.resource lazily acquires and calls after_fun at enumeration success/failure; this is a library lifetime protocol, not general ownership.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "BEAM memory management inherited, not a new Elixir qualification.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "NIF dependencies possible in releases; native ABI safety is separate.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Failure/result types and process restart paths; application error semantics require explicit contracts.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Guards/type analysis and BEAM isolation constrain code; distributed authentication/encryption require explicit TLS setup, not automatic capability security.",
+      "sources": [
+        "S3",
+        "S12"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Spawned processes are concurrent and independently scheduled; task lifetime/cancellation requires additional API policy.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Nonblocking send and selective receive use isolated process mailboxes; links deliberately propagate failures.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F27": {
+      "support": "library",
+      "note": "Supervision strategies and release mechanisms; external durability remains application responsibility.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F28": {
+      "support": "language",
+      "note": "Quoted AST macros expand at compile time with contextual hygiene and explicit var! escape.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Quoted forms and macro metadata expose program structure; this is not unrestricted reflection across runtime targets.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "BEAM/system and library dependencies supply services; release closure must enumerate them.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Mix/Hex solve version constraints and freeze mix.lock; repository selection and registry verification keys are separate provenance configuration.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Mix builds/releases and IEx diagnostics/inspection; resolver/security details not fully audited.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Self-contained release still needs matching target/ABI and system libraries.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Interactive tooling and documented contracts may assist agents; no independent safe-repair result.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    }
+  },
+  "review": {
+    "design": "Elixir combines BEAM fault-oriented execution with concise functional APIs, protocols and hygienic macros. Its evolving type system must be read separately from traditional Erlang-compatible typespecs. [S1,S2,S3,S4,S5]",
+    "implementation": "Compiler/macros and Mix release sit above OTP. BEAM GC/process semantics are shared evidence, not an independent replication; release deployment still depends on native/system closure. [S5,S7,S8]",
+    "strengths": "Consistent project/release conventions, explicit restart policies and extensible protocols provide application-level integration lessons beyond syntax. [S4,S6,S7]",
+    "tradeoffs": "Macros add build-time behavior/context; typespecs do not enforce arbitrary runtime values. Supervision policies encode dependencies through child ordering, and platform packaging is not universal portability. [S2,S5,S6,S7]",
+    "boundary": "Changing child order changes rest_for_one's restart set. A release built for a different OS/ABI cannot simply be copied to any target. var! can intentionally bypass macro hygiene. A dynamic(atom() or integer()) call may pass analysis where a static union would warn; changing eager Enum stages to Stream can reorder effects. [S3,S5,S6,S7,S9] UTF-8 byte count and grapheme count differ; changing call-time defaults to definition-time evaluation changes observable effects. [S13,S14]",
+    "alternatives": "Compare explicit provider wiring with protocols/macros; structured task scopes with supervised groups; generated source with macro expansion; bounded checked adapters with annotation-only interfaces.",
+    "anvl_action": "B4/B8 inspect dispatch/expansion; B5/B6/B7 keep restart, resource and external-effect contracts separate; B9/B10 test release/migration closure. New set-theoretic ideas are hypotheses, not an approved ANVL type redesign.",
+    "experiment": "Unrun: reordered dependency children, restart storm, lost commit acknowledgement and macro variable collision. Literal restart/resource/provider histories and independent schema fixtures must reject hidden behavior changes before repair or deployment-cost scoring.",
+    "ai_native": "Hypothesis: consistent tooling and exact expanded forms reduce guessing. Test version-bound docs and dependency/authority graphs; retain human review of metaprogramming and no model-granted authority. [S5,S7,S10]",
+    "open_questions": "Exact current compiler inference limits and prior GenServer/OTP timeout disagreement need a pinned replay. Hex source/key configuration and BEAM TLS are documented; registry integrity does not prove package behavior safe."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

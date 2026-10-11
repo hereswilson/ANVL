@@ -1,0 +1,131 @@
+//! Bootstrap-only bounded evidence. No semantic hash domain or replay conversion.
+use crate::{EvaluationLimit, InvalidInput, Observation, Outcome, RuntimeValue};
+use anvl_semantic::BootstrapSha256;
+use std::fmt::{self, Write};
+
+/// Counts are observations, not proof of external effects or a full transcript.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct LiveSummary {
+    pub host_attempts: u64,
+    pub host_responses: u64,
+    pub allocations: u64,
+    pub drops: u64,
+    pub temporary_drops: u64,
+    /// Raw callback values too large/deep for this input budget are not formatted.
+    /// Their rejection category is hashed instead; no full response digest claim.
+    pub omitted_responses: u64,
+    pub digest: [u8; 32],
+    pub counter_overflow: bool,
+}
+
+/// Each private event is a one-byte tag followed by a 32-byte digest of its
+/// streaming Debug representation. Fixed-size framing separates events; no
+/// formatted String or event collection is retained. Rust Debug is deliberately
+/// not a stable wire format: compare only receipts bound to the same source.
+#[derive(Default)]
+pub(super) struct LiveAudit {
+    pub(super) summary: LiveSummary,
+    hash: BootstrapSha256,
+}
+
+struct HashWriter(BootstrapSha256);
+impl Write for HashWriter {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        self.0.update(text.as_bytes());
+        Ok(())
+    }
+}
+
+impl LiveAudit {
+    pub(super) fn event(&mut self, tag: u8, value: &impl fmt::Debug) {
+        let counter = match tag {
+            0 => &mut self.summary.host_attempts,
+            1 => &mut self.summary.host_responses,
+            2 => &mut self.summary.allocations,
+            3 => &mut self.summary.drops,
+            4 => &mut self.summary.temporary_drops,
+            6 => &mut self.summary.omitted_responses,
+            // Tag5 is the rejection of an already counted callback attempt.
+            5 => {
+                self.hash_event(tag, value);
+                return;
+            }
+            _ => unreachable!("private live audit tag"),
+        };
+        let Some(next) = counter.checked_add(1) else {
+            self.summary.counter_overflow = true;
+            return;
+        };
+        *counter = next;
+        self.hash_event(tag, value);
+    }
+
+    fn hash_event(&mut self, tag: u8, value: &impl fmt::Debug) {
+        let mut encoded = HashWriter(BootstrapSha256::default());
+        write!(encoded, "{value:?}").expect("hash writer cannot fail");
+        self.hash.update(&[tag]);
+        self.hash.update(&encoded.0.finish());
+    }
+
+    pub(super) fn finish(mut self) -> LiveSummary {
+        self.summary.digest = self.hash.finish();
+        self.summary
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct LiveMetrics {
+    pub transitions: u64,
+    pub maximum_continuations: usize,
+    pub maximum_locals: usize,
+    pub maximum_call_frames: usize,
+    pub heap_objects: usize,
+    pub value_bytes: usize,
+    pub value_elements: usize,
+}
+
+/// Cannot be converted to a history-empty replay Observation/SemanticObservation.
+#[derive(Debug)]
+pub struct LiveObservation {
+    observation: Observation,
+    summary: LiveSummary,
+}
+
+impl LiveObservation {
+    pub(super) fn new(observation: Observation, summary: LiveSummary) -> Self {
+        Self {
+            observation,
+            summary,
+        }
+    }
+    pub fn complete(&self) -> bool {
+        self.observation.complete
+    }
+    pub fn outcome(&self) -> Option<&Outcome> {
+        self.observation.outcome.as_ref()
+    }
+    pub fn limit(&self) -> Option<&EvaluationLimit> {
+        self.observation.limit.as_ref()
+    }
+    pub fn invalid(&self) -> Option<&InvalidInput> {
+        self.observation.invalid.as_ref()
+    }
+    pub fn inout_outputs(&self) -> &[RuntimeValue] {
+        &self.observation.inout_outputs
+    }
+    pub fn summary(&self) -> &LiveSummary {
+        &self.summary
+    }
+    pub fn metrics(&self) -> LiveMetrics {
+        let audit = &self.observation.audit;
+        LiveMetrics {
+            transitions: audit.transitions,
+            maximum_continuations: audit.maximum_continuations,
+            maximum_locals: audit.maximum_locals,
+            maximum_call_frames: audit.maximum_call_frames,
+            heap_objects: audit.heap_objects,
+            value_bytes: audit.value_bytes,
+            value_elements: audit.value_elements,
+        }
+    }
+}

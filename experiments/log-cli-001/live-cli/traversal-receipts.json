@@ -1,0 +1,123 @@
+{
+  "date_utc": "2026-10-05",
+  "scope": "Local archived variants, not remote durability or whole-release qualification",
+  "receipts": [
+    {
+      "path": "target/traversal-part7/linux-baseline/results.json",
+      "sha256": "76e0808eaeed51493a4b310a27bdad8259caa6e98c0a2bbf31ae8e1ac1647566",
+      "verified_bindings": 398,
+      "passed": 2,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "fixed-capacity-sixteen-records",
+          "passed": true
+        },
+        {
+          "name": "fixed-capacity-128-records",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "target/traversal-part7/linux-candidate/results.json",
+      "sha256": "771494cb09698ac61ce8c37b494263fadc60e8252e3afe3efead67003be1f637",
+      "verified_bindings": 398,
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "fixed-capacity-sixteen-records",
+          "passed": true
+        },
+        {
+          "name": "fixed-capacity-128-records",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "target/traversal-part7/linux-restored/results.json",
+      "sha256": "cf565e02313b6d20817078ebd41851aea62b4cd23b9bf1db0d7dbbc9b7160c41",
+      "verified_bindings": 398,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "file-two-records",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "baseline_embedded_source": {
+    "receipt": "target/stream-growth-part6/linux-128/results.json",
+    "receipt_sha256": "b7b562b5a2c07564a9a9587324b459631ff772b883b14803345e703c9bf86868",
+    "binary": "target/stream-growth-part6/linux-128/396-anvl-log-worker",
+    "binary_sha256": "28b56b972d87dfdd39bdc98be4823d019cc9b6d8c98f287197463acee006afb9",
+    "runtime_sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+    "note": "New baseline receipt checkout snapshots include candidate source, but this executable embeds original part6 source; do not treat the later checkout as its compilation provenance."
+  },
+  "supplementary_files": [
+    {
+      "path": "experiments/log-cli-001/live-cli/traversal-candidate.patch",
+      "sha256": "8cc8163aace3994b4325c8252798fc95013ac283c35cac119c4eacc3462364d0"
+    },
+    {
+      "path": "target/traversal-part7/linux-restored-literals.log",
+      "sha256": "edadeee146edc41038f8624d6175494260c1be264a144e75234e06bbf850c42c"
+    },
+    {
+      "path": "target/traversal-part7/skip-child-fault.rs",
+      "sha256": "1eb0f02b7cb13ad3ea822affdd984767d6862597785c638569408201eeb12c9c"
+    },
+    {
+      "path": "target/traversal-part7/source-before/anvl-log-worker.rs",
+      "sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751"
+    },
+    {
+      "path": "target/traversal-part7/source-before/lib.rs",
+      "sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5"
+    },
+    {
+      "path": "target/traversal-part7/source-before/metadata_probe.rs",
+      "sha256": "3f0fc8a8a4d4c1b91a8161232c771023bae214b82b4ebc60f635fbad603c2242"
+    },
+    {
+      "path": "target/traversal-part7/source-before/reference_inout_return.rs",
+      "sha256": "fed8edac6a20d61e08e64012d2d8f2186c2466e2bd96e4e0569b93181cbce5a8"
+    },
+    {
+      "path": "target/traversal-part7/source-before/worker_tests.py",
+      "sha256": "c8ba454aefcafd3416909ab66c7f824226ec2d1e3a6050b1ad5d631ed11f3035"
+    },
+    {
+      "path": "target/traversal-part7/windows-allocation-green.log",
+      "sha256": "71ac17cc97e11a70d104783bb542104c74cf2975c1faa129ad913b978a89e584"
+    },
+    {
+      "path": "target/traversal-part7/windows-literals-baseline.log",
+      "sha256": "9a99fa16596e6e433c035e1f222bd4f170a52c9ff905ee9ca5e3e62a41705e44"
+    },
+    {
+      "path": "target/traversal-part7/windows-red.log",
+      "sha256": "2a5dc792776e7d3d9d614b0348a7b6779f2b2a4ac1663cf4b7818e8be71e1e65"
+    },
+    {
+      "path": "target/traversal-part7/windows-restored-literals.log",
+      "sha256": "4352877e9174a565c180119da6c6d35cfa68e48feb95ac6ff831c100337feba3"
+    },
+    {
+      "path": "target/traversal-part7/windows-runtime-green.log",
+      "sha256": "d9776ffe03ca9cdc7bf69435112ee92d5573927d3990eef90ecda982ff9649d3"
+    },
+    {
+      "path": "target/traversal-part7/windows-skip-child-fault.log",
+      "sha256": "8930ee61b84ac749435466d33ef2ebe9859d6737a9625eee9246f3cf97440492"
+    }
+  ]
+}

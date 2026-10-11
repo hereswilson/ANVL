@@ -1,0 +1,926 @@
+{
+  "schema": "anvl-log-trusted-semantic-evidence/1",
+  "date": "2026-10-01",
+  "task": "LOG-004",
+  "status": "scoped_semantic_materialization_pass_not_executable_binding",
+  "owner_approval": "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+  "scope": "Preserve authenticated log-stream-0.1 identity through bounded semantic materialization, with complete source/profile matching and bodyless declarations. No execution, grant, syntax or default-budget change.",
+  "implementation": [
+    "Require exact resolver/checker profile equality, exact checked source count plus per-source matching, and unique supplied module paths before materialization. Path-only expression IDs cannot silently mix packages or omitted checker modules.",
+    "Use resolver/checker-owned closed operation identity, existing childless Reference nodes and derived provenance; no fabricated syntax/function bodies. Hash fixed profile, operation and frozen types/catalog digests in existing text payload/node-v1 content.",
+    "Reuse canonical checked signatures, Copy facts, nominal context, bounded type-dependency collection and ordinary definition hashing. External result and source-call dependencies remain transitive.",
+    "Existing graph/property/provenance/definition budgets apply unchanged; no new dependency or public semantic schema."
+  ],
+  "test_map": {
+    "source": "crates/anvl-semantic/tests/trusted_log_stream.rs",
+    "basis": "Accepted Decisions0046/0047, authenticated frozen assets, existing semantic transcript/accounting contracts. Independent literal u8 Read -> FlushResult !{io}, fixed asset digest strings and independently framed TLV hash; source symbols and current authority hashes are explicit fixture inputs, not independent tests of resolver identity.",
+    "positive": "Both matched pure profile pairs; aliased flush signature/Copy facts/derived childless declaration; exact application and external-function dependency projections; graph remains elaborated and non-executable.",
+    "rejection": "Both crossed profiles on identical pure sources; two packages sharing module path; duplicate supplied input; accepted checker with omitted extra module (same and distinct paths).",
+    "budgets": "Library-only exact seven definitions/nodes/provenance records and 461 payload bytes, independently counted as four enum declarations plus three authenticated externals. Each one-below fails its named existing limit.",
+    "targets": "Logical W32/W64, Windows x86-64 and local WSL Ubuntu. Each executable run uses existing 60-second/1MiB runner.",
+    "final_per_host": {
+      "semantic_unit": 6,
+      "semantic_regression": 29,
+      "focused": 5,
+      "binding_assets": 6,
+      "nominal_consumer": 44,
+      "source_consumer": 7,
+      "total_passed": 97,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "development": {
+    "setup": "Initial new-test build missed a borrow of TrustedLogStream; corrected before execution. Compiler output retained in conversation, not an archived behavioral receipt.",
+    "red": "trusted-semantic-red-windows: four actual failing tests, including missing bodyless materialization and missing identity guards.",
+    "review_red": "Read-only reviewer found incomplete checked source-set comparison. trusted-semantic-superset-red-windows reproduces the missing guard. Fixture later orders same-path case first so its deliberate fault receipt directly demonstrates the collision boundary; expectations remain IncompleteBuild. Reviewer also requested direct flush dependency projection to avoid masking result dependency omission through the entry signature.",
+    "controls": [
+      {
+        "label": "trusted-semantic-fault-profile",
+        "platforms": [
+          "windows",
+          "ubuntu"
+        ],
+        "test": "rejects_both_profile_mismatches_on_identical_pure_inputs",
+        "change": "        || resolved.trusted_log_stream() != checked.trusted_log_stream() ->         // Fault control: omit profile equality.",
+        "expected_marker": "crossed profiles must fail",
+        "outcome": "Intended unchanged-oracle assertion kill, exit101. Parent harness requires that code and marker, not arbitrary subprocess failure."
+      },
+      {
+        "label": "trusted-semantic-fault-sources",
+        "platforms": [
+          "windows",
+          "ubuntu"
+        ],
+        "test": "rejects_checker_superset_even_when_every_supplied_source_matches",
+        "change": "        || inputs.len() != checked.source_count() ->         // Fault control: omit exact checked source count.",
+        "expected_marker": "an omitted checker module must not contribute facts",
+        "outcome": "Intended unchanged-oracle assertion kill, exit101. Parent harness requires that code and marker, not arbitrary subprocess failure."
+      },
+      {
+        "label": "trusted-semantic-fault-paths",
+        "platforms": [
+          "windows",
+          "ubuntu"
+        ],
+        "test": "rejects_ambiguous_module_paths_and_duplicate_supplied_inputs",
+        "change": "    if inputs\n        .iter()\n        .map(|input| input.module_path) ->     if false && inputs\n        .iter()\n        .map(|input| input.module_path)",
+        "expected_marker": "ambiguous or repeated module paths must fail",
+        "outcome": "Intended unchanged-oracle assertion kill, exit101. Parent harness requires that code and marker, not arbitrary subprocess failure."
+      },
+      {
+        "label": "trusted-semantic-fault-catalog",
+        "platforms": [
+          "windows",
+          "ubuntu"
+        ],
+        "test": "alias_preserves_bodyless_signature_content_and_transitive_dependencies",
+        "change": "                write_hex(&mut payload, profile.catalog_digest()); ->                 // Fault control: omit catalog digest from hashed content.",
+        "expected_marker": "assertion `left == right` failed",
+        "outcome": "Intended unchanged-oracle assertion kill, exit101. Parent harness requires that code and marker, not arbitrary subprocess failure."
+      },
+      {
+        "label": "trusted-semantic-fault-call-dependency",
+        "platforms": [
+          "windows",
+          "ubuntu"
+        ],
+        "test": "alias_preserves_bodyless_signature_content_and_transitive_dependencies",
+        "change": "                .filter(|dependency| known_definitions.contains(*dependency)) ->                 .filter(|dependency| false && known_definitions.contains(*dependency))",
+        "expected_marker": "assertion `left == right` failed",
+        "outcome": "Intended unchanged-oracle assertion kill, exit101. Parent harness requires that code and marker, not arbitrary subprocess failure."
+      },
+      {
+        "label": "trusted-semantic-fault-result-dependency",
+        "platforms": [
+          "windows",
+          "ubuntu"
+        ],
+        "test": "alias_preserves_bodyless_signature_content_and_transitive_dependencies",
+        "change": "                for dependency in dependencies {\n                    if !known_definitions.contains(&dependency) { ->                 for dependency in dependencies.into_iter().filter(|_| false) {\n                    if !known_definitions.contains(&dependency) {",
+        "expected_marker": "assertion `left == right` failed",
+        "outcome": "Intended unchanged-oracle assertion kill, exit101. Parent harness requires that code and marker, not arbitrary subprocess failure."
+      }
+    ],
+    "restored": "Correct production semantic/type and focused-test files compared byte-identically to reviewed snapshots. Rebuilt and ran all twelve final suites after restoration. Six mutations per host, all caught; no survivor/setup fault counted as a kill.",
+    "static_checks": "cargo fmt --all --check; release/offline/locked Clippy -D warnings for anvl-semantic/anvl-type tests passed on Windows and Ubuntu.",
+    "aggregate": "Not rerun while unchanged whole-application/broad qualification prerequisites remain; LOG-004 quality receipt stays pending."
+  },
+  "research_and_limits": {
+    "documentation_checks": "Updated plan/results/agent and pending quality records, README/DESIGN, then cascaded PROGRESS/traceability/design snapshot. Schema110 and development71 checks plus progress/traceability/design-tool regression suites pass. Eight selected historical watchpoints remain stale (two prior resolver/checker records newly stale after compiler changes); no blanket qualification or hash refresh claimed.",
+    "reuse": "Existing authority/assets/semantic framing are sufficient for this implementation choice. Reused existing graph nodes, dependency traversal and limits instead of new external syntax, dummy executable bodies, new digest domains or another registry.",
+    "review": "Root integrator plus authorized read-only cli_profile_handoff challenger; not independent-person certification.",
+    "performance": "Exact logical graph-budget boundaries measured/tested. No physical allocation/RSS/throughput or whole-application speed claim; this is compiler identity correctness, not runtime optimization.",
+    "feature_support": "No F18/F30/F33 promotion. Existing ordinary routes have affected regression checks; no generalized same-path multi-package execution support.",
+    "next": "Opt-in source-owned aliased flush witness through reference/SSA with literal validated Done/Failed responses and wrong-operation/malformed-response controls. Initial route must select pkg:cli/main plus pinned library, compare checker/graph profiles and preserve graph-owned operation identity. Replay is not live permission. Then governed compact-array amendment/startup, ANVL errors/write/flush, live dispatch/containment and LOG005 whole-workload/broad qualification."
+  },
+  "reconciliation": {
+    "receipt_count": 38,
+    "passing_receipts": 24,
+    "failing_receipts": 14,
+    "failures": "Initial semantic red, review-discovered source-set red and twelve intended mutation assertion kills.",
+    "shared_input_count": 343,
+    "review": "All input hashes checked against current files or the named frozen source overrides; all fourteen snapshots and thirty-eight exact binary hashes reconciled. Decoded streams match retained logs, captured lengths are exact and no stream truncated. Runner hashes verified against current runner; no separate archived-runner claim.",
+    "archives": "Source snapshots/receipts are repository artifacts; exact generated binaries reside in ignored target/log-cli-001/trusted-semantic and are local evidence, not a clean-checkout binary-distribution promise."
+  },
+  "snapshots": [
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-call-dependency.rs",
+      "sha256": "3b28b9f41c5be50026f247676b4f7fa6372f51655fa55797d83ba5f6c43f804c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-catalog.rs",
+      "sha256": "117259d4c1d0c090ff1c10ad6420d49815b4ab67a4a303594818ed33fb0f90aa"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-paths.rs",
+      "sha256": "3c72ac50f1db7aa693d1a4027e87039a1a877fc21237262bed6019931fa50e28"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-profile.rs",
+      "sha256": "8d48ce5154beee912cac007d983847e68f817a718a695a714e3e629444cc2fc3"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-result-dependency.rs",
+      "sha256": "27ff4dcecece5d25d28fb63261dcf6348a27d3d560681be0df5d961875bf9ab1"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-sources.rs",
+      "sha256": "a7196eb064842700f1a3d11174806930587ac86071173593f4392e425b99a39d"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+      "sha256": "64772ace2c0b25caaef0424a23bb5bef4d960d85f9c60559a2891c35824f37d1"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-red.rs",
+      "sha256": "4bf5d66d134259392fcb2e9711ec3b86bb67156aa5147e4f50bc1b19b9977928"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-reviewed.rs",
+      "sha256": "38f26cd8752698a9c8b07cb445cb33279b3a645588fcb6e01ae6e4d8c5bbc9de"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+      "sha256": "25f827a596567a9980c19310b6f8e55732c63d503eb4f36c0ae5dbcb438c2f7f"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-reviewed.rs",
+      "sha256": "e718f597536ee67d2f512c729fa00a0cd701e4898dedee2e429ac1789c22e56e"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-superset-red.rs",
+      "sha256": "5b7ac20b390a1d7fae339a884728d1b659d8f8a422a1e8363c579fcfcf7efe70"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs",
+      "sha256": "a540433a9a95a996c9fe6ab0a867180769d5784b4e39c308460158255460204c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-reviewed.rs",
+      "sha256": "777126939dbece49770f791ba270f02907dc2adc812b911b2aee8984488d4216"
+    }
+  ],
+  "receipts": [
+    {
+      "label": "trusted-semantic-fault-call-dependency-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-call-dependency-ubuntu.envelope.json",
+      "envelope_sha256": "bcf8e9133b457510a4e1c1934dfc65e0d3848573a6e2f9bc48e36e0901f90597",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-call-dependency-ubuntu.inputs.json",
+      "inputs_sha256": "f6181f7f8c2b745820b6e9406be9921d6fe30b2955b2eaea0a2e955cac3ffbd6",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-call-dependency.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-call-dependency-ubuntu",
+      "binary_sha256": "7837d70c22cdad0426516f6edf6f4e0c382201249e79bea96a36d5276abe2247",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "879715bee25e5debd2230687c84634dc18a3e722d49a201bb7ad9bc0e3c9e2bb",
+      "stderr_sha256": "6e675922b9fcb2a07897f85fdeb261e23d43f4345700e1ce6138049834ec7d7e"
+    },
+    {
+      "label": "trusted-semantic-fault-call-dependency-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-call-dependency-windows.envelope.json",
+      "envelope_sha256": "3d97f0a2677dce3c1d051517cc875e0e1a3fcbbba37329c4ad3457b1c9a48402",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-call-dependency-windows.inputs.json",
+      "inputs_sha256": "791d3a05b1a5953497d40edc74dde79f1ce374953d59bdefaba7bbd0d147407f",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-call-dependency.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-call-dependency-windows.exe",
+      "binary_sha256": "7ee6c59cba7c6e3d2c5f9b5d479285a998fcf8af44f0445c75fb07baf60db4e9",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "da3d6bc8872000435a0fc6edc1abfe4efa7c0dc5dca2992aa5e5a61890ef4cbb",
+      "stderr_sha256": "613bacc4e57b8fb768c1787eb4c7d24c22493ef7b6216003e88c26828b3200b9"
+    },
+    {
+      "label": "trusted-semantic-fault-catalog-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-catalog-ubuntu.envelope.json",
+      "envelope_sha256": "7a66b698eb66665b5cbad198099e4cffcf1bc1c9f8242e294545f32a4de3ea2a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-catalog-ubuntu.inputs.json",
+      "inputs_sha256": "413242f6a630d5e225ac10cc8978b95468354784af0cad8e416c10e96681b30c",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-catalog.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-catalog-ubuntu",
+      "binary_sha256": "a4d54877227d32a0cfaf7bfc340ca92a21fcf4bf1f2354ce56aeb9eccfee0efd",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "879715bee25e5debd2230687c84634dc18a3e722d49a201bb7ad9bc0e3c9e2bb",
+      "stderr_sha256": "98d106e7c0294908294a108ff9d72e5cb7e1f8596bb0b132e929da6023818b57"
+    },
+    {
+      "label": "trusted-semantic-fault-catalog-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-catalog-windows.envelope.json",
+      "envelope_sha256": "cd93a6976933db62db09ba7808a081a6955634e886e8569a5bc60fecbd193846",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-catalog-windows.inputs.json",
+      "inputs_sha256": "4abe779a3f6817640e10965c3e225cf3e859841958dee95341de23e4e3814e34",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-catalog.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-catalog-windows.exe",
+      "binary_sha256": "5c19dac78fc20be0e8bb678a348c2634c2dde5480e557d641b63efe12b5696d8",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "da3d6bc8872000435a0fc6edc1abfe4efa7c0dc5dca2992aa5e5a61890ef4cbb",
+      "stderr_sha256": "314f2b92a022342720659db5bc9e3fcb57e5af95a91a71a1715e2991d4c450f4"
+    },
+    {
+      "label": "trusted-semantic-fault-paths-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-paths-ubuntu.envelope.json",
+      "envelope_sha256": "501b21de706b8d7f20bbce4e68f39653467c29100feb8a293b7f24705f110c9d",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-paths-ubuntu.inputs.json",
+      "inputs_sha256": "4652c0dd10ea7b6b93bb4a0c31ee42e7a93632268339a1aa0b2e747762d552de",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-paths.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-paths-ubuntu",
+      "binary_sha256": "bd05506932b16707cf6b1b8d6685483455c4bc8c9849fc0597d04ef63ebc11cc",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "dbc0124730b075ef918f5aa1e467624dd65fc7310532e68c64f59c514f5fce29",
+      "stderr_sha256": "47ae06891cb0052db458f11073d69c39d6b914b6cc1fd621c60db10a95f96cc1"
+    },
+    {
+      "label": "trusted-semantic-fault-paths-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-paths-windows.envelope.json",
+      "envelope_sha256": "0a170d6fb5365d8ade193d9c06efaf25f9997898112d76bd753ac68bd9ee1b43",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-paths-windows.inputs.json",
+      "inputs_sha256": "c1dc0d9e2959c6fa679de30d525062ce3be6a65829bbe5b767958c4b5e2ddbe7",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-paths.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-paths-windows.exe",
+      "binary_sha256": "95bb3524c65906f4f6b57a4f4d5aeee903deef8a6e6520dc68899df7b9f0dc6f",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "e2b22de6140e7afd3f3e2d1e00d2cd9f9e188d06cbc0cb1900be1490c5b379cd",
+      "stderr_sha256": "0783e8c56be781f64b2a9175cedebd9709ea93a2ea7c4aa54d6dcd5bff85f60d"
+    },
+    {
+      "label": "trusted-semantic-fault-profile-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-profile-ubuntu.envelope.json",
+      "envelope_sha256": "a3423599d7c417ee9e7bcf6489bcb16010e6ab1e66aae282f63a98d7b9f4f663",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-profile-ubuntu.inputs.json",
+      "inputs_sha256": "388fa2510422f026304ed01c9d5700bfea70a8107f2b2e3d15805115ab5a1a7d",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-profile.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-profile-ubuntu",
+      "binary_sha256": "dfa7c257a0a0fe245d8f1300dade60984bdd93fbdd546a88965bf50ac2fedb86",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "e0254fd08067cf7a38c70d936011173ca4d03e9c4c536aa037d46a5d847cd059",
+      "stderr_sha256": "278f241a7ce2a32b8fbdc7b589cff4d3aa71c34f7cffd2c5d56ba19a680d988f"
+    },
+    {
+      "label": "trusted-semantic-fault-profile-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-profile-windows.envelope.json",
+      "envelope_sha256": "c44984dcaa35abe9eebdf4dd5e6a83101646615bdd59efd17fedb8cd803d92b3",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-profile-windows.inputs.json",
+      "inputs_sha256": "741ba1f30ab4531aeb7216e56d596e9f2e2d0bffb684fe53278769181344251e",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-profile.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-profile-windows.exe",
+      "binary_sha256": "e687ce5ec9278d3946dfd7468af9b24f1d5e2a6a2c39b604844520d7abb3bff9",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "8b251199901f61152aa56bfe7db37bf0a05c83f85e33f91faa5c954cea529089",
+      "stderr_sha256": "6256c214c252d91e27eb1d732c51f05f1adc9a20051174c4328d9100d96bdab7"
+    },
+    {
+      "label": "trusted-semantic-fault-result-dependency-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-result-dependency-ubuntu.envelope.json",
+      "envelope_sha256": "a8759e8c403470fa184e560d77ddced027f29acbba792173effe12f44500795d",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-result-dependency-ubuntu.inputs.json",
+      "inputs_sha256": "92c82d107dc9678df7d601da6fbd1ddc9ea89a92ecec13d6f84b269bc6cd4950",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-result-dependency.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-result-dependency-ubuntu",
+      "binary_sha256": "8f2034e8e6497128adb34f6cb7dfd1bcb8fe82393b7f8c33f63449c04cda8b93",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "879715bee25e5debd2230687c84634dc18a3e722d49a201bb7ad9bc0e3c9e2bb",
+      "stderr_sha256": "7cf2ffcc693c05f05b3e6264cf96c9f1f7adef96d12dc775a46a7668fc67896d"
+    },
+    {
+      "label": "trusted-semantic-fault-result-dependency-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-result-dependency-windows.envelope.json",
+      "envelope_sha256": "c55fc13befaec06a47de170036585b5fe8565ad08776749a5f5b6da7e6f77b8c",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-result-dependency-windows.inputs.json",
+      "inputs_sha256": "e7eb43455579aef1e3467ef96e805fd57083d0e66a1d23f9a706c763e7177413",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-result-dependency.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-result-dependency-windows.exe",
+      "binary_sha256": "87021320f0187782d0c20294b2a663bced842e6e2e9be8f2ebf2357ee399720b",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "da3d6bc8872000435a0fc6edc1abfe4efa7c0dc5dca2992aa5e5a61890ef4cbb",
+      "stderr_sha256": "916578a88c8ab5f20e82295942416e1bf3efaa0b4aa1c8ca2f3bee552fe00baa"
+    },
+    {
+      "label": "trusted-semantic-fault-sources-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-sources-ubuntu.envelope.json",
+      "envelope_sha256": "ef77759912752e2d398e2ef773d30bfa984a471f62c8606bc1ed9314239af853",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-sources-ubuntu.inputs.json",
+      "inputs_sha256": "583592ec2e8eb65f6b0b686bae254464e744ea5d0935b98a7bc44d0390c38ecc",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-sources.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-sources-ubuntu",
+      "binary_sha256": "a9732469548ae020acb3e1cd3e184375fba76802c1a9adf34f15fe7b53e50021",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "0a68236c090c0e093089769d360260a99e5af1f7a562a7871ad0fa92774192be",
+      "stderr_sha256": "e503665f16abfbb2aab18894172e34971fa92ddfddc1470ba8b5f42fa97c5726"
+    },
+    {
+      "label": "trusted-semantic-fault-sources-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-sources-windows.envelope.json",
+      "envelope_sha256": "19ce1b45d7f3ef01e100554bcfe6ce45661361d26637240d198e53346672e603",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-fault-sources-windows.inputs.json",
+      "inputs_sha256": "9fa3ef0d60855fa6f080c0387a8f6d54e1217271ae67fc81bb3b2839f5da627b",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-fault-sources.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/fault-sources-windows.exe",
+      "binary_sha256": "c876d7cc7e561cd722ff8e46b9bec39643c50f7d6247e98ee343c98312be5711",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "256b4c2d65504a4859b131bbcc16ead45f5fc66de7d21e801cfa891c15e6341c",
+      "stderr_sha256": "e4b9c691ea44d767fea7a411cdc55ebfedc03f0646fb8e6eb74ec410492c5bce"
+    },
+    {
+      "label": "trusted-semantic-final-binding-assets-ubuntu",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-binding-assets-ubuntu.envelope.json",
+      "envelope_sha256": "ec7858a753335db7f1711be554092660c3123a3abb552a6d8dfaf213cbb2c655",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-binding-assets-ubuntu.inputs.json",
+      "inputs_sha256": "a98cb5ef60cc5c55ac6a3fc4f6c88950cd3d1d9a2861f950d7d88ebfcbfcf506",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-log_stream_bindings-5a88ff0b29c6cb5a",
+      "binary_sha256": "e2ff09bc18f5d10ef0b4974074951b4ff765b4565674476d9a1f678b37e4c247",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "029607d2df11f2e57c417fe9843c3653c534f72a7e0f41850c3494a3dc1623dc",
+      "stderr_sha256": "c747ef713c35425eb1ebd44c7a44638a18e152473454712d8d2ba31356961f7f"
+    },
+    {
+      "label": "trusted-semantic-final-binding-assets-windows",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-binding-assets-windows.envelope.json",
+      "envelope_sha256": "d3159ebe4f9e4aae008937e9deeb23e337f3448d581c242592caeac954bc42a1",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-binding-assets-windows.inputs.json",
+      "inputs_sha256": "0c016840623af588231da22351dd0f46ea5fcf585ac25e5d59b0f87d806e0c53",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-log_stream_bindings-edf48ae5fe7d8893.exe",
+      "binary_sha256": "7686a76818284732769fcded7d53cf06d0765f3e80bcb47e22b102012d1a12c8",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "58e40c272730a98cb63b2444a3c47fcf09c9382b348f16172e6bc17a280ebe1e",
+      "stderr_sha256": "59d91b0533d0adf43053faa8025f5146711a408e54c8b280b9bf50d9e5a2003b"
+    },
+    {
+      "label": "trusted-semantic-final-focused-ubuntu",
+      "exit_code": 0,
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-focused-ubuntu.envelope.json",
+      "envelope_sha256": "92e120d6fd02b9ea3f51bf6783779e1ca0178a0ae495392ec89009a68a5bdf85",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-focused-ubuntu.inputs.json",
+      "inputs_sha256": "5a9237e54635a66e7b964352cb494b67affd6698ff3a1af87d182f9ee0edac36",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-trusted_log_stream-55dac4adff6f96e4",
+      "binary_sha256": "5faf184d12f5ecb62994c34f85e9c16d5cfa58aabcfa0bb7545ac9b1f3edffd2",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "6445bff93969bdf470a6fac6452b1763d987ecdfff0260e93ce9e614cda7f489",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-focused-windows",
+      "exit_code": 0,
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-focused-windows.envelope.json",
+      "envelope_sha256": "752efd7b31046c07065784d9fa0102d3dc1cd87ba5c582c913422efa24905a39",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-focused-windows.inputs.json",
+      "inputs_sha256": "6db1f9e7c48849ce59c1f8150f8b36099687bd96badfce211436e3703705a85a",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-trusted_log_stream-0d27c9042dbd00df.exe",
+      "binary_sha256": "dddb962bd6dab26d3d96ba4d36fa5b8324381a920619a458f7dec80810b22551",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "fec3c6baa8f75499ef4dc95a43915dc44bd4142db63894211362c0158cc85004",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-nominal-consumer-ubuntu",
+      "exit_code": 0,
+      "passed": 44,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-nominal-consumer-ubuntu.envelope.json",
+      "envelope_sha256": "d919d89bffc18f7b331f17cd29476298a7dd4a1f3b2b176b13c93dc9db5f00f9",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-nominal-consumer-ubuntu.inputs.json",
+      "inputs_sha256": "0d2ec8a484e54dcf89a69447d3c4960346027fd6226b9f8bca095e47cc6df1ec",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-nominal_identity-967cbd20971fe522",
+      "binary_sha256": "3057a8fbec484d55ac77b9b01728fa55b38cc27b5a9ae702387ec59a13d0c8ee",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "3936f873a4e8b18a8912517cfca5642d067fb0db5f94900ace5f4ff2b23d2f44",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-nominal-consumer-windows",
+      "exit_code": 0,
+      "passed": 44,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-nominal-consumer-windows.envelope.json",
+      "envelope_sha256": "fa613807cf72996cbb5efb9199685ba00524a72153b60c6a924549bbee66f2e0",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-nominal-consumer-windows.inputs.json",
+      "inputs_sha256": "2a9eb33284976c31721698ac7513417032bcddff83122a56040c5111c776d0ad",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-nominal_identity-8bb54ccabb6988e7.exe",
+      "binary_sha256": "edf5d2bcb6162f11943c5ce498db4b72d752537df60ebfe3552e387bb8a3a940",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "a48702bde7c2fb31fd6150599045e3d3a3c5524e6a61efd9960cba5ab11d4774",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-regression-ubuntu",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-regression-ubuntu.envelope.json",
+      "envelope_sha256": "c54d99fd2dc4fb04ca4eab29ecbc80dd4a7030aaaaa16454b9395293b45d4936",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-regression-ubuntu.inputs.json",
+      "inputs_sha256": "0999d14b1668af1ac5b69c8e39cc8c2148b6064db9e0e0ca1a6453ee5e359223",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-semantic_graph-faf7de210983867f",
+      "binary_sha256": "a6f2dcfacd2984da6bad2ddd177e68cf28c24ee2d0145bdb5fceffb74dca72b8",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "9ba549b9291dc415d91a873336fde1fd1d669cf7e7414a810d0354b17c4e8925",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-regression-windows",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-regression-windows.envelope.json",
+      "envelope_sha256": "36cdddcfde1e8459520b631b88f99eea627a06a64f6b6186a0c249ab0e3e1af7",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-regression-windows.inputs.json",
+      "inputs_sha256": "c408dfddef21d720bb5b366045d2de9eaf03733b547942b43350b7f3acf1ddfe",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-semantic_graph-760673a9c0244499.exe",
+      "binary_sha256": "ebc23be940ad001441a065b075a21b542b9cb335eaa9ac9c04bd12493144b50c",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "100a6df4076da2dc5b015dcefd27c6edca70c47a07c016695d98cd3ea4cf4b6b",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-source-consumer-ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-source-consumer-ubuntu.envelope.json",
+      "envelope_sha256": "f05cedf1ab69c031acd5c265f8585ffb200617d5571e519fa64112dac580f06a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-source-consumer-ubuntu.inputs.json",
+      "inputs_sha256": "cc5943b066439210f28d08e4c6c8fa6605789dccb4200732862f40745b96ae47",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-source_elaboration-623e377dbcb471a3",
+      "binary_sha256": "5b7656403721808a4370a66e5854890ddb02cd9a7bfc0951465c71d15923aa55",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "8b52e7a0ee26c0f1ecf5b4876e6504ae852e346470e2d293e8a402c607f02ecb",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-source-consumer-windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-source-consumer-windows.envelope.json",
+      "envelope_sha256": "fb8dad6ae335fc2ae3cf9266b89c084534b24d6d33887c0221172ab9871a8830",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-source-consumer-windows.inputs.json",
+      "inputs_sha256": "5655363e047aa933597b4cb029a1e22eb999d2de28929d32af647ce38f93afcd",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-source_elaboration-058e149066286fa6.exe",
+      "binary_sha256": "da7873d6f16391a32831ecf89bc9f74d5e0560cd71f9a8594eb02a229f7dd555",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "7ea37eb8a359a8877ca6bc3ba7b1d1acd48c711841829388d76a7e6392a697a2",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-unit-ubuntu",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-unit-ubuntu.envelope.json",
+      "envelope_sha256": "c2ee0c6d51028326f6ea7014555ea66d1275c7ca9d420f23a3148f6ab5f4b8a2",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-unit-ubuntu.inputs.json",
+      "inputs_sha256": "e266d8e36f51361a4bfbbcd3f21510eea276741c96a408c2ce9fd60204a6219a",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-anvl_semantic-08b69311c89d9bbc",
+      "binary_sha256": "29a7cddc3de72ed7b59688372a43c71fe2bb1228c006e623d569ab2c1797afa4",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "6061afe5fc76d998fad713a2bfe313dcce5b5b7d6e9fafbb4fee6882d18800ff",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-final-unit-windows",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-unit-windows.envelope.json",
+      "envelope_sha256": "d92bbae496f469a87aed6c7d8de85ba9f32c83b39e8df3edd6ab0cc14829f336",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-final-unit-windows.inputs.json",
+      "inputs_sha256": "ed4bcc296911e0263f6d0f82909a6c3c5a862784ee11ae65be74bbda07d40fc6",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/final-anvl_semantic-1600e5b8ae4a0d97.exe",
+      "binary_sha256": "b6a2b7bc14a085f52ec68cdb70177c9522a61a7667b77cfa267225479c94262a",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "1285633acc1d56ddce4e68b322d92d18de5e7f6c2dffb36441ccfa7fb654563d",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-initial-ubuntu",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-initial-ubuntu.envelope.json",
+      "envelope_sha256": "7230994987225bd0935a187cad4cd2832884c604b400cd238c2d24d95aa834cf",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-initial-ubuntu.inputs.json",
+      "inputs_sha256": "dceb5f44e1679327590b557852122e83066c074db0747f6cac3d63ee0e80778f",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/initial-trusted_log_stream-55dac4adff6f96e4",
+      "binary_sha256": "df4a279ca43dc01272accdebcf500a993e4d473eb18e2a030abdc3aaa9b207f6",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "69eee448e7874888387ee0f97f54578896f8d55f5a150e46b9e125b3f3a39b2e",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-initial-windows",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-initial-windows.envelope.json",
+      "envelope_sha256": "9d1fb65d5bb0accd044c9198f57848ba951dc1d540d8c6598e15df915f331a40",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-initial-windows.inputs.json",
+      "inputs_sha256": "b63460dbb929ede44ed0bf54b124c7a7fbff9c6b223645bcd55db2ed0289be6a",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/initial-trusted_log_stream-0d27c9042dbd00df.exe",
+      "binary_sha256": "7bc7c4b02194497304f702a0209bb271133741e29e50313520cb531dd49fcb9d",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "8896f4dfbaebcc30cca503c443070ebbe9cd702e691edbddcef174714758ebe8",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-red-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 4,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-red-windows.envelope.json",
+      "envelope_sha256": "a088c59ea4631b4d32f90ce425bbb5f5256125bd66e2b74487c4f23a064f5c0a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-red-windows.inputs.json",
+      "inputs_sha256": "4b8ef4eba8f5ef66f1716b61dc1099a1bf7fc4d6877860bc590ed415eff3dd09",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-red.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/red-windows.exe",
+      "binary_sha256": "621f38031a6372b0634aca075e7def6f5e272c7956a170a0dfacc94ad08ecd7d",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "2a38dce0b196ad1faacc836581ebaa1aa5caa2d89cf4ec11f583c216fd3a9c7c",
+      "stderr_sha256": "724427a5516d368cceefffd8a312b396fdebfe70f7de2b987e57ce907df69f05"
+    },
+    {
+      "label": "trusted-semantic-regression-ubuntu",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-regression-ubuntu.envelope.json",
+      "envelope_sha256": "c54d99fd2dc4fb04ca4eab29ecbc80dd4a7030aaaaa16454b9395293b45d4936",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-regression-ubuntu.inputs.json",
+      "inputs_sha256": "b967a176879b38a65658368c87cbe746e966267fd2fc6ede14d5a6e96d731ca3",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/initial-semantic_graph-faf7de210983867f",
+      "binary_sha256": "dca9fc5b7487f75ed3957f05b8966b9c0bc548abba4f7dcc0595324d52f05741",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "9ba549b9291dc415d91a873336fde1fd1d669cf7e7414a810d0354b17c4e8925",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-regression-windows",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-regression-windows.envelope.json",
+      "envelope_sha256": "36cdddcfde1e8459520b631b88f99eea627a06a64f6b6186a0c249ab0e3e1af7",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-regression-windows.inputs.json",
+      "inputs_sha256": "766c7ad354fcad68954c50f1558b63365fed4df4f4d0ca2e8c20305ee8ba66d5",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/initial-semantic_graph-760673a9c0244499.exe",
+      "binary_sha256": "71c415b7d7f71b50fcf21c48ce1dd0a68b7b12a2cb25c95b6820f94e96918eeb",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "100a6df4076da2dc5b015dcefd27c6edca70c47a07c016695d98cd3ea4cf4b6b",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-reviewed-focused-ubuntu",
+      "exit_code": 0,
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-focused-ubuntu.envelope.json",
+      "envelope_sha256": "92e120d6fd02b9ea3f51bf6783779e1ca0178a0ae495392ec89009a68a5bdf85",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-focused-ubuntu.inputs.json",
+      "inputs_sha256": "5a9237e54635a66e7b964352cb494b67affd6698ff3a1af87d182f9ee0edac36",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-trusted_log_stream-55dac4adff6f96e4",
+      "binary_sha256": "5faf184d12f5ecb62994c34f85e9c16d5cfa58aabcfa0bb7545ac9b1f3edffd2",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "6445bff93969bdf470a6fac6452b1763d987ecdfff0260e93ce9e614cda7f489",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-reviewed-focused-windows",
+      "exit_code": 0,
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-focused-windows.envelope.json",
+      "envelope_sha256": "752efd7b31046c07065784d9fa0102d3dc1cd87ba5c582c913422efa24905a39",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-focused-windows.inputs.json",
+      "inputs_sha256": "949bd53a9cc7cad99d006eba1ae2d347b3a94b3ec376e9a5d0b6714e37cde493",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-trusted_log_stream-0d27c9042dbd00df.exe",
+      "binary_sha256": "c4d9c80d4286d5ab594ae00e30055db141386c9b689c2a6f068cf88e7b0c1bb9",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "fec3c6baa8f75499ef4dc95a43915dc44bd4142db63894211362c0158cc85004",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-reviewed-regression-ubuntu",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-regression-ubuntu.envelope.json",
+      "envelope_sha256": "c54d99fd2dc4fb04ca4eab29ecbc80dd4a7030aaaaa16454b9395293b45d4936",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-regression-ubuntu.inputs.json",
+      "inputs_sha256": "0999d14b1668af1ac5b69c8e39cc8c2148b6064db9e0e0ca1a6453ee5e359223",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-semantic_graph-faf7de210983867f",
+      "binary_sha256": "a6f2dcfacd2984da6bad2ddd177e68cf28c24ee2d0145bdb5fceffb74dca72b8",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "9ba549b9291dc415d91a873336fde1fd1d669cf7e7414a810d0354b17c4e8925",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-reviewed-regression-windows",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-regression-windows.envelope.json",
+      "envelope_sha256": "36cdddcfde1e8459520b631b88f99eea627a06a64f6b6186a0c249ab0e3e1af7",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-regression-windows.inputs.json",
+      "inputs_sha256": "c7963a7fa98f8e951933da3598e699199aa1b0dac855e663d29d17c6f4222f37",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-semantic_graph-760673a9c0244499.exe",
+      "binary_sha256": "864109d4a44485825e62ad329e5fe88fe13627743276408a711008f827d565e3",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "100a6df4076da2dc5b015dcefd27c6edca70c47a07c016695d98cd3ea4cf4b6b",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-reviewed-unit-ubuntu",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-unit-ubuntu.envelope.json",
+      "envelope_sha256": "2f8397405abdd27ed8ecd08e6ac734d0053cab2647ad8a88abc2e8d36b4533ae",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-unit-ubuntu.inputs.json",
+      "inputs_sha256": "e266d8e36f51361a4bfbbcd3f21510eea276741c96a408c2ce9fd60204a6219a",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-anvl_semantic-08b69311c89d9bbc",
+      "binary_sha256": "29a7cddc3de72ed7b59688372a43c71fe2bb1228c006e623d569ab2c1797afa4",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "e2a0f7e8a03c5271d6ba7940aad440a1d7214089ab9cc855f5e99482125697c4",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-reviewed-unit-windows",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-unit-windows.envelope.json",
+      "envelope_sha256": "d92bbae496f469a87aed6c7d8de85ba9f32c83b39e8df3edd6ab0cc14829f336",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-reviewed-unit-windows.inputs.json",
+      "inputs_sha256": "4f4452a866ad924cac21654c69b5a41cff8e64f986b61bd12f70d89584ae6222",
+      "shared_input_count": 343,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-semantic/reviewed-anvl_semantic-1600e5b8ae4a0d97.exe",
+      "binary_sha256": "c1ac3a4d0dc433be56b32a90a3206dd0e8edc708410ea30f6e42ebb71c056c3a",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "1285633acc1d56ddce4e68b322d92d18de5e7f6c2dffb36441ccfa7fb654563d",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-superset-red-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-superset-red-windows.envelope.json",
+      "envelope_sha256": "c1ee3c56c345743ef6133695d550619e631eab8617424e15804efa67ff8efe68",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-superset-red-windows.inputs.json",
+      "inputs_sha256": "39ee0c7bf2da5b28842dc7fb9ff1a64d1353453cb877276a72572822a42b5b53",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-superset-red.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/superset-red-windows.exe",
+      "binary_sha256": "203db9777e89ff245cc7dd8e08ddbfbd1240ef38852cf3b80686aa52c50010c9",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "256b4c2d65504a4859b131bbcc16ead45f5fc66de7d21e801cfa891c15e6341c",
+      "stderr_sha256": "987133377cc74c7a2654ccd694f2fd6af029f1b79954083f42245607732dd53e"
+    },
+    {
+      "label": "trusted-semantic-unit-ubuntu",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-unit-ubuntu.envelope.json",
+      "envelope_sha256": "c2ee0c6d51028326f6ea7014555ea66d1275c7ca9d420f23a3148f6ab5f4b8a2",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-unit-ubuntu.inputs.json",
+      "inputs_sha256": "92f4be17cff6bd9e415d728eb7798b9a85d1a673d6fbed72627e95dd9bd38c12",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/initial-anvl_semantic-08b69311c89d9bbc",
+      "binary_sha256": "70cfad6dc21f6b008ccbb03afdd6a2162f982f4188a1759b251c051466b9ad9b",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "stdout_sha256": "6061afe5fc76d998fad713a2bfe313dcce5b5b7d6e9fafbb4fee6882d18800ff",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "label": "trusted-semantic-unit-windows",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-unit-windows.envelope.json",
+      "envelope_sha256": "d92bbae496f469a87aed6c7d8de85ba9f32c83b39e8df3edd6ab0cc14829f336",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-semantic-unit-windows.inputs.json",
+      "inputs_sha256": "6ff3f5da264b8041d48adc3b8a128fb6ca1d756d65a11625d532eceba38858f5",
+      "shared_input_count": 343,
+      "source_overrides": {
+        "crates/anvl-semantic/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/lib-initial.rs",
+        "crates/anvl-semantic/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/tests-initial.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-semantic-archive/type-before.rs"
+      },
+      "binary": "target/log-cli-001/trusted-semantic/initial-anvl_semantic-1600e5b8ae4a0d97.exe",
+      "binary_sha256": "a1c4bf9daee583467575824b69371d455b70f5ec321803bd2dd70444b4d5ddc3",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "stdout_sha256": "1285633acc1d56ddce4e68b322d92d18de5e7f6c2dffb36441ccfa7fb654563d",
+      "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    }
+  ]
+}

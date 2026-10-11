@@ -1,0 +1,14 @@
+
+thread 'alias_preserves_bodyless_signature_content_and_transitive_dependencies' (128240) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:335:10:
+called `Result::unwrap()` on an `Err` value: InvalidDefinition
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'bodyless_declarations_charge_exact_existing_graph_budgets' (92404) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:405:10:
+called `Result::unwrap()` on an `Err` value: InvalidDefinition
+
+thread 'rejects_ambiguous_module_paths_and_duplicate_supplied_inputs' (71720) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:187:13:
+ambiguous or repeated module paths must fail at W32
+
+thread 'rejects_both_profile_mismatches_on_identical_pure_inputs' (129836) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:129:13:
+crossed profiles must fail before materialization at W32
+

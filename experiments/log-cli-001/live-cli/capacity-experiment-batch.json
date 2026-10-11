@@ -1,0 +1,17 @@
+{
+  "status": "owner_approved_preregistered",
+  "date_utc": "2026-10-05",
+  "attestor_kind": "repository_owner",
+  "attested_by": "hereswilson",
+  "statement": "Sure I approve the experiment",
+  "proposal": "full-line-capacity-results.json::next_proposal",
+  "requirement": "LOG005 complete-workload capacity evidence, not a stable profile or completion claim.",
+  "question": "Can the unchanged application and logical accounting complete the frozen seven-record Unicode, sixteen-record and 65536-byte line workloads within unchanged native bounds when only the three approved logical allowances increase?",
+  "temporary_machine_limits": {"value_elements":32000000000,"value_bytes":64000000000,"transitions":32000000},
+  "unchanged_native_bounds": {"memory_bytes":1073741824,"deadline_ms":60000,"tasks":1,"accepted_output_bytes":1048576},
+  "reuse": "Existing worker_tests.application, fixed_capacity_growth, full_line_capacity, acceptance_cli.collect, literal test_oracle expectations, linux_supervisor and previously executed fault controls. Original seven/16/full-line failures remain preserved; no repeated baseline or literature search.",
+  "method": "Root serial Linux W64/reference runs in order: seven-record Unicode, sixteen records, full line. Add only a selector for the existing Unicode vector to the current harness. Archive original source/binary, approved variant and every result. Check original input/expected hashes, exact independent output, typed return0, flush, no boundary/adapter failure, native outcome/reaping, work counters, elapsed time and cgroup peak. No allocator instrumentation or second-host profile qualification.",
+  "alternatives_counterevidence": "A larger private profile might finish but still be too expensive or leave other workloads unqualified. Source-derived full-line floors rule out one small scan removal under original budgets. Larger application traversal or logical-accounting redesign remains a separate option, not authorized by this experiment.",
+  "stop_reopen": "Stop at the first new limit, wrong output, abnormal containment/cleanup or after the three frozen runs. No automatic escalation or smaller substitute fixture. Restore original worker source/configuration and original executable byte-for-byte; archive diagnostic executable separately. Use results to choose profile qualification versus implementation-cost reduction; permanent profile, accounting, grants, dependencies, commit/push and release remain unapproved.",
+  "goal_control": "This owner approval resolves the experiment gate only. Do not clear/recreate the existing goal to repair historical wording; app-owned status is separate. Comprehensive research, alpha, Performance Lab and FORGE remain later."
+}

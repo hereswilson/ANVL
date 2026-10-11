@@ -1,0 +1,71 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-rules/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "core_source_semantics": {
+      "const": "0.3.3"
+    },
+    "rules": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+            "type": "string"
+          },
+          "requirement_markdown": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "source": {
+            "additionalProperties": false,
+            "properties": {
+              "line": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "line"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "domain",
+          "section",
+          "requirement_markdown",
+          "source"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "anvl-rules/0.4.1"
+    },
+    "source_rendering": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "core_source_semantics",
+    "source_rendering",
+    "rules"
+  ],
+  "title": "anvl-rules",
+  "type": "object"
+}

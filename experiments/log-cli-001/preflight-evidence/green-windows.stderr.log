@@ -1,0 +1,5 @@
+
+thread 'line_preflight_preserves_error_precedence_and_lexical_depth' (45928) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:250:85:
+called `Result::unwrap()` on an `Err` value: Source("Unsupported(\"operator\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

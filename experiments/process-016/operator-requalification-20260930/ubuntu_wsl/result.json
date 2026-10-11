@@ -1,0 +1,11 @@
+{
+  "host_id": "ubuntu_wsl",
+  "powershell_version": "7.6.5",
+  "operating_system": "Ubuntu 24.04.4 LTS",
+  "input_count": 141,
+  "inputs_unchanged": true,
+  "expected_canonical_equality": true,
+  "before_sha256": "8008838eb83fe3d9775bbf9bd9603e292a72c1d517855ece5099665be7199b76",
+  "after_sha256": "8008838eb83fe3d9775bbf9bd9603e292a72c1d517855ece5099665be7199b76",
+  "commands_sha256": "7ef0b4bdb0b75e185a6efa5f3864a7cd25505365f088b48ac706683ede56fa7c"
+}

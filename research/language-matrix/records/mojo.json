@@ -1,0 +1,344 @@
+{
+  "id": "mojo",
+  "name": "Mojo",
+  "version_scope": "Official documentation served Mojo 1.1.0; current rolling docs are separate from inherited August access-model research.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language basics",
+      "url": "https://mojolang.org/docs/manual/basics/",
+      "inspected": "Variables, scalar/container examples, control and compilation overview.",
+      "limits": "Not a performance result or Python-compatibility guarantee."
+    },
+    {
+      "id": "S2",
+      "title": "Ownership",
+      "url": "https://mojolang.org/docs/manual/values/ownership/",
+      "inspected": "Read/mutate/transfer conventions and exclusivity.",
+      "limits": "Unsafe escapes require separate reasoning."
+    },
+    {
+      "id": "S3",
+      "title": "Lifetimes and origins",
+      "url": "https://mojolang.org/docs/manual/values/lifetimes/",
+      "inspected": "References, origin tracking and lifetime dependence.",
+      "limits": "Unsafe origin erasure bypasses protection."
+    },
+    {
+      "id": "S4",
+      "title": "Automatic destruction",
+      "url": "https://mojolang.org/docs/manual/lifecycle/death/",
+      "inspected": "ASAP destruction, lock-guard hazard, raw-pointer hazard and keep-alive use.",
+      "limits": "Destruction timing is not lexical RAII."
+    },
+    {
+      "id": "S5",
+      "title": "Traits",
+      "url": "https://mojolang.org/docs/manual/traits/",
+      "inspected": "Requirements, generic constraints and implementation.",
+      "limits": "No universal dispatch-cost claim."
+    },
+    {
+      "id": "S6",
+      "title": "AI skills",
+      "url": "https://mojolang.org/docs/tools/skills/",
+      "inspected": "Current-context guidance, docs MCP, admitted update lag and lack of release versioning.",
+      "limits": "Vendor productivity/token-efficiency claims unvalidated."
+    },
+    {
+      "id": "S7",
+      "title": "Python/C interop overview",
+      "url": "https://mojolang.org/docs/manual/python/",
+      "inspected": "Host interoperability paths and Python integration.",
+      "limits": "Detailed ABI safety not fully surveyed."
+    },
+    {
+      "id": "S8",
+      "title": "Packaging",
+      "url": "https://mojolang.org/docs/tools/packaging/",
+      "inspected": "Building/distributing packages and compiler-version expectations.",
+      "limits": "Not a supply-chain security proof."
+    },
+    {
+      "id": "S9",
+      "title": "Functions",
+      "url": "https://mojolang.org/docs/manual/functions/",
+      "inspected": "Function definitions, argument conventions, keywords/defaults/variadics.",
+      "limits": "No benchmark of specialization."
+    },
+    {
+      "id": "S10",
+      "title": "Errors/context managers",
+      "url": "https://mojolang.org/docs/manual/errors/",
+      "inspected": "Error propagation, try/except and resource context management.",
+      "limits": "External process failure not contained by language exceptions."
+    },
+    {
+      "id": "S11",
+      "title": "Structs",
+      "url": "https://mojolang.org/docs/manual/structs/",
+      "inspected": "Value layouts, methods, constructors and traits.",
+      "limits": "Struct design not class inheritance compatibility."
+    },
+    {
+      "id": "S12",
+      "title": "Reflection",
+      "url": "https://mojolang.org/docs/manual/metaprogramming/reflection/",
+      "inspected": "Compile-time structural queries and generated code patterns.",
+      "limits": "Compile-time reflection differs from runtime eval."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, arithmetic, control and functions.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops and early return.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structs/tuples; exhaustive algebraic matching unreviewed.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Containers in basics; full collection semantics unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings/bytes; Unicode/regex contract unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Scalar/SIMD-oriented numerics; decimal/bigints unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Function values; closure lifecycle requires separate detail.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "General generator/lazy-sequence contract unreviewed.",
+      "sources": []
+    },
+    "F09": {
+      "support": "language",
+      "note": "Keyword/default/variadic calls.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Value structs and constructors.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods and trait implementations.",
+      "sources": [
+        "S5",
+        "S11"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Traits and constrained generics.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "Stable heterogeneous/plugin dispatch contract unreviewed.",
+      "sources": []
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Structs do not use class inheritance.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parameterized generic functions/traits.",
+      "sources": [
+        "S5",
+        "S9"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Reference/origin and container types; structural union breadth unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Compile-time type queries; GADTs unestablished.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules and package workflow.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Ownership, transfers and origin checking.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "ASAP destruction and explicit context managers.",
+      "sources": [
+        "S4",
+        "S10"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Managed value lifetimes; general cyclic collection unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Unsafe pointers and Python/C bridges.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Errors and structured handlers.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Access conventions; authority sandbox not implied.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F25": {
+      "support": "unknown",
+      "note": "Structured task/cancellation contract not established.",
+      "sources": []
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "General shared-state/actor contract not established.",
+      "sources": []
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Durable supervision/upgrade contract not established.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Compile-time reflection/materialization patterns.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compile-time reflection, not general runtime eval.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Python ecosystem bridge; native service breadth unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Package build/distribution workflow.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Compiler and documented tool workflow; IDE breadth unreviewed.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native heterogeneous targets; deployment/ABI needs pinning.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Skills/docs MCP; release matching currently limited.",
+      "sources": [
+        "S6"
+      ]
+    }
+  },
+  "review": {
+    "design": "Combine familiar high-level syntax with explicit ownership and compile-time specialization; familiarity is not identical Python semantics [S1,S2,S5].",
+    "implementation": "Origins tie references to storage validity; automatic destruction occurs after last use, including subexpressions, rather than uniformly at scope exit [S3,S4].",
+    "strengths": "Access modes and traits communicate optimization-relevant structure, while host bridges reduce migration friction [S2,S5,S7].",
+    "tradeoffs": "Lifecycle precision creates surprising resource timing; package/compiler identity and foreign ownership remain integration costs. Compile-time reflection can increase specialization and build complexity [S4,S8,S12].",
+    "boundary": "Worked case documented by Mojo: a lock guard whose last use precedes protected work may unlock too early. An origin-erased raw pointer can outlive its allocation. An explicit keep-alive use changes lifetime; ordinary compilation need not diagnose these cases [S4].",
+    "alternatives": "Contrast lexical cleanup/context managers, Rust-style RAII and ANVL's accepted cleanup contract. Keep lexical determinism where resource lifetime matters more than earliest release [S4,S10].",
+    "anvl_action": "F19/F20/F22/F28/F34 route B5/B6/B7/B8/B10. Reuse access-model and staging owners; document the ASAP counterexample without silently altering ANVL cleanup semantics [S3,S4,S12].",
+    "experiment": "Proposed B5/B7 resource trace: acquire, yield/call, protected action, failure and release under lexical versus last-use policies. Independently assert event order, then measure peak retention and optimizer freedom [S3,S4,S10].",
+    "ai_native": "Skills and searchable docs are useful context delivery, not checked code generation. The official FAQ admits skill lag and no compiler-release selection; B8/P09 should pin guidance to compiler identity and reject mismatches [S6].",
+    "open_questions": "Concurrency/supervision and complete service-library contracts remain unknown here. ABI, deployment and AI success need consumer-specific tests; documented_review covers inspected mechanisms, not every advertised target [S7,S8]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

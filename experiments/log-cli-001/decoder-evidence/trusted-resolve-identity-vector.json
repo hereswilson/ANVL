@@ -1,0 +1,14 @@
+{
+  "scope": "Private log-stream-0.1 resolver source identity; not a host grant or public semantic schema",
+  "status": "independently_computed_frozen_expectation_not_test_execution",
+  "date": "2026-10-01",
+  "calculation": "System.Security.Cryptography.SHA256.HashData in PowerShell; no resolver or ANVL hash helper used",
+  "source_utf8": "module main;",
+  "source_sha256": "7ae88b0306e9f459a351d75471f533af19dc12f477c5afdf4773d56d15cb2ce4",
+  "domain_ascii": "anvl:log-stream-source:0.1\u0000",
+  "types_sha256": "8920f3a706be6911c87c82aa374673e85622a8b7a6c0ddbbc2473d5f24874cda",
+  "catalog_sha256": "d1edcd05344328daa10afd5c61b8daf666725d222db2bf0c31982bead51b56b3",
+  "transcript": "domain_ascii || decode_hex(types_sha256) || decode_hex(catalog_sha256) || decode_hex(source_sha256)",
+  "transcript_bytes": 123,
+  "expected_sha256": "6bfdf0b8e2b6ff86615146ea50bc48e416ffa23957d18c653beffe0b5272bc0a"
+}

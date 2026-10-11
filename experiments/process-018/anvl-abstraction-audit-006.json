@@ -1,0 +1,125 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "006",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "families": [
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "reviewed_count": 33,
+    "reviewed_ids": [
+      "F10.classes",
+      "F10.constructors",
+      "F10.field_visibility",
+      "F10.opaque_types",
+      "F10.value_semantics",
+      "F10.object_identity",
+      "F10.composition",
+      "F11.methods",
+      "F11.properties",
+      "F11.extension_methods",
+      "F11.operator_overloading",
+      "F11.overload_resolution",
+      "F11.multiple_dispatch",
+      "F11.indexer",
+      "F12.interfaces",
+      "F12.structural_conformance",
+      "F12.default_methods",
+      "F12.retroactive_conformance",
+      "F12.type_classes",
+      "F12.coherence",
+      "F12.behavioral_laws",
+      "F13.dynamic_dispatch",
+      "F13.type_erasure",
+      "F13.dynamic_loading",
+      "F13.plugin_abi",
+      "F13.checked_downcast",
+      "F13.hot_reload",
+      "F14.single_inheritance",
+      "F14.multiple_inheritance",
+      "F14.overriding",
+      "F14.mixins",
+      "F14.delegation",
+      "F14.sealed_hierarchy"
+    ],
+    "baseline_explicit": 14,
+    "baseline_implicit": 19,
+    "coverage": "Exact evidence/intent audit, not new implementation."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/anvl-details.json": "1a557b3ac62e34a96b58d51e8dec18fe0df721d8ca5e0eddb21bfe6d781c9058",
+    "spec/grammar/core0.ebnf": "80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-elaborate/tests/source_records_text.rs": "007ccfb0b468278f9b0bd5c05d69fc13620b8120e6383791104a27f9088bc236",
+    "crates/anvl-elaborate/tests/source_arrays.rs": "01cbc58e6c5d09fd1f3bbe091bfdfc1ede9e316aafabf01723de10df0279ea95",
+    "crates/anvl-elaborate/tests/array_repeat.rs": "c0825bb7190c0e0951fd1a7885db99bdcdbb7f90b4a10b21c5ce856cc008855a",
+    "crates/anvl-elaborate/tests/log002_batch.rs": "5c5ad536956f639a83a059c8127bb5e0aaa8573036d633eb04f5ec85eeab0123",
+    "crates/anvl-resolve/tests/resolution.rs": "6d6343dfe4dbc4002694f8db15e6c1b8d025530cd27d35c0220a108609942a95",
+    "crates/anvl-type/src/lib.rs": "d0e8a2219162053d981ce9f4dd449ca72eb97f5ed6edce06705674e2c06393ba",
+    "spec/decisions/0016-layered-module-package-frontier.md": "1862f158ebfefc60a8f2eb4cd8d4383594c54c73bf7581ca7f6a765df12016e4",
+    "spec/decisions/0047-complete-nominal-identity-and-admission.md": "70eefae0bc9eda3b3e746e43382a92afcda16407239cc02ccd8f1d7814d5598c",
+    "spec/rules.json": "452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76",
+    "research/language-matrix/anvl-intent.json": "8c803f439e23e84ae2f1e5c5f68c578af05dff57ea70673f9cb464093ff0a0c2",
+    "experiments/process-018/abstraction-review.md": "839ee7c045172bbc6504f9730319c5c283e5f0d555e317a4c27cd5478b4244cf",
+    "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a"
+  },
+  "findings": [
+    "Corrected inherited F10.composition unassessed to bounded based on existing record/array component witnesses; newly explicit construction also bounded. This corrects evidence coverage, not language authority or implementation.",
+    "All existing intent labels preserved;19 missing individual dispositions added. Scoped totals3bounded,1specified,3deferred,26unassessed; no runtime qualification.",
+    "Private-item resolution is not field-privacy execution. Exact public_record_interface rejection exists in log002_batch; B4's older weaker negative test does not override this stronger witness.",
+    "Constructor effects have independent literal21 and failure-copyback7 witnesses. Copy-value tests independently check all12 output fields; no implicit affine-text copying or general partial-object cleanup.",
+    "Direct declaration calls, internal opaque checked shapes and context-bound values are not receiver methods, trait instances, object identity, erased interfaces or source checked downcasts.",
+    "Versioned profile binding/identity is not plugin ABI; document generations are not runtime hot reload; ordinary contracts are not enforced interface laws."
+  ],
+  "handoff": {
+    "owners": [
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9",
+      "B10",
+      "LOG"
+    ],
+    "next": "Retain direct functions and bounded Copy records. First admit/qualify public shape for actual replaceable libraries; choose richer abstractions only at existing consumer/owner gates.",
+    "falsifiers": [
+      "Same signature but wrong provider must fail independent behavior fixtures.",
+      "Field secrecy and usable opaque public types need successful external clients plus exact forbidden access/construct cases.",
+      "New receiver/overload syntax must preserve resolution provenance/effect order; new runtime dispatch must qualify lifetimes and layout.",
+      "Inheritance choices must survive narrowed preconditions, changed helper meanings and extra mutation/history; no novelty or zero-cost claim from a foreign-host probe."
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-006.json",
+    "outside_expanded_cells": 174,
+    "outside_digest_pass": true,
+    "original_sources": 47,
+    "source_digest_pass": true,
+    "authority_changes": 0,
+    "implementation_edits": 0
+  },
+  "validation": {
+    "json_readback": "pass",
+    "scope_unique_ids": 33,
+    "new_sources": 6,
+    "fresh_runtime_executions": 0,
+    "new_probes": 0,
+    "performance_claims": false
+  },
+  "effort": {
+    "start": "2026-10-03 16:34:50 UTC",
+    "freeze": "2026-10-03 16:42:39 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 469,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval includes baseline capture/coordination/source latency; do not sum root packets twice. One unsupported JS clone helper and several misrouted/truncated reads made no evidence claims. Reused current code and dated B4 evidence, no runtime execution."
+  }
+}

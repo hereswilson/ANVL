@@ -1,0 +1,354 @@
+{
+  "id": "c-cpp-callables-iteration-review-008",
+  "checkpoint": "008",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_c_cpp_control_005",
+  "designated_reviewer": "campaign_js_ts_text_numeric",
+  "started_at_utc": "2026-10-03 17:42:08 UTC",
+  "ended_at_utc": "2026-10-03 17:56:33 UTC",
+  "elapsed_seconds": 865,
+  "time_basis": "Observed author interval includes context/primary research, drafting, all exact-pair checking and preservation/hash checks. Receipt serialization/final binding check follows this timestamp; no inferred runtime performance or token/cost measurement.",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "exact_question_ids": [
+      "F07.function_values",
+      "F07.lambdas",
+      "F07.lexical_capture",
+      "F07.mutable_capture",
+      "F07.escaping_closure",
+      "F07.higher_order",
+      "F07.partial_application",
+      "F07.once_callable",
+      "F07.continuations",
+      "F08.iterator_protocol",
+      "F08.generators",
+      "F08.lazy_sequence",
+      "F08.comprehension",
+      "F08.async_iterator",
+      "F08.iterator_cleanup",
+      "F08.stream_fusion",
+      "F08.map",
+      "F08.filter",
+      "F08.fold",
+      "F09.named_arguments",
+      "F09.default_arguments",
+      "F09.variadic_arguments",
+      "F09.argument_spread",
+      "F09.keyword_only",
+      "F09.multiple_returns"
+    ],
+    "pairs": 50,
+    "owned_files": [
+      "research/language-matrix/details/c.json",
+      "research/language-matrix/details/cpp.json",
+      "experiments/process-018/c-cpp-callables-iteration-review-008.json"
+    ],
+    "boundary": "Documentary research only. No probes, compilation, runtime, tests, benchmarks, installation, generators, shared-ledger/authority edits, commits or push; no automatic ANVL adoption."
+  },
+  "counts": {
+    "pairs": 50,
+    "inherited_revalidated": 8,
+    "new_classifications": 37,
+    "new_investigated_unknowns": 5,
+    "prior_unknown_resolutions": 0,
+    "partial_cells": 5,
+    "by_language": {
+      "c": {
+        "pairs": 25,
+        "inherited_ids": [
+          "F07.function_values",
+          "F07.higher_order",
+          "F09.variadic_arguments"
+        ],
+        "new_classifications": 18,
+        "unknown_ids": [
+          "F07.once_callable",
+          "F08.comprehension",
+          "F09.named_arguments",
+          "F09.keyword_only"
+        ],
+        "partial_ids": [
+          "F07.continuations",
+          "F08.stream_fusion",
+          "F08.fold"
+        ],
+        "new_source_ids": [
+          "D67",
+          "D68",
+          "D69",
+          "D70",
+          "D71",
+          "D72",
+          "D73",
+          "D74",
+          "D75",
+          "D76",
+          "D77",
+          "D78"
+        ]
+      },
+      "cpp": {
+        "pairs": 25,
+        "inherited_ids": [
+          "F07.function_values",
+          "F07.lambdas",
+          "F07.lexical_capture",
+          "F07.mutable_capture",
+          "F07.escaping_closure"
+        ],
+        "new_classifications": 19,
+        "unknown_ids": [
+          "F09.keyword_only"
+        ],
+        "partial_ids": [
+          "F08.async_iterator",
+          "F08.stream_fusion"
+        ],
+        "new_source_ids": [
+          "D63",
+          "D64",
+          "D65",
+          "D66",
+          "D67",
+          "D68",
+          "D69",
+          "D70",
+          "D71",
+          "D72",
+          "D73",
+          "D74",
+          "D75",
+          "D76",
+          "D77",
+          "D78",
+          "D79",
+          "D80"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "claim_cited_primary_urls": 36,
+    "new_definitions": 30,
+    "fresh_reused_definitions": 6,
+    "by_language": {
+      "c": {
+        "new": 12,
+        "reused": 1
+      },
+      "cpp": {
+        "new": 18,
+        "reused": 5
+      }
+    },
+    "fresh_reused_scope": {
+      "c_S6": "N3096 6.5.2.2 typed/positional calls; 7.13 setjmp/longjmp dynamic validity; 7.14.1.1 signal callback return; 7.16 variadic promotions/lifetimes; 7.24.6.2 div aggregate return; 7.28.2.1 call_once flag, not callable consumption.",
+      "cpp_D6": "Fixed N4950 7.5.5 lambda closure/generic nested examples; 22.4.6 tuple apply; 22.10.14 bound callable state; 26.8.3-5 generator; 27.6.18 folds.",
+      "cpp_S3": "Lambda object/type/call-operator mechanism; fixed N4950 boundary.",
+      "cpp_S4": "Exception stack unwinding and completed object destruction.",
+      "cpp_D3": "Call/parameter correspondence, variable-arity interface and type obligations; later contract assertions excluded.",
+      "cpp_D5": "One returned object/reference and return control, not distinct multi-result slots."
+    },
+    "versions": [
+      "C23 N3096 (2023-04-01) working draft, not purchased final ISO/IEC 9899:2024.",
+      "C++23 N4950 (2023-05-10) working draft, not purchased final ISO/IEC 14882:2024. Rolling WG21 pages scoped to established C++23 subset; later additions excluded.",
+      "Clang 20.1.0 Blocks fixed compiler extension with runtime dependency.",
+      "GObject/GIO rolling documentation views 2.89.3/2.90.0 are not one verified installation.",
+      "P99 historical C99/C11 toolbox; c-iterators/c-iterplus master constructions; Tatham historical coroutine article; libmill unversioned Unix manual with 1.18 installation example.",
+      "libffi rolling master manual; Chromium main; Boost.Context/Parameter latest; range-v3 rolling C++14/17/20 docs; cppcoro experimental Coroutines-TS-era README. No binary/compiler/ABI compatibility qualification."
+    ],
+    "skill": "PDF skill read fully and used for fixed-draft textual clause inspection; no layout-sensitive artifact or PDF generation.",
+    "count_limit": "Counts are distinct claim-cited URLs, not a search count or whole-manual review. Additional failed/rejected/search routes are not credited as successful sources."
+  },
+  "alternatives_and_consumer_falsifiers": [
+    {
+      "consumer": "Existing B3 callable/compiler and B6 ownership handoff",
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure",
+        "F07.higher_order",
+        "F07.partial_application",
+        "F07.once_callable",
+        "F07.continuations"
+      ],
+      "baseline": "Typed direct function plus explicit state/lifetime and multiplicity contract.",
+      "challenge": "Block_copy does not keep arbitrary pointer pointees alive; C++ reference capture can dangle. call_once's flag and move_only_function are counterexamples to inferring consumed callable types. Zero calls remain allowed for OnceCallback; Boost handles cannot be cloned for multi-shot replay; longjmp cannot resurrect returned frames.",
+      "falsifier": "A proposed escaped callback whose referent dies, reused consumed handle, swallowed forced_unwind or presumed automatic longjmp cleanup rejects stronger equivalence. Separate alias/lifetime and exception-path checks belong at the real B3/B6 consumer gate, not this research receipt."
+    },
+    {
+      "consumer": "Existing B6 and LOG streaming consumer; B9 provider and B10 cost gates",
+      "ids": [
+        "F08.iterator_protocol",
+        "F08.generators",
+        "F08.lazy_sequence",
+        "F08.comprehension",
+        "F08.async_iterator",
+        "F08.iterator_cleanup",
+        "F08.stream_fusion",
+        "F08.map",
+        "F08.filter",
+        "F08.fold"
+      ],
+      "baseline": "Direct bounded loop, explicit accumulator and explicit close/owner scope.",
+      "challenge": "Pull pipelines avoid result collections but can retain adapter state, recompute on dereference or scan forever. Break does not close retained GIO/generator owners. std::generator is synchronous; libmill blocks cooperatively, and cppcoro's outstanding-next destruction restriction is consequential.",
+      "falsifier": "Stop after one match, fail a callback, cancel a pending next and distinguish close/error/unwind timing; compare exact callback order/count and non-associative/empty fold results. Any claimed zero-allocation or machine-code fusion needs a separately authorized pinned implementation/measurement, not the documentary label."
+    },
+    {
+      "consumer": "Existing B3 argument/options-record and LOG API boundary",
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread",
+        "F09.keyword_only",
+        "F09.multiple_returns"
+      ],
+      "baseline": "Explicit positional call or options/result record with deliberate storage lifetime.",
+      "challenge": "P99 call-site defaults differ from C++ declaration-bound names evaluated on omitted calls; Boost required parameters need not be keyword-only. libffi requires signature/ABI/storage metadata; std::apply requires compile-time tuple arity. Record/tuple returns are not separate return channels.",
+      "falsifier": "Side-effecting defaults, dead tuple references, incompatible va_arg or ABI descriptions, and positional calls to a proposed keyword-only API distinguish contracts. Recheck at the existing compiler/FFI owner gate before adoption."
+    }
+  ],
+  "remaining_gaps": [
+    {
+      "language": "c",
+      "ids": [
+        "F07.once_callable"
+      ],
+      "routes": [
+        "C23 call_once flag semantics",
+        "Clang Blocks capture/copy/invoke and GClosure explicit invalidation"
+      ],
+      "gap": "No inspected consumption-constrained C callable type.",
+      "consequence": "B3/B6 cannot assume static alias-safe at-most-once dispatch.",
+      "next": "Select a named ownership checker/wrapper contract; verify second-invocation and alias rejection separately from zero-call allowance."
+    },
+    {
+      "language": "c",
+      "ids": [
+        "F08.comprehension"
+      ],
+      "routes": [
+        "Author c-iterators/c-iterplus lazy examples",
+        "Targeted C/P99 comprehension search and P99 macro/default documentation"
+      ],
+      "gap": "No inspected combined comprehension-form contract; ordinary combinators are not automatically one.",
+      "consequence": "No comprehension syntax adoption or expansion/evaluation-cost inference.",
+      "next": "Inspect a concrete maintained macro/provider construction when B3 needs the syntax, otherwise retain explicit loop."
+    },
+    {
+      "language": "c",
+      "ids": [
+        "F09.named_arguments",
+        "F09.keyword_only"
+      ],
+      "routes": [
+        "N3096 positional correspondence",
+        "P99 call-default and declaration-default mechanisms; targeted named-call search"
+      ],
+      "gap": "Defaults and field designators do not establish named parameter selection or rejection of positional calls.",
+      "consequence": "B3 cannot rely on those call-site checks.",
+      "next": "Inspect a concrete named-call adapter and required-name/type diagnostics; keep options-record baseline."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F09.keyword_only"
+      ],
+      "routes": [
+        "C++ call/default rules",
+        "Boost.Parameter named/positional required/optional contracts and targeted keyword-only search"
+      ],
+      "gap": "No inspected named-only declaration restriction.",
+      "consequence": "Required cannot be treated as keyword-only.",
+      "next": "Inspect a pinned argument-pack/type-checking construction or retain explicit options record."
+    },
+    {
+      "language": "c",
+      "ids": [
+        "F08.fold"
+      ],
+      "routes": [
+        "c-iterplus README fold example",
+        "Generated Doxygen header and raw upstream header retrieval"
+      ],
+      "gap": "Header retrieval failed; direction, empty-input and reassociation remain unqualified despite positive fold example.",
+      "consequence": "Partial answer is not enough for LOG aggregation semantics.",
+      "next": "Read the actual pinned fold header before consumer use; stop repeated failed navigation now."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F08.async_iterator"
+      ],
+      "routes": [
+        "cppcoro async_generator README and TS compiler requirements",
+        "C++23 std::generator's synchronous promise restrictions"
+      ],
+      "gap": "Documented async provider not qualified for a current C++23 toolchain.",
+      "consequence": "Mechanism remains partial and no current dependency recommendation follows.",
+      "next": "B9 provider owner must select maintained/pinned implementation and validate cancellation/destruction compatibility before B6 use."
+    }
+  ],
+  "route_failures_and_limits": [
+    "libdill documentation redirected to unrelated movie content after initial tutorial/API reads; excluded as relied-on evidence. Authoritative libmill manual supplied the replacement channel/coroutine route.",
+    "libffi HTML paths failed; upstream raw manual succeeded. Signature and ABI guarantees are documentary, not execution.",
+    "c-iterplus generated/raw fold-header routes failed; stopped at partial rather than inventing edge behavior.",
+    "Rolling P99 arithmetic and old Boost constructor commentary were not adopted as current language rules. Library demonstrations are not whole-ecosystem absence proofs.",
+    "No measured allocation/stack budget, compiler fusion, target ABI, provider maintenance/release compatibility or resource-failure test. Those remain B9/B10/real-consumer checks, not all-purpose blockers."
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-008.json",
+    "baseline_sha256": "7d6eff4af3e28b95d31e356f9e5914bc3a28192eccc9ce58f04caa004bd786a2",
+    "canonicalization": "UTF-8 json.dumps(sort_keys=True,separators=(comma,colon),ensure_ascii=False), no newline. Expanded claims omit ids.",
+    "outside_cells": 235,
+    "old_source_objects": 128,
+    "checks": [
+      {
+        "path": "research/language-matrix/details/c.json",
+        "before_sha256": "d910b402257598f371fcfa12107e1bcb8b18b96f9f125cf7bd81db8720c56e43",
+        "after_sha256": "24e4d6feefa00e41ed44530ab6360bb0fadf317a098f7bd9f6e940b96f053270",
+        "outside_count": 109,
+        "outside_sha256": "2eec925efbeb100189be3f7f12ee51a296452bdfc1c77bd47b4764d9004911ea",
+        "old_sources_count": 66,
+        "old_sources_sha256": "967bbbda15bc02d5848e96d16e43a93a865677348da7f99e2db845c346c13bf3",
+        "outside_pass": true,
+        "old_sources_and_order_pass": true
+      },
+      {
+        "path": "research/language-matrix/details/cpp.json",
+        "before_sha256": "aeb8e31de9e89123ca1be49c96cc49f9055c9f55f01db9a2996b82539e54dbe3",
+        "after_sha256": "7cf2c0f62d0d6dd81b030526093ef79a62a55db8bf0ee4fd89ffe8a4ea3e074e",
+        "outside_count": 126,
+        "outside_sha256": "132f87cbe3b0869fe51f9a74e728db361b2ba108594cceff002225c5f10e22ec",
+        "old_sources_count": 62,
+        "old_sources_sha256": "004574a638bad122765196cde439ff9281e742b6e9a1e8a237cf3bcc36b7d20d",
+        "outside_pass": true,
+        "old_sources_and_order_pass": true
+      }
+    ],
+    "validation": "Read-only JSON parsing, exact 25 IDs per language, uniqueness/source-resolution checks, canonical outside/source replay and git diff --check passed. No generator or language runtime executed."
+  },
+  "input_sha256": {
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "research/language-matrix/records/c.json": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+    "research/language-matrix/records/cpp.json": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501",
+    "experiments/process-018/comparative-research-campaign.md": "ff459d23f58feb455e5b68b3596696ed9070069cf2fcca5a67fafcb9ba7b51e1"
+  },
+  "owner_after_sha256": {
+    "research/language-matrix/details/c.json": "24e4d6feefa00e41ed44530ab6360bb0fadf317a098f7bd9f6e940b96f053270",
+    "research/language-matrix/details/cpp.json": "7cf2c0f62d0d6dd81b030526093ef79a62a55db8bf0ee4fd89ffe8a4ea3e074e"
+  },
+  "review_handoff": "Frozen author proposal only. Separate reviewer must inspect all 50 exact pairs and consequential primary samples, including new unknown/partial/provider boundaries. This author cannot accept this packet; coordinator owns shared integration."
+}

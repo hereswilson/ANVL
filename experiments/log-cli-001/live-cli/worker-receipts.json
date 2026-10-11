@@ -1,0 +1,299 @@
+{
+  "scope": "Generated archive reconciliation, not semantic or milestone approval",
+  "records": [
+    {
+      "path": "target/log-live-worker/ubuntu-lint-1/receipt.json",
+      "sha256": "eb05a92a7ee226ba3c95cc44ff61b2aaaa22f68d8222c2bfe9cb573defd6d028",
+      "archived_bindings": 0,
+      "exit_code": null,
+      "passed": null,
+      "failed": null,
+      "clippy_exit": 0,
+      "selector_check_exit": 0,
+      "cases": [
+        {
+          "name": null,
+          "passed": null
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-program-green-1/receipt.json",
+      "sha256": "8ab0c4fdace0c70ea6d431609f62b93203bf37d8b44bdc0c6afefcafb79b6c97",
+      "archived_bindings": 5,
+      "exit_code": 0,
+      "passed": null,
+      "failed": null,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": null,
+          "passed": null
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-application-1/results.json",
+      "sha256": "d72398c0e36853031b75cd8389634b995ecbea7e7178f2608c39428d142aa0f4",
+      "archived_bindings": 17,
+      "exit_code": null,
+      "passed": 5,
+      "failed": 0,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "file-two-records",
+          "passed": true
+        },
+        {
+          "name": "stdin-table-filter",
+          "passed": true
+        },
+        {
+          "name": "long-filter-validates",
+          "passed": true
+        },
+        {
+          "name": "invocation-and-open-errors",
+          "passed": true
+        },
+        {
+          "name": "blocked-selected-open",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-candidate-1/results.json",
+      "sha256": "fd4eecb4d0c3e3f90a93fd2cc851f8990301ca580dc6286583f6c9780f1058b5",
+      "archived_bindings": 15,
+      "exit_code": null,
+      "passed": 3,
+      "failed": 0,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "wrong-memory-cap",
+          "passed": true
+        },
+        {
+          "name": "empty-stdin",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-containment-fault-1/results.json",
+      "sha256": "d996da51906734f742483a787a92b45829c012a58cd86a12848a4f2fb272b733",
+      "archived_bindings": 17,
+      "exit_code": null,
+      "passed": 0,
+      "failed": 1,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-filter-fault-1/results.json",
+      "sha256": "4c75beed5ba936d2be8798682b813c1ce9b1e9a7ab8bb9caf6f06bdd58e8b24b",
+      "archived_bindings": 17,
+      "exit_code": null,
+      "passed": 0,
+      "failed": 1,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "long-filter-validates",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-growth-1/results.json",
+      "sha256": "623f9f0a06ab506677e83991f31386a2357f4b1b04b0c701b59e3e1f2355f95f",
+      "archived_bindings": 17,
+      "exit_code": null,
+      "passed": 1,
+      "failed": 1,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "long-filter-validates",
+          "passed": true
+        },
+        {
+          "name": "fixed-capacity-sixteen-records",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-red-1/results.json",
+      "sha256": "f936824ee5fda24503ff2af59e476c54e0d3690ffc09b0c3db99a16d58f6cc90",
+      "archived_bindings": 14,
+      "exit_code": null,
+      "passed": 1,
+      "failed": 2,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": false
+        },
+        {
+          "name": "wrong-memory-cap",
+          "passed": true
+        },
+        {
+          "name": "empty-stdin",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-red-bypass-2/results.json",
+      "sha256": "05c03c4f26e7608c132e7b16c271ca6f05b93550b952303c2492b2ed2a74913a",
+      "archived_bindings": 14,
+      "exit_code": null,
+      "passed": 1,
+      "failed": 0,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-restored-1/results.json",
+      "sha256": "f34c76b48657d514023cf57000e64a8a0280981df77c1cd74352feedc9cc1dcf",
+      "archived_bindings": 361,
+      "exit_code": null,
+      "passed": 8,
+      "failed": 0,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "wrong-memory-cap",
+          "passed": true
+        },
+        {
+          "name": "empty-stdin",
+          "passed": true
+        },
+        {
+          "name": "file-two-records",
+          "passed": true
+        },
+        {
+          "name": "stdin-table-filter",
+          "passed": true
+        },
+        {
+          "name": "long-filter-validates",
+          "passed": true
+        },
+        {
+          "name": "invocation-and-open-errors",
+          "passed": true
+        },
+        {
+          "name": "blocked-selected-open",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-worker-unknown-selector-red/results.json",
+      "sha256": "f88595a3090c9a9e061d1ab85ad5f6346f169c6217cbbb3b10e3adf3170de2d4",
+      "archived_bindings": 17,
+      "exit_code": null,
+      "passed": 0,
+      "failed": 0,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": []
+    },
+    {
+      "path": "target/log-live-worker/windows-lint-1/receipt.json",
+      "sha256": "f1c8b3c16be83d806bf721036e011497a8085b6319f770f7a3e0f7ed70029332",
+      "archived_bindings": 0,
+      "exit_code": null,
+      "passed": null,
+      "failed": null,
+      "clippy_exit": 0,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": null,
+          "passed": null
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/windows-program-green-1/receipt.json",
+      "sha256": "26ae1dd78ddd3d0d15148b58da46c6b6982d21bc325aaff11f5adc3e5c023886",
+      "archived_bindings": 5,
+      "exit_code": 0,
+      "passed": null,
+      "failed": null,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": null,
+          "passed": null
+        }
+      ]
+    },
+    {
+      "path": "target/log-live-worker/windows-program-red-1/receipt.json",
+      "sha256": "866023f7c1e57424894834ecbda3d0f20f673de8e577b6b7ce42533670b36ff7",
+      "archived_bindings": 6,
+      "exit_code": 101,
+      "passed": null,
+      "failed": null,
+      "clippy_exit": null,
+      "selector_check_exit": null,
+      "cases": [
+        {
+          "name": null,
+          "passed": null
+        }
+      ]
+    }
+  ],
+  "archived_bindings_verified": 505,
+  "final_worker_inputs_match_current": 361,
+  "current_sources": {
+    "crates/anvl-host/examples/anvl-log-worker.rs": "62dff8c6539a7e8751549e5e24a32f85095f4cedffac4546846f1dbd28d55fb0",
+    "crates/anvl-host/examples/support/log_cli_containment.rs": "e9565cea85aae7c5f32ede4bdab255e4299b46e96f046f1e25991175ea48f14a",
+    "crates/anvl-host/examples/support/log_cli_program.rs": "5e9fe84c1be3f0d9576e608248e967f204173b8704b8e4bba72f25126ce4a78e",
+    "crates/anvl-host/tests/log_cli_program.rs": "dd00128ea54e7257c018ada8c0caff0820ff4e8af97639442bdbe31ca6f2121b",
+    "experiments/log-cli-001/live-cli/worker_tests.py": "dcbe91da895ab8acd45a512cdd9afe71a0e53fa483fdd71c99a5cfd9b092e7a1",
+    "experiments/log-cli-001/live-cli/worker-batch.json": "8746aaf40e212853797243b48b3c9d5087e29b7c7f5c514dee9a00d3df357c66"
+  },
+  "selector_note": "Unknown selector red contains zero cases and false exit0; green correctly rejects before results.json, with stdout/stderr/exit check in ubuntu-lint-1. Do not count either as worker behavior cases."
+}

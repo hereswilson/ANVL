@@ -1,0 +1,12 @@
+
+running 1 test
+test io_effects_cannot_be_hidden_by_an_alias_or_inference ... FAILED
+
+failures:
+
+failures:
+    io_effects_cannot_be_hidden_by_an_alias_or_inference
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+

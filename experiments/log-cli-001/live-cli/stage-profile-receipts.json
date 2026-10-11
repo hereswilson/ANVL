@@ -1,0 +1,67 @@
+{
+  "scope": "Generated diagnostic reconciliation, not approval or milestone qualification",
+  "records": [
+    {
+      "path": "target/log-live-worker/ubuntu-stage-red-1/results.json",
+      "sha256": "49a700531825432830c9402bf6ee1d2056ff5235cbc5ac047e917c8b5a772113",
+      "archived_bindings_verified": 364,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "diagnostic-stage-profile-2",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "stages-2.input": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+        "stages-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stages-2.stdout": "71c688c3639e94a01f62b7922c7a5155c8b8d9b94827c8a0707c5cc80997afce",
+        "stages-2.supervisor.json": "cc5118b2dc13232d6ab3fe5eda37b4e8de3c3e025591f1b09b374bc9023f964f",
+        "stages-2.worker.json": "c26ce99593a26c13f38bc00fff95f67df70cdc9e41e7f78093b7bb67cc6e076b"
+      }
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-stage-profile-1/results.json",
+      "sha256": "459cb5ccf65e3f64075a16e948d10c097c761f4242b3732266ab186c24524615",
+      "archived_bindings_verified": 365,
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "diagnostic-stage-profile-2",
+          "passed": true
+        },
+        {
+          "name": "diagnostic-stage-profile-16",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "stages-16.input": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+        "stages-16.stderr": "e4aa168fc95deb65729ebff10941fca24a27db6e0ae6b91e3fd5780b76f2314a",
+        "stages-16.stdout": "b93332f67c8977bab437f8b519acd129f1aca24585ddb8efcbeffa05eabe2039",
+        "stages-16.supervisor.json": "c3362a48dc2482057dee87c9753234403ccb4922234177e54ddc636f2738d318",
+        "stages-16.worker.json": "a3ab3a71a7506734f3fb7ae2318d06779df0bbf51a181331f5dc63a8490dc061",
+        "stages-2.input": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+        "stages-2.stderr": "71638fa08b50f93db651c0e212558e5361ca8693df652353a9a991f0143ba8e3",
+        "stages-2.stdout": "71c688c3639e94a01f62b7922c7a5155c8b8d9b94827c8a0707c5cc80997afce",
+        "stages-2.supervisor.json": "bcff1925899eadc368633a9b03871d0820be381ca01bf0490ceacad8c27e2282",
+        "stages-2.worker.json": "e77e9d65165b282e066fa7cd9cc627732fe350fdb6869926b4bf8e4ce5aa90bb"
+      }
+    }
+  ],
+  "archived_bindings_verified": 729,
+  "restored_sources": {
+    "crates/anvl-host/examples/anvl-log-worker.rs": "62dff8c6539a7e8751549e5e24a32f85095f4cedffac4546846f1dbd28d55fb0",
+    "crates/anvl-elaborate/src/log_stream.rs": "d05b6a1538b8b5cb65fe7596f229e44939d3cda0287ebf0bf0d806246303532f",
+    "crates/anvl-elaborate/src/lib.rs": "8d5ed15e47f0754500ba355bb0e35107925a72cd36a463467a992c3caa2f22d0"
+  },
+  "rebuilt_baseline_binary_sha256": "0162cd1191bae47e7e47db1f61a901e62bd059344d90ebe912361a9075ed5c8f",
+  "removed_disposable_source": "crates/anvl-host/examples/anvl-log-stage-probe.rs (recoverable in ubuntu-stage-profile-1/63-anvl-log-stage-probe.rs)",
+  "preregistration": "Both run input inventories archive stage-profile-batch.json and charge/growth plans before execution; no missing-note binding claim. Production hooks and wrapper removed; current harness retains explicit-only cases."
+}

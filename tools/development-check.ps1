@@ -24,19 +24,23 @@ $externalAttestorKinds = @{
 }
 
 function Get-DevelopmentError([object]$Task, [object]$Evidence) {
-    if ($null -eq $Task.development -or $null -eq $Evidence.development) {
+    if ($null -eq $Task.development) {
         return "missing development classification or evidence"
     }
     $taskMethod = $Task.development
-    $cycle = $Evidence.development
-    if ($taskMethod.strategy -cne $cycle.strategy) {
-        return "task and evidence strategies differ"
-    }
     if ($taskMethod.behavior_change -and $taskMethod.strategy -cne "tdd") {
         return "behavior changes require tdd"
     }
     if (-not $taskMethod.behavior_change -and $taskMethod.strategy -cne "validation_first") {
         return "non-behavioral work requires validation_first"
+    }
+    # A classified backlog task has made no execution or completion claim.
+    # If evidence is supplied, it must still satisfy the ordinary checks.
+    if ($Task.status -ceq 'planned' -and $null -eq $Evidence) { return $null }
+    if ($null -eq $Evidence.development) { return "missing development classification or evidence" }
+    $cycle = $Evidence.development
+    if ($taskMethod.strategy -cne $cycle.strategy) {
+        return "task and evidence strategies differ"
     }
     if ($null -eq $cycle.green -or $cycle.green.exit_code -ne 0) {
         return "green validation must pass"
@@ -105,6 +109,14 @@ $policyChecks = @(
     @{ valid = $false; task = $behaviorTask; evidence = [pscustomobject]@{ development = [pscustomobject]@{ strategy = "tdd"; red = $null; green = $passing } } },
     @{ valid = $false; task = $behaviorTask; evidence = [pscustomobject]@{ development = [pscustomobject]@{ strategy = "tdd"; red = $failing; green = [pscustomobject]@{ argv = @("cargo", "test", "other_case"); exit_code = 0; output_hash = $hashB } } } },
     @{ valid = $false; task = $validationTask; evidence = [pscustomobject]@{ development = [pscustomobject]@{ strategy = "validation_first"; red = $failing; green = $passing } } }
+    @{ valid = $true; task = [pscustomobject]@{ status = 'planned'; development = $behaviorTask.development }; evidence = $null }
+    @{ valid = $true; task = [pscustomobject]@{ status = 'planned'; development = $validationTask.development }; evidence = $null }
+    @{ valid = $false; task = [pscustomobject]@{ status = 'planned'; development = [pscustomobject]@{ behavior_change = $true; strategy = 'validation_first'; rationale = 'invalid' } }; evidence = $null }
+    @{ valid = $false; task = [pscustomobject]@{ status = 'planned' }; evidence = $null }
+    @{ valid = $false; task = [pscustomobject]@{ status = 'in_progress'; development = $behaviorTask.development }; evidence = $null }
+    @{ valid = $false; task = [pscustomobject]@{ status = 'complete'; development = $behaviorTask.development }; evidence = $null }
+    @{ valid = $false; task = [pscustomobject]@{ status = 'Planned'; development = $behaviorTask.development }; evidence = $null }
+    @{ valid = $false; task = [pscustomobject]@{ status = 'planned'; development = $behaviorTask.development }; evidence = [pscustomobject]@{ development = [pscustomobject]@{ strategy = 'tdd'; red = $null; green = $passing } } }
 )
 foreach ($check in $policyChecks) {
     $valid = $null -eq (Get-DevelopmentError $check.task $check.evidence)
@@ -138,7 +150,9 @@ $classifiedDependencyCount = 0
 foreach ($taskFile in Get-ChildItem -File -LiteralPath (Join-Path $repoRoot "tasks") -Filter "*.json") {
     $task = Get-Content -Raw -LiteralPath $taskFile.FullName | ConvertFrom-Json
     $evidencePath = Join-Path $repoRoot "evidence/agent/$($taskFile.BaseName).json"
-    $evidence = Get-Content -Raw -LiteralPath $evidencePath | ConvertFrom-Json
+    $evidence = if (Test-Path -LiteralPath $evidencePath -PathType Leaf) {
+        Get-Content -Raw -LiteralPath $evidencePath | ConvertFrom-Json
+    } else { $null }
     $dependencyError = Get-CompletionDependencyError $task $evidence
     if ($null -ne $dependencyError) {
         throw "Completion dependencies invalid for $($task.id): $dependencyError."

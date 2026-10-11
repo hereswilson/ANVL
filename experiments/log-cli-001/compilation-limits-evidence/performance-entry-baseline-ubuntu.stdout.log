@@ -1,0 +1,10 @@
+
+running 4 tests
+test duplicate_caller_targets_keep_the_last_available_update ... ok
+test explicit_callee_return_commits_inout_and_resumes_the_caller ... ok
+test inout_aggregate_snapshots_preserve_early_values_and_raw_copyback_places ... ok
+test nested_resource_abort_commits_inout_without_ordinary_unwind ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

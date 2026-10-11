@@ -1,0 +1,22 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "started_at": "2026-09-30T05:09:32.2302410-05:00",
+  "finished_at": "2026-09-30T05:09:41.3784132-05:00",
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 318,
+  "inputs_file": "final-inputs-before.json",
+  "inputs_sha256": "158b87971ed0231192d625154209e2687f903f18c5998a5284ebc197971b5c67",
+  "stdout_sha256": "a0f18389e7ac12bc2c0bbcfa0be1cb4de2489a53afc25c93a3978a144300a523",
+  "stderr_sha256": "d013caa26e2954910a4b64e974e7b6b77dc382422d3cee69b148f010547e2abe",
+  "windows_python": "Python 3.12.14",
+  "cargo": "cargo 1.96.0 (30a34c682 2026-05-25)",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\r\nbinary: rustc\r\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\r\ncommit-date: 2026-05-25\r\nhost: x86_64-pc-windows-msvc\r\nrelease: 1.96.0\r\nLLVM version: 22.1.2",
+  "windows_target_environment": null,
+  "environment_note": "Windows PATH prepends configured bundled Python; original unchanged tool invokes native Windows and Ubuntu with locked/offline Cargo. No installed package or host setup changed."
+}

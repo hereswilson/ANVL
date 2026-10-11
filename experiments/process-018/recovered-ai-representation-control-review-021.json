@@ -1,0 +1,229 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "021",
+  "date": "2026-10-04",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-DECLARATIVE-ADVICE",
+      "RI-FRAMES",
+      "RI-EXPLANATION-LEARNING",
+      "RI-LAYERED-COMPETENCE"
+    ],
+    "clarified_source_ids": [
+      "RI-S44",
+      "RI-S45",
+      "RI-S46",
+      "RI-S47"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only. Preserve original fields, source identities, owners, dispositions and RX experiments; no runtime, dependency or semantic change.",
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-021.json",
+    "sha256": "2b8157b19f128ee95e8a08d5c176c748676eae0b8b0e479f83210217ecf2bd07",
+    "owner_before_sha256": "2851c203307868ebab71238af581cfdc86915351386e4587a5b30cd753789cbf"
+  },
+  "sources": [
+    {
+      "id": "RI-S44",
+      "url": "https://www-formal.stanford.edu/jmc/mcc59.html",
+      "version": "1959 proceedings; author HTML,1958 presentation",
+      "read_scope": "Introduction, construction prose and published discussion; image equations not independently checked.",
+      "followed_urls": [
+        "https://www-formal.stanford.edu/jmc/mcc59/node1.html",
+        "https://www-formal.stanford.edu/jmc/mcc59/node2.html",
+        "https://www-formal.stanford.edu/jmc/mcc59/node4.html"
+      ]
+    },
+    {
+      "id": "RI-S45",
+      "url": "https://www.mit.edu/~dxh/marvin/web.media.mit.edu/~minsky/papers/Frames/frames.html",
+      "version": "1974 memo; author HTML",
+      "read_scope": "Introduction,1.4,1.11-1.12,selected representation limits and part4 control; not entire essay."
+    },
+    {
+      "id": "RI-S46",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=44c47c8c86c70aabe8040dce89b8de042f868f19&repid=rep1&type=pdf",
+      "version": "1986 Machine Learning1:47-80 original",
+      "read_scope": "Indexed abstract/introduction only. CiteSeer web403 and download access HTML; Springer download access HTML. No full original-PDF review.",
+      "alternate_primary": {
+        "title": "Explanation-Based Learning: An Alternative View",
+        "authors": [
+          "Gerald DeJong",
+          "Raymond Mooney"
+        ],
+        "year": 1986,
+        "url": "https://www.cs.utexas.edu/~ml/papers/ebl-mlj-86.pdf",
+        "read_scope": "Selected sections1-2,6-8.2,physical pages14-16 visually checked; separate primary critique, not Mitchell paper.",
+        "pages": 32,
+        "visual_pages": [
+          14,
+          15,
+          16
+        ],
+        "temporary_pdf": "tmp/pdfs/campaign-021/dejong-mooney-1986.pdf",
+        "sha256": "3de26a91e2d0b3773ee2725dbe19161427afd2aaae9e862c04eb27831ec681d5"
+      }
+    },
+    {
+      "id": "RI-S47",
+      "url": "https://doi.org/10.1109/JRA.1986.1087032",
+      "version": "1986 journal record inaccessible; distinct September1985 MIT memo read",
+      "accessed_url": "https://people.csail.mit.edu/brooks/papers/AIM-864.pdf",
+      "read_scope": "Physical pages1,7-10 visually checked; scanned PDF has no extractable text. Journal-version identity not assumed.",
+      "pages": 26,
+      "visual_pages": [
+        1,
+        7,
+        8,
+        9,
+        10
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-021/brooks-1985.pdf",
+      "sha256": "39ecc5feed013f9101fcdde9ceff9b337f4acabcfd3c2aadcb26dd892b15871f"
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 4,
+    "new_source_ids": 0,
+    "distinct_alternate_primary_papers": 1,
+    "visual_pages": 8,
+    "scope": "Selected mechanisms and contrary evidence; not full papers/proofs or implementation audit.",
+    "failed_or_limited": [
+      "Brooks1986 DOI unavailable; author1985 memo explicitly distinguished.",
+      "Mitchell1986 full original unavailable through CiteSeer and publisher. Stop repeated access attempts; obtain legitimate full text before faithful algorithm implementation.",
+      "One local text-extraction attempt found Brooks scan has no text; selected pages rendered instead.",
+      "Two downloaded .pdf filenames contain access HTML, never parsed or cited as papers; retained only for peer inspection, then exact scratch cleanup."
+    ]
+  },
+  "consumers_read": [
+    {
+      "path": "experiments/process-018/ai-native-contract.md",
+      "scope": "Complete document read across initial and continuation excerpts; provider-independent controls, independent outcomes and cost accounting."
+    },
+    {
+      "path": "experiments/process-018/agent-engineering.md",
+      "scope": "Complete document read in excerpts with truncated section44-75 separately reread; existing comparison families, action/approval boundaries and activation order."
+    },
+    {
+      "path": "crates/anvl-service/src/lib.rs",
+      "scope": "Generation/epoch search and lines1786-1860 ApprovalGrantV2/ApplicationReceiptV2 and query entry only. Not an enforcement or full implementation audit."
+    }
+  ],
+  "concrete_lessons": "Separate valid inference, trustworthy facts, useful proposals and action authority. Defaults and learned patterns need explicit applicability and revocation. Lower modules continuing to run does not prove their outputs or safety checks remain effective. Four consumer-linked comparisons extend RX-LAYERED-AGENT-CONTROL without another experiment family.",
+  "preservation": {
+    "experiments": 13,
+    "dispositions": 51,
+    "outside_ideas": 47,
+    "disciplines": 10,
+    "hashes": {
+      "experiments/process-018/agent-engineering.md": "9e6f79d2bb3a8f836b86e08b1999775d3c3675b3c412557e8b24294db1506818",
+      "experiments/process-018/ai-native-contract.md": "7543120562b58bc81978063122b86331588730ac96a60c859166af02d0860d0d",
+      "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "experiments/process-018/comparative-research-baseline-021.json": "2b8157b19f128ee95e8a08d5c176c748676eae0b8b0e479f83210217ecf2bd07",
+      "research/recovered-ideas-portfolio-2026.json": "200c7e244fb51121d77b9fbef96725722d6304a0575a4df45431362526d47493"
+    },
+    "finished_utc": "2026-10-04 00:43:11 UTC",
+    "unchanged_sources": 49,
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "original_scoped_fields": true,
+      "dispositions": true,
+      "original_scoped_sources": true
+    },
+    "status": "pass",
+    "source_order": 53
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary review; four proposed comparisons remain unrun and consumer-gated. Existing checkpoint002 executable probe evidence retains original limits."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-04 00:37:22 UTC",
+    "author_finished_utc": "2026-10-04 00:43:11 UTC",
+    "author_elapsed_seconds": 349,
+    "limitation": "Wall interval includes source/visual review, drafting and preservation; receipt finalization and peer review excluded. No reliable token/dollar attribution."
+  },
+  "workflow_repairs": [
+    "Oversized combined source output was truncated; selected source/consumer sections reread. Reuse verified stored owner baseline instead of repeatedly dumping the large file.",
+    "No tasks.json at repository root; actual tasks/PROCESS-018.json used without mutation to unrelated paths."
+  ],
+  "scratch_policy": "After independent review, remove exactly the12 hash-bound files in the private campaign021 scratch folder:2 valid PDFs,8 selected PNGs,2 HTML access responses. Preserve URLs/hashes and limitations; no source repo assets removed.",
+  "scratch_manifest": [
+    {
+      "sha256": "f7363b006b310d37cd60b70b862207694c9fb64bce55de108491a8b9561b185c",
+      "path": "tmp/pdfs/campaign-021/brooks-1985-p1.png",
+      "bytes": 137923
+    },
+    {
+      "sha256": "712fb0407e04641cdd69930358d5f1ea284415e87af8dcbab3620bed862f7c95",
+      "path": "tmp/pdfs/campaign-021/brooks-1985-p10.png",
+      "bytes": 208553
+    },
+    {
+      "sha256": "a408b503ec649c58782dcf3127189200b7048b88093a5366cb563f23f7c44ce3",
+      "path": "tmp/pdfs/campaign-021/brooks-1985-p7.png",
+      "bytes": 209899
+    },
+    {
+      "sha256": "0a85db794912a9b823f982b492d4db4d4c0b66180ff145e2ddbaa0363edd00b1",
+      "path": "tmp/pdfs/campaign-021/brooks-1985-p8.png",
+      "bytes": 178985
+    },
+    {
+      "sha256": "5e02f87f5218f0a8eea53b590639e6e569356a76ee87f595f44bcb1bbf480792",
+      "path": "tmp/pdfs/campaign-021/brooks-1985-p9.png",
+      "bytes": 255297
+    },
+    {
+      "sha256": "39ecc5feed013f9101fcdde9ceff9b337f4acabcfd3c2aadcb26dd892b15871f",
+      "path": "tmp/pdfs/campaign-021/brooks-1985.pdf",
+      "bytes": 1648517
+    },
+    {
+      "sha256": "beef5b7ec790d0ce89f470a95f5a869a379f188ca5bc16235dd4545304c01faa",
+      "path": "tmp/pdfs/campaign-021/dejong-mooney-1986-p14.png",
+      "bytes": 128175
+    },
+    {
+      "sha256": "1c13a83fef18531132eefe68757dbda7d82961ae5140e02e8a9a5527b9bcc4cf",
+      "path": "tmp/pdfs/campaign-021/dejong-mooney-1986-p15.png",
+      "bytes": 192645
+    },
+    {
+      "sha256": "938f84db02181aedfb6c883a97de736a6b7bf40796af034e1865c703322970e0",
+      "path": "tmp/pdfs/campaign-021/dejong-mooney-1986-p16.png",
+      "bytes": 150429
+    },
+    {
+      "sha256": "3de26a91e2d0b3773ee2725dbe19161427afd2aaae9e862c04eb27831ec681d5",
+      "path": "tmp/pdfs/campaign-021/dejong-mooney-1986.pdf",
+      "bytes": 2822867
+    },
+    {
+      "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+      "path": "tmp/pdfs/campaign-021/mitchell-1986.pdf",
+      "bytes": 3038
+    },
+    {
+      "sha256": "6ea4d87d5ff9318e49234e8bd657cd212d5e46bb47193195ef8ad0c499da7d2d",
+      "path": "tmp/pdfs/campaign-021/mitchell-citeseer-1986.pdf",
+      "bytes": 9528
+    }
+  ],
+  "peer_review": {
+    "status": "pending_independent_reviewer",
+    "assigned": "/root/campaign_java_csharp_control_005"
+  }
+}

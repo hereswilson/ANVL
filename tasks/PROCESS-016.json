@@ -1,0 +1,90 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-016",
+  "status": "in_progress",
+  "objective": "Close the process-audit gaps and qualify high-risk existing feature slices through evidence reconciliation, test-first enforcement and measured improvements before further feature expansion.",
+  "non_goals": [
+    "No blind hash/baseline refresh, rewriting historical campaigns, universal optimality claim, release certification, commit or push.",
+    "No unapproved new language semantics or normative metadata/schema changes; request owner decisions when needed."
+  ],
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "AGENT-006",
+    "TST-003"
+  ],
+  "depends_on": [
+    "PROCESS-014"
+  ],
+  "allowed_paths": [
+    "spec/**",
+    "crates/anvl-semantic/**",
+    "crates/anvl-resolve/**",
+    "crates/anvl-runtime/**",
+    "crates/anvl-wasm/tests/**",
+    "crates/anvl-spec/**",
+    "tasks/PROCESS-015.json",
+    "evidence/agent/PROCESS-015.json",
+    "tasks/PROCESS-016.json",
+    "evidence/agent/PROCESS-016.json",
+    "experiments/process-016/**",
+    "experiments/process-audit-015.md",
+    "tools/**",
+    "evidence/quality/**",
+    "scripts/check.ps1",
+    ".github/workflows/ci.yml",
+    "CONTRIBUTING.md",
+    "DESIGN.md",
+    "design-review.json",
+    "experiments/core-ssa-001/results.json",
+    "experiments/independent-semantics-001/check.ps1",
+    "experiments/independent-semantics-001/current-accounting.ps1",
+    "experiments/independent-semantics-001/current-accounting.tests.ps1",
+    "experiments/independent-semantics-001/current-accounting.json",
+    "experiments/native-backend-001/layout-live-inputs.json",
+    "experiments/native-backend-001/closeout/package.json",
+    "target/native-backend-001/**",
+    "experiments/log-cli-001/**",
+    "crates/anvl-ssa/**",
+    "crates/anvl-type/**",
+    "crates/anvl-elaborate/**",
+    "target/process-016/**",
+    "crates/anvl-change/**",
+    "crates/anvl-host/**",
+    "crates/anvl-wasm/**",
+    "semantics/independent/**",
+    "conformance/**",
+    "README.md",
+    "experiments/native-backend-001/**",
+    "experiments/m1-closure-001/reconciliation.json",
+    "experiments/design-coverage-001/ledger.json",
+    "experiments/design-coverage-001/results.json"
+  ],
+  "acceptance": [
+    "Preserve previous receipts and reconcile current SSA qualification with exact input hashes and Windows/Ubuntu checks; aggregate failures remain visible until legitimately resolved.",
+    "TDD-driven process enforcement rejects stale per-slice receipts, missing or escaped required outputs and invalid dependency closure, with explicit narrowly scoped handling of renamed historical outputs and future roadmap dependencies.",
+    "CI retains failure output using existing pinned artifact actions; no hosted-run or branch-protection claim without verification.",
+    "Inventory earlier feature slices by risk and existing evidence, add adversarial and representative performance checks for records/text, ownership and SSA boundaries, and fix demonstrated implementation defects without weakening authority or budgets.",
+    "Compare applicable implementation alternatives when a measured deficiency requires optimization; record reasoned choices, results and residual limitations.",
+    "After final code changes, focused and complete repository validation pass; all goal findings have an implemented fix or an explicit owner/external boundary disposition, not an untracked deferral."
+  ],
+  "required_outputs": [
+    "experiments/process-016/plan.md",
+    "experiments/process-016/results.json",
+    "evidence/agent/PROCESS-016.json"
+  ],
+  "constraints": {
+    "semantic_change": true,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "New enforcement and demonstrated defects receive genuine fail-first tests; evidence-only reconciliation uses existing reproducible checks without fabricated red runs."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  }
+}

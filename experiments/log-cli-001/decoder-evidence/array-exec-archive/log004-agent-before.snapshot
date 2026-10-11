@@ -1,0 +1,359 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-004",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Decision0049 records the existing owner-approved compact Copy-array contract. Frontend/constant/semantic identity TDD-qualified; executable repeat intentionally rejects pending implementation. No default increases, new grants, stable ABI, commit or push."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "REPRO-001",
+      "ARR-002",
+      "CST-001",
+      "CST-004"
+    ],
+    "context_hash": "sha256:899214df70512b9ae2d8aca0d7b6adff67194733f37df21e288b55617774cc97"
+  },
+  "changes": {
+    "files": [
+      "crates/anvl-host/src/lib.rs",
+      "crates/anvl-host/src/log_stream.rs",
+      "crates/anvl-host/tests/log_stream.rs",
+      "tasks/LOG-004.json",
+      "evidence/agent/LOG-004.json",
+      "evidence/quality/LOG-004.json",
+      "experiments/log-cli-001/plan.md",
+      "experiments/log-cli-001/results.json",
+      "experiments/log-cli-001/stream-transport-results.json",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json",
+      "examples/log-analysis/log-stream-0.1/types.anvl",
+      "examples/log-analysis/log-stream-0.1/bindings.json",
+      "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+      "experiments/log-cli-001/check-binding-assets.ps1",
+      "experiments/log-cli-001/binding-assets-results.json",
+      "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+      "crates/anvl-resolve/src/lib.rs",
+      "crates/anvl-resolve/tests/trusted_log_stream.rs",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/effects.rs",
+      "crates/anvl-type/tests/trusted_log_stream.rs",
+      "crates/anvl-semantic/src/lib.rs",
+      "crates/anvl-semantic/tests/trusted_log_stream.rs",
+      "experiments/log-cli-001/decoder-evidence/trusted-semantic-successor.json",
+      "experiments/log-cli-001/decoder-evidence/trusted-compiler-successor.json",
+      "experiments/log-cli-001/decoder-evidence/trusted-resolve-identity-vector.json",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-elaborate/src/log_stream.rs",
+      "crates/anvl-runtime/src/admission.rs",
+      "crates/anvl-elaborate/tests/log_stream_execution.rs",
+      "crates/anvl-elaborate/tests/log_stream_source_boundary.rs",
+      "experiments/log-cli-001/decoder-evidence/trusted-execution-successor.json",
+      "spec/decisions/0049-copy-array-repetition.md",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "anvl_unified_development_guide_v0_4.md",
+      "tools/specgen.ps1",
+      "spec/grammar/core0.ebnf",
+      "spec/rules.json",
+      "spec/rule-obligations.json",
+      "spec/semantic-config.json",
+      "spec/syntax-kinds.json",
+      "spec/spec-graph.json",
+      "spec/checksums.sha256",
+      "spec/schemas/semantic-node.schema.json",
+      "crates/anvl-spec/src/generated.rs",
+      "crates/anvl-syntax/src/parser.rs",
+      "crates/anvl-syntax/tests/fixtures/all-syntax.anvl",
+      "crates/anvl-type/src/ownership.rs",
+      "crates/anvl-type/src/const_eval.rs",
+      "crates/anvl-type/tests/array_repeat.rs",
+      "crates/anvl-semantic/tests/semantic_graph.rs",
+      "crates/anvl-elaborate/tests/array_repeat.rs",
+      "experiments/log-cli-001/decoder-evidence/array-repeat-frontend-successor.json"
+    ],
+    "semantic_change": true
+  },
+  "commands": [
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/access-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bd6f4cdec3e2f1ae225b1b87cbae03a380f991b0d0fdb759558573c3e3beca9e"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\access-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:943b6f535a0034eef1613287cd4acfc0f186eca7a1903040fa494dd2b0c90cbe"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/affine-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:05be8248cb78ad8a080bd2f567e59fc19c6d4e9ed32708d25ae60a5a19812e13"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\affine-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:14e67adb02e44ec135d575053ce6e7cd0d5e8dd935c53846d77a3594f8f8e403"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/arrays-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:56a8143b94d3dc2a0fa10ce8c404a09862095d9ef7e06588a1de88bcce7ea6fd"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\arrays-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ea687ee20dbb12cf352ea130169d06640292ab1c9200609e80896018e06bff16"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/boundary-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0fb5fecdf6d2c1ee7af6d090bfeb6aa4d0a7da09e6164134bfa96a8e7be66651"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\boundary-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:590ee03903512dc7cdfaf5282f79dba3548742b86632be4311ec5494e08d85b4"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/constants-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:9420108a87787da3fe815e28f2fb4975eb5e0e9cad4f97da9f65970f43e16698"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\constants-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0d5725ae73679b1f20f46e418ee84e2e2d6e4ee27979e9e52d9ce334b3670624"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/effects-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e30040b8fb70b89f9ae3325cc4251aa899217a50e5b631917fc70ab8da68826d"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\effects-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d27b4661fb25cbf580296b224f2d6d37161ce48e5c91d826afb009f77ce6c831"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/format-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8455c5151e36ee9f7dfa54542f5ab375cef45a17e811e30ef515e8ac1c150ade"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\format-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:23b1e610490180f348ad0bdb87d81bd8eba4f3171f8e05a0dabb33be6c84ef79"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/frontend-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:695ef5752b811ccdf26f1d6fec1d864931d4912558ae649917a57dbc37b54e20"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3e26b39fa3cec5afba20b34111074cafd86daa44241b4803e0029503472a76f6"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/parser-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f8d3228851e06bacf6ddab7f97428d3b6da9cd1a45430bb8cf8257cbcad25bfa"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\parser-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:50831bc614f564cb9cd52407a6a15e477874b197f6a3e6fba740bc402ec8e59a"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/semantic-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:b78c19d2d9eb13001e79ab9d87c4219a7959fceec0510f1e7ce02ea6b6f32ff9"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\semantic-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d01fd1a885b119734191d43dc557463550f5222040039193a48ed4f876e3842a"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/source-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:54f82f1c681bcf3a224dc0b21b10c7bdd9513c0c3d6fb1072b84f3c937b4b88b"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\source-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bd7598e1aae60c33c4ea0cce3dbd611ebb5ec4d5bbecc8f0df642c9af362f52b"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/array-repeat/types-final-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c02a78417a31d5fb7592e72ae354f5a3390adc30ab3a986d9963f8d5a5575d13"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\types-final-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a4125e43bc018112693b9af1914a8297c8720e351a9f708369bb601c4e942a20"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-red-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:2f97d8ce1f4af06441cf6f307c15f4e3a66e0414185e41c2f590dc2dd07758ac",
+      "expected_failure": "Repetition semicolons are rejected before implementation; valid contextual and constant fixtures fail repeat-must-parse assertions. The separate struct/enum fixture corrections are disclosed and are not fault kills. See array-repeat-frontend-successor.json."
+    },
+    "green": {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\array-repeat\\frontend-red-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:b43cb7f75ea19b43b3c5d8f1439d90f40a87a12f32cc5592fe331cd680247c52"
+    }
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/log-cli-001/owner-approval-0046.json"
+    },
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/log-cli-001/owner-approval-startup-and-bindings.json"
+    }
+  ],
+  "results": {
+    "tests_passed": 338,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Current October1 frontend checkpoint:169 affected tests per host and1 pre-existing ignored measurement,3 intended assertion kills per host.60 retained receipts reconcile; both mutated production files restored byte-identically. Scope is parser/type/constant/semantic identity plus explicit executable rejection, not repeat execution or startup.",
+    "Decision0049/source authority0.3.4 records existing owner approval and per-engine charge/failure schedule. No default-limit increase, host grant, new dependency or stable ABI. Runtime schema0.2 remains until compact execution migration to0.3 is implemented and qualified.",
+    "Next: reference/SSA compact construction/admission, N0/N1/N3 runtime effects/failure/order and independence, exact expanded limits, exposed Wasm rejection witnesses and real source startup256/4096/65536/Group4096.",
+    "Then ANVL public errors/line numbering/write suffixes/flush, admitted live dispatch/observations/blocked-I/O containment, actual CLI and LOG005 Windows/WSL workloads/build-from-empty/physical memory/runtime/deadline/reproducibility/full current A1/P03 gates.",
+    "Old resolver/checker/semantic/flush-replay/transport receipts remain dated, not current whole-profile qualifications. Prior agent record is retained in experiments/log-cli-001/decoder-evidence/array-repeat-archive/log004-agent-before.snapshot; precise campaign histories remain separately linked.",
+    "No runtime repetition, physical performance, total host-OOM containment, native/Wasm support promotion, release, independent-person certification, commit or push. LOG004 quality/task remain pending/in_progress; LOG005 remains planned."
+  ],
+  "review": {
+    "reviewer": "Root integrator and authorized read-only cli_evidence_triage",
+    "status": "Reviewed exact approved semantics and existing paths; root integrated defensive overflow diagnostics and literal operation-budget/structural-Copy controls. Three deliberately wrong implementations are rejected on both hosts; restored final matrix and strict lint/formatting pass. Existing archival/cascading workflow preserves failures and historical evidence. Not independent-person certification; broad application qualification remains open."
+  }
+}

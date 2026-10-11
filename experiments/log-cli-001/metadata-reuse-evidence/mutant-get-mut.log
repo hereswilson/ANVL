@@ -1,0 +1,24 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s
+     Running unittests src\lib.rs (target\debug\deps\anvl_runtime-657303e2bc9e06c1.exe)
+
+running 1 test
+test environment::tests::mutable_access_invalidates_shape_and_target_facts ... FAILED
+
+failures:
+
+---- environment::tests::mutable_access_invalidates_shape_and_target_facts stdout ----
+
+thread 'environment::tests::mutable_access_invalidates_shape_and_target_facts' (33500) panicked at crates\anvl-runtime\src\environment.rs:152:9:
+assertion `left == right` failed
+  left: Ok(ValueShape { bytes: 1, elements: 2, maximum_depth: 2 })
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    environment::tests::mutable_access_invalidates_shape_and_target_facts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-runtime --lib`

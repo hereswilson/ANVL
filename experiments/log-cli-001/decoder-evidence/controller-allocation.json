@@ -1,0 +1,342 @@
+{
+  "status": "discriminator_complete",
+  "active_followup": "experiments/log-cli-001/decoder-evidence/reference-snapshots.json",
+  "scope_note": "This remains the frozen diagnostic-only discriminator. The successor records the later private runtime optimization; historical pending/next and production_optimization=false statements below describe this earlier batch only.",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-004 allocation attribution before LOG-005 live qualification",
+  "plan": "experiments/log-cli-001/compilation-limits-evidence/plan.md#october-4-terminal-render-allocation-discriminator",
+  "authority": "Active replacement LOG-005 goal, created_at1791122280; unchanged contracts/defaults/grants. No stable profile or new semantic approval.",
+  "method": "Validation-first paired source experiment using unchanged literal two-record acceptance and existing diagnostic allowances, both logical widths and interpreters, serial Windows/Ubuntu.",
+  "reviewer": { "agent": "allocation_probe_review", "model": "gpt-6.1-sol", "reasoning_effort": "high", "scope": "Read-only discriminator, confounder and fault-control review; no builds or edits", "status": "no_blocking_design_defect", "findings": "Terminal branch rewrites cursor unchanged but does not format/read group rows. Compare fresh baseline/variant in same binary; compile-request subtraction is approximate, not exact runtime attribution; never subtract independent peaks. Flat peak does not refute transient copies. Fault: require extra.used1, producing panic before flush against unchanged acceptance. Reference-only excess supports an engine-specific call contributor, not a particular argument or all baseline cost.", "usage": "Per-worker tokens/cost not available; no invented efficiency claim", "independence": "Separate-context agent challenger, not external certification" },
+  "starting_thread_findings": {
+    "source": "October4 investigation immediately before replacement goal; tool commands/results are retained in this thread, not reconstructed original repository receipts",
+    "windows": "Five distinct disposable probes: 64MiB job rejects128MiB commit while4MiB succeeds; 256MiB control allows128MiB; blocked read/write terminate; closing job kills blocked worker. Follow-up returned1455 for denied commit. Peak job counter exceeded64MiB despite allocation denial: unresolved accounting observation, not RSS or proof of cap failure. Close-killed worker returned0, so application success needs validated completion/flush and containment status. Initial probe used an unavailable Python _winapi.ResumeThread helper; corrected to documented kernel32.ResumeThread; suspended process cleaned up.",
+    "ubuntu": "WSL Ubuntu, uid1000; systemd255, cgroup2, delegated cpu/memory/pids already available. Small allocation passes with worker-observed memory.max67108864/swap.max0;128MiB bytearray is oom-killed; blocked read/write ignoringTERM are KILLed after runtime/stop deadlines. Post-exit systemd accounting can lose or under-report peaks. Four transient units stopped/reset and absence checked; no installation/configuration change.",
+    "limits": "Standalone mechanism feasibility only, not ANVL live integration, resource-profile qualification, complete process-tree adversarial testing or sandbox certification. Probe numbers are diagnostic only. Tool access escalation for WSL was not sudo inside Ubuntu.",
+    "sources": [
+      "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information",
+      "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject",
+      "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
+      "https://www.man7.org/linux/man-pages/man2/getrlimit.2.html",
+      "https://doc.rust-lang.org/stable/std/rc/struct.Rc.html"
+    ],
+    "reuse": "Existing Windows process-job helper lacks configured memory caps; existing Linux restricted-host helper provides prior art but is not the live-log adapter. Rust Rc sharing is an alternative, not proof that a particular change preserves ANVL accounting or removes SSA update copies. No new dependency is selected."
+  },
+  "runs": [
+    {
+      "label": "application-terminal-baseline-1-windows",
+      "platform": "windows",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-baseline-1-windows.envelope.json",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 53.28s",
+      "inputs_sha256": "ef129614ce4b497065569da0689c0a9a58c9021ba90385d3bc2d44ae25817584",
+      "envelope_sha256": "a4154538bc5048e05fb1757b3ae47baf1406f84fbec96039471057e27d70e303",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-windows.exe",
+      "binary_sha256": "307a9241667a6f790345c3a3cad13e95c07575d45632a40f0468c791d4588567",
+      "classification": "positive",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-baseline-1-ubuntu",
+      "platform": "ubuntu",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-baseline-1-ubuntu.envelope.json",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 19.55s",
+      "inputs_sha256": "45332e8b66d8cb50a868aec9d3248e8b8a52277bbb7fd4b522eb60ff6224c9e4",
+      "envelope_sha256": "aa7ac734231bec8d7bef3eabf1a2756b36190ea1f7d7c1ae5af145a2125189fc",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-ubuntu",
+      "binary_sha256": "027de0a4fce552fbdbe8f4c2290becdb6adcff8c7560ff4de29401e2b9cd5f44",
+      "classification": "positive",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-extra-1-windows",
+      "platform": "windows",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-extra-1-windows.envelope.json",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 32.43s",
+      "inputs_sha256": "ef129614ce4b497065569da0689c0a9a58c9021ba90385d3bc2d44ae25817584",
+      "envelope_sha256": "7d8c8ce746c74b6ca7b7a104917bb97598d11fd4715a0acf5a3b72c4366ed43c",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-windows.exe",
+      "binary_sha256": "307a9241667a6f790345c3a3cad13e95c07575d45632a40f0468c791d4588567",
+      "classification": "positive",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-extra-1-ubuntu",
+      "platform": "ubuntu",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-extra-1-ubuntu.envelope.json",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 18.90s",
+      "inputs_sha256": "45332e8b66d8cb50a868aec9d3248e8b8a52277bbb7fd4b522eb60ff6224c9e4",
+      "envelope_sha256": "33d25b2852a4c877f3a668e808f29248ee088a0442b109fed30a88d1a1b2b61c",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-ubuntu",
+      "binary_sha256": "027de0a4fce552fbdbe8f4c2290becdb6adcff8c7560ff4de29401e2b9cd5f44",
+      "classification": "positive",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-fault-1-windows",
+      "platform": "windows",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-fault-1-windows.envelope.json",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 7.25s",
+      "inputs_sha256": "95e8beb7e1cae6e818a35f1a5b2665f8ca3329acc9421aec36fc00e391ecb020",
+      "envelope_sha256": "9be450e06a8f09a2ec4d0ecbd357143d3d5bccc637c7bfd682a094f5bfffe72e",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-fault-windows.exe",
+      "binary_sha256": "ee80c0d69c1231f1c299a3c3ef5d3af08a94fedae83569824772a439b921bad8",
+      "classification": "expected_fault_kill",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-fault-1-ubuntu",
+      "platform": "ubuntu",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-fault-1-ubuntu.envelope.json",
+      "exit_code": 101,
+      "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 6.58s",
+      "inputs_sha256": "e7811ff29076bab0536b1c6c548cc2eb807335a8930a4a1f766f376b3bbc55a4",
+      "envelope_sha256": "2cd101d7ea5c0724654e23e77e5f7e3b7e015440bc25c4d7b69de387aaa13405",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-fault-ubuntu",
+      "binary_sha256": "e1a6544ed36b3685189da94db5ccdc3775208f21ca2fdc506e206c6d4c48e11f",
+      "classification": "expected_fault_kill",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-restored-1-windows",
+      "platform": "windows",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-restored-1-windows.envelope.json",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 40.57s",
+      "inputs_sha256": "64db6ed7685f7651f2a9d43febee06571967aaa594fec8a79b55bbcbe85827c5",
+      "envelope_sha256": "0bf58c39116586dd1e6db15ff0b5a0dd297a0d3995da90371db9198dc6034e19",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-restored-windows.exe",
+      "binary_sha256": "b4ecb3150c8412a1580eec9c9e1b22756a339de0fdb98e814a503d5569951809",
+      "classification": "positive",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    },
+    {
+      "label": "application-terminal-restored-1-ubuntu",
+      "platform": "ubuntu",
+      "receipt": "experiments/log-cli-001/compilation-limits-evidence/application-terminal-restored-1-ubuntu.envelope.json",
+      "exit_code": 0,
+      "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 25.37s",
+      "inputs_sha256": "45332e8b66d8cb50a868aec9d3248e8b8a52277bbb7fd4b522eb60ff6224c9e4",
+      "envelope_sha256": "4435602f62e36e137514170541246a7742e1d31d7205b20d83128bf2ed5dde29",
+      "binary_archive": "target/log-application-evidence/terminal-probe-1-restored-ubuntu",
+      "binary_sha256": "027de0a4fce552fbdbe8f4c2290becdb6adcff8c7560ff4de29401e2b9cd5f44",
+      "classification": "positive",
+      "input_entries": 358,
+      "status": "exited",
+      "output_truncated": false
+    }
+  ],
+  "measurement_scope": "One warm-up and one measured observation per engine/width for each baseline/extra test invocation, serial isolated processes on Windows and WSL Ubuntu. Restored extra tests repeat measurements solely as positive restoration controls. Requests count cumulative Rust allocator bytes; peaks are incremental requested-live heap above each interval baseline, not RSS, Windows commit, total process memory, throughput or live I/O. Whole path includes compile/admission/transcript clone/replay/structural validation. Main harness holds precompiled and transcript storage outside that interval.",
+  "source_sizes": {
+    "baseline": {
+      "bytes": 68366,
+      "semantic_nodes": 4777,
+      "executable_nodes": 6750,
+      "ssa_instructions": 3873
+    },
+    "extra": {
+      "bytes": 68551,
+      "semantic_nodes": 4797,
+      "executable_nodes": 6775,
+      "ssa_instructions": 3891
+    }
+  },
+  "measured_costs": [
+    {
+      "target": "W32",
+      "compile": {
+        "baseline_requested_bytes": 349014366,
+        "extra_requested_bytes": 350335318,
+        "request_delta_bytes": 1320952,
+        "baseline_incremental_peak_bytes": 15467114,
+        "extra_incremental_peak_bytes": 15528540,
+        "elapsed_ns": {
+          "baseline_windows": 2853301700,
+          "extra_windows": 1400792200,
+          "baseline_ubuntu": 1148156083,
+          "extra_ubuntu": 1087016100
+        }
+      },
+      "reference_whole": {
+        "baseline_requested_bytes": 4226529733,
+        "extra_requested_bytes": 4332990715,
+        "request_delta_bytes": 106460982,
+        "baseline_incremental_peak_bytes": 440693620,
+        "extra_incremental_peak_bytes": 440726757,
+        "elapsed_ns": {
+          "baseline_windows": 6013926100,
+          "extra_windows": 3138753900,
+          "baseline_ubuntu": 1989997410,
+          "extra_ubuntu": 1897236855
+        }
+      },
+      "ssa_whole": {
+        "baseline_requested_bytes": 1176028487,
+        "extra_requested_bytes": 1177798977,
+        "request_delta_bytes": 1770490,
+        "baseline_incremental_peak_bytes": 427863080,
+        "extra_incremental_peak_bytes": 427896217,
+        "elapsed_ns": {
+          "baseline_windows": 4329845300,
+          "extra_windows": 2060703800,
+          "baseline_ubuntu": 1658352186,
+          "extra_ubuntu": 1594208636
+        }
+      },
+      "approximate_extra_less_compile_delta_bytes": {
+        "reference": 105140030,
+        "ssa": 449538
+      }
+    },
+    {
+      "target": "W64",
+      "compile": {
+        "baseline_requested_bytes": 349035154,
+        "extra_requested_bytes": 350356878,
+        "request_delta_bytes": 1321724,
+        "baseline_incremental_peak_bytes": 15465614,
+        "extra_incremental_peak_bytes": 15528468,
+        "elapsed_ns": {
+          "baseline_windows": 3064816600,
+          "extra_windows": 1388701400,
+          "baseline_ubuntu": 1150310925,
+          "extra_ubuntu": 1108311629
+        }
+      },
+      "reference_whole": {
+        "baseline_requested_bytes": 4226403977,
+        "extra_requested_bytes": 4332846387,
+        "request_delta_bytes": 106442410,
+        "baseline_incremental_peak_bytes": 440692120,
+        "extra_incremental_peak_bytes": 440726685,
+        "elapsed_ns": {
+          "baseline_windows": 6056960100,
+          "extra_windows": 3216817900,
+          "baseline_ubuntu": 1936470746,
+          "extra_ubuntu": 1927286198
+        }
+      },
+      "ssa_whole": {
+        "baseline_requested_bytes": 1176049275,
+        "extra_requested_bytes": 1177820537,
+        "request_delta_bytes": 1771262,
+        "baseline_incremental_peak_bytes": 427861580,
+        "extra_incremental_peak_bytes": 427896145,
+        "elapsed_ns": {
+          "baseline_windows": 4317922000,
+          "extra_windows": 2121647000,
+          "baseline_ubuntu": 1697894636,
+          "extra_ubuntu": 1587684087
+        }
+      },
+      "approximate_extra_less_compile_delta_bytes": {
+        "reference": 105120686,
+        "ssa": 449538
+      }
+    }
+  ],
+  "interpretation": {
+    "finding": "Both hosts and restored positives reproduce allocation counts/peaks exactly. At W64 the extra terminal call adds106442410 whole-reference request bytes versus1771262 whole-SSA bytes, including1321724 extra compile bytes. This supports an engine-specific reference call-boundary contributor; it does not explain all baseline allocations.",
+    "counterevidence": "The extra source also adds compiler/admission/validation work. Whole-minus-compile request differences are approximate attribution, not exact runtime-only costs. No subtraction of independent peaks. Both whole peaks rise only34565 bytes atW64: added churn can remain below the earlier high-water mark. Timings vary materially and do not establish a speedup or regression.",
+    "source_trace": [
+      "crates/anvl-runtime/src/lib.rs: RuntimeValue recursively boxed aggregates derive Clone; ordinary read_local clones the entire value before charging shape.",
+      "crates/anvl-runtime/src/lib.rs: begin_call moves already-evaluated values into parameters; it is not a second payload clone site.",
+      "crates/anvl-ssa/src/interpreter.rs: internal call arguments clone private Rc-backed StoredValue handles, with separate array-update copying still present."
+    ],
+    "disposition": "Proceed to a bounded private reference read-argument snapshot-sharing candidate, preserving unchanged logical charges and semantics. Do not raise stable profiles, specialize render_next, use live binder aliases, or redesign all interpreter signals."
+  },
+  "fault_control": {
+    "change": "Only diagnostic source guard extra.used !=0_usize becomes !=1_usize; literal transcript, output/exit oracles, diagnostic allowances and test argv remain unchanged.",
+    "observed": "Both hosts exit101 at the first warm-up W32/Reference route: invalid=Some(ExtraHostResponse), limit=None, events=7. The deliberate panic prevents required flush; unused expected response is rejected. This is a killed diagnostic variant, not a production defect or all-engine fault campaign.",
+    "restoration": "Harness restored byte-identically to56a280541372e1dab5a00ce4f6087f8dafa4b8b42718195f3699558d68faff85. Same extra-test argv passes on both hosts at both widths/engines; allocation counts/peaks match original extra runs. No extra positive whole-suite claim."
+  },
+  "reproduction": {
+    "build_windows": "cargo test -p anvl-elaborate --test log_application --release --no-run --offline --locked",
+    "build_ubuntu": "wsl -d Ubuntu --exec bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test -p anvl-elaborate --test log_application --release --no-run --offline --locked'",
+    "run": "pwsh -NoProfile -File experiments/log-cli-001/compilation-limits-evidence/run.ps1 -Platform <windows|ubuntu> -Binary <host-native test binary> -Label <new unique label> -Test <measure_complete_two_record_controller_replay|measure_extra_terminal_render_controller_replay> -Ignored",
+    "requirements": "Rust1.96.0 release, Cargo.lock/offline dependencies, existing native anvl-runner on each host. Exact executed binary paths/argv/cleared environment and60000ms/1048576-byte bounds are in envelopes. Refuse overwriting labels; no competing builds or measurements.",
+    "archives": [
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/controller-archive/terminal-probe-1/compilation-plan.snapshot",
+        "sha256": "9f34d281fc6901f099f22a5ad4de41da615b534b8ed2365c7d15d4142f0c0f16"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/controller-archive/terminal-probe-1/delivery-plan.snapshot",
+        "sha256": "c400a032ce9cf1de868455ad9273588ac78905bd11e9e88076203c72288c6199"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/controller-archive/terminal-probe-1/log_application-wrong-used.snapshot",
+        "sha256": "29a492734f90ad018c01fe5d18a876883b43cefbbb3667c865fb613c19309fe7"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/controller-archive/terminal-probe-1/log_application.snapshot",
+        "sha256": "56a280541372e1dab5a00ce4f6087f8dafa4b8b42718195f3699558d68faff85"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/controller-archive/terminal-probe-1/preregistration.snapshot",
+        "sha256": "bcab2b48d134d02038404044ef9df7df01a7a3bd4cdb62007bd41cecb4d9255e"
+      }
+    ],
+    "verification": "Eight envelopes, decoded streams and358 bound input entries each reconciled against current unchanged inputs or positive/fault harness, compilation-plan and binary archives. Production/controller/compiler and research protection hashes unchanged. The compilation plan's preregistration snapshot remains the executed plan after closeout prose is appended.",
+    "binary_limit": "All executed binaries are archived locally under target/log-application-evidence. Restored Windows binary hash differs from the first despite byte-identical harness; each actual binary is separately bound, no reproducible-build claim. Ubuntu restored binary matches original. Input hashes alone do not reconstruct unrelated future edits.",
+    "checks": [
+      {
+        "command": "cargo clippy -p anvl-elaborate --test log_application --release --offline --locked -- -D warnings",
+        "platform": "windows",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo clippy -p anvl-elaborate --test log_application --release --offline --locked -- -D warnings",
+        "platform": "ubuntu",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo fmt --all -- --check",
+        "platform": "windows",
+        "exit_code": 0
+      }
+    ]
+  },
+  "reviewer_followup": {
+    "agent": "/root/allocation_probe_review",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "scope": "Read-only cost interpretation and smallest private-storage implementation boundary; no edits/builds/literature.",
+    "outcome": "Prefer Environment Owned/Shared(Rc<RuntimeValue>) with stored call-argument staging over broad Signal::Value replacement. Direct read_local can preserve charge/control/continuation checks via the same argument-advance helper. Preserve COW on mutation and saved storage handles through all restoration; exclude affine/read-mode-ineligible values.",
+    "mandatory_regression": "Capture bytes as arg1, mutate bytes[0] from1 to7 in arg2, then require literal17 (captured1, caller7), not77. Cover whole-binding replacement and raw-graph modes plus exact reference counter/limit boundaries.",
+    "authority": "Private optimization only while semantics, public RuntimeValue, defaults, accounting, rejection precedence and grants remain unchanged. Model agreement is not proof.",
+    "usage": "Per-worker usage unavailable; not invented."
+  },
+  "batch_review": {
+    "previous_goal_turn": "no_progress: live-goal confirmation only; next safe action was the recorded fault-control/restoration.",
+    "this_batch": "Progress: two intended faults caught, two restored positives, exact two-host allocation interpretation and bound receipts close the discriminator. No new end-user CLI capability yet.",
+    "harness_reported_seconds": 203.93,
+    "time_limit": "Sum of eight harness-reported elapsed values, not total agent/build/validation time.",
+    "avoided_work": "No repeated literature search, broad matrix refresh for new research, full62-test controller campaign or full-repository test rerun. Restoration repeats are required positive controls, not new performance samples.",
+    "next": "Bound and TDD the private reference read-argument snapshot candidate, then rerun the unchanged discriminator once and qualify affected interactions. Live dispatch/containment and full LOG005 gates remain open.",
+    "owner_input": "None for this closed diagnostic batch or unchanged-contract private candidate; stable profile/new public contract remains approval-dependent.",
+    "documentation_review": "Current plan/results/quality and handbook's obsolete active-research label updated; historical receipt numbers preserved. README remains accurate: no new runnable CLI/release claim. Existing generated-navigation refresh is the batch-boundary check, not fresh runtime qualification.",
+    "documentation_recovery": "Two design-check RecordReview attempts and one normal patch could not overwrite mapped PROGRESS.md. No process was stopped. Exact generator output was staged with apply_patch; a byte-equality guard first rejected one extra newline before any replacement. Corrected output then atomically replaced only PROGRESS.md after original-hash and in-workspace-path checks. Prior dashboard is recoverable at target/log-application-evidence/PROGRESS.before-terminal-probe-1.md, SHA25607c7c283bd4220d090dd9da823193bff5f07a367a46ac29a75796698e8641387. Replacement matches the existing generator exactly. A subsequent blanket refresh hit an Invalid argument write error on the unchanged Ada/SPARK generated profile. Read-only matrix --check and progress -Verify both pass; only changed traceability was then generated, retaining8 stale watchpoints. Record the design snapshot through its existing generator after these checks. Repeated unchanged generation added overhead, not research or progress; no generator framework or process termination added.",
+    "record_checks": "Development methods pass (71 enforced tasks,13 method checks,43 completion-classified tasks,8 completion-dependency checks). All changed JSON parses, git diff --check passes. Research ledger, checkpoint021 and protected PROCESS018 evidence hashes are unchanged. These checks are bookkeeping only; stale A1/P03/full-workload gates remain."
+  },
+  "claims": { "live_cli": false, "stable_profile": false, "log005_complete": false, "production_optimization": false, "commit": false, "push": false }
+}

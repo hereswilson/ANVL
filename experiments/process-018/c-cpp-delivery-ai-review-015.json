@@ -1,0 +1,434 @@
+{
+  "schema": "comparative-research-review/v1",
+  "checkpoint": "015",
+  "status": "author_proposal_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F33",
+      "F34"
+    ],
+    "exact_ids_each": [
+      "F33.aot_native",
+      "F33.jit",
+      "F33.bytecode_vm",
+      "F33.wasm",
+      "F33.cross_compile",
+      "F33.static_binary",
+      "F33.embedding",
+      "F33.c_abi",
+      "F33.gpu",
+      "F33.interpreter",
+      "F34.semantic_edits",
+      "F34.transactional_edits",
+      "F34.stable_identity",
+      "F34.bounded_context",
+      "F34.authority_separation",
+      "F34.replayable_evidence",
+      "F34.freshness_checks",
+      "F34.provider_independence",
+      "F34.ai_task_evaluation",
+      "F34.recovery"
+    ],
+    "pairs": 40,
+    "write_owners": [
+      "research/language-matrix/details/c.json",
+      "research/language-matrix/details/cpp.json",
+      "experiments/process-018/c-cpp-delivery-ai-review-015.json"
+    ],
+    "boundary": "Documentary delivery and agent-tooling research; no execution, adoption, authority change, implementation or full ecosystem audit."
+  },
+  "counts": {
+    "before": {
+      "c_scoped_explicit": 0,
+      "cpp_scoped_explicit": 0
+    },
+    "after": {
+      "c": {
+        "reviewed": 20,
+        "new_explicit_classifications": 19,
+        "new_investigated_unknowns": 1,
+        "inherited_reviewed": 0,
+        "prior_unknown_resolutions": 0
+      },
+      "cpp": {
+        "reviewed": 20,
+        "new_explicit_classifications": 19,
+        "new_investigated_unknowns": 1,
+        "inherited_reviewed": 0,
+        "prior_unknown_resolutions": 0
+      }
+    },
+    "partition": {
+      "new_explicit_classifications": 38,
+      "new_investigated_unknowns": 2,
+      "inherited_reviewed": 0,
+      "prior_unknown_resolutions": 0,
+      "total": 40
+    },
+    "new_classification_ids_each": [
+      "F33.aot_native",
+      "F33.jit",
+      "F33.bytecode_vm",
+      "F33.wasm",
+      "F33.cross_compile",
+      "F33.static_binary",
+      "F33.embedding",
+      "F33.c_abi",
+      "F33.gpu",
+      "F33.interpreter",
+      "F34.semantic_edits",
+      "F34.transactional_edits",
+      "F34.stable_identity",
+      "F34.bounded_context",
+      "F34.authority_separation",
+      "F34.replayable_evidence",
+      "F34.freshness_checks",
+      "F34.provider_independence",
+      "F34.ai_task_evaluation"
+    ],
+    "new_unknown_ids_each": [
+      "F34.recovery"
+    ],
+    "partial_ids_each": [
+      "F34.semantic_edits",
+      "F34.transactional_edits",
+      "F34.stable_identity",
+      "F34.bounded_context",
+      "F34.freshness_checks"
+    ],
+    "inherited_ids_each": [],
+    "unknown_resolution_ids_each": []
+  },
+  "versions": [
+    "C23/C++23 remain the language comparison frame, not a claim every named implementation implements the whole standard.",
+    "Clang/LLVM 20.1.0: fixed toolchain, cross-compilation, lli, Clang-Repl and OpenMP documentation; target libraries, build configuration and implemented features remain constraints.",
+    "TinyCC 0.9.27 is a historical ANSI-C/mostly-C99 runtime compiler/embedding witness, not C23 qualification. GCC 15.2 static-link options are target dependent.",
+    "Emscripten inspected development documentation identifies 6.0.12-git; Microsoft uses the MSVC-170 documentation view and Windows x64 ABI. No installed target versions tested.",
+    "LSP 3.17 definitions are version-scoped. clangd/libclang pages, VS Code approvals and MCP repository main/README views are rolling, inspected 2026-10-03, not pinned deployed releases.",
+    "Multi-SWE-bench v1 HTML is a historical 2025 study; its current evaluation README is separately rolling. Reported costs are historical study values, not current vendor prices."
+  ],
+  "source_accounting": {
+    "new_source_objects": {
+      "c": 21,
+      "cpp": 21,
+      "total": 42
+    },
+    "new_source_id_ranges": {
+      "c": "D256-D276",
+      "cpp": "D319-D339"
+    },
+    "freshly_reused_source_ids": {
+      "c": [
+        "D155",
+        "D160",
+        "D181"
+      ],
+      "cpp": [
+        "D216",
+        "D240"
+      ]
+    },
+    "reused_language_source_bindings": 5,
+    "total_cited_language_source_bindings": 47,
+    "distinct_cited_primary_urls": 25,
+    "scope": "Selected sections/methods actually read; not entire manuals, proof of deployed behavior or a runtime audit. Failed and background-only routes below are not counted as cited inspections."
+  },
+  "source_groups": [
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.bytecode_vm",
+        "F33.cross_compile",
+        "F33.interpreter"
+      ],
+      "sources": {
+        "c": [
+          "D155",
+          "D256",
+          "D257",
+          "D258"
+        ],
+        "cpp": [
+          "D319",
+          "D320",
+          "D321"
+        ]
+      },
+      "finding": "AOT, host-only IR interpretation and cross-target compilation are distinct boundaries; build success is not target qualification."
+    },
+    {
+      "ids": [
+        "F33.jit",
+        "F33.embedding"
+      ],
+      "sources": {
+        "c": [
+          "D181"
+        ],
+        "cpp": [
+          "D240"
+        ]
+      },
+      "finding": "Actual embeddable compiler services witness in-process runtime compilation. Neither tcc -run nor Clang-Repl's interpreter name proves non-JIT execution."
+    },
+    {
+      "ids": [
+        "F33.wasm",
+        "F33.static_binary",
+        "F33.c_abi",
+        "F33.gpu"
+      ],
+      "sources": {
+        "c": [
+          "D259",
+          "D260",
+          "D261",
+          "D262",
+          "D263"
+        ],
+        "cpp": [
+          "D322",
+          "D323",
+          "D324",
+          "D325",
+          "D326"
+        ]
+      },
+      "finding": "Host imports/initialization, static dependencies, explicit calling conventions and restricted GPU regions remain separate deployment obligations."
+    },
+    {
+      "ids": [
+        "F34.semantic_edits",
+        "F34.transactional_edits",
+        "F34.stable_identity",
+        "F34.freshness_checks"
+      ],
+      "sources": {
+        "c": [
+          "D160",
+          "D264",
+          "D265",
+          "D266",
+          "D267",
+          "D274"
+        ],
+        "cpp": [
+          "D216",
+          "D327",
+          "D328",
+          "D329",
+          "D330",
+          "D337"
+        ]
+      },
+      "finding": "Preview/diagnostics, capability-negotiated transactions, symbol identity and document versions are partial evidence; no all-client validated atomic whole-workspace transaction is inferred."
+    },
+    {
+      "ids": [
+        "F34.bounded_context",
+        "F34.authority_separation",
+        "F34.provider_independence"
+      ],
+      "sources": {
+        "c": [
+          "D268",
+          "D269",
+          "D270",
+          "D271",
+          "D275"
+        ],
+        "cpp": [
+          "D331",
+          "D332",
+          "D333",
+          "D334",
+          "D338"
+        ]
+      },
+      "finding": "Actual MCP tool limits and approval policy have distinct output-completeness, upstream-resource, experimental-provider and bypass limits."
+    },
+    {
+      "ids": [
+        "F34.replayable_evidence",
+        "F34.ai_task_evaluation"
+      ],
+      "sources": {
+        "c": [
+          "D272",
+          "D273"
+        ],
+        "cpp": [
+          "D335",
+          "D336"
+        ]
+      },
+      "finding": "A concrete patch/dataset/container/report procedure and controlled C/C++ test-oracle/cost study were inspected. No local rerun or language-causality inference."
+    },
+    {
+      "ids": [
+        "F34.recovery"
+      ],
+      "sources": {
+        "c": [
+          "D275",
+          "D276"
+        ],
+        "cpp": [
+          "D338",
+          "D339"
+        ]
+      },
+      "finding": "Operational restart and canned-response tests do not establish bounded fault recovery; both cells remain investigated unknown."
+    }
+  ],
+  "gaps_and_failed_routes": [
+    {
+      "ids_each": [
+        "F34.recovery"
+      ],
+      "attempts": [
+        "Read clangd operational crash guidance, including repeated background-index crashes after restart; this is counterevidence to an unconditional restart claim.",
+        "Inspected the separate MCP provider's test-scope statement (canned responses, no real clangd) and sought fixed LLVM 20.1.0 SerializationTests.cpp/BackgroundIndexTests.cpp using raw and GitHub views. Those attempted URLs were unavailable/cache misses; their paths/content were not qualified. A targeted upstream search did not establish an end-to-end corruption-recovery witness."
+      ],
+      "consequence": "Do not credit recovery from arbitrary interrupted/corrupted derived indexes, compiler state or agent sessions; the failure set, retained authority and clean-state equivalence are unresolved.",
+      "next_check": "Locate verified upstream test paths or an explicit recovery report; inspect fault injection for truncation/corruption/interruption, rebuild result equivalence and bounded recovery work. Historical Recovery Domains is a search lead only, not inspected evidence."
+    },
+    {
+      "ids_each": [
+        "F34.transactional_edits",
+        "F34.freshness_checks"
+      ],
+      "attempts": [
+        "LSP umbrella HTML exposed only section navigation; raw versioned WorkspaceEdit/TextDocumentEdit definitions provided the normative capability alternatives.",
+        "Attempted fixed VS Code 1.105.0 bulkTextEdits.ts route was unavailable. The receipt consequently does not claim that specific client enforces a complete expected-version atomic transaction."
+      ],
+      "consequence": "Protocol support does not certify a deployed client's atomicity or whole-build evidence freshness.",
+      "next_check": "Pin a client implementation and inspect mismatched-version rejection plus multi-file failure rollback, including resource operations and concurrent disk edits."
+    },
+    {
+      "ids_each": [
+        "F34.bounded_context",
+        "F34.stable_identity",
+        "F34.semantic_edits"
+      ],
+      "attempts": [
+        "Read MCP server declarations and actual analyzer loops rather than relying on tool names; an initial guessed analyzer path failed, then its imported path resolved.",
+        "Read symbolInfo/libclang USR and rename/diagnostic documentation; attempted fixed Rename.cpp retrieval failed, so no implementation-specific preflight algorithm is claimed."
+      ],
+      "consequence": "Partial cells retain unknown cross-edit continuity, context completeness, token/work bounds and mandatory validation gate.",
+      "next_check": "Pin the bridge/client; require explicit truncated/completeness metadata, expected-state edits and preview validation; compare identity under body edits, moves, renames, overload changes and stale compile commands."
+    },
+    {
+      "ids_each": [
+        "F33.gpu",
+        "F33.wasm"
+      ],
+      "attempts": [
+        "GCC 15.2 libgomp nvptx page was inaccessible; used fixed Clang 20.1.0 OpenMP support instead.",
+        "Emscripten portability guidance contains historical wording; only freshly inspected output/library/initialization contracts from Building Projects are used."
+      ],
+      "consequence": "No GCC-NVPTX qualification or outdated browser thread/SIMD restriction was imported.",
+      "next_check": "Target-specific qualification belongs to the existing native/delivery consumer, not this documentary packet."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "route": "Existing B7/B9/B10 compiler, native-backend and FORGE delivery owners",
+      "alternatives": "Native AOT versus lli interpretation/JIT versus Wasm hosting; full static linkage versus selected static libraries; C ABI wrappers versus implementation-specific C++ interfaces; OpenMP regions versus host execution.",
+      "falsifier": "A wrong sysroot/ABI, missing runtime symbol, unsupported device construct, mismatched Wasm import or omitted initialization must falsify universal portability. Target builds need independent execution/FFI checks; no benchmark or qualification was run here."
+    },
+    {
+      "route": "Existing B6/B7 authority and agent-engineering/product-contract owners",
+      "alternatives": "Explicit preview/diagnostic gate versus direct semantic rename; transactional versioned client versus abort/undo modes; user-approved execution versus allow-all; same MCP tools across providers.",
+      "falsifier": "Inject a stale document, changed header/flags, partial file operation, macro reference or bypassed tool approval. Any accepted stale/partial/unauthorized change defeats the stronger claim; a protocol field or model intent is insufficient."
+    },
+    {
+      "route": "Existing B9/B10 evidence, LOG and agent context consumers",
+      "alternatives": "Capped reference lists versus byte/token-bounded responses with explicit completeness; display names versus qualified entity identity; recorded patch/dataset/image/configuration versus unbound CI status.",
+      "falsifier": "Exceed a query cap, change declaration identity, replace a dependency/image or enable fuzzy patch application. Silent truncation or a still-accepted unbound report defeats completeness/freshness. Reproduce correctness/cost under matched tasks rather than credit language marketing."
+    },
+    {
+      "route": "Existing recovery/RX and B6-B10 derived-state owners",
+      "alternatives": "Discard and rebuild derived state from retained source/authority versus restart-in-place; isolated tool failure versus repeated process crash.",
+      "falsifier": "Interrupt writes or corrupt a derived index, then compare against a clean rebuild and bound work under the declared fault model. Repeated restart, changed authority or unequal results fails recovery; canned-response tests do not discharge it."
+    }
+  ],
+  "consumer_boundary": "Existing consumers and falsifiers only. No new feature choice, implementation permission, experiment execution, security certification or semantic adoption.",
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-015.json",
+    "baseline_sha256": "b53befcf160a1a102cdf7dbb1babb60fe1ecca2d57d0f9ea8d030ca7b9f089ad",
+    "canonicalization": "Ordinal-sorted compact UTF-8 JSON with System.Text.Json relaxed escaping and no newline; expanded claims omit ids. Explicit UTF-8 reads; old source arrays preserve order. Immutable baseline not refreshed.",
+    "c": {
+      "outside_cells": 345,
+      "outside_sha256": "40f0adde3a0c8d11c772c1aa72e7f503cd9edffc9ea9bc61d8b6bf5171cfc56a",
+      "old_sources": 255,
+      "old_sources_sha256": "92cdc185c4d9fcdb765d0d97c164a3f360dae36241b6f0ee4fa06d160e757d8d"
+    },
+    "cpp": {
+      "outside_cells": 345,
+      "outside_sha256": "15638b36f5fc8f370572cd3e31f979b782aea278db88282f0579487228b245f5",
+      "old_sources": 318,
+      "old_sources_sha256": "b4eab3a056b19cf687a68ef491d9c5d0b6f6ca190bfbc5e137ac2f4f4c023e26"
+    },
+    "result": "All 690 outside cells and 573 pre-existing source objects/order replay-match; pre-edit parsed source/claim prefixes and all other owner metadata also match."
+  },
+  "input_hashes": [
+    {
+      "path": "research/language-matrix/README.md",
+      "sha256": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d"
+    },
+    {
+      "path": "research/language-matrix/subfeatures.json",
+      "sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934"
+    },
+    {
+      "path": "research/language-matrix/records/c.json",
+      "sha256": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7"
+    },
+    {
+      "path": "research/language-matrix/records/cpp.json",
+      "sha256": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501"
+    },
+    {
+      "path": "experiments/process-018/comparative-research-campaign.md",
+      "sha256": "9a8fedf5139c4a91544cb3fdad931f54461eb0c95a778446df3697256dfa3883"
+    },
+    {
+      "path": "experiments/process-018/comparative-research-baseline-015.json",
+      "sha256": "b53befcf160a1a102cdf7dbb1babb60fe1ecca2d57d0f9ea8d030ca7b9f089ad"
+    }
+  ],
+  "owner_sha256": {
+    "c": "584f1fc89e1d476d173fe98728416afb1e61883bdbd1427f34d3df8ab1736142",
+    "cpp": "558e47e6087dc684a421358f5853a97615c7e6e706f8c281e0b2e2f2a471c90a"
+  },
+  "admission": {
+    "json": "pass",
+    "exact_ids": "20 each, no duplicate claims/source IDs, all references resolve",
+    "baseline": "pass",
+    "metadata_and_old_order": "pass",
+    "diff_check": "pass",
+    "read_only_summary": "Bundled Python -B tools/language_matrix.py --summary exited 0; this is structural admission, not semantic approval. No full generator was run.",
+    "diagnostic_failures": "Two read-only PowerShell foreach-pipeline syntax attempts failed; corrected by collecting output before serialization. No owner data changed during those failures.",
+    "concurrent_owner_errors": "None reported by successful summary admission."
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 21:46:09 UTC",
+    "research_and_draft_end_utc": "2026-10-03 21:55:50 UTC",
+    "research_and_draft_seconds": 581,
+    "owner_patch_end_utc": "2026-10-03 21:56:13 UTC",
+    "author_admission_end_utc": "2026-10-03 21:56:51 UTC",
+    "owner_edit_and_admission_seconds": 61,
+    "author_total_seconds": 642,
+    "receipt_started_utc": "2026-10-03 21:56:51 UTC",
+    "receipt_draft_end_utc": "2026-10-03 21:58:13 UTC",
+    "receipt_draft_seconds": 82,
+    "freeze_note": "Receipt application and final byte-hash readback follow this timestamp and are reported separately to the coordinator."
+  },
+  "acceptance": "Author proposal only. Independent reviewer campaign_js_ts_text_numeric must review all 40 exact pairs and consequence-sampled sources; author cannot accept own packet."
+}

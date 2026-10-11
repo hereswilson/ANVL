@@ -1,0 +1,47 @@
+{
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "checkpoint": "001",
+  "status": "validated_setup_and_pilot_goal_active",
+  "validated_on": "2026-10-03",
+  "scope": "First accepted Python documentary packet, scope/monitoring setup and small counter/checker changes; not campaign completion.",
+  "checks": [
+    {"command": "python -B tools/test_language_matrix.py", "host": "Windows bundled Python", "result": "pass", "tests": 17},
+    {"command": "python3 -B tools/test_language_matrix.py && python3 -B tools/language_matrix.py --check", "host": "existing Ubuntu WSL", "result": "pass", "tests": 17, "limits": "Generator fixtures and output freshness, not language semantic execution."},
+    {"command": "pwsh -NoProfile -File tools/traceability.tests.ps1", "host": "Windows worker", "result": "pass", "evidence": "experiments/process-018/traceability-efficiency-validation.json", "review": "Separate agent inspected controls and hashes; root inspected implementation/tests. Per-call stable-filesystem limitation clarified."},
+    {"command": "pwsh -NoProfile -File tools/schema-check.ps1", "result": "pass", "observed": "22 schemas, 110 checks, 3 registries, 22 experiment manifests, 49 decision reviews, 34 frontier triggers."},
+    {"command": "pwsh -NoProfile -File tools/development-check.ps1", "result": "pass", "observed": "71 enforced tasks, 13 method checks, 43 completion-classified tasks, 8 dependency checks."},
+    {"command": "pwsh -NoProfile -File experiments/process-018/check-coverage.ps1", "result": "pass", "observed": "F34/P9/B10, 14 dimensions, HC19/RI51/RX13/AI11/frontier34 and task metadata; missing/duplicate F04 negative controls rejected."},
+    {"command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand <existing bundled Python>", "result": "pass", "observed": "Matrix, progress, traceability, documentation snapshot and final snapshot assertion passed."},
+    {"command": "Assert-DesignReview after integrated refresh", "result": "pass", "observed": "200 local handbook references, 438 Markdown files, 49 decisions, 83 task states."},
+    {"command": "Read-only frozen-unit/hash reconciliation", "result": "pass", "observed": "Both matrix scope hashes, four JSON-owner frozen ID sets and eleven Markdown-owner scope hashes matched."},
+    {"command": "git diff --check", "result": "pass", "limits": "Tracked diff whitespace check; does not independently cover every untracked file."}
+  ],
+  "cascade_elapsed_seconds": 72.059,
+  "timing_boundary": "One current full cascade measured with Stopwatch on Windows. A few small read-only status/scope checks overlapped; no other benchmark ran. No matched pre-change full-cascade trial, so no end-to-end speedup factor is claimed. The retained isolated fixture demonstrates 1200 to 2 path validations and 1694.315 to 44.687 ms median only for that fixture.",
+  "current_counts": {
+    "comparators": {"subjects": 62, "questions": 365, "cells": 22630, "classified": 3930, "explicit_unknown": 124, "unreviewed": 18576, "total_unknown": 18700},
+    "newly_accepted_this_checkpoint": {"classifications": 11, "investigated_unknowns": 1, "revalidated_inherited_classifications": 0},
+    "anvl": {"explicit_dispositions": 154, "without_individual_disposition": 211, "new_runtime_qualifications": 0},
+    "traceability": {"research_files": 381, "routes": 10, "code_files": 238, "stale_watchpoints": 8},
+    "meaning": "Recorded states, not campaign or language completion. Python's sixteen inherited F01/F02 classifications were preserved, not newly reviewed."
+  },
+  "input_sha256": {
+    "experiments/process-018/comparative-research-campaign.md": "f8c9700878882243145df71a2ae32270fed508b9911d64be581200745336ab11",
+    "experiments/process-018/comparative-research-progress.json": "88452a65b0b737174bec9abb2f49336802682f7bba7e63a764eff56dd8e3a32e",
+    "experiments/process-018/python-basics-pilot.json": "7bd12d5259676e65392c61669b8af9773a3f4d6e2c2de2c5fa46a7ba5b00345b",
+    "research/language-matrix/details/python.json": "dff4499d155cd91c9369d1edcfd2347651ca67e19d9cf96dfa5f01a93bbef1c7",
+    "tools/language_matrix.py": "3d3493fb5a44bbbda390366233790b5e89548fc460566387ba1ed49a445bd0da",
+    "tools/test_language_matrix.py": "3319002c8e6db782aeb7b640f12b70871d8ccc1407c244efb7597981bcd2855e",
+    "tools/traceability.ps1": "8c745a0cb71133428b0d2742816f7514898bb4e8a2680f663101f996324f1d63",
+    "tools/traceability.tests.ps1": "7e06c9639579a97946e4987f9235c82d50c6bc54940c1607fe4aeca12f64894f",
+    "design-review.json": "068a5686fa1260a259c11fa9d7ef4cd2b32a86fd1ec990affb0147f9bef40480"
+  },
+  "monitoring_checkpoint": {
+    "manual_review": "Completed during integration; three scope/metrics/no-change corrections adopted, plus scoped-freshness wording and aggregate test coverage. No research completion inferred.",
+    "automation": "anvl-research-progress-review",
+    "cadence": "every four hours",
+    "state": "created and updated ACTIVE; no scheduled run observed yet",
+    "next_process_action": "Use larger coherent source packets and narrow worker context; revalidate inherited claims explicitly and amortize full checks across an integration checkpoint. Do not optimize the entire tooling stack or extrapolate research ETA from this setup-heavy pilot."
+  },
+  "limits": "Campaign remains active. Most frozen questions and broader idea units still need substantive review. Eight stale evidence watchpoints, external review, unrun semantic/consumer/agent trials and current runtime/platform qualification remain open. No language/compiler semantics, dependency installation, commit, push or cross-project mutation occurred. This receipt is recorded after the snapshot and is not itself a direct snapshot input; its referenced plan/ledger/code hashes bind the tested checkpoint without a self-referential refresh loop."
+}

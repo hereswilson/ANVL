@@ -1,0 +1,15 @@
+
+running 9 tests
+test call_modes_are_checked_before_execution ... ok
+test compound_float_equality_obeys_nan_and_signed_zero_rules ... ok
+test each_relevant_limit_has_a_distinct_incomplete_result ... ok
+test entry_inout_is_returned_as_an_explicit_observation ... ok
+test executable_graph_rejects_historical_definition_owners ... ok
+test host_trace_and_request_limits_are_distinct ... ok
+test repeated_execution_and_larger_limits_preserve_the_result ... ok
+test resource_abort_makes_no_cleanup_promise ... ok
+test typed_source_facts_are_retained_but_do_not_change_execution ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

@@ -1,0 +1,97 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.96s
+     Running tests\verified_change.rs (target\debug\deps\verified_change-acf0449e8cad3276.exe)
+
+running 8 tests
+test admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal ... ok
+test underdeclared_and_unsupported_candidates_fail_closed ... ok
+test private_records_round_trip_and_fail_closed_on_trailing_data ... ok
+test stale_budget_authority_stage_and_output_failures_do_not_apply ... ok
+test immutable_stages_validate_apply_and_replay_a_typed_hole_completion ... ok
+test admitted_validation_and_replay_preserve_errors_and_share_fuel ... ok
+test twelve_frozen_tasks_pass_identically_in_text_and_semantic_modes ... ok
+test ordinary_cli_runs_the_complete_stage_sequence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 9 tests
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ignored, LR17 open execution gap: unit return signatures are unsupported; run explicitly to reproduce
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test invalid_shift_count_keeps_left_to_right_side_effects ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+test successful_preparation_enters_callee ... ok
+test shifts_execute_fixed_width_bits_with_mixed_count_types ... ok
+
+test result: ok. 7 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+running 12 tests
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\source_unsigned.rs (target\debug\deps\source_unsigned-0a08bedbccf3e8d5.exe)
+
+running 4 tests
+test source_wide_mismatch_and_literal_overflow_remain_frontend_errors ... ok
+test newly_supported_log_parser_declarations_and_text_locals_execute ... ok
+test source_u64_calls_preserve_inout_updates_and_arithmetic ... ok
+test source_log_counter_widths_keep_all_bits_and_checked_overflow ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_while.rs (target\debug\deps\source_while-c99091516c4adb96.exe)
+
+running 6 tests
+test loop_local_cannot_escape_checked_pipeline ... ok
+test invalid_while_is_rejected_by_existing_frontend ... ok
+test while_preserves_checked_arithmetic_failure ... ok
+test while_zero_iterations_skips_body_and_accepts_empty_body ... ok
+test nested_while_preserves_outer_state_and_reinitializes_locals ... ok
+test while_rechecks_condition_and_carries_mutation ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 4 tests
+test source_input_is_bounded_before_parsing ... FAILED
+test typed_input_cannot_substitute_for_program_admission ... ok
+test target_width_flows_through_the_checked_source_pipeline ... ok
+test source_admission_enforces_exact_and_shared_caller_budget ... ok
+
+failures:
+
+---- source_input_is_bounded_before_parsing stdout ----
+
+thread 'source_input_is_bounded_before_parsing' (25412) panicked at crates\anvl-elaborate\tests\target.rs:28:9:
+assertion failed: compile_source(&source, target).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_input_is_bounded_before_parsing
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test target`

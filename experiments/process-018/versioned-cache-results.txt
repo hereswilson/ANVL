@@ -1,0 +1,1254 @@
+PROCESS-018 B5 versioned-cache slice -- 2026-09-29
+B5 remains in progress; no ANVL feature, architecture approval or weak-memory proof.
+Host: Windows NT10.0.26200.0, Rust1.96.0 ac68faa20, x86_64-pc-windows-msvc,
+LLVM22.1.2. WMI CPU details unavailable (access denied); do not imply known
+core topology or compare this run to another machine.
+Actual rustc.exe SHA256 acb138286bbe20c6cf3ec39a7e0a68c3fab0cd949baa2912cf466514d0d531ab.
+Initial preregistration SHA25635f04f722da6027d4656aca769bfd0fd42de6762ac8bba6d506f61f652de071e.
+Stub source cd828f5d3c784216889d6216a357358527039ef0b7fdf0eddc9cb759ebd63d5c.
+Oracle-only source437268a79bdaefa111cc00c9965621a26b4bb57507302f8635fe3764a6f784ce.
+First green source41126718eb22c94bc348f9eb28cdc5b8221c5498b7bfa22b20b048dbcdd74e82.
+Pre-cost source500a3e7bd87ef19498e89f57345feeeafed772dc12b07c29544e77892e3141a0.
+Retention-diagnostic source d626e00c5c049a98baf1a39dd9cdc991eee748755ebb2b0e4b81951c8f58eda7.
+Current warmed-follow-up sourceff75c1d312ffb6bceebf15b12595894d3c5427933daadc8ba0e2492a66911dc0.
+Pre-warmed-run dossier2947eff42b7ce6cefaa0d2071c4154b7a4e125b6f8d409ecaf96726060959325.
+Cold executable c57673013344afbba0f31b583b033de3c6a2409f4b7556286f2d229494fefb23.
+
+Source warnings were unused imports during TDD; final measurement uses them.
+The first full green export was truncated by tool output capacity, although
+13 tests passed. Do not count its missing traces as retained raw observations.
+One fresh run captured below retains48 histories; normal/fault/final test invocations
+also execute histories.48 denotes the retained matrix, not all executions or
+48 exhaustive/deterministic schedules.26 retained histories overlap: Locked4,
+Snapshot9,Owner12,Checked1. Scheduler hints do not force overlap.
+One cold measurement failure and one registered accounting diagnostic/follow-up
+remain distinct; no candidate semantics or literal oracle was loosened.
+
+=== TDD red COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 32768) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+$artifacts='target/process-018/cache'
+New-Item -ItemType Directory -Force -Path $artifacts | Out-Null
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/versioned-cache.rs','-o',"$artifacts/cache-red.exe") 60
+if($script:probeExit -ne 0){throw 'Compilation is not a TDD failure'}
+Run-Bounded "$artifacts/cache-red.exe" @('--test-threads=1') 20
+if($script:probeExit -ne 101){throw 'Expected literal red'}
+Get-FileHash experiments/process-018/versioned-cache.rs
+
+=== TDD red OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/versioned-cache.rs -o target/process-018/cache/cache-red.exe
+EXIT 0
+warning: unused import: `self`
+ --> experiments/process-018/versioned-cache.rs:9:45
+  |
+9 | use std::sync::{Arc, Mutex, Barrier, mpsc::{self, SyncSender}, atomic::{AtomicU64, Ordering::SeqCst}};
+  |                                             ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+
+COMMAND target/process-018/cache/cache-red.exe --test-threads=1
+EXIT 101
+
+running 13 tests
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... FAILED
+test tests::checked_literals ... FAILED
+test tests::history_oracle_literals ... FAILED
+test tests::locked_histories ... FAILED
+test tests::locked_literals ... FAILED
+test tests::owner_histories ... FAILED
+test tests::owner_literals ... FAILED
+test tests::retained_snapshot_releases_after_reader ... FAILED
+test tests::sequential_literals ... FAILED
+test tests::snapshot_histories ... FAILED
+test tests::snapshot_literals ... FAILED
+test tests::split_lock_lost_update_is_rejected ... FAILED
+
+failures:
+
+---- tests::checked_histories stdout ----
+
+thread 'tests::checked_histories' (33400) panicked at experiments/process-018/versioned-cache.rs:92:5:
+assertion `left == right` failed: Checked/0/final
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 6, version: 3 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::checked_literals stdout ----
+
+thread 'tests::checked_literals' (16320) panicked at experiments/process-018/versioned-cache.rs:135:13:
+assertion `left == right` failed: Checked/Op { key: 0, add: Some(3) }
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+---- tests::history_oracle_literals stdout ----
+
+thread 'tests::history_oracle_literals' (27860) panicked at experiments/process-018/versioned-cache.rs:117:13:
+assertion `left == right` failed: stale-after-write
+  left: Valid
+ right: Invalid
+
+---- tests::locked_histories stdout ----
+
+thread 'tests::locked_histories' (40484) panicked at experiments/process-018/versioned-cache.rs:92:5:
+assertion `left == right` failed: Locked/0/final
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 6, version: 3 })
+
+---- tests::locked_literals stdout ----
+
+thread 'tests::locked_literals' (35168) panicked at experiments/process-018/versioned-cache.rs:135:13:
+assertion `left == right` failed: Locked/Op { key: 0, add: Some(3) }
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+---- tests::owner_histories stdout ----
+
+thread 'tests::owner_histories' (42608) panicked at experiments/process-018/versioned-cache.rs:92:5:
+assertion `left == right` failed: Owner/0/final
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 6, version: 3 })
+
+---- tests::owner_literals stdout ----
+
+thread 'tests::owner_literals' (43232) panicked at experiments/process-018/versioned-cache.rs:135:13:
+assertion `left == right` failed: Owner/Op { key: 0, add: Some(3) }
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+---- tests::retained_snapshot_releases_after_reader stdout ----
+
+thread 'tests::retained_snapshot_releases_after_reader' (29380) panicked at experiments/process-018/versioned-cache.rs:166:9:
+assertion `left == right` failed
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+---- tests::sequential_literals stdout ----
+
+thread 'tests::sequential_literals' (43696) panicked at experiments/process-018/versioned-cache.rs:146:9:
+assertion `left == right` failed
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+---- tests::snapshot_histories stdout ----
+
+thread 'tests::snapshot_histories' (15796) panicked at experiments/process-018/versioned-cache.rs:92:5:
+assertion `left == right` failed: Snapshot/0/final
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 6, version: 3 })
+
+---- tests::snapshot_literals stdout ----
+
+thread 'tests::snapshot_literals' (46056) panicked at experiments/process-018/versioned-cache.rs:135:13:
+assertion `left == right` failed: Snapshot/Op { key: 0, add: Some(3) }
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+---- tests::split_lock_lost_update_is_rejected stdout ----
+
+thread 'tests::split_lock_lost_update_is_rejected' (2504) panicked at experiments/process-018/versioned-cache.rs:194:9:
+assertion `left == right` failed: [Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 2, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }]
+  left: Valid
+ right: Invalid
+
+
+failures:
+    tests::checked_histories
+    tests::checked_literals
+    tests::history_oracle_literals
+    tests::locked_histories
+    tests::locked_literals
+    tests::owner_histories
+    tests::owner_literals
+    tests::retained_snapshot_releases_after_reader
+    tests::sequential_literals
+    tests::snapshot_histories
+    tests::snapshot_literals
+    tests::split_lock_lost_update_is_rejected
+
+test result: FAILED. 1 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          CD828F5D3C784216889D6216A357358527039EF0B7FDF0EDDC9CB759EBD63D5C       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+=== Independent oracle green before candidates COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 32768) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+$artifacts='target/process-018/cache'
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/versioned-cache.rs','-o',"$artifacts/cache-oracle.exe") 60
+if($script:probeExit -ne 0){throw 'compile failed'}
+foreach($test in @('tests::history_oracle_literals','tests::split_lock_lost_update_is_rejected')){
+ Run-Bounded "$artifacts/cache-oracle.exe" @('--exact',$test,'--test-threads=1','--nocapture') 20
+ if($script:probeExit -ne 0){throw 'Oracle failed'}
+}
+Get-FileHash experiments/process-018/versioned-cache.rs
+
+=== Independent oracle green before candidates OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/versioned-cache.rs -o target/process-018/cache/cache-oracle.exe
+EXIT 0
+warning: unused import: `self`
+ --> experiments/process-018/versioned-cache.rs:9:45
+  |
+9 | use std::sync::{Arc, Mutex, Barrier, mpsc::{self, SyncSender}, atomic::{AtomicU64, Ordering::SeqCst}};
+  |                                             ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+
+COMMAND target/process-018/cache/cache-oracle.exe --exact tests::history_oracle_literals --test-threads=1 --nocapture
+EXIT 0
+
+running 1 test
+test tests::history_oracle_literals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+COMMAND target/process-018/cache/cache-oracle.exe --exact tests::split_lock_lost_update_is_rejected --test-threads=1 --nocapture
+EXIT 0
+
+running 1 test
+test tests::split_lock_lost_update_is_rejected ... CONTROL	split-lock	[Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 2, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }]	final=Cell { value: 2, version: 1 }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          437268A79BDAEFA111CC00C9965621A26B4BB57507302F8635FE3764A6F784CE       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+=== First candidate green (truncated export retained honestly) COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+$artifacts='target/process-018/cache'
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/versioned-cache.rs','-o',"$artifacts/cache-green.exe") 60
+if($script:probeExit -ne 0){throw 'compile failed'}
+Run-Bounded "$artifacts/cache-green.exe" @('--test-threads=1','--nocapture') 20
+if($script:probeExit -ne 0){throw 'Green failed'}
+Get-FileHash experiments/process-018/versioned-cache.rs
+
+=== First candidate green (truncated export retained honestly) OUTPUT; shell exit=0 ===
+Warning: truncated output (original token count: 8656)
+Total output lines: 88
+
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/versioned-cache.rs -o target/process-018/cache/cache-green.exe
+EXIT 0
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+COMMAND target/process-018/cache/cache-green.exe --test-threads=1 --nocapture
+EXIT 0
+
+running 13 tests
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... HISTORY	Checked	0	[Event { start: 2, end: Some(6), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 4, end: Some(5), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	1	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Checked	2	[Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 1, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 1, version: 1 }) }, Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 4, version: 2 }) }]
+HISTORY	Checked	3	[Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }…7056 tokens truncated…ue: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	9	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	10	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	11	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+ok
+test tests::snapshot_literals ... ok
+test tests::split_lock_lost_update_is_rejected ... CONTROL	split-lock	[Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 2, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }]	final=Cell { value: 2, version: 1 }
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          41126718EB22C94BC348F9EB28CDC5B8221C5498B7BFA22B20B048DBCDD74E82       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+=== Full history capture replay COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded 'target/process-018/cache/cache-green.exe' @('--test-threads=1','--nocapture') 20
+if($script:probeExit -ne 0){throw 'History capture replay failed'}
+
+=== Full history capture replay OUTPUT; shell exit=0 ===
+COMMAND target/process-018/cache/cache-green.exe --test-threads=1 --nocapture
+EXIT 0
+
+running 13 tests
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... HISTORY	Checked	0	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(5), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 6, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 4, end: Some(7), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Checked	1	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	2	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	3	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	4	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	5	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	6	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	7	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Checked	8	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Checked	9	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Checked	10	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Checked	11	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+ok
+test tests::checked_literals ... ok
+test tests::history_oracle_literals ... ok
+test tests::locked_histories ... HISTORY	Locked	0	[Event { start: 7, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	1	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Locked	2	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	3	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	4	[Event { start: 7, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	5	[Event { start: 6, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(7), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	6	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	7	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	8	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	9	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Locked	10	[Event { start: 7, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Locked	11	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+ok
+test tests::locked_literals ... ok
+test tests::owner_histories ... HISTORY	Owner	0	[Event { start: 3, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(7), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	1	[Event { start: 3, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 7, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	2	[Event { start: 3, end: Some(7), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(10), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	3	[Event { start: 3, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(7), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	4	[Event { start: 3, end: Some(6), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 7, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(10), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	5	[Event { start: 3, end: Some(4), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 5, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(9), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 7, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	6	[Event { start: 3, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 7, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	7	[Event { start: 2, end: Some(4), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 1, version: 1 }) }, Event { start: 5, end: Some(10), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 3, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 7, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(8), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 9, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	8	[Event { start: 3, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(7), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	9	[Event { start: 3, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(7), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	10	[Event { start: 3, end: Some(6), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(10), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(7), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Owner	11	[Event { start: 3, end: Some(7), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 9, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(8), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+ok
+test tests::owner_literals ... ok
+test tests::retained_snapshot_releases_after_reader ... ok
+test tests::sequential_literals ... ok
+test tests::snapshot_histories ... HISTORY	Snapshot	0	[Event { start: 6, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(7), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	1	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	2	[Event { start: 5, end: Some(8), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 9, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 4, end: Some(10), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Snapshot	3	[Event { start: 8, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Snapshot	4	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 3, end: Some(5), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 6, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 4, end: Some(7), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Snapshot	5	[Event { start: 6, end: Some(7), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 4, version: 2 }) }, Event { start: 1, end: Some(10), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 2, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 4, end: Some(5), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	6	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Snapshot	7	[Event { start: 7, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	8	[Event { start: 6, end: Some(9), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 10, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 5, end: Some(7), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 8, end: Some(11), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }]
+HISTORY	Snapshot	9	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 1, end: Some(3), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 4, end: Some(7), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 2, end: Some(5), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 6, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }]
+HISTORY	Snapshot	10	[Event { start: 9, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(8), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+HISTORY	Snapshot	11	[Event { start: 8, end: Some(10), op: Op { key: 0, add: Some(1) }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 11, end: Some(12), op: Op { key: 0, add: None }, reply: Value(Cell { value: 6, version: 3 }) }, Event { start: 5, end: Some(6), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 7, end: Some(9), op: Op { key: 0, add: None }, reply: Value(Cell { value: 5, version: 2 }) }, Event { start: 1, end: Some(2), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }, Event { start: 3, end: Some(4), op: Op { key: 0, add: None }, reply: Value(Cell { value: 3, version: 1 }) }]
+ok
+test tests::snapshot_literals ... ok
+test tests::split_lock_lost_update_is_rejected ... CONTROL	split-lock	[Event { start: 1, end: Some(4), op: Op { key: 0, add: Some(2) }, reply: Value(Cell { value: 2, version: 1 }) }, Event { start: 2, end: Some(3), op: Op { key: 0, add: Some(3) }, reply: Value(Cell { value: 3, version: 1 }) }]	final=Cell { value: 2, version: 1 }
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+
+
+=== Oracle and candidate faults COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+foreach($fault in @('oracle_ignores_time','stale_reply','drop_publication')){
+ Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','--cfg',$fault,'experiments/process-018/versioned-cache.rs','-o',"target/process-018/cache/$fault.exe") 60
+ if($script:probeExit -ne 0){throw 'Compile failure does not count'}
+ Run-Bounded "target/process-018/cache/$fault.exe" @('--test-threads=1') 20
+ if($script:probeExit -ne 101){throw "Fault not caught: $fault"}
+}
+
+=== Oracle and candidate faults OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test --cfg oracle_ignores_time experiments/process-018/versioned-cache.rs -o target/process-018/cache/oracle_ignores_time.exe
+EXIT 0
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+COMMAND target/process-018/cache/oracle_ignores_time.exe --test-threads=1
+EXIT 101
+
+running 13 tests
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... ok
+test tests::checked_literals ... ok
+test tests::history_oracle_literals ... FAILED
+test tests::locked_histories ... ok
+test tests::locked_literals ... ok
+test tests::owner_histories ... ok
+test tests::owner_literals ... ok
+test tests::retained_snapshot_releases_after_reader ... ok
+test tests::sequential_literals ... ok
+test tests::snapshot_histories ... ok
+test tests::snapshot_literals ... ok
+test tests::split_lock_lost_update_is_rejected ... ok
+
+failures:
+
+---- tests::history_oracle_literals stdout ----
+
+thread 'tests::history_oracle_literals' (26316) panicked at experiments/process-018/versioned-cache.rs:217:13:
+assertion `left == right` failed: stale-after-write
+  left: Valid
+ right: Invalid
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::history_oracle_literals
+
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test --cfg stale_reply experiments/process-018/versioned-cache.rs -o target/process-018/cache/stale_reply.exe
+EXIT 0
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+COMMAND target/process-018/cache/stale_reply.exe --test-threads=1
+EXIT 101
+
+running 13 tests
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... ok
+test tests::checked_literals ... ok
+test tests::history_oracle_literals ... ok
+test tests::locked_histories ... FAILED
+test tests::locked_literals ... FAILED
+test tests::owner_histories ... ok
+test tests::owner_literals ... ok
+test tests::retained_snapshot_releases_after_reader ... ok
+test tests::sequential_literals ... ok
+test tests::snapshot_histories ... ok
+test tests::snapshot_literals ... ok
+test tests::split_lock_lost_update_is_rejected ... ok
+
+failures:
+
+---- tests::locked_histories stdout ----
+
+thread 'tests::locked_histories' (37000) panicked at experiments/process-018/versioned-cache.rs:192:5:
+assertion `left == right` failed: Locked/0/final
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 6, version: 3 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::locked_literals stdout ----
+
+thread 'tests::locked_literals' (42224) panicked at experiments/process-018/versioned-cache.rs:235:13:
+assertion `left == right` failed: Locked/Op { key: 0, add: None }
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+
+failures:
+    tests::locked_histories
+    tests::locked_literals
+
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test --cfg drop_publication experiments/process-018/versioned-cache.rs -o target/process-018/cache/drop_publication.exe
+EXIT 0
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+COMMAND target/process-018/cache/drop_publication.exe --test-threads=1
+EXIT 101
+
+running 13 tests
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... ok
+test tests::checked_literals ... ok
+test tests::history_oracle_literals ... ok
+test tests::locked_histories ... ok
+test tests::locked_literals ... ok
+test tests::owner_histories ... ok
+test tests::owner_literals ... ok
+test tests::retained_snapshot_releases_after_reader ... FAILED
+test tests::sequential_literals ... ok
+test tests::snapshot_histories ... FAILED
+test tests::snapshot_literals ... FAILED
+test tests::split_lock_lost_update_is_rejected ... ok
+
+failures:
+
+---- tests::retained_snapshot_releases_after_reader stdout ----
+
+thread 'tests::retained_snapshot_releases_after_reader' (36776) panicked at experiments/process-018/versioned-cache.rs:268:9:
+assertion `left == right` failed
+  left: Cell { value: 0, version: 0 }
+ right: Cell { value: 3, version: 1 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::snapshot_histories stdout ----
+
+thread 'tests::snapshot_histories' (15912) panicked at experiments/process-018/versioned-cache.rs:192:5:
+assertion `left == right` failed: Snapshot/0/final
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 6, version: 3 })
+
+---- tests::snapshot_literals stdout ----
+
+thread 'tests::snapshot_literals' (5284) panicked at experiments/process-018/versioned-cache.rs:235:13:
+assertion `left == right` failed: Snapshot/Op { key: 0, add: None }
+  left: Value(Cell { value: 0, version: 0 })
+ right: Value(Cell { value: 3, version: 1 })
+
+
+failures:
+    tests::retained_snapshot_releases_after_reader
+    tests::snapshot_histories
+    tests::snapshot_literals
+
+test result: FAILED. 10 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+
+
+=== Metric helper red COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 32768) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/versioned-cache.rs','-o','target/process-018/cache/metric-red.exe') 60
+if($script:probeExit -ne 0){throw 'compile failure'}
+Run-Bounded 'target/process-018/cache/metric-red.exe' @('measurement_tests::','--test-threads=1') 20
+if($script:probeExit -ne 101){throw 'Expected metric oracle red'}
+
+=== Metric helper red OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/versioned-cache.rs -o target/process-018/cache/metric-red.exe
+EXIT 0
+warning: unused import: `std::time::Instant`
+  --> experiments/process-018/versioned-cache.rs:11:5
+   |
+11 | use std::time::Instant;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+COMMAND target/process-018/cache/metric-red.exe measurement_tests:: --test-threads=1
+EXIT 101
+
+running 2 tests
+test measurement_tests::measurement_counts_literal ... FAILED
+test measurement_tests::measurement_percentiles_literal ... FAILED
+
+failures:
+
+---- measurement_tests::measurement_counts_literal stdout ----
+
+thread 'measurement_tests::measurement_counts_literal' (6904) panicked at experiments/process-018/versioned-cache.rs:305:9:
+assertion `left == right` failed
+  left: 0
+ right: 1792
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- measurement_tests::measurement_percentiles_literal stdout ----
+
+thread 'measurement_tests::measurement_percentiles_literal' (19836) panicked at experiments/process-018/versioned-cache.rs:315:9:
+assertion `left == right` failed
+  left: 0
+ right: 50
+
+
+failures:
+    measurement_tests::measurement_counts_literal
+    measurement_tests::measurement_percentiles_literal
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+
+
+
+=== All15 tests green COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/versioned-cache.rs','-o','target/process-018/cache/cache-final-tests.exe') 60
+if($script:probeExit -ne 0){throw 'Compile failure'}
+Run-Bounded 'target/process-018/cache/cache-final-tests.exe' @('--test-threads=1') 20
+if($script:probeExit -ne 0){throw 'Final correctness failure'}
+Get-FileHash experiments/process-018/versioned-cache.rs,experiments/process-018/memory-concurrency-review.md
+
+=== All15 tests green OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/versioned-cache.rs -o target/process-018/cache/cache-final-tests.exe
+EXIT 0
+
+COMMAND target/process-018/cache/cache-final-tests.exe --test-threads=1
+EXIT 0
+
+running 15 tests
+test measurement_tests::measurement_counts_literal ... ok
+test measurement_tests::measurement_percentiles_literal ... ok
+test tests::allocator_self_check ... ok
+test tests::checked_histories ... ok
+test tests::checked_literals ... ok
+test tests::history_oracle_literals ... ok
+test tests::locked_histories ... ok
+test tests::locked_literals ... ok
+test tests::owner_histories ... ok
+test tests::owner_literals ... ok
+test tests::retained_snapshot_releases_after_reader ... ok
+test tests::sequential_literals ... ok
+test tests::snapshot_histories ... ok
+test tests::snapshot_literals ... ok
+test tests::split_lock_lost_update_is_rejected ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          500A3E7BD87EF19498E89F57345FEEEAFED772DC12B07C29544E77892E3141A0       C:\Users\Wilson\dev\repos\AILan…
+SHA256          9315A1D68A467773B800FEEE921325F271452533559C68359C0BCB44E0270DCE       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+=== Original cold matrix -- failed, do not pool COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+$watch=[Diagnostics.Stopwatch]::StartNew()
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','-C','opt-level=3','experiments/process-018/versioned-cache.rs','-o','target/process-018/cache/cache-measure.exe') 60
+$watch.Stop()
+if($script:probeExit -ne 0){throw 'Release compile failure'}
+"BUILD_MS $($watch.Elapsed.TotalMilliseconds)"
+"PE_BYTES $((Get-Item target/process-018/cache/cache-measure.exe).Length)"
+Run-Bounded 'target/process-018/cache/cache-measure.exe' @() 60
+if($script:probeExit -ne 0){throw 'Measurement contract failed'}
+
+=== Original cold matrix -- failed, do not pool OUTPUT; shell exit=1 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 -C opt-level=3 experiments/process-018/versioned-cache.rs -o target/process-018/cache/cache-measure.exe
+EXIT 0
+
+BUILD_MS 682.1446
+PE_BYTES 281600
+COMMAND target/process-018/cache/cache-measure.exe 
+EXIT 101
+mode,keys,workers,writes,sample,ops,elapsed_ns,p50_ns,p95_ns,p99_ns,requested,peak,residual,retries
+Sequential,1,1,1,0,512,30800,0,100,100,8208,8208,0,0
+Sequential,1,1,1,1,512,24800,0,100,100,8208,8208,0,0
+Sequential,1,1,1,2,512,24900,0,100,100,8208,8208,0,0
+Sequential,1,1,1,3,512,24900,0,100,100,8208,8208,0,0
+Sequential,1,1,1,4,512,25100,0,100,100,8208,8208,0,0
+Sequential,1,1,1,5,512,25400,0,100,100,8208,8208,0,0
+Locked,1,1,1,0,512,156800,0,100,100,16750,16696,0,0
+Locked,1,1,1,1,512,110300,0,100,100,16720,16696,0,0
+Locked,1,1,1,2,512,99800,0,100,100,16720,16696,0,0
+Locked,1,1,1,3,512,103000,0,100,100,16720,16696,0,0
+Locked,1,1,1,4,512,98100,0,100,100,16720,16696,0,0
+Locked,1,1,1,5,512,97600,0,100,100,16720,16696,0,0
+Locked,1,4,1,0,2048,518400,400,1700,2600,66400,66304,0,0
+Locked,1,4,1,1,2048,483900,400,1600,2600,66400,66304,0,0
+Locked,1,4,1,2,2048,469800,400,1200,1900,66400,66304,0,0
+Locked,1,4,1,3,2048,488900,400,1500,2300,66400,66304,0,0
+Locked,1,4,1,4,2048,473600,400,1300,2100,66400,66304,0,0
+Locked,1,4,1,5,2048,453400,400,1200,1900,66400,66304,0,0
+Snapshot,1,1,1,0,512,109500,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,1,512,99200,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,2,512,119200,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,3,512,115200,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,4,512,95600,0,100,100,20344,16792,0,0
+Snapshot,1,1,1,5,512,96400,0,100,200,20344,16792,0,0
+Snapshot,1,4,1,0,2048,670800,500,3100,5400,80776,66400,0,0
+Snapshot,1,4,1,1,2048,651100,500,2900,4700,80776,66400,0,0
+Snapshot,1,4,1,2,2048,683700,500,2900,4500,80776,66400,0,0
+Snapshot,1,4,1,3,2048,788100,500,3400,5700,80776,66400,0,0
+Snapshot,1,4,1,4,2048,670900,500,3400,5400,80776,66400,0,0
+Snapshot,1,4,1,5,2048,671000,500,3000,4500,80776,66400,0,0
+Owner,1,1,1,0,512,673200,900,1300,1700,136864,18216,48,0
+
+thread 'main' (22860) panicked at experiments/process-018/versioned-cache.rs:391:5:
+assertion `left == right` failed: quiescent allocation change
+  left: 48
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Exception: 
+Line |
+  34 |  if($script:probeExit -ne 0){throw 'Measurement contract failed'}
+     |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Measurement contract failed
+
+
+=== Native-channel retention diagnosis -- no cache COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','-C','opt-level=3','experiments/process-018/versioned-cache.rs','-o','target/process-018/cache/retention-diagnostic.exe') 60
+if($script:probeExit -ne 0){throw 'Diagnostic compile failed'}
+Run-Bounded 'target/process-018/cache/retention-diagnostic.exe' @('--retention-diagnostic') 20
+if($script:probeExit -ne 0){throw 'Diagnostic failed'}
+Get-FileHash experiments/process-018/versioned-cache.rs
+
+=== Native-channel retention diagnosis -- no cache OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 -C opt-level=3 experiments/process-018/versioned-cache.rs -o target/process-018/cache/retention-diagnostic.exe
+EXIT 0
+
+COMMAND target/process-018/cache/retention-diagnostic.exe --retention-diagnostic
+EXIT 0
+DIAGNOSTIC empty native channel; cache candidates absent
+MAIN,0,48
+MAIN,1,0
+MAIN,2,0
+CHILD,48,0
+AFTER_JOIN,0
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          D626E00C5C049A98BAF1A39DD9CDC991EEE748755EBB2B0E4B81951C8F58EDA7       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+=== Initialized-caller follow-up -- separately registered COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+$watch=[Diagnostics.Stopwatch]::StartNew()
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','-C','opt-level=3','experiments/process-018/versioned-cache.rs','-o','target/process-018/cache/cache-warm.exe') 60
+$watch.Stop()
+if($script:probeExit -ne 0){throw 'Compile failed'}
+"BUILD_MS $($watch.Elapsed.TotalMilliseconds)"
+"PE_BYTES $((Get-Item target/process-018/cache/cache-warm.exe).Length)"
+Run-Bounded 'target/process-018/cache/cache-warm.exe' @('--warm-caller') 60
+if($script:probeExit -ne 0){throw 'Initialized-caller contract failed; stop'}
+Get-FileHash experiments/process-018/versioned-cache.rs,experiments/process-018/memory-concurrency-review.md
+
+=== Initialized-caller follow-up -- separately registered OUTPUT; shell exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 -C opt-level=3 experiments/process-018/versioned-cache.rs -o target/process-018/cache/cache-warm.exe
+EXIT 0
+
+BUILD_MS 800.0973
+PE_BYTES 314880
+COMMAND target/process-018/cache/cache-warm.exe --warm-caller
+EXIT 0
+PROFILE initialized caller; fixed runtime bytes accounted separately
+CALLER_CONTEXT,280,280,48
+mode,keys,workers,writes,sample,ops,elapsed_ns,p50_ns,p95_ns,p99_ns,requested,peak,residual,retries
+Sequential,1,1,1,0,512,46500,0,100,100,8208,8208,0,0
+Sequential,1,1,1,1,512,35300,0,100,100,8208,8208,0,0
+Sequential,1,1,1,2,512,35500,0,100,100,8208,8208,0,0
+Sequential,1,1,1,3,512,35000,0,100,100,8208,8208,0,0
+Sequential,1,1,1,4,512,34800,0,100,100,8208,8208,0,0
+Sequential,1,1,1,5,512,34900,0,100,100,8208,8208,0,0
+Locked,1,1,1,0,512,161600,0,100,100,16750,16696,0,0
+Locked,1,1,1,1,512,129100,0,100,100,16720,16696,0,0
+Locked,1,1,1,2,512,102100,0,100,100,16720,16696,0,0
+Locked,1,1,1,3,512,82900,0,100,100,16720,16696,0,0
+Locked,1,1,1,4,512,76400,0,100,100,16720,16696,0,0
+Locked,1,1,1,5,512,123500,0,100,100,16720,16696,0,0
+Locked,1,4,1,0,2048,570300,200,1700,3200,66400,66304,0,0
+Locked,1,4,1,1,2048,502300,200,900,1800,66400,66304,0,0
+Locked,1,4,1,2,2048,560600,300,2000,4000,66400,66304,0,0
+Locked,1,4,1,3,2048,487600,200,1300,2400,66400,66304,0,0
+Locked,1,4,1,4,2048,531700,300,2000,3200,66400,66304,0,0
+Locked,1,4,1,5,2048,463800,300,1500,2500,66400,66304,0,0
+Snapshot,1,1,1,0,512,98900,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,1,512,107100,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,2,512,88300,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,3,512,90800,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,4,512,84200,0,100,200,20344,16792,0,0
+Snapshot,1,1,1,5,512,87300,0,100,200,20344,16792,0,0
+Snapshot,1,4,1,0,2048,704300,500,3200,5200,80776,66416,0,0
+Snapshot,1,4,1,1,2048,693600,500,3000,4700,80776,66400,0,0
+Snapshot,1,4,1,2,2048,673000,500,2900,4500,80776,66400,0,0
+Snapshot,1,4,1,3,2048,690100,600,3100,4800,80776,66416,0,0
+Snapshot,1,4,1,4,2048,674400,500,3100,5000,80776,66400,0,0
+Snapshot,1,4,1,5,2048,672300,500,3000,4300,80776,66400,0,0
+Owner,1,1,1,0,512,636500,900,1200,1500,136816,18216,0,0
+Owner,1,1,1,1,512,666100,1000,1300,1400,136816,18216,0,0
+Owner,1,1,1,2,512,607300,900,1100,1200,136816,18216,0,0
+Owner,1,1,1,3,512,684400,1000,1200,3400,136816,18216,0,0
+Owner,1,1,1,4,512,615200,900,1200,1200,136816,18216,0,0
+Owner,1,1,1,5,512,650700,1000,1200,1300,136816,18120,0,0
+Owner,1,4,1,0,2048,1401900,1100,1500,2000,543088,68664,0,0
+Owner,1,4,1,1,2048,1337500,1800,3000,4800,543088,68664,0,0
+Owner,1,4,1,2,2048,1411600,1900,3100,4200,543088,68664,0,0
+Owner,1,4,1,3,2048,1676000,1400,2800,3400,543088,68664,0,0
+Owner,1,4,1,4,2048,1327100,1700,2900,4100,543088,68568,0,0
+Owner,1,4,1,5,2048,1176400,1400,2800,4300,543088,68664,0,0
+Checked,1,1,1,0,512,95500,0,100,100,16720,16696,0,0
+Checked,1,1,1,1,512,80300,0,100,100,16720,16696,0,0
+Checked,1,1,1,2,512,78300,0,100,100,16720,16696,0,0
+Checked,1,1,1,3,512,77800,0,100,100,16720,16696,0,0
+Checked,1,1,1,4,512,90800,0,100,100,16720,16696,0,0
+Checked,1,1,1,5,512,88100,0,100,100,16720,16696,0,0
+Checked,1,4,1,0,2048,457100,400,1500,2300,66400,66304,0,37
+Checked,1,4,1,1,2048,489800,300,1700,2600,66400,66304,0,32
+Checked,1,4,1,2,2048,486800,400,1900,2700,66400,66304,0,27
+Checked,1,4,1,3,2048,491900,500,1500,2700,66400,66304,0,21
+Checked,1,4,1,4,2048,498500,500,1500,2300,66400,66304,0,20
+Checked,1,4,1,5,2048,487100,500,1800,2700,66400,66304,0,33
+Sequential,1,1,7,0,512,27100,0,100,100,8208,8208,0,0
+Sequential,1,1,7,1,512,25000,0,100,100,8208,8208,0,0
+Sequential,1,1,7,2,512,25000,0,100,100,8208,8208,0,0
+Sequential,1,1,7,3,512,25000,0,100,100,8208,8208,0,0
+Sequential,1,1,7,4,512,24900,0,100,100,8208,8208,0,0
+Sequential,1,1,7,5,512,25100,0,100,100,8208,8208,0,0
+Locked,1,1,7,0,512,105900,0,100,100,16720,16696,0,0
+Locked,1,1,7,1,512,81200,0,100,100,16720,16696,0,0
+Locked,1,1,7,2,512,79200,0,100,100,16720,16696,0,0
+Locked,1,1,7,3,512,78600,0,100,100,16720,16696,0,0
+Locked,1,1,7,4,512,78500,0,100,100,16720,16696,0,0
+Locked,1,1,7,5,512,77400,0,100,100,16720,16696,0,0
+Locked,1,4,7,0,2048,525200,400,2100,3300,66400,66304,0,0
+Locked,1,4,7,1,2048,550700,400,2400,3700,66400,66304,0,0
+Locked,1,4,7,2,2048,585900,400,2500,3900,66400,66304,0,0
+Locked,1,4,7,3,2048,597300,300,1900,3600,66400,66304,0,0
+Locked,1,4,7,4,2048,548600,400,2500,3800,66400,66304,0,0
+Locked,1,4,7,5,2048,533700,400,1900,3400,66400,66304,0,0
+Snapshot,1,1,7,0,512,130200,100,200,200,41848,16792,0,0
+Snapshot,1,1,7,1,512,123600,100,200,200,41848,16792,0,0
+Snapshot,1,1,7,2,512,132400,100,200,200,41848,16792,0,0
+Snapshot,1,1,7,3,512,121200,100,200,200,41848,16792,0,0
+Snapshot,1,1,7,4,512,168700,100,200,200,41848,16792,0,0
+Snapshot,1,1,7,5,512,116200,100,200,200,41848,16792,0,0
+Snapshot,1,4,7,0,2048,959600,1200,3400,5900,166792,66456,0,0
+Snapshot,1,4,7,1,2048,1072400,900,4000,6400,166792,66456,0,0
+Snapshot,1,4,7,2,2048,945300,1400,3800,5800,166792,66456,0,0
+Snapshot,1,4,7,3,2048,1015400,1300,3900,5900,166792,66456,0,0
+Snapshot,1,4,7,4,2048,927700,1000,3600,5800,166792,66456,0,0
+Snapshot,1,4,7,5,2048,942900,1000,3500,5900,166792,66456,0,0
+Owner,1,1,7,0,512,705000,1100,1300,1400,136816,18216,0,0
+Owner,1,1,7,1,512,596000,900,1100,1200,136816,18120,0,0
+Owner,1,1,7,2,512,641900,1000,1200,1300,136816,18120,0,0
+Owner,1,1,7,3,512,583400,900,1100,1300,136816,18120,0,0
+Owner,1,1,7,4,512,626100,900,1100,1300,136816,18120,0,0
+Owner,1,1,7,5,512,686000,1000,1200,1300,136816,18120,0,0
+Owner,1,4,7,0,2048,1051800,1300,2700,4300,543088,68568,0,0
+Owner,1,4,7,1,2048,1128300,1500,3300,5100,543088,68568,0,0
+Owner,1,4,7,2,2048,1100500,1400,3000,5200,543088,68568,0,0
+Owner,1,4,7,3,2048,1121000,1500,3000,4300,543088,68664,0,0
+Owner,1,4,7,4,2048,1149700,1500,3100,5800,543088,68568,0,0
+Owner,1,4,7,5,2048,1081100,1400,2900,4600,543088,68568,0,0
+Checked,1,1,7,0,512,86800,0,100,100,16720,16696,0,0
+Checked,1,1,7,1,512,96300,0,100,100,16720,16696,0,0
+Checked,1,1,7,2,512,86200,0,100,100,16720,16696,0,0
+Checked,1,1,7,3,512,82200,0,100,100,16720,16696,0,0
+Checked,1,1,7,4,512,91900,0,100,100,16720,16696,0,0
+Checked,1,1,7,5,512,85100,0,100,100,16720,16696,0,0
+Checked,1,4,7,0,2048,990300,600,5800,9900,66400,66304,0,580
+Checked,1,4,7,1,2048,996200,600,5400,9500,66400,66304,0,529
+Checked,1,4,7,2,2048,1005800,700,5700,9100,66400,66304,0,648
+Checked,1,4,7,3,2048,932200,600,5400,9300,66400,66304,0,492
+Checked,1,4,7,4,2048,990700,700,5400,9200,66400,66304,0,682
+Checked,1,4,7,5,2048,1001300,700,5300,8400,66400,66304,0,639
+Sequential,64,1,1,0,512,31600,0,100,100,9216,9216,0,0
+Sequential,64,1,1,1,512,25000,0,100,100,9216,9216,0,0
+Sequential,64,1,1,2,512,24900,0,100,100,9216,9216,0,0
+Sequential,64,1,1,3,512,24800,0,100,100,9216,9216,0,0
+Sequential,64,1,1,4,512,24900,0,100,100,9216,9216,0,0
+Sequential,64,1,1,5,512,24900,0,100,100,9216,9216,0,0
+Locked,64,1,1,0,512,92700,0,100,100,17728,17704,0,0
+Locked,64,1,1,1,512,89400,0,100,100,17728,17704,0,0
+Locked,64,1,1,2,512,119900,100,100,200,17728,17704,0,0
+Locked,64,1,1,3,512,90000,0,100,100,17728,17704,0,0
+Locked,64,1,1,4,512,85100,0,100,100,17728,17704,0,0
+Locked,64,1,1,5,512,80600,0,100,100,17728,17704,0,0
+Locked,64,4,1,0,2048,421100,300,1300,2200,67408,67312,0,0
+Locked,64,4,1,1,2048,393800,300,1100,1700,67408,67312,0,0
+Locked,64,4,1,2,2048,323300,100,600,1000,67408,67312,0,0
+Locked,64,4,1,3,2048,367600,200,800,1200,67408,67312,0,0
+Locked,64,4,1,4,2048,390500,300,1000,1700,67408,67312,0,0
+Locked,64,4,1,5,2048,385500,200,1000,1800,67408,67312,0,0
+Snapshot,64,1,1,0,512,119500,0,200,200,85864,18808,0,0
+Snapshot,64,1,1,1,512,94800,0,200,200,85864,18808,0,0
+Snapshot,64,1,1,2,512,92000,0,200,200,85864,18808,0,0
+Snapshot,64,1,1,3,512,96000,0,200,200,85864,18808,0,0
+Snapshot,64,1,1,4,512,91500,0,200,300,85864,18808,0,0
+Snapshot,64,1,1,5,512,96500,0,200,200,85864,18808,0,0
+Snapshot,64,4,1,0,2048,770300,600,3500,5600,339832,70544,0,0
+Snapshot,64,4,1,1,2048,717500,500,3200,4500,339832,68416,0,0
+Snapshot,64,4,1,2,2048,642100,500,2900,4500,339832,68416,0,0
+Snapshot,64,4,1,3,2048,680100,500,3100,4500,339832,69440,0,0
+Snapshot,64,4,1,4,2048,660600,500,2900,4300,339832,68416,0,0
+Snapshot,64,4,1,5,2048,695200,500,3000,4600,339832,68416,0,0
+Owner,64,1,1,0,512,663500,900,1100,1200,152440,19224,0,0
+Owner,64,1,1,1,512,723000,900,1100,1500,152440,19224,0,0
+Owner,64,1,1,2,512,689500,900,1200,1300,152440,19128,0,0
+Owner,64,1,1,3,512,824600,1000,1200,11200,152440,19224,0,0
+Owner,64,1,1,4,512,875500,1000,1300,1300,152440,19128,0,0
+Owner,64,1,1,5,512,654200,900,1300,1500,152440,19224,0,0
+Owner,64,4,1,0,2048,1175200,1400,2900,4800,558712,69576,0,0
+Owner,64,4,1,1,2048,1229000,1500,3400,6000,558712,69768,0,0
+Owner,64,4,1,2,2048,1282000,1600,3400,6300,558712,69672,0,0
+Owner,64,4,1,3,2048,1199900,1500,3100,6100,558712,69672,0,0
+Owner,64,4,1,4,2048,1562900,1900,5000,11400,558712,69576,0,0
+Owner,64,4,1,5,2048,1273500,1500,2900,4500,558712,69576,0,0
+Checked,64,1,1,0,512,87100,0,100,100,17728,17704,0,0
+Checked,64,1,1,1,512,84600,0,100,100,17728,17704,0,0
+Checked,64,1,1,2,512,102200,0,100,100,17728,17704,0,0
+Checked,64,1,1,3,512,110900,0,100,100,17728,17704,0,0
+Checked,64,1,1,4,512,86700,0,100,100,17728,17704,0,0
+Checked,64,1,1,5,512,89700,0,100,100,17728,17704,0,0
+Checked,64,4,1,0,2048,459100,400,1200,1900,67408,67312,0,0
+Checked,64,4,1,1,2048,407200,300,900,1200,67408,67312,0,0
+Checked,64,4,1,2,2048,402300,300,1100,1800,67408,67312,0,0
+Checked,64,4,1,3,2048,406800,300,1000,1600,67408,67312,0,0
+Checked,64,4,1,4,2048,414000,400,1100,1600,67408,67312,0,0
+Checked,64,4,1,5,2048,447700,400,1200,1900,67408,67312,0,0
+Sequential,64,1,7,0,512,26900,0,100,100,9216,9216,0,0
+Sequential,64,1,7,1,512,25000,0,100,100,9216,9216,0,0
+Sequential,64,1,7,2,512,25000,0,100,100,9216,9216,0,0
+Sequential,64,1,7,3,512,25200,0,100,100,9216,9216,0,0
+Sequential,64,1,7,4,512,25100,0,100,100,9216,9216,0,0
+Sequential,64,1,7,5,512,24900,0,100,100,9216,9216,0,0
+Locked,64,1,7,0,512,88900,0,100,100,17728,17704,0,0
+Locked,64,1,7,1,512,97400,0,100,100,17728,17704,0,0
+Locked,64,1,7,2,512,108300,0,100,100,17728,17704,0,0
+Locked,64,1,7,3,512,77600,0,100,100,17728,17704,0,0
+Locked,64,1,7,4,512,94300,0,100,100,17728,17704,0,0
+Locked,64,1,7,5,512,94300,0,100,100,17728,17704,0,0
+Locked,64,4,7,0,2048,466200,400,1300,2200,67408,67312,0,0
+Locked,64,4,7,1,2048,442700,400,1200,1900,67408,67312,0,0
+Locked,64,4,7,2,2048,481100,400,1300,2100,67408,67312,0,0
+Locked,64,4,7,3,2048,435600,400,1400,2000,67408,67312,0,0
+Locked,64,4,7,4,2048,444500,400,1300,2000,67408,67312,0,0
+Locked,64,4,7,5,2048,420100,400,1300,2000,67408,67312,0,0
+Snapshot,64,1,7,0,512,130200,100,200,200,494440,18808,0,0
+Snapshot,64,1,7,1,512,131600,100,200,200,494440,18808,0,0
+Snapshot,64,1,7,2,512,135000,100,200,200,494440,18808,0,0
+Snapshot,64,1,7,3,512,121900,100,200,200,494440,18808,0,0
+Snapshot,64,1,7,4,512,128100,100,200,200,494440,18808,0,0
+Snapshot,64,1,7,5,512,124800,100,200,200,494440,18808,0,0
+Snapshot,64,4,7,0,2048,1089900,1900,3800,5300,1974136,69480,0,0
+Snapshot,64,4,7,1,2048,1028500,1600,3400,5400,1974136,68416,0,0
+Snapshot,64,4,7,2,2048,1061100,1800,3800,5400,1974136,69480,0,0
+Snapshot,64,4,7,3,2048,992200,500,3600,13100,1974136,69480,0,0
+Snapshot,64,4,7,4,2048,1135400,1800,3800,5300,1974136,69440,0,0
+Snapshot,64,4,7,5,2048,1092200,1600,4100,5900,1974136,69480,0,0
+Owner,64,1,7,0,512,726600,1000,1100,1200,152440,19224,0,0
+Owner,64,1,7,1,512,785600,900,1300,11600,152440,19224,0,0
+Owner,64,1,7,2,512,694400,900,1200,1300,152440,19128,0,0
+Owner,64,1,7,3,512,707400,900,1100,1300,152440,19128,0,0
+Owner,64,1,7,4,512,672900,900,1200,1500,152440,19224,0,0
+Owner,64,1,7,5,512,757100,1000,1400,1700,152440,19224,0,0
+Owner,64,4,7,0,2048,1224400,1500,2900,4600,558712,69576,0,0
+Owner,64,4,7,1,2048,1471400,1600,4000,7400,558712,69576,0,0
+Owner,64,4,7,2,2048,1181900,1500,2600,3800,558712,69576,0,0
+Owner,64,4,7,3,2048,1230300,1500,3100,5300,558712,69768,0,0
+Owner,64,4,7,4,2048,1402500,1600,3700,6300,558712,69576,0,0
+Owner,64,4,7,5,2048,1220800,1500,2900,4700,558712,69672,0,0
+Checked,64,1,7,0,512,96000,0,100,100,17728,17704,0,0
+Checked,64,1,7,1,512,84500,0,100,100,17728,17704,0,0
+Checked,64,1,7,2,512,96300,0,100,100,17728,17704,0,0
+Checked,64,1,7,3,512,102400,0,100,100,17728,17704,0,0
+Checked,64,1,7,4,512,92900,0,100,100,17728,17704,0,0
+Checked,64,1,7,5,512,112500,0,100,100,17728,17704,0,0
+Checked,64,4,7,0,2048,681800,700,2200,3400,67408,67312,0,33
+Checked,64,4,7,1,2048,640100,700,1900,2900,67408,67312,0,23
+Checked,64,4,7,2,2048,660800,700,2100,3100,67408,67312,0,27
+Checked,64,4,7,3,2048,617600,600,2500,3800,67408,67312,0,15
+Checked,64,4,7,4,2048,634300,700,2200,3600,67408,67312,0,32
+Checked,64,4,7,5,2048,577300,700,1800,2600,67408,67312,0,16
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          FF75C1D312FFB6BCEEBF15B12595894D3C5427933DAADC8BA0E2492A66911DC0       C:\Users\Wilson\dev\repos\AILan…
+SHA256          2947EFF42B7CE6CEFAA0D2071C4154B7A4E125B6F8D409ECAF96726060959325       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+Qualifications:
+Initial code12 failing tests+1 allocator pass -> independent checker2 passes ->
+candidate13 passes ->2 metric literal failures ->15 full passes.
+Fault oracle_ignores_time failed intended stale-after-write case only; stale_reply
+failed locked literals/history; drop_publication failed snapshot literals/history
+and retained-snapshot check. All unrelated tests passed.
+The split-lock control is an actual two-thread logical race with no Rust data race.
+Oracle never calls candidate_step; it uses wider arithmetic and all real-time edges.
+Original cold matrix:31 rows (6 warmups,25 measured), then owner warmup retains48
+and stops exit101. Never describe this as a passed180-row cold comparison.
+Diagnostic:main48,0,0;child48,0;afterjoin0. Source-supported inference:cached
+thread-local channel bookkeeping, not a measured cache payload leak; no allocation
+stack tracing performed. Initialized-caller matrix:36 warmups+180 measured rows,
+fixed caller requested280/peak280/retained48 separately recorded, all per-cache
+residual0; maximum measured requested1974136,peak69768, total stale retries682
+in one cell.128 retry limit is per operation, not a whole-sample counter.
+p50 frequently0ns due clock granularity/instrumentation; not evidence of zero cost.
+Batch times include setup, per-call timers, final verification and shutdown.
+No RSS, energy, zero-instrumentation throughput, crash/cancel behavior or weak-memory
+result. No candidate has earned a public ANVL sharing/API or profile change.
+

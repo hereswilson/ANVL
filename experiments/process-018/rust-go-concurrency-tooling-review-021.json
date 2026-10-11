@@ -1,0 +1,555 @@
+{
+  "schema": "anvl.comparative-research-review.v1",
+  "checkpoint": 21,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-04",
+  "scope": {
+    "families": [
+      "F26",
+      "F27",
+      "F28",
+      "F29"
+    ],
+    "question_ids": [
+      "F26.actors",
+      "F26.channels",
+      "F26.data_race_checking",
+      "F26.distributed_execution",
+      "F26.isolation",
+      "F26.mutex",
+      "F26.parallel_collections",
+      "F26.stm",
+      "F26.threads",
+      "F27.deterministic_replay",
+      "F27.durable_workflow",
+      "F27.idempotency",
+      "F27.reconciliation",
+      "F27.restart_policy",
+      "F27.self_stabilization",
+      "F27.state_migration",
+      "F27.supervision",
+      "F28.build_authority",
+      "F28.compile_time_limits",
+      "F28.conditional_compilation",
+      "F28.const_evaluation",
+      "F28.derivation",
+      "F28.hygienic_macros",
+      "F28.procedural_macros",
+      "F28.staging",
+      "F28.text_macros",
+      "F29.annotations",
+      "F29.dynamic_eval",
+      "F29.dynamic_members",
+      "F29.runtime_reflection",
+      "F29.serialization_metadata",
+      "F29.stack_inspection",
+      "F29.typed_holes"
+    ],
+    "questions_per_language": 33,
+    "total_pairs": 66,
+    "prior_scope_disjoint": "Exact IDs checked against the baseline and the previously accepted F01-F25 family boundary; no earlier family is rewritten.",
+    "languages": {
+      "rust": {
+        "inherited_reviewed_ids": [
+          "F26.channels",
+          "F26.mutex",
+          "F26.threads",
+          "F28.build_authority",
+          "F28.derivation",
+          "F28.procedural_macros"
+        ],
+        "new_explicit_classification_ids": [
+          "F26.actors",
+          "F26.data_race_checking",
+          "F26.distributed_execution",
+          "F26.isolation",
+          "F26.parallel_collections",
+          "F26.stm",
+          "F27.deterministic_replay",
+          "F27.durable_workflow",
+          "F27.idempotency",
+          "F27.reconciliation",
+          "F27.restart_policy",
+          "F27.state_migration",
+          "F27.supervision",
+          "F28.compile_time_limits",
+          "F28.conditional_compilation",
+          "F28.const_evaluation",
+          "F28.hygienic_macros",
+          "F28.staging",
+          "F28.text_macros",
+          "F29.annotations",
+          "F29.dynamic_eval",
+          "F29.dynamic_members",
+          "F29.runtime_reflection",
+          "F29.serialization_metadata",
+          "F29.stack_inspection",
+          "F29.typed_holes"
+        ],
+        "new_investigated_unknown_ids": [
+          "F27.self_stabilization"
+        ],
+        "prior_unknown_resolution_ids": [],
+        "counts": {
+          "pairs": 33,
+          "inherited_reviewed": 6,
+          "new_explicit_classifications": 26,
+          "new_investigated_unknowns": 1,
+          "prior_unknown_resolutions": 0
+        }
+      },
+      "go": {
+        "inherited_reviewed_ids": [
+          "F26.channels",
+          "F26.data_race_checking",
+          "F29.runtime_reflection"
+        ],
+        "new_explicit_classification_ids": [
+          "F26.actors",
+          "F26.distributed_execution",
+          "F26.isolation",
+          "F26.mutex",
+          "F26.parallel_collections",
+          "F26.stm",
+          "F26.threads",
+          "F27.deterministic_replay",
+          "F27.durable_workflow",
+          "F27.idempotency",
+          "F27.reconciliation",
+          "F27.restart_policy",
+          "F27.state_migration",
+          "F27.supervision",
+          "F28.build_authority",
+          "F28.compile_time_limits",
+          "F28.conditional_compilation",
+          "F28.const_evaluation",
+          "F28.derivation",
+          "F28.procedural_macros",
+          "F28.staging",
+          "F28.text_macros",
+          "F29.annotations",
+          "F29.dynamic_eval",
+          "F29.dynamic_members",
+          "F29.serialization_metadata",
+          "F29.stack_inspection",
+          "F29.typed_holes"
+        ],
+        "new_investigated_unknown_ids": [
+          "F27.self_stabilization",
+          "F28.hygienic_macros"
+        ],
+        "prior_unknown_resolution_ids": [],
+        "counts": {
+          "pairs": 33,
+          "inherited_reviewed": 3,
+          "new_explicit_classifications": 28,
+          "new_investigated_unknowns": 2,
+          "prior_unknown_resolutions": 0
+        }
+      }
+    },
+    "partition": {
+      "total_pairs": 66,
+      "new_explicit_classifications": 54,
+      "prior_unknown_resolutions": 0,
+      "new_investigated_unknowns": 3,
+      "inherited_reviewed": 9
+    },
+    "inherited_label_corrections": [
+      {
+        "language": "rust",
+        "id": "F28.build_authority",
+        "from": "absent",
+        "to": "tooling",
+        "reason": "Opt-in Cackle/bubblewrap provider evidence qualifies restricted build authority; language default remains unsandboxed."
+      },
+      {
+        "language": "go",
+        "id": "F26.data_race_checking",
+        "from": "absent",
+        "to": "tooling",
+        "reason": "Gobra permission verification qualifies a stated proof subset, unlike ordinary Go or execution-only race detection."
+      }
+    ]
+  },
+  "method": {
+    "primary_only": true,
+    "question_specific": true,
+    "source_inspection": "Selected primary sections and concrete examples/implementation paths; no full provider, formal proof, runtime, performance or deployed authority audit.",
+    "edits": "Only the two assigned details owners and this receipt; original source objects/order and every outside non-ids claim field and metadata preserved.",
+    "admission": "Read-only JSON parsing, exact IDs, no duplicate claim/source IDs, all source references, full-field canonical preservation, git diff --check and bundled Python -B tools/language_matrix.py --summary (exit 0). No generator, installation, compiler, program or benchmark execution.",
+    "canonicalization": "Recursive ordinal-key JSON objects;array order preserved;UTF-8 SHA256;System.Text.Json UnsafeRelaxedJsonEscaping;each expanded claim contains ALL original fields except ids, including optional remaining; no selected-field projection.",
+    "skills": "No applicable artifact/code skill triggered: JSON documentary research, no PDF or code changes."
+  },
+  "versions": {
+    "rust": "Rolling Reference/Rustonomicon inspected 2026-10-04; std page identifies 1.99.0 (b940084d7 2026-09-28). Source scopes are page versions, not a local installed toolchain assertion.",
+    "go": "Go specification page identifies go1.27 (May 26, 2026); standard package pages identify go1.27.1. Compiler source is rolling and its limits are not promoted to language requirements.",
+    "providers": "Exact rendered versions in appended sources, including ractor 0.16.5, ractor-supervisor 0.2.0, Rayon 1.12, stm 0.4, Restate SDK 0.12.1, Rhai 1.26.1, Bevy Reflect 0.19.1, Schemars 1.2.2; GoAkt 3.14, lo 1.53, go-stm 0.5, Suture 4.0.6, controller-runtime 0.25.2, Expr rendered 1.17.8, gopls 0.23.0. Gluon direct rendering is 0.18.2 despite search index 0.18.4. Rolling repositories/guides are not pinned releases."
+  },
+  "source_accounting": {
+    "cited_source_entries": 64,
+    "cited_distinct_urls": 64,
+    "appended_source_objects": 53,
+    "reused_source_objects": 11,
+    "rust": {
+      "appended_ids": [
+        "D152",
+        "D153",
+        "D154",
+        "D155",
+        "D156",
+        "D157",
+        "D158",
+        "D159",
+        "D160",
+        "D161",
+        "D162",
+        "D163",
+        "D164",
+        "D165",
+        "D166",
+        "D167",
+        "D168",
+        "D169",
+        "D170",
+        "D171",
+        "D172",
+        "D173",
+        "D174",
+        "D175",
+        "D176",
+        "D177",
+        "D178",
+        "D179",
+        "D180",
+        "D181",
+        "D182",
+        "D183"
+      ],
+      "reused_ids": [
+        "D90",
+        "S13",
+        "D44",
+        "D82"
+      ],
+      "cited_urls": 36
+    },
+    "go": {
+      "appended_ids": [
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96"
+      ],
+      "reused_ids": [
+        "S1",
+        "D7",
+        "S2",
+        "D42",
+        "D50",
+        "S9",
+        "D59"
+      ],
+      "cited_urls": 28
+    },
+    "limit": "Counts cover cited owner source bindings freshly inspected in selected sections; ancillary search results and the linked hotswap package index are not counted as additional admitted claims. Old source objects were reused without editing them."
+  },
+  "source_groups": [
+    {
+      "ids": [
+        "F26.actors",
+        "F26.channels",
+        "F26.data_race_checking",
+        "F26.distributed_execution",
+        "F26.isolation",
+        "F26.mutex",
+        "F26.parallel_collections",
+        "F26.stm",
+        "F26.threads"
+      ],
+      "rust_sources": [
+        "D152",
+        "D153",
+        "D154",
+        "D155",
+        "D156",
+        "D157",
+        "D159",
+        "D160",
+        "D161",
+        "D162",
+        "D163"
+      ],
+      "go_sources": [
+        "S1",
+        "S2",
+        "D7",
+        "D42",
+        "D76",
+        "D77",
+        "D78",
+        "D79"
+      ],
+      "scope": "Send/Sync and Gobra permission transfer qualify exclusion only within sound supported subsets. Actor mailbox serialization is not alias isolation. Concrete STM APIs log transactional Vars, not external actions; Rust Condvar can wake spuriously, Go Cond requires its condition loop for a different reason. Rayon/lo concurrency is not measured speedup. RPC connection/server failure is not durable execution."
+    },
+    {
+      "ids": [
+        "F27.deterministic_replay",
+        "F27.durable_workflow",
+        "F27.idempotency",
+        "F27.reconciliation",
+        "F27.restart_policy",
+        "F27.self_stabilization",
+        "F27.state_migration",
+        "F27.supervision"
+      ],
+      "rust_sources": [
+        "D90",
+        "D157",
+        "D158",
+        "D161",
+        "D162",
+        "D163",
+        "D164",
+        "D165",
+        "D166",
+        "D167",
+        "D168"
+      ],
+      "go_sources": [
+        "D7",
+        "D50",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D96"
+      ],
+      "scope": "Restate/Temporal recorded results, version markers/deployment pinning and retained identities are concrete durable protocols. Their keys/retention/default policies do not establish arbitrary side-effect exactly-once. Kube ConfigMap and controller-runtime Pod examples reconstruct desired derived state. Base Ractor pre_start panics return spawn failures before linkage, while ractor-supervisor applies its restart strategy to those spawn errors. Ractor intensity meltdown differs from Suture's decaying intensity/backoff; uncooperative work and process abort escape ordinary supervision. Hot-lib JSON state and live.Data questInfo1-to-questInfo2 are restricted data conversion witnesses, not native-frame migration."
+    },
+    {
+      "ids": [
+        "F28.build_authority",
+        "F28.compile_time_limits",
+        "F28.conditional_compilation",
+        "F28.const_evaluation",
+        "F28.derivation",
+        "F28.hygienic_macros",
+        "F28.procedural_macros",
+        "F28.staging",
+        "F28.text_macros"
+      ],
+      "rust_sources": [
+        "S13",
+        "D44",
+        "D169",
+        "D170",
+        "D171",
+        "D172",
+        "D173",
+        "D174"
+      ],
+      "go_sources": [
+        "S1",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93"
+      ],
+      "scope": "Cackle explicitly selected bubblewrap and BuildKit RUN --network=none are opt-in host controls, not language defaults or universal removal of authority. Depth/constant-size limits are not whole-build fuel. Rust type_length_limit needs the nightly enforcement flag; macro_rules mixed-site hygiene does not extend to unhygienic proc macros. Go generation, stringer/genny and gomacro are concrete separate tool/provider routes. Gluon and Expr checked stages cover embedded languages only."
+    },
+    {
+      "ids": [
+        "F29.annotations",
+        "F29.dynamic_eval",
+        "F29.dynamic_members",
+        "F29.runtime_reflection",
+        "F29.serialization_metadata",
+        "F29.stack_inspection",
+        "F29.typed_holes"
+      ],
+      "rust_sources": [
+        "D82",
+        "D175",
+        "D176",
+        "D177",
+        "D178",
+        "D179",
+        "D180",
+        "D181",
+        "D182",
+        "D183"
+      ],
+      "go_sources": [
+        "S1",
+        "S9",
+        "D59",
+        "D93",
+        "D94",
+        "D95"
+      ],
+      "scope": "Attributes/tags have specific consumers rather than automatic semantics. Any is type inspection; Bevy supplies opted-in structural/dynamic reflection. Rhai/Expr host function and resolver authority survives DSL restrictions; Rhai operation counts do not bound native callback cost. Serde/Schemars and encoding/json have explicit shape/default rules. Stack metadata is optimization-sensitive. todo! panics when reached; gopls missing-return fixes preserve type feedback, not correct incomplete-program execution."
+    }
+  ],
+  "gaps": [
+    {
+      "language": "rust",
+      "id": "F27.self_stabilization",
+      "attempts": [
+        "Stateright Model/ActorModel Property always/eventually and model-checker examples; targeted upstream stabilization search.",
+        "Adjacent concrete kube Controller/ConfigMap reconciliation protocol."
+      ],
+      "remaining": "No inspected closure plus convergence proof over a stated corrupted-state set and fairness model.",
+      "consequence": "No B6/RX stabilization claim; durable retries and authoritative reconstruction remain separate candidate mechanisms.",
+      "next_action": "Reopen for a named pinned fault-state model with closure/convergence proof and a counterexample oracle, not merely another retry API."
+    },
+    {
+      "language": "go",
+      "id": "F27.self_stabilization",
+      "attempts": [
+        "controller-runtime reconcile contract and concrete desired-Pod repair example; targeted Go stabilization-provider route.",
+        "Adjacent Gobra permission verification/tutorial as a possible proof route."
+      ],
+      "remaining": "Neither inspected material supplies the required protocol proof or fault-state/fairness assumptions; general proof capability does not qualify the protocol.",
+      "consequence": "Keep B6/RX retry/reconciliation claims separate from self-stabilization.",
+      "next_action": "Inspect a named provider's actual corrupted-state invariant and convergence theorem before any classification change."
+    },
+    {
+      "language": "go",
+      "id": "F28.hygienic_macros",
+      "attempts": [
+        "Genny concrete source/template substitution route.",
+        "Gomacro AST/quasiquote README and targeted hygiene search; direct macro-document path was unavailable."
+      ],
+      "remaining": "No inspected binding-identity or capture-avoidance specification/implementation witness.",
+      "consequence": "B3/B9 staging and generation may be studied without claiming hygienic expansion.",
+      "next_action": "Pin an expander and inspect its scope/renaming algorithm plus a shadowing/capture counterexample; source availability is a qualification gap, not ecosystem absence."
+    }
+  ],
+  "retrieval_and_remaining_limits": [
+    "No universal feature absence was inferred from search failure. Three gaps remain investigated unknowns after an adjacent named route.",
+    "Rendered API/provider versions are scoped independently; the Gluon index/direct-render mismatch is retained rather than silently upgraded. Rolling source pages are not reproducible release verification.",
+    "Generic workflow/actor/compiler APIs were not treated as protocol evidence: the receipt names inspected journaling, restart rules, concrete reconciliation/migration and typed DSL stages.",
+    "No provider benchmark, distributed durability deployment, proof-kernel audit, plugin sandbox penetration test or complete fault-state theorem was performed."
+  ],
+  "consumer_handoff": [
+    {
+      "route": "Existing B4/B6 resource/concurrency and LOG consumers",
+      "alternatives": "Standard locks/channels and explicit join versus mailbox actors, parallel collection APIs or transactional Vars.",
+      "independent_oracle_and_faults": "Later authorized independent lifecycle/state trace should inject poison/panic, unguarded alias, missed predicate wakeup, STM conflict/retry with an external write, closed/full channel, actor kill and ignored stop. Compare the trace against separately maintained synchronization invariants rather than provider log claims.",
+      "metrics": "Outstanding tasks/resources, payload bytes versus channel count, transaction retry work and shutdown latency.",
+      "falsifier": "Safe-subset exclusion is credited to unverified or unsound code, an actor's mutable alias races, or retry repeats an external effect said to have rolled back."
+    },
+    {
+      "route": "Existing B6/RX recovery and durable LOG consumers",
+      "alternatives": "Rebuild derived state from an authoritative snapshot versus retained workflow history with explicit version/deployment compatibility; bounded supervision is separate from either.",
+      "independent_oracle_and_faults": "Independent event/identity ledger and authoritative-state comparison; inject crash after external effect before journaling, repeated keys inside/outside retention, new workflow reuse policy, unsupported replay version, stale cache, restart storms and uncooperative service shutdown.",
+      "metrics": "Journal bytes, replay steps, duplicate externally observed effects, reconciliation drift and restart/backoff time. Compare byte/schema data conversion with a fresh authoritative rebuild.",
+      "falsifier": "Expiry is mistaken for permanent deduplication, an unrecorded random branch replays differently, or a retry/reconcile loop is presented as a closure-and-convergence proof."
+    },
+    {
+      "route": "Existing B3/B7/B9 compiler, staging and authority consumers",
+      "alternatives": "Explicit generators or checked embedded DSL stages; Linux bubblewrap/BuildKit network denial with an authority manifest; keep syntax expansion separate from verified lowering.",
+      "independent_oracle_and_faults": "Future independent negative controls for capture/shadowing, ill-typed staged code, macro recursion, disabled nightly limit enforcement, infinite native callback, denied network and a shared rustc permission escape. Record default and enabled configuration, trusted host imports and target identity.",
+      "metrics": "Expansion depth, constant sizes, trusted operations, rejected controls and host resource consumption; no current performance or sandbox certification.",
+      "falsifier": "A depth or operation counter is reported as a wall-time bound, a network-only restriction becomes a total sandbox claim, or generated syntax is said to prove semantics."
+    },
+    {
+      "route": "Existing LOG and schema/type consumer gates",
+      "alternatives": "Explicit schema and stable serialized state boundary versus reflection-driven shape; type-directed diagnostics versus deliberately failing placeholders.",
+      "independent_oracle_and_faults": "Independent schema validator/round-trip oracle should exercise renamed/default/unknown fields, absent dynamic members, represented-versus-concrete reflection casts, missing unwind metadata and reached todo! or zero-value fixes.",
+      "metrics": "Schema/version mismatches, retained old-plugin bytes, unavailable frames and diagnostic accuracy.",
+      "falsifier": "Reflected runtime type identity is confused with arbitrary field enumeration, data conversion is promoted to live-frame migration, or a legal placeholder/fix is treated as intended executable behavior."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-021.json",
+    "baseline_sha256": "2b8157b19f128ee95e8a08d5c176c748676eae0b8b0e479f83210217ecf2bd07",
+    "representation": "This baseline captures all non-ids fields of each expanded outside claim, unlike the historical 018 projection. UTF-8 read; canonical dictionary keys ordinal-sorted, array order retained; source prefix/order checked separately.",
+    "outside_cells": 521,
+    "original_source_objects": 226,
+    "results": [
+      {
+        "outside_count": 255,
+        "outside": "9454751f3f17678295c5bee15a322fa78e9e4a26fef80127f69aa8e530b922e0",
+        "metadata": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355",
+        "language": "rust",
+        "old_sources": "1f54f7631699cf57a20c96c468b53129a25ec9aac61241f085418b8038e32dc1",
+        "old_source_count": 151
+      },
+      {
+        "outside_count": 266,
+        "outside": "540c876ff049873c10f1372491193e77dedd672713f0d16aa02d51bc8138752c",
+        "metadata": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664",
+        "language": "go",
+        "old_sources": "2407a35353ba601da72b08ca14c898b6d60ad935b2d9e8119b0dd23f6b608b80",
+        "old_source_count": 75
+      }
+    ],
+    "source_order_preserved": true,
+    "metadata_preserved": true
+  },
+  "input_hashes": {
+    "rust_before": "f344ec8958cd637e9a11919a311762c7996eeb8eed8001b5ea8f0ddc152cd98c",
+    "go_before": "07403c29de34ec05f90edc8d260b41a2027b51f032d5766d29ac815e68876442",
+    "subfeatures": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "campaign": "daa7f987d3d8f0572251007a38b52abc7dc34062696d10efc366c3e4f357dd72"
+  },
+  "final_owner_sha256": {
+    "rust": "7a93b1479ee4d292da3de802d262089babb4869198eefca4ad6e1f7a5baadb3e",
+    "go": "65b9b10c041993e2d0c45800e87822332e934afa0da36a7316514109ec8052c7"
+  },
+  "timing": {
+    "author_start_utc": "2026-10-04 00:36:58 UTC",
+    "research_owner_admission_end_utc": "2026-10-04 00:53:54 UTC",
+    "research_owner_admission_seconds": 1016,
+    "receipt_start_utc": "2026-10-04 00:53:54 UTC",
+    "receipt_end_utc": "2026-10-04 00:55:02 UTC",
+    "receipt_seconds": 68,
+    "handoff": "Final receipt patch/readback/hash and dispatch time will be reported separately, not folded into source research."
+  },
+  "independent_review_repair": {
+    "scope": "Rust F27.supervision final sentence only was corrected before pause: distinguish base Ractor's pre-link spawn failure from ractor-supervisor's configured spawn-error restart strategy. panic=abort remains outside recoverable supervision. Labels, references, sources, all other claims and counts are unchanged.",
+    "primary_witness": "Existing D158 ractor-supervisor 0.2.0 explicitly applies strategies to pre_start/post_start spawn errors and counts pre_start failure as a restart; D157 remains the base Ractor notification boundary. Source reinspection occurred before pause; no new research during closeout.",
+    "owner_repair_start_utc": "2026-10-04 01:01:06 UTC",
+    "owner_repair_end_utc": "2026-10-04 01:01:36 UTC",
+    "owner_repair_seconds": 30,
+    "interruption": "Goal pause arrived after the Rust note edit and hash readback but before the receipt update. The receipt temporarily retained its prior Rust binding. No further writes were made until explicit finite closeout authorization; paused time is excluded from active repair work.",
+    "receipt_reconciliation_start_utc": "2026-10-04 01:42:23 UTC",
+    "receipt_prepared_utc": "2026-10-04 01:43:12 UTC",
+    "receipt_scope": "This closeout edits only this receipt: matching F27 provider-scope clarification, repaired Rust hash binding and this repair record. No broad checks, generators, builds or owner writes.",
+    "prior_rust_sha256": "8d27b30561465e275cf8dabb25963d95231b1c1f25de171f7ab09600a4ffabed",
+    "repaired_rust_sha256": "7a93b1479ee4d292da3de802d262089babb4869198eefca4ad6e1f7a5baadb3e",
+    "prior_receipt_sha256": "f19a9ac381fd52f173a303e4d19bdb9aa0ef1b9f091643bba7f33f49c2989a25",
+    "peer_status": "pending_independent_narrow_delta_readback"
+  },
+  "independent_review": {
+    "status": "pending",
+    "reviewer": "campaign_js_ts_text_numeric",
+    "author_cannot_self_accept": true
+  }
+}

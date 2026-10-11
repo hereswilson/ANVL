@@ -1,0 +1,10 @@
+module main;
+
+use log_stream::write_chunk;
+use log_stream::WriteResult;
+
+// LOG-004 TDD placeholder. Intentionally incomplete until the retained red and
+// executable source match/payload lowering are available. No live I/O grant.
+fn write_all(channel: u8, bytes: [u8; 4096], used: usize) -> bool !{io, panic} {
+    false
+}

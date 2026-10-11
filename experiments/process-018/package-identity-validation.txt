@@ -1,0 +1,383 @@
+B9 documentation and evidence validation — 2026-09-29
+Scope: nine changed Markdown files; no production semantics/dependency/commit/push.
+The initial validator overescaped an error-message substring; corrected only that check and reran. All behavioral evidence remains unchanged.
+
+=== Initial validator (substring-escaping error retained) COMMAND ===
+$ErrorActionPreference = 'Stop'
+$expected = @('ada-spark','apl','bend2','c','csharp','cpp','chapel','clu','cobol','common-lisp','dafny','datalog-souffle','eiffel','elixir','erlang','forth','fortran','futhark','gleam','go','haskell','hazel','idris2','interlisp','java','javascript','julia','koka','kotlin','lustre','oberon','ocaml','perl','pharo-smalltalk','php','pony','prolog','python','racket','roc','ruby','rust','scala','scheme','self','swift','typescript','unison','zig')
+function Assert-Exact([object[]]$Actual, [object[]]$Expected, [string]$Label) {
+  if ($Actual.Count -ne $Expected.Count -or @($Actual | Sort-Object -Unique).Count -ne $Actual.Count -or @(Compare-Object ($Actual | Sort-Object) ($Expected | Sort-Object)).Count -ne 0) { throw "Exact census failure: $Label" }
+}
+$index = Get-Content -Raw research/languages/README.md
+$indexed = @([regex]::Matches($index,'(?m)^\| \[[^\]]+\]\(([^)]+)\.md\)') | ForEach-Object { $_.Groups[1].Value })
+$pages = @(Get-ChildItem -LiteralPath research/languages -File -Filter '*.md' | Where-Object { $_.BaseName -notin @('README','lean') } | ForEach-Object BaseName)
+Assert-Exact $indexed $expected 'index'
+Assert-Exact $pages $expected 'pages'
+if (-not (Test-Path -LiteralPath research/languages/lean.md)) { throw 'Missing Lean companion' }
+$negative = 0
+try { Assert-Exact @($indexed | Where-Object { $_ -ne 'cobol' }) $expected 'missing-COBOL control' } catch { $negative++ }
+try { Assert-Exact @($indexed + 'rust') $expected 'duplicate-Rust control' } catch { $negative++ }
+if ($negative -ne 2) { throw 'Census controls did not fail' }
+"PASS: exact $($expected.Count) language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected."
+$focusedExpected = @('Ada/SPARK','Dafny','Koka','Pony','Roc','Julia','Racket','Idris 2','Pharo/Smalltalk','APL','Hazel','Unison','Bend 2','Gleam','CLU','Common Lisp','Scheme','Interlisp','Self','Oberon','Prolog','Datalog/Souffle','Lustre','Futhark','Chapel','Fortran','COBOL','Forth','Eiffel')
+$inventory = Get-Content -Raw research/language-feature-inventory-2026.md
+$inventoryPart = ($inventory -split '### Focused additions:',2)[1] -split '## ANVL evidence',2 | Select-Object -First 1
+$inventoryNames = @([regex]::Matches($inventoryPart,'(?m)^\| ([^:|\r\n]+):') | ForEach-Object { $_.Groups[1].Value })
+Assert-Exact $inventoryNames $focusedExpected 'focused inventory'
+$comparison = Get-Content -Raw research/feature-comparison-and-prospects-2026.md
+$comparisonPart = ($comparison -split '### Focused comparison:',2)[1] -split 'Read these as alternative',2 | Select-Object -First 1
+$comparisonNames = @([regex]::Matches($comparisonPart,'(?m)^\| ([^|\r\n]+) \|') | ForEach-Object { $_.Groups[1].Value -replace ' \(2026-09-29\)$','' } | Where-Object { $_ -ne 'Comparator' -and $_ -notmatch '^[- ]+$' })
+Assert-Exact $comparisonNames $focusedExpected 'focused comparison'
+"PASS: exact $($focusedExpected.Count) focused-source and comparison entries."
+$files = @('experiments/process-018/package-identity-review.md','experiments/process-018/language-campaign.md','research/feature-design-evidence-audit-2026.md','research/languages/README.md','research/language-feature-inventory-2026.md','research/feature-comparison-and-prospects-2026.md','DESIGN.md','experiments/process-018/host-boundary-review.md','research/languages/unison.md')
+$workspace = (Get-Location).Path
+$linkCount = 0
+$tableCount = 0
+foreach ($file in $files) {
+  $content = Get-Content -Raw -LiteralPath $file
+  if ([regex]::Matches($content,'(?m)^\x60{3}').Count % 2 -ne 0) { throw "Unbalanced fences: $file" }
+  $directory = Split-Path ([IO.Path]::GetFullPath((Join-Path $workspace $file)))
+  foreach ($match in [regex]::Matches($content,'\[[^\]]+\]\(([^)]+)\)')) {
+    $target = $match.Groups[1].Value.Trim('<','>')
+    if ($target -match '^(https?://|mailto:|#)') { continue }
+    $target = ($target -split '#',2)[0]
+    $resolved = [IO.Path]::GetFullPath((Join-Path $directory $target))
+    if (-not $resolved.StartsWith($workspace + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw "Out-of-workspace link: $file -> $target" }
+    if (-not (Test-Path -LiteralPath $resolved)) { throw "Missing local link: $file -> $target" }
+    $linkCount++
+  }
+  $width = 0
+  foreach ($line in ($content -split '\r?\n')) {
+    if ($line -match '^\|') {
+      $cells = [regex]::Matches($line,'(?<!\\)\|').Count
+      if ($width -eq 0) { $width = $cells; $tableCount++ }
+      elseif ($cells -ne $width) { throw "Unequal simple table width in $file : $line" }
+    } else { $width = 0 }
+    if ($line -match '[ \t]+$') { throw "Trailing whitespace in $file" }
+  }
+}
+"PASS: $linkCount local file links, $tableCount simple pipe tables, balanced fences and no trailing whitespace across $($files.Count) changed Markdown documents."
+"LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim."
+if ((Get-FileHash experiments/process-018/systems-witnesses.cpp -Algorithm SHA256).Hash.ToLowerInvariant() -ne '60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a') { throw 'Witness source changed' }
+'PASS: C++ witness hash unchanged from preregistration/execution.'
+$screenedExpected = $expected
+$screened = @([regex]::Matches($index,'(?m)^\| \[[^\]]+\]\(([^)]+)\.md\) \| [^\r\n]+ \| C1 [^\r\n]+$') | ForEach-Object { $_.Groups[1].Value })
+Assert-Exact $screened $screenedExpected 'C1 index'
+if ((Get-Content -Raw research/languages/lean.md) -notmatch 'C1 selected-mechanism screening') { throw 'Lean C1 record missing' }
+'PASS: exact 49 C1 index records plus Lean C1 companion = 50/50.'
+
+if ((Get-FileHash experiments/process-018/dynamic-api-witnesses.cjs -Algorithm SHA256).Hash.ToLowerInvariant() -ne '586fdc2e80d14e2bf83f77b8839a85a985d6bdb66e99a28609a6bb732bcd3086') { throw 'Node witness changed' }
+'PASS: Node source unchanged from preregistration/execution.'
+if ((Get-FileHash experiments/process-018/live-tooling-results.txt).Hash.ToLowerInvariant() -ne 'be42bd4c02fec01b5268c268184e468e44d629db1dc70b74bd4149e57ebe4d0e') { throw 'Replay transcript changed' }
+'PASS: live-tooling replay transcript retains its recorded hash.'
+if ((Get-FileHash experiments/process-018/assurance-results.txt).Hash.ToLowerInvariant() -ne 'e0e7f3383b757e9d920e57a73a5529d6c051ed817a3d34d1a963860ab50a9a08') { throw 'Assurance replay record changed' }
+$assuranceHashes = @{
+ 'experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean' = '98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245'
+ 'experiments/mechanized-assurance-001/lean/Crosscheck.lean' = 'c59ad5cdb7d81bb049977925886fb58d2fb9d7a62ad3685ee6f2bfd452c4406d'
+ 'experiments/mechanized-assurance-001/test_mechanization.py' = '2d152ed0eced08d6e40f33c17f13333d9f03268b6cfea0ff81ffb87afd6ca1d0'
+ 'experiments/mechanized-assurance-001/preregistration.json' = 'e56088083d34453da609bedb785c257a8b16b9bc051317bd8cca4faab156523d'
+ 'experiments/mechanized-assurance-001/correspondence.json' = 'a63fb3eae86285a524213d9a6b0709bbb5ab0443058d3454214bef69547a8d8a'
+ 'experiments/mechanized-assurance-001/mechanization-results.json' = '7bebafc9cf0632083a0502ba6e70e67521b2e79f3d746ad3e1ff9c9789281081'
+}
+foreach ($path in $assuranceHashes.Keys) {
+ if ((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $assuranceHashes[$path]) { throw "Existing assurance artifact changed: $path" }
+}
+'PASS: assurance replay record and six existing assurance inputs retain their recorded hashes.'
+
+$audit = Get-Content -Raw research/feature-design-evidence-audit-2026.md
+$campaign = Get-Content -Raw experiments/process-018/language-campaign.md
+$minimumPart = ($campaign -split 'The minimum interaction review set below',2)[1] -split '## Preregistration',2 | Select-Object -First 1
+$expectedInteractions = @([regex]::Matches($minimumPart,'(?m)^- (.+)\.$') | ForEach-Object { $_.Groups[1].Value.Trim() })
+if ($expectedInteractions.Count -ne 12) { throw 'Wrong frozen interaction denominator' }
+$interactionPart = ($audit -split '\| Interaction class \|',2)[1] -split 'Historical identifiers above',2 | Select-Object -First 1
+$actualInteractions = @([regex]::Matches($interactionPart,'(?m)^\| ([^|]+) \| (Later consumer obligation|Reviewed, bounded evidence)') | ForEach-Object { $_.Groups[1].Value.Trim() })
+Assert-Exact $actualInteractions $expectedInteractions 'interaction reconciliation'
+$interactionControls = 0
+try { Assert-Exact $actualInteractions[1..11] $expectedInteractions 'missing interaction control' } catch { $interactionControls++ }
+try { Assert-Exact @($actualInteractions[0..10] + $actualInteractions[0]) $expectedInteractions 'duplicate interaction control' } catch { $interactionControls++ }
+if ($interactionControls -ne 2) { throw 'Interaction controls did not reject' }
+$featureRows = @([regex]::Matches($audit,'(?m)^\| F\d{2} \|[^\r\n]+$'))
+$prospectRows = @([regex]::Matches($audit,'(?m)^\| P\d{2} \|[^\r\n]+$'))
+$dimensionRows = @([regex]::Matches($audit,'(?m)^\| \d+ [^|\r\n]+ \|[^\r\n]+$'))
+if ($featureRows.Count -ne 34 -or $prospectRows.Count -ne 9 -or $dimensionRows.Count -ne 14) { throw 'C2 row counts changed' }
+foreach ($row in @($featureRows + $prospectRows)) {
+ if ($row.Value -notmatch '(Equivalent|Complement|Conflict)' -or $row.Value -notmatch '\]\(') { throw 'Missing C1 synthesis/source route' }
+}
+foreach ($row in $dimensionRows) { if ($row.Value -notmatch '\]\(') { throw 'Missing dimension evidence route' } }
+$history = Get-Content -Raw research/historical-concepts-2026.json | ConvertFrom-Json
+$portfolio = Get-Content -Raw research/recovered-ideas-portfolio-2026.json | ConvertFrom-Json
+$validLineage = @($history.concepts.id) + @($portfolio.ideas.id) + @($portfolio.synthesized_experiments.id)
+$namedLineage = @([regex]::Matches($audit,'\b(?:HC|RI|RX)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b') | ForEach-Object Value | Sort-Object -Unique)
+foreach ($name in $namedLineage) { if ($name -notin $validLineage) { throw "Unknown lineage: $name" } }
+"PASS: C2 34/9/14 evidence routes and exact 12 interaction dispositions; missing/duplicate interactions reject; $($namedLineage.Count) named historical IDs resolve."
+
+
+
+if((Get-FileHash experiments/process-018/package-identity.rs).Hash.ToLowerInvariant() -cne 'db90a7bc9764af76190aedc9314ac9becbd5f17990974a118ec38c6e87b065f0'){throw 'B9 source hash'}
+if((Get-FileHash experiments/process-018/package-identity-results.txt).Hash.ToLowerInvariant() -cne '062e0d27037e13afa0703a03609ee97690ae86309bc1ec623ab7552b548eb9c4'){throw 'B9 transcript hash'}
+$record=Get-Content -Raw experiments/process-018/package-identity-results.txt
+$report=($record -split '=== Green, classified faults and policy report OUTPUT; shell exit=0 ===',2)[1] -split '=== Six existing current boundary replays COMMAND ===',2 | Select-Object -First 1
+$expected=@('base','trivia','rename','behavior','rollback','unused','target','signature')
+$rows=@([regex]::Matches($report,'(?m)^SNAPSHOT name=(\w+) target=(W32|W64) source_bytes=(\d+) interface=([a-f0-9]{64}) subject=([a-f0-9]{64}) outcome=Unsigned \{ width: (W8|W32), value: (\d+) \}'))
+Assert-Exact @($rows | ForEach-Object {$_.Groups[1].Value}) $expected 'eight snapshots'
+foreach($r in $rows) {
+ $name=$r.Groups[1].Value
+ $value=if($name -ceq 'behavior'){'2'}else{'1'}
+ $width=if($name -ceq 'signature'){'W32'}else{'W8'}
+ $target=if($name -ceq 'target'){'W64'}else{'W32'}
+ if($r.Groups[2].Value -cne $target -or $r.Groups[6].Value -cne $width -or $r.Groups[7].Value -cne $value -or [int]$r.Groups[3].Value -gt 65536){throw 'literal snapshot mismatch'}
+}
+foreach($line in @('POLICY mode=Cold hits=0 misses=8 wrong=0','POLICY mode=Source hits=1 misses=7 wrong=0','POLICY mode=Interface hits=5 misses=3 wrong=1','POLICY mode=Subject hits=3 misses=5 wrong=0')){if(-not $report.Contains($line)){throw 'policy matrix mismatch'}}
+if([regex]::Matches($report,'(?m)^POLICY ').Count -ne 4){throw 'extra policy'}
+if(-not $report.Contains('test result: ok. 5 passed; 0 failed;') -or [regex]::Matches($report,'test result: FAILED. 2 passed; 3 failed;').Count -ne 2){throw 'fault counts'}
+foreach($text in 'changed behavior needs new executable key','rename retains distinct exact subject','fresh outcome behavior','test tests::unsupported_signature_is_not_silently_migrated ... ok'){if(-not $report.Contains($text)){throw 'missing fault classification'}}
+$replays=($record -split '=== Six existing current boundary replays OUTPUT; shell exit=0 ===',2)[1]
+if([regex]::Matches($replays,'test result: ok. 1 passed; 0 failed;').Count -ne 6){throw 'six replay counts'}
+foreach($text in 'source rejected: []','Unsupported(\\"signature\\")','TDD: identity policy not implemented'){if(-not $record.Contains($text)){throw "missing setup/red evidence $text"}}
+$dossier=Get-Content -Raw experiments/process-018/package-identity-review.md
+$handoff=($dossier -split '\| Priority / disposition \|',2)[1]
+if([regex]::Matches($handoff,'(?m)^\| (?!-)').Count -ne 8){throw 'eight handoff rows'}
+if(-not $campaign.Contains('C3 is 8/10 reviewed')){throw 'C3 status'}
+'PASS: eight literal source snapshots/four policy rows, five green checks, two classified faults, six current replays, retained setup/red failures, exact source/transcript hashes and eight B9 handoffs.'
+
+=== OUTPUT exit=1 ===
+PASS: exact 49 language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected.
+PASS: exact 29 focused-source and comparison entries.
+PASS: 711 local file links, 40 simple pipe tables, balanced fences and no trailing whitespace across 9 changed Markdown documents.
+LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim.
+PASS: C++ witness hash unchanged from preregistration/execution.
+PASS: exact 49 C1 index records plus Lean C1 companion = 50/50.
+PASS: Node source unchanged from preregistration/execution.
+PASS: live-tooling replay transcript retains its recorded hash.
+PASS: assurance replay record and six existing assurance inputs retain their recorded hashes.
+PASS: C2 34/9/14 evidence routes and exact 12 interaction dispositions; missing/duplicate interactions reject; 25 named historical IDs resolve.
+Exception: 
+Line |
+ 132 |  … t $record.Contains($text)){throw "missing setup/red evidence $text"}}
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | missing setup/red evidence Unsupported(\\"signature\\")
+
+
+=== Corrected structural/evidence validator COMMAND ===
+$ErrorActionPreference = 'Stop'
+$expected = @('ada-spark','apl','bend2','c','csharp','cpp','chapel','clu','cobol','common-lisp','dafny','datalog-souffle','eiffel','elixir','erlang','forth','fortran','futhark','gleam','go','haskell','hazel','idris2','interlisp','java','javascript','julia','koka','kotlin','lustre','oberon','ocaml','perl','pharo-smalltalk','php','pony','prolog','python','racket','roc','ruby','rust','scala','scheme','self','swift','typescript','unison','zig')
+function Assert-Exact([object[]]$Actual, [object[]]$Expected, [string]$Label) {
+  if ($Actual.Count -ne $Expected.Count -or @($Actual | Sort-Object -Unique).Count -ne $Actual.Count -or @(Compare-Object ($Actual | Sort-Object) ($Expected | Sort-Object)).Count -ne 0) { throw "Exact census failure: $Label" }
+}
+$index = Get-Content -Raw research/languages/README.md
+$indexed = @([regex]::Matches($index,'(?m)^\| \[[^\]]+\]\(([^)]+)\.md\)') | ForEach-Object { $_.Groups[1].Value })
+$pages = @(Get-ChildItem -LiteralPath research/languages -File -Filter '*.md' | Where-Object { $_.BaseName -notin @('README','lean') } | ForEach-Object BaseName)
+Assert-Exact $indexed $expected 'index'
+Assert-Exact $pages $expected 'pages'
+if (-not (Test-Path -LiteralPath research/languages/lean.md)) { throw 'Missing Lean companion' }
+$negative = 0
+try { Assert-Exact @($indexed | Where-Object { $_ -ne 'cobol' }) $expected 'missing-COBOL control' } catch { $negative++ }
+try { Assert-Exact @($indexed + 'rust') $expected 'duplicate-Rust control' } catch { $negative++ }
+if ($negative -ne 2) { throw 'Census controls did not fail' }
+"PASS: exact $($expected.Count) language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected."
+$focusedExpected = @('Ada/SPARK','Dafny','Koka','Pony','Roc','Julia','Racket','Idris 2','Pharo/Smalltalk','APL','Hazel','Unison','Bend 2','Gleam','CLU','Common Lisp','Scheme','Interlisp','Self','Oberon','Prolog','Datalog/Souffle','Lustre','Futhark','Chapel','Fortran','COBOL','Forth','Eiffel')
+$inventory = Get-Content -Raw research/language-feature-inventory-2026.md
+$inventoryPart = ($inventory -split '### Focused additions:',2)[1] -split '## ANVL evidence',2 | Select-Object -First 1
+$inventoryNames = @([regex]::Matches($inventoryPart,'(?m)^\| ([^:|\r\n]+):') | ForEach-Object { $_.Groups[1].Value })
+Assert-Exact $inventoryNames $focusedExpected 'focused inventory'
+$comparison = Get-Content -Raw research/feature-comparison-and-prospects-2026.md
+$comparisonPart = ($comparison -split '### Focused comparison:',2)[1] -split 'Read these as alternative',2 | Select-Object -First 1
+$comparisonNames = @([regex]::Matches($comparisonPart,'(?m)^\| ([^|\r\n]+) \|') | ForEach-Object { $_.Groups[1].Value -replace ' \(2026-09-29\)$','' } | Where-Object { $_ -ne 'Comparator' -and $_ -notmatch '^[- ]+$' })
+Assert-Exact $comparisonNames $focusedExpected 'focused comparison'
+"PASS: exact $($focusedExpected.Count) focused-source and comparison entries."
+$files = @('experiments/process-018/package-identity-review.md','experiments/process-018/language-campaign.md','research/feature-design-evidence-audit-2026.md','research/languages/README.md','research/language-feature-inventory-2026.md','research/feature-comparison-and-prospects-2026.md','DESIGN.md','experiments/process-018/host-boundary-review.md','research/languages/unison.md')
+$workspace = (Get-Location).Path
+$linkCount = 0
+$tableCount = 0
+foreach ($file in $files) {
+  $content = Get-Content -Raw -LiteralPath $file
+  if ([regex]::Matches($content,'(?m)^\x60{3}').Count % 2 -ne 0) { throw "Unbalanced fences: $file" }
+  $directory = Split-Path ([IO.Path]::GetFullPath((Join-Path $workspace $file)))
+  foreach ($match in [regex]::Matches($content,'\[[^\]]+\]\(([^)]+)\)')) {
+    $target = $match.Groups[1].Value.Trim('<','>')
+    if ($target -match '^(https?://|mailto:|#)') { continue }
+    $target = ($target -split '#',2)[0]
+    $resolved = [IO.Path]::GetFullPath((Join-Path $directory $target))
+    if (-not $resolved.StartsWith($workspace + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw "Out-of-workspace link: $file -> $target" }
+    if (-not (Test-Path -LiteralPath $resolved)) { throw "Missing local link: $file -> $target" }
+    $linkCount++
+  }
+  $width = 0
+  foreach ($line in ($content -split '\r?\n')) {
+    if ($line -match '^\|') {
+      $cells = [regex]::Matches($line,'(?<!\\)\|').Count
+      if ($width -eq 0) { $width = $cells; $tableCount++ }
+      elseif ($cells -ne $width) { throw "Unequal simple table width in $file : $line" }
+    } else { $width = 0 }
+    if ($line -match '[ \t]+$') { throw "Trailing whitespace in $file" }
+  }
+}
+"PASS: $linkCount local file links, $tableCount simple pipe tables, balanced fences and no trailing whitespace across $($files.Count) changed Markdown documents."
+"LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim."
+if ((Get-FileHash experiments/process-018/systems-witnesses.cpp -Algorithm SHA256).Hash.ToLowerInvariant() -ne '60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a') { throw 'Witness source changed' }
+'PASS: C++ witness hash unchanged from preregistration/execution.'
+$screenedExpected = $expected
+$screened = @([regex]::Matches($index,'(?m)^\| \[[^\]]+\]\(([^)]+)\.md\) \| [^\r\n]+ \| C1 [^\r\n]+$') | ForEach-Object { $_.Groups[1].Value })
+Assert-Exact $screened $screenedExpected 'C1 index'
+if ((Get-Content -Raw research/languages/lean.md) -notmatch 'C1 selected-mechanism screening') { throw 'Lean C1 record missing' }
+'PASS: exact 49 C1 index records plus Lean C1 companion = 50/50.'
+
+if ((Get-FileHash experiments/process-018/dynamic-api-witnesses.cjs -Algorithm SHA256).Hash.ToLowerInvariant() -ne '586fdc2e80d14e2bf83f77b8839a85a985d6bdb66e99a28609a6bb732bcd3086') { throw 'Node witness changed' }
+'PASS: Node source unchanged from preregistration/execution.'
+if ((Get-FileHash experiments/process-018/live-tooling-results.txt).Hash.ToLowerInvariant() -ne 'be42bd4c02fec01b5268c268184e468e44d629db1dc70b74bd4149e57ebe4d0e') { throw 'Replay transcript changed' }
+'PASS: live-tooling replay transcript retains its recorded hash.'
+if ((Get-FileHash experiments/process-018/assurance-results.txt).Hash.ToLowerInvariant() -ne 'e0e7f3383b757e9d920e57a73a5529d6c051ed817a3d34d1a963860ab50a9a08') { throw 'Assurance replay record changed' }
+$assuranceHashes = @{
+ 'experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean' = '98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245'
+ 'experiments/mechanized-assurance-001/lean/Crosscheck.lean' = 'c59ad5cdb7d81bb049977925886fb58d2fb9d7a62ad3685ee6f2bfd452c4406d'
+ 'experiments/mechanized-assurance-001/test_mechanization.py' = '2d152ed0eced08d6e40f33c17f13333d9f03268b6cfea0ff81ffb87afd6ca1d0'
+ 'experiments/mechanized-assurance-001/preregistration.json' = 'e56088083d34453da609bedb785c257a8b16b9bc051317bd8cca4faab156523d'
+ 'experiments/mechanized-assurance-001/correspondence.json' = 'a63fb3eae86285a524213d9a6b0709bbb5ab0443058d3454214bef69547a8d8a'
+ 'experiments/mechanized-assurance-001/mechanization-results.json' = '7bebafc9cf0632083a0502ba6e70e67521b2e79f3d746ad3e1ff9c9789281081'
+}
+foreach ($path in $assuranceHashes.Keys) {
+ if ((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $assuranceHashes[$path]) { throw "Existing assurance artifact changed: $path" }
+}
+'PASS: assurance replay record and six existing assurance inputs retain their recorded hashes.'
+
+$audit = Get-Content -Raw research/feature-design-evidence-audit-2026.md
+$campaign = Get-Content -Raw experiments/process-018/language-campaign.md
+$minimumPart = ($campaign -split 'The minimum interaction review set below',2)[1] -split '## Preregistration',2 | Select-Object -First 1
+$expectedInteractions = @([regex]::Matches($minimumPart,'(?m)^- (.+)\.$') | ForEach-Object { $_.Groups[1].Value.Trim() })
+if ($expectedInteractions.Count -ne 12) { throw 'Wrong frozen interaction denominator' }
+$interactionPart = ($audit -split '\| Interaction class \|',2)[1] -split 'Historical identifiers above',2 | Select-Object -First 1
+$actualInteractions = @([regex]::Matches($interactionPart,'(?m)^\| ([^|]+) \| (Later consumer obligation|Reviewed, bounded evidence)') | ForEach-Object { $_.Groups[1].Value.Trim() })
+Assert-Exact $actualInteractions $expectedInteractions 'interaction reconciliation'
+$interactionControls = 0
+try { Assert-Exact $actualInteractions[1..11] $expectedInteractions 'missing interaction control' } catch { $interactionControls++ }
+try { Assert-Exact @($actualInteractions[0..10] + $actualInteractions[0]) $expectedInteractions 'duplicate interaction control' } catch { $interactionControls++ }
+if ($interactionControls -ne 2) { throw 'Interaction controls did not reject' }
+$featureRows = @([regex]::Matches($audit,'(?m)^\| F\d{2} \|[^\r\n]+$'))
+$prospectRows = @([regex]::Matches($audit,'(?m)^\| P\d{2} \|[^\r\n]+$'))
+$dimensionRows = @([regex]::Matches($audit,'(?m)^\| \d+ [^|\r\n]+ \|[^\r\n]+$'))
+if ($featureRows.Count -ne 34 -or $prospectRows.Count -ne 9 -or $dimensionRows.Count -ne 14) { throw 'C2 row counts changed' }
+foreach ($row in @($featureRows + $prospectRows)) {
+ if ($row.Value -notmatch '(Equivalent|Complement|Conflict)' -or $row.Value -notmatch '\]\(') { throw 'Missing C1 synthesis/source route' }
+}
+foreach ($row in $dimensionRows) { if ($row.Value -notmatch '\]\(') { throw 'Missing dimension evidence route' } }
+$history = Get-Content -Raw research/historical-concepts-2026.json | ConvertFrom-Json
+$portfolio = Get-Content -Raw research/recovered-ideas-portfolio-2026.json | ConvertFrom-Json
+$validLineage = @($history.concepts.id) + @($portfolio.ideas.id) + @($portfolio.synthesized_experiments.id)
+$namedLineage = @([regex]::Matches($audit,'\b(?:HC|RI|RX)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b') | ForEach-Object Value | Sort-Object -Unique)
+foreach ($name in $namedLineage) { if ($name -notin $validLineage) { throw "Unknown lineage: $name" } }
+"PASS: C2 34/9/14 evidence routes and exact 12 interaction dispositions; missing/duplicate interactions reject; $($namedLineage.Count) named historical IDs resolve."
+
+
+
+if((Get-FileHash experiments/process-018/package-identity.rs).Hash.ToLowerInvariant() -cne 'db90a7bc9764af76190aedc9314ac9becbd5f17990974a118ec38c6e87b065f0'){throw 'B9 source hash'}
+if((Get-FileHash experiments/process-018/package-identity-results.txt).Hash.ToLowerInvariant() -cne '062e0d27037e13afa0703a03609ee97690ae86309bc1ec623ab7552b548eb9c4'){throw 'B9 transcript hash'}
+$record=Get-Content -Raw experiments/process-018/package-identity-results.txt
+$report=($record -split '=== Green, classified faults and policy report OUTPUT; shell exit=0 ===',2)[1] -split '=== Six existing current boundary replays COMMAND ===',2 | Select-Object -First 1
+$expected=@('base','trivia','rename','behavior','rollback','unused','target','signature')
+$rows=@([regex]::Matches($report,'(?m)^SNAPSHOT name=(\w+) target=(W32|W64) source_bytes=(\d+) interface=([a-f0-9]{64}) subject=([a-f0-9]{64}) outcome=Unsigned \{ width: (W8|W32), value: (\d+) \}'))
+Assert-Exact @($rows | ForEach-Object {$_.Groups[1].Value}) $expected 'eight snapshots'
+foreach($r in $rows) {
+ $name=$r.Groups[1].Value
+ $value=if($name -ceq 'behavior'){'2'}else{'1'}
+ $width=if($name -ceq 'signature'){'W32'}else{'W8'}
+ $target=if($name -ceq 'target'){'W64'}else{'W32'}
+ if($r.Groups[2].Value -cne $target -or $r.Groups[6].Value -cne $width -or $r.Groups[7].Value -cne $value -or [int]$r.Groups[3].Value -gt 65536){throw 'literal snapshot mismatch'}
+}
+foreach($line in @('POLICY mode=Cold hits=0 misses=8 wrong=0','POLICY mode=Source hits=1 misses=7 wrong=0','POLICY mode=Interface hits=5 misses=3 wrong=1','POLICY mode=Subject hits=3 misses=5 wrong=0')){if(-not $report.Contains($line)){throw 'policy matrix mismatch'}}
+if([regex]::Matches($report,'(?m)^POLICY ').Count -ne 4){throw 'extra policy'}
+if(-not $report.Contains('test result: ok. 5 passed; 0 failed;') -or [regex]::Matches($report,'test result: FAILED. 2 passed; 3 failed;').Count -ne 2){throw 'fault counts'}
+foreach($text in 'changed behavior needs new executable key','rename retains distinct exact subject','fresh outcome behavior','test tests::unsupported_signature_is_not_silently_migrated ... ok'){if(-not $report.Contains($text)){throw 'missing fault classification'}}
+$replays=($record -split '=== Six existing current boundary replays OUTPUT; shell exit=0 ===',2)[1]
+if([regex]::Matches($replays,'test result: ok. 1 passed; 0 failed;').Count -ne 6){throw 'six replay counts'}
+foreach($text in 'source rejected: []','Unsupported(','TDD: identity policy not implemented'){if(-not $record.Contains($text)){throw "missing setup/red evidence $text"}}
+$dossier=Get-Content -Raw experiments/process-018/package-identity-review.md
+$handoff=($dossier -split '\| Priority / disposition \|',2)[1]
+if([regex]::Matches($handoff,'(?m)^\| (?!-)').Count -ne 8){throw 'eight handoff rows'}
+if(-not $campaign.Contains('C3 is 8/10 reviewed')){throw 'C3 status'}
+'PASS: eight literal source snapshots/four policy rows, five green checks, two classified faults, six current replays, retained setup/red failures, exact source/transcript hashes and eight B9 handoffs.'
+
+=== OUTPUT exit=0 ===
+PASS: exact 49 language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected.
+PASS: exact 29 focused-source and comparison entries.
+PASS: 711 local file links, 40 simple pipe tables, balanced fences and no trailing whitespace across 9 changed Markdown documents.
+LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim.
+PASS: C++ witness hash unchanged from preregistration/execution.
+PASS: exact 49 C1 index records plus Lean C1 companion = 50/50.
+PASS: Node source unchanged from preregistration/execution.
+PASS: live-tooling replay transcript retains its recorded hash.
+PASS: assurance replay record and six existing assurance inputs retain their recorded hashes.
+PASS: C2 34/9/14 evidence routes and exact 12 interaction dispositions; missing/duplicate interactions reject; 25 named historical IDs resolve.
+PASS: eight literal source snapshots/four policy rows, five green checks, two classified faults, six current replays, retained setup/red failures, exact source/transcript hashes and eight B9 handoffs.
+
+
+=== Unchanged compiler/source closure COMMAND ===
+$liveSourcePaths = @((rg --files crates spec | Where-Object { $_ -match '\.(rs|toml|json|anvl)$' } | ForEach-Object { $_ -replace '\\','/' }) + @('Cargo.toml','Cargo.lock','rust-toolchain.toml')) | Sort-Object -Unique
+$liveHashLines = @($liveSourcePaths | ForEach-Object { $_ + ':' + (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() })
+$liveSourceRoot = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($liveHashLines -join "`n") + "`n"))).ToLowerInvariant()
+if ($liveSourcePaths.Count -ne 261 -or $liveSourceRoot -ne 'f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e') { throw 'Source binding changed' }
+"PASS: source binding unchanged; count=$($liveSourcePaths.Count); root=$liveSourceRoot"
+Get-FileHash crates/anvl-service/tests/protocol_service.rs,Cargo.lock | ForEach-Object { "$($_.Path):$($_.Hash.ToLowerInvariant())" }
+=== OUTPUT exit=0 ===
+PASS: source binding unchanged; count=261; root=f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+C:\Users\Wilson\dev\repos\AILang\crates\anvl-service\tests\protocol_service.rs:afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a
+C:\Users\Wilson\dev\repos\AILang\Cargo.lock:4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+
+
+=== Schemas COMMAND ===
+$ErrorActionPreference = 'Stop'
+& tools/schema-check.ps1
+if (-not (Test-Json -Json (Get-Content -Raw tasks/PROCESS-018.json) -SchemaFile spec/schemas/task.schema.json)) { throw 'Task schema failed' }
+if (-not (Test-Json -Json (Get-Content -Raw evidence/agent/PROCESS-018.json) -SchemaFile spec/schemas/evidence.schema.json)) { throw 'Evidence schema failed' }
+'PASS: PROCESS-018 task/evidence schemas.'
+=== OUTPUT exit=0 ===
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+PASS: PROCESS-018 task/evidence schemas.
+
+
+=== Coverage COMMAND ===
+& experiments/process-018/check-coverage.ps1
+=== OUTPUT exit=0 ===
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+
+=== Development/status/whitespace COMMAND ===
+$ErrorActionPreference = 'Stop'
+& tools/development-check.ps1
+& tools/status-check.ps1
+git diff --check
+if ($LASTEXITCODE -ne 0) { throw 'Whitespace failure' }
+=== OUTPUT exit=0 ===
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+
+=== Expected stale snapshot COMMAND ===
+$ErrorActionPreference = 'Stop'
+& tools/design-check.ps1
+=== OUTPUT exit=1 ===
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+
+=== Freshness negative controls COMMAND ===
+$ErrorActionPreference = 'Stop'
+& tools/design-check.tests.ps1
+=== OUTPUT exit=0 ===
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+
+
+=== Recorded reviewed checkpoint COMMAND ===
+$ErrorActionPreference = 'Stop'
+& tools/design-check.ps1 -RecordReview
+& tools/design-check.ps1
+=== OUTPUT exit=0 ===
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 149 local references, 223 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+Design handbook verified: 149 local references, 223 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.

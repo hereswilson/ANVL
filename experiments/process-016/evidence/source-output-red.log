@@ -1,0 +1,31 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running tests\source_output.rs (target\debug\deps\source_output-40b59896e52de19e.exe)
+
+running 2 tests
+test source_owned_reference_output_preserves_return_and_panic ... FAILED
+test source_compile_input_and_output_failures_keep_phase_distinct ... FAILED
+
+failures:
+
+---- source_owned_reference_output_preserves_return_and_panic stdout ----
+
+thread 'source_owned_reference_output_preserves_return_and_panic' (4876) panicked at crates\anvl-elaborate\tests\source_output.rs:16:157:
+called `Result::unwrap()` on an `Err` value: Binding(ContextMismatch)
+
+---- source_compile_input_and_output_failures_keep_phase_distinct stdout ----
+
+thread 'source_compile_input_and_output_failures_keep_phase_distinct' (8356) panicked at crates\anvl-elaborate\tests\source_output.rs:37:9:
+assertion failed: matches!(execute_source_reference(b"not source", target, vec![],
+    MachineLimits::generous(), &mut budget(100_000), &mut budget(100_000)),
+    Err(SourceExecutionError::Compilation(_)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_compile_input_and_output_failures_keep_phase_distinct
+    source_owned_reference_output_preserves_return_and_panic
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test source_output`

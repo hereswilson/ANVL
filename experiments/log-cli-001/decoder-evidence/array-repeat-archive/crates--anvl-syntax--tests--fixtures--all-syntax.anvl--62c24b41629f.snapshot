@@ -1,0 +1,43 @@
+module demo::core;
+pub use util::things::{first, second as alias,};
+
+pub struct Pair<T,> {
+    pub first: T,
+    second: [i32; 2],
+}
+enum Choice<T> {
+    None,
+    One(T,),
+    Record { value: T, },
+}
+type Callback = fn(read i32, inout i32, take i32,) -> (i32,) !{io, alloc, panic,};
+type Nested = Outer<Inner<i32>>;
+type Inferred = _;
+const LIMIT: i32 = 1 + 2 * 3;
+fn run<T,>(read input: Pair<T>, inout output: [i32; 2], take callback: Callback,) -> i32 !{io, alloc, panic,}
+requires true || false && true;
+ensures LIMIT == LIMIT;
+{
+    let _ = ();
+    let (a, b,): (i32, i32,) = (1, 2,);
+    let Choice::One(value,) = Choice::One(a,);
+    let Choice::Record { value: current } = Choice::Record { value: b };
+    var mutable: i32 = 0;
+    let literal = 1.5_f64;
+    let text = "ok";
+    let character = 'x';
+    let array = [a, b,];
+    let copies = [[a; 0]; 3];
+    output[0] = ! - ~ take callback(inout output[0], a,).field[1]?;
+    let branch = if input { 1 } else if (Pair { first: a, second: output }) { 2 } else { 3 };
+    let selected = match input {
+        Choice::One(x,) if x > 0 => x,
+        Choice::Record { value: y } => y,
+        0 => 0,
+        _ => panic("bad"),
+    };
+    let repeated = loop { break selected; };
+    while input.ready { continue; };
+    assert(a < b);
+    return repeated + branch;
+}

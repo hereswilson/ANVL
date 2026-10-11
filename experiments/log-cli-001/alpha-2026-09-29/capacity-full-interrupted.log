@@ -1,0 +1,38 @@
+   Compiling anvl-spec v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-spec)
+   Compiling anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+   Compiling anvl-syntax v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-syntax)
+   Compiling anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `release` profile [optimized] target(s) in 15.93s
+     Running tests\log003_kernel.rs (target\release\deps\log003_kernel-8169cecf16046872.exe)
+
+running 1 test
+test utf8_capacity_probe ... engine,width,span,profile,complete,limit,transitions,elements,bytes
+reference,32,8,default,true,None,614,590292,590725
+ssa,32,8,default,true,None,NA,NA,NA
+reference,32,8,diagnostic,true,None,614,590292,590725
+ssa,32,8,diagnostic,true,None,NA,NA,NA
+reference,32,32,default,false,Some(ValueElements),1060,983838,984578
+ssa,32,32,default,true,None,NA,NA,NA
+reference,32,32,diagnostic,true,None,2390,2164500,2166157
+ssa,32,32,diagnostic,true,None,NA,NA,NA
+reference,32,65536,diagnostic,false,Some(ValueElements),17932,15938814,15951182
+reference,32,65536,full-line-probe,true,None,4849686,4298702868,4302045229
+ssa,32,65536,full-line-probe,true,None,NA,NA,NA
+reference,64,8,default,true,None,614,590292,591433
+ssa,64,8,default,true,None,NA,NA,NA
+reference,64,8,diagnostic,true,None,614,590292,591433
+ssa,64,8,diagnostic,true,None,NA,NA,NA
+reference,64,32,default,false,Some(ValueElements),1060,983838,985790
+ssa,64,32,default,true,None,NA,NA,NA
+reference,64,32,diagnostic,true,None,2390,2164500,2168881
+ssa,64,32,diagnostic,true,None,NA,NA,NA
+reference,64,65536,diagnostic,false,Some(ValueElements),17932,15938814,15971546
+error: test failed, to rerun pass `-p anvl-elaborate --test log003_kernel`
+
+Caused by:
+  process didn't exit successfully: `C:\Users\Wilson\dev\repos\AILang\target\release\deps\log003_kernel-8169cecf16046872.exe utf8_capacity_probe --ignored --exact --nocapture --test-threads=1` (exit code: 0xffffffff)

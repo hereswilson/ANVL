@@ -1,0 +1,331 @@
+{
+  "scope": "Local archived execution evidence, not full qualification. Prior seven archives verified once; restored archive verified separately. Baseline timing repeats used the frozen baseline binary while candidate source stayed in the checkout. Bind embedded baseline source to the initial baseline receipt and exact binary hash, not repeat checkout source; see key-span-results.json.",
+  "receipts": [
+    {
+      "name": "baseline",
+      "receipt": "target/key-span-part3/baseline/results.json",
+      "sha256": "482b2323826056660249c1d8dd8fb7882b77c3d8697caf793aa471dec6f9fb88",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": [
+        {
+          "name": "ordinary",
+          "cli_elapsed_ns": 2151806522,
+          "native_peak_bytes": 234602496,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 153267,
+            "value_bytes": 163417929,
+            "value_elements": 160526797
+          },
+          "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad"
+        },
+        {
+          "name": "long-value",
+          "cli_elapsed_ns": 1693133576,
+          "native_peak_bytes": 234516480,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 109821,
+            "value_bytes": 125588307,
+            "value_elements": 124320449
+          },
+          "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e"
+        },
+        {
+          "name": "single",
+          "cli_elapsed_ns": 1662364526,
+          "native_peak_bytes": 234512384,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 44853,
+            "value_bytes": 44786565,
+            "value_elements": 43600315
+          },
+          "input_sha256": "cfcce1aa3a090d45277c2d949f5da5b33c8dc82857a3edb1340b793f05ecbc26"
+        },
+        {
+          "name": "deep",
+          "cli_elapsed_ns": 1704133791,
+          "native_peak_bytes": 234786816,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 15,
+            "maximum_continuations": 205,
+            "maximum_locals": 124,
+            "transitions": 62854,
+            "value_bytes": 68925529,
+            "value_elements": 67712147
+          },
+          "input_sha256": "e2973c5b3de91835104d9b14275e4c38c82767e19345ad7ece4dc85b4efddd5b"
+        }
+      ]
+    },
+    {
+      "name": "performance-red",
+      "receipt": "target/key-span-part3/performance-red/results.json",
+      "sha256": "0c00072e36f019f9f985e720c473409732098d29fe9e4b753316c52d992dcada",
+      "verified_bindings": 392,
+      "passed": 0,
+      "failed": 1,
+      "failure": "AssertionError(('key-span-work-gain', 'ordinary', 160526797, 144474117))",
+      "rows": []
+    },
+    {
+      "name": "candidate",
+      "receipt": "target/key-span-part3/candidate/results.json",
+      "sha256": "bac77da57e4c213519af8196867d1827f48e85455d28396172473e5740e020ff",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": [
+        {
+          "name": "ordinary",
+          "cli_elapsed_ns": 3765829016,
+          "native_peak_bytes": 235040768,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 111,
+            "maximum_locals": 121,
+            "transitions": 142703,
+            "value_bytes": 145575273,
+            "value_elements": 142692937
+          },
+          "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad"
+        },
+        {
+          "name": "long-value",
+          "cli_elapsed_ns": 3128512006,
+          "native_peak_bytes": 234762240,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 116,
+            "maximum_locals": 121,
+            "transitions": 90305,
+            "value_bytes": 91867898,
+            "value_elements": 90620540
+          },
+          "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e"
+        },
+        {
+          "name": "single",
+          "cli_elapsed_ns": 2894080976,
+          "native_peak_bytes": 234770432,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 111,
+            "maximum_locals": 121,
+            "transitions": 42212,
+            "value_bytes": 40325901,
+            "value_elements": 39141850
+          },
+          "input_sha256": "cfcce1aa3a090d45277c2d949f5da5b33c8dc82857a3edb1340b793f05ecbc26"
+        },
+        {
+          "name": "deep",
+          "cli_elapsed_ns": 3148759810,
+          "native_peak_bytes": 234770432,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 15,
+            "maximum_continuations": 229,
+            "maximum_locals": 121,
+            "transitions": 55894,
+            "value_bytes": 58035961,
+            "value_elements": 56828135
+          },
+          "input_sha256": "e2973c5b3de91835104d9b14275e4c38c82767e19345ad7ece4dc85b4efddd5b"
+        }
+      ]
+    },
+    {
+      "name": "baseline-repeat1",
+      "receipt": "target/key-span-part3/baseline-repeat1/results.json",
+      "sha256": "79221e984729b5691e32425051585e00e6eae7291064b88861f12fccc90c4c62",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": [
+        {
+          "name": "ordinary",
+          "cli_elapsed_ns": 2746693153,
+          "native_peak_bytes": 234594304,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 153267,
+            "value_bytes": 163417929,
+            "value_elements": 160526797
+          },
+          "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad"
+        },
+        {
+          "name": "long-value",
+          "cli_elapsed_ns": 2084240676,
+          "native_peak_bytes": 234520576,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 109821,
+            "value_bytes": 125588307,
+            "value_elements": 124320449
+          },
+          "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e"
+        }
+      ]
+    },
+    {
+      "name": "candidate-repeat1",
+      "receipt": "target/key-span-part3/candidate-repeat1/results.json",
+      "sha256": "512576e0054e7f0d64b9daae55f43070fa35d9fcd5b5754cc35f75248db571d3",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": [
+        {
+          "name": "ordinary",
+          "cli_elapsed_ns": 2783192376,
+          "native_peak_bytes": 235036672,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 111,
+            "maximum_locals": 121,
+            "transitions": 142703,
+            "value_bytes": 145575273,
+            "value_elements": 142692937
+          },
+          "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad"
+        },
+        {
+          "name": "long-value",
+          "cli_elapsed_ns": 2092288725,
+          "native_peak_bytes": 234782720,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 116,
+            "maximum_locals": 121,
+            "transitions": 90305,
+            "value_bytes": 91867898,
+            "value_elements": 90620540
+          },
+          "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e"
+        }
+      ]
+    },
+    {
+      "name": "baseline-repeat2",
+      "receipt": "target/key-span-part3/baseline-repeat2/results.json",
+      "sha256": "837c47a0c109e4b680db93d07adfb61aeb5f7af5e9ef4e7ef4ec51728513d990",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": [
+        {
+          "name": "ordinary",
+          "cli_elapsed_ns": 2726910526,
+          "native_peak_bytes": 234598400,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 153267,
+            "value_bytes": 163417929,
+            "value_elements": 160526797
+          },
+          "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad"
+        },
+        {
+          "name": "long-value",
+          "cli_elapsed_ns": 2236500541,
+          "native_peak_bytes": 234774528,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 10,
+            "maximum_continuations": 113,
+            "maximum_locals": 124,
+            "transitions": 109821,
+            "value_bytes": 125588307,
+            "value_elements": 124320449
+          },
+          "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e"
+        }
+      ]
+    },
+    {
+      "name": "candidate-repeat2",
+      "receipt": "target/key-span-part3/candidate-repeat2/results.json",
+      "sha256": "a8e46c01c49f5e8b073ca9bd47c13ff2a85aa695145f90a6a7adf1f7ac252730",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": [
+        {
+          "name": "ordinary",
+          "cli_elapsed_ns": 2868754311,
+          "native_peak_bytes": 234766336,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 111,
+            "maximum_locals": 121,
+            "transitions": 142703,
+            "value_bytes": 145575273,
+            "value_elements": 142692937
+          },
+          "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad"
+        },
+        {
+          "name": "long-value",
+          "cli_elapsed_ns": 2264939815,
+          "native_peak_bytes": 235024384,
+          "metrics": {
+            "heap_objects": 0,
+            "maximum_call_frames": 9,
+            "maximum_continuations": 116,
+            "maximum_locals": 121,
+            "transitions": 90305,
+            "value_bytes": 91867898,
+            "value_elements": 90620540
+          },
+          "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e"
+        }
+      ]
+    },
+    {
+      "name": "restored",
+      "receipt": "target/key-span-part3/restored/results.json",
+      "sha256": "2f26ff00d1d960d7fc552bdf9fe8319a14315314d9851e3b0b6ad202a9fc16e6",
+      "verified_bindings": 392,
+      "passed": 1,
+      "failed": 0,
+      "failure": null,
+      "rows": []
+    }
+  ]
+}

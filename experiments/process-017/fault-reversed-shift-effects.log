@@ -1,0 +1,21 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.12s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 1 test
+
+thread 'invalid_shift_count_keeps_left_to_right_side_effects' (2192) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:122:9:
+assertion `left == right` failed
+  left: [Unsigned { width: W8, value: 22 }]
+ right: [Unsigned { width: W8, value: 21 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test invalid_shift_count_keeps_left_to_right_side_effects ... FAILED
+
+failures:
+
+failures:
+    invalid_shift_count_keeps_left_to_right_side_effects
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`

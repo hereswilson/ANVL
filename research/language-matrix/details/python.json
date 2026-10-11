@@ -1,0 +1,1703 @@
+{
+  "id": "python",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Python 3.14.8 reference/stdlib; CPython 3.14 implementation details, mypy 2.4.0, NumPy 2.5, more-itertools 11.1.0, Pyrsistent v0.20.0 and regex 2026.9.29 are separately scoped and not runtime-qualified.",
+  "coverage_note": "Explicit subfeature review, not broad-row inheritance. The 2026-10-03 pilot's twelve F01/F02 claims are preserved; checkpoint 003 freshly reviews the other sixteen F01/F02 plus all forty F03/F04 questions. Intrusive ownership/lifetime remains an investigated unknown, alongside the pilot's loop-contract unknown. Documentation is not execution or whole-language completion. Checkpoint 004 freshly reviews all thirty F05/F06 questions, including seven inherited cells; saturation and exposed SIMD lanes remain investigated unknowns, and locale collation is host/data-version partial.",
+  "sources": [
+    {
+      "id": "D6",
+      "title": "Python sorting techniques",
+      "url": "https://docs.python.org/3/howto/sorting.html",
+      "inspected": "Python 3.14.8 list.sort, sorted, key extraction and stability. Checkpoint 003 also inspected Comparison Functions and Strategies For Unorderable Types and Values.",
+      "limits": "Selected documentary contracts; no execution, allocation measurement or full comparator-failure audit."
+    },
+    {
+      "id": "D7",
+      "title": "Python bisect",
+      "url": "https://docs.python.org/3/library/bisect.html",
+      "inspected": "bisect_left/right insertion boundaries, search-versus-insertion costs and shared-sequence concurrency warning. Checkpoint 003 also inspected Searching Sorted Lists' index recipe and key parameter behavior.",
+      "limits": "Bisection is not by itself an equality/membership result; no execution."
+    },
+    {
+      "id": "D8",
+      "title": "Python urllib.request",
+      "url": "https://docs.python.org/3/library/urllib.request.html",
+      "inspected": "urlopen request/response interface and blocking-operation timeout scope.",
+      "limits": "No inference of end-to-end deadlines, async cancellation or production qualification."
+    },
+    {
+      "id": "D9",
+      "title": "Python http.server",
+      "url": "https://docs.python.org/3/library/http.server.html",
+      "inspected": "HTTP serving API, production warning and WASI unavailability.",
+      "limits": "Library inclusion is not a recommendation for production deployment; no execution."
+    },
+    {
+      "id": "D4",
+      "title": "Python return statement",
+      "url": "https://docs.python.org/3.14/reference/simple_stmts.html",
+      "inspected": "Early return, finally unwinding and generator return differences. Reinspected 2026-10-03, Python 3.14.8: chapter 7 simple_stmt grammar; sections 7.3 assert, 7.9 break and 7.10 continue, including operand-free syntax and nearest-loop targeting. Checkpoint 003 reinspected 7.2 assignment unpacking and 7.6 return.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D5",
+      "title": "Python recursive stack limit",
+      "url": "https://docs.python.org/3.14/library/sys.html",
+      "inspected": "getrecursionlimit/setrecursionlimit and interpreter recursion-depth limitations.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D1",
+      "title": "Python execution model",
+      "url": "https://docs.python.org/3.14/reference/executionmodel.html",
+      "inspected": "Binding, nearest scope, global/nonlocal and unbound-local failure.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Python collections",
+      "url": "https://docs.python.org/3.14/library/collections.html",
+      "inspected": "deque operations, maxlen eviction and indexing costs.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D3",
+      "title": "Python threading",
+      "url": "https://docs.python.org/3.14/library/threading.html",
+      "inspected": "Shared-memory Thread, Lock/RLock, ordinary GIL behavior, optional free-threaded builds and WASI exclusion.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D10",
+      "title": "Python expression evaluation",
+      "url": "https://docs.python.org/3.14/reference/expressions.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8 sections 6.3.3 Calls, 6.11 Boolean operations, 6.12 Assignment expressions and 6.16 Evaluation order. Checkpoint 003 additionally inspected section 6.13 Conditional expressions.",
+      "limits": "Selected language-reference rules; argument unpacking and short-circuiting qualify simple left-to-right summaries. No execution."
+    },
+    {
+      "id": "D11",
+      "title": "Python tutorial loop examples",
+      "url": "https://docs.python.org/3.14/tutorial/controlflow.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8 sections 4.4 break and continue, 4.5 loop else, and 4.6 pass: nested prime-search loops and while True busy-wait construction.",
+      "limits": "Documented examples, not measured runtime behavior or a recommendation to busy-wait."
+    },
+    {
+      "id": "D12",
+      "title": "Python 3.14 interpreter implementation boundary",
+      "url": "https://docs.python.org/3.14/whatsnew/3.14.html#a-new-type-of-interpreter",
+      "inspected": "2026-10-03 UTC; Python 3.14.8 What's New, A new type of interpreter: explicit distinction between C opcode-handler tail calls and unimplemented Python-function tail-call optimization in CPython.",
+      "limits": "CPython 3.14 implementation statement, not a survey of alternative Python implementations or a performance measurement."
+    },
+    {
+      "id": "D13",
+      "title": "Python context-local values are not identifier lookup",
+      "url": "https://docs.python.org/3.14/library/contextvars.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8 Context Variables and Manual Context Management: ContextVar name, get/set/reset and Context.run.",
+      "limits": "Current-context API lookup is related to dynamic state but does not replace the execution model's resolution of ordinary names. No execution or concurrent-isolation test."
+    },
+    {
+      "id": "D14",
+      "title": "Python FAQ on goto",
+      "url": "https://docs.python.org/3.14/faq/design.html#why-is-there-no-goto",
+      "inspected": "2026-10-03 UTC; Python 3.14.8 Design and History FAQ, Why is there no goto?: explicit absence and the separately documented exception/handler alternative.",
+      "limits": "Source-language unrestricted jumps; does not claim absence of debugger control, bytecode manipulation or third-party transformations."
+    },
+    {
+      "id": "D15",
+      "title": "PEP 315 rejected syntax and existing post-test construction",
+      "url": "https://peps.python.org/pep-0315/#notice",
+      "inspected": "2026-10-03 UTC; rejected PEP 315, Notice and Motivation: existing while True with inner conditional break is the advised do-while alternative. Page last modified 2025-02-01; original proposal targeted Python 2.5.",
+      "limits": "Only the documented existing construction is reused with current 3.14 loop rules. Proposed do syntax and proposed continue semantics were rejected and are not Python 3.14 features."
+    },
+    {
+      "id": "D16",
+      "title": "Python built-in collection contracts",
+      "url": "https://docs.python.org/3.14/builtins/stdtypes.html",
+      "inspected": "2026-10-03, Python 3.14.8: common/mutable sequences, list.sort, tuples/range, memoryview slicing/cast/release/shape/indexing, sets, dictionaries and views. Checkpoint 004: str/bytes/bytearray, code-point indexing/slicing, find/index/split/join, integer shifts/to_bytes and CPython int/text conversion limits.",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D17",
+      "title": "Python typing: Final and exhaustiveness",
+      "url": "https://docs.python.org/3.14/library/typing.html",
+      "inspected": "2026-10-03, Python 3.14.8: Final and assert_never; annotations are not general runtime enforcement.",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D18",
+      "title": "PEP 591: Final qualifier",
+      "url": "https://peps.python.org/pep-0591/",
+      "inspected": "2026-10-03: The Final annotation and Interactions with other typing features, especially literal-initialized Final names.",
+      "limits": "Accepted typing specification; optional checker behavior, not runtime constants."
+    },
+    {
+      "id": "D19",
+      "title": "Python data classes",
+      "url": "https://docs.python.org/3.14/library/dataclasses.html",
+      "inspected": "2026-10-03, Python 3.14.8: annotated fields, generated methods, frozen/default_factory and replace initialization restrictions.",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D20",
+      "title": "Python copy and record replacement",
+      "url": "https://docs.python.org/3.14/library/copy.html",
+      "inspected": "2026-10-03, Python 3.14.8: assignment versus copying, shallow/deep distinction, copy.replace and __replace__ (added 3.13).",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D21",
+      "title": "Python enumerations",
+      "url": "https://docs.python.org/3.14/library/enum.html",
+      "inspected": "2026-10-03, Python 3.14.8: Enum members/name/value, iteration, aliases and UNIQUE validation.",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D22",
+      "title": "PEP 636: class and enum pattern examples",
+      "url": "https://peps.python.org/pep-0636/",
+      "inspected": "2026-10-03: Matching objects, named attributes, positional attributes, dataclass Click and qualified enum patterns.",
+      "limits": "Accepted Python 3.10 tutorial examples; do not infer sealed sums or runtime payload-type enforcement."
+    },
+    {
+      "id": "D23",
+      "title": "PEP 673: recursive reference example",
+      "url": "https://peps.python.org/pep-0673/",
+      "inspected": "2026-10-03: Use in Attribute Annotations, explicit LinkedList value/next declaration and linked instances; Self subtype restriction.",
+      "limits": "Accepted Python 3.11 typing feature; actual node references are ordinary runtime objects, type checking is separate."
+    },
+    {
+      "id": "D24",
+      "title": "Python ctypes arrays and self-linked structures",
+      "url": "https://docs.python.org/3.14/library/ctypes.html",
+      "inspected": "2026-10-03, Python 3.14.8: Arrays, Pointers, Incomplete Types (cell/next), _CData, _objects and _b_base_.",
+      "limits": "Low-level pointer safety/ownership is not inferred from managed-list behavior; no ABI/runtime qualification."
+    },
+    {
+      "id": "D25",
+      "title": "Python FAQ: list and dictionary implementation",
+      "url": "https://docs.python.org/3.14/faq/design.html",
+      "inspected": "2026-10-03, Python 3.14.8: How are lists implemented in CPython? and How are dictionaries implemented in CPython?",
+      "limits": "CPython-specific layout; no measured growth factor, collision resistance or universal Python representation claim."
+    },
+    {
+      "id": "D26",
+      "title": "CPython deque implementation",
+      "url": "https://github.com/python/cpython/blob/3.14/Modules/_collectionsmodule.c",
+      "inspected": "2026-10-03: deque design comment and block links; fixed blocks joined in both directions.",
+      "limits": "Moving 3.14 branch, not a pinned 3.14.8 commit; documentary implementation inspection only."
+    },
+    {
+      "id": "D27",
+      "title": "Python heap queue and top-k APIs",
+      "url": "https://docs.python.org/3.14/library/heapq.html",
+      "inspected": "2026-10-03, Python 3.14.8: min/max heap operations, nlargest/nsmallest, priority-queue tie guidance, unstable heapsort recipe.",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D28",
+      "title": "CPython bounded-candidate selection",
+      "url": "https://github.com/python/cpython/blob/3.14/Lib/heapq.py",
+      "inspected": "2026-10-03: Algorithm notes and nsmallest/nlargest special cases, fixed candidate heap and final candidate sort.",
+      "limits": "Moving 3.14 source branch; asymptotic analysis is inferred from this implementation, not a portable API complexity promise."
+    },
+    {
+      "id": "D29",
+      "title": "Python itertools deduplication recipes",
+      "url": "https://docs.python.org/3.14/library/itertools.html",
+      "inspected": "2026-10-03, Python 3.14.8: unique_justseen/unique_everseen recipe bodies and tee storage caveat.",
+      "limits": "Recipes must be composed by the application; no runtime measurements."
+    },
+    {
+      "id": "D30",
+      "title": "mypy optional exhaustive-match checking",
+      "url": "https://mypy.readthedocs.io/en/stable/error_code_list2.html#check-that-match-statements-match-exhaustively-exhaustive-match",
+      "inspected": "2026-10-03, displayed mypy 2.4.0: exhaustive-match option, missing Enum case, disabled and wildcard controls.",
+      "limits": "Requires --enable-error-code exhaustive-match for this mechanism; not Python runtime checking or executed checker qualification."
+    },
+    {
+      "id": "D31",
+      "title": "NumPy unstable heapsort option",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.sort.html",
+      "inspected": "2026-10-03, displayed NumPy 2.5: kind/stable/axis, heapsort complexity/workspace table and result/contiguous-copy notes.",
+      "limits": "No package installed or Python 3.14 binary support verified. Quicksort table and later introsort explanation differ; no quicksort complexity claim adopted."
+    },
+    {
+      "id": "D32",
+      "title": "more-itertools partition API",
+      "url": "https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.partition",
+      "inspected": "2026-10-03, displayed 11.1.0: partition predicate and ordered false/true examples.",
+      "limits": "Selected primary documentary evidence only; no execution, installation, benchmark or platform qualification."
+    },
+    {
+      "id": "D33",
+      "title": "more-itertools partition implementation",
+      "url": "https://more-itertools.readthedocs.io/en/stable/_modules/more_itertools/recipes.html#partition",
+      "inspected": "2026-10-03, displayed 11.1.0: partition generator, shared iterator, false_queue/true_queue deque routing.",
+      "limits": "Queue-retention conclusion is source analysis for this version, not the older tee construction; no thread/reentrancy guarantee or measured memory bound."
+    },
+    {
+      "id": "D34",
+      "title": "Pyrsistent versioned persistent vectors",
+      "url": "https://pyrsistent.readthedocs.io/en/v0.20.0/intro.html",
+      "inspected": "2026-10-03: PVector append/set retained versions, Evolvers shared-data example, freeze strict=False, Compatibility and Performance.",
+      "limits": "Versioned v0.20.0 path despite generic moving-target page heading. Python 3.8+/PyPy3 documentation and pure/C variants are not Python 3.14 qualification; no advertised speed factor adopted."
+    },
+    {
+      "id": "D35",
+      "title": "Python Unicode normalization database",
+      "url": "https://docs.python.org/3.14/library/unicodedata.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: UCD 16.0.0, normalize/is_normalized, canonical and compatibility forms.",
+      "limits": "Database-version statement, not an executed Unicode conformance test."
+    },
+    {
+      "id": "D36",
+      "title": "Python codec policies and incremental state",
+      "url": "https://docs.python.org/3.14/library/codecs.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: codec lookup, Error Handlers including surrogateescape/surrogatepass/register_error, IncrementalDecoder.decode(final) and state.",
+      "limits": "Selected APIs; no codec fuzzing, memory bound or callback isolation qualification."
+    },
+    {
+      "id": "D37",
+      "title": "Python formatted string evaluation",
+      "url": "https://docs.python.org/3.14/reference/lexical_analysis.html#f-strings",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: 2.5.7 f-strings, expression order/conversions.",
+      "limits": "Source evaluation semantics; no template security audit or execution."
+    },
+    {
+      "id": "D38",
+      "title": "Python formatting contracts",
+      "url": "https://docs.python.org/3.14/library/string.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: Format String Syntax, custom formatting and Format Specification Mini-Language including width/precision, n, and integer/float presentations.",
+      "limits": "User formatting hooks and output bounds are not automatically constrained."
+    },
+    {
+      "id": "D39",
+      "title": "Python regular expression contracts",
+      "url": "https://docs.python.org/3.14/library/re.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: text/bytes distinction, Regex Syntax backreferences/lookbehind/atomic/possessive forms, sub callbacks and PatternError.",
+      "limits": "No general linear-time or whole-operation deadline guarantee established; no adversarial execution."
+    },
+    {
+      "id": "D40",
+      "title": "Python packed binary layout",
+      "url": "https://docs.python.org/3.14/library/struct.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: pack/pack_into/unpack/unpack_from/iter_unpack/calcsize; Byte Order Size and Alignment; integer range errors.",
+      "limits": "No pack_into failure-atomicity or alias-isolation guarantee established; no ABI qualification."
+    },
+    {
+      "id": "D41",
+      "title": "Python numeric construction and formatting",
+      "url": "https://docs.python.org/3.14/builtins/functions.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: int base/input grammar, float grammar/numeric range/coercion, and format __format__ dispatch.",
+      "limits": "Numeric-input OverflowError is not blindly generalized to every text-overflow path; custom methods may execute code."
+    },
+    {
+      "id": "D42",
+      "title": "Python host locale collation",
+      "url": "https://docs.python.org/3.14/library/locale.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: C/POSIX implementation, setlocale/Error/thread warning, strcoll/strxfrm, LC_COLLATE and numeric formatting.",
+      "limits": "Locale name/data/build not pinned on a runtime; no reproducible cross-host collation claim."
+    },
+    {
+      "id": "D43",
+      "title": "Python binary base encodings",
+      "url": "https://docs.python.org/3.14/library/base64.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: RFC 4648 Base64 validate/padding/altchars, URL-safe alphabet and Base16 casefold/errors.",
+      "limits": "Selected variants; no canonical-encoding/security proof or execution."
+    },
+    {
+      "id": "D44",
+      "title": "Python exact rational values",
+      "url": "https://docs.python.org/3.14/library/fractions.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: Fraction constructors, normalized numerator/denominator, zero denominator, as_integer_ratio and limit_denominator.",
+      "limits": "Exactness does not imply bounded storage/time or validate a custom ratio provider."
+    },
+    {
+      "id": "D45",
+      "title": "Python floating point representation limits",
+      "url": "https://docs.python.org/3.14/tutorial/floatingpoint.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: representation error, shortest repr round-trip, finite hex/fromhex and typical binary64/53-bit precision.",
+      "limits": "Tutorial examples are not newly executed measurements or an all-platform bit-format promise."
+    },
+    {
+      "id": "D46",
+      "title": "Python mathematical library and precision",
+      "url": "https://docs.python.org/3.14/library/math.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: roots/power/log/trigonometric APIs, math.pow conversion, fsum/hypot accuracy, final CPython libm and exceptional-value note.",
+      "limits": "Function-specific contracts; no universal correct rounding or observed performance."
+    },
+    {
+      "id": "D47",
+      "title": "Python descriptive statistics",
+      "url": "https://docs.python.org/3.14/library/statistics.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: supported numeric types/mixed-type/NaN warnings, mean/fmean, pvariance/variance, exclusive/inclusive quantiles and singleton change.",
+      "limits": "Selected APIs; no statistical suitability, uniform numeric-error bound or memory qualification."
+    },
+    {
+      "id": "D48",
+      "title": "NumPy numeric dtypes and overflow",
+      "url": "https://numpy.org/doc/stable/user/basics.types.html",
+      "inspected": "2026-10-03 UTC; Displayed NumPy 2.5: explicit bit-sized types versus C aliases, dtype width/byte order, conversions and Overflow errors.",
+      "limits": "Rolling documentation; no NumPy installation, artifact pin or Python 3.14 binary support qualification."
+    },
+    {
+      "id": "D49",
+      "title": "NumPy scalar overflow handling",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.seterr.html",
+      "inspected": "2026-10-03 UTC; Displayed NumPy 2.5: integer-scalar applicability, ignore/warn/raise/call/log modes and int16 multiplication failure example.",
+      "limits": "Not a blanket checked-array promise; no runtime state/concurrency test."
+    },
+    {
+      "id": "D50",
+      "title": "NumPy modular product reduction",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.prod.html",
+      "inspected": "2026-10-03 UTC; Displayed NumPy 2.5: dtype accumulator promotion, out, empty product and Notes' modular integer overflow contract.",
+      "limits": "Only this operation's documented arithmetic; no general dtype-cast or operator extrapolation."
+    },
+    {
+      "id": "D51",
+      "title": "NumPy clipping is not a saturation proof",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.clip.html",
+      "inspected": "2026-10-03 UTC; Displayed NumPy 2.5: endpoint clipping/minimum-maximum equivalence, unchecked endpoint order, out alias and example.",
+      "limits": "Post-computation clipping alone does not establish overflow-safe saturating arithmetic."
+    },
+    {
+      "id": "D52",
+      "title": "NumPy SIMD dispatch layers",
+      "url": "https://numpy.org/doc/stable/reference/simd/index.html",
+      "inspected": "2026-10-03 UTC; Displayed NumPy 2.5: universal intrinsic code, baseline/dispatched kernels, compiler/CPU selection.",
+      "limits": "Native implementation acceleration is not a stable Python lane API or measured speedup."
+    },
+    {
+      "id": "D53",
+      "title": "regex grapheme and timeout provider",
+      "url": "https://pypi.org/project/regex/2026.9.29/",
+      "inspected": "2026-10-03 UTC; regex 2026.9.29 metadata: Matthew Barnett/Python >=3.10; Unicode 18.0.0, PyPy warning, matching a single grapheme with X, concurrency and whole-operation timeout sections.",
+      "limits": "Versioned provider description; no install, Unicode test suite or measured timeout guarantee. Keep separate from Python re and unicodedata 16.0.0."
+    },
+    {
+      "id": "D54",
+      "title": "NumPy signed and unsigned scalar widths",
+      "url": "https://numpy.org/doc/stable/reference/arrays.scalars.html",
+      "inspected": "2026-10-03 UTC; Displayed NumPy 2.5: Integer types, signed/unsigned widths/ranges and Linux x86_64 alias labels.",
+      "limits": "Platform-labeled aliases do not establish every host C ABI; no memory-layout/interop execution."
+    },
+    {
+      "id": "D55",
+      "title": "Python Unicode comparison and conversion examples",
+      "url": "https://docs.python.org/3.14/howto/unicode.html",
+      "inspected": "2026-10-03 UTC; Python 3.14.8 HOWTO release 1.12: string/ord code points, encoding policies, Comparing Strings normalization examples and incremental-read motivation.",
+      "limits": "Illustrative constructions; no grapheme segmentation or normalization-by-storage inference."
+    },
+    {
+      "id": "D56",
+      "title": "Python complex functions and signed zero",
+      "url": "https://docs.python.org/3/library/cmath.html",
+      "inspected": "2026-10-03 UTC; Displayed Python 3.14.8: conversion hooks, complex function inventory and signed-zero branch-cut examples.",
+      "limits": "Versioned /3.14 route returned Internal Error once; /3 fallback displayed same version. No universal host numeric qualification."
+    },
+    {
+      "id": "D57",
+      "title": "NEP 38 SIMD rationale and C boundary",
+      "url": "https://numpy.org/neps/nep-0038-SIMD-optimizations.html",
+      "inspected": "2026-10-03 UTC; Abstract, Motivation and scope, Usage and impact, diagnostics, intrinsic macros/fallbacks, Detailed description and reuse limits.",
+      "limits": "Historical design rationale; aspirational accuracy/performance/binary-size text is not a current measured guarantee."
+    },
+    {
+      "id": "D58",
+      "title": "Python integer conversion failure example",
+      "url": "https://docs.python.org/3.14/tutorial/errors.html#handling-exceptions",
+      "inspected": "2026-10-03 UTC; Python 3.14.8: 8.3 Handling Exceptions, documented int(input) and file-text conversion ValueError handlers.",
+      "limits": "Illustrative failure handling, not a run in this packet."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "absent",
+      "note": "For ordinary identifiers, Python 3.14 section 4.2.2 resolves enclosing lexical scopes, globals and builtins, not arbitrary caller locals. The eval/exec namespace exceptions in 4.2.6 are explicit evaluation environments. ContextVar.get reads context-local values by ContextVar object; its debug name does not add dynamically scoped identifier lookup.",
+      "sources": [
+        "D1",
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "Section 6.11 guarantees and/or skip the right operand when the left determines the result; they return an operand, not necessarily bool. Truth testing itself can invoke user code.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "Section 6.12 := binds an identifier and yields the assigned value. The target is not an attribute or subscript; several expression contexts require parentheses.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "language",
+      "note": "Section 6.16 specifies left-to-right expression evaluation and assignment RHS before targets. Section 6.3.3 evaluates arguments before calling; * unpacking is processed before keywords even when written later. Precedence and skipped short-circuit branches are separate rules.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "constructible",
+      "note": "PEP 315's Notice documents while True with code before an inner if-not-condition/break as the do-while alternative; current section 8.2 grammar has no do clause. In this construction, continue before that test skips it and starts the next while cycle; rejected PEP continue semantics do not apply.",
+      "sources": [
+        "D15",
+        "S2",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.infinite_loop"
+      ],
+      "support": "constructible",
+      "note": "Tutorial 4.6 explicitly demonstrates while True with pass as unconditional repetition. This uses ordinary while syntax, not a dedicated loop keyword; interruption or an explicit transfer can still terminate it.",
+      "sources": [
+        "D11",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit"
+      ],
+      "support": "absent",
+      "note": "Sections 7.9-7.10 give break/continue no label operand and target only the nearest enclosing loop. This is absence of a named outer-loop exit construct, not inability to propagate exceptions or return from a function.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "absent",
+      "note": "Section 7.9 break grammar has no value operand; sections 8.2-8.3 define statement loops, not loop expressions. return produces a function result, not a value from the loop's exit construct.",
+      "sources": [
+        "D4",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "absent",
+      "note": "CPython 3.14 What's New explicitly says Python-function tail-call optimization is not implemented. The optional tail-call interpreter concerns internal C opcode handlers and supplies no bounded-stack Python tail-call guarantee; other implementations are not surveyed.",
+      "sources": [
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Indented suites permit nested loops; tutorial 4.4 demonstrates separate n/x targets and innermost break. Targets bind in the surrounding code block, not fresh per-loop lexical scopes, so reusing one name overwrites that binding.",
+      "sources": [
+        "S2",
+        "D11",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "unknown",
+      "note": "Investigated sections 8.2-8.3 loop grammar and 7.3 assert plus official-doc searches for loop invariant. No loop-specific contract clauses were found in that grammar; debug assertions do not establish checked preservation/progress and can be omitted under -O. No current verifier or documented invariant/variant construction was inspected. Do not infer proof support or ecosystem absence; next inspect a named Python-3.14-compatible verifier and its soundness/termination limits.",
+      "sources": [
+        "S2",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.goto"
+      ],
+      "support": "absent",
+      "note": "The Design FAQ explicitly excludes goto; chapter 7 simple_stmt and chapter 8 compound_stmt grammar provide no label-jump form. The FAQ's exception/handler construction is structured transfer and cannot jump into a loop, not an unrestricted goto facility.",
+      "sources": [
+        "D14",
+        "D4",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_client"
+      ],
+      "support": "standard_library",
+      "note": "urllib.request.urlopen supplies HTTP requests and response access; supported schemes and target availability must be scoped separately.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_timeouts"
+      ],
+      "support": "partial",
+      "note": "urlopen timeout bounds blocking operations such as connection attempts, using the global default when omitted; this does not establish a total request deadline or async cancellation.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http_server"
+      ],
+      "support": "standard_library",
+      "note": "http.server supplies server/handler classes but explicitly warns against production use and is unavailable on WASI. Availability is not suitability.",
+      "sources": [
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.keyword_only"
+      ],
+      "support": "language",
+      "note": "Functions support keyword/default/*args/**kwargs and keyword-only parameters; defaults evaluate at definition.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Callables are values; function bodies retain lexical references, not snapshots of every referenced value.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F08.iterator_protocol"
+      ],
+      "support": "language",
+      "note": "Generator frames suspend and resume through the iterator protocol; exhaustion is explicit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension",
+        "F08.async_iterator"
+      ],
+      "support": "language",
+      "note": "Comprehensions and async-for have dedicated forms; async iteration is distinct from scheduling tasks.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.object_identity",
+        "F11.methods",
+        "F11.properties",
+        "F11.indexer"
+      ],
+      "support": "language",
+      "note": "Class instances have identity and protocols; descriptors and indexing hooks can execute user code.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "partial",
+      "note": "Name mangling is a collision-avoidance mechanism, not a hostile-code confidentiality boundary.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.structural_conformance",
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F16.union_types",
+        "F16.nullability"
+      ],
+      "support": "tooling",
+      "note": "typing Protocol, type parameters, bounds and unions describe checker contracts; runtime validation is separate.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch",
+        "F14.multiple_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Runtime method lookup uses class inheritance and its method-resolution order.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope",
+        "F20.failure_cleanup",
+        "F23.exceptions",
+        "F23.error_causes"
+      ],
+      "support": "language",
+      "note": "finally/with participate in unwinding; cleanup can suppress or replace failure while preserving exception context.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting",
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "CPython combines reference counting and cycle collection; Python permits other memory implementations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "language",
+      "note": "Async function and await syntax establish coroutine execution, not automatic task ownership.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks",
+        "F25.cancellation",
+        "F25.deadlines"
+      ],
+      "support": "standard_library",
+      "note": "asyncio TaskGroup/timeouts/cancellation define library scopes; swallowing cancellation can break composition.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "threading provides shared-memory threads and Lock/RLock even in ordinary GIL builds; CPU-parallel Python execution depends on a free-threaded build and compatible extensions. Unavailable on WASI.",
+      "sources": [
+        "S5",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.dynamic_members"
+      ],
+      "support": "language",
+      "note": "Objects expose attributes and type/code metadata; attribute access can run descriptors.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "pip/pyproject separate installation and builds; pinned requirement closure can freeze resolution, not all build inputs.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "tooling",
+      "note": "pip hash-checking requires hashes across the complete pinned requirement closure.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile"
+      ],
+      "support": "partial",
+      "note": "A fully pinned requirements closure can record exact versions for replay; pyproject alone is not a frozen lock and build inputs remain separate.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "Assignment rebinds a local name; it does not copy or mutate the previously referenced object.",
+      "sources": [
+        "D1",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "tooling",
+      "note": "typing.Final directs static checkers to reject reassignment. Runtime rebinding and mutation through the referent remain possible; this is not deep immutability.",
+      "sources": [
+        "D17",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Nested scopes use the nearest binding; an inner binding can hide an outer one. global/nonlocal select other scopes; function-local binding is determined across the block.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "Reading an unbound local raises UnboundLocalError at runtime, including branch-dependent initialization. The language rule is not a mandatory static definite-assignment proof.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "tooling",
+      "note": "PEP 591 allows literal-initialized Final names in checker-required literal contexts. This is a static constant convention, not runtime-enforced constants or a general constant-expression evaluator.",
+      "sources": [
+        "D18",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "if/elif/else select statement suites; x if condition else y evaluates only the selected result expression.",
+      "sources": [
+        "S2",
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "def binds a callable with parameters; direct calls execute its body and return a value, or None without an explicit result.",
+      "sources": [
+        "S2",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "return leaves the current call early; intervening finally suites run first. Generator return signals exhaustion instead.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Named calls permit self/mutual recursion once names are bound. Interpreter recursion depth is limited; raising the platform-dependent limit excessively risks a crash.",
+      "sources": [
+        "S2",
+        "D1",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "while checks its condition before each iteration and can execute zero times.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "standard_library",
+      "note": "range(start, stop, step) excludes stop in either direction; step zero raises ValueError. Ordinary for traverses this immutable integer sequence.",
+      "sources": [
+        "D16",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "for obtains an iterator from its iterable and assigns successive items to its target.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "break exits the nearest enclosing loop, skipping its else suite; finally cleanup can intervene.",
+      "sources": [
+        "D4",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.continue"
+      ],
+      "support": "language",
+      "note": "continue advances the nearest loop to its next cycle; for fetches the next item, while retests its condition.",
+      "sources": [
+        "D4",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "language",
+      "note": "Loop else runs on exhaustion or a false while condition, but not on break; return/exception are not normal completion.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "standard_library",
+      "note": "dataclasses generate named-field products and constructors from annotations. Field types are not generally runtime-validated; frozen only emulates restricted assignment.",
+      "sources": [
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Tuples provide heterogeneous positional products; immutable slots can still reference mutable objects.",
+      "sources": [
+        "S1",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "PEP 636 demonstrates distinct class alternatives with different fields. Annotations describe payload types, but this is not a sealed, runtime-checked algebraic sum.",
+      "sources": [
+        "D22",
+        "D19",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F03.enums"
+      ],
+      "support": "standard_library",
+      "note": "enum.Enum declares finite named members; equal values can create aliases unless uniqueness is checked. These are library-created objects, not dedicated enum syntax.",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Assignment unpacks iterable products, including a starred remainder; class/sequence match patterns bind components on success.",
+      "sources": [
+        "D4",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "Since 3.10, match/case selects by structure. Failed-pattern bindings are intentionally unspecified, and unmatched subjects can fall through.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "tooling",
+      "note": "mypy 2.4 documentation supplies opt-in exhaustive-match diagnostics; assert_never also exposes unhandled statically typed alternatives. Python execution itself need not reject missing arms.",
+      "sources": [
+        "D30",
+        "D17",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "A guard runs after successful binding; false tries another case, exceptions propagate, and effects are permitted.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "PEP 673's LinkedList example stores references to its own family; annotations/Self describe recursive relationships without enforcing them at runtime.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "standard_library",
+      "note": "copy.replace (3.13+) reconstructs supported records; dataclasses.replace calls initialization/post-initialization and restricts init=False fields. Unchanged mutable referents are not automatically deep-copied.",
+      "sources": [
+        "D20",
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "OR alternatives are tried left-to-right and must bind identical name sets.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "language",
+      "note": "Class-pattern attribute lookup can invoke computed properties/descriptors: a documented composition yielding a view, not arbitrary active-pattern function syntax. AttributeError fails that match; other getter errors escape. Do not assume getter evaluation counts.",
+      "sources": [
+        "S2",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "ctypes T * N creates a homogeneous indexed array type of fixed extent. This low-level C-compatible representation is not an ordinary growable list.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "language",
+      "note": "CPython lists use resizable contiguous arrays of object references with spare capacity; no fixed growth factor is promised. Traversal follows indices under mutation, not stable element positions.",
+      "sources": [
+        "D25",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "memoryview subviews share exported storage; list slices copy references. Releasing a view invalidates its use; a readonly view does not freeze a mutable exporter.",
+      "sources": [
+        "D16",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "standard_library",
+      "note": "memoryview exposes ndim/shape/strides and tuple indexing. cast can reshape compatible contiguous buffers without copying; native formats and unchanged byte length restrict it.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "PEP 673 gives an explicit LinkedList node with value and next: LinkedList | None, plus linked instances. This is a documented reference-chain construction, not Python list storage.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "standard_library",
+      "note": "CPython 3.14 deque uses doubly linked fixed-size blocks and supplies forward/reverse traversal. It is not one heap node per element or a public node-handle API.",
+      "sources": [
+        "D26",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "Inspected ctypes embedded next-pointer cells and keepalive metadata, plus CPython deque blocks. Neither establishes a complete user-element intrusive container ownership/unlink/lifetime contract here. Broad search produced no qualifying primary contract; no absence inferred. Next inspect a named adapter's ownership and removal guarantees for an actual consumer.",
+      "sources": [
+        "D24",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "third_party",
+      "note": "Pyrsistent v0.20.0 PVector updates retain old versions; its evolver documentation describes shared structure. Pure-Python/C-extension providers differ, and nested mutable values are not automatically frozen. Python 3.14 compatibility was not executed.",
+      "sources": [
+        "D34"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "language",
+      "note": "CPython dict is documented as a resizable hash table. Keys require consistent hashing/equality; portable mapping semantics do not fix collision costs or table layout.",
+      "sources": [
+        "D25",
+        "S1",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "language",
+      "note": "dict guarantees insertion order since 3.7, not sorted order; updating preserves position, deleting/reinserting moves the key last.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "language",
+      "note": "set/frozenset store unique hashable objects under equality/hashing, not insertion order; immutable membership does not imply deep immutability.",
+      "sources": [
+        "D16",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "collections.deque appends/pops at either end; empty pops fail. maxlen evicts from the opposite end on append; middle indexing is linear.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "heapq maintains a list-backed min-heap using <; heappop removes the minimum and raises IndexError when empty. Max-heap APIs arrived in 3.14; arbitrary payloads may need explicit tie keys.",
+      "sources": [
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Built-in sequence indexing normalizes negatives then raises IndexError outside bounds; slicing clamps. ctypes pointer arithmetic is an unsafe alternative with no equivalent bounds guarantee.",
+      "sources": [
+        "D16",
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "partial",
+      "note": "Mutable-sequence iterators continue by index; dict view mutation may raise RuntimeError or omit entries. Exported memoryviews can block resizing. These are type-specific contracts, not universal fail-fast traversal.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "Sequence repetition reuses references, not element copies. A comprehension evaluates its element expression per iteration when fresh objects are needed.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place"
+      ],
+      "support": "standard_library",
+      "note": "list.sort reorders storage; auxiliary allocation is not zero-guaranteed and comparison failure can leave partial reordering. Inspecting/mutating the list during CPython sort is undefined.",
+      "sources": [
+        "D16",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "standard_library",
+      "note": "sorted allocates a result list without reordering its input container; element referents remain shared. User key/comparison effects are not isolated.",
+      "sources": [
+        "D6",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort"
+      ],
+      "support": "standard_library",
+      "note": "list.sort and sorted preserve input order among equal keys, including reverse=True.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "support": "third_party",
+      "note": "NumPy 2.5 numpy.sort(kind='heapsort') permits tie reordering; its table gives O(n log n) worst case and zero algorithm workspace. The sorted result and possible contiguous temporary still allocate; dtype/axis scope matters.",
+      "sources": [
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "list.sort/sorted compute a key once per input record on a successful sort; a raising key can abort extraction.",
+      "sources": [
+        "D6",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "functools.cmp_to_key adapts caller comparisons to sorting's < protocol. It does not repair incoherent ordering; mixed incomparable types can fail and NaNs remain unordered unless the caller defines a policy.",
+      "sources": [
+        "D6",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "Sequence index(value) finds the first equal item and raises ValueError if absent; optional bounds restrict the search. Equality may execute user code.",
+      "sources": [
+        "D16",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "constructible",
+      "note": "The bisect documentation's index recipe combines bisect_left with bounds/equality checks: leftmost equal index or ValueError. Logarithmic bisection requires sorted, consistently ordered random-access input; it is not the bare insertion-boundary API.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "bisect_left/right bracket equal values without proving presence; key is applied to stored elements, not the search value. Search is logarithmic, insertion linear; shared-sequence concurrent use is unsupported.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "third_party",
+      "note": "more-itertools 11.1.0 partition returns stable false/true iterators, not an in-place split. Its inspected implementation shares one iterator and two deques: lagging output retains queued references; no fixed memory bound follows.",
+      "sources": [
+        "D32",
+        "D33"
+      ]
+    },
+    {
+      "ids": [
+        "F04.selection"
+      ],
+      "support": "standard_library",
+      "note": "heapq.nsmallest/nlargest return ordered top-k results. In CPython 3.14's heap branch, source analysis gives O(n log k) work and O(k) retained candidates; k=1 uses min/max, and k>=known input length sorts fully. No in-place nth API is implied.",
+      "sources": [
+        "D27",
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "constructible",
+      "note": "Official itertools recipes distinguish unique_justseen (adjacent runs) from unique_everseen (global first occurrence). Global uniqueness retains seen hashable values/keys; these are recipes, not itertools built-ins or in-place compaction.",
+      "sources": [
+        "D29"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "language",
+      "note": "bytes is immutable binary storage; bytearray is mutable. Elements are integers 0..255, distinct from str; encoding is an explicit conversion, not an inherent property of bytes.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "language",
+      "note": "str stores Unicode code points, not a promised UTF-8 byte representation or normalized text. Surrogate code points can occur; strict UTF encoders reject them while surrogatepass deliberately permits them. Thus str alone is not a scalar-validity guarantee.",
+      "sources": [
+        "D16",
+        "D36"
+      ]
+    },
+    {
+      "ids": [
+        "F05.scalar_iteration"
+      ],
+      "support": "partial",
+      "note": "Iteration and ord expose code points rather than UTF-16 units. Surrogates U+D800..U+DFFF remain possible, so scalar-only traversal requires a separately enforced input invariant; iteration neither segments graphemes nor normalizes.",
+      "sources": [
+        "D16",
+        "D36",
+        "D55"
+      ]
+    },
+    {
+      "ids": [
+        "F05.graphemes"
+      ],
+      "support": "third_party",
+      "note": "Matthew Barnett's separately installed regex 2026.9.29 documents \\X grapheme matching conforming to UAX #29 and Unicode 18.0.0. Its CPython target and non-ASCII PyPy warning are explicit. This provider's Unicode data differs from Python 3.14 unicodedata's 16.0.0; no conformance suite or installed-binary qualification was run.",
+      "sources": [
+        "D53",
+        "D35"
+      ]
+    },
+    {
+      "ids": [
+        "F05.normalization"
+      ],
+      "support": "standard_library",
+      "note": "unicodedata.normalize explicitly supplies NFC, NFD, NFKC and NFKD; is_normalized tests a selected form. Python 3.14's database is UCD 16.0.0. Canonical and compatibility equivalence are different policies; normalized storage is not automatic, and visual similarity is not equality.",
+      "sources": [
+        "D35",
+        "D55"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation"
+      ],
+      "support": "language",
+      "note": "f-strings evaluate embedded expressions in their lexical context from left to right and produce text; conversions and formatting can invoke user methods and effects. They are evaluated expressions, not inert substitution of untrusted templates.",
+      "sources": [
+        "D37",
+        "D38"
+      ]
+    },
+    {
+      "ids": [
+        "F05.formatting"
+      ],
+      "support": "standard_library",
+      "note": "format(value, spec), str.format and string.Formatter supply width/alignment, precision and type-specific presentation. __format__, attribute/subscript lookup and !s/!r/!a conversions can invoke user code; malformed fields/specifications or wrong return types can fail. The n presentation is locale-sensitive; limited precision may lose round-trip information. No bounded-output or rollback guarantee is inferred.",
+      "sources": [
+        "D38",
+        "D41",
+        "D42"
+      ]
+    },
+    {
+      "ids": [
+        "F05.regex"
+      ],
+      "support": "standard_library",
+      "note": "re supports str or bytes patterns without mixing the two, backreferences, fixed-length lookbehind, and backtracking; atomic groups/possessive quantifiers restrict backtracking locally. Invalid patterns raise PatternError; no match is not an error. re.sub callbacks run per non-overlapping match. The inspected API supplies no general linear-time or timeout guarantee; regex's separate timeout API is not a re guarantee.",
+      "sources": [
+        "D39",
+        "D53"
+      ]
+    },
+    {
+      "ids": [
+        "F05.binary_packing"
+      ],
+      "support": "standard_library",
+      "note": "struct.pack/unpack/calcsize expose format, endian, size and alignment; <, > and ! use standard sizes without automatic padding, whereas the default @ is native. unpack requires exact buffer length; unpack_from permits a larger buffer, iter_unpack requires a multiple. Out-of-range integer packing raises struct.error. pack_into mutates a supplied buffer: alias visibility and failure atomicity must not be inferred from pack's returned bytes.",
+      "sources": [
+        "D40"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "language",
+      "note": "str indices and slices count code points, not bytes, scalars guaranteed valid, or graphemes. Indexing outside range raises IndexError; slice bounds clip, negative indices count from the end, and zero step is invalid. A slice can split a grapheme; it does not validate or normalize.",
+      "sources": [
+        "D16",
+        "D36"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search"
+      ],
+      "support": "standard_library",
+      "note": "str.find returns the lowest code-point index or -1; index instead raises ValueError when absent, and start/end follow slice notation. Literal matching does not normalize: canonically equivalent spellings can differ until an explicit normalization policy is applied. No search complexity or allocation bound was established.",
+      "sources": [
+        "D16",
+        "D55"
+      ]
+    },
+    {
+      "ids": [
+        "F05.split_join"
+      ],
+      "support": "standard_library",
+      "note": "str.split returns a list: explicit separators preserve empty fields; whitespace mode collapses runs and drops edge empties. str.join returns text and rejects non-str elements with TypeError. This materializes results, not a borrowed-view API; exact allocations are unqualified. The docs recommend join/StringIO over repeated immutable concatenation.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion"
+      ],
+      "support": "standard_library",
+      "note": "int parses base 2..36 or prefix-detecting base 0, with documented signs/underscores/Unicode decimal digits; invalid integer text raises ValueError. float's grammar accepts decimal, inf and nan, not locale commas; numeric overflow conversion can raise OverflowError. CPython bounds non-power-of-two int/text digit conversion (default 4300), also affecting output. format's n is locale-aware, precision-limited formatting is not lossless; finite float repr and hex/fromhex have documented round-trip roles. Decimal(string) and Decimal(float) have different exact inputs.",
+      "sources": [
+        "D41",
+        "D58",
+        "D16",
+        "D38",
+        "D45",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F05.locale_collation"
+      ],
+      "support": "partial",
+      "note": "locale.setlocale(LC_COLLATE, name), strcoll and strxfrm supply host-locale ordering through the C/POSIX locale implementation, separate from code-point comparison. Names/availability vary by platform; unsupported selection raises locale.Error, and setlocale is usually not thread-safe. No portable collation-data version is pinned by this API/documentary packet; reproducible ordering needs the host/data version recorded.",
+      "sources": [
+        "D42"
+      ]
+    },
+    {
+      "ids": [
+        "F05.encoding_conversion"
+      ],
+      "support": "standard_library",
+      "note": "str.encode, bytes.decode and codecs name encodings and error policies: strict raises Unicode errors; ignore/replace are lossy; surrogateescape/pass have special round-trip/invalid-scalar implications. Codec lookup can fail and registered error handlers execute callbacks. Incremental decoders retain incomplete input and require final=True to flush or report terminal errors. Whole-buffer conversion and streaming state have different memory/lifecycle costs; no automatic normalization.",
+      "sources": [
+        "D36",
+        "D55"
+      ]
+    },
+    {
+      "ids": [
+        "F05.base_encoding"
+      ],
+      "support": "standard_library",
+      "note": "base64 supplies Base16/32/64/85 variants. b64decode defaults to discarding non-alphabet input before checking padding; validate=True rejects it, and bad padding raises binascii.Error. URL-safe Base64 changes two alphabet characters but may retain '='. Base16 lowercase acceptance is opt-in via casefold. Encoding produces bytes, not encrypted or authenticated data; select the exact variant and strictness.",
+      "sources": [
+        "D43"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer"
+      ],
+      "support": "third_party",
+      "note": "NumPy 2.5 provides explicit int8/int16/int32/int64 dtypes; the scalar reference states ranges -2^(n-1)..2^(n-1)-1. C-like aliases and pointer-sized types are platform-dependent; dtype records width/byte order. These are separately installed NumPy values, not Python int or a portable native-memory serialization promise. Standard struct formats provide an alternative byte-boundary representation, not fixed-width arithmetic.",
+      "sources": [
+        "D48",
+        "D54",
+        "D40"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer"
+      ],
+      "support": "third_party",
+      "note": "NumPy 2.5 provides uint8/uint16/uint32/uint64 with ranges 0..2^n-1 and array/scalar arithmetic. Explicit dtype selection matters: reductions can promote narrow operands, while C-like aliases depend on platform. Python int has no separate unsigned arithmetic type. struct's unsigned fields are a checked encoding alternative, not an unsigned core operator mode.",
+      "sources": [
+        "D48",
+        "D54",
+        "D50",
+        "D40",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "partial",
+      "note": "NumPy 2.5 seterr(over='raise') documents FloatingPointError for overflowing integer-scalar multiplication (int16 example). This is provider/configuration-scoped, not a general checked-array contract; integer prod instead documents modular overflow without error. Python int grows rather than overflowing at a fixed width; int.to_bytes/struct detect range failure only at conversion. Error modes can warn, log or call user code and must be fixed for a comparison.",
+      "sources": [
+        "D49",
+        "D50",
+        "S1",
+        "D16",
+        "D40"
+      ]
+    },
+    {
+      "ids": [
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "third_party",
+      "note": "NumPy 2.5 prod explicitly specifies modular integer arithmetic with no overflow error. Its dtype controls the accumulator/result, and default narrow-integer promotion can change the modulus. This is a named reduction contract, not a promise for every NumPy conversion, mixed-dtype operator, or Python int. Freeze dtype and operation before comparing overflow policies.",
+      "sources": [
+        "D50"
+      ]
+    },
+    {
+      "ids": [
+        "F06.saturating_arithmetic"
+      ],
+      "support": "unknown",
+      "note": "Python's unbounded int and NumPy clip were inspected. clip clamps existing values to chosen endpoints and permits in-place output, but it does not establish overflow-safe saturating addition/multiplication; clamping a value after fixed-width wrap can give the wrong endpoint. No named saturation API or inspected complete arithmetic recipe is established in this packet. This is unresolved, not absence or hypothetical constructibility.",
+      "sources": [
+        "S1",
+        "D48",
+        "D51"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "language",
+      "note": "Python int has unbounded range limited by available memory, rather than fixed-width overflow. Bit operations model infinitely extended sign bits. This is not a constant-time/storage promise, and CPython's separate int/text conversion limit can reject displaying a successfully computed value.",
+      "sources": [
+        "S1",
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "float is machine-level double precision; the tutorial describes typical IEEE-754 binary64/53-bit precision, not an unconditional all-host format guarantee. Infinities/NaNs exist, decimal fractions can round, and equality/formatting need care. Range/overflow depend on implementation and operation: math's domain/overflow exceptions are separately documented. No universal correctly-rounded operation set or NaN-payload contract is inferred.",
+      "sources": [
+        "S1",
+        "D45",
+        "D41",
+        "D46"
+      ]
+    },
+    {
+      "ids": [
+        "F06.decimal"
+      ],
+      "support": "standard_library",
+      "note": "decimal.Decimal is immutable base-ten arithmetic with context precision, rounding, exponent bounds, sticky flags and optional traps. String construction preserves input digits; float construction exactly preserves the already-rounded binary value, and arithmetic applies context precision. DefaultContext uses 28 digits/half-even with Overflow, InvalidOperation and DivisionByZero traps. Malformed input can yield NaN if its trap is disabled; context changes and unreset flags affect observations.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F06.rational"
+      ],
+      "support": "standard_library",
+      "note": "fractions.Fraction supplies exact rational arithmetic with normalized coprime integer numerator and positive denominator, subject to memory limits; denominator zero raises ZeroDivisionError. Fraction(float) preserves the binary value rather than the intended decimal spelling. limit_denominator is an explicit approximation, not exact storage. Generic as_integer_ratio conversion can invoke user code and assumes its documented ratio contract.",
+      "sources": [
+        "D44",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.complex"
+      ],
+      "support": "language",
+      "note": "complex represents real and imaginary parts as machine-level doubles with their range/precision caveats, not exact algebraic numbers. Core arithmetic values are distinct from cmath's standard-library transcendental functions. cmath uses signed zero to choose the side of a branch cut; coercion can invoke __complex__/__float__. No provider-independent branch-cut result can ignore that sign.",
+      "sources": [
+        "S1",
+        "D56"
+      ]
+    },
+    {
+      "ids": [
+        "F06.simd"
+      ],
+      "support": "unknown",
+      "note": "NumPy 2.5 documents SIMD kernel compilation and CPU-feature dispatch, with baseline fallbacks; NEP 38's universal intrinsics are C macros used inside ufunc implementations. This establishes native acceleration, not a stable Python-level lane type/operation/width contract. No such exposed lane API was established here; automatic vectorization and vector-lane programmability must not be conflated.",
+      "sources": [
+        "D52",
+        "D57"
+      ]
+    },
+    {
+      "ids": [
+        "F06.shifts"
+      ],
+      "support": "language",
+      "note": "Python int bitwise operations act as infinite-width two's complement. Negative shift counts raise ValueError; left shift multiplies and right shift floor-divides by 2**n, so signed right shift preserves the sign mathematically. Counts are not masked to a fixed machine width. Large left shifts consume resources; exact implementation resource-failure thresholds remain unqualified.",
+      "sources": [
+        "D16",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.math_functions"
+      ],
+      "support": "standard_library",
+      "note": "math supplies sqrt, powers, logs and trigonometric functions; cmath is separate for complex domains. In CPython most math functions wrap platform C libm: invalid domains raise ValueError and overflowing results OverflowError; signaling-NaN behavior is unspecified. math.pow converts to float unlike exact integer **. Accuracy is function-specific (hypot under 1 ulp; fsum may double-round on some builds), not a universal correct-rounding guarantee.",
+      "sources": [
+        "D46",
+        "D56"
+      ]
+    },
+    {
+      "ids": [
+        "F06.statistics"
+      ],
+      "support": "standard_library",
+      "note": "statistics supplies mean/fmean, population/sample variance and quantiles. mean and pvariance reject empty input; variance needs two values and uses N-1, while pvariance uses N. quantiles selects exclusive/inclusive interpolation and accepts a singleton since 3.13. mean supports Decimal/Fraction; fmean converts to float. Mixed-type collections are unspecified, NaNs disrupt sorting/counting statistics, and caller-supplied means are not validated. Exact uniform accuracy or streaming-memory bounds are not promised.",
+      "sources": [
+        "D47"
+      ]
+    }
+  ]
+}

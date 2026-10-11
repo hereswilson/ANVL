@@ -1,0 +1,2259 @@
+{
+  "schema": "anvl-log-stream-replay-evidence/1",
+  "date": "2026-10-02",
+  "task": "LOG-004",
+  "status": "scoped_replay_match_and_anvl_write_helper_pass_live_cli_and_profile_pending",
+  "authority": [
+    "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+    "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+    "spec/decisions/0049-copy-array-repetition.md"
+  ],
+  "prior": "experiments/log-cli-001/decoder-evidence/startup-successor.json",
+  "capabilities": [
+    "F03",
+    "F30",
+    "F33"
+  ],
+  "rules": [
+    "MAT-001",
+    "MAT-002",
+    "MAT-003",
+    "MAT-005",
+    "TST-001",
+    "TST-003",
+    "REPRO-001"
+  ],
+  "implementation": [
+    "Opt-in replay_log_stream_source owns fresh exact application/pinned-library compilation and admits typed entry arguments and all supplied read/write/flush transcript requests and responses before execution. Original flush-only API remains restricted even in unreachable source.",
+    "Trusted nominal type validation is followed by dependent protocol checks: read used in1..max with zero unused padding, write accepted in1..used, channels1/2, bounded request sizes, exact domain/operation/ordinals. Write padding is intentionally unconstrained. Each inspected read-padding byte consumes shared admission fuel.",
+    "Checked source match metadata carries constructor subject/ordinal/shape and per-arm binder descriptors into existing runtime/SSA patterns. Source block arms execute; direct guard-token detection fixes nested body-if misclassification in type and ownership checking. Pattern checking charges existing operation fuel.",
+    "The qualified source subset is non-consuming Copy matches over authenticated fixed stream enums, nested variants, one-field and multifield tuple payloads, wildcard/catchall bindings, arm-local reads and mutations joining afterward. General tuple/unit/record/literal/generic/affine matching, guarded source matches, source Return/Break and an explicit-constructor-only exhaustive final arm are not promoted. Existing SSA requires final unguarded irrefutable arm.",
+    "examples/log-analysis/stream.anvl owns write_all, binary-weight usize/u32 count conversion, repeated suffix copying and failure termination. No host application logic, implicit flush or error retry. Empty output has no calls; used>4096 privately returns false. Complete initial writes do not enter a byte-copy loop."
+  ],
+  "research_and_choice": {
+    "reuse": "Accepted Decision0046/0047 and MAT rules already decide semantics. Reuse checked binder descriptors, existing Match runtime/SSA operations and existing borrowed indexed-read optimization. No new dependencies or semantic/authority design choice required.",
+    "alternatives": "Do not interpret Accepted/Failed in Rust, invent casts, or widen host grants. For the measured copy cost compare the same ANVL algorithm with a direct cursor+offset index versus a named, precomputed index. Keep logical limits and literal-byte oracle unchanged.",
+    "limitations": "No fresh external literature campaign was needed for this reversible implementation under accepted rules. Independent agent review is not independent-person certification."
+  },
+  "tests": {
+    "distinct_affected_tests_per_host": 94,
+    "driver_tests_per_host": 9,
+    "replay_tests_per_host": 18,
+    "other_regression_tests_per_host": 67,
+    "routes": "Reference and SSA, logicalW32/W64 on Windows/local WSL Ubuntu, where each suite applies. Not native32 or independent physical hardware.",
+    "suites": {
+      "access_checking": 11,
+      "affine_flow": 18,
+      "pattern_usefulness": 14,
+      "log_stream_execution": 18,
+      "log_stream_driver": 9,
+      "log_stream_source_boundary": 3,
+      "source_elaboration": 7,
+      "source_while": 6,
+      "variant_payloads": 8
+    },
+    "reuse": "stream-qualified-* supplies the85 unaffected library/test regressions per host after final compiler changes. Only the ANVL helper and its own driver test changed afterward; those85 do not consume stream.anvl. Replaced7-test helper result with9-test stream-driver-restored on both hosts. This scoped impact reuse is not a current whole-profile/full-repository claim.",
+    "oracle": "Published scalar bounds, independently literal Data/End/Failed constructor ordinals and expected results, exact request/response sequence plus independently expected committed bytes. Nominal identity alone comes from the checked catalog. Nested match outputs2/9/7/11/12/13, scope reuse/mutation outputs6/22; malformed data rejects in the required input phase.",
+    "boundaries": "Both channels, full4096, empty, repeated partial writes, first/late/all three I/O failures, 4095+1 and1+4095 boundaries. Entry arity/types, request domain/channel/ordinal/size, impossible counts and padding, discarded malformed responses, escaping binder and explicit unsupported guards/literals. Two same-shaped short reads require exactly8190 extra padding-node charges, with exact/one-below shared admission.",
+    "tdd": [
+      "stream-replay-red-windows includes reserved take-alias fixture errors; corrected-red on both hosts reaches the deliberate general-API rejection stub. Positive write/read cases fail; blanket-rejection negative passes are not proof.",
+      "stream-driver-prerequisite-red on both hosts stops at replay rejection; stream-driver-source-red-windows reaches false ANVL stub (empty false vs true, other cases ExtraHostResponse/events0). Source implementation follows that genuine red.",
+      "stream-match-red-windows retained missing commas (fixture failure); corrected-red reaches Unsupported(match_expression) and exposes real recursive body-if guard misclassification. Initial implementation then exposes unsupported block arms and wrapper-span alias causing empty payload patterns. Debug receipts establish the latter; temporary SSA instrumentation was restored byte-identically.",
+      "stream-match-fixed and stream-driver-fixed pass16+5 on Windows; validation-first additions give18+7 both hosts. Strict lint first required only a test-local large-error allowance, then passed both hosts.",
+      "stream-driver-long-suffix-windows retains the new genuine ValueElements red after one accepted byte of4096. Diagnostic probes distinguish cumulative reference accounting from SSA live accounting. No default is raised; final tests separately assert the reference default abort and correct bytes with explicit32M reference test allowance, while SSA uses its default1M."
+    ],
+    "fault_controls": [
+      {
+        "name": "zero",
+        "test": "replay_rejects_semantically_impossible_read_and_write_counts_and_read_padding",
+        "fault": "Allow Accepted(0).",
+        "result": "Both hosts exit101 at the unchanged required-input-rejection assertion."
+      },
+      {
+        "name": "response",
+        "test": "replay_validates_discarded_malformed_responses_before_any_execution",
+        "fault": "Skip nominal response prevalidation.",
+        "result": "Both hosts exit101 at the unchanged before-execution TypeMismatch assertion."
+      },
+      {
+        "name": "suffix",
+        "test": "partial_write_retries_only_the_unaccepted_suffix_on_each_channel",
+        "fault": "Initial helper copies old prefix instead of suffix.",
+        "result": "Both hosts stop HostRequestMismatch after exactly one event and fail the completion check."
+      },
+      {
+        "name": "index",
+        "test": "partial_write_retries_only_the_unaccepted_suffix_on_each_channel",
+        "fault": "Optimized helper omits offset from source_index.",
+        "result": "Both hosts stop HostRequestMismatch after exactly one event and fail the unchanged completion check."
+      }
+    ],
+    "restore": "Replay validator, temporary SSA diagnostics and selected ANVL source restored exactly against retained snapshots. Final selected helper9-test replay succeeds both hosts.",
+    "static_checks": "cargo fmt --all --check and git diff --check pass. Release/offline/locked Clippy -D warnings for both changed test targets passes Windows/Ubuntu. Aggregate gate pending."
+  },
+  "measurements": {
+    "scope": "Single instrumented diagnostic observation per cell, not statistically qualified speed/production capacity. Whole replay API includes fresh compilation, admission, argument/transcript preparation, execution and output validation; checked catalog preparation is outside. Requested System allocation traffic and peak above starting live allocations, not RSS or live-stream retention.",
+    "workload": "4096 bytes:4095 A then Z. First write accepts1, second must be4095 bytes ending Z. Every complete cell is checked by the same exact request and committed-byte oracle.",
+    "windows_before": {
+      "W32": {
+        "reference_requested_bytes": 2030691525,
+        "reference_peak_delta": 3791311,
+        "ssa_requested_bytes": 52767765
+      },
+      "W64": {
+        "reference_requested_bytes": 2030692273,
+        "reference_peak_delta": 3791355,
+        "ssa_requested_bytes": 52768513
+      }
+    },
+    "selected_windows_and_ubuntu": {
+      "W32": {
+        "reference_requested_bytes": 19384100,
+        "reference_peak_delta": 3793090,
+        "ssa_requested_bytes": 52858676,
+        "ssa_peak_delta": 2678343
+      },
+      "W64": {
+        "reference_requested_bytes": 19384848,
+        "reference_peak_delta": 3793134,
+        "ssa_requested_bytes": 52859424,
+        "ssa_peak_delta": 2678387
+      }
+    },
+    "budgets": "Reference rejects1M and8M value elements before second write;32M diagnostic allowance succeeds without changing64MiB logical-byte/default limits. SSA completes at1M/8M/32M.32M is a tested finite ceiling, not measured minimum or a selected product policy.",
+    "conclusion": "Named source_index lets the existing borrowed read route avoid a whole-buffer clone per suffix byte: about99.05% less reference requested allocation traffic on this fixed workload. SSA traffic changes by about0.17% including compilation. Logical accounting is preserved; the default reference rejection remains a separate explicit limitation.",
+    "receipts": [
+      "stream-driver-long-suffix-probe-windows",
+      "stream-driver-long-suffix-index-windows",
+      "stream-driver-index-probe-ubuntu"
+    ]
+  },
+  "provenance": {
+    "statement": "All62 scoped execution receipts and37 snapshots reconcile exact sources, runner, decoded retained streams and archived binaries. Two reconstructed intermediate source snapshots match the original recorded hashes. Archive roots are local artifacts; no intermediate/final executed binary is missing.",
+    "reconstructed": [
+      "pre-match-ownership.snapshot",
+      "match-initial-elaborate.snapshot"
+    ],
+    "archive": "experiments/log-cli-001/decoder-evidence/stream-replay-archive",
+    "binaries": "target/log-cli-001/stream-replay",
+    "shared_inputs": [
+      354
+    ],
+    "snapshots": [
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/baseline-elaborate.snapshot",
+        "sha256": "528d23824a6042529b30beeb10303e2793a8bbd2660569a3d560c3b1dec14d36"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/baseline-execution-tests.snapshot",
+        "sha256": "496ee92bb597f3b4a6bb4c5a8721913b41a830462d17487442c2027d1655b19d"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/baseline-replay.snapshot",
+        "sha256": "9cce1c94139e650f9c0d15032e17982e41f4d334f6e8e9b08e7accd8ba55b8fc"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/corrected-red-execution-tests.snapshot",
+        "sha256": "2f7b1184960964d82efb5997f92e7ae0e732f2cc13700bdd884f0c73d7cd343b"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/debug-ssa.snapshot",
+        "sha256": "cdb44378b302db22e2a75d9f3f443147e8a603af860a75fea1796a95876cdcf6"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/debug2-ssa.snapshot",
+        "sha256": "cc7ca33cdf3218e55d6649a9b726fb27605f8c0e232df17b78a7b7594d231ffb"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot",
+        "sha256": "2c30f974717529fd574e5c29cca662acaed28fbb5c77549d747f5dd112084dc1"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-index-stream.snapshot",
+        "sha256": "4404a6bef1d09951e67a4153dd9c387dd07ad424001d40047ec213a43f407592"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-response-replay.snapshot",
+        "sha256": "8c3c5e2e6633e3abf516383c5aa3b7e8b4885f6d253196029e0289cf7522bdb0"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-suffix-stream.snapshot",
+        "sha256": "5c4810b374939e7e5dd2d9a4c8530da7fafaa277229d105e669e3c4cc3246708"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-zero-replay.snapshot",
+        "sha256": "e310e16c5443c41f0de0b24249738f95d295a74ca52b32ee58dd44395c24c753"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/index-candidate.snapshot",
+        "sha256": "73935df7f89908c00354cacf8ac7cdb7d61ac25a6d5bc427f6183b3599f0b465"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/initial-green-replay.snapshot",
+        "sha256": "087a9bd34789bbe57a1452d0ba8708eb4a5d49c4e29d8cb12884bdf6e77b8711"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/log004-agent-before.snapshot",
+        "sha256": "c85229c448c3c8eb88b8a97b6b5c1a4094aa716472b2e6a5bd6424b058aec3c0"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/long-suffix-probe-tests.snapshot",
+        "sha256": "034ecacdcfd1cdb27e13e00ad8a1c93a0e3d1f0014e9025a284652aafb74fe7c"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/long-suffix-tests.snapshot",
+        "sha256": "69649838188740886217bc01de31e04bb950e04a61f0adeb07aecbeab820b6d8"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-block-elaborate.snapshot",
+        "sha256": "5e574b5affbee007e3574b052b3248c53f41ea0958aaddf4c306642f8eb18544"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+        "sha256": "c356799f1bd07fcec953dd82bfe3060311dfbcd6eb06367691fa60c33a5765b5"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-initial-elaborate.snapshot",
+        "sha256": "bd8f3dca01a936fd3f1d52c09f8fb98262d8235835d57abd97dfdfa631a32918"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-ownership.snapshot",
+        "sha256": "4977995fe077bf726c3777fc07fd94f1b698ba52ab7c8f353223aaffc96d49ae"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-pattern.snapshot",
+        "sha256": "3604c95deb682f86b31d7e103f087690e7a43064cfc1764ce4daac2fcd4d0d30"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-red-tests.snapshot",
+        "sha256": "c388dc2b92df73e398247f3afdbfaa12fb7a55c55256debf913eb5104ece570b"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-type.snapshot",
+        "sha256": "d0e8a2219162053d981ce9f4dd449ca72eb97f5ed6edce06705674e2c06393ba"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-debug-ssa.snapshot",
+        "sha256": "b0cc0ece269d931a0ec9ddecd61a72b1be0d36c27f5d2ec997223128195e0c5e"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-elaborate.snapshot",
+        "sha256": "d31723387b08caab65a287ead9cfdb4f44805bab2b2825fcb112ddecf5e7c03c"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+        "sha256": "eaf31fc41c8251689847a0c299fe9c1d468ed46325a21122bb215476a2968b51"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+        "sha256": "7892ed552cc7c249adc38233ed82040ffb045db692fbf9eafc1eb9150fc6dbb6"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+        "sha256": "0ec1241259aef897eff5e76f1c3cda22aad51bae44f4d0c8c3f66c1f93d1aa81"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+        "sha256": "fa2a891542cbe5790e665b0369bc6deecea469cafaa3332714b96200a0086654"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+        "sha256": "d31723387b08caab65a287ead9cfdb4f44805bab2b2825fcb112ddecf5e7c03c"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-execution-tests.snapshot",
+        "sha256": "6436e049deec851c893f81e38140763439d7c6ee51d95944096a9bbb86abd613"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-replay.snapshot",
+        "sha256": "bd70831306f0b1016bb989c6e9328d80a4b0e85d2c0e9288040ce4917c031350"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot",
+        "sha256": "a300a1f46265fcdb6eb7d8a323229798aef16f295039c1201398f12a757611ec"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+        "sha256": "6e260f7a7121f9f515b04364d553b72ea051835c84eca5c1fa6f481509b5b193"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-elaborate.snapshot",
+        "sha256": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+        "sha256": "905a505a1da39e9c1da23ff97126843fd07d9997b6961dc2bd16f8f69abe6dee"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/selected-driver-tests.snapshot",
+        "sha256": "0fca4cb204913b25a51a9c81402831508463ef74091427cba849d5188ae853c9"
+      }
+    ],
+    "receipts": [
+      {
+        "label": "stream-driver-fixed-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-fixed-windows.envelope.json",
+        "envelope_sha256": "2fa3b8e845140e2fcfc4979aaeb93310bd2116ac23b6c236cb5548f2cf4764d4",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-fixed-windows.inputs.json",
+        "inputs_sha256": "6bbe0ecd6d1a347c198597cbe9bad37513896c165f9fa57b25322604a8d73e26",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-fixed/driver-windows.exe",
+        "binary_sha256": "8ed19a8be7b7a6a47aec6a093feae754baff5a9ef74ae471d9e769d0ee851917",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-fixed-windows.stdout.log",
+        "stdout_sha256": "3ab9725e544af601d91f44ff99af5adbd15b05b3a73a1907bbe89a78001a617f",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-fixed-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-index-probe-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/index-qualified/driver-ubuntu",
+          "measure_long_suffix_replay_profiles",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-probe-ubuntu.envelope.json",
+        "envelope_sha256": "1c48c471b29330e009b0a1d502cd2f8fd020bfb826eada0ee469716d458aa272",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-probe-ubuntu.inputs.json",
+        "inputs_sha256": "7b5e743dc09da938e887db5735a25a47babad80e14764b1dc4210f689e6e159b",
+        "shared_input_count": 354,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/stream-replay/index-qualified/driver-ubuntu",
+        "binary_sha256": "b840ff6c9d20f1e3d3edcd16174982a498a8521ace59918c62c511bbaa2de62e",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-probe-ubuntu.stdout.log",
+        "stdout_sha256": "501af3f2a305ee5f4c0bf59f3d613f6b8cc4a98fe51e3f648b26b1d88fc47d83",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-probe-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-index-qualified-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 9,
+        "failed": 0,
+        "ignored": 1,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/index-qualified/driver-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-ubuntu.envelope.json",
+        "envelope_sha256": "7c286d6e823cf139d7a07e1ba436b20b46ee2a1909557bf3f25467e6c41c691a",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-ubuntu.inputs.json",
+        "inputs_sha256": "7b5e743dc09da938e887db5735a25a47babad80e14764b1dc4210f689e6e159b",
+        "shared_input_count": 354,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/stream-replay/index-qualified/driver-ubuntu",
+        "binary_sha256": "b840ff6c9d20f1e3d3edcd16174982a498a8521ace59918c62c511bbaa2de62e",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-ubuntu.stdout.log",
+        "stdout_sha256": "04272752f7d9e62bba55143264b1932775ea470ba8f608447beb20a395700fff",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-index-qualified-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 9,
+        "failed": 0,
+        "ignored": 1,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\index-qualified\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-windows.envelope.json",
+        "envelope_sha256": "d782bd91e76719b576dd626ca5408fc44328a071d1b4db85a705244bc11183c1",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-windows.inputs.json",
+        "inputs_sha256": "9b3bd9fe6d6d0834f06e8473491a439b7ef9b83b0a5fa1fb111cae37b421005d",
+        "shared_input_count": 354,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/stream-replay/index-qualified/driver-windows.exe",
+        "binary_sha256": "554822f042409d0e5de15d9543e381d0f543a8352d6416a4b7e6e2b78cb439fb",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-windows.stdout.log",
+        "stdout_sha256": "00b18fd86d9de107ffd91175cc11c8bec63723722f2ee2d4089ef87943c5ff46",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-index-qualified-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-initial-green-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 5,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-initial-green-windows.envelope.json",
+        "envelope_sha256": "7061df2c8691dc906ce60182492b8cbd5d7ba4f0cd8bb316bd9b258c30599c30",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-initial-green-windows.inputs.json",
+        "inputs_sha256": "beb2571e1332bec02c126fe6b4a0f67c9da6b9512230d3c797b96cc55d0ddc63",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-initial-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-green/driver-windows.exe",
+        "binary_sha256": "09f8646df775f59d265a96baad946494a997b3ab2f6d94b6c1d7fa0c365ba82a",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-initial-green-windows.stdout.log",
+        "stdout_sha256": "e15d0248c782ef04c0259820f694d5672d0570d352f925a103ffb06eac63303f",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-initial-green-windows.stderr.log",
+        "stderr_sha256": "34db6a311ed460d200e6bc7fd337b751d48e006361e7988916d42f737ecc2622"
+      },
+      {
+        "label": "stream-driver-long-suffix-index-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\long-suffix-index\\driver-windows.exe",
+          "measure_long_suffix_replay_profiles",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-index-windows.envelope.json",
+        "envelope_sha256": "774e5436664c33f8a261b8368b7c1f5bc2654f711011eb343fa1ee18039b992c",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-index-windows.inputs.json",
+        "inputs_sha256": "d48040c3a18ee0bd9b261afde57dea092a6f19b348b0b290c9b681d70f929019",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/long-suffix-probe-tests.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/long-suffix-index/driver-windows.exe",
+        "binary_sha256": "bdb2a5e54dabd2fdb3525c6f2a2f169781819fed66e97e3a49ed1f71770b61b2",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-index-windows.stdout.log",
+        "stdout_sha256": "1cc15fc7f6694e8852762822c507958cd62c3cbafdbf30d6990ce9e56da2d797",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-index-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-long-suffix-probe-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\long-suffix-probe\\driver-windows.exe",
+          "measure_long_suffix_replay_profiles",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-probe-windows.envelope.json",
+        "envelope_sha256": "aeabc7b4b2bf04fc67354349ca5ca97debf98ab0f963cb60efc591de0cc60b62",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-probe-windows.inputs.json",
+        "inputs_sha256": "138ad756af99e66d83b860a58cc336af3549cfff1c5efd469b6b0fef7d588856",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/long-suffix-probe-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/long-suffix-probe/driver-windows.exe",
+        "binary_sha256": "e77890148227ad948752c9f7eb5d8da31d219e83ac55cb40c56429233bb97c25",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-probe-windows.stdout.log",
+        "stdout_sha256": "dba321efe7a39d18a42a184c2a5c270ce6c62266ec797bca63d6db0eb6c57344",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-probe-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-long-suffix-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\long-suffix\\driver-windows.exe",
+          "one_byte_acceptance_of_full_buffer_retries_the_long_suffix",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-windows.envelope.json",
+        "envelope_sha256": "41fa1f1c7af8800a03311c06ec41cc0a904fdb3d91c184d66f08a7828a46fcf6",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-windows.inputs.json",
+        "inputs_sha256": "ab10a3892f2806cd38fd131f4a1bdf3c426419227401bb0f2c901997a901d944",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/long-suffix-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/long-suffix/driver-windows.exe",
+        "binary_sha256": "c3cf93e3f2537e90ace9a56254be67af8f8a6d03d7b961db17ef05ba49d562a0",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-windows.stdout.log",
+        "stdout_sha256": "d6cd1bf3b327be4d9be2749c858b110b64b8ec72a48489dd797887be7bf39941",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-long-suffix-windows.stderr.log",
+        "stderr_sha256": "bd5811513504ea7f93887f908cc5f2f8cd07fb675bb801ce87720f9cc577e44b"
+      },
+      {
+        "label": "stream-driver-prerequisite-red-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 5,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/driver-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-ubuntu.envelope.json",
+        "envelope_sha256": "265462be04bdb864436fbeabe16462b3de23508b6aca3af7953c3ddfdcbbf313",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-ubuntu.inputs.json",
+        "inputs_sha256": "51eeb81189f5c59a7abbbf97a71973b8efd390cccf340a743a0db1e40bb9c9d2",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/corrected-red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/red/driver-ubuntu",
+        "binary_sha256": "1e55e8c74552d2bdca45e81d9f0cfdf7a249d252c8ee990877a2e19c3f6693b6",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-ubuntu.stdout.log",
+        "stdout_sha256": "c9054650fe26e829388c779193610f05750e6b4baf0b0bde9f5a5ec28dd6e32b",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-ubuntu.stderr.log",
+        "stderr_sha256": "08cee81bcde620db86c355f2178e2cc42b461b16805c47b0f4ea05907629929f"
+      },
+      {
+        "label": "stream-driver-prerequisite-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 5,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-windows.envelope.json",
+        "envelope_sha256": "dc6f6a8297d4fd3221456c2693800f6dd96d8495e4333e0f625ddc4278aa8aef",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-windows.inputs.json",
+        "inputs_sha256": "89bf29c0c96b29647f873563f1d4e09e11d477c9249458310bb8423e01e13118",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/red/driver-windows.exe",
+        "binary_sha256": "a9a951c84de5d3a89b5404ab115fb977d63ebb55553e060b21c15ec2ccf9ede9",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-windows.stdout.log",
+        "stdout_sha256": "6c023eb8b67e4a526c65e2daffb9672db83fa5197f105495673f005fe2a42baf",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-prerequisite-red-windows.stderr.log",
+        "stderr_sha256": "3dcdec141df4d8142dd32f0d750e4f4d16ca9b5b248ff6a19e23f5879b8ee6b1"
+      },
+      {
+        "label": "stream-driver-restored-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 9,
+        "failed": 0,
+        "ignored": 1,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/driver-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-ubuntu.envelope.json",
+        "envelope_sha256": "850c7dafa202e37eaf0104582ab125fd39e13f385ecb9cd10ac6623db2a1b4e6",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-ubuntu.inputs.json",
+        "inputs_sha256": "7b5e743dc09da938e887db5735a25a47babad80e14764b1dc4210f689e6e159b",
+        "shared_input_count": 354,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/stream-replay/index-qualified/driver-ubuntu",
+        "binary_sha256": "b840ff6c9d20f1e3d3edcd16174982a498a8521ace59918c62c511bbaa2de62e",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-ubuntu.stdout.log",
+        "stdout_sha256": "61b9081dcb006c7977990b3cc06b1d3429f120430f068efbafe0616358a4a43e",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-restored-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 9,
+        "failed": 0,
+        "ignored": 1,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-windows.envelope.json",
+        "envelope_sha256": "f15e85eb7ad04c1765478cddb4307dbb8a102cf7e8e9a0247e60fc40734c2da5",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-windows.inputs.json",
+        "inputs_sha256": "9b3bd9fe6d6d0834f06e8473491a439b7ef9b83b0a5fa1fb111cae37b421005d",
+        "shared_input_count": 354,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/stream-replay/index-qualified/driver-windows.exe",
+        "binary_sha256": "554822f042409d0e5de15d9543e381d0f543a8352d6416a4b7e6e2b78cb439fb",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-windows.stdout.log",
+        "stdout_sha256": "00b18fd86d9de107ffd91175cc11c8bec63723722f2ee2d4089ef87943c5ff46",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-restored-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-review-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/driver-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-ubuntu.envelope.json",
+        "envelope_sha256": "5a5afb812ad624223407d4839ea5d351b8f9dc2544855e29aa8ec4174102387d",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-ubuntu.inputs.json",
+        "inputs_sha256": "f54211bb3cd6828e079e37ef0dd0af7c7c9ddda0ca725c0a5b41127396d947b7",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/review/driver-ubuntu",
+        "binary_sha256": "60d2d8befccc415649d3c413cbb84a3bf687aec93c8e083a724bd3148cfa6d6b",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-ubuntu.stdout.log",
+        "stdout_sha256": "ad813df4ac9123f713b73e794acdbcbb32b9177abbbad0374d2328dad71f6b28",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-review-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-windows.envelope.json",
+        "envelope_sha256": "7502ff51dee133a5928d1adedb35240fe4447d5011cda19f89fb575742c9edb7",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-windows.inputs.json",
+        "inputs_sha256": "a98192c43008f113520d4c805c5a566aaab1567222d1ed25f5ea83dde9e5a767",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/review/driver-windows.exe",
+        "binary_sha256": "d50eb0584df283d3c465db4570c40308bfc2f494c6476c2a6721225743a09ac7",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-windows.stdout.log",
+        "stdout_sha256": "8f1cefa459f30831e348494ebdb8907da68c7bc456b7f4498da35f368db0bf76",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-review-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-driver-source-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 5,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-source-red-windows.envelope.json",
+        "envelope_sha256": "6a7c8a88a62424d293a45b8d228bfc26fee711154a9290dd903127fb296b3f1c",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-source-red-windows.inputs.json",
+        "inputs_sha256": "3a64843a97ac713d4eea6ae46ff1eb3906a42b3cc692efd5fa1510c450b1c989",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/corrected-red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/initial-green/driver-windows.exe",
+        "binary_sha256": "c85d10d6f7f77311dc61ee3b5c8369455da0523dae69316e9847921f33c10d90",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-source-red-windows.stdout.log",
+        "stdout_sha256": "fc655a8c94f411e47f17d529102220734e6b61076107c3aa898d96dc474d48ff",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-driver-source-red-windows.stderr.log",
+        "stderr_sha256": "7aad95aed3a9cce88f4a21ea456c3eecb9f49d5dc950882ec83774b4f27907bf"
+      },
+      {
+        "label": "stream-fault-index-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/fault-index/driver-ubuntu",
+          "partial_write_retries_only_the_unaccepted_suffix_on_each_channel",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-ubuntu.envelope.json",
+        "envelope_sha256": "856d18b1b887764f5ead24c3086f28d505065ee4b5275d395f965a2a7f6a696e",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-ubuntu.inputs.json",
+        "inputs_sha256": "8a22238ebd835820bef039dc70b93402a2e3a4fb646926b1c93bf63f2430faaa",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-index-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-index/driver-ubuntu",
+        "binary_sha256": "26b0945a84752fc511953071154b05ba508ca17139000bd26a2c52a11d38a5da",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-ubuntu.stdout.log",
+        "stdout_sha256": "f4955921359953924bb5f387eaa7066a7f3d076c60dcdcd62656b0663d8c7ca1",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-ubuntu.stderr.log",
+        "stderr_sha256": "71840d15535bbacb098d8c7affca17fa91d9f321ff8691513f37383bd8502ac2"
+      },
+      {
+        "label": "stream-fault-index-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\fault-index\\driver-windows.exe",
+          "partial_write_retries_only_the_unaccepted_suffix_on_each_channel",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-windows.envelope.json",
+        "envelope_sha256": "6a7944a041dffb912b2897cffc126bf16255ae180fd822041eaa48239f52b209",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-windows.inputs.json",
+        "inputs_sha256": "22ca1038e6d58a592ce8649bf2f3667c38698bc75e674b62258aa2b5d3d127db",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-index-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-index/driver-windows.exe",
+        "binary_sha256": "e2ad159c3b7393c0f27932893ff09743d6e93b91a1c771d81d8c4d8bd9a4e401",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-windows.stdout.log",
+        "stdout_sha256": "2bc60d7678d3a75dcbd8e6051fe56e0a4277130d25a1c8950a986353b374f4bc",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-index-windows.stderr.log",
+        "stderr_sha256": "7eaec158b34d492282f8147ce78f0d09eef24a8a6f0b0dae478d68e5ebdfe56b"
+      },
+      {
+        "label": "stream-fault-response-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/fault-response/replay-ubuntu",
+          "replay_validates_discarded_malformed_responses_before_any_execution",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-ubuntu.envelope.json",
+        "envelope_sha256": "6b9ea1f602283994a9a093a8140cc751f3005cb9a0bedf23a6a873ddace3db1e",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-ubuntu.inputs.json",
+        "inputs_sha256": "b960b0a8a8fce0e2640d83b37db14f060fb5283580575e3cf203876a519c438d",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-response-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-response/replay-ubuntu",
+        "binary_sha256": "c31723c1bbdca43a68e342610bad80394719a545eedfc7d3114d120e7cbc6585",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-ubuntu.stdout.log",
+        "stdout_sha256": "7ce440bdf1ab5679df8c0d5fcf46a3fdadef092a69287090227323faafa1ec48",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-ubuntu.stderr.log",
+        "stderr_sha256": "f3deaf9eb81607d1b6ac6a658288821d591439871706960fad8b875f1a0a788e"
+      },
+      {
+        "label": "stream-fault-response-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\fault-response\\replay-windows.exe",
+          "replay_validates_discarded_malformed_responses_before_any_execution",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-windows.envelope.json",
+        "envelope_sha256": "510c9664618609c84feaa31b625e6ccceb6793645357db3ea98927be75300ade",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-windows.inputs.json",
+        "inputs_sha256": "dc60c999a43d9df49f3ea9d5219570f164d3fbaca3b5be334afd378e40ad04d8",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-response-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-response/replay-windows.exe",
+        "binary_sha256": "6237451fa0ea636ce2ea0507c230202929e994cce36cbdd3bfe3bc6a1190c721",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-windows.stdout.log",
+        "stdout_sha256": "b69eb3527b2d5c031b5ab91c734eafed982ae799c104c8aca7c0cb2a08a89ccb",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-response-windows.stderr.log",
+        "stderr_sha256": "9d980fe2adbf9f94e4c6feac233d3e2db3248453c65599c683754e52b62b68dd"
+      },
+      {
+        "label": "stream-fault-suffix-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/fault-suffix/driver-ubuntu",
+          "partial_write_retries_only_the_unaccepted_suffix_on_each_channel",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-ubuntu.envelope.json",
+        "envelope_sha256": "43ba851def627169abedecca34c9cb6875c8d4fc8919669ffc39036a12cf8fc5",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-ubuntu.inputs.json",
+        "inputs_sha256": "1c632e8ca3239ee333efb81070bfe2bdcbee4337aed9e8b17195c2c99321c012",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-suffix-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-suffix/driver-ubuntu",
+        "binary_sha256": "97bee497f0f48cb03a7bb98a6ee04b2dee84e9626eea2f7b9ef4679f05f8773a",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-ubuntu.stdout.log",
+        "stdout_sha256": "35a448ad7a926be4cb96d758ec55e4aaa1258917ee8e35be9423f81400fb7bfc",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-ubuntu.stderr.log",
+        "stderr_sha256": "543a5d61bce07a5679e4ba1ecffe245e9ea86c2b98eb5892bedab56d9f5e4c80"
+      },
+      {
+        "label": "stream-fault-suffix-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\fault-suffix\\driver-windows.exe",
+          "partial_write_retries_only_the_unaccepted_suffix_on_each_channel",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-windows.envelope.json",
+        "envelope_sha256": "5bfcf70b77296f716bed5a0f917ccdf129e75b51cb04a5d1f82b74b66de4c0d2",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-windows.inputs.json",
+        "inputs_sha256": "b9e2f5b8b242faf55b713d8652b886fe439dc437f5c6a3ad0a12a75a67886bd0",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-suffix-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-suffix/driver-windows.exe",
+        "binary_sha256": "fde65f29f0a2cec419a39e83a2408462416e71e1c323c44b8ad94684b703fec3",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-windows.stdout.log",
+        "stdout_sha256": "3e5d3eeff0ab8a08120584ac2e1c04910f301950018fe43c55c347a0b2ce1e15",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-suffix-windows.stderr.log",
+        "stderr_sha256": "7e550497f03cc8c2c5206f0e22e5cd16f017ed8ca9275b7f07c1f09c3ecfa384"
+      },
+      {
+        "label": "stream-fault-zero-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/fault-zero/replay-ubuntu",
+          "replay_rejects_semantically_impossible_read_and_write_counts_and_read_padding",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-ubuntu.envelope.json",
+        "envelope_sha256": "68d4896bab501a016eebf04d9572f63d5c8d908b9c5520c573cd47c13e367798",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-ubuntu.inputs.json",
+        "inputs_sha256": "6ab9940bbb764d311fea6a0f638e1d06b8fff79c26de95cb5bf56dcae67c546c",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-zero-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-zero/replay-ubuntu",
+        "binary_sha256": "92e1b0fca3853bb60ffd10d6f57d6306705172a3978f72252f108e95cf02dea7",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-ubuntu.stdout.log",
+        "stdout_sha256": "9c1e32f59dcadd847db9180e61083f69c0015c56278a41c8ed119120dfd5acad",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-ubuntu.stderr.log",
+        "stderr_sha256": "03bd59bcee42dfb7b6d2d71800339781b405b4d26c4e23d8e243ce9aa4432780"
+      },
+      {
+        "label": "stream-fault-zero-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\fault-zero\\replay-windows.exe",
+          "replay_rejects_semantically_impossible_read_and_write_counts_and_read_padding",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-windows.envelope.json",
+        "envelope_sha256": "1a2bd75c23ca69ef39e055a9ebee1f1b87bc0164739e526c7a2ee22d6133d19e",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-windows.inputs.json",
+        "inputs_sha256": "c36acbcc28e5f50ff75f11231091ee03fcf6f37375f7a399a04c8fb68c4828e8",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/fault-zero-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/fault-zero/replay-windows.exe",
+        "binary_sha256": "76db7446b598d3255551031fbbdc07bbae1ded33b644134d091174181ffbe830",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-windows.stdout.log",
+        "stdout_sha256": "dfafd6da275b581bdf0e3042e1ebc6662515b7bd3d3ef61e51b3723a322a07a9",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-fault-zero-windows.stderr.log",
+        "stderr_sha256": "14007bd1ce3659ab2a4c3a04955c1d849abb53ac2629803aa662d4a8aa21cb6b"
+      },
+      {
+        "label": "stream-final-access_checking-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\access_checking-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-access_checking-windows.envelope.json",
+        "envelope_sha256": "d9019099044e9c1fcd9fcbd37ad6616ce7e8d816ee20c22efee6f730b47c8b4b",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-access_checking-windows.inputs.json",
+        "inputs_sha256": "332c5a66a44ac94cd4e0e0290ee511ca643a0b048cac2588b3d294af859ec499",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/access_checking-windows.exe",
+        "binary_sha256": "2ed55b2737d9cd1ca0ce951a1c5e0fadcdca2cf7815970b111682600c7c9c77d",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-access_checking-windows.stdout.log",
+        "stdout_sha256": "10cbea7d8a5a84b4be39c0f7aa1f6d3c515bd02b12414517d43a152e8743176d",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-access_checking-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-affine_flow-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\affine_flow-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-affine_flow-windows.envelope.json",
+        "envelope_sha256": "95dd4245a4966831c1fca33903393dc4198fba4f7b189c8f65684dbe7bde2a3a",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-affine_flow-windows.inputs.json",
+        "inputs_sha256": "f0d4ad31c8934049879b02ca997c528760a71d511d1a948ad403fffcc5e4c205",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/affine_flow-windows.exe",
+        "binary_sha256": "2aafdb0848567d55931cbdbe8542d032623d8459b6b19ccc2b79e69d87512a59",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-affine_flow-windows.stdout.log",
+        "stdout_sha256": "bec3dc5e2fe497db5d7481bb8f71eacf0a75b1b6606fcee01c980994cf31d03b",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-affine_flow-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-log_stream_driver-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_driver-windows.envelope.json",
+        "envelope_sha256": "bf778c5e63e801db8c3eea5178c53d7958b3c785edb62859a66b922dbd836966",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_driver-windows.inputs.json",
+        "inputs_sha256": "5c8b04f1f28b2b03e4788db067598a0b768908165bbf646eac4c196e4d55b234",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_driver-windows.exe",
+        "binary_sha256": "1014eb62737302a14a1203604a469fa3aa3877003f2f3617eded93ea866f5b44",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_driver-windows.stdout.log",
+        "stdout_sha256": "745e9e2bf3ea6c3e03b8d03a84c2c1201ae751b0b1fcf060325f200ab5cfd5de",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_driver-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-log_stream_execution-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_execution-windows.envelope.json",
+        "envelope_sha256": "f414c4877e66653de2b507448fe14d6421e6854eec587503445b3570f97a6c96",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_execution-windows.inputs.json",
+        "inputs_sha256": "4cb0ce1167eca6ce0da12d488b19ddd27fd3705c0b5642b95ad015535567617b",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/final/log_stream_execution-windows.exe",
+        "binary_sha256": "b77859d503bf883a6d8edae407755ffe9d303209212fd67644341def31915b02",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_execution-windows.stdout.log",
+        "stdout_sha256": "cc37cbf3f3c341d4d762b2d64d4f53db23ef0ece7f6f83f29c0a1d221be46c33",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_execution-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-log_stream_source_boundary-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\log_stream_source_boundary-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_source_boundary-windows.envelope.json",
+        "envelope_sha256": "fd438fe28d4dcc747b35c53f80635f4a91d251811b3768809e801c724f94044f",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_source_boundary-windows.inputs.json",
+        "inputs_sha256": "34894eea2f3f62340fb2e71ed8555dfef147e7a029e37efef9ba8f3f39f1ed26",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_source_boundary-windows.exe",
+        "binary_sha256": "de591fc72948271aebea5296dac71c29c124e51a5abd25c31d1954d20f45975b",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_source_boundary-windows.stdout.log",
+        "stdout_sha256": "0f2b0e79bc0c4cc8f38a4158b10201d14c16bf1458d4cd9a7696ff21be63b0b3",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-log_stream_source_boundary-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-pattern_usefulness-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\pattern_usefulness-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-pattern_usefulness-windows.envelope.json",
+        "envelope_sha256": "9045faf2c45b9ac3b88a100459d3e49d9e0d59d4e60fdde1b0bc6443a73993ed",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-pattern_usefulness-windows.inputs.json",
+        "inputs_sha256": "7116f2a3b37bb47e117face667480b91cc73c0817f92597f0a351c12e2da7321",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/pattern_usefulness-windows.exe",
+        "binary_sha256": "98f25ba52268af161cd6fbe7469297c6f75c771af9a0caabb1873d8e209981fe",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-pattern_usefulness-windows.stdout.log",
+        "stdout_sha256": "fbf9585a844c8008632f258ebd96f8bbd761281149425922ac31ebf7e9190fa3",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-pattern_usefulness-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-source_elaboration-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\source_elaboration-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_elaboration-windows.envelope.json",
+        "envelope_sha256": "466d483515c17c10fdb7faff9f85e5b16da43a4db49280910ca04cc4e36334a5",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_elaboration-windows.inputs.json",
+        "inputs_sha256": "100510d2b31884b58c831a0c3862e55e544fe0b6a2728b013476237485e8a40f",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/source_elaboration-windows.exe",
+        "binary_sha256": "cdd820194240d52157bf40268950f99472f12b17f1b524e4841a65af53b80505",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_elaboration-windows.stdout.log",
+        "stdout_sha256": "7ea37eb8a359a8877ca6bc3ba7b1d1acd48c711841829388d76a7e6392a697a2",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_elaboration-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-source_while-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\source_while-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_while-windows.envelope.json",
+        "envelope_sha256": "72f8061e2b7f41632170dfd622cf415c07028f412fa557d78a135bcf66e53539",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_while-windows.inputs.json",
+        "inputs_sha256": "6bb66e0cd56a2dd453f05b355be701b9fca2b887af8ce20c0797826456d627e0",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/source_while-windows.exe",
+        "binary_sha256": "518c79e4dd9a2fe61082b43a6261d9c3e311c995c8a20ce7d17a07d8672ec818",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_while-windows.stdout.log",
+        "stdout_sha256": "bf1cdfdafcd2a8e1131f36e713183c650bdb8a75bc0fda5ee3a1ecbbbad5334b",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-source_while-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-final-variant_payloads-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\final\\variant_payloads-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-final-variant_payloads-windows.envelope.json",
+        "envelope_sha256": "de4bb7cce1647e596e6c2e4b6e71976c3798faf14b049ecf740ccd59dca959f3",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-final-variant_payloads-windows.inputs.json",
+        "inputs_sha256": "1d5e037a6286074a4c93706f12d3d0f1bc21c7f26a6953a2fbf8bab5eec3ec36",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/variant_payloads-windows.exe",
+        "binary_sha256": "59c78a1b240653054cbc51a187ed7f24729e7d00ca3e84405545624a54d5eedf",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-final-variant_payloads-windows.stdout.log",
+        "stdout_sha256": "98ba636f8ebd366f83cd4b6d5167b6365bfd50c4782aab05a5e90bd1055be6ba",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-final-variant_payloads-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-match-corrected-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 14,
+        "failed": 2,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-match-corrected-red-windows.envelope.json",
+        "envelope_sha256": "351e86cb234b41776e56f12df06bb144e9f5b6839213107316c328f187b4b688",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-match-corrected-red-windows.inputs.json",
+        "inputs_sha256": "b085fb19cdf3a8422b76f4a7c97d4d4aaca399378f79054be01fb83e0df93523",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-corrected-red/replay-windows.exe",
+        "binary_sha256": "6b2911c8452d9f5866f041e0a1195af3451ea2224794f0dfdabfb5ac45fdc9a7",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-match-corrected-red-windows.stdout.log",
+        "stdout_sha256": "dc89ee11ad18aec65e432d6207792bd9fa51a59a4033718134aa5c03bfe9ce49",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-match-corrected-red-windows.stderr.log",
+        "stderr_sha256": "130f7ff1e30b7b143d75e95c157b16b8e0e539d0b782985beb7af46b5592c535"
+      },
+      {
+        "label": "stream-match-debug-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 14,
+        "failed": 2,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\match-debug\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug-windows.envelope.json",
+        "envelope_sha256": "bef462348a12c0dee66dcd8c539de832b097cd1b6cd6238eb50f8d904664b687",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug-windows.inputs.json",
+        "inputs_sha256": "dfd7cb163167fff0c4430321175e89193ee7dba573b975b8237c90b4f7a88ac0",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-block-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "crates/anvl-ssa/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/debug-ssa.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-debug/replay-windows.exe",
+        "binary_sha256": "a5884673ee29ccc2e372bce59085cf310a01707dd40bb60cdf35445e881a2082",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug-windows.stdout.log",
+        "stdout_sha256": "4a3ac79b4f18f31f5eecc079e53e91fd1ebc3ee075c8436550bb1e964c1c6749",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug-windows.stderr.log",
+        "stderr_sha256": "d1f2293bf9a5c25badc31367d73f871cdf8868816f7802d9d8d12aedf69c72a6"
+      },
+      {
+        "label": "stream-match-debug2-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\match-debug2\\replay-windows.exe",
+          "source_match_projects_data_payload_and_distinguishes_end_and_each_failure",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug2-windows.envelope.json",
+        "envelope_sha256": "647d9f69f615ac8dba6f76facf3d702b0dacfa8ec4c9587b1bec455a5ea93b6e",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug2-windows.inputs.json",
+        "inputs_sha256": "4a161f247351192d2065e833c54d41352d121bda22075a89ece6944fce320cf7",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-block-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "crates/anvl-ssa/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/debug2-ssa.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-debug2/replay-windows.exe",
+        "binary_sha256": "02f4ab8b91ba6ae7af6fd1e1637637dfcdff3f4f4f892a90181a267dc8012851",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug2-windows.stdout.log",
+        "stdout_sha256": "db67b26a2328b75d579d80e35c51b5f9ffb01095d085ae3ffb36af3ee5d3a9a2",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-match-debug2-windows.stderr.log",
+        "stderr_sha256": "68fd66b375633d1d87b59a3260ce8eab7a966452bd3d8ca57f3c76f2cbd025b7"
+      },
+      {
+        "label": "stream-match-fixed-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-match-fixed-windows.envelope.json",
+        "envelope_sha256": "88bf5185dc02fd24515f795cdfe89339f8a6d7e102a9135cddfd530d9d2d66c2",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-match-fixed-windows.inputs.json",
+        "inputs_sha256": "f589eee5284b1d1e10056f2fb8e086eb67605625f7b9cd61d1bddf142b52f328",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-fixed/replay-windows.exe",
+        "binary_sha256": "dcf202bf78026e6ff0da109355bb3be0981bf601c098d129c0393da90fc8f2be",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-match-fixed-windows.stdout.log",
+        "stdout_sha256": "2feb01b6bd5772543abfddfbc9d172a003bb5cd273401f02c47c4e78971ae5c4",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-match-fixed-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-match-green-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 14,
+        "failed": 2,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-match-green-windows.envelope.json",
+        "envelope_sha256": "649e2ac4d46b22e2c32862cc442b5b53c88a309eb3cff20662feb4a085ce6766",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-match-green-windows.inputs.json",
+        "inputs_sha256": "91b762c28e8f92f16aeff4476af1af855f45b418778202f3125729c20f422912",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-initial-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-corrected-red-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-green/replay-windows.exe",
+        "binary_sha256": "6e9ff27928a2314420c6ee7e9b675d19bb773b27b59039a5254aa195d58cf1d6",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-match-green-windows.stdout.log",
+        "stdout_sha256": "51290da825b9061ef062ddbc2cd45982cddc46e45a15db7982f2892788ff1cf4",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-match-green-windows.stderr.log",
+        "stderr_sha256": "ef9238250f916d55ad7249f5e7025187dbe48718e21c50e7fd40735b3ad85239"
+      },
+      {
+        "label": "stream-match-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 14,
+        "failed": 2,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-match-red-windows.envelope.json",
+        "envelope_sha256": "45ba50b57ae535928392c52336b4e0c261415964be7f5aebe1d55c4709b5a7ff",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-match-red-windows.inputs.json",
+        "inputs_sha256": "2be1a3829096c58200d5a4f5e3ce4d2df57d56a3ff1ca8e9471a0cba16836c64",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/match-red-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/match-red/replay-windows.exe",
+        "binary_sha256": "22c7ec519e2211072cd2967e8ef57517bdc9677a6dc3ac7ca54056ea0ce3031b",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-match-red-windows.stdout.log",
+        "stdout_sha256": "15f908aed543427f6f6a56805289c344acdfb6e92b825f44a9b4219685065951",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-match-red-windows.stderr.log",
+        "stderr_sha256": "caecb2698883e36d36c0035df236538ef7af1b238a4e71a4797d4f21a458b2f7"
+      },
+      {
+        "label": "stream-qualified-access_checking-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/access_checking-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-ubuntu.envelope.json",
+        "envelope_sha256": "cee00f08146596385df81271db0c49cb93738a4e2dd2e1e60f3f3c6817367a58",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-ubuntu.inputs.json",
+        "inputs_sha256": "c614c7ef8152976288e704cc127881e30c02fecfa2f14915ae2c12b9219435e2",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/access_checking-ubuntu",
+        "binary_sha256": "15da4d85bc7e6f643c575d3c0efac8db18bc5bd49f794f34de7ad5ebc340746a",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-ubuntu.stdout.log",
+        "stdout_sha256": "e53f13a151bf35f499a9b483a90eb685dcaf08950a14bbea8db5638d03c78685",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-access_checking-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 11,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\access_checking-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-windows.envelope.json",
+        "envelope_sha256": "ab851abcdec32dcceafecde0c7466da834d5fec296b61453d1f6c4bd16a6fbfb",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-windows.inputs.json",
+        "inputs_sha256": "62bfa6ad32e946c3f1372f7185edf1445cd9d3226a2ac89a52ef1dbab67b7261",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/access_checking-windows.exe",
+        "binary_sha256": "2ed55b2737d9cd1ca0ce951a1c5e0fadcdca2cf7815970b111682600c7c9c77d",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-windows.stdout.log",
+        "stdout_sha256": "10cbea7d8a5a84b4be39c0f7aa1f6d3c515bd02b12414517d43a152e8743176d",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-access_checking-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-affine_flow-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/affine_flow-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-ubuntu.envelope.json",
+        "envelope_sha256": "13f880c98c9f9165711206a4b401681a88ae162e70785c39c170b01ba29925dd",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-ubuntu.inputs.json",
+        "inputs_sha256": "b095e89caaba2cdd2a2cd029bbc0f029f9083d503e5fd1b85e13af8de52579cd",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/affine_flow-ubuntu",
+        "binary_sha256": "d4bcf418db1a280bc581291767e84078fa073ebe21b9955dbbc15061e2699c1c",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-ubuntu.stdout.log",
+        "stdout_sha256": "cbd17248d80e28fbba34da5d1d2590f68e5d6ac496ee84aba240a4a1a2e1db63",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-affine_flow-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\affine_flow-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-windows.envelope.json",
+        "envelope_sha256": "c4da1e13a9feef0957469e16bd122d536ecd128af8b1cadf4e93fc8c30011246",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-windows.inputs.json",
+        "inputs_sha256": "6b6636b6b45cec44847d1c53b56a2617041e6b3ee24f9091f6f692cc06f0e2c1",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/affine_flow-windows.exe",
+        "binary_sha256": "2aafdb0848567d55931cbdbe8542d032623d8459b6b19ccc2b79e69d87512a59",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-windows.stdout.log",
+        "stdout_sha256": "bec3dc5e2fe497db5d7481bb8f71eacf0a75b1b6606fcee01c980994cf31d03b",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-affine_flow-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-log_stream_driver-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/driver-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-ubuntu.envelope.json",
+        "envelope_sha256": "c02bc41caf1530851a75955d704fdbfa71ca38ceb35749a3089a3cf9233c04a3",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-ubuntu.inputs.json",
+        "inputs_sha256": "5416cfd0ff7097610f131ec5147ce61c8a19feb764246a3dd56285e1861b54dd",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/review/driver-ubuntu",
+        "binary_sha256": "60d2d8befccc415649d3c413cbb84a3bf687aec93c8e083a724bd3148cfa6d6b",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-ubuntu.stdout.log",
+        "stdout_sha256": "1e5677de20dd858eb861e770327e900e8b67a776e55aaeb0910f75c6b1b8a2e6",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-log_stream_driver-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\driver-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-windows.envelope.json",
+        "envelope_sha256": "05eef48b567d51451ae1bd73b42f0e23e45b80cfe36295be2aba4bb6694265bd",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-windows.inputs.json",
+        "inputs_sha256": "82281204d3d9942ad2b29178b946c20c4fd08b8358ecf3e80bf21d8500101d19",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_driver-windows.exe",
+        "binary_sha256": "1014eb62737302a14a1203604a469fa3aa3877003f2f3617eded93ea866f5b44",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-windows.stdout.log",
+        "stdout_sha256": "a56995e74493e23424f46b80f1b8fa24e547791d1571c223572bcfc886bfdea1",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_driver-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-log_stream_execution-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/replay-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-ubuntu.envelope.json",
+        "envelope_sha256": "c8ec3e1774cdd11de31deb4bb6554823ee7cb9c5d0293560cce7fa62fe8bd031",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-ubuntu.inputs.json",
+        "inputs_sha256": "6ce3b22addd190c594c46239eb2417c54f4a2e8353eb95997c03c60e8f3bb0d2",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_execution-ubuntu",
+        "binary_sha256": "303899b9277c4b6899df0d41d1df9de858ef0d692ec2fc29cc63e6b29ae56993",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-ubuntu.stdout.log",
+        "stdout_sha256": "b4ccff49000354558e0034139684412e166f05f9ad65e9a63f9f193757d575a9",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-log_stream_execution-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-windows.envelope.json",
+        "envelope_sha256": "62631463e43434caace65b6d9f5b36815a3498bac37331271dc822259137885c",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-windows.inputs.json",
+        "inputs_sha256": "8ffed333d1b5ff50de7168eb09290fa43922c99d3330e4688f4e2fa1a5979be1",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_execution-windows.exe",
+        "binary_sha256": "ef3b0697bd0212253136da6d708218b863b687fb4c90cd05d089aa51e3aaa1aa",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-windows.stdout.log",
+        "stdout_sha256": "c4030d6131996b3ab8be724f71c317f56bedc7fe639530fff7ba576a1fa712ce",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_execution-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-log_stream_source_boundary-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/log_stream_source_boundary-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-ubuntu.envelope.json",
+        "envelope_sha256": "48c20d6696dc36ce9b64a64882388c0ab6f2a90eaa32f7589e4c7faca3a980f7",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-ubuntu.inputs.json",
+        "inputs_sha256": "e4590b1a3857702b6d578975092b004e135647f772190a38de92957dbc521d70",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_source_boundary-ubuntu",
+        "binary_sha256": "1bc8d8aaf156afcf41ba887d1df233f3aaecb947ef607343b31a81fd21b42d57",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-ubuntu.stdout.log",
+        "stdout_sha256": "6803e6ee78ffe989683b423bc0f3f0649f9728383410fd7783eea754608c12b7",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-log_stream_source_boundary-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\log_stream_source_boundary-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-windows.envelope.json",
+        "envelope_sha256": "50cb363bc944069dce6593d919a4153412365ee8b618fa3e85d0e7e0c88ec3f0",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-windows.inputs.json",
+        "inputs_sha256": "af86bf88852ef90ff933f9d9544d9cfbce66b4b43028fd7b79133cba7f94f8a9",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/log_stream_source_boundary-windows.exe",
+        "binary_sha256": "de591fc72948271aebea5296dac71c29c124e51a5abd25c31d1954d20f45975b",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-windows.stdout.log",
+        "stdout_sha256": "0f2b0e79bc0c4cc8f38a4158b10201d14c16bf1458d4cd9a7696ff21be63b0b3",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-log_stream_source_boundary-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-pattern_usefulness-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/pattern_usefulness-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-ubuntu.envelope.json",
+        "envelope_sha256": "b6e52fbce7b6717823229e1c310899a22e1107d87f644fbeb2707d686d19f9b2",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-ubuntu.inputs.json",
+        "inputs_sha256": "8ed276fef20358f294dcd9b918ffc188e61293c0b3676bc06a68d0787a2595fe",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/pattern_usefulness-ubuntu",
+        "binary_sha256": "9dfcdc6923b4380a2c4f3479af1095544d90ffbc04479ca06f663010696a45c9",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-ubuntu.stdout.log",
+        "stdout_sha256": "a049a123f8e262cab6dfe387cfc8ce32da33985ed3b113e95ecea50014d3adc2",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-pattern_usefulness-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\pattern_usefulness-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-windows.envelope.json",
+        "envelope_sha256": "c23e04d05460afc56a17d1c4c89da16325d34f9c45fb340b98784a4dea4bb4ea",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-windows.inputs.json",
+        "inputs_sha256": "7a0f2f6e579d51b6538be6317ee8a13d106c43f9b74768fc8a6628c240473f5d",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/pattern_usefulness-windows.exe",
+        "binary_sha256": "98f25ba52268af161cd6fbe7469297c6f75c771af9a0caabb1873d8e209981fe",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-windows.stdout.log",
+        "stdout_sha256": "fbf9585a844c8008632f258ebd96f8bbd761281149425922ac31ebf7e9190fa3",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-pattern_usefulness-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-source_elaboration-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/source_elaboration-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-ubuntu.envelope.json",
+        "envelope_sha256": "3387e12235bd95b341274fdbac3a913236cbc42d074bf27cf889b89914ab8215",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-ubuntu.inputs.json",
+        "inputs_sha256": "d7aa21ee3a1dd13a62af0f6fa59525103fe3d7d471eb742997e757d5b04acba8",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/source_elaboration-ubuntu",
+        "binary_sha256": "30001ba290beaa8d3e3866cdc1e703e3b270647b074cd03e8c3a12c2b0daff87",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-ubuntu.stdout.log",
+        "stdout_sha256": "8b52e7a0ee26c0f1ecf5b4876e6504ae852e346470e2d293e8a402c607f02ecb",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-source_elaboration-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\source_elaboration-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-windows.envelope.json",
+        "envelope_sha256": "1f04ed735b51f383e6ab6e6259b0f01aa48f2ed67b3a763214c2fba077008948",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-windows.inputs.json",
+        "inputs_sha256": "c61c8a131ca7e3914035b94f3be09cfce74353d9957cbf19ca2156a0ce275e57",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/source_elaboration-windows.exe",
+        "binary_sha256": "cdd820194240d52157bf40268950f99472f12b17f1b524e4841a65af53b80505",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-windows.stdout.log",
+        "stdout_sha256": "7ea37eb8a359a8877ca6bc3ba7b1d1acd48c711841829388d76a7e6392a697a2",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_elaboration-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-source_while-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/source_while-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-ubuntu.envelope.json",
+        "envelope_sha256": "883df74ec838db81a8d3141ba10457c69d934948db5695b325af135a0b1be10e",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-ubuntu.inputs.json",
+        "inputs_sha256": "68e083626a879b75be903f66a419b2dae7aaedb46a3d81cfce619819a82db9eb",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/source_while-ubuntu",
+        "binary_sha256": "2fb8dd4cee17fe0d6113e32b7ccf017863024237c0615e4c212d0f44ee0f1b08",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-ubuntu.stdout.log",
+        "stdout_sha256": "874f5ac8c48c716b23731d218fab1fd442514e4f36db5744c095f871f3d96624",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-source_while-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\source_while-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-windows.envelope.json",
+        "envelope_sha256": "c3c5925a58c67211410aaa86d0f2d3c145cdbbe1515f06509614148de88e765a",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-windows.inputs.json",
+        "inputs_sha256": "b03695020eee732106ca3072774bc0f792dd2b5f140de9bcfd2ecd690dde99d2",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/source_while-windows.exe",
+        "binary_sha256": "518c79e4dd9a2fe61082b43a6261d9c3e311c995c8a20ce7d17a07d8672ec818",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-windows.stdout.log",
+        "stdout_sha256": "bf1cdfdafcd2a8e1131f36e713183c650bdb8a75bc0fda5ee3a1ecbbbad5334b",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-source_while-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-variant_payloads-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/qualified/variant_payloads-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-ubuntu.envelope.json",
+        "envelope_sha256": "e55f43fcc9cc1411a32714cb9ceda2e923bd72ac609f0bb70fbca65abcacced9",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-ubuntu.inputs.json",
+        "inputs_sha256": "22c31069f136668fdf21f4a06b0f56d6ddf7a0b41fa808083c0f4ce56ca53344",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/variant_payloads-ubuntu",
+        "binary_sha256": "76a463753aa37df1e1e6ee9d7065431455339b1c5cf7ca7fb9751afaab93f82e",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-ubuntu.stdout.log",
+        "stdout_sha256": "020d7fe3c7eb6baa3c3fc89c8bf6b8313f94daab7076a02f688fd0e80fd9290a",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-qualified-variant_payloads-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 8,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\qualified\\variant_payloads-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-windows.envelope.json",
+        "envelope_sha256": "6437f913b39b6755a68417a79b251e081f4afda991ede774c959cdaac7f4c322",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-windows.inputs.json",
+        "inputs_sha256": "8598070601c2b0f4be4dc064aaa69c69be808b281cf68b9bda2d5c41e4e82112",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/qualified/variant_payloads-windows.exe",
+        "binary_sha256": "59c78a1b240653054cbc51a187ed7f24729e7d00ca3e84405545624a54d5eedf",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-windows.stdout.log",
+        "stdout_sha256": "98ba636f8ebd366f83cd4b6d5167b6365bfd50c4782aab05a5e90bd1055be6ba",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-qualified-variant_payloads-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-replay-corrected-red-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 10,
+        "failed": 4,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/replay-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-ubuntu.envelope.json",
+        "envelope_sha256": "9945ffcfbc878adeb339edbdbf433c9469211b49012fab737642167431f57abe",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-ubuntu.inputs.json",
+        "inputs_sha256": "a1fd06f248a04a293370f5cb9886ef2f39829aca2a01fe4cfe4465f242e50820",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/corrected-red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/corrected-red/replay-ubuntu",
+        "binary_sha256": "1b11d5542656a38baf4a1ee57237d3ce0fb76e59b82dbb6cae544e849623296f",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-ubuntu.stdout.log",
+        "stdout_sha256": "7ae955276023fbf86de0d53c5d8d155792736867e05490a88c07a69253fa0eb7",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-ubuntu.stderr.log",
+        "stderr_sha256": "ebe8a4ca2c0e2ca03b76e07360e312a58bd51d0875d5a62f1b43f27e2361d426"
+      },
+      {
+        "label": "stream-replay-corrected-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 10,
+        "failed": 4,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-windows.envelope.json",
+        "envelope_sha256": "455256209e0879fd0463b655dd2ba759c81b1e30f6f4ebbbd9b3523079a7e351",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-windows.inputs.json",
+        "inputs_sha256": "250a335e131b1dbf93a27b18c9cc397d471120f9dbbb2eea6342e7502bdf38af",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/corrected-red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/corrected-red/replay-windows.exe",
+        "binary_sha256": "e7e50911764509e9c1cc2dfca02cd818ac23d7751a729f2c19a2309000592a0a",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-windows.stdout.log",
+        "stdout_sha256": "ffb4b1f03dd24b98aad3a973665727ea9c199ce83c09ad1af5addf0aa4281b23",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-corrected-red-windows.stderr.log",
+        "stderr_sha256": "0f9201ef3f3587a94f5e75edb58480abbd93579c716a4bc839dbb65805beb17d"
+      },
+      {
+        "label": "stream-replay-initial-green-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\initial-green\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-initial-green-windows.envelope.json",
+        "envelope_sha256": "997c572ae6e36e0012d4e85a6cb168b91b1ed120efde727d8f206cc9c153e931",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-initial-green-windows.inputs.json",
+        "inputs_sha256": "376cec82c1e1720dadd86d40d2e251bdcdecf25f05f36a2346d4e94fe92dbf90",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/corrected-red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/initial-green/replay-windows.exe",
+        "binary_sha256": "f3d16e292644b82435a994e89bf7ffcba4ec7539357e52af5c21f4f0ba39c1a4",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-initial-green-windows.stdout.log",
+        "stdout_sha256": "c0268e7854d63c72d86bba57ba39c8b053b41e05d41f8139a2a7e639e9f05086",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-initial-green-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-replay-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 9,
+        "failed": 5,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-red-windows.envelope.json",
+        "envelope_sha256": "ef4086a38f29dbb8a112065e7b418a14ec5d865af0c6d8cee029967dfe119da8",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-red-windows.inputs.json",
+        "inputs_sha256": "1d8db03ea3dbe16ce25e6bd8d1870ce0e6577470b620332e1037e4166163d168",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-elaborate.snapshot",
+          "crates/anvl-elaborate/src/log_stream.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-replay.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-execution-tests.snapshot",
+          "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-type.snapshot",
+          "crates/anvl-type/src/ownership.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-ownership.snapshot",
+          "crates/anvl-type/src/pattern.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/pre-match-pattern.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/red-stream.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/red/replay-windows.exe",
+        "binary_sha256": "6577d0138e9cdaeb9bf9c76d0f47b26e3da28445b5c8d4010581221727eb9635",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-red-windows.stdout.log",
+        "stdout_sha256": "f18b4e4560e4ea6220afd99c9c12be2a7b49dcec53ef184c5f4daf8f612c651b",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-red-windows.stderr.log",
+        "stderr_sha256": "5d298a94ea55c053eb1905baff4eab2e648eb337c06ab660eaaaf4cdfd3240dd"
+      },
+      {
+        "label": "stream-replay-review-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/stream-replay/replay-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-ubuntu.envelope.json",
+        "envelope_sha256": "7d015a7cc155234be3ad21bcee6927afb3b3f7b7cc8c7b0771f9aaa69d639660",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-ubuntu.inputs.json",
+        "inputs_sha256": "58506e4d307b677d07a36a333ccb0d9fc7b56c5814db64fd6ac535e41602baea",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/review/replay-ubuntu",
+        "binary_sha256": "fbe277fe9db065e1b90e0dbd65caaa92b7619231ce058ec63f62d5f770dfa2e3",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-ubuntu.stdout.log",
+        "stdout_sha256": "f58401f71068ca92437b7c3b0ad1ebddeaa15bc73daaa2ce4ac9d7a44d20c7bb",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "stream-replay-review-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 18,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\stream-replay\\replay-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-windows.envelope.json",
+        "envelope_sha256": "7f5ece224c7fc609bcbb947616e3c1d3046a52c90376227fa385d2c21c2ce14b",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-windows.inputs.json",
+        "inputs_sha256": "fe758ba5f1cc5c372df94629339b18cf38c9cbbdb4717f64d05b9327b44cfcf5",
+        "shared_input_count": 354,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/log_stream_driver.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-driver-tests.snapshot",
+          "crates/anvl-elaborate/tests/log_stream_execution.rs": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/review-tests.snapshot",
+          "examples/log-analysis/stream.anvl": "experiments/log-cli-001/decoder-evidence/stream-replay-archive/driver-candidate.snapshot"
+        },
+        "binary": "target/log-cli-001/stream-replay/review/replay-windows.exe",
+        "binary_sha256": "4c66b683a4df5a7247a7dee4e21fa04372ee540d268a57387ca06093070f3b02",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-windows.stdout.log",
+        "stdout_sha256": "63a3f27bfca24004d639f8fc30f7ab06aa73fd661234a48fe8c1c66e54efbe38",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/stream-replay-review-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    ],
+    "exceptions": []
+  },
+  "next": [
+    "Compose ANVL-owned read loop, public errors/line numbers and flush with existing framing/kernel/startup and this write helper. Use the current driver dataflow rather than returning/materializing the full workspace.",
+    "Admit live dispatch under existing selected-handle grants, bounded observations and terminate/reap blocked-I/O containment, then actual file/stdin CLI.",
+    "Qualify whole-application budgets and repeated adverse partial writes, memory/work/deadlines and build-from-empty. Preserve explicit reference cumulative versus SSA live-accounting differences; diagnostic overrides are not production qualification.",
+    "Reconcile current A1/P03 and full repository gates before LOG005 completion. No owner approval pending for the current accepted scope."
+  ],
+  "limits": "LOG003/004 remain in_progress; LOG005 planned and goal active. No live I/O, practical profile, full integration, native/Wasm promotion, self-hosting, release, stable ABI, host permission, dependency, commit or push claim."
+}

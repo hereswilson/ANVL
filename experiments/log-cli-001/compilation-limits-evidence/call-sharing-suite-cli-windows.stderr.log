@@ -1,0 +1,9 @@
+
+thread 'checking_a_panicking_program_does_not_execute_it' (2792) panicked at crates\anvl-elaborate\tests\cli.rs:234:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 5, kind: PermissionDenied, message: "Access is denied." }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+CLI validator combined node minimum: 287; one less rejects post-execution typing without printed result
+
+thread 'scalar_cli_does_not_hide_inout_updates' (16368) panicked at crates\anvl-elaborate\tests\cli.rs:171:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 5, kind: PermissionDenied, message: "Access is denied." }
+

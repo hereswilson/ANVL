@@ -17,8 +17,8 @@ use anvl_runtime::{
     SemanticObservation, TargetPointerWidth,
 };
 use anvl_ssa::{
-    CheckedOperation, Constant, Edge, EdgeArgument, Operation, Ownership, SsaType, Terminator,
-    ValueId, VerifiedProgram,
+    CheckedOperation, Constant, Edge, EdgeArgument, Operation, Ownership, PureOperation, SsaType,
+    Terminator, ValueId, VerifiedProgram,
 };
 use anvl_type::{CanonicalType, Effect, PrimitiveType};
 use std::collections::BTreeMap;
@@ -395,6 +395,54 @@ fn emit_function(
                 Operation::Copy { value } => {
                     body.instruction(&W::LocalGet(local(value)?));
                 }
+                Operation::Pure {
+                    operation: PureOperation::Binary(operator),
+                    arguments,
+                    result_type,
+                } if arguments.len() == 2
+                    && *result_type
+                        == SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool))
+                    && arguments
+                        .iter()
+                        .all(|v| types.get(v).is_some_and(|ty| scalar(ty)))
+                    && types.get(&arguments[0]) == types.get(&arguments[1])
+                    && (types.get(&arguments[0]).is_some_and(|ty| u8_type(ty))
+                        || matches!(
+                            operator,
+                            BinaryOperator::Equal | BinaryOperator::NotEqual
+                        )) =>
+                {
+                    let (left, right) = if matches!(
+                        operator,
+                        BinaryOperator::Less | BinaryOperator::GreaterEqual
+                    ) {
+                        (&arguments[1], &arguments[0])
+                    } else {
+                        (&arguments[0], &arguments[1])
+                    };
+                    body.instruction(&W::LocalGet(local(left)?))
+                        .instruction(&W::LocalGet(local(right)?));
+                    match operator {
+                        BinaryOperator::Equal | BinaryOperator::NotEqual => {
+                            // Equality of canonical u8/bool values: wrapping subtraction
+                            // is zero exactly when equal. No new opcode admission needed.
+                            body.instruction(&W::I64Sub).instruction(&W::I64Eqz);
+                        }
+                        BinaryOperator::Less | BinaryOperator::Greater => {
+                            body.instruction(&W::I64GtU);
+                        }
+                        BinaryOperator::LessEqual | BinaryOperator::GreaterEqual => {
+                            body.instruction(&W::I64LeU);
+                        }
+                        _ => return Err("unsupported pure operator".into()),
+                    }
+                    let inverted = *operator == BinaryOperator::NotEqual;
+                    body.instruction(&W::If(BlockType::Result(ValType::I64)))
+                        .instruction(&W::I64Const(i64::from(!inverted)))
+                        .instruction(&W::Else)
+                        .instruction(&W::I64Const(i64::from(inverted)))
+                        .instruction(&W::End);
+                }
                 Operation::Checked {
                     operation: CheckedOperation::Binary(operator),
                     arguments,
@@ -585,6 +633,62 @@ fn module(body: Function, params: &[ValType], export: &str) -> Vec<u8> {
     module.finish()
 }
 
+fn precheck_core_types(
+    bytes: &[u8],
+    section: &wasmparser::TypeSectionReader<'_>,
+    max_params: u32,
+) -> Result<()> {
+    let offset = section.original_position();
+    let mut reader = wasmparser::BinaryReader::new(
+        &bytes[offset as usize..section.range().end as usize],
+        offset,
+    );
+    // Check tags and arities before the general decoder reserves type storage.
+    for _ in 0..section.count() {
+        if reader.read_u8().map_err(|error| error.to_string())? != 0x60 {
+            return Err("non-Core-1 type form".into());
+        }
+        for limit in [max_params, 1] {
+            let count = reader.read_var_u32().map_err(|error| error.to_string())?;
+            if count > limit {
+                return Err("Core function type arity budget exceeded".into());
+            }
+            if !reader
+                .read_bytes(count as usize)
+                .map_err(|error| error.to_string())?
+                .iter()
+                .all(|ty| matches!(ty, 0x7f | 0x7e))
+            {
+                return Err("out-of-profile Core value type".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn precheck_core_locals(
+    body: &wasmparser::FunctionBody<'_>,
+    params: u32,
+    limit: u32,
+    error: &str,
+) -> Result<()> {
+    let mut count = u64::from(params);
+    if count > u64::from(limit) {
+        return Err(error.into());
+    }
+    for group in body
+        .get_locals_reader()
+        .map_err(|error| error.to_string())?
+    {
+        let (locals, _) = group.map_err(|error| error.to_string())?;
+        count += u64::from(locals);
+        if count > u64::from(limit) {
+            return Err(error.into());
+        }
+    }
+    Ok(())
+}
+
 /// Independent binary/type validation plus the stricter first-emitter profile.
 /// This does not authorize execution, prove termination, or authenticate provenance.
 pub fn validate(bytes: &[u8]) -> Result<()> {
@@ -609,11 +713,7 @@ pub fn validate(bytes: &[u8]) -> Result<()> {
                 if reader.count() != 1 {
                     return Err("requires one function type".into());
                 }
-                // Reject GC/subtype tags before the general parser can reserve a
-                // large recursive group from an untrusted declared count.
-                if bytes.get(reader.original_position() as usize) != Some(&0x60) {
-                    return Err("non-Core-1 type form".into());
-                }
+                precheck_core_types(bytes, reader, 0)?;
                 let ty = reader
                     .clone()
                     .into_iter_err_on_gc_types()

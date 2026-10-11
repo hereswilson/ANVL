@@ -97,15 +97,10 @@ fn expected_failures(binding: &OperatorBinding, operands: &[CanonicalType]) -> V
         .collect()
 }
 
-fn binding_for(symbol: &str, arity: usize) -> &'static OperatorBinding {
-    OPERATORS
-        .iter()
-        .find(|binding| binding.operands.len() == arity && binding.symbols.contains(&symbol))
-        .unwrap()
-}
-
 #[test]
 fn every_generated_primitive_row_has_exact_result_and_metadata() {
+    // Table-consumption coverage, not an independent check of the table's meaning.
+    // The direct contract cases below supply separate semantic expectations.
     let mut checked = 0;
     for binding in OPERATORS {
         for symbol in binding.symbols {
@@ -123,7 +118,8 @@ fn every_generated_primitive_row_has_exact_result_and_metadata() {
             }
         }
     }
-    assert_eq!(checked, 229);
+    // Decision 0048 adds 10 count types for each of 11 LHS types and two shifts.
+    assert_eq!(checked, 449);
 }
 
 #[test]
@@ -270,50 +266,88 @@ fn structural_equality_is_recursive_and_nominally_governed() {
 
 #[test]
 fn direct_operator_metadata_matches_each_semantic_class() {
-    let cases = [
-        ("&&", vec![primitive("bool"), primitive("bool")]),
-        ("==", vec![primitive("char"), primitive("char")]),
-        ("+", vec![primitive("i8"), primitive("i8")]),
-        ("/", vec![primitive("i8"), primitive("i8")]),
-        ("%", vec![primitive("u8"), primitive("u8")]),
-        ("<<", vec![primitive("i16"), primitive("usize")]),
-        ("-", vec![primitive("f32")]),
+    // Contract examples reviewed against spec/operators.json. Do not derive
+    // these expectations from OPERATORS or expected_failures: the checker uses
+    // those same generated tables, so a shared table defect would pass both sides.
+    use EvaluationMode::{
+        LeftToRight, LeftToRightShortCircuit, LeftToRightStructuralEarlyExit, Strict,
+    };
+    use FailureMode::{
+        IntegerDivisorZero, IntegerResultOutOfRange, ShiftCountOutOfRange, SignedMinDivNegOne,
+        SignedMinNegation, SignedMinRemNegOne,
+    };
+    type MetadataCase<'a> = (
+        &'a str,
+        &'a [&'a str],
+        &'a str,
+        EvaluationMode,
+        &'a [FailureMode],
+    );
+    let cases: &[MetadataCase<'_>] = &[
+        (
+            "&&",
+            &["bool", "bool"],
+            "bool",
+            LeftToRightShortCircuit,
+            &[],
+        ),
+        ("!", &["bool"], "bool", Strict, &[]),
+        (
+            "==",
+            &["char", "char"],
+            "bool",
+            LeftToRightStructuralEarlyExit,
+            &[],
+        ),
+        ("<", &["u8", "u8"], "bool", LeftToRight, &[]),
+        (
+            "+",
+            &["i8", "i8"],
+            "i8",
+            LeftToRight,
+            &[IntegerResultOutOfRange],
+        ),
+        ("+", &["f32", "f32"], "f32", LeftToRight, &[]),
+        (
+            "/",
+            &["i8", "i8"],
+            "i8",
+            LeftToRight,
+            &[IntegerDivisorZero, SignedMinDivNegOne],
+        ),
+        ("/", &["u8", "u8"], "u8", LeftToRight, &[IntegerDivisorZero]),
+        (
+            "%",
+            &["i8", "i8"],
+            "i8",
+            LeftToRight,
+            &[IntegerDivisorZero, SignedMinRemNegOne],
+        ),
+        ("%", &["u8", "u8"], "u8", LeftToRight, &[IntegerDivisorZero]),
+        ("&", &["u8", "u8"], "u8", LeftToRight, &[]),
+        ("~", &["u8"], "u8", Strict, &[]),
+        (
+            "<<",
+            &["i16", "usize"],
+            "i16",
+            LeftToRight,
+            &[ShiftCountOutOfRange],
+        ),
+        ("-", &["i8"], "i8", Strict, &[SignedMinNegation]),
+        ("-", &["f32"], "f32", Strict, &[]),
     ];
-    for (symbol, operands) in cases {
-        let binding = binding_for(symbol, operands.len());
+    for &(symbol, names, result, evaluation, failures) in cases {
+        let operands = names.iter().map(|name| primitive(name)).collect::<Vec<_>>();
         let mut checker = TypeChecker::new(limits(), CheckMode::Build).unwrap();
         let typed = checker
             .check_operator(symbol, &operands, &[], "e:metadata")
             .unwrap();
-        assert_eq!(typed.evaluation(), binding.evaluation);
-        assert_eq!(typed.failures(), expected_failures(binding, &operands));
+        assert_eq!(typed.result(), &primitive(result), "{symbol} {names:?}");
+        assert_eq!(typed.evaluation(), evaluation, "{symbol} {names:?}");
+        assert_eq!(typed.failures(), failures, "{symbol} {names:?}");
         assert!(typed.const_eligible());
+        assert!(checker.diagnostics().is_empty());
     }
-    assert_eq!(
-        binding_for("&&", 2).evaluation,
-        EvaluationMode::LeftToRightShortCircuit
-    );
-    assert!(
-        binding_for("/", 2)
-            .failures
-            .contains(&FailureMode::IntegerDivisorZero)
-    );
-
-    let mut checker = TypeChecker::new(limits(), CheckMode::Build).unwrap();
-    assert!(
-        checker
-            .check_operator("+", &[primitive("f32"), primitive("f32")], &[], "e:float")
-            .unwrap()
-            .failures()
-            .is_empty()
-    );
-    assert_eq!(
-        checker
-            .check_operator("/", &[primitive("u8"), primitive("u8")], &[], "e:unsigned")
-            .unwrap()
-            .failures(),
-        &[FailureMode::IntegerDivisorZero]
-    );
 }
 
 fn check_source(source_text: &str, limits: TypeLimits) -> anvl_type::CheckedGraph {

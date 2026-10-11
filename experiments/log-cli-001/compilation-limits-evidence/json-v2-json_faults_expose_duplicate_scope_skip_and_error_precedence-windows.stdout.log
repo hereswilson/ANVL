@@ -1,0 +1,12 @@
+
+running 1 test
+test json_faults_expose_duplicate_scope_skip_and_error_precedence ... FAILED
+
+failures:
+
+failures:
+    json_faults_expose_duplicate_scope_skip_and_error_precedence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 8.64s
+
+

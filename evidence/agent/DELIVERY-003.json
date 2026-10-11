@@ -1,0 +1,266 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "DELIVERY-003",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Approved delivery-closure goal; diagnose frozen traces without rescoring, fail-first experiment-local typed fact grader, reuse the existing validator. No repair authority or protocol change."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "TST-006",
+      "REPRO-001",
+      "AGENT-006"
+    ],
+    "context_hash": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c"
+  },
+  "changes": {
+    "files": [
+      "tasks/DELIVERY-003.json",
+      "evidence/agent/DELIVERY-003.json",
+      "experiments/agent-workflow-closure-001/README.md",
+      "experiments/agent-workflow-closure-001/results.json",
+      "experiments/agent-workflow-closure-001/review.schema.json",
+      "experiments/agent-workflow-closure-001/review-grader.ps1",
+      "experiments/agent-workflow-closure-001/review-grader.tests.ps1",
+      "crates/anvl-service/tests/protocol_service.rs",
+      "crates/anvl-service/Cargo.toml",
+      "Cargo.lock",
+      "supply-chain/sbom.spdx.json",
+      "examples/quickstart.executable-manifest.json",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json",
+      "experiments/agent-workflow-closure-001/pilot-results.json",
+      "experiments/agent-workflow-closure-001/pilot-plan.md",
+      "experiments/agent-workflow-closure-001/pilot-public.json",
+      "experiments/agent-workflow-closure-001/pilot-oracle.json",
+      "experiments/agent-workflow-closure-001/pilot-relay.ps1",
+      "experiments/agent-workflow-closure-001/pilot-score.ps1"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3349414e7a549da70ccc906e9bc1ec42ff0902ff69acb81ba762117088680e93"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service -- --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0873c365d928a8c9119345d7f34bf054bb0b7f12d33d075bc973b2c3ee85b95f"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c6b2bf78c13209da5e838786fc2578cccca60e5046e3a219ced811bcd37de2f4"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/review-grader.tests.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1ef59c81680962a426dc661681e951349f9f180064a3d9e3b037f6144da4fc64"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/review-grader.tests.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:220f9aabec754509aba6fd18dba47c24ff36970465f9c6428778a869d50ccf3f"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/review-grader.tests.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:220f9aabec754509aba6fd18dba47c24ff36970465f9c6428778a869d50ccf3f"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "delivery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:67c15c25716c34386e0fd502e6882c7c8c7c6f12562db3f3305aa50a507914b2"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bd07006e0a06194216f3851c59eb4762446a573918710def12d53dc06f59e04b"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f74e523074a807c84f87ffeda275fe22def4ca408b12f93527161979cd92182d"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:cea1d495b792a255c75e298b828c681404a469f2b9dae244d2ea877f70898bc1"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/pilot-score.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a2730c4d2f1d4c18785fc92e9ea8e06e4b1e98ce363340ba715a9461a0886e3d"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/pilot-score.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7eccbadf155574d7f8d7e91d856f79f12317df754677a6d84414300946914a8d"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/review-grader.tests.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1ef59c81680962a426dc661681e951349f9f180064a3d9e3b037f6144da4fc64",
+      "expected_failure": "The new successor review-grader test cannot load its absent implementation. This is an honest new-feature missing-implementation red, not a compiler semantic failure."
+    },
+    "green": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/agent-workflow-closure-001/review-grader.tests.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:220f9aabec754509aba6fd18dba47c24ff36970465f9c6428778a869d50ccf3f"
+    }
+  },
+  "results": {
+    "tests_passed": 23,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Complete at bounded workflow/preparation scope: deterministic transaction, committed-source execution, typed review and repair-boundary reproductions plus the authorized two-context pilot. Recovery/integration/cost closure remain separate tasks.",
+    "tests_passed now counts 23 unique service regressions per environment, with two pre-existing measurements ignored; it does not add repeated suite runs, individual input tuples or the separate grader controls. Windows and Ubuntu plus strict service Clippy pass. Earlier 21-test logs remain historical. The grader has ten typed-fact/normalization cases, fourteen malformed/ambiguous/bounded-input controls and an invalid-oracle control.",
+    "No M1E-004 result was rescored. The old exact-answer contract was undisclosed, but actual incorrect semantic answers and nonuse also occurred. Do not convert this diagnosis to a new accuracy percentage.",
+    "The schema is only for a bounded successor experiment. No public ANVL protocol, source meaning, repair authority, host approval authority, or engine limit changed. Current compiler checking of IR04 is a diagnostic control, not historical replay.",
+    "The authorized pilot completed with six correct typed reviews, two exact checked preparations and withheld approval; C2 additionally proposed/validated. Thirteen logical calls, eighteen replay-inclusive executions, no answer retries or observed native-tool actions. Fresh context is not OS isolation or an independent tool-trace audit. Provider token/model/cost and full conversation accounting are unavailable; no productivity claim.",
+    "The application transaction still uses the trusted test-host grant, not real human authentication or disk apply. Source bytes reconstructed from the committed snapshot pass 5488 before/after reference/SSA observations per environment with 112 change witnesses. Both derived review reports pass the local grader; wrong-result and analysis-as-build controls reject. Three local test-only dependencies reuse the existing compiler/interpreters; no new external package/version or production service code changed.",
+    "Groupings 0..4 produce tree depths 20/35/50/65/80; the default shared depth ceiling of 64 rejects three groups. A tree-only diagnostic allowance accepts, but client requests cannot bypass the server ceiling. This is an acknowledged usability limit requiring explicit service-limit/profile review, not new source invalidity. Malformed RHS/header-spanning changes route to ordinary checked source with separate write authority; no anchor weakening.",
+    "Pilot preflight exposed the old adapter's hard-coded module task identity. Both conditions instead used the current source CLI before participant launch. Old adapter/corpus/scores unchanged; revisit before reuse. The source CLI's empty 300_u8 diagnostic is deferred before diagnostic-quality promotion. See pilot-results.json for frozen hashes, raw responses, actual receipts and cost exclusions."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "complete_at_bounded_scope_not_independent"
+  },
+  "external_validations": []
+}

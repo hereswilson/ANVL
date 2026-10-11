@@ -1,0 +1,31 @@
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.37s
+     Running unittests src/lib.rs (target/runtime-attribution-part10/linux-build/debug/deps/anvl_native-d1931bfc72389a8d)
+
+running 13 tests
+test toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels ... ignored, actual pinned Linux SDK; ANVL_NATIVE_RUNNER and ANVL_NATIVE_RUNNER_SHA256 from trusted local build
+test toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes ... ok
+test toolchain::protocol::tests::valid_tool_failures_never_return_partial_output ... ok
+test toolchain::protocol::tests::omitted_unknown_and_duplicate_keys_are_rejected ... ok
+test toolchain::tests::missing_repository_is_rejected_before_tool_execution ... ok
+test toolchain::tests::symlink_pins_and_output_parent_aliases_are_rejected ... ok
+test toolchain::tests::artifacts_are_regular_nonempty_and_bounded ... ok
+test toolchain::tests::workspaces_and_generated_outputs_cannot_escape_or_overwrite ... ok
+test toolchain::tests::adjacent_runtime_file_is_rejected_before_loader_execution ... ok
+test toolchain::tests::resolved_libraries_must_match_exact_sonames_paths_and_complete_set ... ok
+test toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes ... ok
+test toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input ... ok
+test toolchain::protocol::tests::malformed_schema_identity_and_capture_are_runner_errors ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/admission.rs (target/runtime-attribution-part10/linux-build/debug/deps/admission-bd9da5fffcbadaa5)
+
+running 4 tests
+test checked_source_is_admitted_without_changing_entry_or_program ... ok
+test source_pointer_width_must_match_the_selected_native_target ... ok
+test native_admission_cannot_reset_an_exhausted_caller_budget ... ok
+test verified_legacy_link_does_not_acquire_checked_source_authority ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+

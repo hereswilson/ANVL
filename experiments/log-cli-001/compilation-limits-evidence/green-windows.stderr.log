@@ -1,0 +1,5 @@
+
+thread 'exact_semantic_boundaries_and_one_below_are_distinct' (26664) panicked at crates\anvl-elaborate\tests\compilation_limits.rs:61:9:
+assertion failed: compile_source_with_limits(SMALL, target, limits(nodes, provenance)).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,422 @@
+//! Raw bytes and hand-calculated expectations only; application logic is ANVL.
+use anvl_elaborate::{Compilation, compile_source_with_admission, execute_source_reference};
+use anvl_runtime::{
+    EvaluationLimit, IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
+    SemanticObservation, StructurallyValidatedOutput, TargetPointerWidth, ValidatedValue,
+};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use anvl_ssa::SsaInterpreter;
+use anvl_type::CanonicalType;
+
+const SOURCE: &[u8] = include_bytes!("../../../examples/log-analysis/kernel.anvl");
+
+fn budget() -> AdmissionBudget {
+    // Harness-only bounds for the approved 64KiB line, not new product defaults.
+    AdmissionBudget::new(AdmissionLimits::new(2_000_000, 10_000, 128).unwrap())
+}
+
+fn unsigned(width: IntegerWidth, value: u128) -> RuntimeValue {
+    RuntimeValue::Unsigned { width, value }
+}
+
+fn diagnostic_limits() -> MachineLimits {
+    // Diagnostic only: the first real parser exceeded the unchanged default
+    // cumulative value budget. This is not application resource qualification.
+    MachineLimits::generous()
+        .with_value_elements(16_000_000)
+        .with_value_bytes(1_073_741_824)
+}
+
+fn complete(output: StructurallyValidatedOutput) -> SemanticObservation {
+    match output {
+        StructurallyValidatedOutput::Complete(value) => value.into_observation(),
+        StructurallyValidatedOutput::Stopped(value) => panic!("stopped: {value:?}"),
+    }
+}
+
+fn utf8_source() -> String {
+    let original = std::str::from_utf8(SOURCE).unwrap();
+    assert_eq!(original.matches("fn main(").count(), 1);
+    format!(
+        "{}\nfn main(input: [u8; 65536], start: usize, end: usize) -> bool !{{panic}} {{ valid_utf8(input, start, end) }}",
+        original.replace("fn main(", "fn decimal_entry(")
+    )
+}
+
+fn observe(
+    source: &[u8],
+    compiled: &Compilation,
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+) -> SemanticObservation {
+    let context = compiled.program.nominal_context().unwrap();
+    let CanonicalType::Function { parameters, .. } =
+        context.function_type(compiled.program.entry()).unwrap()
+    else {
+        panic!("function")
+    };
+    assert_eq!(arguments.len(), parameters.len());
+    let direct = complete(
+        execute_source_reference(
+            source,
+            target,
+            arguments.clone(),
+            diagnostic_limits(),
+            &mut budget(),
+            &mut budget(),
+        )
+        .unwrap()
+        .into_output(),
+    );
+    let mut admission = budget();
+    let typed = arguments
+        .into_iter()
+        .zip(parameters)
+        .map(|(value, parameter)| {
+            ValidatedValue::from_untyped(
+                value,
+                parameter.ty.clone(),
+                context.clone(),
+                target,
+                &mut admission,
+            )
+            .unwrap()
+        })
+        .collect();
+    let input = MachineInput::from_typed(
+        typed,
+        [],
+        [],
+        diagnostic_limits(),
+        context.clone(),
+        compiled.program.entry(),
+        target,
+        &mut admission,
+    )
+    .unwrap();
+    let ssa = complete(
+        SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+            .unwrap()
+            .run_with_typed_output(&mut admission)
+            .unwrap()
+            .into_output(),
+    );
+    assert_eq!(direct, ssa, "{target:?}");
+    direct
+}
+
+#[test]
+fn utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes() {
+    // RFC 3629 section 4 boundary literals; no host decoder generates answers.
+    let cases: &[(&[u8], bool)] = &[
+        (b"", true),
+        (b"\0\x7f", true),
+        (b"\xc2\x80", true),
+        (b"\xdf\xbf", true),
+        (b"\xe0\xa0\x80", true),
+        (b"\xed\x9f\xbf", true),
+        (b"\xee\x80\x80", true),
+        (b"\xef\xbf\xbf", true),
+        (b"\xf0\x90\x80\x80", true),
+        (b"\xf4\x8f\xbf\xbf", true),
+        ("aé€😀z".as_bytes(), true),
+        (b"\xef\xbb\xbf", true), // UTF-8 validity, not the LOG BOM policy.
+        (b"\x80", false),
+        (b"\xbf", false),
+        (b"\xc0\x80", false),
+        (b"\xc1\xbf", false),
+        (b"\xe0\x9f\xbf", false),
+        (b"\xed\xa0\x80", false),
+        (b"\xed\xbf\xbf", false),
+        (b"\xf0\x8f\xbf\xbf", false),
+        (b"\xf4\x90\x80\x80", false),
+        (b"\xf5\x80\x80\x80", false),
+        (b"\xf8\x88\x80\x80\x80", false),
+        (b"\xff", false),
+        (b"\xc2", false),
+        (b"\xe0\xa0", false),
+        (b"\xf0\x90\x80", false),
+        (b"\xc2\x7f", false),
+        (b"\xe1\x80\xc0", false),
+        (b"\xf1\x80\x80\x7f", false),
+        (b"a\xc2\x80\xff", false),
+    ];
+    let source = utf8_source();
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled =
+            compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+        let pointer = match target {
+            TargetPointerWidth::W32 => IntegerWidth::Pointer32,
+            TargetPointerWidth::W64 => IntegerWidth::Pointer64,
+        };
+        for &(bytes, expected) in cases {
+            for start in [0, 1, 65536 - bytes.len()] {
+                // Invalid sentinels outside the supplied span must not be read.
+                let mut padded = vec![unsigned(IntegerWidth::W8, 255); 65536];
+                for (offset, byte) in bytes.iter().enumerate() {
+                    padded[start + offset] = unsigned(IntegerWidth::W8, (*byte).into());
+                }
+                let output = observe(
+                    source.as_bytes(),
+                    &compiled,
+                    target,
+                    vec![
+                        RuntimeValue::Array(padded.into()),
+                        unsigned(pointer, start as u128),
+                        unsigned(pointer, (start + bytes.len()) as u128),
+                    ],
+                );
+                assert_eq!(
+                    output.outcome(),
+                    Some(&Outcome::Return(RuntimeValue::Bool(expected))),
+                    "{target:?}: {bytes:?} at {start}"
+                );
+            }
+        }
+        for (start, end) in [(2, 1), (65536, 65537), (65537, 65537)] {
+            let output = observe(
+                source.as_bytes(),
+                &compiled,
+                target,
+                vec![
+                    RuntimeValue::Array(vec![unsigned(IntegerWidth::W8, 0); 65536].into()),
+                    unsigned(pointer, start),
+                    unsigned(pointer, end),
+                ],
+            );
+            assert_eq!(
+                output.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Bool(false)))
+            );
+        }
+    }
+}
+
+#[test]
+#[ignore = "explicit bounded resource survey; stops are findings, not profile qualification"]
+fn utf8_capacity_probe() {
+    capacity_probe(false);
+}
+
+#[test]
+#[ignore = "slow opt-in full-line experiment; run with an external deadline, not alpha qualification"]
+fn utf8_full_line_probe() {
+    capacity_probe(true);
+}
+
+fn capacity_probe(full_line: bool) {
+    let source = utf8_source();
+    println!("engine,width,span,profile,complete,limit,transitions,elements,bytes");
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled =
+            compile_source_with_admission(source.as_bytes(), target, &mut budget()).unwrap();
+        let context = compiled.program.nominal_context().unwrap();
+        let CanonicalType::Function { parameters, .. } =
+            context.function_type(compiled.program.entry()).unwrap()
+        else {
+            panic!("function")
+        };
+        let pointer = match target {
+            TargetPointerWidth::W32 => IntegerWidth::Pointer32,
+            TargetPointerWidth::W64 => IntegerWidth::Pointer64,
+        };
+        for span in [8, 32, 65536] {
+            if full_line && span != 65536 {
+                continue;
+            }
+            let arguments = [
+                RuntimeValue::Array(vec![unsigned(IntegerWidth::W8, 97); 65536].into()),
+                unsigned(pointer, 0),
+                unsigned(pointer, span),
+            ];
+            let input = |limits| {
+                let values = arguments
+                    .iter()
+                    .cloned()
+                    .zip(parameters)
+                    .map(|(value, parameter)| {
+                        ValidatedValue::from_untyped(
+                            value,
+                            parameter.ty.clone(),
+                            context.clone(),
+                            target,
+                            &mut budget(),
+                        )
+                        .unwrap()
+                    })
+                    .collect();
+                MachineInput::from_typed(
+                    values,
+                    [],
+                    [],
+                    limits,
+                    context.clone(),
+                    compiled.program.entry(),
+                    target,
+                    &mut budget(),
+                )
+                .unwrap()
+            };
+            for (profile, limits) in [
+                ("default", MachineLimits::generous()),
+                ("diagnostic", diagnostic_limits()),
+                // Frozen from the 8/32-byte slope, not increased on failure.
+                // Host-size counters: this experiment requires a 64-bit host.
+                (
+                    "full-line-probe",
+                    MachineLimits::generous()
+                        .with_value_elements(usize::try_from(4_400_000_000_u64).unwrap())
+                        .with_value_bytes(usize::try_from(4_400_000_000_u64).unwrap())
+                        .with_transitions(6_000_000),
+                ),
+            ] {
+                if full_line != (profile == "full-line-probe") {
+                    continue;
+                }
+                if (span == 65536 && profile == "default")
+                    || (span != 65536 && profile == "full-line-probe")
+                {
+                    continue;
+                }
+                let reference =
+                    Interpreter::new_with_admitted_input(&compiled.graph, input(limits))
+                        .unwrap()
+                        .run();
+                let observation = reference.semantic_observation();
+                // The literal valid-ASCII answer is independent of either engine.
+                assert!(observation.invalid().is_none(), "{observation:?}");
+                if observation.complete() {
+                    assert_eq!(
+                        observation.outcome(),
+                        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+                    );
+                    // Cumulative reference elements, not SSA live elements or RSS.
+                    let exact = reference.audit().value_elements();
+                    // The fast survey owns exact/one-below checks. Avoid three
+                    // repeated full-line executions in the slow follow-up.
+                    for (elements, completes) in [(exact, true), (exact - 1, false)]
+                        .into_iter()
+                        .filter(|_| span != 65536)
+                    {
+                        let boundary = Interpreter::new_with_admitted_input(
+                            &compiled.graph,
+                            input(limits.with_value_elements(elements)),
+                        )
+                        .unwrap()
+                        .run();
+                        assert_eq!(boundary.complete(), completes);
+                        if completes {
+                            assert_eq!(boundary.semantic_observation(), observation);
+                        } else {
+                            assert_eq!(boundary.limit(), Some(EvaluationLimit::ValueElements));
+                            assert!(boundary.outcome().is_none() && boundary.invalid().is_none());
+                        }
+                    }
+                } else {
+                    assert!(observation.outcome().is_none() && observation.limit().is_some());
+                }
+                let audit = reference.audit();
+                println!(
+                    "reference,{},{span},{profile},{},{:?},{},{},{}",
+                    target.bits(),
+                    reference.complete(),
+                    reference.limit(),
+                    audit.transitions(),
+                    audit.value_elements(),
+                    audit.value_bytes()
+                );
+                if span != 65536 || profile == "full-line-probe" {
+                    let output =
+                        SsaInterpreter::new_with_admitted_input(&compiled.program, input(limits))
+                            .unwrap()
+                            .run_with_typed_output(&mut budget())
+                            .unwrap()
+                            .into_output();
+                    let observation = match output {
+                        StructurallyValidatedOutput::Complete(value) => value.into_observation(),
+                        StructurallyValidatedOutput::Stopped(value) => value,
+                    };
+                    assert!(observation.invalid().is_none(), "{observation:?}");
+                    if observation.complete() {
+                        assert_eq!(
+                            observation.outcome(),
+                            Some(&Outcome::Return(RuntimeValue::Bool(true)))
+                        );
+                    } else {
+                        assert!(observation.outcome().is_none() && observation.limit().is_some());
+                    }
+                    println!(
+                        "ssa,{},{span},{profile},{},{:?},NA,NA,NA",
+                        target.bits(),
+                        observation.complete(),
+                        observation.limit()
+                    );
+                }
+            }
+        }
+    }
+    println!(
+        "Survey complete; engine limits have different units. Full-line/profile qualification remains open."
+    );
+}
+
+#[test]
+fn decimal_tokens_execute_in_anvl_without_coercion_or_overflow() {
+    let cases: &[(&[u8], u64, Option<u64>)] = &[
+        (b"0", 0, Some(0)),
+        (b"7", 7, Some(7)),
+        (b"8", 7, None),
+        (b"4294967295", u32::MAX.into(), Some(u32::MAX.into())),
+        (b"4294967296", u32::MAX.into(), None),
+        (b"18446744073709551615", u64::MAX, Some(u64::MAX)),
+        (b"18446744073709551616", u64::MAX, None),
+        (b"", u64::MAX, None),
+        (b"00", u64::MAX, None),
+        (b"01", u64::MAX, None),
+        (b"-0", u64::MAX, None),
+        (b"+1", u64::MAX, None),
+        (b"1.0", u64::MAX, None),
+        (b"1e0", u64::MAX, None),
+        (b"true", u64::MAX, None),
+        (b"\"7\"", u64::MAX, None),
+        (b" 7", u64::MAX, None),
+        (b"7 ", u64::MAX, None),
+        (b"\xff", u64::MAX, None),
+    ];
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = compile_source_with_admission(SOURCE, target, &mut budget()).unwrap();
+        for &(bytes, maximum, expected) in cases {
+            // Offset sentinel guards prove only the supplied token slice is read.
+            let mut padded = vec![unsigned(IntegerWidth::W8, 255); 65536];
+            for (index, byte) in bytes.iter().enumerate() {
+                padded[index + 1] = unsigned(IntegerWidth::W8, (*byte).into());
+            }
+            let pointer = match target {
+                TargetPointerWidth::W32 => IntegerWidth::Pointer32,
+                TargetPointerWidth::W64 => IntegerWidth::Pointer64,
+            };
+            let arguments = vec![
+                RuntimeValue::Array(padded.into()),
+                unsigned(pointer, 1),
+                unsigned(pointer, (bytes.len() + 1) as u128),
+                unsigned(IntegerWidth::W64, maximum.into()),
+            ];
+            // This is correctness under diagnostic limits, not default-budget
+            // qualification. Historical default-limit observations are retained
+            // in the LOG-003 evidence; unasserted diagnostic reruns are not tests.
+            let direct = observe(SOURCE, &compiled, target, arguments);
+            let Some(Outcome::Return(RuntimeValue::Record { fields, .. })) = direct.outcome()
+            else {
+                panic!("unexpected output: {direct:?}")
+            };
+            assert_eq!(
+                fields.as_ref(),
+                &[
+                    RuntimeValue::Bool(expected.is_some()),
+                    unsigned(IntegerWidth::W64, expected.unwrap_or(0).into())
+                ],
+                "{target:?}: {bytes:?}"
+            );
+        }
+    }
+}

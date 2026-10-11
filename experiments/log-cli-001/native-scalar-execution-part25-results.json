@@ -1,0 +1,65 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part25",
+  "status": "scoped_real_source_native_scalar_control_flow_passed",
+  "goal_status": "active",
+  "plan": "experiments/log-cli-001/native-scalar-execution-part25-plan.json",
+  "plan_sha256": "f15871e33c9141dbda6ea28288c6b8149350ce5a6a6f0b42f6bc1dcfa291df7c",
+  "capability": "Real ANVL source compiles through checked-context-admitted SSA and conservative LLVM to static x86-64 Linux code executed outside the compiler. Private SysV caller exercises full-u64 results, bool/u8 input guards, observable loop-carried state, branches, jumps and phi/edge transport at O0 and O2. Prototype is not the real log CLI, general native runtime or a public ABI.",
+  "reuse": "Retain existing admission, typed compiler tools, scalar codec, LLVM23 SDK and experimental NativeTools/bwrap/seccomp/start.s. New C code is fixed IO observation caller only, not application logic. No new dependency, installation, profile/grant or semantic change. No unchanged baseline or broad literature campaign rerun.",
+  "research": "Official LLVM LangRef phi/br/C-calling-convention sections checked2026-10-06; frozen plan records link and limits. Actual LLVM23 O0/O2 execution is required beyond current documentation/verification.",
+  "tdd": {
+    "argv": ["cargo", "test", "--offline", "--locked", "-p", "anvl-native", "--test", "scalar_emit"],
+    "red": {"path": "experiments/log-cli-001/native-scalar-execution-part25-red.txt", "sha256": "aab8972dca776b284d7cdfa6ef778f5494519f9127abfb14c2e7e96c048cbf4b", "exit_code": 101, "result": "Two intended positive source-emission failures at stub; unsupported-body negative passes."},
+    "green": {"path": "experiments/log-cli-001/native-scalar-execution-part25-green.txt", "sha256": "1a123de24b17dc991a98152b7c36d5c88755817a7a324b712d6ca683de939ce2", "exit_code": 0, "tests_passed": 3},
+    "fixture_strengthening": "Before any actual native execution, make selected value observable across the loop backedge instead of an otherwise removable go-only loop. Frozen literal outputs unchanged; amendment retained in plan. Final ordinary checks and actual native controls use strengthened fixture.",
+    "exact_edge_regression": "Added after bounded review: synthetic structurally verified SSA with two distinct edges sharing predecessor and target must retain exact v0/e0 and v1/e1 phi pairs. Internal test-only NativeInput construction deliberately bypasses checked-source admission; this is emitter-seam evidence only, not source/native admission evidence.",
+    "edge_fault": {"path": "experiments/log-cli-001/native-scalar-execution-part25-edge-fault.txt", "sha256": "84f5ba717a34444a00b07781cd7a2c02c93f04089f60225f9ecbee42ffc382ac", "exit_code": 101, "result": "Using target block identity instead of distinct edge identity changes phi predecessors; independent exact-pair assertion fails. Production source immediately restored."}
+  },
+  "restored_tests": {
+    "windows": {"path": "experiments/log-cli-001/native-scalar-execution-part25-restored-windows.txt", "sha256": "3e17153c83e7a2421289d575f02365cf18320c5a2314f6f8684ce50402dbf5a3", "exit_code": 0, "tests_passed": 26},
+    "ubuntu": {"path": "experiments/log-cli-001/native-scalar-execution-part25-linux.txt", "sha256": "90f1e42f687c43c1e308113abf3536469b71a49752892e1d9d2002f9ca5fd5e1", "exit_code": 0, "tests_passed": 28},
+    "limit": "Same physical machine/two Rust test hosts. Counts include four new emitter test functions and earlier input/tool/codec regressions. Actual old literal-SDK smoke remains ignored in ordinary runs; this batch instead executes new real-source artifacts. Edge fault Windows-only. Zero-test example build is not counted."
+  },
+  "actual_native": {
+    "producer_output": {"path": "experiments/log-cli-001/native-scalar-execution-part25-produce.txt", "sha256": "9c17c4fcf9b68820d1b6d2c10ba3027b579f7981ecd45ad47eac153f2a30ee23", "exit_code": 0},
+    "execution_output": {"path": "experiments/log-cli-001/native-scalar-execution-part25-execute.txt", "sha256": "6d501632d3b3855ea92de991572319f6498ba3482bdd330e7cece4e6aed4f9f8", "exit_code": 0},
+    "fixture": {"path": "target/native-toolchain-tests/part25-source-01/fixture.json", "sha256": "39d89bc372543526fb802879e0d1586c4dc155a5b031f63fc77923527cfad815"},
+    "execution": {"path": "target/native-toolchain-tests/part25-source-01/execution.json", "sha256": "5d78dd31e182f658c362913764e14e40eb8186dc1ce28188d00bafc7117df0d8"},
+    "producer_binary_sha256": "c67b49ea47ed07b7ef39212ad9d3e10fa018db655adbc4d5d08c3e063cd044a2",
+    "source_sha256": "146aade66c2e3d744de3ee23ce14537df4404d4c5c277733b6e615f5489b0cdd",
+    "ssa_debug_sha256": "0d07126f272c65b0ca6db766520f115021f4d2bb3dc461f0828c7f351e42e619",
+    "entry": "anvl-digest/1:definition-v2:sha256:20b8831a46a163862f7efe9c2c68e513b688439b8cfb0862d85e06f4716816e8",
+    "correct_ir_sha256": "e9c883292b206798ce9519b04bf3a8d960d481369c67a8bd5161e9946004cb55",
+    "literal_output_rows": [[0,18446744073709551615,0],[0,42,0],[0,0,0],[0,4294967296,0],[2,0,0],[2,0,0]],
+    "o0_executable_sha256": "5f51eca42b6deaec8df446341226953fea7fcf0766c75d8602b1ce5fdf8cfe54",
+    "o2_executable_sha256": "8a7ac6af3a0c79f6aa5ccd14a4cc2a8eee1131aef04864807866523aeb7811bf",
+    "result": "Four valid rows compare complete source-owned reference and admitted SSA observations against independently fixed literal returns, including empty invalid/limit/host/allocation/inout fields. Actual O0/O2 native status/value/reserved words match all six literal rows, including malformed bool/u8 inputs. Branch-to-false and widened-bool-guard test artifacts both compile/complete normally but fail intended literal rows. Static ELF/no-interpreter, four syscall-denial modes and truncated23-byte input controls pass per normal executable.",
+    "journal": {"path": "target/native-backend-001/scalar-g66dhvh8/commands.json", "sha256": "9bb7c47dbb0c92ba900320bbd3e21554d1175d5dea5e9e16815e826f1c83bcf7"},
+    "limit": "Native values/status are observed; absence of language host/allocation/inout effects also follows this admitted restricted operation subset, not a general native effect collector. Caller/bwrap checks are scoped experimental containment, not full production authority/reaping/partial-IO qualification. Generated artifacts/journals remain under ignored target, not portable release bundles."
+  },
+  "targeted_phi_control": {
+    "plan": "experiments/log-cli-001/native-phi-control-part25-plan.json",
+    "plan_sha256": "4cba6fad0266ff07374df5ef50390ba90d834566d75fe043827f3f4f10bae914",
+    "output": {"path": "experiments/log-cli-001/native-scalar-execution-part25-phi.txt", "sha256": "b8fc5026eee67bcd621caecf35a53d8cd51fefc951566799e765cc3c8ef7761b", "exit_code": 0},
+    "evidence": {"path": "target/native-toolchain-tests/part25-source-01/phi-control.json", "sha256": "6a9c322fb134fcc04096b3bad2d078efa3a59d5b436dd12fc8dca195fe4c1e64"},
+    "result": "After baseline passes, freeze one specific selected-value backedge mutation before executing it. Mutant keeps initial42 instead of argument a; O2 compiles and completes all six rows, but differs on all three chosen valid cases. Exact predicted wrong rows and independent source literals catch it. Baseline not recompiled/executed and production emitter not changed.",
+    "journal": {"path": "target/native-backend-001/scalar-jyturoot/commands.json", "sha256": "79439f6de3cdd47c33e6ab5ec4c25ab6d54c905d5e0b1182c660871359786c0c"}
+  },
+  "selected_sources": {
+    "crates/anvl-native/src/lib.rs": "2f21c050fb3b95ff530aa8a54ae9d18ffb73965d562153895f08a469ad889e9d",
+    "crates/anvl-native/src/scalar.rs": "fa84df7380911493e7a38c790dffd43927cab2348edf236a7fac849f94b20531",
+    "crates/anvl-native/src/emit.rs": "5bed4bd230b58fdc44a7f16cb2897dcbab26c119c3f1b266ac25e16b5dcf5c51",
+    "crates/anvl-native/tests/scalar_emit.rs": "6ba62433b98df54a2fbc7f7ca832e87092aafae7026deb2f99380481e07223eb",
+    "crates/anvl-native/examples/scalar_execution.rs": "6ad4249830c9f009d7cdd1fdbd404f902570727ebf3d9e4122a062e9d3459f12",
+    "experiments/log-cli-001/native-scalar-part25.py": "71f772f3260f5ee0b815bbe2b1743d46cacf3d06f0ec67639b954586e7f6c753",
+    "experiments/log-cli-001/native-scalar-part25-runner.c": "d1b333454bbb9a5d9d3a2bddb7a459f75857f064319f90cfc62aa9fc995f7209",
+    "experiments/log-cli-001/native-scalar-part25-phi.py": "814fc17cf230fce5c525fffd0324cb0d23205cc3f1dd44fa06f0cfc90e7184eb"
+  },
+  "review": "Bounded gpt-6.1-sol/high helper owns test caller/controllers only, no builds. Separate same-model read-only review checks actual admission/SSA premises and identifies phi coverage gaps now addressed. Main reads helper code and serializes executions. Agent review is not independent-person proof.",
+  "validation": "Windows strict native-crate clippy and cargo fmt --all --check pass. Task/evidence schemas and existing72-task development-method enforcement pass.21 selected source/output/artifact/journal bindings match hashes. No dependency change or repeated SBOM/full-repository validation. Full task quality remains pending.",
+  "binding_limit": "Selected final source snapshots, prototype binary/source/IR/debug/object/executable/journals, not a complete transitive build receipt or independent source-to-SSA proof. Release producer preceded cfg(test)-only edge addition and temporary fault/restoration; production emitter behavior unchanged. Full reproducibility/artifact admission still needed at qualification boundary.",
+  "documentation_refresh": "Primary Current execution/task/evidence/contract/research-delivery checkpoint updated. Existing progress.ps1 -Write and traceability.ps1 -Write pass once for this batch:397 research files,10 routes,269 code files,8 existing stale watchpoints. Full matrix/design-snapshot generation is not repeated because its earlier auxiliary write failure remains unresolved; no whole-documentation freshness or prose-coherence qualification is claimed.",
+  "remaining": "Checked arithmetic/typed pure comparisons/PanicInfo table, deeper loops, aggregates/calls/copyback/hosts, production artifact execution/admission, logical accounting/default limits and original LOG005 gates. No runtime speed, physical memory, supported capacity, full M3-001/LOG005 or native Windows target claim.",
+  "next": "Use retained scalar/control-flow path for checked unsigned arithmetic and source-accurate artifact-owned PanicInfo; then actual log aggregates/calls/host effects in staged order. Do not repeat unchanged passed baselines or matrix campaign."
+}

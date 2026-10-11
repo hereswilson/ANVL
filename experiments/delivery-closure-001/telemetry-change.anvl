@@ -1,0 +1,21 @@
+module main;
+
+fn in_range(reading: u8, low: u8, high: u8) -> bool !{} {
+    reading >= low && reading <= high
+}
+
+fn main(reading: u8, low: u8, high: u8, valid: bool, enabled: bool) -> u8 !{} {
+    if low > high {
+        2_u8
+    } else {
+        if valid && enabled {
+            if in_range(reading, low, high) {
+                0_u8
+            } else {
+                if reading < low { 5_u8 } else { 4_u8 }
+            }
+        } else {
+            1_u8
+        }
+    }
+}

@@ -1,0 +1,187 @@
+use anvl_elaborate::compile_source;
+use anvl_runtime::{
+    EvaluationLimit, IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
+    SemanticObservation, TargetPointerWidth, ValidatedValue,
+};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use anvl_ssa::SsaInterpreter;
+use anvl_type::CanonicalType;
+
+fn u32_value(value: u128) -> RuntimeValue {
+    RuntimeValue::Unsigned { width: IntegerWidth::W32, value }
+}
+
+fn run(
+    source: &str,
+    target: TargetPointerWidth,
+    values: Vec<RuntimeValue>,
+    limits: MachineLimits,
+) -> [SemanticObservation; 2] {
+    [run_engine(source, target, values.clone(), limits, false), run_engine(source, target, values, limits, true)]
+}
+
+fn run_engine(source: &str, target: TargetPointerWidth, values: Vec<RuntimeValue>, limits: MachineLimits, ssa: bool) -> SemanticObservation {
+    let compiled = compile_source(source.as_bytes(), target).expect("repeat execution must compile");
+    let mut budget = AdmissionBudget::new(AdmissionLimits::new(1_000_000, 10_000, 128).unwrap());
+    let program = compiled.program.admit(&mut budget).unwrap();
+    let context = program.nominal_context().unwrap();
+    let CanonicalType::Function { parameters, .. } = context.function_type(program.entry()).unwrap() else {
+        panic!("entry must have a checked signature")
+    };
+    assert_eq!(values.len(), parameters.len());
+    let typed = values.into_iter().zip(parameters).map(|(value, parameter)| {
+        let ty = context.instantiate_closed_type(&parameter.ty, &[], u16::from(target.bits()), &mut budget).unwrap();
+        ValidatedValue::from_untyped(value, ty, context.clone(), target, &mut budget).unwrap()
+    }).collect();
+    let input = MachineInput::from_typed(typed, [], [], limits, context, program.entry(), target, &mut budget).unwrap();
+    if ssa { SsaInterpreter::new_with_admitted_input(&program, input).unwrap().run() }
+    else { Interpreter::new_with_admitted_input(&compiled.graph, input).unwrap().run().semantic_observation() }
+}
+
+fn assert_return(observation: &SemanticObservation, value: RuntimeValue) {
+    assert!(observation.complete(), "{observation:?}");
+    assert_eq!(observation.invalid(), None);
+    assert_eq!(observation.limit(), None);
+    assert_eq!(observation.outcome(), Some(&Outcome::Return(value)));
+    assert!(observation.host_events().is_empty());
+    assert!(observation.allocation_events().is_empty());
+}
+
+#[test]
+fn repeat_evaluates_seed_once_at_zero_one_and_many() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for length in [0, 1, 3] {
+            let source = format!("module main; fn seed(inout count: u32) -> u32 !{{panic}} {{ count = count + 1_u32; 7_u32 }} fn main(inout count: u32) -> u32 !{{panic}} {{ let values = [seed(inout count); {length}]; count }}");
+            for observation in run(&source, target, vec![u32_value(10)], MachineLimits::generous()) {
+                assert_return(&observation, u32_value(11));
+                assert_eq!(observation.inout_outputs(), &[u32_value(11)]);
+            }
+        }
+    }
+}
+
+#[test]
+fn zero_repeat_preserves_seed_failure_and_suppresses_later_effects() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for length in [0, 1, 3] {
+            let source = format!("module main; fn seed(inout count: u32) -> u32 !{{panic}} {{ count = 7_u32; 1_u32 / 0_u32 }} fn main(inout count: u32) -> u32 !{{panic}} {{ let values = [seed(inout count); {length}]; count = 99_u32; count }}");
+            for observation in run(&source, target, vec![u32_value(0)], MachineLimits::generous()) {
+                assert!(observation.complete(), "{observation:?}");
+                assert!(matches!(observation.outcome(), Some(Outcome::Panic(_))));
+                assert_eq!(observation.inout_outputs(), &[u32_value(7)]);
+                assert!(observation.host_events().is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn repeated_nested_values_preserve_siblings_and_original() {
+    let source = "module main; fn main() -> u32 !{panic} { var seed = [2_u32; 2]; var rows = [seed; 3]; seed[0_usize] = 40_u32; var first = rows[0_usize]; first[0_usize] = 9_u32; rows[0_usize] = first; rows[0_usize][0_usize] + rows[1_usize][0_usize] + rows[2_usize][1_usize] + seed[0_usize] }";
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for observation in run(source, target, vec![], MachineLimits::generous()) {
+            assert_return(&observation, u32_value(53));
+        }
+    }
+}
+
+#[test]
+fn real_source_buffer_sizes_construct_without_expanding_source_nodes() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for length in [256, 4096, 65536] {
+            let source = format!("module main; fn main() -> u8 !{{}} {{ let bytes = [7_u8; {length}]; bytes[{}_usize] }}", length - 1);
+            for observation in run(&source, target, vec![], MachineLimits::generous()) {
+                assert_return(&observation, RuntimeValue::Unsigned { width: IntegerWidth::W8, value: 7 });
+            }
+        }
+    }
+}
+
+#[test]
+fn repeat_result_preflight_counts_seed_and_expanded_tree_once() {
+    let source = "module main; fn main() -> [u8; 3] !{} { [7_u8; 3] }";
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+      for ssa in [false, true] {
+        // Construction is seed (1 element/1 byte) plus result (4/3).
+        // Reference also charges the root function return (4/3); SSA keeps live bindings.
+        let (elements, bytes) = if ssa { (5, 4) } else { (9, 7) };
+        let exact = MachineLimits::generous().with_value_elements(elements).with_value_bytes(bytes).with_value_depth(2);
+        {
+            let observation = run_engine(source, target, vec![], exact, ssa);
+            assert_return(&observation, RuntimeValue::Array(vec![RuntimeValue::Unsigned { width: IntegerWidth::W8, value: 7 }; 3].into()));
+        }
+        for (limits, expected) in [
+            (exact.with_value_elements(elements - 1), EvaluationLimit::ValueElements),
+            (exact.with_value_bytes(bytes - 1), EvaluationLimit::ValueBytes),
+            (exact.with_value_depth(1), EvaluationLimit::ValueDepth),
+        ] {
+            {
+                let observation = run_engine(source, target, vec![], limits, ssa);
+                assert_eq!(observation.limit(), Some(expected), "{observation:?}");
+                assert_eq!(observation.invalid(), None);
+                assert_eq!(observation.outcome(), None);
+            }
+        }
+      }
+    }
+}
+
+#[test]
+fn zero_byte_and_nested_results_obey_expanded_limits() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for observation in run("module main; fn main() -> [(); 1048576] !{} { [(); 1048576] }", target, vec![], MachineLimits::generous()) {
+            assert_eq!(observation.limit(), Some(EvaluationLimit::ValueElements), "{observation:?}");
+            assert_eq!(observation.invalid(), None);
+        }
+        let source = "module main; fn main() -> [[(); 2]; 3] !{} { [[(); 2]; 3] }";
+      for ssa in [false, true] {
+        // Seed scalar (1), inner array (3), outer array (10), all zero bytes.
+        // Reference additionally charges the function return (10).
+        let elements = if ssa { 14 } else { 24 };
+        let exact = MachineLimits::generous().with_value_elements(elements).with_value_bytes(0).with_value_depth(3);
+        {
+            let observation = run_engine(source, target, vec![], exact, ssa);
+            assert_return(&observation, RuntimeValue::Array(vec![RuntimeValue::Array(vec![RuntimeValue::Unit; 2].into()); 3].into()));
+        }
+        {
+            let observation = run_engine(source, target, vec![], exact.with_value_elements(elements - 1), ssa);
+            assert_eq!(observation.limit(), Some(EvaluationLimit::ValueElements), "{observation:?}");
+        }
+      }
+    }
+}
+
+#[test]
+fn raw_affine_seed_cannot_hide_behind_copy_metadata_even_at_zero() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for length in [0, 1, 3] {
+            let source = format!("module main; fn main(seed: u8) -> [u8; {length}] !{{}} {{ [seed; {length}] }}");
+            let compiled = compile_source(source.as_bytes(), target).unwrap();
+            let input = MachineInput::new([RuntimeValue::Text("affine".into())], [], [], MachineLimits::generous()).unwrap();
+            for observation in [Interpreter::new(&compiled.graph, input.clone()).run().semantic_observation(), SsaInterpreter::new(&compiled.program, input).run()] {
+                assert_eq!(observation.invalid(), Some(&anvl_runtime::InvalidInput::TypeMismatch), "{observation:?}");
+                assert_eq!(observation.outcome(), None);
+            }
+        }
+    }
+}
+
+#[test]
+fn raw_nominal_payload_cannot_smuggle_affine_fields_into_repeat() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for length in [0, 1, 3] {
+            let source = format!("module main; struct Cell {{ value: u8 }} fn main(seed: Cell) -> [Cell; {length}] !{{}} {{ [seed; {length}] }}");
+            let compiled = compile_source(source.as_bytes(), target).unwrap();
+            let symbol = compiled.graph.nodes().iter().find_map(|node| match node.facts().canonical_type() {
+                CanonicalType::Nominal { symbol, .. } => Some(symbol), _ => None,
+            }).unwrap();
+            let context = compiled.program.nominal_context().unwrap();
+            let definition = context.declaration(symbol).unwrap().subject().clone();
+            let input = MachineInput::new([RuntimeValue::Record { definition, fields: vec![RuntimeValue::Text("affine".into())].into() }], [], [], MachineLimits::generous()).unwrap();
+            for observation in [Interpreter::new(&compiled.graph, input.clone()).run().semantic_observation(), SsaInterpreter::new(&compiled.program, input).run()] {
+                assert_eq!(observation.invalid(), Some(&anvl_runtime::InvalidInput::TypeMismatch), "{observation:?}");
+                assert_eq!(observation.outcome(), None);
+            }
+        }
+    }
+}

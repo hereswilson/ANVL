@@ -1,0 +1,585 @@
+{
+  "id": "swift-kotlin-concurrency-tooling-review-019",
+  "checkpoint": "019",
+  "reviewed_on": "2026-10-03",
+  "status": "author_frozen_pending_independent_review",
+  "scope": {
+    "languages": [
+      "swift",
+      "kotlin"
+    ],
+    "families": [
+      "F26",
+      "F27",
+      "F28",
+      "F29"
+    ],
+    "exact_question_ids": [
+      "F26.actors",
+      "F26.channels",
+      "F26.data_race_checking",
+      "F26.distributed_execution",
+      "F26.isolation",
+      "F26.mutex",
+      "F26.parallel_collections",
+      "F26.stm",
+      "F26.threads",
+      "F27.deterministic_replay",
+      "F27.durable_workflow",
+      "F27.idempotency",
+      "F27.reconciliation",
+      "F27.restart_policy",
+      "F27.self_stabilization",
+      "F27.state_migration",
+      "F27.supervision",
+      "F28.build_authority",
+      "F28.compile_time_limits",
+      "F28.conditional_compilation",
+      "F28.const_evaluation",
+      "F28.derivation",
+      "F28.hygienic_macros",
+      "F28.procedural_macros",
+      "F28.staging",
+      "F28.text_macros",
+      "F29.annotations",
+      "F29.dynamic_eval",
+      "F29.dynamic_members",
+      "F29.runtime_reflection",
+      "F29.serialization_metadata",
+      "F29.stack_inspection",
+      "F29.typed_holes"
+    ],
+    "questions_per_language": 33,
+    "total_question_language_pairs": 66,
+    "scope_confirmation": "Initial byte hashes and all 33 exact IDs matched immutable019 before edits. Accepted Swift/Kotlin005-009 and016-018 receipt scopes are disjoint from F26-F29; earlier inherited cells still received fresh review.",
+    "partition": {
+      "new_classifications": 51,
+      "new_explicit_classifications": 51,
+      "new_investigated_unknowns": 9,
+      "inherited_classifications_revalidated": 6,
+      "prior_unknown_resolutions": 0,
+      "inherited_label_corrections": 0
+    },
+    "per_language": {
+      "swift": {
+        "questions": 33,
+        "new_classified_ids": [
+          "F26.channels",
+          "F26.data_race_checking",
+          "F26.distributed_execution",
+          "F26.mutex",
+          "F26.parallel_collections",
+          "F26.threads",
+          "F27.deterministic_replay",
+          "F27.durable_workflow",
+          "F27.idempotency",
+          "F27.reconciliation",
+          "F27.state_migration",
+          "F28.build_authority",
+          "F28.compile_time_limits",
+          "F28.conditional_compilation",
+          "F28.const_evaluation",
+          "F28.hygienic_macros",
+          "F28.staging",
+          "F28.text_macros",
+          "F29.annotations",
+          "F29.dynamic_eval",
+          "F29.dynamic_members",
+          "F29.runtime_reflection",
+          "F29.serialization_metadata",
+          "F29.stack_inspection"
+        ],
+        "new_unknown_ids": [
+          "F26.stm",
+          "F27.restart_policy",
+          "F27.self_stabilization",
+          "F27.supervision",
+          "F29.typed_holes"
+        ],
+        "inherited_classified_ids": [
+          "F26.actors",
+          "F26.isolation",
+          "F28.derivation",
+          "F28.procedural_macros"
+        ],
+        "distinct_cited_ids": [
+          "D114",
+          "D117",
+          "D130",
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D14",
+          "D140",
+          "D141",
+          "D142",
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150",
+          "D151",
+          "D152",
+          "D153",
+          "D154",
+          "D6",
+          "S12",
+          "S5"
+        ],
+        "distinct_cited_urls": 29,
+        "reused_ids": [
+          "D114",
+          "D117",
+          "D130",
+          "D14",
+          "D6",
+          "S12",
+          "S5"
+        ],
+        "appended_ids": [
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D140",
+          "D141",
+          "D142",
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150",
+          "D151",
+          "D152",
+          "D153",
+          "D154"
+        ]
+      },
+      "kotlin": {
+        "questions": 33,
+        "new_classified_ids": [
+          "F26.actors",
+          "F26.channels",
+          "F26.data_race_checking",
+          "F26.distributed_execution",
+          "F26.isolation",
+          "F26.mutex",
+          "F26.parallel_collections",
+          "F26.stm",
+          "F26.threads",
+          "F27.deterministic_replay",
+          "F27.durable_workflow",
+          "F27.idempotency",
+          "F27.reconciliation",
+          "F27.restart_policy",
+          "F27.state_migration",
+          "F27.supervision",
+          "F28.compile_time_limits",
+          "F28.conditional_compilation",
+          "F28.const_evaluation",
+          "F28.procedural_macros",
+          "F28.text_macros",
+          "F29.annotations",
+          "F29.dynamic_eval",
+          "F29.dynamic_members",
+          "F29.serialization_metadata",
+          "F29.stack_inspection",
+          "F29.typed_holes"
+        ],
+        "new_unknown_ids": [
+          "F27.self_stabilization",
+          "F28.build_authority",
+          "F28.hygienic_macros",
+          "F28.staging"
+        ],
+        "inherited_classified_ids": [
+          "F28.derivation",
+          "F29.runtime_reflection"
+        ],
+        "distinct_cited_ids": [
+          "D105",
+          "D125",
+          "D137",
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150",
+          "D151",
+          "D152",
+          "D153",
+          "D154",
+          "D155",
+          "D156",
+          "D157",
+          "D158",
+          "D159",
+          "D160",
+          "D161",
+          "D162",
+          "D163",
+          "D164",
+          "D165",
+          "D166",
+          "D86",
+          "D9",
+          "S11",
+          "S12"
+        ],
+        "distinct_cited_urls": 31,
+        "reused_ids": [
+          "D105",
+          "D125",
+          "D137",
+          "D86",
+          "D9",
+          "S11",
+          "S12"
+        ],
+        "appended_ids": [
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150",
+          "D151",
+          "D152",
+          "D153",
+          "D154",
+          "D155",
+          "D156",
+          "D157",
+          "D158",
+          "D159",
+          "D160",
+          "D161",
+          "D162",
+          "D163",
+          "D164",
+          "D165",
+          "D166"
+        ]
+      }
+    },
+    "excluded_actions": "No language runtime/compiler/test/benchmark/install, generator write, shared ledger/authority/adoption change, commit/push or new ANVL audit. The existing read-only matrix --summary is structural admission only."
+  },
+  "timing": {
+    "started_utc": "2026-10-03 23:34:31 UTC",
+    "content_freeze_utc": "2026-10-03 23:46:13 UTC",
+    "receipt_prepared_utc": "2026-10-03 23:47:38 UTC",
+    "author_research_and_owner_seconds": 702,
+    "receipt_and_admission_seconds": 85,
+    "total_through_receipt_preparation_seconds": 787,
+    "boundary": "Observed wall time, includes bounded failed-source routes, author readback and scoped target qualifier correction. Final receipt write/hash/handoff overhead is reported separately; no source-review speed or execution result inferred."
+  },
+  "method": {
+    "input_read": "Current matrix README, campaign, exact questions, broad source records, existing claims and immutable baseline. Read-only selected primary source sections and concrete examples/implementation, not library-name expressibility.",
+    "classification": "Each exact child has its own note/source boundary. External first-party APIs use partial where the distribution does not fit a standard-library/platform/tool category. Unknown means inspected routes insufficient, not absent.",
+    "version_scope": "Swift implemented markers 4/5.7/5.9/6.0 plus Swift6 checking and pinned Mirror6.2; current main source snapshots are explicitly dated, not universal release promises. Kotlin core2.4, reflection/serialization tutorial2.4.20, coroutines/serialization1.11.0, KSP2.3.10 with KGP2.2.10-2.3.x, Room3 guide3.0.3, Pekko1.7.0, TemporalJVM1.33.0 setup, AppleTemporal1.0.0-era README/Swift6.2+. Arrow/SwiftGen/Gradle/Collektive rolling pages are provider snapshots, not whole-version compatibility certifications."
+  },
+  "source_accounting": {
+    "distinct_cited_primary_urls": 59,
+    "swift_cited_urls": 29,
+    "kotlin_cited_urls": 31,
+    "shared_cited_url_count": 1,
+    "appended_source_definitions": 46,
+    "reused_existing_source_ids": 14,
+    "inspected_depth": "Selected relevant primary sections/examples for the 59 cited URLs; equivalent raw views were used for existing book/proposal citations. Gradle security guidance and Foundation Expression design were read through substantive primary indexed content. Failed/JS-only views do not count as source contents. No full repository/book or all linked papers read.",
+    "reused_sections": {
+      "swift": {
+        "S5": "SE-0306 isolation, queue scheduling and reentrancy",
+        "S12": "Macro input/output checks and concrete fourCharacterCode implementation",
+        "D6": "Conditional compilation and inactive parsing",
+        "D14": "SE-0359 returned-for-revision status",
+        "D114": "SE-0410 atomic-operation scope and implementation marker",
+        "D117": "Attributes and dynamicMemberLookup",
+        "D130": "AsyncChannel backpressure, termination/cancellation"
+      },
+      "kotlin": {
+        "D9": "const property restrictions",
+        "D86": "Shared-state/volatile/confinement/mutex examples",
+        "D105": "JS dynamic unchecked member semantics",
+        "D125": "Mutex API1.11.0 waiting/happens-before",
+        "D137": "Channel1.11.0 capacity/cancellation/undelivered-resource contract",
+        "S11": "JVM reflection dependency versus JS limits",
+        "S12": "KSP symbol boundaries and compatibility table"
+      }
+    },
+    "groups": [
+      {
+        "families": [
+          "F26"
+        ],
+        "sections": "Swift actor/Swift6 isolation, Foundation native thread/condition branches, Synchronization.Mutex, Dispatch and distributed actor transport; Kotlin JVM thread/locks, coroutine channels/actor, Arrow STM/parMap and Pekko cluster.",
+        "counterevidence": "Actor safety does not preserve invariants across await. Kotlin confinement/transactions protect only cooperative state. Actor mailbox cancellation can discard queued work; STM retries can repeat external effects; unreachable node is not a proven crash or a distributed snapshot."
+      },
+      {
+        "families": [
+          "F27"
+        ],
+        "sections": "Temporal workflows/history/IDs, SwiftData and Room migrations, Pekko supervision, ServiceLifecycle, SwiftPM dependency graph and KSP dirty propagation.",
+        "counterevidence": "Workflow admission deduplication is not exactly-once external activity effect. Durable deployment is not in-memory devserver. Persistent-store migration is not live-frame migration. Restart trees, convergence proofs and build invalidation are different contracts; schema validation alone misses lost values."
+      },
+      {
+        "families": [
+          "F28"
+        ],
+        "sections": "Macro AST/type phases, Codable synthesis, Foundation Expression, SwiftPM macOS sandbox implementation, SwiftGen; const/KSP/KotlinPoet/ArrowMeta, Gradle Worker and multiplatform source sets.",
+        "counterevidence": "Unique-name helpers are not universal hygiene; generated source checked later is not automatically typed staging. Recursive expansion rejection does not bound one plugin's computation. SwiftPM non-macOS branch and allowed reads/processes qualify sandbox rhetoric. Gradle larger compatible-daemon reuse prevents treating requested heap as exact per-item budget."
+      },
+      {
+        "families": [
+          "F29"
+        ],
+        "sections": "Pinned Mirror, attributes/dynamic lookup, JavaScriptCore header, Foundation stack implementation; Kotlin reflect/annotations/scripting/dynamic, serialization tutorial, JDK21 StackWalker and TODO.",
+        "counterevidence": "Custom mirrors are not exhaustive structure. JS evaluation and Kotlin JVM scripts inherit exposed host authority; debug source URL is not containment. Current native/JVM stacks are not all suspended logical frames. TODO throws if reached; historical editor placeholders do not establish current typed holes."
+      }
+    ]
+  },
+  "unresolved": [
+    {
+      "language": "swift",
+      "ids": [
+        "F26.stm"
+      ],
+      "attempted_routes": [
+        "SE-0433 mutex and SE-0410 atomic operations inspected",
+        "Primary GitHub lerboe/swift-stm and raw master README attempted; access/cache failures"
+      ],
+      "gap": "No inspected TVar/commit/retry composition contract.",
+      "consequence": "Cannot credit transactional rollback or safe effect composition.",
+      "next_check": "Pin an accessible STM implementation with composition/commit and repeated-effect semantics before B6 evaluation."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F27.supervision",
+        "F27.restart_policy"
+      ],
+      "attempted_routes": [
+        "ServiceLifecycle README2.3.0 ServiceGroup and shutdown example read",
+        "Apple Distributed Actors README inspected; guessed Docs.docc supervision, Supervision.swift and API documentation routes failed; bounded repository search did not establish strategy API"
+      ],
+      "gap": "Restart relationships, retry windows and escalation conjunction unverified.",
+      "consequence": "Keep explicit caller recovery; do not model child Task failure as restart.",
+      "next_check": "Current provider strategy implementation plus child-failure/window-exhaustion/cleanup trace."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "attempted_routes": [
+        "Actor/data-race safety and Temporal replay contracts inspected",
+        "Targeted Swift primary-source search for stabilization did not provide algorithm/fault-set proof"
+      ],
+      "gap": "No closure/convergence proof from a stated fault set.",
+      "consequence": "M6 retries are not stabilization evidence.",
+      "next_check": "Specific algorithm, legitimate-state predicate, transient-fault scope and fairness/convergence argument."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F29.typed_holes"
+      ],
+      "attempted_routes": [
+        "2019 compiler-developer EditorPlaceholderExpr discussion inspected",
+        "Swift6.2 EditorPlaceholder.h raw and GitHub views failed; current editor completion/snippet descriptions are narrower"
+      ],
+      "gap": "Current typed-context hole execution/feedback contract unestablished.",
+      "consequence": "Do not credit executable holes from snippet syntax.",
+      "next_check": "Pinned compiler/SourceKit test with expected type and useful feedback, then unreachable/reached hole comparison."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "attempted_routes": [
+        "Pekko fault tolerance and Temporal history inspected",
+        "Collektive primary README and provider gradient example inspected"
+      ],
+      "gap": "Aggregate-programming mechanism not yet tied to an algorithm-specific theorem and fault-state assumptions.",
+      "consequence": "No universal convergence claim for Kotlin/Collektive.",
+      "next_check": "Inspect a chosen algorithm's closure/convergence proof and implementation under stated topology/scheduling/fault model."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F28.hygienic_macros",
+        "F28.staging"
+      ],
+      "attempted_routes": [
+        "KSP exact symbol/output boundaries and KotlinPoet string-body generation inspected",
+        "Arrow Meta primary README/quote-testing route inspected; overview has historical JDK8 context and lacks a current K2 guarantee"
+      ],
+      "gap": "No established capture-avoiding expansion or checked stage-value contract.",
+      "consequence": "Do not promote string/source generation into hygienic typed staging.",
+      "next_check": "Pinned compiler-compatible provider with binding-identity and rejected cross-stage-capture/type examples."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F28.build_authority"
+      ],
+      "attempted_routes": [
+        "KSP and Gradle Worker isolation/resource settings inspected",
+        "Official Gradle security guidance and targeted file/network/process-denial search inspected"
+      ],
+      "gap": "No enforced denial profile established for selected plugin route.",
+      "consequence": "FORGE must treat build logic/dependencies as trusted host code.",
+      "next_check": "Concrete host sandbox with denied filesystem/network/process tests and allowed-output control; source availability alone cannot close this gap."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "B6/M6 and LOG concurrent lifecycle",
+      "baseline": "Single-thread owner, explicit queue and mutex-protected counter; existing cancellation/resource log.",
+      "alternative": "Swift actor/Mutex/AsyncChannel versus Kotlin confined actor/Mutex/Arrow TVar/parMap; keep sequential and ordinary-lock controls.",
+      "independent_oracle": "Handwritten transition table and external operation/release ledger, independent of provider scheduling and exceptions.",
+      "faults": [
+        "Alias escapes protected state",
+        "Await interleaving changes invariant",
+        "Channel cancelled after state change",
+        "STM body repeats external effect",
+        "Node partition misclassified as crash"
+      ],
+      "metrics": [
+        "Lost/duplicated operations",
+        "Invariant violations",
+        "Unreleased resources",
+        "Queue/producer retention",
+        "Recovery delay and retry count"
+      ],
+      "falsifier": "Any duplicate committed external effect, escaped-state race or claimed completed recovery with lost resource rejects promotion; thread/actor syntax alone is insufficient.",
+      "trigger": "A concrete consumer need and separately authorized provider execution, not automatic adoption."
+    },
+    {
+      "consumer": "LOG/M6 recovery and B8 derived-state repair",
+      "baseline": "Explicit operation IDs, append-only outcome log, versioned store migration and full rebuild from authoritative input.",
+      "alternative": "Temporal admission/history, Pekko supervision and SwiftData/Room migration versus explicit retry/state machine; KSP/SwiftPM incremental rebuild versus clean build.",
+      "independent_oracle": "Independent replay of outcome IDs and values plus clean-build bytes; migration data checked independently of schema validator.",
+      "faults": [
+        "Repeated ID under changed reuse policy",
+        "Crash between side effect and recorded completion",
+        "Incompatible history branch",
+        "Missing migration path",
+        "Destructive fallback",
+        "Omitted generator dependency"
+      ],
+      "metrics": [
+        "Duplicate outcomes",
+        "Unreplayable histories",
+        "Lost migrated values",
+        "Stale outputs",
+        "Trusted service/storage footprint"
+      ],
+      "falsifier": "History replay that changes an outcome, a migration that passes schema checks but loses required data, or incremental output differing from clean rebuild blocks adoption.",
+      "trigger": "Only where a named existing consumer needs restart/migration/freshness; no general self-stabilization or distributed-cut credit."
+    },
+    {
+      "consumer": "B4/B9/FORGE staged tooling and authority",
+      "baseline": "Generate ordinary source then compile under explicit host allowlist; literal expected output and forbidden-operation table.",
+      "alternative": "SwiftSyntax macro/typed Foundation Expression and Kotlin KSP/KotlinPoet source generation; interpreter host/diagnostic tools remain separate.",
+      "independent_oracle": "Handwritten expected bindings/shape, independent compiler diagnostics and OS-observed allowed/forbidden actions.",
+      "faults": [
+        "Same-name nested binding capture",
+        "Cross-stage missing binding",
+        "Infinite work inside one nonrecursive macro",
+        "Larger reused worker heap",
+        "Undeclared file/network/process access",
+        "Custom mirror omits data",
+        "TODO reached",
+        "Missing optimized/async frames"
+      ],
+      "metrics": [
+        "Binding/shape mismatches",
+        "False acceptance",
+        "Peak heap/time",
+        "Unauthorized actions",
+        "Context completeness",
+        "Generated code repair scope"
+      ],
+      "falsifier": "Any forbidden host action or accepted incorrectly bound generated program rejects the candidate; shorter syntax and successful type checking do not prove authority or semantic equivalence.",
+      "trigger": "Pinned provider/host and explicit B9/FORGE task before new execution; unresolved mechanisms stay open."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-019.json",
+      "sha256": "c277f524d440b9941e7339fd11c51e5bf372110c6fe4a71a0f455a7ae54ddd1e"
+    },
+    "canonicalization": "Baseline019 includes every expanded non-ids claim field, including remaining. Recursive ordinal-key compact UTF-8 JSON SHA256, arrays ordered. All 499 outside cells, 274 original source objects/order and captured metadata match; baseline unchanged.",
+    "owners": {
+      "swift": {
+        "baseline_ids_match": true,
+        "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+        "old_sources": 132,
+        "ids_match": true,
+        "sources_sha256": "44a9ee9587326b1be5059bda5626465b164cd1b8e4fbcefc57295c12ac8140dd",
+        "outside_sha256": "a1e1f962cb4fab649067fbf8252ed669834a8d7c8a8e353c097630c572ed2297",
+        "metadata_match": true,
+        "sha256": "551968aa74dd5a7b40e18be09bd0bc8d45b14b6926f9e9bbca3db34fe56e8dce",
+        "count": 33,
+        "bad_refs": [],
+        "before_sha256": "9b686aea93ad38365b28ed119a049bacd826eb3b4b8630562cbdef83fd19e15e",
+        "source_order_match": true,
+        "outside_match": true,
+        "sources_match": true,
+        "outside_count": 250
+      },
+      "kotlin": {
+        "baseline_ids_match": true,
+        "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+        "old_sources": 142,
+        "ids_match": true,
+        "sources_sha256": "b83aad88826f45fe9315fabb2f9cd2edaf74c8c4afe2fdbf33c996a7422a69bc",
+        "outside_sha256": "8d12135e630e429cf0cad003a505028c66d555ddcdaa6b6eededf06657582a94",
+        "metadata_match": true,
+        "sha256": "143a181a93d73fc4570e6c6e7609c78720d5e8da47b029961f3397d1f5774581",
+        "count": 33,
+        "bad_refs": [],
+        "before_sha256": "5cfbd5bc6bef67b6faa90a787c2f907c9ceea1054490cb6bf5b6ec0306ed24db",
+        "source_order_match": true,
+        "outside_match": true,
+        "sources_match": true,
+        "outside_count": 249
+      }
+    }
+  },
+  "checks_performed": [
+    "Initial owner and baseline byte hashes matched before edits.",
+    "All66 exact IDs, no duplicates and all referenced source IDs resolve.",
+    "Read-only full-field outside/source-order/metadata digest replay passes.",
+    "Existing bundled Python -B tools/language_matrix.py --summary returned exit0; only structural admission, not generated freshness or source truth.",
+    "Final selected owner parsing and source/baseline readback; no runtime/compiler behavioral execution."
+  ],
+  "peer_review": {
+    "status": "pending",
+    "reviewer": "campaign_c_cpp_control_005",
+    "author_may_accept": false
+  },
+  "input_sha256": {
+    "research/language-matrix/details/swift.json": "551968aa74dd5a7b40e18be09bd0bc8d45b14b6926f9e9bbca3db34fe56e8dce",
+    "research/language-matrix/details/kotlin.json": "143a181a93d73fc4570e6c6e7609c78720d5e8da47b029961f3397d1f5774581"
+  }
+}

@@ -1,0 +1,98 @@
+PROCESS-018 callable screening witnesses, 2026-09-29
+Frozen fixture SHA256: 82f1e269c862f1d4d3c3880476b2b3a2000e2a14deae7e2f07cb88074a1faad7
+Pre-execution preregistration SHA256 (before appending results): edcee5cee4a56d394721a0eec0d2fad02934f5d1d9f4c9ecf533239e5dd4c8e9
+Compiler: rustc 1.96.0 ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96, LLVM 22.1.2, Windows/MSVC x86_64, edition 2024.
+All four compiler invocations and two test runs retained below. No fixture repair/retry.
+Monitoring limitation: sampled_peak_bytes observes the launched process, not every descendant of the rustup shim. Zero means no live sample, not zero memory. This is not a qualified peak-memory or hard aggregate-memory bound; no memory-efficiency conclusion is drawn. All observed elapsed times remained under the frozen limits.
+These are Rust semantic witnesses and negative controls, not ANVL implementation TDD or comparative performance evidence.
+
+{
+  "program": "C:\\Users\\Wilson\\.cargo\\bin\\rustc.exe",
+  "arguments": [
+    "--edition=2024",
+    "--test",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs",
+    "-o",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\process-018\\callable-9567f4eed71e43c9b84e399e34bdbe6c\\ordinary.exe"
+  ],
+  "exit": 0,
+  "elapsed_ms": 938,
+  "sampled_peak_bytes": 30773248,
+  "stdout": "",
+  "stderr": ""
+}
+{
+  "program": "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\process-018\\callable-9567f4eed71e43c9b84e399e34bdbe6c\\ordinary.exe",
+  "arguments": [
+    "--test-threads=1"
+  ],
+  "exit": 0,
+  "elapsed_ms": 132,
+  "sampled_peak_bytes": 0,
+  "stdout": "\nrunning 6 tests\ntest absent_map_skips_body_but_drops_owned_capture ... ok\ntest first_error_leaves_remainder_unvisited ... ok\ntest independent_pull_streams_can_advance_in_lockstep ... ok\ntest lazy_inspection_runs_only_for_taken_prefix ... ok\ntest owning_move_closure_can_satisfy_reusable_fn ... ok\ntest present_map_runs_once_and_releases_owned_capture ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "stderr": ""
+}
+{
+  "program": "C:\\Users\\Wilson\\.cargo\\bin\\rustc.exe",
+  "arguments": [
+    "--edition=2024",
+    "--test",
+    "--cfg",
+    "wrong_exactly_once",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs",
+    "-o",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\process-018\\callable-9567f4eed71e43c9b84e399e34bdbe6c\\wrong-count.exe"
+  ],
+  "exit": 0,
+  "elapsed_ms": 247,
+  "sampled_peak_bytes": 30769152,
+  "stdout": "",
+  "stderr": ""
+}
+{
+  "program": "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\process-018\\callable-9567f4eed71e43c9b84e399e34bdbe6c\\wrong-count.exe",
+  "arguments": [
+    "--test-threads=1"
+  ],
+  "exit": 101,
+  "elapsed_ms": 193,
+  "sampled_peak_bytes": 0,
+  "stdout": "\nrunning 6 tests\ntest absent_map_skips_body_but_drops_owned_capture ... FAILED\ntest first_error_leaves_remainder_unvisited ... ok\ntest independent_pull_streams_can_advance_in_lockstep ... ok\ntest lazy_inspection_runs_only_for_taken_prefix ... ok\ntest owning_move_closure_can_satisfy_reusable_fn ... ok\ntest present_map_runs_once_and_releases_owned_capture ... ok\n\nfailures:\n\n---- absent_map_skips_body_but_drops_owned_capture stdout ----\n\nthread 'absent_map_skips_body_but_drops_owned_capture' (26184) panicked at C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs:26:5:\nassertion `left == right` failed\n  left: 0\n right: 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    absent_map_skips_body_but_drops_owned_capture\n\ntest result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "stderr": ""
+}
+{
+  "program": "C:\\Users\\Wilson\\.cargo\\bin\\rustc.exe",
+  "arguments": [
+    "--edition=2024",
+    "--test",
+    "--cfg",
+    "reject_twice",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs",
+    "-o",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\process-018\\callable-9567f4eed71e43c9b84e399e34bdbe6c\\reject_twice.exe"
+  ],
+  "exit": 1,
+  "elapsed_ms": 121,
+  "sampled_peak_bytes": 30887936,
+  "stdout": "",
+  "stderr": "error[E0382]: use of moved value: `f`\n  --> C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs:86:5\n   |\n84 | fn consuming_twice(f: impl FnOnce()) {\n   |                    - move occurs because `f` has type `impl FnOnce()`, which does not implement the `Copy` trait\n85 |     f();\n   |     --- `f` moved due to this call\n86 |     f();\n   |     ^ value used here after move\n   |\nnote: `FnOnce` closures can only be called once\n  --> C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs:84:28\n   |\n84 | fn consuming_twice(f: impl FnOnce()) {\n   |                            ^^^^^^^^ `impl FnOnce()` is made to be an `FnOnce` closure here\n85 |     f();\n   |     --- this value implements `FnOnce`, which causes it to be moved when called\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+}
+{
+  "program": "C:\\Users\\Wilson\\.cargo\\bin\\rustc.exe",
+  "arguments": [
+    "--edition=2024",
+    "--test",
+    "--cfg",
+    "reject_escape",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs",
+    "-o",
+    "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\process-018\\callable-9567f4eed71e43c9b84e399e34bdbe6c\\reject_escape.exe"
+  ],
+  "exit": 1,
+  "elapsed_ms": 113,
+  "sampled_peak_bytes": 30601216,
+  "stdout": "",
+  "stderr": "error[E0373]: closure may outlive the current function, but it borrows `text`, which is owned by the current function\n  --> C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs:92:5\n   |\n92 |     || text.len()\n   |     ^^ ---- `text` is borrowed here\n   |     |\n   |     may outlive borrowed value `text`\n   |\nnote: closure is returned here\n  --> C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-018\\callable-witnesses.rs:92:5\n   |\n92 |     || text.len()\n   |     ^^^^^^^^^^^^^\nhelp: to force the closure to take ownership of `text` (and any other referenced variables), use the `move` keyword\n   |\n92 |     move || text.len()\n   |     ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0373`.\n"
+}
+PASS: six runtime witnesses, one false invocation oracle rejected, two compile controls rejected.
+

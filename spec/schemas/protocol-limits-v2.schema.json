@@ -1,0 +1,76 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-protocol-limits/2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "max_applied_transactions": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_diagnostics": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_documents": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_edits": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_header_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_json_depth": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_json_items": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_message_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_nodes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_operations": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_response_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_retained_cancellations": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "max_source_bytes": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "max_header_bytes",
+    "max_message_bytes",
+    "max_json_depth",
+    "max_json_items",
+    "max_documents",
+    "max_source_bytes",
+    "max_edits",
+    "max_response_bytes",
+    "max_operations",
+    "max_nodes",
+    "max_diagnostics",
+    "max_retained_cancellations",
+    "max_applied_transactions"
+  ],
+  "title": "anvl-protocol-limits",
+  "type": "object"
+}

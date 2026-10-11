@@ -1,0 +1,63 @@
+{
+  "task_id": "DELIVERY-005",
+  "status": "complete_at_bounded_delivery_scope",
+  "final_validation": {
+    "record_check": "target/delivery-closure-001/final-record-validation-2.log",
+    "record_check_sha256": "b768a29c26d5f66347e337e8f4cacb6e69dcbd4bafeaa163c485c8bd0582a344",
+    "record_check_exit_code": 0,
+    "clippy_log": "target/delivery-closure-001/final-clippy.log",
+    "clippy_sha256": "64cf5e60f5604cefa6ce164d7a2fe6c59e3c31304b2b54c3270011703bb362b5",
+    "clippy_exit_code": 0
+  },
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "authority": "sha256:4b6aaac41c760a54dbd5135420a40f15d982009109e4643e178a4e07fddc7728",
+  "acceptance_audit_and_handoff": "closure-audit.md",
+  "recovery_audit": "../recovery-closure-001/acceptance-audit.md",
+  "measurements": ["retention-memory-results.json", "applied-memory-results.json", "source-comparison-results.json", "../agent-workflow-closure-001/pilot-results.json"],
+  "full_gate": {
+    "command": "pwsh -NoProfile -File scripts/check.ps1",
+    "environment": "Windows; ANVL_NATIVE_PROBE_PYTHON=C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "log": "target/recovery-closure-001/integration-gate-042-6.log",
+    "sha256": "3fa6bc45e257aefeb149d2f4a9b7ff3a822bf23fb85d6d245577e91a4aa59c11",
+    "exit_code": 0,
+    "scope": "Full gate passed. Final additive committed-source test, wire instrumentation and closure records are qualified separately below; no later production change. RecordedEvidenceOnly stages validate historical evidence, not new external hardware execution."
+  },
+  "final_service_replay": {
+    "tests_per_environment": 35,
+    "ignored_per_environment": 3,
+    "windows_log": "target/delivery-closure-001/final-service-windows.log",
+    "windows_sha256": "4366e148593a976db6783029bbb834abf6ee6a86780183ad443274d736dbcfa2",
+    "ubuntu_log": "target/delivery-closure-001/final-service-ubuntu.log",
+    "ubuntu_sha256": "06905ff13f67b83e5924d7b8159b9a8cb063864a1d3fbae8853eea6520f47f35",
+    "exit_codes": [0, 0]
+  },
+  "workflow_bytes": {
+    "sessions": 5,
+    "input_bytes": 74907,
+    "output_bytes": 229766,
+    "scope": "Actual framed service bytes for proposal preparation, validation and inspection, unauthenticated rejection, authorized apply and inspection, and replay controls. Includes repeated initialization, negative controls and full parse projections; not a minimum client workflow or participant token cost.",
+    "cross_environment": "All five per-session input/output sizes and SHA-256 hashes match exactly. Raw values retained in final service logs."
+  },
+  "committed_artifact": {
+    "source": "telemetry-change.anvl",
+    "source_bytes": 479,
+    "source_sha256": "ea37f0e789978870608786ee751214aded7bb5d1b53a3959440047cad5c1d288",
+    "component_bytes": 1347,
+    "core_bytes": 711,
+    "directory": "target/delivery-closure-001/committed-component-1",
+    "component_sha256": "343a8eac20e93b58cc547d3b3c14603227a46b744e8707b544914de95910f320",
+    "cli_check": "anvl run SOURCE 0 10 100 true true returned 5, exit 0",
+    "engine_observations_per_environment": 2744,
+    "windows_log": "target/delivery-closure-001/committed-engines-windows-1.log",
+    "windows_sha256": "91f0155ff185c936ab1dd0ca69a9f310e6e07b7a4a11e7f48486b595d5e0d83c",
+    "ubuntu_log": "target/delivery-closure-001/committed-engines-ubuntu-1.log",
+    "ubuntu_sha256": "611452d8d17aff16194e611fa12b27b69b954486c30c610247bd4fdaae7262b5",
+    "exit_codes": [0, 0],
+    "scope": "These logs also rerun original telemetry and equivalent variants. Exact edited-source hash is asserted against the service-committed snapshot; semantic Core executes in both engines, Component metadata is admitted."
+  },
+  "decisions": ["Retain readable source baseline", "Retain provisional configurable 4096/65536 caps", "Retain C0 and all frozen study scores", "Keep Decision 0044 direct-LLVM sequence and RELEASE-001 unchanged"],
+  "unavailable": ["Provider participant token totals and billing", "Identified offline tokenizer/vocabulary in configured runtime", "Isolated compiler and guest-runtime timing", "Population productivity, independent audit, certification and production readiness"],
+  "remaining": [],
+  "commit_or_push": false
+}

@@ -1,0 +1,65 @@
+{
+  "by_domain": [
+    {
+      "covered_rule_count": 16,
+      "domain": "agent_protocol",
+      "rule_count": 16
+    },
+    {
+      "covered_rule_count": 14,
+      "domain": "authority",
+      "rule_count": 14
+    },
+    {
+      "covered_rule_count": 6,
+      "domain": "bootstrap",
+      "rule_count": 6
+    },
+    {
+      "covered_rule_count": 40,
+      "domain": "dynamic_semantics",
+      "rule_count": 40
+    },
+    {
+      "covered_rule_count": 56,
+      "domain": "ecosystem",
+      "rule_count": 56
+    },
+    {
+      "covered_rule_count": 68,
+      "domain": "governance",
+      "rule_count": 68
+    },
+    {
+      "covered_rule_count": 15,
+      "domain": "platform",
+      "rule_count": 15
+    },
+    {
+      "covered_rule_count": 16,
+      "domain": "representation",
+      "rule_count": 16
+    },
+    {
+      "covered_rule_count": 47,
+      "domain": "static_semantics",
+      "rule_count": 47
+    },
+    {
+      "covered_rule_count": 33,
+      "domain": "syntax",
+      "rule_count": 33
+    }
+  ],
+  "covered_rule_count": 311,
+  "duplicate_obligation_ids": [],
+  "obligation_count": 311,
+  "obligation_set_hash": "sha256:42f47453cf5ba1676fe568147595e8ed8bf9ac974a4ee5b57c2a3406d58c2cc7",
+  "orphan_obligation_ids": [],
+  "registration_complete": true,
+  "rule_count": 311,
+  "rule_set_hash": "sha256:6b4a5ba152950fd98cae701388d9ac8ab4625eb5369da94f666f1c39bc6d8a7b",
+  "schema": "anvl-rule-coverage/0.4.1",
+  "stale_obligation_ids": [],
+  "uncovered_rule_ids": []
+}

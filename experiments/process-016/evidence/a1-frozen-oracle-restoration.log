@@ -1,0 +1,8 @@
+M1E-004 frozen oracle pilot is preserved but not replayed against a later compiler binary.
+M1E-004 frozen scorer differs from the current compiler; immutable scored evidence is validated without rebinding or rescoring.
+M1E-004 exact bootstrap tests passed: exact endpoints, symmetry, deterministic replay, seed-free execution, and invalid-input rejection.
+M1E-004 frozen launcher fixtures are preserved but not replayed against a later compiler binary.
+Current protocol 0.4.2 MCP tests passed: common opaque hidden feedback, condition tool separation, checked analysis, compact verified handles, host-only approval, atomic apply/replay, and minimized audit.
+M1E-004 frozen batch-controller fixtures are preserved but not replayed against a later compiler binary.
+M1E-004 scored analysis tests passed: exact accounting, paired effects, condition and stratum disclosure, deterministic replay, and tamper rejection.
+M1E-004 verified: 100 tasks, 46 sources, 65 gold validations, 195 killed mutations, and 240 scheduled cells accounted as 239 scored plus one preregistered missing cell; owner status approved, recommendation=retain_C0.

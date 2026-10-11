@@ -1,0 +1,529 @@
+{
+  "id": "swift-kotlin-errors-effects-async-review-018",
+  "campaign": "PROCESS-018 comparative research",
+  "checkpoint": "018",
+  "status": "author_frozen_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 23:09:33 UTC",
+  "author_content_frozen_at_utc": "2026-10-03 23:17:55 UTC",
+  "admission_completed_at_utc": "2026-10-03 23:20:48 UTC",
+  "timing": {
+    "research_and_owner_edit_seconds": 502,
+    "admission_and_preservation_seconds": 173,
+    "total_author_through_admission_seconds": 675,
+    "receipt_finalization_seconds": 130,
+    "basis": "Observed UTC wall intervals. Includes failed routes, selected readbacks and preservation investigation; no speed or runtime claim."
+  },
+  "scope": {
+    "languages": [
+      "swift",
+      "kotlin"
+    ],
+    "families": [
+      "F23",
+      "F24",
+      "F25"
+    ],
+    "exact_question_ids": [
+      "F23.checked_exceptions",
+      "F23.conditions_restarts",
+      "F23.error_causes",
+      "F23.error_propagation",
+      "F23.exceptions",
+      "F23.option",
+      "F23.panic_abort",
+      "F23.result",
+      "F24.capabilities",
+      "F24.contracts",
+      "F24.effect_handlers",
+      "F24.effect_polymorphism",
+      "F24.effect_types",
+      "F24.formal_verification",
+      "F24.information_flow",
+      "F24.invariants",
+      "F24.purity",
+      "F25.async_await",
+      "F25.async_context",
+      "F25.backpressure",
+      "F25.cancellation",
+      "F25.coroutines",
+      "F25.deadlines",
+      "F25.futures",
+      "F25.structured_tasks"
+    ],
+    "questions_per_language": 25,
+    "total_question_language_pairs": 50,
+    "scope_confirmation": "Both original byte hashes and exact 25-question scope matched immutable018 before editing. Existing accepted Swift/Kotlin scopes end at F22; selected prior receipt scopes were read and intersection is empty.",
+    "partition": {
+      "new_classifications": 33,
+      "new_explicit_classifications": 33,
+      "new_investigated_unknowns": 4,
+      "inherited_classifications_revalidated": 13,
+      "prior_unknown_resolutions": 0,
+      "inherited_label_corrections": 3
+    },
+    "per_language": {
+      "swift": {
+        "questions": 25,
+        "partition": {
+          "new_classified_ids": [
+            "F23.checked_exceptions",
+            "F23.conditions_restarts",
+            "F23.error_causes",
+            "F23.panic_abort",
+            "F23.result",
+            "F24.capabilities",
+            "F24.effect_handlers",
+            "F24.effect_polymorphism",
+            "F24.effect_types",
+            "F24.information_flow",
+            "F24.invariants",
+            "F25.async_context",
+            "F25.backpressure",
+            "F25.coroutines",
+            "F25.deadlines",
+            "F25.futures"
+          ],
+          "new_unknown_ids": [
+            "F24.formal_verification",
+            "F24.purity"
+          ],
+          "inherited_classified_ids": [
+            "F23.error_propagation",
+            "F23.exceptions",
+            "F23.option",
+            "F24.contracts",
+            "F25.async_await",
+            "F25.cancellation",
+            "F25.structured_tasks"
+          ],
+          "unknown_resolution_ids": [],
+          "inherited_label_corrections": []
+        },
+        "distinct_cited_ids": [
+          "D100",
+          "D11",
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D130",
+          "D131",
+          "D132",
+          "D59",
+          "D71",
+          "S1",
+          "S3",
+          "S9"
+        ],
+        "distinct_cited_urls": 18,
+        "reused_ids": [
+          "D100",
+          "D11",
+          "D59",
+          "D71",
+          "S1",
+          "S3",
+          "S9"
+        ],
+        "appended_ids": [
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D130",
+          "D131",
+          "D132"
+        ]
+      },
+      "kotlin": {
+        "questions": 25,
+        "partition": {
+          "new_classified_ids": [
+            "F23.checked_exceptions",
+            "F23.error_causes",
+            "F23.error_propagation",
+            "F23.option",
+            "F23.panic_abort",
+            "F23.result",
+            "F24.capabilities",
+            "F24.effect_handlers",
+            "F24.effect_polymorphism",
+            "F24.effect_types",
+            "F24.formal_verification",
+            "F24.information_flow",
+            "F24.invariants",
+            "F25.async_context",
+            "F25.backpressure",
+            "F25.coroutines",
+            "F25.futures"
+          ],
+          "new_unknown_ids": [
+            "F23.conditions_restarts",
+            "F24.purity"
+          ],
+          "inherited_classified_ids": [
+            "F23.exceptions",
+            "F24.contracts",
+            "F25.async_await",
+            "F25.cancellation",
+            "F25.deadlines",
+            "F25.structured_tasks"
+          ],
+          "unknown_resolution_ids": [],
+          "inherited_label_corrections": [
+            {
+              "id": "F25.cancellation",
+              "before": "third_party",
+              "after": "partial"
+            },
+            {
+              "id": "F25.deadlines",
+              "before": "third_party",
+              "after": "partial"
+            },
+            {
+              "id": "F25.structured_tasks",
+              "before": "third_party",
+              "after": "partial"
+            }
+          ]
+        },
+        "distinct_cited_ids": [
+          "D112",
+          "D13",
+          "D130",
+          "D131",
+          "D132",
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D140",
+          "D141",
+          "D142",
+          "D76",
+          "D95",
+          "S10",
+          "S2",
+          "S6"
+        ],
+        "distinct_cited_urls": 20,
+        "reused_ids": [
+          "D112",
+          "D13",
+          "D76",
+          "D95",
+          "S10",
+          "S2",
+          "S6"
+        ],
+        "appended_ids": [
+          "D130",
+          "D131",
+          "D132",
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D140",
+          "D141",
+          "D142"
+        ]
+      }
+    },
+    "inherited_correction": "Kotlin F25 cancellation/deadlines/structured_tasks retain their mechanism but third_party becomes partial: kotlinx.coroutines is separately supplied first-party, per the current README boundary. No new review/classification credit for these inherited cells.",
+    "excluded_actions": "No language runtime/compiler/test/benchmark/install, generator write, shared owner/ledger/authority/adoption change, commit/push or renewed ANVL audit."
+  },
+  "versions_and_layers": [
+    "Swift rolling book main; implemented evolution scopes Swift 3 NSError bridge, 5.0 Result, 5.5 structured tasks/continuations/task locals, 5.7 clocks, 6.0 typed throws. Later proposal-only extensions and full 6.0 closure-inference claims are excluded.",
+    "Foundation is separated from the language; Swift System and Async Algorithms are external first-party packages. Rolling provider source/doc snapshots were inspected, not installed-release or target-qualified.",
+    "Kotlin formal coroutine specification 1.9-rfc+0.1, rolling guide/context parameters, stdlib API labeled 2.4 and kotlinx.coroutines API 1.11.0 are distinct inputs. JVM ThreadLocal and JVM/Native process exit have explicit target limits.",
+    "Arrow, Kotlin Effects and Swift Effect are external providers; prototype/readme witnesses do not qualify current release compatibility. SnaKt documents Kotlin/JVM 2.3.0 with 0.1.0-SNAPSHOT plugin, Viper and Z3 4.8.7; no installation or proof run.",
+    "CodeQL's optional source/sink flow models are tooling, not intrinsic information-flow security. Mutable context, foreign calls, assumptions, unsafe APIs and ambient authority retain independent obligations."
+  ],
+  "source_accounting": {
+    "distinct_cited_primary_urls": 38,
+    "swift_cited_urls": 18,
+    "kotlin_cited_urls": 20,
+    "appended_source_definitions": 24,
+    "reused_existing_source_ids": 14,
+    "inspected_depth": "Selected relevant primary sections/examples for all 38 cited URLs, not full repositories/books or all linked papers. Source definitions record exact sections and limitations; failed views do not count as inspected contents.",
+    "selected_non_cited_routes": [
+      "Swift OptimizationTips was searched for effect checks but had no relevant effect attribute section; the primary UnderscoredAttributes route supplied the actual unchecked contract.",
+      "Apple RecoverableError API and CodeQL Swift API index were routing/cross-check aids; retained main citations are the concrete SE-0112 bridge and CodeQL query guide."
+    ],
+    "groups": [
+      {
+        "ids": [
+          "F23.checked_exceptions",
+          "F23.error_propagation",
+          "F23.exceptions",
+          "F23.option",
+          "F23.panic_abort",
+          "F23.result",
+          "F23.error_causes",
+          "F23.conditions_restarts"
+        ],
+        "sections": "Swift SE-0413 thrown-type/rethrows rules, SE-0235 enum/composition, SE-0112 cause/RecoveryAttempter; Kotlin exceptions/Result/Arrow bind/recover/Flow.retry and nullable guide.",
+        "challenge": "A checked failure family is not an all-effect set. Swift transfer need not use exception-stack unwinding. Error wrappers can discard causes; abort/trap is not recoverable throw. Selection of a recovery callback is narrower than preserved-stack restarts; Kotlin's retry/recover/Read-handler routes do not establish a failure-site restart protocol."
+      },
+      {
+        "ids": [
+          "F24.capabilities",
+          "F24.contracts",
+          "F24.effect_handlers",
+          "F24.effect_polymorphism",
+          "F24.effect_types"
+        ],
+        "sections": "Swift System open/write implementation, context UserService construction, Swift Effect echo/TestHandler and Kotlin Effects Read/resume, typed-throws and Kotlin suspension-colouring/inline exception, contract API.",
+        "challenge": "Concrete descriptor/service values gate one access path without removing ambient authority. Provider handler examples establish only their actual resumption model; signatures, macros and optimizer annotations do not prove purity, effect completeness or safety."
+      },
+      {
+        "ids": [
+          "F24.formal_verification",
+          "F24.information_flow",
+          "F24.invariants",
+          "F24.purity"
+        ],
+        "sections": "SnaKt README/specification targets and pre/post/loop obligations; Swift compiler architecture; CodeQL source/sink examples; Swift failable Animal initializer; Arrow variable invariant example; underscored effects.",
+        "challenge": "Verification is conditional on selected targets, translation, assumptions and solver; invalid assumptions or skipped code are not proofs. CodeQL modeled explicit flows do not imply noninterference. A checked constructor or loop is not universal component invariance."
+      },
+      {
+        "ids": [
+          "F25.async_await",
+          "F25.async_context",
+          "F25.backpressure",
+          "F25.cancellation",
+          "F25.coroutines",
+          "F25.deadlines",
+          "F25.futures",
+          "F25.structured_tasks"
+        ],
+        "sections": "Swift book/SE-0304 child joining versus Task handles, SE-0311 local inheritance, SE-0300 continuation misuse, SE-0329 waiting, AsyncChannel; Kotlin CPS/state machine and CoroutineContext, Channel/Deferred/coroutineScope/withTimeout, JVM context adapter and cancellation cleanup.",
+        "challenge": "Future does not imply structure, suspension does not imply parallelism, timeout does not preempt blocking work, channel cancellation can follow a state change, bounded queue does not bound producer count. Dropped continuations and acquire-before-delivery races retain resources; cancellation is not rollback."
+      }
+    ]
+  },
+  "unknown_investigations": [
+    {
+      "language": "swift",
+      "id": "F24.formal_verification",
+      "attempted_routes": [
+        "Primary compiler architecture: semantic checks/SIL transformations are not a user-property proof contract.",
+        "Primary CodeQL Swift source/sink query model is analysis, not a concrete Swift semantics/proof kernel.",
+        "Bounded Swift formal-verification and Swift Viper-provider searches did not produce an inspected usable model; stopped broad searching rather than asserting absence."
+      ],
+      "consequence": "B9 cannot count Swift syntax/type checking or taint results as an independent semantic proof oracle.",
+      "next_useful_check": "At a proof consumer, inspect a named verifier's supported Swift subset, arithmetic/heap model, trusted translation and one accepted/rejected obligation."
+    },
+    {
+      "language": "swift",
+      "id": "F24.purity",
+      "attempted_routes": [
+        "Typed throws/concurrency rules check failure or suspension/isolation dimensions, not all side effects.",
+        "OptimizationTips route was nonresponsive to effect-checking question; primary UnderscoredAttributes documents optimizer assumptions and undefined behavior on violation."
+      ],
+      "consequence": "B9 cannot eliminate/reorder an application call based on an unproved purity annotation.",
+      "next_useful_check": "Inspect a concrete enforcing checker, including diagnostic for hidden global write/FFI and all admitted escape hatches."
+    },
+    {
+      "language": "kotlin",
+      "id": "F23.conditions_restarts",
+      "attempted_routes": [
+        "kotlinx Flow.retry re-collects upstream, excluding cancellation/downstream errors.",
+        "Arrow recover replaces a logical failure after aborting its computation.",
+        "Kotlin Effects provides a real Read/resume example, but not an inspected failure-site retry/use-value recovery construction."
+      ],
+      "consequence": "LOG recovery must preserve explicit retry/idempotency state rather than assuming resumable error handling.",
+      "next_useful_check": "Inspect a provider's failure-site recovery menu with handler-chosen retry/use-value and observed cleanup/duplicate-effect contract."
+    },
+    {
+      "language": "kotlin",
+      "id": "F24.purity",
+      "attempted_routes": [
+        "kotlin.contracts invocation/return effects do not enumerate arbitrary effects.",
+        "Arrow Analysis supports checked mutable-variable invariants, not an inspected purity barrier.",
+        "SnaKt specifications establish selected functional obligations, but the reviewed sections do not establish a general effect-free function checker."
+      ],
+      "consequence": "B9 cannot use an ordinary function type or contract as a proof that I/O/global mutation is absent.",
+      "next_useful_check": "Identify a provider with explicit purity/effect rules and forbidden-I/O/foreign-call negative examples under a pinned toolchain."
+    }
+  ],
+  "route_limits": [
+    "Raw SnaKt README fetch failed; repository-rendered README plus raw SPECIFICATIONS succeeded.",
+    "Raw Swift Async Algorithms channel route failed; repository-rendered channel design succeeded.",
+    "Raw Swift Effect/Kotlin Effects README routes failed; rendered READMEs supplied concrete examples. Swift package and Kotlin build/example views failed or lacked contents; current compiler/package compatibility remains unqualified, not inferred.",
+    "No tool install, runtime retry or broad substitute search was used to turn access failures into support or absence. Optional provider availability is documentary, not admission.",
+    "Initial owner read was too large and truncated; selected original scoped fields, source routes, records and baseline fields were then read successfully."
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "B3/B6 and LOG error/recovery boundaries",
+      "baseline": "Existing explicit result/error tags, sequential retry state and explicit cleanup log.",
+      "alternative": "Swift typed throws/Result and selected Foundation recovery callbacks versus Kotlin Result/Arrow typed errors; retain explicit retry state as control.",
+      "independent_oracle": "Handwritten outcome/cause/retry table checks final value, causal chain, exact number of external actions and cleanup order independently of exception syntax.",
+      "faults": [
+        "Malformed input",
+        "Wrapped cause omitted",
+        "Handler chooses alternate value",
+        "Retry after externally committed action",
+        "Cancellation caught as ordinary error"
+      ],
+      "metrics": [
+        "Incorrect outcome/cause count",
+        "Duplicated actions",
+        "Released/acquired resource mismatch",
+        "Retained error/callback objects"
+      ],
+      "falsifier": "Any changed final result, repeated non-idempotent action or lost resource rejects the candidate even if syntax is shorter.",
+      "trigger": "Only when LOG needs a new failure boundary; no adoption or execution authorized by this receipt."
+    },
+    {
+      "consumer": "B4/B9 effect/authority and verification comparison",
+      "baseline": "Explicit operation interfaces and runtime preconditions, with independent allowed-operation trace.",
+      "alternative": "Typed throw/suspend dimensions and concrete descriptor/service values versus optional handlers/CodeQL/SnaKt; keep ambient APIs and proof assumptions visible.",
+      "independent_oracle": "Allowed/forbidden trace table plus small manually specified state invariant; proof results cross-checked against seeded violating cases.",
+      "faults": [
+        "Hidden file write in supposedly pure function",
+        "Forged/aliased descriptor",
+        "Unmodeled FFI",
+        "Wrong contract assumption",
+        "Skipped verification target",
+        "Secret reaching configured sink"
+      ],
+      "metrics": [
+        "Missed violations/false positives",
+        "Trusted model and dependency size",
+        "Verification time/memory under a fixed budget",
+        "Repair changes outside the allowed operation set"
+      ],
+      "falsifier": "Acceptance of a seeded prohibited action or an assumption-dependent proof presented as unconditional blocks promotion.",
+      "trigger": "A concrete B9/consumer need and separately authorized pinned provider evaluation, not a demand to adopt all effect/proof features."
+    },
+    {
+      "consumer": "B5/B6/M6 async lifecycle and LOG streaming",
+      "baseline": "Sequential owner and fixed-capacity queue with explicit acquire/transfer/release records and manual cancellation checks.",
+      "alternative": "Swift task-group/TaskLocal/AsyncChannel versus Kotlin coroutineScope/context/Channel; unstructured futures and unlimited buffering remain negative controls.",
+      "independent_oracle": "Finite parent/child state table, externally recorded completion/release history and independent delivered-sequence checksum.",
+      "faults": [
+        "Child never observes cancel",
+        "Timeout after acquisition before return",
+        "Double/missing continuation resume",
+        "Consumer stops early",
+        "Cancellation after channel state change",
+        "ThreadLocal mutated across dispatch",
+        "Producer count exceeds queue capacity"
+      ],
+      "metrics": [
+        "Outstanding children after scope",
+        "Maximum queued and producer-held values",
+        "Lost/duplicate deliveries",
+        "Cancel-to-completion and timeout overshoot",
+        "Retained bytes and unreleased resources"
+      ],
+      "falsifier": "A completed structured scope with live child, unbounded retention hidden behind bounded capacity, or treating timed-out work as stopped rejects the design.",
+      "trigger": "Reuse existing B5/B6/M6 consumer protocols before task/stream publication; no new runtime result or rollback guarantee claimed."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-018.json",
+      "sha256": "2d332a1bcfd1605b0a6eec4c75d49547cee3534e4ea0eb308837caaf809f17e2"
+    },
+    "exact_baseline_scope": "018 creator hashes expanded support/note/sources only, despite its broader canonicalization prose. Those 455 outside cell digests replay-match; baseline is immutable and was not refreshed.",
+    "stronger_separate_check": "Read-only in-memory reverse delta removed only appended sources/new scoped claims and restored the original scoped blocks; both exact original owner byte hashes were reproduced. This independently covers all unchanged fields, including the four remaining fields excluded by the selected-field baseline digest. Their separate digests also match.",
+    "canonicalization": "Recursive ordinal-key compact JSON, array order preserved, UTF-8 SHA256. Source objects/order and captured metadata replay against baseline; full-file reverse proof additionally covers otherwise uncaptured content.",
+    "owners": {
+      "swift": {
+        "sources_match": true,
+        "source_order_match": true,
+        "metadata_match": true,
+        "sha256": "9b686aea93ad38365b28ed119a049bacd826eb3b4b8630562cbdef83fd19e15e",
+        "ids_match": true,
+        "old_sources": 121,
+        "outside_count": 229,
+        "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+        "bad_refs": [],
+        "outside_match": true,
+        "sources_sha256": "4b0f51132b21b96830e5ed8512ffcd9a1cdb3920378c77a79b25c258b12d6534",
+        "count": 25,
+        "outside_sha256": "c467c3f82d40c05e1b0c68bcc65daf2ae6298001c0bb0e2fa209530cccb90018",
+        "before_sha256": "d0288fd836f9f59a3252bf0145347d1ed890d45b1f5b7d4fefa00e9a07a2bbc2",
+        "reverse_delta_and_remaining": {
+          "language": "swift",
+          "whole_before_reconstructed_match": true,
+          "remaining_count": 3,
+          "remaining_sha256": "380655b141038acabe16de552a9b005e967c4be758d4f5fea0ea5eb0e9867716",
+          "remaining_match": true,
+          "old_sha256": "d0288fd836f9f59a3252bf0145347d1ed890d45b1f5b7d4fefa00e9a07a2bbc2"
+        }
+      },
+      "kotlin": {
+        "sources_match": true,
+        "source_order_match": true,
+        "metadata_match": true,
+        "sha256": "5cfbd5bc6bef67b6faa90a787c2f907c9ceea1054490cb6bf5b6ec0306ed24db",
+        "ids_match": true,
+        "old_sources": 129,
+        "outside_count": 226,
+        "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+        "bad_refs": [],
+        "outside_match": true,
+        "sources_sha256": "3bcefd027e69c49a3b59d557aed673f1781e15df2f85aaa7fb5b270aad5bb261",
+        "count": 25,
+        "outside_sha256": "56f93092cd586b4a83b05703feb08806a2404df7fecdadc3630281e5ecb08dea",
+        "before_sha256": "7b7c47b29bf14870b5c20cde7ddfaf65ed2edabfc561ae423c4767777bfcba6d",
+        "reverse_delta_and_remaining": {
+          "language": "kotlin",
+          "whole_before_reconstructed_match": true,
+          "remaining_count": 1,
+          "remaining_sha256": "7abb2d88abb06e5b27acae2c77d6f13700f46a178fefec02a69fb0ce47fc564c",
+          "remaining_match": true,
+          "old_sha256": "7b7c47b29bf14870b5c20cde7ddfaf65ed2edabfc561ae423c4767777bfcba6d"
+        }
+      }
+    }
+  },
+  "verification": {
+    "json_and_refs": "Both JSON owners parsed; 25 exact IDs each once; no missing/unknown source reference; all scoped claims read back.",
+    "prior_review_overlap": [],
+    "preservation": "455 outside cells,250 original sources/order,captured metadata and4 remaining fields preserved; full baseline byte hashes reconstructed in memory.",
+    "structural_summary": {
+      "command": "bundled Python -B tools/language_matrix.py --summary",
+      "exit_code": 0,
+      "limits": "Read-only structure only, not generated freshness, source truth, peer acceptance, proof or runtime validation."
+    },
+    "runtime_or_generator_execution": false
+  },
+  "file_hashes": {
+    "research/language-matrix/details/swift.json": "9b686aea93ad38365b28ed119a049bacd826eb3b4b8630562cbdef83fd19e15e",
+    "research/language-matrix/details/kotlin.json": "5cfbd5bc6bef67b6faa90a787c2f907c9ceea1054490cb6bf5b6ec0306ed24db"
+  },
+  "finalization": {
+    "status": "final receipt readback passed; independent peer review pending",
+    "started_at_utc": "2026-10-03 23:20:48 UTC",
+    "ended_at_utc": "2026-10-03 23:22:58 UTC",
+    "elapsed_seconds": 130,
+    "checks": "Receipt JSON, exact 50-pair partition, four unknown logs, source accounting and both final owner hash bindings pass. Handoff/hash readback afterward is not research time."
+  },
+  "peer_review": {
+    "status": "pending",
+    "self_acceptance": false
+  }
+}

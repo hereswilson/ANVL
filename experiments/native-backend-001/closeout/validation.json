@@ -1,0 +1,592 @@
+{
+  "schema": "anvl-native-closeout-validation/1",
+  "task_id": "M3-GATE",
+  "status": "approved_complete",
+  "date": "2026-09-05",
+  "tdd": [
+    {
+      "id": "admission_scoring_owner_boundary",
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/closeout/test_check.py"
+      ],
+      "red": {
+        "exit_code": 1,
+        "artifact": "target/native-backend-001/closeout-red.log",
+        "sha256": "ac3edf61979a935b38db606da9fe6be552a783c41bf7d2ba728b0570ba1c8503",
+        "expected_failure": "C1/C3/C5 implementations missing."
+      },
+      "green": {
+        "exit_code": 0,
+        "artifact": "target/native-backend-001/closeout-green-attempt-1.log",
+        "sha256": "5c191b2dcec2181610992c6c4dab42601c3ed3e2a456613715785f08646c6450"
+      }
+    },
+    {
+      "id": "frozen_comparison_policy",
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/closeout/test_check.py"
+      ],
+      "red": {
+        "exit_code": 1,
+        "artifact": "target/native-backend-001/closeout-policy-red.log",
+        "sha256": "88c9b96e105794faddfe75e1328c792e9a42afe84f8da3c0f467804cab10bbb5",
+        "expected_failure": "Frozen-weight/candidate/evidence policy missing."
+      },
+      "green": {
+        "exit_code": 0,
+        "artifact": "target/native-backend-001/closeout-policy-green.log",
+        "sha256": "495e5b9b8e83fad5da30452e08668a9f55305a15e6547f0b15e12207d5a119c6"
+      }
+    },
+    {
+      "id": "partial_axis_projection_repair",
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/closeout/test_check.py"
+      ],
+      "red": {
+        "exit_code": 1,
+        "artifact": "target/native-backend-001/closeout-projection-red.log",
+        "sha256": "75ae4a4cb0cdc06a0610ed4f0c54df45ff8871e265ef7bfdf5a3203132c3fbca",
+        "expected_failure": "Partial-score caller kept the omitted axis in candidate ratings; strict scorer correctly rejected mismatched axes."
+      },
+      "green": {
+        "exit_code": 0,
+        "artifact": "target/native-backend-001/closeout-projection-green.log",
+        "sha256": "01bfe07150e38268612df0271cb55e59e24405afecba99e2f0c3f0bff2438b92"
+      }
+    },
+    {
+      "id": "package_binding",
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/closeout/test_check.py"
+      ],
+      "red": {
+        "exit_code": 1,
+        "artifact": "target/native-backend-001/closeout-package-red.log",
+        "sha256": "cecd5d39ffc408980294ca215bb27bcf3348fb49b530e407a88846dc61dda6c6",
+        "expected_failure": "Preapproval package exact inventory/hash validation missing."
+      },
+      "green": {
+        "exit_code": 0,
+        "artifact": "target/native-backend-001/closeout-package-green.log",
+        "sha256": "0b75ee531a7515c82cb02e218a1321a30f84773bf9d3e53dd0c4b7b591bc314c"
+      }
+    },
+    {
+      "id": "windows_utf8_status_repair",
+      "argv": [
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-B",
+        "experiments/native-backend-001/closeout/test_check.py"
+      ],
+      "red": {
+        "exit_code": 1,
+        "artifact": "target/native-backend-001/closeout-utf8-red.log",
+        "sha256": "3282404a2dbda740e39803b815d9c1288595ba1e12f7b5db332a97a6e451f532",
+        "expected_failure": "Actual UTF-8 README fails Windows cp1252 default decoding in the new status checker."
+      },
+      "green": {
+        "exit_code": 0,
+        "artifact": "target/native-backend-001/closeout-utf8-green.log",
+        "sha256": "8b244274ee22e3e7a026ef528b915a8ce7a56b865e3595c6248d2174af6d61a3"
+      }
+    },
+    {
+      "id": "strict_launcher_argument_repair",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/check.ps1",
+        "-Python",
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-LocalArtifacts"
+      ],
+      "red": {
+        "exit_code": 2,
+        "artifact": "target/native-backend-001/closeout-windows-artifacts.log",
+        "sha256": "568ba2640af238dda33bfbc3630f4d7d17982dafc4aabaccf6f50cd3635a5289",
+        "expected_failure": "Actual strict launcher splits a scalar-string flag into individual characters; argparse rejects it after unit tests pass."
+      },
+      "green": {
+        "exit_code": 0,
+        "artifact": "target/native-backend-001/closeout-windows-artifacts-green.log",
+        "sha256": "3552c1242b028712655e5cac3257b87bf4cff1bdeebe46a2c051e104b17d17f9"
+      },
+      "regression_scope": "The same real strict CLI command is the governing integration check, not an additional unit-test count."
+    }
+  ],
+  "integration_failure": "The initial comparison generation failed with 'rating axes' after passing eight unit tests. The strict scorer was correct; a dedicated real-comparison regression reproduced it before the caller projected the reduced axis set. No ratings, weights, failed measurements or validators were weakened.",
+  "receipts": [
+    {
+      "artifact": "target/native-backend-001/closeout-admission-attempt-1.log",
+      "sha256": "a5bd184526bfa34e6d2280811908027e9cbe2a461ef261f959733f24799b53ae",
+      "exit_code": 0
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-comparison.log",
+      "sha256": "880a513458eea7d362fa6cca1868c27fde88004acbf89658a7d181f4641c7200",
+      "exit_code": 0
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-linux-final.log",
+      "sha256": "0c5e430fe0044b3534b1f3f06d5b909318bce6ddae915e13ba279106f22b63c5",
+      "exit_code": 0,
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/closeout/test_check.py && python3 -B experiments/native-backend-001/closeout/check.py --local-artifacts"
+      ],
+      "scope": "11 focused tests and strict local artifact audit, no native execution."
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-windows-artifacts-green.log",
+      "sha256": "3552c1242b028712655e5cac3257b87bf4cff1bdeebe46a2c051e104b17d17f9",
+      "exit_code": 0,
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/native-backend-001/check.ps1",
+        "-Python",
+        "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+        "-LocalArtifacts"
+      ],
+      "scope": "11 focused tests and strict local artifact audit, no native execution."
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "environment": {
+        "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+      },
+      "exit_code": 0,
+      "artifact": "target/native-backend-001/closeout-repository-gate-attempt-2.log",
+      "sha256": "9a5d67755f29dcf1ee198bf498612f84ea52d093d56f53d1c72d44f4335b8cd3",
+      "tested_package_sha256": "64b4f4b3d64107adf71e74c65bce77ea07be3544d63e96f23deb4fa080f21bd4",
+      "scope": "Full repository gate, including focused closeout checks and recorded-evidence validation. The later checklist/status/receipt-only synchronization is followed by resealing and fresh focused/schema/status/development validation; no production or closeout code changes follow this gate."
+    }
+  ],
+  "scope": "No native campaign rerun, codegen change or architecture approval. Original batch reports and failures remain bound; validation/read-only audit only.",
+  "retained_integration_attempts": [
+    {
+      "artifact": "target/native-backend-001/closeout-seal-attempt-1.log",
+      "sha256": "db1a499cf184cf2bb00498e7d1e18b2352b4a7bb5f04eeb069a8088240dadc6c",
+      "exit_code": 1,
+      "reason": "Windows UTF-8 status decoding, then reproduced in the fifth TDD cycle."
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-schema-attempt-1.log",
+      "sha256": "12364add4047ef83169ebe967672917e143a56e9413c473f1747124a89880968",
+      "exit_code": 1,
+      "reason": "manifest.json is reserved for experiment manifests. Renamed the new package file; did not weaken schema."
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-schema-green.log",
+      "sha256": "6f67d585253d268c70aab079613f2a5be704f0adb633502824875ea29242318b",
+      "exit_code": 1,
+      "reason": "Despite its filename, this attempt failed on stale decision/frontier audit counts. Actual exit is authoritative."
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-schema-attempt-3.log",
+      "sha256": "7274f8dd4c2369c4ac9ea1f080cb348f43f8d3a0caf560af58736c862fcbb54a",
+      "exit_code": 0,
+      "reason": "Historical interim 44-decision ledger; not final authority placement."
+    },
+    {
+      "artifact": "target/native-backend-001/closeout-repository-gate.log",
+      "sha256": "cf9aadd7ecff3fb0a87105799ea631a6dca3b7059c798628a3c19e470f7e8a9b",
+      "exit_code": 1,
+      "reason": "Placing proposed Decision 0044 under spec/decisions would enter the generated authority bundle. Moved the draft into closeout/decision-0044.md until owner approval; restored 43 authoritative decisions. No generated authority or production code changed."
+    }
+  ],
+  "scratch_budget": {
+    "retained_bytes": 8049761996,
+    "limit_bytes": 12884901888,
+    "within_limit": true,
+    "scope": "Final task scratch after the aggregate and metadata checks; below 12 GiB, not a compiler/runtime memory benchmark."
+  },
+  "governing_suite_accounting": {
+    "prior_checkpoint": 78,
+    "closeout_added": 3,
+    "total": 81,
+    "added": [
+      "Windows focused tests plus strict local audit (one integrated receipt)",
+      "Ubuntu focused tests plus strict local audit (one integrated receipt)",
+      "Full repository aggregate gate (one integrated receipt)"
+    ],
+    "scope": "Governing successful suite receipts, not individual assertions, observations or repeated retries. Eleven unit tests run on each host; red/green and later receipt-only checks do not add suite credit."
+  },
+  "final_synchronization": {
+    "package": "experiments/native-backend-001/closeout/package.json",
+    "package_sha256": "746cb25efbc45db71508ee34fdd3623240b32dea707f098047a568040125c1b4",
+    "scope": "After the successful aggregate gate, only checklist/status/receipt documents changed; resealing and the checks below pass. No code changed. Final recording of these receipts is JSON/task/evidence/diff validated, not an additional suite or native execution.",
+    "receipts": [
+      {
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/closeout/check.py",
+          "--seal"
+        ],
+        "artifact": "target/native-backend-001/closeout-final-seal.log",
+        "exit_code": 0,
+        "sha256": "880a513458eea7d362fa6cca1868c27fde88004acbf89658a7d181f4641c7200"
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "experiments/native-backend-001/check.ps1",
+          "-Python",
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+        ],
+        "artifact": "target/native-backend-001/closeout-final-sync-focused.log",
+        "exit_code": 0,
+        "sha256": "21b5fb52729c55c67b73b6ed3830e9294a80c61e6dc38dbd823d0d1d51105391"
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/schema-check.ps1"
+        ],
+        "artifact": "target/native-backend-001/closeout-final-sync-schema.log",
+        "exit_code": 0,
+        "sha256": "9a56d52c18c08a2890ee83a11d5d9f495d1f81cc8970ccd91c14a92a3cc29af5"
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/status-check.ps1"
+        ],
+        "artifact": "target/native-backend-001/closeout-final-sync-status.log",
+        "exit_code": 0,
+        "sha256": "e1b6987cc7ad530f048ec87df3492ef33b2235e272bca499f3dc1450a40426c3"
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/development-check.ps1"
+        ],
+        "artifact": "target/native-backend-001/closeout-final-sync-development.log",
+        "exit_code": 0,
+        "sha256": "86870a92bbbd836e46cc457cbf060090bf070279dc142ee4da6fd070d2808cbb"
+      }
+    ]
+  },
+  "approval_promotion": {
+    "date": "2026-09-05",
+    "status": "passed_complete",
+    "owner_review": "experiments/native-backend-001/closeout/owner-review.json",
+    "tdd": [
+      {
+        "id": "owner_review_binding",
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/closeout/test_check.py"
+        ],
+        "red": {
+          "exit_code": 1,
+          "artifact": "target/native-backend-001/approval-owner-red.log",
+          "sha256": "213e9d55f44bdc7225fe134972e8c460a902d91cbdc41d69f731820009c36a64",
+          "expected_failure": "Exact owner/proposal/decision validation did not exist."
+        },
+        "green": {
+          "exit_code": 0,
+          "artifact": "target/native-backend-001/approval-owner-green.log",
+          "sha256": "a443e60aca5dc5d08049291b601b487edf260e9261f6d3d6ac885a7dbf502e26"
+        }
+      },
+      {
+        "id": "accepted_state_integration",
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/closeout/test_check.py"
+        ],
+        "red": {
+          "exit_code": 1,
+          "artifact": "target/native-backend-001/approval-promotion-red.log",
+          "sha256": "18e8a4cb797ca9607ae89734dc15fd06251f47bd0ac2c2ce7474738aeaf6152c",
+          "expected_failure": "The actual UTF-8/status integration still required owner_decision_required after approval was recorded."
+        },
+        "green": {
+          "exit_code": 0,
+          "artifact": "target/native-backend-001/approval-promotion-green.log",
+          "sha256": "5d0a776b2b6a811a93972a3d9e4b3cae56795c79a568b6389fb7ac9fe6ec08a7"
+        }
+      },
+      {
+        "id": "native_completion_handoff",
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/status-check.ps1"
+        ],
+        "red": {
+          "exit_code": 1,
+          "artifact": "target/native-backend-001/approval-status-red.log",
+          "sha256": "27cca01c16546d5d8b4182a113d51a42065660899391c048b4030b8063d2d7b3",
+          "expected_failure": "The test-first native next-step policy did not exist. Both valid states and three invalid states are checked."
+        },
+        "green": {
+          "exit_code": 0,
+          "artifact": "target/native-backend-001/approval-status-green.log",
+          "sha256": "e1b6987cc7ad530f048ec87df3492ef33b2235e272bca499f3dc1450a40426c3"
+        }
+      },
+      {
+        "id": "live_layout_exact_correspondence",
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/closeout/test_check.py"
+        ],
+        "red": {
+          "artifact": "target/native-backend-001/approval-live-layout-red.log",
+          "sha256": "020b2bb40ce089634dbc5b366427187c11cd9ff3ce7a6ca465ebe6b3a3f06c9d",
+          "exit_code": 1,
+          "expected_failure": "Fresh-vs-frozen correspondence validation did not exist; missing/stale cells, observations, producer and control counts must be rejected."
+        },
+        "green": {
+          "artifact": "target/native-backend-001/approval-live-layout-green.log",
+          "sha256": "55190e0ba3d6d4e7c92e66ab5f298713bbe7c02c711365313f73b4929ffc6ee9",
+          "exit_code": 0
+        }
+      },
+      {
+        "id": "live_layout_codegen_empty_corpus",
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/closeout/test_check.py"
+        ],
+        "red": {
+          "artifact": "target/native-backend-001/approval-live-codegen-red.log",
+          "sha256": "1664cae8ce67e993cf812c743e13753916822a78a8096aac07d1c1ca356721bc",
+          "exit_code": 1,
+          "expected_failure": "Live codegen helper did not exist; an empty corpus must not vacuously pass."
+        },
+        "green": {
+          "artifact": "target/native-backend-001/approval-live-codegen-green.log",
+          "sha256": "e17b57e496c988e4668839e5ac43874200d924cd93fb680309bd9722eb03cfc9",
+          "exit_code": 0
+        }
+      }
+    ],
+    "receipts": [
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "experiments/native-backend-001/check.ps1",
+          "-Python",
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-LocalArtifacts"
+        ],
+        "artifact": "target/native-backend-001/approval-windows-focused.log",
+        "sha256": "31699c6d1fccaf4c3a181116499eb9d1e29d961f09b957bfc8d5fee83e282c3b",
+        "exit_code": 0,
+        "scope": "12 focused unit tests and strict retained artifact audit; no native executions."
+      },
+      {
+        "argv": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/closeout/test_check.py && python3 -B experiments/native-backend-001/closeout/check.py --local-artifacts"
+        ],
+        "artifact": "target/native-backend-001/approval-linux-focused.log",
+        "sha256": "7b9ff5dc9a5a9eeae244bb127b425dd4e0a2720d32c00ee45187e67d79ea97bb",
+        "exit_code": 0,
+        "scope": "12 focused unit tests and strict retained artifact audit; no native executions."
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "experiments/native-backend-001/check-layout-bridge.ps1",
+          "-Python",
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+        ],
+        "artifact": "target/native-backend-001/approval-layout-current-windows-attempt-2.log",
+        "sha256": "07126b8eae3b54d191abcccf1540ca811f5f85a9ae3311ff050acabf68459319",
+        "exit_code": 0,
+        "scope": "Fresh Windows producer qualification: 18 exact SSA/fixture cells, 306 observations, 18 repeats, 40 transport faults, 3 process rejections; original 2 codec/emission test methods and 54 mutation texts rerun. Frozen source/native records validated. No new native campaign."
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "experiments/native-backend-001/check.ps1",
+          "-Python",
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-LocalArtifacts"
+        ],
+        "artifact": "target/native-backend-001/approval-windows-focused-final.log",
+        "sha256": "985678fd2f123eb32db160a1f74f58b92311515b4f558bf2465d510707998374",
+        "exit_code": 0,
+        "scope": "14 focused tests plus strict retained artifact audit, superseding the earlier 12-test checkpoint."
+      },
+      {
+        "argv": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "-lc",
+          "cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/native-backend-001/closeout/test_check.py && python3 -B experiments/native-backend-001/closeout/check.py --local-artifacts && python3 -B experiments/native-backend-001/test-layout-lower.py target/native-backend-001/bridge-linux/debug/anvl-native-layout-bridge"
+        ],
+        "artifact": "target/native-backend-001/approval-linux-focused-final.log",
+        "sha256": "bb3ece89880dfb90be59ab95cf5b8085318db4b7a3be11fa8e9b85e20b4ab8a8",
+        "exit_code": 0,
+        "scope": "14 focused tests plus strict audit; original unchanged frozen Linux producer freshly reruns 18 admissions, 78 malformed-SSA rejections, 4 constant admissions, 12 constant rejections and 12 layout-math checks. This is not a newly rebuilt Linux producer or fresh native campaign."
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "scripts/check.ps1"
+        ],
+        "environment": {
+          "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+        },
+        "artifact": "target/native-backend-001/approval-repository-gate-attempt-3.log",
+        "sha256": "494f3e312daf6e98409023e4a68da3034d2e99d12afb21ecb269882a25969e2c",
+        "exit_code": 0,
+        "tested_package_sha256": "953b55c91815d2dbf82a53717097b9abc8fafcd1e73730a9188b85685f5c7f8c",
+        "scope": "Full acceptance-promotion repository gate passed. Fresh current layout source/codec/emission/mutation texts and retained historical native evidence are distinct. Final checklist/status/receipt-only synchronization receives resealing and focused/schema/status/development validation; no behavioral code changes follow this gate."
+      }
+    ],
+    "scope": "Records explicit owner approval of unchanged proposal 05c8281f..., retains the original draft/package identity, and qualifies approval/status controls. Generated specification/binding identity changes only; no language rule, semantic configuration, production backend, native tier or release promotion.",
+    "retained_attempts": [
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "scripts/check.ps1"
+        ],
+        "artifact": "target/native-backend-001/approval-repository-gate.log",
+        "sha256": "b3b3e22ad7dfd58697a798980ae2b19f06677cfcd8c7a925acc338b161d10b41",
+        "exit_code": 1,
+        "reason": "The newly generated graph was correctly rejected by the independent oracle's still-old authority envelope. Five current authority contexts are updated only after checking all cases, expected results, claims, language-rule and semantic-configuration data are unchanged. Historical hosted/candidate evidence is not rebound."
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "scripts/check.ps1"
+        ],
+        "artifact": "target/native-backend-001/approval-repository-gate-attempt-2.log",
+        "sha256": "d3411bf317496e1ca577b5ee203f6274b889d8be83dfa32523ddf3a5292cdebd",
+        "exit_code": 1,
+        "scope": "Authority-bound rebuild changes producer hash. Frozen layout admission correctly rejects a producer not named by the original campaign."
+      },
+      {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "experiments/native-backend-001/check-layout-bridge.ps1",
+          "-Python",
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+        ],
+        "artifact": "target/native-backend-001/approval-layout-current-windows.log",
+        "sha256": "8924c40593ee0beb890b8464ef2fd36c965237c3cad4d8359df0fb7df177abd5",
+        "exit_code": 5,
+        "scope": "Fresh source qualification passed; producer-coupled codec/emission setup still required the old producer. Original tests are preserved; their assertions are reused with an explicitly requalified corpus."
+      },
+      {
+        "argv": [
+          "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+          "-B",
+          "experiments/native-backend-001/closeout/check.py",
+          "--layout-producer",
+          "target/native-backend-001/bridge/debug/anvl-native-layout-bridge.exe"
+        ],
+        "artifact": "target/native-backend-001/approval-live-codegen-integration-red.log",
+        "sha256": "6e9fbbd236ee8fd3333431c2dd80b51ab34312f82b36767029f5e7a56d1d6bdf",
+        "exit_code": 1,
+        "scope": "Integration exposed double JSON encoding of canonical bytes in mutation immutability check. Corrected to direct byte equality. A retained implementation failure, not an additional manufactured TDD cycle."
+      }
+    ],
+    "authority_context_refresh": {
+      "files": [
+        "semantics/independent/fixtures/checked-i8-add.json",
+        "semantics/independent/fixtures/checked-i8-add.expected.json",
+        "conformance/cases/index.json",
+        "conformance/implementations/stage0.json",
+        "experiments/m1-closure-001/reconciliation.json"
+      ],
+      "old_graph": "sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2",
+      "new_graph": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c",
+      "change": "Only authority.specification_graph_hash changed in each file; JSON structural comparison with that field restored is exact."
+    },
+    "live_layout_scope": {
+      "current_windows_producer_sha256": "d346f22f4a046c084e3dcad63feee8a48073d0901e0dfdd05f652dfc36fc2d93",
+      "unchanged_frozen_fixture_sha256": "7e851feff2a82e78d5a57acbb52763482d5f6aa842eac41b4bd025c69b4f9ae4",
+      "policy": "Rebuilt current producer must export exactly the frozen fixtures, SSA and complete observations before reusing original codec/emission assertions and mutation generators. Original producer pins, test bytes and native campaign identities are never replaced. Windows 78 malformed controls are historical record validation; Ubuntu freshly reruns them with its original frozen producer. No native machine-code campaign is rerun or promoted."
+    },
+    "governing_suite_accounting": {
+      "prior": 81,
+      "added": 4,
+      "total": 85,
+      "suites": [
+        "approval/status Windows integrated",
+        "approval/status Ubuntu integrated",
+        "completion-handoff status policy",
+        "acceptance aggregate"
+      ],
+      "scope": "Counts governing suite groups, not inner cases, retries or the repeated targeted layout verification."
+    },
+    "final_sync": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "& {\n& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/native-backend-001/closeout/check.py --seal\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File experiments/native-backend-001/check.ps1 -Python 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -LocalArtifacts\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File tools/schema-check.ps1\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File tools/status-check.ps1\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npwsh -NoProfile -File tools/development-check.ps1\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\nif (-not (Test-Json -LiteralPath tasks/M3-GATE.json -SchemaFile spec/schemas/task.schema.json)) { throw 'Invalid M3 task' }\nif (-not (Test-Json -LiteralPath evidence/agent/M3-GATE.json -SchemaFile spec/schemas/evidence.schema.json)) { throw 'Invalid M3 evidence' }\ngit diff --check\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\nWrite-Output 'Accepted M3-GATE complete: final focused, artifact, schema, status, development, task/evidence and diff checks passed.'\n} 2>&1 | Tee-Object -FilePath target/native-backend-001/approval-final-sync.log\nexit $LASTEXITCODE"
+      ],
+      "artifact": "target/native-backend-001/approval-final-sync.log",
+      "sha256": "3c428aa7eb7c46ca8e0d5735e35cb046d29d62e32166e117338bd6a2029909b5",
+      "exit_code": 0,
+      "tested_package_sha256": "2059d0c4232ea38606b8fe2cee78642e11c3ca74ef8ca048c55ee788ee781dd6",
+      "scope": "Post-completion metadata synchronization: package seal, 14 focused tests, strict artifacts, authority schemas, M3-GATE complete / M3-001 next, TDD/completion policy, task/evidence schemas and git diff checks pass. Later edits only append this receipt and clarify historical limit labels."
+    }
+  },
+  "historical_scope": "Top-level tdd, receipts, attempts and final_sync preserve the preapproval checkpoint. approval_promotion governs the accepted-decision checkpoint; prior failures are retained rather than reclassified."
+}

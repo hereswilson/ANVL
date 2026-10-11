@@ -1,0 +1,12 @@
+
+running 1 test
+test truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line ... FAILED
+
+failures:
+
+failures:
+    truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.87s
+
+

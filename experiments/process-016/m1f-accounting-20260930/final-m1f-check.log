@@ -1,0 +1,29 @@
+PASS reject stale input hash
+PASS reject missing dependency
+PASS reject wrong exact total
+PASS reject 1801 lines
+PASS reject raised ceiling
+PASS reject rewritten historical count
+PASS reject wrong byte count
+PASS reject pending replay
+PASS reject failed replay
+PASS reject missing Ubuntu replay
+PASS reject tampered log hash
+PASS reject escaped log path
+PASS reject changed-during-run replay
+PASS reject refreshed current hashes with old replay snapshot
+PASS reject old command after snapshot refresh
+PASS reject logs from a different command record
+PASS reject canonical disagreement
+M1F current accounting tests passed: 18; fixtures retained at experiments/process-016/m1f-accounting-20260930/test-fixture-e70521aff57943f19a2c417fb60da4ee (synthetic controls, not actual replay).
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.317s
+
+OK
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+M1F-001 research verified: 34 sources, 12 candidates, 48 fixed cases, 8 metamorphics, 8 holdouts, 24 mutations, two 16-case/six-mutant probes, and owner-approved Decision 0036.

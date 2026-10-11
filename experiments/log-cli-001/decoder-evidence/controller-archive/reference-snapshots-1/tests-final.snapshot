@@ -1,0 +1,325 @@
+//! Reference-private call storage: independent values and unchanged logical work.
+use anvl_elaborate::compile_source;
+use anvl_runtime::{
+    EvaluationLimit, IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, RuntimeValue,
+    TargetPointerWidth,
+};
+use anvl_ssa::SsaInterpreter;
+
+#[path = "../examples/support/admission_alloc.rs"]
+mod allocation;
+
+#[global_allocator]
+static ALLOCATOR: allocation::CountedSystem = allocation::CountedSystem;
+
+fn byte(value: u128) -> RuntimeValue {
+    RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    }
+}
+
+#[test]
+fn earlier_argument_captures_a_value_not_a_live_binding() {
+    for mutation in ["bytes[0_usize] = 7_u8;", "bytes = [7_u8,8_u8];"] {
+        let source = format!(
+            "module main; fn keep(input:[u8;2],ignored:u8)->u8 !{{panic}} {{input[0_usize]}} fn main()->u8 !{{panic}} {{var bytes=[1_u8,2_u8];let seen=keep(bytes,{{{mutation}0_u8}});seen*10_u8+bytes[0_usize]}}"
+        );
+        for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+            let compiled = compile_source(source.as_bytes(), target).unwrap();
+            let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+            let reference = Interpreter::new(&compiled.graph, input.clone()).run();
+            let ssa = SsaInterpreter::new(&compiled.program, input).run();
+            for observed in [reference.semantic_observation(), ssa] {
+                assert!(observed.complete(), "{target:?} {mutation}: {observed:?}");
+                // Earlier captured1 and later caller7, not the live-alias result77.
+                assert_eq!(observed.outcome(), Some(&Outcome::Return(byte(17))));
+                assert!(observed.host_events().is_empty());
+                assert!(observed.allocation_events().is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn shared_recursive_parameter_restores_its_caller_version() {
+    let source = b"module main; fn peek(input:[u8;2],depth:u8)->u8 !{panic} {if depth==0_u8 {input[0_usize]} else {let child=[3_u8,4_u8];let seen=peek(child,0_u8);seen+input[0_usize]+input[1_usize]}} fn main()->u8 !{panic} {let original=[7_u8,8_u8];peek(original,1_u8)}";
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = compile_source(source, target).unwrap();
+        let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+        let reference = Interpreter::new(&compiled.graph, input.clone()).run();
+        let ssa = SsaInterpreter::new(&compiled.program, input).run();
+        for observed in [reference.semantic_observation(), ssa] {
+            assert!(observed.complete());
+            // Child first3 plus restored caller7+8, not child3+3+4.
+            assert_eq!(observed.outcome(), Some(&Outcome::Return(byte(18))));
+        }
+    }
+}
+
+#[test]
+fn raw_later_move_consumes_the_binding_but_preserves_the_captured_value() {
+    use anvl_runtime::{
+        BinderId, CallArgument, EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition,
+        ExecutableGraphBuilder, Parameter, ParameterMode, SemanticOp,
+    };
+    use anvl_semantic::DigestDescriptor;
+    let subject = |digit: char| {
+        DigestDescriptor::parse(
+            "anvl-digest/1",
+            "definition-v2",
+            "sha256",
+            &digit.to_string().repeat(64),
+        )
+        .unwrap()
+    };
+    for (array, elements, bytes) in [
+        (RuntimeValue::Array(vec![byte(1), byte(2)].into()), 33, 20),
+        // Raw affine input retains its old behavior; not a source Copy claim.
+        (
+            RuntimeValue::Array(vec![RuntimeValue::Text("a".into())].into()),
+            23,
+            10,
+        ),
+    ] {
+        for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+            let caller = subject('a');
+            let callee = subject('b');
+            let root = BinderId::new(caller.clone(), 0, 0);
+            let first = BinderId::new(callee.clone(), 0, 0);
+            let second = BinderId::new(callee.clone(), 0, 1);
+            let mut builder =
+                ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).target_pointer_width(target);
+            let first_read = builder
+                .add_node(
+                    callee.clone(),
+                    SemanticOp::LocalRead {
+                        binder: first.clone(),
+                    },
+                )
+                .unwrap();
+            let second_read = builder
+                .add_node(
+                    callee.clone(),
+                    SemanticOp::LocalRead {
+                        binder: second.clone(),
+                    },
+                )
+                .unwrap();
+            let result = builder
+                .add_node(
+                    callee.clone(),
+                    SemanticOp::Tuple(vec![first_read, second_read].into()),
+                )
+                .unwrap();
+            let function = builder
+                .add_definition(ExecutableDefinition::new(
+                    callee,
+                    [
+                        Parameter::new(first, ParameterMode::Read),
+                        Parameter::new(second, ParameterMode::Read),
+                    ],
+                    result,
+                ))
+                .unwrap();
+            let captured = builder
+                .add_node(
+                    caller.clone(),
+                    SemanticOp::LocalRead {
+                        binder: root.clone(),
+                    },
+                )
+                .unwrap();
+            let moved = builder
+                .add_node(
+                    caller.clone(),
+                    SemanticOp::Move {
+                        binder: root.clone(),
+                    },
+                )
+                .unwrap();
+            let call = builder
+                .add_node(
+                    caller.clone(),
+                    SemanticOp::Call {
+                        definition: function,
+                        arguments: vec![
+                            CallArgument::new(captured, ParameterMode::Read, None),
+                            CallArgument::new(moved, ParameterMode::Read, None),
+                        ]
+                        .into(),
+                    },
+                )
+                .unwrap();
+            let entry = builder
+                .add_definition(ExecutableDefinition::new(
+                    caller,
+                    [Parameter::new(root, ParameterMode::Inout)],
+                    call,
+                ))
+                .unwrap();
+            let graph = builder.finish(entry).unwrap();
+            let result = Interpreter::new(
+                &graph,
+                MachineInput::new([array.clone()], [], [], MachineLimits::generous()).unwrap(),
+            )
+            .run();
+            assert!(result.complete());
+            assert_eq!(
+                result.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Tuple(
+                    vec![array.clone(), array.clone()].into()
+                )))
+            );
+            assert!(
+                result.inout_outputs().is_empty(),
+                "moved caller binding must be absent"
+            );
+            // Four input-shaped evaluations plus tuple construction and two
+            // tuple-valued function completions; no private sharing discount.
+            assert_eq!(
+                (
+                    result.audit().value_elements(),
+                    result.audit().value_bytes(),
+                    result.audit().transitions()
+                ),
+                (elements, bytes, 6)
+            );
+            assert!(result.audit().drops().is_empty());
+            assert!(result.audit().temporary_drops().is_empty());
+        }
+    }
+}
+
+#[test]
+fn read_call_charges_are_cumulative_not_deduplicated() {
+    let source = b"module main; fn echo(input:[u8;2])->[u8;2] !{} {input} fn wrap(input:[u8;2])->[u8;2] !{} {echo(input)} fn main(input:[u8;2])->[u8;2] !{} {wrap(input)}";
+    let array = RuntimeValue::Array(vec![byte(7), byte(8)].into());
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = compile_source(source, target).unwrap();
+        let run = |limits| {
+            Interpreter::new(
+                &compiled.graph,
+                MachineInput::new([array.clone()], [], [], limits).unwrap(),
+            )
+            .run()
+        };
+        let baseline = run(MachineLimits::generous());
+        eprintln!(
+            "REFERENCE_CALL_ACCOUNTING,{target:?},{:?}",
+            baseline.audit()
+        );
+        assert_eq!(baseline.outcome(), Some(&Outcome::Return(array.clone())));
+        // Three evaluated local reads and three function completions each
+        // charge one three-element/two-byte array:18 elements and12 bytes.
+        assert_eq!(baseline.audit().value_elements(), 18);
+        assert_eq!(baseline.audit().value_bytes(), 12);
+        // Two call nodes plus three reads; three live call scopes/binders,
+        // with two internal frames (the entry frame is not counted).
+        assert_eq!(
+            (
+                baseline.audit().transitions(),
+                baseline.audit().maximum_continuations(),
+                baseline.audit().maximum_locals(),
+                baseline.audit().maximum_call_frames()
+            ),
+            (5, 3, 3, 2)
+        );
+        for (limits, expected) in [
+            (
+                MachineLimits::generous()
+                    .with_value_elements(18)
+                    .with_value_bytes(12)
+                    .with_transitions(5)
+                    .with_continuations(3)
+                    .with_locals(3)
+                    .with_frames(2),
+                None,
+            ),
+            (
+                MachineLimits::generous().with_value_elements(17),
+                Some(EvaluationLimit::ValueElements),
+            ),
+            (
+                MachineLimits::generous().with_value_bytes(11),
+                Some(EvaluationLimit::ValueBytes),
+            ),
+            (
+                MachineLimits::generous().with_transitions(4),
+                Some(EvaluationLimit::Transitions),
+            ),
+            (
+                MachineLimits::generous().with_continuations(2),
+                Some(EvaluationLimit::Continuations),
+            ),
+            (
+                MachineLimits::generous().with_locals(2),
+                Some(EvaluationLimit::Locals),
+            ),
+            (
+                MachineLimits::generous().with_frames(1),
+                Some(EvaluationLimit::Frames),
+            ),
+        ] {
+            let result = run(limits);
+            assert_eq!(result.limit(), expected);
+            assert_eq!(result.invalid(), None);
+            assert_eq!(result.complete(), expected.is_none());
+            if expected.is_none() {
+                assert_eq!(result.outcome(), Some(&Outcome::Return(array.clone())));
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "isolated allocation discriminator; run release with one test thread"]
+fn repeated_read_calls_do_not_recopy_large_payloads() {
+    allocation::self_check();
+    if cfg!(debug_assertions) {
+        panic!("release diagnostic only");
+    }
+    // Seven full4096-slot payload copies alone exceed this diagnostic ceiling.
+    // Not an ANVL logical limit, stable profile, RSS budget or timing promise.
+    const CEILING: usize = 2_000_000;
+    assert!(7 * 4096 * std::mem::size_of::<RuntimeValue>() > CEILING);
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut requests = Vec::new();
+        for calls in [1, 8] {
+            let source = format!(
+                "module main; fn ignore(input:[u8;4096])->u8 !{{}} {{1_u8}} fn main(input:[u8;4096])->u8 !{{}} {{{}0_u8}}",
+                "ignore(input);".repeat(calls)
+            );
+            let compiled = compile_source(source.as_bytes(), target).unwrap();
+            let input = MachineInput::new(
+                [RuntimeValue::Array(vec![byte(0); 4096].into())],
+                [],
+                [],
+                MachineLimits::generous().with_value_elements(1_000_000),
+            )
+            .unwrap();
+            for measured in [false, true] {
+                let input = input.clone();
+                let base = allocation::reset();
+                let result = Interpreter::new(&compiled.graph, input).run();
+                let memory = allocation::requests_and_peak(base);
+                assert!(result.complete(), "{result:?}");
+                assert_eq!(result.outcome(), Some(&Outcome::Return(byte(0))));
+                if measured {
+                    eprintln!(
+                        "REFERENCE_CALL_COST,{target:?},calls={calls},requests={},peak={},live_delta={}",
+                        memory[0],
+                        memory[1],
+                        allocation::live() as i128 - base as i128
+                    );
+                    requests.push(memory[0]);
+                }
+            }
+        }
+        let additional = requests[1].checked_sub(requests[0]).unwrap();
+        assert!(
+            additional < CEILING,
+            "{target:?}: seven additional calls request {additional} bytes, ceiling {CEILING}"
+        );
+    }
+}

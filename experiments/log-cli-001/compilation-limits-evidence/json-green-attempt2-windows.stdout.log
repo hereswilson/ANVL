@@ -1,0 +1,7 @@
+
+running 1 test
+test json_values_validate_nested_grammar_and_complete_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 38.50s
+
+

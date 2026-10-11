@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\cli.rs (target\debug\deps\cli-547c0a263469c678.exe)
+
+running 6 tests
+test check_and_run_cross_the_complete_pre_backend_pipeline ... ok
+test checking_a_panicking_program_does_not_execute_it ... ok
+test cli_compilation_input_and_output_share_one_budget ... CLI validator combined node minimum: 287; one less rejects post-execution typing without printed result
+ok
+test cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors ... ok
+test run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner ... ok
+test scalar_cli_does_not_hide_inout_updates ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s

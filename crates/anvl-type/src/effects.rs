@@ -278,6 +278,23 @@ pub(super) fn validate_clauses(
     }
 }
 
+pub(super) fn register_external_function(function: &SourceFunction, checker: &mut TypeChecker) {
+    let effects = EffectSet::from_effects(&function.generic.effects);
+    checker.effect_state.functions.insert(
+        function.generic.symbol().into(),
+        FunctionFact {
+            declared: Some(effects),
+            direct: effects,
+            inferred: effects,
+            calls: BTreeMap::new(),
+            origins: BTreeMap::new(),
+            contracts: Vec::new(),
+            allocations: Vec::new(),
+        },
+    );
+    checker.effect_state.metrics.functions += 1;
+}
+
 pub(super) fn register_function(function: &SourceFunction, checker: &mut TypeChecker) {
     let node = function.node.as_ref().expect("source function has syntax");
     let declared = child(node, SyntaxKind::EffectClause)
@@ -650,7 +667,26 @@ fn exact_integer(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<i
                 .try_fold(value, |value, symbol| match symbol.as_ref() {
                     "+" => Some(value),
                     "-" => value.checked_neg(),
-                    "~" => Some(!value),
+                    "~" => {
+                        let primitive = known_integer_primitive(&operand, environment)?;
+                        let value = if const_eval::is_signed_integer(primitive) {
+                            ConstValue::Signed(value)
+                        } else {
+                            ConstValue::Unsigned(u128::try_from(value).ok()?)
+                        };
+                        match const_eval::numeric_unary(
+                            symbol,
+                            &CanonicalType::Primitive(primitive),
+                            &value,
+                            environment.pointer_width,
+                        )
+                        .ok()?
+                        {
+                            ConstValue::Signed(value) => Some(value),
+                            ConstValue::Unsigned(value) => i128::try_from(value).ok(),
+                            _ => None,
+                        }
+                    }
                     _ => None,
                 })
         }
@@ -677,9 +713,12 @@ fn exact_integer(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<i
                     "-" => value.checked_sub(right)?,
                     "*" => value.checked_mul(right)?,
                     "/" => value.checked_div(right)?,
-                    "%" => value.checked_rem(right)?,
-                    "<<" => value.checked_shl(u32::try_from(right).ok()?)?,
-                    ">>" => value.checked_shr(u32::try_from(right).ok()?)?,
+                    "%" | "<<" | ">>" => apply_integer(
+                        symbol,
+                        &[value, right],
+                        known_integer_primitive(&operands[0], environment)?,
+                        environment.pointer_width,
+                    )?,
                     "&" => value & right,
                     "|" => value | right,
                     "^" => value ^ right,
@@ -692,20 +731,85 @@ fn exact_integer(node: &SyntaxNode, environment: &SourceEnvironment) -> Option<i
     }
 }
 
+// Syntax-only facts do not know contextual types. Preserve explicit/typed anchors,
+// but decline to prove a nested shift when its result width is unknown.
+fn known_integer_primitive(
+    node: &SyntaxNode,
+    environment: &SourceEnvironment,
+) -> Option<PrimitiveType> {
+    match syntax_kind(node)? {
+        SyntaxKind::IntegerLiteral => {
+            integer_suffix_type(&token_text(node, TokenKind::IntegerLiteral)?)
+        }
+        SyntaxKind::PathPrimary => {
+            let path = child(node, SyntaxKind::Path)?;
+            let name = path.text().replace(char::is_whitespace, "");
+            integer_primitive(environment.values.get(name.as_str())?)
+        }
+        SyntaxKind::Additive
+        | SyntaxKind::Multiplicative
+        | SyntaxKind::Shift
+        | SyntaxKind::BitAnd
+        | SyntaxKind::BitOr
+        | SyntaxKind::BitXor => known_integer_primitive(&node.children().next()?, environment),
+        SyntaxKind::Expression
+        | SyntaxKind::Primary
+        | SyntaxKind::Literal
+        | SyntaxKind::Postfix
+        | SyntaxKind::TupleOrGroup
+        | SyntaxKind::Unary
+        | SyntaxKind::LogicalOr
+        | SyntaxKind::LogicalAnd
+        | SyntaxKind::Equality
+        | SyntaxKind::Comparison => {
+            let mut children = node.children();
+            let first = children.next()?;
+            children
+                .next()
+                .is_none()
+                .then(|| known_integer_primitive(&first, environment))?
+        }
+        _ => None,
+    }
+}
+
 fn apply_integer(
     symbol: &str,
     values: &[i128],
     primitive: PrimitiveType,
     pointer_width: u16,
 ) -> Option<i128> {
+    if matches!(symbol, "<<" | ">>" | "%") {
+        let [left, right] = values else { return None };
+        let left = if const_eval::is_signed_integer(primitive) {
+            ConstValue::Signed(*left)
+        } else {
+            ConstValue::Unsigned(u128::try_from(*left).ok()?)
+        };
+        let right = if const_eval::is_signed_integer(primitive) || symbol != "%" {
+            ConstValue::Signed(*right)
+        } else {
+            ConstValue::Unsigned(u128::try_from(*right).ok()?)
+        };
+        return match const_eval::numeric_binary(
+            symbol,
+            &CanonicalType::Primitive(primitive),
+            &left,
+            &right,
+            pointer_width,
+        )
+        .ok()?
+        {
+            ConstValue::Signed(value) => Some(value),
+            ConstValue::Unsigned(value) => i128::try_from(value).ok(),
+            _ => None,
+        };
+    }
     let value = match (symbol, values) {
         ("+", [left, right]) => left.checked_add(*right)?,
         ("-", [left, right]) => left.checked_sub(*right)?,
         ("*", [left, right]) => left.checked_mul(*right)?,
         ("/", [left, right]) => left.checked_div(*right)?,
-        ("%", [left, right]) => left.checked_rem(*right)?,
-        ("<<", [left, right]) => left.checked_shl(u32::try_from(*right).ok()?)?,
-        (">>", [left, right]) => left.checked_shr(u32::try_from(*right).ok()?)?,
         ("-", [value]) => value.checked_neg()?,
         _ => return None,
     };
@@ -864,18 +968,20 @@ pub(super) fn finalize(
                 declaration.ty = Some(function.canonical.clone());
             }
         }
-        for fact in state.functions.values() {
-            for (callee, expression) in &fact.calls {
-                if let Some(callee) = state.functions.get(callee) {
-                    for effect in callee.declared.unwrap_or(callee.inferred).effects() {
-                        checker
-                            .source_effects
-                            .entry(expression.clone())
-                            .or_default()
-                            .insert(effect);
-                    }
+        // The inference graph deduplicates edges by callee, but execution facts
+        // must retain the effect summary at every source call site.
+        for (expression, callee) in &checker.source_direct_calls {
+            if let Some(callee) = state.functions.get(callee) {
+                for effect in callee.declared.unwrap_or(callee.inferred).effects() {
+                    checker
+                        .source_effects
+                        .entry(expression.clone())
+                        .or_default()
+                        .insert(effect);
                 }
             }
+        }
+        for fact in state.functions.values() {
             for allocation in &fact.allocations {
                 checker
                     .source_effects
@@ -1135,6 +1241,28 @@ fn prelude_symbol(kind: &str, name: &str, arity: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shift_effect_proofs_use_fixed_width_results_and_count_bounds() {
+        for pointer_width in [32, 64] {
+            for (primitive, symbol, operands, expected) in [
+                (PrimitiveType::U8, "<<", [128, 1], Some(0)),
+                (PrimitiveType::I8, "<<", [64, 1], Some(-128)),
+                (PrimitiveType::I128, "<<", [i128::MAX, 1], Some(-2)),
+                (PrimitiveType::I128, ">>", [i128::MIN, 127], Some(-1)),
+                (PrimitiveType::U8, "<<", [0, 8], None),
+                (PrimitiveType::U8, ">>", [1, -1], None),
+                (PrimitiveType::U8, "<<", [1, 4294967296], None),
+                (PrimitiveType::U8, "+", [255, 1], None),
+            ] {
+                assert_eq!(
+                    apply_integer(symbol, &operands, primitive, pointer_width),
+                    expected,
+                    "{primitive:?} {symbol} {operands:?} target={pointer_width}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn generated_prelude_rows_have_private_bindings() {

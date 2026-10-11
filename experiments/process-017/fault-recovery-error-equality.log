@@ -1,0 +1,19 @@
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.08s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 1 test
+
+thread 'recovery_fault_sequences_preserve_other_documents_and_require_full_resync' (8268) panicked at crates\anvl-service\tests\protocol_service.rs:145:5:
+{"error":{"code":-32602,"data":{"code":"injected_parse_failure","schema":"anvl-protocol-error/1"},"message":"Invalid params"},"id":2,"jsonrpc":"2.0"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test recovery_fault_sequences_preserve_other_documents_and_require_full_resync ... FAILED
+
+failures:
+
+failures:
+    recovery_fault_sequences_preserve_other_documents_and_require_full_resync
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-service --test protocol_service`

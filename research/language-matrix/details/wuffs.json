@@ -1,0 +1,277 @@
+{
+  "id": "wuffs",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling official Wuffs documents and separately scoped stable generated C v0.3; no compilation.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "The official GIF decoder returns from conditional branches before the function's final return.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.constants",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "var/const, blocks and if statements support explicit decoder-local state.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "partial",
+      "note": "Functions are receiver methods rather than unrestricted freestanding functions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "unknown",
+      "note": "Unbounded and coroutine recursion are excluded; a general permitted recursive-call contract was not established.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "while and while true support named break/continue; documented formatting distinguishes unconditional repetition.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts",
+        "F24.invariants"
+      ],
+      "support": "language",
+      "note": "Loop facts/invariants establish bounds and other safety facts; exact invalidation rules retain documented TODOs.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Struct fields represent decoder state under restricted field/type rules.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "Arrays and slices expose caller-owned storage; slices cannot be retained arbitrarily across calls.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "tooling",
+      "note": "Compiler facts justify accesses and reject unsupported proofs; this is not independent verification of every compiler rule.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "absent",
+      "note": "The allocation-free source language has no automatically growing owned heap vector; caller buffer management is separate.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic"
+      ],
+      "support": "language",
+      "note": "Bounded unsigned values and explicit arithmetic forms participate in compiler range reasoning.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.keyword_only"
+      ],
+      "support": "language",
+      "note": "Method calls require parameter names; this is part of the language's explicit calling syntax.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Decoder structs implement defined interfaces such as base.image_decoder.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "tooling",
+      "note": "Stable generated C exposes image-decoder vtables; no arbitrary source callback capability follows.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.lifetimes"
+      ],
+      "support": "partial",
+      "note": "Borrowed caller buffers have restricted retention/use; this is a narrow buffer discipline, not general lifetime-polymorphic borrowing.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.reference_counting"
+      ],
+      "support": "not_applicable",
+      "note": "Wuffs code allocates no managed heap; the embedding host may use either independently.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi_callbacks"
+      ],
+      "support": "absent",
+      "note": "The hermetic source subset forbids arbitrary callbacks; generated interface dispatch is a separate facility.",
+      "sources": [
+        "S3",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi",
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "Generated C libraries embed in hosts; handwritten helpers/host misuse do not inherit all Wuffs-source guarantees.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities",
+        "F24.purity"
+      ],
+      "support": "unknown",
+      "note": "Hermetic restrictions alone do not establish a capability-authority or general checked-purity contract; effect annotations need separate qualification.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "language",
+      "note": "Coroutines suspend on buffers with explicit resumption/state rules; not a general async task scheduler.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F27.reconciliation"
+      ],
+      "support": "unknown",
+      "note": "Decoder reinitialization/rewind is recovery protocol, not general authoritative-derived-state reconciliation.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Error-disabled state and reset rules do not prove convergence/closure from arbitrary corruption.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.sockets"
+      ],
+      "support": "absent",
+      "note": "Source-level ambient host I/O is forbidden; callers perform transport and supply buffers.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "Wuffs generates C that a host C compiler can compile; the target/toolchain remains a separate qualification.",
+      "sources": [
+        "S1"
+      ]
+    }
+  ]
+}

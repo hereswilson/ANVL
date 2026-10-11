@@ -1,0 +1,319 @@
+# Runtime / SSA shift validation — PROCESS-018 LR14
+
+Scope: the reference evaluator, independent SSA evaluator and checked-operation verifier. Tests use typed executable graphs; this does not claim source/constant/Wasm/native qualification.
+Strategy: frozen independent literal outcomes before production edits, then red/green and one temporary production mutation. No performance claim.
+Frozen test SHA256 before implementation (before formatting only): f256c9c55e1f2124ee9497149b31f06de8922d0fb0018d603539ab5e13f293bf.
+Final formatted test SHA256: cf9d386b34f4398401ee8ac3e1361daa1611b7efd5b2f3f2eb22b3c97bc872e7.
+
+1. Final pre-implementation red
+Command: cargo test --locked --offline -p anvl-ssa --test shift_semantics
+Exit: 1
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.09s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 5 tests
+test shifts_cannot_bypass_checked_control_flow_as_pure_operations ... ok
+test counts_use_the_left_width_and_are_checked_before_any_narrowing ... FAILED
+test left_shift_discards_bits_and_signed_results_reinterpret_the_left_width ... FAILED
+test malformed_inputs_and_mixed_arithmetic_do_not_become_language_shift_panics ... ok
+test every_integer_count_kind_is_accepted_without_changing_the_left_type ... FAILED
+
+failures:
+
+---- counts_use_the_left_width_and_are_checked_before_any_narrowing stdout ----
+
+thread 'counts_use_the_left_width_and_are_checked_before_any_narrowing' (29124) panicked at crates\anvl-ssa\tests\shift_semantics.rs:117:30:
+Signed { width: W8, value: 1 } ShiftLeft Signed { width: W128, value: 0 }: Verification(Invalid(Operation))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- left_shift_discards_bits_and_signed_results_reinterpret_the_left_width stdout ----
+
+thread 'left_shift_discards_bits_and_signed_results_reinterpret_the_left_width' (17736) panicked at crates\anvl-ssa\tests\shift_semantics.rs:93:22:
+assertion `left == right` failed
+  left: Some(Panic(PanicInfo { definition: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "5151515151515151515151515151515151515151515151515151515151515151" }, node: NodeSubject { owner: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "5151515151515151515151515151515151515151515151515151515151515151" }, structural_ordinal: 2 }, payload: Overflow }))
+ right: Some(Return(Unsigned { width: W8, value: 0 }))
+
+---- every_integer_count_kind_is_accepted_without_changing_the_left_type stdout ----
+
+thread 'every_integer_count_kind_is_accepted_without_changing_the_left_type' (19256) panicked at crates\anvl-ssa\tests\shift_semantics.rs:117:30:
+Signed { width: W8, value: 1 } ShiftLeft Unsigned { width: W8, value: 1 }: Verification(Invalid(Operation))
+
+
+failures:
+    counts_use_the_left_width_and_are_checked_before_any_narrowing
+    every_integer_count_kind_is_accepted_without_changing_the_left_type
+    left_shift_discards_bits_and_signed_results_reinterpret_the_left_width
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-ssa --test shift_semantics`
+
+2. Initial implementation green
+Command: cargo test --locked --offline -p anvl-ssa --test shift_semantics
+Exit: 0
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.36s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 5 tests
+test shifts_cannot_bypass_checked_control_flow_as_pure_operations ... ok
+test malformed_inputs_and_mixed_arithmetic_do_not_become_language_shift_panics ... ok
+test left_shift_discards_bits_and_signed_results_reinterpret_the_left_width ... ok
+test counts_use_the_left_width_and_are_checked_before_any_narrowing ... ok
+test every_integer_count_kind_is_accepted_without_changing_the_left_type ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+3. Temporary implementation mutation (restored immediately)
+Fault: remove the unsigned result-width mask in the SSA interpreter only.
+Command: cargo test --locked --offline -p anvl-ssa --test shift_semantics left_shift_discards_bits_and_signed_results_reinterpret_the_left_width -- --exact
+Exit: 1
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.60s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 1 test
+test left_shift_discards_bits_and_signed_results_reinterpret_the_left_width ... FAILED
+
+failures:
+
+---- left_shift_discards_bits_and_signed_results_reinterpret_the_left_width stdout ----
+
+thread 'left_shift_discards_bits_and_signed_results_reinterpret_the_left_width' (27448) panicked at crates\anvl-ssa\tests\shift_semantics.rs:93:22:
+assertion `left == right` failed
+  left: Some(Return(Unsigned { width: W8, value: 256 }))
+ right: Some(Return(Unsigned { width: W8, value: 0 }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    left_shift_discards_bits_and_signed_results_reinterpret_the_left_width
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-ssa --test shift_semantics`
+
+4. Restored and formatted final green
+Command: cargo test --locked --offline -p anvl-ssa --test shift_semantics
+Exit: 0
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.25s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 5 tests
+test shifts_cannot_bypass_checked_control_flow_as_pure_operations ... ok
+test malformed_inputs_and_mixed_arithmetic_do_not_become_language_shift_panics ... ok
+test left_shift_discards_bits_and_signed_results_reinterpret_the_left_width ... ok
+test counts_use_the_left_width_and_are_checked_before_any_narrowing ... ok
+test every_integer_count_kind_is_accepted_without_changing_the_left_type ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+Formatting: rustfmt --edition 2024 --config skip_children=true crates/anvl-runtime/src/lib.rs crates/anvl-ssa/src/lib.rs crates/anvl-ssa/src/interpreter.rs crates/anvl-ssa/tests/shift_semantics.rs (exit 0).
+Whitespace check: git diff --check -- crates/anvl-runtime/src/lib.rs crates/anvl-ssa/src/lib.rs crates/anvl-ssa/src/interpreter.rs crates/anvl-ssa/tests/shift_semantics.rs (exit 0).
+
+Coverage: all 11 primitive integer LHS and RHS kinds, both directions, W32/W64; expected LHS-type retention; truncation/signed reinterpretation including W128; negative/min/max/oversized count rejection before narrowing; zero and width-1 allowed, width rejected; arithmetic versus logical right shift; malformed values/types remain rejected outside language panic; mixed arithmetic rejected; ordinary arithmetic overflow unchanged; pure SSA shifts rejected.
+Both interpreters are checked separately against literal expected values or payloads; sibling agreement alone is not the oracle. Graph/type-verifier guards remain part of the exercised path.
+Pre-existing unrelated working-tree modifications were preserved. No commit, push, registry generation, production authority change or source primitive expansion was performed by this worker.
+
+5. Additional scoped effect-proof correction (crates/anvl-type/src/effects.rs)
+Cause: host checked-shift facts treated u8(128)<<1 as out-of-range and nested shift as unbounded256, permitting false exact arithmetic facts.
+Frozen independent unit command: cargo test --locked --offline -p anvl-type --lib shift_effect_proofs_use_fixed_width_results_and_count_bounds
+Pre-implementation red exit: 1
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.13s
+     Running unittests src\lib.rs (target\debug\deps\anvl_type-2f6bfac119865d47.exe)
+
+running 1 test
+test effects::tests::shift_effect_proofs_use_fixed_width_results_and_count_bounds ... FAILED
+
+failures:
+
+---- effects::tests::shift_effect_proofs_use_fixed_width_results_and_count_bounds stdout ----
+
+thread 'effects::tests::shift_effect_proofs_use_fixed_width_results_and_count_bounds' (31140) panicked at crates\anvl-type\src\effects.rs:1154:17:
+assertion `left == right` failed: U8 << [128, 1] target=32
+  left: None
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    effects::tests::shift_effect_proofs_use_fixed_width_results_and_count_bounds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-type --lib`
+
+Implementation: reuse constant numeric shift semantics; syntax-only nested exact facts keep explicit suffix/typed constant widths and decline to prove unknown contextual widths. No new cache or altered checker signatures.
+Same unit command final green exit: 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src\lib.rs (target\debug\deps\anvl_type-2f6bfac119865d47.exe)
+
+running 1 test
+test effects::tests::shift_effect_proofs_use_fixed_width_results_and_count_bounds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+
+Source regression command: cargo test --locked --offline -p anvl-type --test shift_policy effect_proofs_do_not_treat_shift_as_unbounded_multiplication
+Source regression exit: 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\shift_policy.rs (target\debug\deps\shift_policy-58123b8ce23739fd.exe)
+
+running 1 test
+test effect_proofs_do_not_treat_shift_as_unbounded_multiplication ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+
+Source cases also validate nested (128_u8 << 1) + 1_u8 as safe, wrapped-zero subtraction as requiring panic, and i8 minimum divided by -1 after shift as requiring panic.
+Limit: exact effect facts retain the existing i128 domain, so U128 results above i128::MAX or nested shifts without a known result width remain conservative (no exact-safe proof). This is not a change to runtime numeric behavior.
+
+6. Adversarial numeric consistency follow-up
+These correct existing checked numeric rules, not new arithmetic policy. No broad qualification is claimed here.
+Remainder pre-implementation command: cargo test --locked --offline -p anvl-ssa --test shift_semantics remainder
+Remainder red exit: 1
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.93s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 2 tests
+test signed_minimum_remainder_negative_one_overflows_at_every_width ... FAILED
+test shifted_signed_minimum_still_triggers_remainder_overflow ... FAILED
+
+failures:
+
+---- signed_minimum_remainder_negative_one_overflows_at_every_width stdout ----
+
+thread 'signed_minimum_remainder_negative_one_overflows_at_every_width' (12836) panicked at crates\anvl-ssa\tests\shift_semantics.rs:165:17:
+expected Overflow, got SemanticObservation { complete: true, outcome: Some(Return(Signed { width: W8, value: 0 })), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- shifted_signed_minimum_still_triggers_remainder_overflow stdout ----
+
+thread 'shifted_signed_minimum_still_triggers_remainder_overflow' (27396) panicked at crates\anvl-ssa\tests\shift_semantics.rs:165:17:
+expected Overflow, got SemanticObservation { complete: true, outcome: Some(Return(Signed { width: W8, value: 0 })), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+
+
+failures:
+    shifted_signed_minimum_still_triggers_remainder_overflow
+    signed_minimum_remainder_negative_one_overflows_at_every_width
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-ssa --test shift_semantics`
+
+Exact-fact pre-implementation command: cargo test --locked --offline -p anvl-type --test shift_policy facts
+Exact-fact red exit: 1
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.82s
+     Running tests\shift_policy.rs (target\debug\deps\shift_policy-58123b8ce23739fd.exe)
+
+running 2 tests
+test unsigned_not_facts_do_not_hide_overflow_in_shift_counts ... FAILED
+test signed_minimum_remainder_facts_preserve_the_existing_overflow_rule ... FAILED
+
+failures:
+
+---- unsigned_not_facts_do_not_hide_overflow_in_shift_counts stdout ----
+
+thread 'unsigned_not_facts_do_not_hide_overflow_in_shift_counts' (4672) panicked at crates\anvl-type\tests\shift_policy.rs:245:9:
+assertion `left == right` failed: []
+  left: []
+ right: ["E5001"]
+
+---- signed_minimum_remainder_facts_preserve_the_existing_overflow_rule stdout ----
+
+thread 'signed_minimum_remainder_facts_preserve_the_existing_overflow_rule' (31456) panicked at crates\anvl-type\tests\shift_policy.rs:260:13:
+assertion `left == right` failed: (64_i8 << 1_u8) % -1_i8: []
+  left: []
+ right: ["E5001"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    signed_minimum_remainder_facts_preserve_the_existing_overflow_rule
+    unsigned_not_facts_do_not_hide_overflow_in_shift_counts
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-type --test shift_policy`
+
+Corrections: reject signed MIN%-1 as Overflow at actual LHS width in reference and SSA; effect remainder facts reuse existing constant semantics; unary ~ exact facts reuse fixed-width constant unary semantics rather than unbounded host !.
+Remainder same-command green exit: 0
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.25s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 2 tests
+test shifted_signed_minimum_still_triggers_remainder_overflow ... ok
+test signed_minimum_remainder_negative_one_overflows_at_every_width ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+
+Exact-fact same-command green exit: 0
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
+     Running tests\shift_policy.rs (target\debug\deps\shift_policy-58123b8ce23739fd.exe)
+
+running 2 tests
+test unsigned_not_facts_do_not_hide_overflow_in_shift_counts ... ok
+test signed_minimum_remainder_facts_preserve_the_existing_overflow_rule ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+
+Final focused runtime/SSA command: cargo test --locked --offline -p anvl-ssa --test shift_semantics
+Exit: 0
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.83s
+     Running tests\shift_semantics.rs (target\debug\deps\shift_semantics-b25f8e94a03318ee.exe)
+
+running 7 tests
+test shifts_cannot_bypass_checked_control_flow_as_pure_operations ... ok
+test malformed_inputs_and_mixed_arithmetic_do_not_become_language_shift_panics ... ok
+test shifted_signed_minimum_still_triggers_remainder_overflow ... ok
+test signed_minimum_remainder_negative_one_overflows_at_every_width ... ok
+test left_shift_discards_bits_and_signed_results_reinterpret_the_left_width ... ok
+test counts_use_the_left_width_and_are_checked_before_any_narrowing ... ok
+test every_integer_count_kind_is_accepted_without_changing_the_left_type ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+Final focused type/constant command: cargo test --locked --offline -p anvl-type --test shift_policy
+Exit: 0
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.00s
+     Running tests\shift_policy.rs (target\debug\deps\shift_policy-58123b8ce23739fd.exe)
+
+running 8 tests
+test all_integer_count_types_preserve_left_result_and_reject_nonintegers ... ok
+test unsuffixed_control_flow_counts_retain_usize_context ... ok
+test signed_minimum_remainder_facts_preserve_the_existing_overflow_rule ... ok
+test unsigned_not_facts_do_not_hide_overflow_in_shift_counts ... ok
+test effect_proofs_do_not_treat_shift_as_unbounded_multiplication ... ok
+test constants_use_fixed_width_bits_and_checked_original_counts ... ok
+test typed_source_counts_and_unsuffixed_count_context ... ok
+test previous_usize_context_and_typed_call_results_are_preserved ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+Final regression hashes at this worker handoff: [{"Path":"C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-ssa\\tests\\shift_semantics.rs","Hash":"A714CB270E60CF81BDC8D427BC53FB2E537943D0A302336D9A62D82CA9946608"},{"Path":"C:\\Users\\Wilson\\dev\\repos\\AILang\\crates\\anvl-type\\tests\\shift_policy.rs","Hash":"7BCCE32787EE86B97D44F71D161F8F9379838928A16B224032F446BE735BFDE6"}]
+Coverage added: signed MIN%-1 and valid neighboring controls at all5 signed widths on W32/W64; composed shift-then-remainder at W8/W128; source !{} rejects wrapped MIN remainder and bitwise-not-plus-one overflow; valid fixed-width complement count still accepted.
+Bounded conservative behavior also applies to nested unary ~ or remainder facts when syntax does not establish the integer width; existing i128 exact-fact ceiling remains. Source test additions were appended only; the main agent retains earlier context-inference test ownership.
+

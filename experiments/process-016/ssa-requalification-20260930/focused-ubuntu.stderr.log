@@ -1,0 +1,12 @@
+   Compiling serde_core v1.0.229
+   Compiling anvl-diagnostic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-diagnostic)
+   Compiling anvl-syntax v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-syntax)
+   Compiling serde_json v1.0.151
+   Compiling anvl-resolve v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-resolve)
+   Compiling anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+   Compiling anvl-semantic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.06s
+     Running tests/core_ssa.rs (target/m1e004-wsl/debug/deps/core_ssa-3cae2d942d08d3d2)
+     Running tests/shift_semantics.rs (target/m1e004-wsl/debug/deps/shift_semantics-38472c427e97dbfd)

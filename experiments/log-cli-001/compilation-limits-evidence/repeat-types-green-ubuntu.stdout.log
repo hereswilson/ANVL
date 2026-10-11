@@ -1,0 +1,38 @@
+
+running 32 tests
+test call_local_generic_inference_uses_arguments_and_expected_results ... ok
+test canonical_forms_have_exact_bytes_and_domain_separated_hashes ... ok
+test canonical_storage_graphs_and_resource_boundaries_are_checked ... ok
+test checked_nominal_shapes_reuse_declarations_and_substitute_generics ... ok
+test checked_nominal_substitution_respects_output_depth_limit ... ok
+test checked_nominal_variant_shapes_preserve_payload_kinds ... ok
+test checking_rejects_resolution_from_a_different_source_snapshot ... ok
+test conflicting_generic_evidence_is_argument_order_invariant ... ok
+test contextual_literals_and_never_follow_bidirectional_rules ... ok
+test each_non_depth_budget_has_an_independent_fail_closed_case ... ok
+test every_declared_limit_fails_closed_without_partial_acceptance ... ok
+test finite_nested_copy_values_can_be_reused_and_classification_remains_bounded ... ok
+test generated_types_are_deterministic_and_single_mutations_change_identity ... ok
+test generic_alpha_renaming_and_private_state_cannot_change_identity ... ok
+test holes_are_incomplete_analysis_obligations_and_never_build_types ... ok
+test imported_generic_functions_retain_their_resolver_identity ... ok
+test incompatible_values_are_causal_and_numeric_values_do_not_convert ... ok
+test indexed_assignment_requires_panic_unless_bounds_are_proved ... ok
+test lowering_retains_checked_parameter_copy_facts_for_nominal_instantiations ... ok
+test public_projection_ignores_private_changes_and_tracks_public_types ... ok
+test real_syntax_and_resolver_symbols_feed_the_checker ... ok
+test recursive_storage_requires_box_indirection ... ok
+test source_aliases_expand_before_canonical_checking ... ok
+test source_block_locals_do_not_escape_their_lexical_scope ... ok
+test source_body_mismatches_are_rejected_without_poison_cascades ... ok
+test source_defaults_and_monomorphic_locals_are_checked_once ... ok
+test source_if_joins_check_conditions_and_never_branches ... ok
+test source_local_bindings_cannot_shadow_visible_names ... ok
+test source_signatures_and_bodies_use_the_same_canonical_types ... ok
+test source_storage_cycles_follow_actual_fields_after_alias_expansion ... ok
+test source_typed_holes_survive_only_as_analysis_obligations ... ok
+test source_underconstrained_calls_do_not_poison_independent_tail_expressions ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

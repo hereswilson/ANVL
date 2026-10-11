@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "checkpoint": 12,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F23",
+      "F24",
+      "F25",
+      "F26",
+      "F27"
+    ],
+    "exact_ids_each": [
+      "F23.checked_exceptions",
+      "F23.conditions_restarts",
+      "F23.error_causes",
+      "F23.error_propagation",
+      "F23.exceptions",
+      "F23.option",
+      "F23.panic_abort",
+      "F23.result",
+      "F24.capabilities",
+      "F24.contracts",
+      "F24.effect_handlers",
+      "F24.effect_polymorphism",
+      "F24.effect_types",
+      "F24.formal_verification",
+      "F24.information_flow",
+      "F24.invariants",
+      "F24.purity",
+      "F25.async_await",
+      "F25.async_context",
+      "F25.backpressure",
+      "F25.cancellation",
+      "F25.coroutines",
+      "F25.deadlines",
+      "F25.futures",
+      "F25.structured_tasks",
+      "F26.actors",
+      "F26.channels",
+      "F26.data_race_checking",
+      "F26.distributed_execution",
+      "F26.isolation",
+      "F26.mutex",
+      "F26.parallel_collections",
+      "F26.stm",
+      "F26.threads",
+      "F27.deterministic_replay",
+      "F27.durable_workflow",
+      "F27.idempotency",
+      "F27.reconciliation",
+      "F27.restart_policy",
+      "F27.self_stabilization",
+      "F27.state_migration",
+      "F27.supervision"
+    ],
+    "pairs_reviewed": 84,
+    "question_source": "research/language-matrix/subfeatures.json",
+    "method": "All exact child questions, including inherited cells; source-coherent primary sections, not title matching or one search per cell. Evidence is documentary, not a runtime or performance result."
+  },
+  "counts": {
+    "c": {
+      "reviewed": 42,
+      "inherited": 0,
+      "new_classifications": 37,
+      "new_investigated_unknowns": 5,
+      "prior_unknown_resolutions": 0,
+      "partial": 7,
+      "new_source_objects": 29,
+      "reused_cited_source_ids": [
+        "S6",
+        "D85",
+        "D100",
+        "D4"
+      ],
+      "cited_source_bindings": 33
+    },
+    "cpp": {
+      "reviewed": 42,
+      "inherited": 6,
+      "new_classifications": 31,
+      "new_investigated_unknowns": 5,
+      "prior_unknown_resolutions": 0,
+      "partial": 6,
+      "new_source_objects": 36,
+      "reused_cited_source_ids": [
+        "S4",
+        "S5",
+        "D125",
+        "D6",
+        "D95",
+        "D9",
+        "D8",
+        "D151",
+        "D150"
+      ],
+      "cited_source_bindings": 45
+    },
+    "total": {
+      "reviewed": 84,
+      "inherited": 6,
+      "new_classifications": 68,
+      "new_investigated_unknowns": 10,
+      "prior_unknown_resolutions": 0,
+      "partial": 13,
+      "new_source_objects": 65,
+      "reused_source_bindings": 13,
+      "cited_source_bindings": 78,
+      "distinct_cited_primary_urls": 60
+    }
+  },
+  "inherited_review": {
+    "cpp_ids": [
+      "F23.exceptions",
+      "F23.panic_abort",
+      "F25.cancellation",
+      "F25.structured_tasks",
+      "F26.threads",
+      "F26.mutex"
+    ],
+    "changes": [
+      {
+        "id": "F25.structured_tasks",
+        "before": "standard_library",
+        "after": "partial",
+        "reason": "jthread provides scoped joining for its object, not a general parent/child task tree; detach/move and uncooperative work limit the stronger question."
+      }
+    ],
+    "other_inherited_labels": "Unchanged; all six notes freshly specialized and sourced."
+  },
+  "versions": {
+    "core": "C23 / C++23, published as ISO/IEC 9899:2024 / 14882:2024. Public drafts N3096 (2023-04-01) and N4950 (2023-05-10) were inspected; no claim to purchased final-standard access.",
+    "fixed_providers": [
+      "FreeBSD 14.3-RELEASE cap_rights_limit",
+      "GCC 15.2 attributes",
+      "Clang 20.1.0 diagnostics and data-flow instrumentation",
+      "OpenMP 5.2 section 11.5",
+      "systemd v258 unit/service source documentation"
+    ],
+    "rolling_and_historical": "Apache Subversion latest; GLib maybe page 2.89.3/API since 2.24 and GTask page 2.90.0; CBMC, Frama-C WP, VeriFast and libhandler unpinned documentation; ct-verif 2016 research abstract; libdill author-hosted unversioned docs plus historical indexed chsend; GCC libitm implementing draft TM v1.1; librdkafka master; Boost latest Contract/Fiber; CAF stable view labels 1.2.0; rr rolling and 2018 trace-portability wiki; SQLite 3 rolling; AWS service documentation.",
+    "exclusions": "Rolling WG21 additions including thread attributes, in-place stop types, contracts and hardened observer wording are not scored as C++23. C++ thread construction/destruction uses fixed N4950. CBMC manual advertises C++98/03/11 modes, not arbitrary C++23. No installed provider release or target support was tested."
+  },
+  "inspection_groups": [
+    {
+      "ids": "F23.* (16 pairs)",
+      "sources": "C S6, D124-D128; C++ S4/S5, D6, D125, D173-D174, D191-D194, D206",
+      "sections": "N3096 7.13.1/7.13.2.1 and 7.24.4.1; Subversion error conventions/struct fields; libhandler lh_handle/yield/resume/release, operation modes and fatal errors; WG21 except.ctor/terminate/spec, nested exceptions, expected/monadic/observers, optional observers.",
+      "boundary": "Returned typed errors, absent values, exception transfer, fatal termination and resumable operation handling are separate. longjmp has expired-frame/other-thread/indeterminate-local hazards; libhandler C++ support remains experimental and some modes skip destruction."
+    },
+    {
+      "ids": "F24.* (18 pairs)",
+      "sources": "C D4, D85, D100, D126-D127, D129-D134; C++ D8-D9, D95, D173-D177, D190-D191, D207, S5",
+      "sections": "Capsicum rights reduction/errors; CBMC requires/ensures/assigns/frees and enforce-vs-assume/havoc, inductive loop contracts/manual models; WP weakest preconditions; VeriFast pure/lemma functions and soundness.md; ct-verif leakage model; GCC pure/const; DFSan label/ABI coverage; Boost.Contract pre/post/except/invariants; noexcept operator/specification.",
+      "boundary": "Proof assumptions and client policies remain explicit; capability descriptors do not remove ambient authority. Binary noexcept polymorphism is not general effect rows. Optimizer declarations are not purity verification; dynamic taint tracking is not static noninterference."
+    },
+    {
+      "ids": "F25.* (16 pairs)",
+      "sources": "C D135-D140; C++ D6, D150-D151, D195-D200, D208",
+      "sections": "GTask context/task-data/chaining/return_on_cancel; libdill go guarded stack/restrictions, bundles/hclose, bundle_wait and statistics tutorial; C++ await/promise/state allocation, coroutine_handle resumption, future timed wait/get and async; jthread destructor/stop request; Fiber FLS/channel.",
+      "boundary": "Timed waits need not stop producers, cancellation requires observation, and cleanup/join can block. A coroutine is not an executor; fiber-local context is not automatic child/std::coroutine propagation. Bounded channel usable capacity and payload/stack allocation costs remain stated."
+    },
+    {
+      "ids": "F26.* (18 pairs)",
+      "sources": "C S6, D131-D132, D139-D144, D152; C++ D6, S5, D178-D180, D188-D189, D199, D201-D205",
+      "sections": "N3096 5.1.2.4, 6.10.9.3 and 7.28; N4950 33.4.3 thread constructor/destructor/member clauses; libdill rendezvous statistics service; CAF actors/mailbox/scheduling; Clang thread-safety limitations/TSan; mutex/condition wait contracts; OpenMP worksharing loop; execution-policy exceptions/fallback; libitm nested rollback/irrevocable/progress; librdkafka delivery status.",
+      "boundary": "C actor construction is partial because it uses rendezvous and no enforced actor isolation. Annotated lock checking is not whole-language race exclusion. Nontransactional STM conflicts remain races; parallel APIs do not promise speedup. Kafka in-flight timeout can report possibly persisted."
+    },
+    {
+      "ids": "F27.* (16 pairs)",
+      "sources": "C D144-D151; C++ D180-D187, D197",
+      "sections": "rr process-group/CPU/shared-memory limits and pack; SQLite FTS5 6.7 integrity-check/rank=1 and 6.12 rebuild, ALTER TABLE section 8; librdkafka producer ID/epoch/sequence and configuration/retry boundaries; systemd v258 Restart/TimeoutStopSec, unit PartOf/Upholds/OnFailure/StartLimit actions; AWS Standard-vs-Express durability.",
+      "boundary": "Record/replay preserves recorded binaries, migration transforms persistent SQL data, producer idempotence excludes consumer/application effects, and index rebuild needs authoritative content. These do not prove durable call-frame recovery or convergence from arbitrary corrupt state."
+    }
+  ],
+  "unknowns": {
+    "c": [
+      "F23.checked_exceptions",
+      "F24.effect_polymorphism",
+      "F26.data_race_checking",
+      "F27.durable_workflow",
+      "F27.self_stabilization"
+    ],
+    "cpp": [
+      "F23.checked_exceptions",
+      "F24.purity",
+      "F26.data_race_checking",
+      "F27.durable_workflow",
+      "F27.self_stabilization"
+    ],
+    "prior_unknown_resolutions": 0
+  },
+  "bounded_routes_and_remaining_limits": [
+    {
+      "ids": "C/C++ F23.checked_exceptions; C F24.effect_polymorphism",
+      "attempts": [
+        "C setjmp/Subversion return conventions and C++ noexcept/expected contracts were read.",
+        "libhandler dynamic operation/forwarding/resumption API was independently inspected."
+      ],
+      "gap": "Neither establishes checked propagated exception families or a C abstraction over a complete effect set.",
+      "consequence": "B6 cannot infer closed effects or checked throws from handlers/typed returned errors.",
+      "next_check": "Select a concrete higher-order C23/C++23 checker with named effect variables, indirect-call and FFI rules."
+    },
+    {
+      "ids": "C F26.data_race_checking; C++ F24.purity/F26.data_race_checking",
+      "attempts": [
+        "VeriFast proof examples and explicit soundness issues, or GCC pure/const plus CBMC frames, were inspected.",
+        "Clang static capability analysis and runtime TSan documentation distinguish trusted/suppressed/unchecked regions from observed executions."
+      ],
+      "gap": "No precise sound C23/C++23 exclusion subset or whole-observable-effect purity boundary was qualified.",
+      "consequence": "B4/B6 must not score diagnostic coverage or optimizer assumptions as exclusion proofs.",
+      "next_check": "Bind a checker revision, supported language subset, compiler/alias model, trusted annotations and external-call specifications."
+    },
+    {
+      "ids": "C/C++ F27.durable_workflow",
+      "attempts": [
+        "Kafka persistence/transactions and SQLite durable derived-state routes provide components but no workflow checkpoint contract.",
+        "AWS Standard workflow docs establish a durable service; C++ SDK namespace search exposed SFN types, but detailed class/header routes failed. C integration was not qualified."
+      ],
+      "gap": "No version-bound C/C++ worker/history/resumption integration was established.",
+      "consequence": "RX/LOG cannot infer recovered call frames, exactly-once effects or compatible history replay.",
+      "next_check": "Inspect the concrete admitted worker/client binding and crash-between-effect-and-checkpoint protocol; preserve unknown until then."
+    },
+    {
+      "ids": "C/C++ F27.self_stabilization",
+      "attempts": [
+        "systemd restart/escalation/relationship contracts were inspected.",
+        "SQLite FTS5 consistency checking and authoritative rebuild provide a distinct repair route."
+      ],
+      "gap": "Neither supplies closure/convergence for a stated application fault-state set.",
+      "consequence": "Retry or successful index repair cannot be counted as self-stabilization.",
+      "next_check": "RX must define faults, legitimate states, fairness, authority and a matching protocol proof before revisiting."
+    },
+    {
+      "ids": "C F25/F26 provider qualification",
+      "attempts": [
+        "libdill.org routes redirected away from the project; no unrelated content was used. Raw/manual alternatives failed; the author's GitHub Pages go/bundle/wait/tutorial routes worked.",
+        "chsend is supported by the historical primary search snapshot plus the author tutorial, not a current-domain/release claim. Skynet routes described a C core with Lua application dependencies and were not promoted to a qualified pure-C actor API."
+      ],
+      "gap": "Current libdill release/target compatibility and formal actor isolation were not established.",
+      "consequence": "C actor cell remains partial; native integration cannot assume arbitrary optimization/compiler or cancellation behavior.",
+      "next_check": "Bind a maintained provider revision and target only if the existing task/concurrency consumer selects it."
+    }
+  ],
+  "consumer_routes": [
+    {
+      "owners": [
+        "B4",
+        "B6",
+        "B7"
+      ],
+      "alternatives": "Explicit Result/status and bounded effect interfaces versus exception/resumption providers, modular proof contracts or runtime checks.",
+      "falsifier": "Propagate through an indirect/foreign call, restore a forbidden write, violate a precondition or resume an expired continuation. Check whether the claimed boundary rejects, terminates, assumes, or leaves behavior undefined.",
+      "costs": "Annotation/model maintenance, error-chain ownership, stack copying and exception/proof boundaries remain separate costs."
+    },
+    {
+      "owners": [
+        "B6",
+        "B7",
+        "LOG"
+      ],
+      "alternatives": "Explicit scope-owned workers and rendezvous/bounded queues versus futures, stackless tasks, fibers or cooperative actor scheduling.",
+      "falsifier": "Time out a wait while the worker continues, ignore cancellation, fill a channel, destroy an active coroutine, or share context through a raw alias. Joining, stopped work, cleanup and authority are different observations.",
+      "costs": "Stacks/frame allocation, queue retention, blocked producers and unbounded cooperative joins require target evidence; no benchmark performed."
+    },
+    {
+      "owners": [
+        "B4",
+        "B6",
+        "B9",
+        "native"
+      ],
+      "alternatives": "Confinement/checked capability interfaces versus annotated locks, instrumented diagnostics, memory transactions and data-parallel policies.",
+      "falsifier": "Access a protected object through an unannotated alias, conflict outside a transaction, throw from a standard-policy element function, or use unsupported external effects. Detection, exclusion and rollback must not be conflated.",
+      "costs": "Instrumentation coverage, contention, retries, serial fallback and exception termination remain explicit."
+    },
+    {
+      "owners": [
+        "RX",
+        "LOG",
+        "B6",
+        "B9"
+      ],
+      "alternatives": "Existing durable intent/idempotency/reconciliation protocol versus process restart, exact recorded-binary replay, broker producer identity or SQL migration.",
+      "falsifier": "Lose an acknowledgment, restart with a new producer identity, crash after an external effect but before checkpoint, replay with an incompatible binary, or corrupt authoritative content. Show preserved identity/version/fault assumptions before claiming recovery.",
+      "costs": "History retention, broker/disk configuration, external authority, restart limits and migration validation remain obligations; no feature adoption authorized."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-012.json",
+    "baseline_sha256": "642cbe6ce4d230388b465575e321f541fcfaf03d8246b1d598671b2ff00fe97a",
+    "canonical_method": "Expand claims per id without ids; exclude only F23-F27 cells. Sort object keys ordinally, preserve array order, compact UTF-8 JSON without terminal LF and with unescaped Unicode/HTML, then SHA256. Replay old source objects in original order; baseline never refreshed.",
+    "c": {
+      "outside_cells": 227,
+      "outside_sha256": "eae0f538b8509ca300f8ba87c18fc296ae424e5d5b9220cda1e5e573bbabfbe7",
+      "old_source_objects": 123,
+      "old_sources_sha256": "ad0ae20e4f9f70506d3a8f3ccbcfd7eaab15a31a9a24bcca6562170e39ecbf7b",
+      "before_sha256": "3780259f6937c78daa9f08b3209039f11e747adb135d6cdf2bda4de2f32c1496",
+      "after_sha256": "0e1496c915c51ccce17604d25127c832d876378821cf4c3423579f0a322e9976"
+    },
+    "cpp": {
+      "outside_cells": 226,
+      "outside_sha256": "a92d9168258f449367c6b9e81128277ac48a70e8c6b813d453093caeba0d2847",
+      "old_source_objects": 172,
+      "old_sources_sha256": "b005f323091515ad9dad3b7957838fe93b6ea8a5219dbe08d0f04a1a11a56371",
+      "before_sha256": "c56af667255c94dad09fcb606ac0088032eb281e17bdd0851564e8646019dd3f",
+      "after_sha256": "cb63e61a21bc085de405af1ca94902761368fa9643575febcd9ecadfc0a8d2db"
+    }
+  },
+  "inputs": {
+    "questions_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme_sha256": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "campaign_start_sha256": "a76515a3dd2c6cb1aaf7258a6f547cbfae44ec96bc4bceef5cd059b40c69cecd",
+    "campaign_finalize_sha256": "3451938b98c1473e14bc2df362cb636b26128cacfb5107b9c33a3e85197f1a41",
+    "campaign_note": "Coordinator-owned plan changed concurrently; current method/preservation paragraphs re-read. No worker write to this file.",
+    "c_record_sha256": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+    "cpp_record_sha256": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501"
+  },
+  "validation": {
+    "checks": [
+      "JSON parse, all 42 exact IDs once per owner, no duplicated expanded owner IDs, all claim references resolve",
+      "453 outside expanded cells and 295 original source objects/order match baseline012",
+      "git diff --check on authorized owners"
+    ],
+    "limits": "Only read-only JSON/hash/diff checks; no generator, runtime, compiler, benchmark or whole-repository cascade. One PowerShell result-pipeline syntax failure was corrected; one full-object patch comma-context failure made no file changes and was corrected after readback. No concurrent-owner error reported.",
+    "source_accounting": "78 cited language/source bindings = 65 appended + 13 reused, covering 60 distinct primary URLs. Selected named sections were inspected, not entire sources; chsend is explicitly historical indexed primary evidence."
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 19:55:57 UTC",
+    "owner_freeze_utc": "2026-10-03 20:15:28 UTC",
+    "author_elapsed_seconds": 1171,
+    "receipt_start_utc": "2026-10-03 20:15:28 UTC",
+    "receipt_prepared_utc": "2026-10-03 20:16:51 UTC",
+    "receipt_preparation_seconds": 83,
+    "handoff_note": "Final receipt serialization, file readback and frozen hash reporting follow this timestamp and are reported separately in the handoff; no timed source or runtime measurements are inferred."
+  },
+  "handoff": {
+    "reviewer": "campaign_js_ts_text_numeric",
+    "review_status": "Pending independent all-pair and consequence-sampled source review; author has not accepted this packet.",
+    "authority": "Research proposal only; no ANVL semantic baseline, feature policy, shared ledger, runtime, or adoption change."
+  },
+  "peer_requested_repairs": [
+    {
+      "id": "cpp F23.panic_abort",
+      "reason": "Independent reviewer required distinguishing a throw caught inside a destructor from an exception escaping destruction during stack unwinding.",
+      "primary_recheck": "Existing S5 [except.terminate] (1.4), freshly inspected; source object and support/references unchanged.",
+      "change": "Only the note's overbroad second-exception phrase narrowed; all other owner claims and sources preserved.",
+      "started_utc": "2026-10-03 20:20:02 UTC",
+      "owner_repaired_and_audited_utc": "2026-10-03 20:20:17 UTC",
+      "owner_repair_elapsed_seconds": 15,
+      "receipt_note": "Receipt binding/repair serialization and frozen hash readback follow; reported separately to coordinator.",
+      "before_owner_sha256": "271d5cc0e5841b2718e596bad67c87f321bf0d49af580cfe8ae760792c078d16",
+      "after_owner_sha256": "cb63e61a21bc085de405af1ca94902761368fa9643575febcd9ecadfc0a8d2db",
+      "review_status": "Pending independent narrow readback."
+    }
+  ]
+}

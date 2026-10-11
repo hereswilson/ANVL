@@ -1,0 +1,20 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part24",
+  "state": "frozen_before_codec_implementation",
+  "need": "M3-001 private scalar input/output contract required by the first real ANVL native vertical slice.",
+  "owner": "main implementer; bounded read-only review",
+  "decision": "Implement the part23 frozen anvl-private-native-scalar/1 unsigned/bool/unit transport. Borrow the admitted NativeInput and derive the exact entry signature; do not accept a client-supplied signature or grant execution.",
+  "reuse": ["experiments/log-cli-001/native-toolchain-part23-plan.json", "crates/anvl-native/src/lib.rs", "anvl-ssa FunctionSignature", "anvl-runtime RuntimeValue and IntegerWidth"],
+  "alternatives_counterevidence": "Old scalar probe used a result-word panic discriminator that collides with general full-width u64 values. General FFI/aggregate serialization would expand scope. Three input words and separate status/value/reserved words are sufficient for this initial slice, not the whole log app or a stable/public ABI.",
+  "contract": {
+    "entry": "void anvl_entry_v1(u64 out[3], u64 a0, u64 a1, u64 a2), SysV AMD64 x86-64 Linux",
+    "types": "Read-only Copy parameters only, at most three. Unit=0, bool=0/1, exact unsigned8/16/32/64 and W64 usize. All unused slots=0. Signed/128-bit/floating/character/text/aggregate and inout/take parameters unsupported in this version, not absent language features.",
+    "output": "[0,value,0] normal; [1,index,0] panic-table transport index; [2,0,0] invalid invocation. Reject unknown tags, nonzero reserved word, noncanonical normal values, invalid-invocation payload and out-of-range panic index.",
+    "provenance_limit": "Codec returns a bounded panic index, not PanicInfo or a claim of artifact/source agreement. Only the upcoming emitter-owned artifact/table binding may resolve it. A caller-provided table length is a parsing bound, never provenance or native execution authority."
+  },
+  "tests": "Before implementation run real-source signature controls with literal word/value expectations: u64::MAX, narrow maxima and one-past, type/width mismatches, unit/bool malformed words, unused slots, argument count, inout/unsupported types, reserved/tag/panic-index errors. Add executed valid-but-wrong bound bypasses and restore. No round-trip-only oracle or fixture count as native execution.",
+  "promotion": "Retain codec if real-source boundary checks pass on both Rust hosts and meaningful executed faults fail. M3-001 remains in progress until applicable full contract/artifact/tool evidence is reconciled. No ANVL native execution or latency claim.",
+  "stop_reopen": "Reduce/fix internal defects; seek owner approval only for semantic/public/ABI-stability/grant/profile changes. Reopen transport if a required source operation cannot be represented without changing its meaning.",
+  "next": "Use this codec in actual verified-SSA scalar/control-flow LLVM artifacts with compiler-owned panic table and independently contained native observations at O0/O2. Reuse qualified SDK checks without unchanged reruns."
+}

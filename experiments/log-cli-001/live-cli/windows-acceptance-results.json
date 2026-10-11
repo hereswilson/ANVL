@@ -1,0 +1,56 @@
+{
+  "status": "windows_corpus_run_complete_acceptance_failed_capacity_approval_pending",
+  "date_utc": "2026-10-05",
+  "plan": "experiments/log-cli-001/live-cli/windows-acceptance-batch.json",
+  "requirement": "LOG005 actual Windows command acceptance and hostile fixtures, using the existing independent corpus rather than a second hand-copied suite.",
+  "implementation": "Only worker_tests.py changed: its mismatch-diagnosis run helper now has a Windows branch that launches an isolated Python child with explicit stdin/stdout/stderr files and calls existing windows_supervisor.run. It asserts the fixed worker and unchanged native/default settings; child exit0 means supervision returned, not ANVL success. Linux retains its existing branch. No production source, executable, oracle, collector, expectation, schema, dependency, grant or profile change and no rebuild.",
+  "coverage": {
+    "baseline_methods_passed": 25,
+    "unique_cli_vectors": 80,
+    "passed": 79,
+    "failed": 1,
+    "input_expected_inventory": "Exact match with target/log-acceptance-cli/corpus/acceptance-corpus.json, including options, origins, expected bytes and exclusions. The four current literal/oracle/contract/collector source hashes also match that dated Linux run. Actual Windows commands are new observations, not relabeled Linux results.",
+    "scope": "Numeric tokens, decoded duplicate keys, Unicode/syntax/required-field precedence, validation before filtering, framing, reduced/exact limits, grouping/order and escaped human output. Three counter-width calls, one Python-boolean option call and deliberate oracle mutation remain excluded model/fault seams. No native overflow, arbitrary-input, large-stream or full-ceiling qualification inferred.",
+    "controls": "One Windows empty diagnostic-helper control passes with literal14-byte output, validated return0, flush and native reaping. One affected Linux empty helper check passes after the shared run-function change. No unchanged Linux corpus, compiler or full repository campaign rerun. This is validation-first qualification of existing production, not a claimed new production red/green fix."
+  },
+  "failure": {
+    "vector": "acceptance-003",
+    "origin": "test_oracle.OracleAcceptance.test_decoded_group_identity_has_literal_output_without_normalization",
+    "input_bytes": 361,
+    "records": 7,
+    "expected": "Exit0 and four grouped/sorted services, preserving distinct Unicode normalizations and escaped backslash identity.",
+    "actual": "Exit125, empty stdout/stderr. Retained as failed acceptance; never converted to pass by diagnosis.",
+    "same_profile_windows_diagnosis": {
+      "state": "stopped", "limit": "ValueElements", "exit_code": 125,
+      "transitions": 235120, "value_elements": 255975477, "value_bytes": 259808318,
+      "host_attempts": 2, "host_responses": 2, "dispatched_calls": 2,
+      "stdout_flushed": false, "validated_return": null,
+      "adapter_failure": null, "boundary_failure": null,
+      "native_exit": 125, "deadline_exceeded": false, "native_reaped": true,
+      "job_peak_commit_bytes": 337633280, "worker_ms": 3232, "supervisor_ms": 3249
+    },
+    "interpretation": "Same consumed logical counters as the retained Linux failure: the next charge does not fit the unchanged256M-element allowance. Native completion and worker reason identify a logical stop, not deadline or diagnosed Unicode misgrouping. No claim that the expected Unicode output would be correct if the run completed. Windows Job commit is not RSS/working set or Linux cgroup memory; these single diagnostic times are not a cross-host performance comparison."
+  },
+  "receipts": [
+    {"directory": "target/log-windows-acceptance/diagnostic-control", "passed": 1, "failed": 0, "archived_inputs": 387, "sha256": "513301a68403780319247d1af6bc20f347adaffee409f1f304daa073aad122bc"},
+    {"directory": "target/log-windows-acceptance/corpus", "passed": 0, "failed": 1, "archived_inputs": 387, "sha256": "12ca9018cf251c0cc0dfdb8b7e614c0257ca2f3796cf4c6f8944e96089f5b7c9"},
+    {"directory": "target/log-windows-acceptance/linux-helper", "passed": 1, "failed": 0, "archived_inputs": 387, "sha256": "3eaac7ae005da21e177e7e6b2e06e7b37a59b579138b5e818ddbf74c69002173"}
+  ],
+  "corpus_evidence": {
+    "corpus_sha256": "ae96999b0136d3d172dadf04bf08494a89d3e4ae3c4338e066361dfc6a76bc65",
+    "summary_sha256": "2a9ec3920cee380e937a0fd1d3db60106453bbd48dfc7e22fb60b49bf418a6f2",
+    "harness_sha256": "5c27220b6bc9f6fdc6cecb36e4f699512ee320252f5807048b3e0c503933e4af",
+    "run_count": "80 actual command invocations plus exactly one same-profile mismatch diagnosis. The outer harness case is0/1 because the corpus fails; it is not80 green tests.",
+    "reconciliation": "All1161 archived input bindings verified across three receipts. All80 input files match the frozen vector hex; all160 actual stdout/stderr hashes match the corpus. Native/worker diagnosis is preserved in its files and corpus. Both worker binaries, worker source and production Python/PowerShell/C# launcher sources match the prior launcher checkpoint. Local target archives are bound evidence, not an embedded build-from-empty or independently certified reproduction."
+  },
+  "commands": [
+    "& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker.exe --evidence <fresh-directory> --case windows-diagnostic-control",
+    "& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker.exe --evidence <fresh-directory> --case launcher-acceptance-corpus",
+    "wsl.exe -d Ubuntu --cd /mnt/c/Users/Wilson/dev/repos/AILang -- python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence <fresh-directory> --case empty-stdin"
+  ],
+  "review_and_limits": "Existing live_boundary_review inspected the helper before execution, not a second independent corpus run. No normal-path blocker; its caveat remains explicit: outer90s subprocess timeout reaps only the diagnostic Python child, not necessarily its PowerShell helper. Any such timeout/diagnosis error is an uncertain-cleanup stop requiring independent helper/worker checking before continuation, never native-reaping credit. None occurred in this batch. Actual reviewer model/effort/usage unavailable. Reused accepted contract/independent expectations; no new design question or duplicate literature search.",
+  "execution_gate": "The capacity proposal in full-line-capacity-results.json is still unapproved and unexecuted. It has remained pending across successive goal turns while separately useful Windows integration, I/O and corpus work completed. Valid seven-record,16-record and full-line failures prevent LOG003/005 acceptance. Source-derived full-line charge floors rule out small parser cleanup as a closure path under the current contract. Raising logical limits, changing accounting/transport contracts or reducing promised capacity cannot be assumed authorized. Final measured stable-profile and frozen build-from-empty/A1/P03/full-repository gates depend on resolving this failure; rerunning them now would not qualify the requested end state. Next critical-path execution needs the owner's answer to the bounded diagnostic proposal; no speculative replacement work or narrower success condition.",
+  "next_proposal_summary": "One temporary three-workload experiment at32B cumulative elements,64B cumulative logical bytes and32M transitions. Keep native1GiB/60s/one-task/output1MiB, all other limits and accounting unchanged. Preserve variants/failures, stop without automatic escalation and restore original configuration. Experiment authority only, not stable-profile approval.",
+  "remaining": "LOG002/003/004 and LOG005 remain unclosed. After authority and capacity resolution: complete-workload resource/profile evidence, remaining scoped I/O/platform exclusions, explicit backend/native handoff and all original final gates. Interactive consoles, full-ceiling/larger-stream memory, SSA/portable/native execution and release are not promoted by these corpus counts. No commit/push/release or external-person review.",
+  "process": "Progress: first actual Windows full-corpus observation, precise same-profile diagnosis and affected helper controls. One bounded run, no changed expectations or per-vector documentation refresh; root serial execution and one existing read-only review. Records/cascades refreshed once. The recurring capacity approval is a genuine critical-path authority gate, not a reason to spend more on unchanged small passing cases."
+}

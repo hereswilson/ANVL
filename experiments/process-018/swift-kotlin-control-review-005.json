@@ -1,0 +1,376 @@
+{
+  "id": "swift-kotlin-control-review-005",
+  "checkpoint": "005",
+  "reviewed_on": "2026-10-03",
+  "status": "frozen_for_separate_review_not_self_accepted",
+  "scope": {
+    "owners": [
+      "research/language-matrix/details/swift.json",
+      "research/language-matrix/details/kotlin.json"
+    ],
+    "taxonomy": "research/language-matrix/subfeatures.json",
+    "exact_question_ids": [
+      "F01.mutable_binding",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.dynamic_scope",
+      "F01.shadowing",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.short_circuit",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.recursion",
+      "F01.assignment_expression",
+      "F01.evaluation_order",
+      "F02.while",
+      "F02.do_while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.labeled_exit",
+      "F02.loop_value",
+      "F02.tail_calls",
+      "F02.nested_loops",
+      "F02.loop_else",
+      "F02.loop_contracts",
+      "F02.goto"
+    ],
+    "question_count_per_language": 28,
+    "language_question_pairs": 56,
+    "inherited_reviewed": 28,
+    "newly_reviewed": 28,
+    "classified_after": 52,
+    "investigated_unknown_after": 4,
+    "scope_boundary": "F01/F02 only; no F03-F34 claim, old source, broad record, shared ledger, authority, code or previous receipt edits."
+  },
+  "timing": {
+    "started_utc": "2026-10-03 16:08:11 UTC",
+    "owner_freeze_and_receipt_preparation_utc": "2026-10-03 16:18:34 UTC",
+    "elapsed_seconds_to_receipt_preparation": 623,
+    "limit": "Clock-measured wall time including reading, research, editing and read-only JSON checks; excludes subsequent receipt readback and independent review. No runtime/benchmark or page-count claim."
+  },
+  "languages": {
+    "swift": {
+      "reviewed": 28,
+      "inherited_reviewed_ids": [
+        "F01.conditionals",
+        "F01.definite_initialization",
+        "F01.direct_functions",
+        "F01.early_return",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.mutable_binding",
+        "F01.recursion",
+        "F02.break",
+        "F02.continue",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.labeled_exit",
+        "F02.while"
+      ],
+      "newly_reviewed_ids": [
+        "F01.dynamic_scope",
+        "F01.shadowing",
+        "F01.constants",
+        "F01.short_circuit",
+        "F01.assignment_expression",
+        "F01.evaluation_order",
+        "F02.infinite_loop",
+        "F02.loop_value",
+        "F02.tail_calls",
+        "F02.nested_loops",
+        "F02.loop_else",
+        "F02.loop_contracts",
+        "F02.goto"
+      ],
+      "inherited_labels_changed": [],
+      "inherited_notes_and_source_refs_refreshed": 15,
+      "support_counts": {
+        "absent": 3,
+        "language": 21,
+        "standard_library": 1,
+        "unknown": 3
+      },
+      "unknown_ids": [
+        "F01.constants",
+        "F02.tail_calls",
+        "F02.loop_contracts"
+      ],
+      "final_owner_sha256": "54c717d5ad7d73103875e6c09f5df9e17dfecdc517849fa071f7ebc28ed413c7"
+    },
+    "kotlin": {
+      "reviewed": 28,
+      "inherited_reviewed_ids": [
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.early_return",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.mutable_binding",
+        "F01.recursion",
+        "F02.break",
+        "F02.continue",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.while"
+      ],
+      "newly_reviewed_ids": [
+        "F01.dynamic_scope",
+        "F01.shadowing",
+        "F01.definite_initialization",
+        "F01.constants",
+        "F01.short_circuit",
+        "F01.assignment_expression",
+        "F01.evaluation_order",
+        "F02.infinite_loop",
+        "F02.labeled_exit",
+        "F02.loop_value",
+        "F02.tail_calls",
+        "F02.nested_loops",
+        "F02.loop_else",
+        "F02.loop_contracts",
+        "F02.goto"
+      ],
+      "inherited_labels_changed": [],
+      "inherited_notes_and_source_refs_refreshed": 13,
+      "support_counts": {
+        "absent": 4,
+        "language": 21,
+        "partial": 2,
+        "unknown": 1
+      },
+      "unknown_ids": [
+        "F02.loop_contracts"
+      ],
+      "final_owner_sha256": "277e194ece3284ae38f0a3950cf8c517ca45501d26858d95b25cbdc8f68f5ca2"
+    }
+  },
+  "source_review": {
+    "distinct_primary_urls_with_selected_content_inspected": 26,
+    "new_detail_source_objects": 25,
+    "unchanged_existing_source_reinspected": [
+      "swift:D2"
+    ],
+    "swift": {
+      "new_source_ids": [
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17"
+      ],
+      "section_index": "Owner D4-D17 inspected fields locate the actual sections. D2 ArithmeticExpression evaluate body was re-read; other preserved legacy entries were not re-certified.",
+      "version_layers": [
+        "Book main Compatibility declares Swift 6.4; snapshot is not proof of release or an installed compiler.",
+        "SE-0289 implemented 5.4; SE-0311 implemented 5.5; SE-0345 implemented 5.7; SE-0411 implemented 5.10 with documented feature/mode distinction.",
+        "SE-0359 remains returned for revision despite underscored compiler-main implementation mention; 2024 tail-call pitch/ABI replies are historical design evidence only."
+      ]
+    },
+    "kotlin": {
+      "new_source_ids": [
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14"
+      ],
+      "section_index": "Owner D4-D14 inspected fields locate scope/statement/expression/declaration/CFG sections, current property/function/return/range pages and exact API functions.",
+      "version_layers": [
+        "Formal specification pages declare 1.9-rfc+0.1.",
+        "Rolling properties handbook dated 2026-05-18 and functions handbook dated 2026-09-24; returns/ranges snapshots inspected 2026-10-03.",
+        "Core contracts API 2.4 and separately supplied kotlinx.coroutines API 1.11.0 JVM are not one common-language or backend profile."
+      ]
+    },
+    "evidence_depth": "Selected primary section bodies and documented algorithms/transformations read; no claim of complete books, repository code audit, downloaded compiler source snapshot, executed examples or qualified backends.",
+    "retrieval_limits": [
+      "Swift rendered Statements page yielded a JavaScript shell; official raw book content supplied the inspected sections.",
+      "Attempted Swift lib/SILOptimizer/FunctionTransforms/TailRecursionElimination.cpp URL was unavailable; no optimizer pass was inferred.",
+      "Two attempted Kotlin raw TailrecLowering.kt paths (common/lower and common/lower/tailrec) returned errors; a repository-scoped search did not establish the intended file. Research stopped at documented platform-qualified contracts."
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-005.json",
+    "method": "Read-only JSON helper expanded each claim under individual ids, preserving every property except ids, then used baseline canonical SHA-256; old source objects were selected in their original order. New files were also checked for scoped ID completeness, duplicate IDs and unresolved source references.",
+    "swift": {
+      "outside_cell_count": 56,
+      "outside_sha256": "f067be59c438c8a86ea59a6c51c249c1eb6909b14dd0a5f0d692e0c6292ad641",
+      "old_source_ids": [
+        "D2",
+        "D3",
+        "D1"
+      ],
+      "old_sources_sha256": "ccec20c0fb305ed212b8e8e73486f727e0e9faac3ba4029b132c20c163114d63",
+      "matches_pre_edit_baseline": true
+    },
+    "kotlin": {
+      "outside_cell_count": 55,
+      "outside_sha256": "9ebf6875cd0222391de6e9026947354c3cc745b276a4a6dd1b2cfb9f8f6d4cb3",
+      "old_source_ids": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "old_sources_sha256": "1974de4e5b27e6b6e15e58deee3931b29a7a1c1de468b379bb0dfc46c3f39710",
+      "matches_pre_edit_baseline": true
+    },
+    "duplicate_claim_ids": 0,
+    "missing_source_references": 0,
+    "limits": "Canonical preservation evidence concerns parsed facts, not byte-identical formatting of the owner files or fresh semantic review of outside cells. Existing source IDs/objects are retained unchanged; scoped grouped claims were split for exact questions."
+  },
+  "unresolved": [
+    {
+      "language": "swift",
+      "ids": [
+        "F01.constants"
+      ],
+      "routes": [
+        "D5 constant/variable declarations",
+        "D14 SE-0359 status and design"
+      ],
+      "gap": "No accepted, version-pinned distinct compile-time binding contract qualified.",
+      "consequence": "Do not treat let or experimental _const as a general compile-time evaluation promise.",
+      "next_check": "An accepted replacement plus its exact compiler mode/type restrictions; otherwise retain runtime let."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "routes": [
+        "D2 recursive evaluator",
+        "D16 implementer ABI/ownership discussion",
+        "Unavailable compiler pass URL"
+      ],
+      "gap": "No bounded-stack contract qualified for a named current compiler/backend/call form.",
+      "consequence": "Do not replace a stack-bounded interpreter loop with recursion on an optimizer assumption.",
+      "next_check": "Pin compiler/backend and normative guarantee; separately examine cleanup, indirect arguments and mutual calls. Prefer explicit iteration pending that check."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "routes": [
+        "D6 full native loop grammar",
+        "D15 assert/precondition build-mode rules"
+      ],
+      "gap": "Runtime checking was found, but no selected verifier with preservation and progress obligations.",
+      "consequence": "An assert at one body position is not an inductive invariant or termination proof and may be omitted.",
+      "next_check": "Identify a versioned checker and false-invariant/nondecreasing-variant rejection rules before any proof claim."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "routes": [
+        "D8 CFG and function effects",
+        "D14 contracts API 2.4 including HoldsIn"
+      ],
+      "gap": "Function/lambda effects do not establish checked per-loop preservation and progress.",
+      "consequence": "Do not upgrade initialization/smart-cast contracts into proof-bearing loops.",
+      "next_check": "Name a verifier/plugin and pin backend, trusted annotations, obligation generation and rejection behavior."
+    }
+  ],
+  "boundary_findings": [
+    {
+      "ids": [
+        "F01.assignment_expression",
+        "F02.loop_value"
+      ],
+      "finding": "Swift assignment's () result is explicit in implemented SE-0289, despite book shorthand saying no value; classify the unit-producing expression, not C-style assigned-value chaining. Kotlin assignments are explicitly statements. Neither native break carries a result; lambda returns and builder aggregation are different mechanisms."
+    },
+    {
+      "ids": [
+        "F01.evaluation_order",
+        "F02.tail_calls"
+      ],
+      "finding": "Kotlin formal tailrec prose permits platform optimization while the current handbook promises eligible lowering. Keep partial until a backend profile is pinned. The formal illustrative factorialLoop updates $i before multiplying it into $result, unlike evaluating the original call arguments before entry: with i=2/result=1, those first updates would be (1,1) versus (1,2). This is documentary reasoning, not a compiler failure or executed test."
+    },
+    {
+      "ids": [
+        "F02.continue",
+        "F02.for_counted"
+      ],
+      "finding": "Swift Statements retains a C-style-for increment sentence inconsistent with its current three-form grammar; the current guide and iterator algorithm supply the supported transition. It is not evidence for a C-style for construct."
+    },
+    {
+      "ids": [
+        "F01.definite_initialization",
+        "F01.immutable_binding",
+        "F01.dynamic_scope"
+      ],
+      "finding": "Read-only references are not deeply immutable; Kotlin custom val getters can change results and lateinit shifts an obligation to runtime. TaskLocal and JVM coroutine context are named ambient-value facilities, not ordinary dynamic name resolution."
+    }
+  ],
+  "consumer_handoff": {
+    "routes": [
+      "B1 source lowering",
+      "B8 agent transformations",
+      "Existing control-flow-probe-002.json/control-flow-results-002.json consumers in research/feature-comparison-and-prospects-2026.md"
+    ],
+    "disposition": "Documentary constraints and candidate falsifiers for existing consumers only; no new feature/adoption queue, proof approval or demand for another unrestricted campaign.",
+    "alternatives": [
+      {
+        "choice": "Native pre/post-test loops versus first-flag or bottom-test constructions",
+        "failure_cases": "Same-loop and outer-label continue, switch-inside-loop break, initially false condition, failed condition/body and cleanup on transfer.",
+        "falsifier": "An independent finite event trace differs in condition/body/iterator/cleanup order, binding lifetime or target. Reuse the six-case consumer lesson but do not transfer its Python/JS execution result to Swift/Kotlin."
+      },
+      {
+        "choice": "Explicit iterative state machine versus recursive/tailrec lowering",
+        "failure_cases": "Old-state versus updated-state argument dependencies, getters/default arguments, self versus mutual calls, post-call work, cleanup, resource depth and backend-dependent warnings.",
+        "falsifier": "Any next-state tuple differs from the independently specified old-state calculation, or the chosen profile lacks the promised stack contract; the illustrative spec lowering is not the oracle."
+      },
+      {
+        "choice": "Explicit completion flag or function/lambda return versus native value-bearing/completion loop syntax",
+        "failure_cases": "Early break versus exhaustion, result initialization on every path, abrupt exception/return and label capture across inline/non-inline boundaries.",
+        "falsifier": "A completion flag is wrong after transfer, a result is read uninitialized, or return targets a different callable."
+      },
+      {
+        "choice": "Explicit context parameter versus TaskLocal/JVM coroutine ambient adapter",
+        "failure_cases": "Nested shadow/restore, detached Swift task, resumed JVM coroutine, mutation inside the context and access without the matching element.",
+        "falsifier": "Observed ambient value or restoration differs from the named provider contract. Include context lifetime/resource costs; no allocation/throughput claim is made."
+      }
+    ],
+    "validation_scope": "Future consumer checks must pin compiler, language mode, standard-library/provider version and backend; preserve callback side effects and independent expected traces. This packet performed no such execution."
+  },
+  "checks_performed": [
+    "Saved-JSON parse and exact 28-ID coverage for both owners",
+    "Baseline canonical outside-cell/old-source comparison",
+    "Source-reference and duplicate-ID checks",
+    "Final owner byte hashes"
+  ],
+  "prohibited_work_performed": [],
+  "peer_review": {
+    "required": true,
+    "state": "pending_separate_reviewer",
+    "requested_focus": [
+      "Swift assignment unit result versus absent-value wording",
+      "TaskLocal and JVM-only context layer boundaries",
+      "Kotlin tailrec documentation conflict and illustrative accumulator update",
+      "Absence scoped to complete native grammar, not ecosystem-wide absence",
+      "Outside/source fingerprints, source count and final owner hashes"
+    ]
+  }
+}

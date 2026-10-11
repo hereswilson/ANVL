@@ -1,0 +1,24 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "DELIVERY-005",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {"system": "OpenAI Codex desktop", "model": "runtime-managed", "policy": "Measure existing behavior under a frozen procedure; no production or authority change."},
+  "inputs": {"spec_rules": ["GOV-001", "GOV-002", "TST-001", "TST-003", "TST-006", "REPRO-001", "AGENT-006"], "context_hash": "sha256:4b6aaac41c760a54dbd5135420a40f15d982009109e4643e178a4e07fddc7728"},
+  "changes": {"files": ["experiments/delivery-closure-001/measurement-plan.md", "experiments/delivery-closure-001/retention-memory.py", "experiments/delivery-closure-001/retention-memory-results.json", "experiments/delivery-closure-001/applied-memory-plan.md", "experiments/delivery-closure-001/applied-memory.py", "experiments/delivery-closure-001/applied-memory.rs", "experiments/delivery-closure-001/applied-memory-results.json", "experiments/delivery-closure-001/source-comparison-plan.md", "experiments/delivery-closure-001/source-comparison-results.json", "experiments/delivery-closure-001/source-costs.py", "experiments/delivery-closure-001/telemetry-inline.anvl", "experiments/delivery-closure-001/telemetry-change.anvl", "experiments/delivery-closure-001/artifact-comparison-results.json", "experiments/delivery-closure-001/closure-audit.md", "experiments/delivery-closure-001/results.json", "crates/anvl-host/tests/delivery_vertical.rs", "crates/anvl-elaborate/tests/delivery_comparison.rs", "crates/anvl-service/tests/protocol_service.rs", "tasks/DELIVERY-005.json", "evidence/agent/DELIVERY-005.json"], "semantic_change": false},
+  "commands": [
+    {"argv": ["C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe", "experiments/delivery-closure-001/retention-memory.py", "target/release/anvl-service.exe"], "exit_code": 0, "output_hash": "sha256:0b45d210dde0ee525982332748aaedcdd860f9eef3aa05c3a7d495cec8be2c41"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"], "exit_code": 0, "output_hash": "sha256:3fa6bc45e257aefeb149d2f4a9b7ff3a822bf23fb85d6d245577e91a4aa59c11"},
+    {"argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-host", "--test", "delivery_vertical", "telemetry", "--", "--nocapture"], "exit_code": 0, "output_hash": "sha256:91f0155ff185c936ab1dd0ca69a9f310e6e07b7a4a11e7f48486b595d5e0d83c"},
+    {"argv": ["wsl", "-d", "Ubuntu", "--cd", "/mnt/c/Users/Wilson/dev/repos/AILang", "--", "bash", "-lc", "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-host --test delivery_vertical telemetry -- --nocapture"], "exit_code": 0, "output_hash": "sha256:611452d8d17aff16194e611fa12b27b69b954486c30c610247bd4fdaae7262b5"}
+  ],
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {"argv": ["C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe", "experiments/delivery-closure-001/retention-memory.py", "target/release/anvl-service.exe"], "exit_code": 0, "output_hash": "sha256:0b45d210dde0ee525982332748aaedcdd860f9eef3aa05c3a7d495cec8be2c41"}
+  },
+  "results": {"tests_passed": 3, "tests_failed": 0, "schema_valid": true},
+  "known_limits": ["Three new source/engine comparison tests, not a sum of platform repetitions, samples or individual inputs. Current complete service suite passes 35 tests per environment. Full commands, final logs and hashes are consolidated in experiments/delivery-closure-001/results.json.", "Measured cancellation process memory, synthetic applied-ID representation memory, source/artifact sizes, process times and actual five-session workflow bytes. Original memory timing was concurrent and not a latency benchmark; later CLI timing occurred after agent-launched builds stopped but still includes startup and compilation.", "Provider token totals and costs, identified offline tokenizer vocabulary, isolated guest execution timing and population productivity are unavailable; no proxies substituted.", "closure-audit.md explicitly defers diagnostic presentation, general adapter reuse, cache/concurrency/production-native work and independent release review to their promotion gates. No optimal-cap, cross-OS ranking, certification or release claim."],
+  "review": {"reviewer": "implementing agent", "status": "requirements_and_claim_boundaries_reviewed"},
+  "external_validations": []
+}

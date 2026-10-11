@@ -1,0 +1,660 @@
+{
+  "id": "ada-spark",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Ada 2022 ARM and AdaCore tutorials; SPARK verification is an explicitly smaller analyzable subset.",
+  "coverage_note": "Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees.",
+  "sources": [
+    {
+      "id": "D3",
+      "title": "AdaCore: arrays",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/arrays.html",
+      "inspected": "Constrained and unconstrained array types, contiguous elements and discrete bounds.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D4",
+      "title": "Ada 2022 ARM: return statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-6-5.html",
+      "inspected": "Simple/extended returns and applicability to the innermost callable construct.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D1",
+      "title": "Ada imperative language",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/imperative_language.html",
+      "inspected": "Variable/constant declarations, blocks, if/case, simple/while/range loops and exit.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "Ada.Containers.Doubly_Linked_Lists",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-A-18-3.html",
+      "inspected": "Generic linked-list cursors, iteration, tampering rules and controlled reference lifetime.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D5",
+      "title": "Ada 2022 ARM: object declarations",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-3-3-1.html",
+      "inspected": "3.3.1 declaration syntax, variable/constant views, initialization/defaults, elaboration and checks.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D6",
+      "title": "Ada 2022 ARM: objects and named numbers",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-3-3.html",
+      "inspected": "3.3 definitions of objects, constant/variable views and named numbers; controlled/immutably-limited caveats.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D7",
+      "title": "Ada 2022 ARM: scope of declarations",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-8-2.html",
+      "inspected": "8.2 textual declarative-region scope and visibility boundaries.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D8",
+      "title": "Ada 2022 ARM: visibility and hiding",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-8-3.html",
+      "inspected": "8.3 direct visibility, inner homographs, overloadability and same-region collision restrictions.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D9",
+      "title": "Ada 2022 ARM: expressions",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-4.html",
+      "inspected": "4.4 complete expression alternatives; assignment is not an expression production.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D10",
+      "title": "Ada 2022 ARM: operators and expression evaluation",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-5.html",
+      "inspected": "4.5 operator association, equivalent function calls and arbitrary operand evaluation order.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D11",
+      "title": "Ada 2022 ARM: subprogram calls",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-6-4.html",
+      "inspected": "6.4 syntax, positional/named/default actuals, arbitrary evaluation order, body execution and return checks.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D12",
+      "title": "Ada 2022 ARM: assignment statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-2.html",
+      "inspected": "5.2 assignment syntax, nonlimited variable target, subtype conversion/check and statement distinction.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D13",
+      "title": "Ada 2022 ARM: loop statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-5.html",
+      "inspected": "5.5 grammar, while pretest, discrete range elaboration, constant loop parameter, null/reverse ranges, parallel caveat and documented Get/exit post-test construction.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D14",
+      "title": "Ada 2022 ARM: generalized loop iteration",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-5-2.html",
+      "inspected": "5.5.2 iterator forms, reverse/parallel requirements, constant/variable element views; sequential First/Has_Element/Next and exit behavior.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D15",
+      "title": "Ada 2022 ARM: exit statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-7.html",
+      "inspected": "5.7 exit syntax, enclosing-loop/name restrictions, when condition and completion transfer.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D16",
+      "title": "Ada 2022 ARM: goto statements",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-5-8.html",
+      "inspected": "5.8 enclosing statement-sequence target legality and transfer semantics.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D17",
+      "title": "SPARK Reference Manual 28.0w: statements",
+      "url": "https://docs.adacore.com/spark2014-docs/html/lrm/statements.html",
+      "inspected": "5.1-5.8: excluded statement kinds; replacement Iterable protocol and restrictions; Loop_Invariant/Loop_Variant checks, proof cut points and forward-only goto.",
+      "limits": "Rolling 28.0w documentation observed 2026-10-03, not a pinned release or proof run; SPARK is not all Ada."
+    },
+    {
+      "id": "D18",
+      "title": "GNAT User's Guide 28.0w: program execution",
+      "url": "https://docs.adacore.com/gnat_ugn-docs/html/gnat_ugn/gnat_ugn/gnat_and_program_execution.html",
+      "inspected": "6.3.1.3 optimization levels and 6.3.1.4 optimized debugging: optional transformations vary by release/target. Investigated tail-call guarantee route, not established.",
+      "limits": "Rolling 28.0w page observed 2026-10-03; no code-generation, stack or backend qualification."
+    },
+    {
+      "id": "D19",
+      "title": "AdaCore advanced statements: Continue construction",
+      "url": "https://learn.adacore.com/courses/advanced-ada/parts/control_flow/statements.html",
+      "inspected": "Use-case Continue: conditional-body alternative, goto to end-of-loop label, and Ada 2012 implicit null at terminal label.",
+      "limits": "Documented user-written construction, not native continue syntax; tutorial observed 2026-10-03, not executed."
+    },
+    {
+      "id": "D20",
+      "title": "Ada 2022 ARM: conditional expressions",
+      "url": "https://docs.adacore.com/live/wave/arm22/html/arm22/arm22-4-5-7.html",
+      "inspected": "4.5.7 if/case expression syntax, type/coverage rules and selected-branch dynamic semantics.",
+      "limits": "Ada 2022 normative text, freshly read 2026-10-03; not a compiler/profile conformance run."
+    },
+    {
+      "id": "D21",
+      "title": "AdaCore: statements, declarations and control structures",
+      "url": "https://learn.adacore.com/courses/Ada_For_The_CPP_Java_Developer/chapters/04_Statements_Declarations_and_Control_Structures.html",
+      "inspected": "Conditions and Loops sections: if/case, no case fallthrough, explicit short-circuit forms versus and/or, inclusive/null/reverse ranges and array for-of.",
+      "limits": "Current primary tutorial observed 2026-10-03; Ada 2022 ARM entries own normative scope, not a cross-toolchain run."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "language",
+      "note": "Constrained arrays have fixed discrete bounds and contiguous elements; unconstrained array types acquire bounds for each object.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "Ada 2022 variable objects can be reassigned with := through a nonlimited variable view; assignment is distinct from modifying an object reached through an access value. Subtype conversion/checks can fail; limited objects are not generally assignable.",
+      "sources": [
+        "D5",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "A constant declaration supplies a constant view and prohibits ordinary assignment to it. Initialization can execute at run time; constancy is not transitive through access values, and RM 3.3 identifies controlled/immutably-limited component exceptions to simple never-changes reasoning.",
+      "sources": [
+        "D5",
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "Ada 2022 names are resolved through declarative regions, scope and visibility; a nested declaration is visible in its lexical region, subject to declaration order, privacy and hiding, not the current caller's local environment.",
+      "sources": [
+        "D7",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "absent",
+      "note": "Ada 2022 RM 8.2/8.3 define declaration scope and visibility by source regions. Ordinary identifier lookup has no dynamically scoped caller-local binding form; dispatching calls and explicitly passed access values are different mechanisms.",
+      "sources": [
+        "D7",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "An inner homograph can hide an outer declaration from direct visibility. Overloadable declarations are distinguished by profiles; two nonoverridable homographs are not generally permitted immediately within one declarative region. This is not unrestricted same-block redeclaration.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "tooling",
+      "note": "GNATprove's SPARK Bronze flow analysis checks initialization across analyzed control flow; this is not an Ada-wide definite-assignment rule. Ada objects can have defaults, but ordinary scalar objects need not receive a defined initial value. Skip_Flow_And_Proof excludes analysis; exceptional/error-ending paths and Relaxed_Initialization require the documented stronger proof treatment.",
+      "sources": [
+        "S1",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "Ada distinguishes named numbers (numeric values determined at compile time) from constant objects, whose initialization may execute at elaboration. Both differ from a reassignable variable; neither category alone guarantees deep immutability of referenced objects.",
+      "sources": [
+        "D6",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Ada 2022 has if/elsif/else and discrete case statements, plus parenthesized if/case expressions. Conditions choose only the selected branch; expression alternatives must satisfy type and coverage rules, and evaluation/conversion may raise exceptions.",
+      "sources": [
+        "D21",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "Boolean and then/or else evaluate the left operand first and skip an unneeded right operand. Ordinary and/or are different operators, not a portable short-circuit guard; use the explicit short-circuit forms when the right side has effects or requires a safety precondition.",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Named functions accept parameters and return a typed result through direct calls; procedures have no function result. Calls evaluate actuals/defaults before executing the body, but argument ordering is arbitrary. Result conversion and parameter checks can fail.",
+      "sources": [
+        "D11",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "A simple or extended return completes the innermost applicable callable construct; it can precede later statements, and a function return supplies a result. The result is evaluated/converted (and extended-return statements completed) before successful return, so return is not an infallible raw jump.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Ada supports self/mutually recursive subprogram calls; mutually dependent declarations can use forward specifications. This is general Ada capability, not a claim that every restriction profile or SPARK proof admits arbitrary recursion, proves termination or bounds stack use.",
+      "sources": [
+        "S3",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "absent",
+      "note": "Ada 2022 := is an assignment statement requiring a variable target, not an expression production. Conditional/declare expressions do not turn assignment into a value-producing operator; a function with effects is a call, not an assignment expression.",
+      "sources": [
+        "D9",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "language",
+      "note": "RM 4.5 and 6.4 allow arbitrary evaluation order for ordinary operator operands and the called name/actual parameters; syntactic left association does not imply left-to-right effects. Short-circuit forms and conditional branch selection provide specific ordering/skip guarantees. Split effectful operands into statements when order matters.",
+      "sources": [
+        "D10",
+        "D11",
+        "D21",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "while tests its Boolean condition before each iteration, so the body can run zero times. The test and body can raise exceptions or transfer control; no termination or cost bound follows merely from the syntax.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "constructible",
+      "note": "RM 5.5's documented bare-loop example executes Get before exit when. Placing the exit test after the intended body gives body-before-test behavior without a distinct do/while keyword. Earlier exceptions or transfers can still prevent reaching that test.",
+      "sources": [
+        "D13",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "Sequential for iterates every value of an elaborated discrete subtype/range, including its bounds; a null range runs zero times and reverse changes direction. The loop parameter is a constant local to the body. Ada 2022 parallel iteration must not be mistaken for sequential visitation order.",
+      "sources": [
+        "D13"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "Ada 2022 for ... of traverses arrays or iterable containers, while generalized iterators use cursor operations. Reverse requires the reversible protocol; array/container element views can be variable or constant. SPARK 28.0w replaces Ada.Iterator_Interfaces with its restricted Iterable aspect and side-effect-free iterator functions; it is not all Ada iterator support.",
+      "sources": [
+        "D14",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "A bare loop has no iteration condition and repeats its statement sequence until a transfer such as exit/return or an exception leaves it. This is unconditional repetition, not a guarantee that execution never fails or consumes bounded resources.",
+      "sources": [
+        "D13",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "exit, optionally with when, leaves an enclosing loop early; without a name it targets the innermost loop. The condition is evaluated at the exit statement, and the transfer completes intervening compound statements rather than supplying a loop result.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.continue"
+      ],
+      "support": "constructible",
+      "note": "AdaCore documents goto Continue to a label at the end of the loop body as a skip-to-next-iteration construction; there is no dedicated continue keyword in this mechanism. Normal subsequent loop stepping/testing still occurs. SPARK's forward-goto restriction must also hold.",
+      "sources": [
+        "D19",
+        "D16",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit"
+      ],
+      "support": "language",
+      "note": "A loop statement identifier can be named by exit, optionally with when, to leave that particular enclosing loop. It must enclose the exit; it cannot jump out across a nested callable body to a caller's loop.",
+      "sources": [
+        "D13",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "absent",
+      "note": "The Ada 2022 exit grammar permits only an optional enclosing-loop name and Boolean when condition, not a returned value. Updating an accumulator or returning from the surrounding function is distinct from a value-yielding loop exit.",
+      "sources": [
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "unknown",
+      "note": "Investigated RM 6.4/6.5 call/return semantics and GNAT 28.0w optimization-level guidance; neither inspected route establishes bounded stack for a specified tail-call class. Optimization varies by release/target. Do not rely on tail recursion for resource bounds; next obtain a pinned backend tail-call contract including finalization/exception cases.",
+      "sources": [
+        "D11",
+        "D4",
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Loop bodies contain statement sequences and can nest. Each range loop declares its own constant parameter; ordinary hiding rules apply. Unnamed exit targets the innermost loop and named exit selects an enclosing loop, so binding and exit targets are independently scoped.",
+      "sources": [
+        "D13",
+        "D15",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "absent",
+      "note": "Ada 2022 loop syntax has no exhaustion-only else/completion clause. Code after end loop runs after normal completion and a local exit alike; distinguishing them requires explicit state or another construction, not native loop-else syntax.",
+      "sources": [
+        "D13",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "tooling",
+      "note": "SPARK 28.0w Loop_Invariant and numeric/structural Loop_Variant pragmas express preservation/progress obligations for GNATprove. Invariants are proof cut points; runtime checks depend on assertion policy and can raise Assertion_Error, while structural variants have proof-specific restrictions. Syntax or a Bronze flow result alone is not completed termination proof.",
+      "sources": [
+        "D17",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.goto"
+      ],
+      "support": "language",
+      "note": "Ada goto names a reachable statement label: the target's innermost statement sequence must enclose the goto, excluding jumps into nested/sibling sequences or across callable boundaries. Leaving compounds completes them. SPARK 28.0w further requires a forward jump in that sequence; Ada's more general goto is not automatically SPARK-valid.",
+      "sources": [
+        "D16",
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "Ada.Containers.Doubly_Linked_Lists provides bidirectional cursors and front/back operations; not automatically SPARK-admissible.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "standard_library",
+      "note": "Tampering prohibitions protect active cursors/references; forbidden mutations can raise Program_Error.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map",
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Generic container families include vectors and hashed/ordered maps and sets; each has its own cursor rules.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "String, Wide_String and Wide_Wide_String have distinct element types; Unicode normalization is not implied.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "language",
+      "note": "String slices use index ranges; they are not automatically borrowed zero-copy views.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Subprogram calls support named association and declared defaults.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility",
+        "F18.modules",
+        "F18.visibility",
+        "F18.signature_files"
+      ],
+      "support": "language",
+      "note": "Package specifications expose interfaces while private parts/bodies hide representation and implementation.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F12.interfaces",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Tagged types support extension and dispatch; interface inheritance differs from multiple concrete parent extension.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F18.functors"
+      ],
+      "support": "language",
+      "note": "Generic packages/subprograms instantiate formal types and operations under matching rules.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing",
+        "F17.refinement_types"
+      ],
+      "support": "partial",
+      "note": "Derived types and constrained subtypes differ; subtype range checks are not unrestricted dependent proofs.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "Parameter modes distinguish in, out and in out; this alone is not a general borrow checker.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors",
+        "F20.resource_scope",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "Controlled types provide Initialize/Adjust/Finalize under Ada finalization rules, including scoped cleanup.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi"
+      ],
+      "support": "language",
+      "note": "Convention/import/export facilities bridge C with explicit representation and lifetime duties.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants",
+        "F24.effect_types",
+        "F24.formal_verification"
+      ],
+      "support": "tooling",
+      "note": "SPARK checks contracts, invariants and Global/Depends flow specifications for its supported subset; assumptions remain explicit.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "language",
+      "note": "Ada tasks, rendezvous and protected objects support concurrency; SPARK support is restricted rather than identical.",
+      "sources": [
+        "S7",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "Alire resolves crates and records dependency resolution; pins and lockfile policy are tool-specific.",
+      "sources": [
+        "S14"
+      ]
+    }
+  ]
+}

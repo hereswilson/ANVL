@@ -1,0 +1,29 @@
+Retained final output fragment of the affected-suite run; earlier suites were observed in the tool response, not included in this file.
+ok
+
+test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 34.36s
+
+     Running tests\source_elaboration.rs (target\debug\deps\source_elaboration-c3818d140e1ccce4.exe)
+
+running 7 tests
+test source_elaboration_assurance_alpha_and_trivia_are_structural ... ok
+test source_elaboration_assurance_distinct_scopes_branches_and_forward_calls ... ok
+test source_elaboration_assurance_exact_graph_and_result ... ok
+test source_elaboration_assurance_excluded_forms_and_limits_fail_closed ... ok
+test source_elaboration_assurance_runtime_and_checked_ssa_agree ... ok
+test source_elaboration_rejects_a_semantic_graph_from_another_snapshot ... ok
+test source_elaboration_rejects_a_target_different_from_checked_facts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\source_while.rs (target\debug\deps\source_while-c99091516c4adb96.exe)
+
+running 6 tests
+test invalid_while_is_rejected_by_existing_frontend ... ok
+test loop_local_cannot_escape_checked_pipeline ... ok
+test nested_while_preserves_outer_state_and_reinitializes_locals ... ok
+test while_preserves_checked_arithmetic_failure ... ok
+test while_rechecks_condition_and_carries_mutation ... ok
+test while_zero_iterations_skips_body_and_accepts_empty_body ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

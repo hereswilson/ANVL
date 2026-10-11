@@ -1,0 +1,5 @@
+Exception: /mnt/c/Users/Wilson/dev/repos/AILang/tools/design-check.tests.ps1:100
+Line |
+ 100 |          throw 'Distinct case-sensitive Markdown files were collapsed. …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Distinct case-sensitive Markdown files were collapsed.

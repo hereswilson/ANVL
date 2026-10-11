@@ -1,0 +1,931 @@
+{
+  "schema": "anvl-log-trusted-compiler-evidence/1",
+  "date": "2026-10-01",
+  "task": "LOG-004",
+  "status": "scoped_resolver_and_checker_pass_not_complete_profile",
+  "owner_approval": "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+  "scope": "Authenticate the exact log-stream-0.1 assets, install resolver-owned bodyless declarations, and check their signatures, Read/Copy access, io effects and source/profile identity. No new host grant, syntax, runtime defaults or executable binding is introduced.",
+  "implementation": [
+    "Closed three-operation enum and opaque asset proof; exact lengths and two SHA-256 pins before installation into the reserved package/module. Ordinary resolver/analysis routes remain catalog-free.",
+    "Real Fn symbols/exports before conflict and import settlement; aliases/reexports preserve graph-owned target IDs. Shadowing does not confer external authority; ambiguous foreign modules still reject.",
+    "Checker derives exact nominal result types and ordinary Read parameters from the fixed contract; reuses normal function calls, effect inference and charged structural Copy/access checking. No fake bodies or global prelude.",
+    "Accepted checker source bindings include authenticated profile identity. Rejected/analysis outputs expose no accepted binding/classification; the new focused tests exercise Build mode, not a dedicated Analysis campaign."
+  ],
+  "test_map": {
+    "basis": "Decision0046 and frozen binding assets, existing Read reservation contract, diagnostic registry, literal result types and argument widths. Resolver composite identity has a separately computed .NET SHA-256 vector.",
+    "source_tests": [
+      "crates/anvl-resolve/tests/trusted_log_stream.rs",
+      "crates/anvl-type/tests/trusted_log_stream.rs"
+    ],
+    "independent_vector": "experiments/log-cli-001/decoder-evidence/trusted-resolve-identity-vector.json",
+    "positive": "All three aliased signatures, direct-call IDs, Copy facts and io effects; legitimate reexport, ordinary names remain ordinary, valid disjoint argument accesses.",
+    "rejection": "Changed/missing assets and package impersonation, no global function privilege, ambiguity/collision, pure-caller io, wrong scalar/buffer length, overlapping Read/inout, stale source/target bindings.",
+    "boundaries": "Resolver exact/one-below bounds and literal +3 installation-operation delta; checker exact/one-below operation budget is a measured-boundary property, not an independent absolute work-count oracle.",
+    "targets": "Checker W32/W64; Windows x86-64 and local Ubuntu WSL; bounded runner60s and1MiB each. No allocation/RSS/throughput or startup benchmark."
+  },
+  "development": {
+    "resolver_red": "trusted-resolve-red-windows: inert installer fails unchanged alias assertion with three N2001 diagnostics; green expectations unchanged apart from formatting.",
+    "setup_failure": "trusted-type-red-windows stopped at parser acceptance because new wrapper names used reserved words. Retained as fixture/setup failure, not semantic red. Before behavioral red: rename wrappers to fetch/emit and correct draft expectation to existing Read mode.",
+    "checker_red": "trusted-type-behavioral-red-windows reaches authenticated resolution but existing checker returns RejectedInput at expected acceptance.",
+    "initial_green": "trusted-type-initial-windows passes six tests. Later extended with accepted-only classification and Read reservation interaction.",
+    "qualified_batch": "26 frozen receipts:160 passed and1 existing measurement ignored per host.12 focused resolver+7 focused checker tests; remaining141 are affected existing unit/regression tests. No full-repository result.",
+    "fault_controls": [
+      {
+        "labels": [
+          "trusted-type-fault-io-windows",
+          "trusted-type-fault-io-ubuntu"
+        ],
+        "change": "Remove the external signatures' io effect only.",
+        "expected": "Pure caller is incorrectly accepted; unchanged !pure.is_build_accepted assertion fails.",
+        "outcome": "Two intended assertion kills; code101, no setup failure."
+      },
+      {
+        "labels": [
+          "trusted-type-fault-take-windows",
+          "trusted-type-fault-take-ubuntu"
+        ],
+        "change": "Set catalog parameter modes to Take instead of Read.",
+        "expected": "Conflicting nested access produces no diagnostic instead of literal O4004.",
+        "outcome": "Two intended assertion kills; code101, no setup failure."
+      }
+    ],
+    "restore": "Production checker restored byte-identically to qualified snapshot. Strict Clippy found only test map-to-inspect style; corrected without changing assertions. Final trusted-type-restored receipts bind that test edit and pass7/host. Other26 receipts remain exact frozen evidence, not relabeled as the newer test bytes.",
+    "static_checks": "cargo fmt --all --check and release/offline/locked Clippy with -D warnings for anvl-resolve/anvl-type tests pass on both hosts after the test-only lint repair. Initial lint failure preserved in turn output, not a behavioral defect.",
+    "aggregate": "Not rerun while whole-application/broad qualification prerequisites remain unresolved."
+  },
+  "reconciliation": {
+    "receipts": 42,
+    "passing_receipts": 35,
+    "failing_receipts": 7,
+    "retained_failures": "One resolver semantic red, one checker fixture failure, one checker semantic red and four intended checker fault assertions.",
+    "shared_inputs": "341 before the checker test target exists;342 afterward. Each receipt also binds its binary and runner.",
+    "archive": "All19 retained source/test snapshots and all42 receipt binary paths/hashes checked. Every historical source mismatch maps to a recorded snapshot. Exact inventories, envelope hashes and source overrides below. Decoded logs match envelope streams; no truncation. Runner hashes verified separately; no separate runner archive claim.",
+    "review": "Root integration and authorized read-only cli_profile_handoff challenger. Not independent-person review or certification.",
+    "dependencies": "No new dependency; existing sha2 authentication and existing checker machinery reused."
+  },
+  "remaining": [
+    "Semantic materialization must compare resolved/checked profiles in both mismatch directions before binding source identity; then add bodyless declaration content/signatures/dependencies using existing node kinds.",
+    "Expression IDs currently contain module path/span but not package. Additional same-path packages are resolver-qualified only. Initial opt-in execution must restrict to explicit pkg:cli/main and pinned library and reject duplicate paths before materialization; no multi-package execution claim.",
+    "Source lowering and validated nominal supplied-response HostCall witness through reference/SSA, then admitted live dispatch, grants, observations and blocked-I/O containment.",
+    "Approved compact Copy-array syntax needs governed amendment, per-engine charge/failure contract, TDD and actual source-owned startup. Defaults unchanged; large Group array requires explicit qualified profile.",
+    "ANVL public errors/line numbers/write suffixes/flush and complete real-file/stdin CLI; physical resource measurements and LOG005/A1/P03/current-tree qualification."
+  ],
+  "snapshots": [
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-resolve-lib.rs",
+      "sha256": "4b6534118253100fb03d04e7581de8728e1fa4d1b9e12afb16cbed6a7644ebe4"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-resolve-tests.rs",
+      "sha256": "feec7d7f77092bf45e5e7abe314e18594c9d7cc680413eca76a6df94b76de037"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-effects.rs",
+      "sha256": "e4fe661d4d10e7b20f07292088b9ff3e40fe3168199b800f40654d1609ce85dd"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-lib.rs",
+      "sha256": "a540433a9a95a996c9fe6ab0a867180769d5784b4e39c308460158255460204c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs",
+      "sha256": "c02cb2394c3b29ff048cd9989cebdd9217cfe49698dac135b9b03bc4021a4681"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-source.rs",
+      "sha256": "4b6534118253100fb03d04e7581de8728e1fa4d1b9e12afb16cbed6a7644ebe4"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+      "sha256": "9c2eb908587b49748005c05d8165858c5866e57bbc181131c99b3d0910a88f5c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-resolve-red-source.rs",
+      "sha256": "b7e1a54f725cb9eab68231d529ebf2d2f57e333fa41e2065eda01d01aea23c95"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-resolve-red-tests.rs",
+      "sha256": "f1bb22c1aa2ffce105a23ddecc12440996fc726db4edccfbbcc2a3dd63ff67dc"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-behavioral-red-tests.rs",
+      "sha256": "d3075dc0aaade06be6132b74954852e6ce6f30f6e3a07c2fbd113538ec7b494e"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-fault-io-lib.rs",
+      "sha256": "c37cc744a3f035f7465bb3e199fa0b085931aee42a1f9499480f268479bf32b6"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-fault-take-lib.rs",
+      "sha256": "a4df78941e69ceda2972a59878a3fad6c4aaf76be1ff1d44b56fe46d955876d6"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-initial-effects.rs",
+      "sha256": "e4fe661d4d10e7b20f07292088b9ff3e40fe3168199b800f40654d1609ce85dd"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-initial-lib.rs",
+      "sha256": "a540433a9a95a996c9fe6ab0a867180769d5784b4e39c308460158255460204c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-initial-tests.rs",
+      "sha256": "9dfa5825149c126e3e877e3ecca4bac33e29d52a5c6220359abae57d27bec21c"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+      "sha256": "edd0bb7e07a7a76a00bc1ada2ba19341ac5a2e6825a0d11a821b496916ce2af5"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs",
+      "sha256": "605a43ac217091c38fc6107e2f5fae4131ef0848ee7f6db2d3ceb53f81d13e7a"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-red-tests.rs",
+      "sha256": "90cf43cb4838cc0ef035897774cbdb3f44f8332c55b18bd554ef609019ff53fa"
+    },
+    {
+      "path": "experiments/log-cli-001/decoder-evidence/trusted-type-restored-tests.rs",
+      "sha256": "a25801863871aca5b35f0ea32c989e91edcea7ebb81cc0864ec84c3f88d1925c"
+    }
+  ],
+  "receipts": [
+    {
+      "label": "trusted-compiler-access-ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-access-ubuntu.envelope.json",
+      "envelope_sha256": "cd7fad4fe6d9a64038cad8f96589966fb64d66b076f7eec1d6ded39cb8ff6feb",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-access-ubuntu.inputs.json",
+      "inputs_sha256": "ea6c627e4be83c0a6aa7c7d8572b7cc1db75a4b23bf4df0eceeafd4ad00e5c1f",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/access-ubuntu",
+      "binary_sha256": "26e99047e0ddfb883e11fc13b3d40323c4f5062d00ac9dedf7bd7767004e4761",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-access-windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-access-windows.envelope.json",
+      "envelope_sha256": "11f949557b42116daa5d4930825d767f7475966590bf866e233123d21c05e3c3",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-access-windows.inputs.json",
+      "inputs_sha256": "3964a965a94e3cf8c157aee6f0cec26a67ee3352785c440400b4671c329fa665",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/access-windows.exe",
+      "binary_sha256": "c0c7a2966b6e368b417afd952061bcfcfad1a1a2b3248e3957758ba4fdfa4481",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-affine-ubuntu",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-affine-ubuntu.envelope.json",
+      "envelope_sha256": "038d45339ccde25b74e57e8fec8cf211f0b315e15c3a6f5d73ec5105591a2123",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-affine-ubuntu.inputs.json",
+      "inputs_sha256": "7e34dd03b1046714b97245a83c49ff02e88b2090e76502f895ba641702e7dcb9",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/affine-ubuntu",
+      "binary_sha256": "948244c60dc51d56d0c8987120def64ba2c5bcd565641f44d6c2ef8952e28e61",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-affine-windows",
+      "exit_code": 0,
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-affine-windows.envelope.json",
+      "envelope_sha256": "ee979f39aaa66b49d3b6b6a313ed0965d1416c960ccf7e2215fb9934d25e1738",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-affine-windows.inputs.json",
+      "inputs_sha256": "5a3a136d3c8882a531a7b015d622983539f6ea66b13b5e1796db41646757ca70",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/affine-windows.exe",
+      "binary_sha256": "1a1fbb0fb7c81fb22a9d6eedd6cbb5a15113b85408e05c73542d49af64f8d09c",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-constant-ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-constant-ubuntu.envelope.json",
+      "envelope_sha256": "55c6d1a10640c75c8fe394f429550597d295894ff953ea5d5bdb6099e1ac6898",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-constant-ubuntu.inputs.json",
+      "inputs_sha256": "c671ab961fb6b7ea13fc286cd0cddc2dae0a3748690bae3c301c310085c5293b",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/constant-ubuntu",
+      "binary_sha256": "2cd0c8e461b0d264a8601b8bcbf4f2d6f09d22319793d015912bc2694f9cb0b5",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-constant-windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-constant-windows.envelope.json",
+      "envelope_sha256": "f60f09fd22cab194d6786dcddba67ceb11bdbc5a5bdff9bc157eaf197f71a23b",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-constant-windows.inputs.json",
+      "inputs_sha256": "b30e29f4f9bd2f08c328e1c294cc1f73297e44c18f4da371fb9d4a2cdcae7491",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/constant-windows.exe",
+      "binary_sha256": "20877d80059d2bfc02b0ebc5bd9594549853acd253d35bccc0ba3260887e6f0d",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-effect-ubuntu",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-effect-ubuntu.envelope.json",
+      "envelope_sha256": "a1dee12bf0405f0087f75633d153c57c7c156200ea15da680670231983629135",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-effect-ubuntu.inputs.json",
+      "inputs_sha256": "6c23597c06f399367b3b7ef1844d2ecd83377dad7062e5368a35cb2f2128b1eb",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/effect-ubuntu",
+      "binary_sha256": "875e204067d751e4d451ca4323cb8dcde788891ceba2f6808717da19070ad077",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-effect-windows",
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-effect-windows.envelope.json",
+      "envelope_sha256": "10a68f7ca14ca0474d96a846ccd7668f98855517e7e9554c9680a5746e984d49",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-effect-windows.inputs.json",
+      "inputs_sha256": "7041f0818e19f5f328da7fccdcc6417ec134d89eb2e1d9af2af0598af99bf004",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/effect-windows.exe",
+      "binary_sha256": "ff15fe77f04c9ee818ec45f26f86df8a3c5b2783073b432e1522717c7eeddaef",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-operator-ubuntu",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-operator-ubuntu.envelope.json",
+      "envelope_sha256": "6502500b5b65d2ba750be943428ad7db06a3393aad6011e274fa5cd9bb934e42",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-operator-ubuntu.inputs.json",
+      "inputs_sha256": "4d2f35a24c11e452b29d476900d6afb82a3314f3dcfb6a746230ca06749b5a41",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/operator-ubuntu",
+      "binary_sha256": "1ffef7ffa9b5e0be621c830768fb53a4c3c1e34e06a6a0a3360ae634c06acbf8",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-operator-windows",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-operator-windows.envelope.json",
+      "envelope_sha256": "b6ac9f8a4835be4be6f86a17da27e46cf45bf9edf65803c9e72d4e7edd5a653f",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-operator-windows.inputs.json",
+      "inputs_sha256": "3608423bfd853f981e2d1450084058a4ed9cabf1dd3f75c72f0d8487911ed716",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/operator-windows.exe",
+      "binary_sha256": "0176e63c8e573096f8c16bacc227500244999e46ce869fd91caf6f03036b2dda",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-pattern-ubuntu",
+      "exit_code": 0,
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-pattern-ubuntu.envelope.json",
+      "envelope_sha256": "f41540038ee22e77666ad2fe9722754e880d7bf287aadb347c1a23a529442073",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-pattern-ubuntu.inputs.json",
+      "inputs_sha256": "ff914819c0a1aefe265ce264888e68fa2dc5b283fffbbb5d2c0c7fe1b99fd885",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/pattern-ubuntu",
+      "binary_sha256": "b58031a268f2071287ad302eb1b064771031c9b2116030a8a68f5648fe90f1de",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-pattern-windows",
+      "exit_code": 0,
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-pattern-windows.envelope.json",
+      "envelope_sha256": "7613a979523b9f412ce0f91025013746b8046ab07473f224c356aeebb22bc901",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-pattern-windows.inputs.json",
+      "inputs_sha256": "2f9b690e94a706847c6e32f93fa8ee0d3c04177257390d108f94ec42a9c92a2e",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/pattern-windows.exe",
+      "binary_sha256": "c19606188ff67b7067ce7acdd72d701d5916cc6a9d3d1ed58515a3a87c66fd06",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-resolve-focused-ubuntu",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-focused-ubuntu.envelope.json",
+      "envelope_sha256": "dd94bc114f6787f8c2fe4e521a969c30a2bdfa88ac4819982ff3361af3b94430",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-focused-ubuntu.inputs.json",
+      "inputs_sha256": "254b04acbcceb6fcfaf4488cfa26f856e7630caeeebc09798241d4662efa3d00",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/resolve-focused-ubuntu",
+      "binary_sha256": "d9427e7fc33070951111410d44dbdc14be651506a55bb6dcafa520854f4292cd",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-resolve-focused-windows",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-focused-windows.envelope.json",
+      "envelope_sha256": "a5e6bccedfcb3b4a3a6cb65f117d0a1f7f0c84f42e1bcbfb7fc9cf9af0969de0",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-focused-windows.inputs.json",
+      "inputs_sha256": "2414df615610ad74d0f86ecf20d70c327619ee6fb86f57b015db85e5c57623ca",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/resolve-focused-windows.exe",
+      "binary_sha256": "d3c1d190f58ceb437dfeeb08081709b37c7617f22fa52c4f8522898e2fbb6a8a",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-resolve-regression-ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-regression-ubuntu.envelope.json",
+      "envelope_sha256": "06ee58a34f1f1834587b3cc2b3996f4e9392a4e6bd1744830c397f98e88fe113",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-regression-ubuntu.inputs.json",
+      "inputs_sha256": "69bbe31fb7a2ab0ce71063c2d535c3b5a821a5441920f489399502246354a30b",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/resolve-regression-ubuntu",
+      "binary_sha256": "b9fe709ee635974c5ff80e13840740665ca17a19ef78cdf47ee9a2f299d41eac",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-resolve-regression-windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-regression-windows.envelope.json",
+      "envelope_sha256": "7d07dcfd61ee3457381b6aff1121b9de7ba0a97aa5e89e418247f096dfe4367b",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-regression-windows.inputs.json",
+      "inputs_sha256": "71172009a707f11cc71f06620cf1bfa4d428a8c6ab6d854d5935effbb584dec8",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/resolve-regression-windows.exe",
+      "binary_sha256": "8a796acb96c5e6f748416c2f8e2bf3d7ae45e0522bc3e4c7ecb54284b3652c5b",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-resolve-unit-ubuntu",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-unit-ubuntu.envelope.json",
+      "envelope_sha256": "399aeafa65179c77448d2b5452f84845798479edafdbd11fe5b4dc45ef1e1966",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-unit-ubuntu.inputs.json",
+      "inputs_sha256": "f7c19d7da23bc332fba662c0ace46f6e5f0b619738a74de5f93444a82cbd9ec6",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/resolve-unit-ubuntu",
+      "binary_sha256": "d7931ed10bdeee6984c357d6922e2f07af273afeb360a9cdf37cc6970950416e",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-resolve-unit-windows",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-unit-windows.envelope.json",
+      "envelope_sha256": "774bb9f0258e1250e6ebf63bd75bc5adf2a159ef8152ad1df05fc695e7fb7326",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-resolve-unit-windows.inputs.json",
+      "inputs_sha256": "6a4590242bd9dc3adacb5f47d1f88332511df81491b522960afe0e0df6bbf915",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/resolve-unit-windows.exe",
+      "binary_sha256": "4b693848024dff3c2c245dd49461a06f7879a16ad4479f0985ff8e5955c66a0a",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-shift-ubuntu",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-shift-ubuntu.envelope.json",
+      "envelope_sha256": "61ceeb56813559f4c8936f9831402e6a732e923c19cb89bdad9216f16d0c159e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-shift-ubuntu.inputs.json",
+      "inputs_sha256": "29463b8f463c510c63386f7671db14cfaeefcce4ec631a8a0df32b6735c0f60c",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/shift-ubuntu",
+      "binary_sha256": "ae7f1a3ea1f1948d408fd2ae5f92ec8f1e730b05ebca412b3371401cefef8a14",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-shift-windows",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-shift-windows.envelope.json",
+      "envelope_sha256": "12fe1b044eca5e6e70f7fb02924e192bb6ab39bc254dd42d63da2cf0a4a1cc40",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-shift-windows.inputs.json",
+      "inputs_sha256": "b3aa51a3845d8dd5dee5d1e31336045970b8faed3125a1aaf5d26b87f41e2b5c",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/shift-windows.exe",
+      "binary_sha256": "2b7174b9dd6e607e97b31a773ac98a2e2c205ce1bd18d870e1c6d23920c3962c",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-type-focused-ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-focused-ubuntu.envelope.json",
+      "envelope_sha256": "df219c3ecdc1118056a2b5da00eb3d798c9c935cf4234cac8d4103f9c086a584",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-focused-ubuntu.inputs.json",
+      "inputs_sha256": "3e038cf91c8262487906bc0012f4f8670f33f8680a25b644e4104643e8c78921",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/type-focused-ubuntu",
+      "binary_sha256": "5427d598c05f11665b04ee06a866ae8e3dcb5d1ff2223097a092abf0e881f7ed",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-type-focused-windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-focused-windows.envelope.json",
+      "envelope_sha256": "ca73d51bbe1e3f28068c16498ddf2047adc1df380165dfb9df865bca1d5511f4",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-focused-windows.inputs.json",
+      "inputs_sha256": "a9da4c99ec54858d0f8137714f79ee5eb4b8a6b1b1aaebe3d3be624c1eceb637",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/type-focused-windows.exe",
+      "binary_sha256": "c3c207f00645b308b4cf9b9a7cc77d45eef28e5d8002b4c57074e0c8a069ba4b",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-type-regression-ubuntu",
+      "exit_code": 0,
+      "passed": 32,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-regression-ubuntu.envelope.json",
+      "envelope_sha256": "f547f6c75dfdb5d45c6f898faf49a8f1f7d99e5a0a737e6e4fe6b35da05f5f3e",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-regression-ubuntu.inputs.json",
+      "inputs_sha256": "d4165cccb6a9b66c1394ff3d0806c48c06fd44b3b754d1b591af682eabe17905",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/type-regression-ubuntu",
+      "binary_sha256": "0234916cb9917fdd8062b4ad3545edf41eef39050dd6f30a9a40e3fa402d8ee8",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-type-regression-windows",
+      "exit_code": 0,
+      "passed": 32,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-regression-windows.envelope.json",
+      "envelope_sha256": "11ee374f5ed5a06362befe0ae6274b4cd47005aeaf6ec5008a67cc9fff75747f",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-regression-windows.inputs.json",
+      "inputs_sha256": "56ca7c4c84656108c2eb88b1ec8e3df04c7f3b1bc3312a3672b1ea3d22ed099f",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/type-regression-windows.exe",
+      "binary_sha256": "897c893b7a9b9c759d9cd6e2245e2da50d8595cdc5bdffc0bc36adbf44949a01",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-compiler-type-unit-ubuntu",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-unit-ubuntu.envelope.json",
+      "envelope_sha256": "45de21823f494ef8c887bf301084b5a71a6d09db57ca1679bb6ebd55b59b6c0f",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-unit-ubuntu.inputs.json",
+      "inputs_sha256": "a5d177b7b036e34c7d951b0a7c0a7b01644680b2ac92dba24f20c5829553cf01",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/type-unit-ubuntu",
+      "binary_sha256": "f37fa5d3a089b7561e8dfaf85ecf04078204247d225290afc19032c4039b75b6",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-compiler-type-unit-windows",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-unit-windows.envelope.json",
+      "envelope_sha256": "73ddd6bbff63136d5a73a9b77cfdc974cbf962cc918dd8cdab17d6bf624f75ca",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-compiler-type-unit-windows.inputs.json",
+      "inputs_sha256": "399f58c59075826f76b34b3b45e198066412fdf7bebc0d394a192b2e052fbc0d",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-compiler-qualified/type-unit-windows.exe",
+      "binary_sha256": "a8ded642c8d2529dbfa0467457149135339c6ba29da751409bc1562c9005bd02",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-resolve-green-ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-green-ubuntu.envelope.json",
+      "envelope_sha256": "752d88cdcac399663381de2617c024838758676b86b55572d64ac372cc86adc6",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-green-ubuntu.inputs.json",
+      "inputs_sha256": "a03621600c41bab07ff61e3e971701bbc2305bcc6480656e847b08b4450d48d7",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-green-ubuntu",
+      "binary_sha256": "97ed18a4db4633e11b1247669d32181e9b57c9977c8663315105d7c0434ffd27",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-resolve-green-windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-green-windows.envelope.json",
+      "envelope_sha256": "97c1bca1c4a74218d24c3a7bd182dbcfdc22336334679e3cfbd70c698ab37223",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-green-windows.inputs.json",
+      "inputs_sha256": "060447f773794aea767904ceb5f08a71c571bae36dc8b296b09a19c3db8e7323",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-green-windows.exe",
+      "binary_sha256": "ccac2db99a2eaf9d2685cb3d6f1379f483e6ff899fdafc4b2573b1815807ea6e",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-resolve-red-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-red-windows.envelope.json",
+      "envelope_sha256": "16ea262ca0a61e4cbdf076f0892d6e461ab8f772f676f8bebb80104c6b05688a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-red-windows.inputs.json",
+      "inputs_sha256": "fb0e8e7600c4d0c3a05f7e38da2368a378ee28d8f568c83fd4df21c5c7a11ecd",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-red-source.rs",
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-red-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-red-windows.exe",
+      "binary_sha256": "da2223911baf6512f82b3f9fbf7dfa1496c1c864173367b62fdd5ae40000f907",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-resolve-regression-ubuntu",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-regression-ubuntu.envelope.json",
+      "envelope_sha256": "b449efa621ff5940be15cc78a6a92c119f0c7a975dc3ee50cf8cedecc7363b15",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-regression-ubuntu.inputs.json",
+      "inputs_sha256": "b2d6ccaeb6b12f02476fa370c44f3e34672e8bb829d37fd174e7657ae354e64e",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-regression-ubuntu",
+      "binary_sha256": "b9fe709ee635974c5ff80e13840740665ca17a19ef78cdf47ee9a2f299d41eac",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-resolve-regression-windows",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "ignored": 1,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-regression-windows.envelope.json",
+      "envelope_sha256": "ccbc3298c63788360c0db6a4697e3c6a782417c730644325bed0cca5206c1ca1",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-regression-windows.inputs.json",
+      "inputs_sha256": "cd436c6f941769e3a1e6677f8948d5ebc2273566aa7de76c60d470c2f3ba3870",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-regression-windows.exe",
+      "binary_sha256": "8a796acb96c5e6f748416c2f8e2bf3d7ae45e0522bc3e4c7ecb54284b3652c5b",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-resolve-unit-ubuntu",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-unit-ubuntu.envelope.json",
+      "envelope_sha256": "2fb13e3e558f978e108c430def0b23017ec6e232585508ba65600ca03565cc45",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-unit-ubuntu.inputs.json",
+      "inputs_sha256": "ce7b900c617c5b49d1d10e83339e1743f686a79a942829140074cf6875536cd1",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-unit-ubuntu",
+      "binary_sha256": "d7931ed10bdeee6984c357d6922e2f07af273afeb360a9cdf37cc6970950416e",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-resolve-unit-windows",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-unit-windows.envelope.json",
+      "envelope_sha256": "b92490534b1b19fef91002a4236e9d9dd9e707ea698f236a60d4295dc91f4228",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-resolve-unit-windows.inputs.json",
+      "inputs_sha256": "38db8a95dd1593018ef8ef0e349181a9c845839bf13f1cd2e29d27adb48494e0",
+      "shared_input_count": 341,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs"
+      },
+      "binary": "target/log-cli-001/trusted-resolve-unit-windows.exe",
+      "binary_sha256": "4b693848024dff3c2c245dd49461a06f7879a16ad4479f0985ff8e5955c66a0a",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-type-behavioral-red-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-behavioral-red-windows.envelope.json",
+      "envelope_sha256": "0413c6b16ba0c6792abc3847fbd462d56f3b6eefce93a557fb52fe339137b988",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-behavioral-red-windows.inputs.json",
+      "inputs_sha256": "5190a1c8d3898d3f572823dfed8378891480b192c602c9cc2cb81320ec2672e0",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-behavioral-red-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-behavioral-red-windows.exe",
+      "binary_sha256": "36270e1b4af33c9052e139bb0d45ac4c0d16f34f68fea374078b705aa85be1f2",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-type-fault-io-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-io-ubuntu.envelope.json",
+      "envelope_sha256": "d672700e0cf527ba22062a8887a61a40a53842f388a6d197c800878a8bbcd6a7",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-io-ubuntu.inputs.json",
+      "inputs_sha256": "817191d2bcae011dee7329b81b7e4363327af902c7dd4ad263c71730477f0156",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-fault-io-lib.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-fault-io-ubuntu",
+      "binary_sha256": "0e369954d0a7e80b8a0fde9c14d02d697af8b878c56f35c6b9dd9576a80e82a0",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-type-fault-io-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-io-windows.envelope.json",
+      "envelope_sha256": "73aa6aa6f0db5156d42f529803733d304c73b8f354878e2814c8d7148e0bba0a",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-io-windows.inputs.json",
+      "inputs_sha256": "f1655bab07910c6c1e6779d522d83c85b4d55de38eff9151625d91146997c359",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-fault-io-lib.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-fault-io-windows.exe",
+      "binary_sha256": "c3aa29edb9a6bf95e3c433792fe98b877851564a823bc86586bd99ca476908fe",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-type-fault-take-ubuntu",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-take-ubuntu.envelope.json",
+      "envelope_sha256": "5d7a546e3a3e0f709cf3446203af1dc9f5bdb7a53ebfc1bb85c1f21e56d2d7eb",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-take-ubuntu.inputs.json",
+      "inputs_sha256": "7a3aff1b5a76fb5a306308f81995df25a76cc6a2db0dc07fbd7e2eda577ca7ec",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-fault-take-lib.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-fault-take-ubuntu",
+      "binary_sha256": "1a98e8656da3f86c3ae2d49021dfe2ff39d33bbab859467dfe9250ecd66952ec",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-type-fault-take-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-take-windows.envelope.json",
+      "envelope_sha256": "18b20e046f7d896ea63f3776f2d3d1bdb173c22b4353d4698b2124e61780819b",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-fault-take-windows.inputs.json",
+      "inputs_sha256": "654bc1f92e867533509f0994bf2ea02a00f108d9685c9ffa537a80a1b7e90470",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-fault-take-lib.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-compiler-qualified-type-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-fault-take-windows.exe",
+      "binary_sha256": "023cf3a5a8cf107343b7cd5ed20ceaa7c130fd2196126db5906939551388b5c2",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-type-initial-windows",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-initial-windows.envelope.json",
+      "envelope_sha256": "0c2a60e2bfc57f2b23736270b356d251171f50277ee500bf3799ad96532a26a1",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-initial-windows.inputs.json",
+      "inputs_sha256": "8531a308ff26cf60ac4d876ad832d84bde8ad1058abff4073a7e3991947b5d39",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-initial-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-initial-windows.exe",
+      "binary_sha256": "6bc41aaa384d9ee891b088e4c869eb42d173b9d0cea118e596822cb7c899d0be",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-type-red-windows",
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-red-windows.envelope.json",
+      "envelope_sha256": "777a1fd52303abcc911b03c8243fc3edf1a2889fde063db7c1f21f71839b77bd",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-red-windows.inputs.json",
+      "inputs_sha256": "a8e701b1fcde8fab1453ac3c80e975bdfd955a357821731116dd1aa08baf50b8",
+      "shared_input_count": 342,
+      "source_overrides": {
+        "crates/anvl-resolve/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-resolve-green-tests.rs",
+        "crates/anvl-type/src/effects.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-effects.rs",
+        "crates/anvl-type/src/lib.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-lib.rs",
+        "crates/anvl-type/tests/trusted_log_stream.rs": "experiments/log-cli-001/decoder-evidence/trusted-type-red-tests.rs"
+      },
+      "binary": "target/log-cli-001/trusted-type-red-windows.exe",
+      "binary_sha256": "af7afeca6f112cd705e28c9020e58f53a321610bfb857fbfd94cfa99f927abf0",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    },
+    {
+      "label": "trusted-type-restored-ubuntu",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-restored-ubuntu.envelope.json",
+      "envelope_sha256": "734d322425a773769071ebc8bbbdc485632db8c8905bc8ab6c01e0fc0518bde4",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-restored-ubuntu.inputs.json",
+      "inputs_sha256": "abb5a37073f353acd542a03454e2d4c74a758b48ecd29595217d686ebc766f17",
+      "shared_input_count": 342,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-type-restored-ubuntu",
+      "binary_sha256": "ab74fb570590426e2532f32ee19cceed9e9e4661ac6ea92234af8c60fa1cba4e",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8"
+    },
+    {
+      "label": "trusted-type-restored-windows",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-restored-windows.envelope.json",
+      "envelope_sha256": "d780e669b72d6c3bb9b37fab5752b73ed0601dbc08b988559284cf2cc80d98b8",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/trusted-type-restored-windows.inputs.json",
+      "inputs_sha256": "3f056da72acb5efba1f36f3c1b0d8cf7278c46b959179b6f0add5a3551b878c3",
+      "shared_input_count": 342,
+      "source_overrides": {},
+      "binary": "target/log-cli-001/trusted-type-restored-windows.exe",
+      "binary_sha256": "5e5ec6b57b10f24daefaf0f7d751dfbd2514bf059a5b5635ce7e3ad97e0f736a",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de"
+    }
+  ]
+}

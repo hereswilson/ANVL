@@ -1,0 +1,19 @@
+Command: cargo test --offline --locked -p anvl-native --test aggregate_read
+Observed command exit_code: 1
+Behavioral red before implementation; no compile failure.
+
+running 7 tests
+test caller_layout_fuel_is_not_reset_or_hidden ... FAILED
+test branch_carried_array ... FAILED
+test dynamic_array ... FAILED
+test zero_length_array ... FAILED
+test nested_record ... FAILED
+test aggregate_entry_and_mutation_stay_explicitly_unsupported ... ok
+test full_group_array ... FAILED
+
+Caller-owned exhausted fuel did not return the expected Layout(Admission) error.
+All five positive fixtures compiled source/admitted SSA successfully, then
+lower_scalar_with_layouts returned UnsupportedType at the unsupported stub.
+No native execution occurred. One passed; six failed; zero ignored.
+This bounded receipt records the actual tool output's intended failures, not
+a complete byte-for-byte stdout/stderr transcript.

@@ -1,0 +1,57 @@
+{
+  "status": "failed_acceptance_capacity_profile_decision_pending",
+  "date_utc": "2026-10-05",
+  "requirement": "LOG005 useful complete-workload qualification at the accepted line ceiling, not a smaller passing subset.",
+  "plan": "full-line-capacity-batch.json",
+  "method": "Validation-first regression using the existing contained worker and application/oracle helper. A literal successful report agrees with the independent Python oracle before ANVL executes. No production change, rebuild, instrumentation, repeated broad campaign or new implementation TDD cycle claimed.",
+  "workload": "One exactly65536-byte ASCII JSON record plusLF: service api, level info, duration_ms1 and a long ignored string. This freezes a valid full-line witness, not worst-case JSON or group/depth capacity.",
+  "expected": "Exit0, one api group with count1/sum1/max1, validated ANVL return and stdout flush.",
+  "actual": {
+    "passed": 0, "failed": 1, "exit_code": 125,
+    "state": "stopped", "limit": "Transitions",
+    "transitions": 1000000, "value_elements": 77955786, "value_bytes": 79740943,
+    "host_attempts": 5, "host_responses": 5, "dispatched_calls": 5,
+    "stdout_bytes": 0, "stderr_bytes": 0, "stdout_flushed": false,
+    "validated_return": null, "adapter_failure": null, "boundary_failure": null,
+    "worker_elapsed_ms": 2283, "supervisor_elapsed_ms": 2588,
+    "cgroup_peak_bytes": 138661888, "deadline_exceeded": false, "reaped": true
+  },
+  "finding": "The first observed ceiling is transition fuel, not the predicted later aggregate-element floor. Raising only elements would miss this blocker. This is a retained failed acceptance test, not a passing enforcement/capacity result. No OOM/deadline failure is reported; cgroup peak is not RSS, Windows commit or a general memory bound. No conclusion about the eventual JSON output follows from an incomplete run.",
+  "source_review": {
+    "bindings": {
+      "examples/log-analysis/kernel.anvl": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+      "crates/anvl-runtime/src/lib.rs": "080a15f48956a2459b348d4cec19d73f1e919c37ed3d60aca86547a94e4045ee",
+      "crates/anvl-host/examples/anvl-log-worker.rs": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+      "target/release/examples/anvl-log-worker": "e2a0a8d582a9e58844e8efcada0ac1d11e3fdb8c50bd79165f6234e7a3895e4a"
+    },
+    "conditional_lower_bounds": "If execution reached the necessary scans, framing65536 bytes charges at least65536*4097=268500992 elements. UTF8 validation of the full ASCII line alone charges65536*65537=4295032832; three current preflight scans charge at least12885098496. These exclude all other work and are derived from source, not reached/measured counters. Current256M budget cannot fit even framing. Bounds concern current indexing/dataflow, not every possible program.",
+    "small_candidate": "Merge CR and lexical-depth scans while deferring depth failure so later CR retains precedence. Saves one scan, but leaves the framing and UTF8 floors. For sixteen48-byte bodies the removed base charges are50332416 against the dated completed628232623 elements; not a measured speedup or adequate full-line fix. No candidate implemented.",
+    "strongest_counterproposal": "Fuse validation into framing or redesign chunk/storage traversal. The former still retains the chunk-read floor; the latter is a larger application rewrite, not a demonstrated impossibility or known optimum. Existing whole-value accounting is intentional and test-covered, not shown to be incorrectly implemented. Physical allocation reduction does not itself authorize changing logical charges."
+  },
+  "evidence": {
+    "command": "wsl -d Ubuntu -- python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence target/log-full-line-capacity/original --case full-line-capacity",
+    "directory": "target/log-full-line-capacity/original",
+    "archived_input_bindings_verified": 380,
+    "results_sha256": "19f4def6551ac428f19f627427d20327d3a5ce02e1a1694a7489b4b52ae8e11b",
+    "input_sha256": "91152efd1ab03532134460a1b6a7d29cee9eaf148ad2b424b6a82560c17b0895",
+    "worker_receipt_sha256": "8a3e07c4ca6f01cf2463bf69eab98e1365dc04316e34817ecd7a76dd1db69a18",
+    "supervisor_receipt_sha256": "3de090f7916a251ba10ee19a4169d7bc9bdf9237b33404d609cb89537cf20dae",
+    "stdout_and_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preregistration_sha256": "99c5190c0f3f07d0577341b8e972efa2b8e15684af1c42d68c4c3a6b6f8b243e",
+    "harness_sha256": "007ecc1557c75b29e972d0fd0b191d9b259906244518300a66de2313058573ba",
+    "scope": "Single Linux W64/reference private-worker check. Archive includes executed harness, preregistration, sources, authority and binary. Original7/16 failures and79/80 corpus remain dated evidence, not rerun or promoted. No changed production inputs or full repository validation."
+  },
+  "next_proposal": {
+    "status": "pending_owner_approval_not_executed",
+    "recommendation": "Measure one separately archived private diagnostic profile before changing accounting or undertaking a large source rewrite. This is experiment authority only; final stable numeric profile remains a later owner decision.",
+    "temporary_machine_limits": {"value_elements":32000000000,"value_bytes":64000000000,"transitions":32000000},
+    "unchanged_native_bounds": {"memory_bytes":1073741824,"deadline_ms":60000,"tasks":1,"accepted_output_bytes":1048576},
+    "unchanged_other_contracts": "Logical accounting, application output/error precedence, frontend/admission/output and every other runtime limit, all grants and original default/main-worker configuration. No new unsafe API, dependency, model trial, application semantics or host application logic.",
+    "numeric_rationale_and_limits": "Exploratory ceilings, not measured optima or promised sufficient budgets.32B elements leaves headroom beyond12.885B for the existing three ASCII preflight passes,0.268B framing base charges and two further full string walks totaling about8.590B; this is not a whole-program upper bound.64B cumulative logical bytes is conservative diagnostic headroom, not64GB resident-memory permission.32M transitions doubles the prior16M diagnostic envelope; it is not derived from a completed full-line run. Independent native1GiB/60s bounds remain fixed. If this finite envelope cannot finish, retain the stop rather than automatically escalating.",
+    "frozen_runs": "Existing seven-record Unicode/grouping failure, sixteen identical records and this full65536-byte ASCII witness. Root serial Linux runs, original literal/Python outputs unchanged; check validated return, flush, boundary/adaptor state and reaping; record logical work, elapsed time and cgroup peak. Stop on a new limitation, abnormal containment/cleanup or the end of these three runs. No blanket corpus or second-host profile qualification at this exploratory boundary.",
+    "exit": "Archive the exact variant before execution and preserve every failure; restore the original worker source/configuration and verify restoration. Reuse unchanged component evidence. Decide from results whether a bounded trusted-worker profile is viable under native bounds, implementation cost must fall, or a separately specified accounting redesign deserves approval. Do not label diagnostic success as LOG005 or stable-profile completion.",
+    "authority_boundary": "The latest both-approval authorized only the completed Windows query and paired2/16 fixed-stage profiling. It does not authorize this new profile or these additional runs. No execution of the proposed variant until separate approval."
+  },
+  "review": "Existing live_boundary_review independently checked the source floors, fixture, actual receipt and proposal read-only. It confirmed transition fuel is the first observed stop, warned that incomplete-prefix memory is not full-line memory evidence, and favored one separately approved accounting-preserving diagnostic before an accounting rewrite. It corrected the terminology: changed logical allowances preserve accounting, not the profile. No external-person or execution replication claim.",
+  "process": "One new ceiling discriminator exposed a different first limiting resource. Existing source evidence eliminated low-value micro-optimization as the capacity closure path. No claimed productivity percentage, independent external review, new feature, stable profile, LOG005 completion, commit or push. Bounded existing read-only reviewer; actual model/effort/usage unavailable."
+}

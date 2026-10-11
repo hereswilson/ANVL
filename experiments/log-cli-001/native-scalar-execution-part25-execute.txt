@@ -1,0 +1,1 @@
+O0/O2 literal outputs, branch/bool fault controls and syscall/framing controls passed: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part25-source-01/execution.json

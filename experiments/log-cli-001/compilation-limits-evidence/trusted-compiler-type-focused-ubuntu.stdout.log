@@ -1,0 +1,13 @@
+
+running 7 tests
+test authenticated_aliases_have_exact_signatures_copy_and_io_facts ... ok
+test checked_bindings_distinguish_profile_and_reject_changed_source_or_target ... ok
+test external_argument_type_and_buffer_length_are_checked ... ok
+test external_checking_honors_exact_and_one_below_operation_budget ... ok
+test external_copy_reads_reserve_access_until_all_arguments_finish ... ok
+test io_effects_cannot_be_hidden_by_an_alias_or_inference ... ok
+test ordinary_resolution_and_unqualified_names_do_not_grant_functions ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

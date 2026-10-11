@@ -1,0 +1,13 @@
+INOUT_RETURN_AUDIT,normal,W32,AuditCounters { transitions: 43, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 58, value_elements: 50, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,normal,W64,AuditCounters { transitions: 43, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 82, value_elements: 50, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,child-panic,W32,AuditCounters { transitions: 28, maximum_continuations: 6, maximum_locals: 5, maximum_call_frames: 2, heap_objects: 0, value_bytes: 28, value_elements: 28, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,child-panic,W64,AuditCounters { transitions: 28, maximum_continuations: 6, maximum_locals: 5, maximum_call_frames: 2, heap_objects: 0, value_bytes: 36, value_elements: 28, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,outer-panic,W32,AuditCounters { transitions: 45, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 56, value_elements: 48, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,outer-panic,W64,AuditCounters { transitions: 45, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 80, value_elements: 48, drops: [], temporary_drops: [] }
+
+thread 'recursive_permuted_copyback_preserves_both_callers_on_all_exits' (732) panicked at crates/anvl-elaborate/tests/reference_inout_return.rs:38:13:
+assertion `left == right` failed: limit W32
+  left: [Array([Unsigned { width: W8, value: 1 }, Unsigned { width: W8, value: 2 }]), Array([Unsigned { width: W8, value: 7 }, Unsigned { width: W8, value: 8 }])]
+ right: [Array([Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 4 }]), Array([Unsigned { width: W8, value: 3 }, Unsigned { width: W8, value: 9 }])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

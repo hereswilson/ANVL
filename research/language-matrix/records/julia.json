@@ -1,0 +1,351 @@
+{
+  "id": "julia",
+  "name": "Julia",
+  "version_scope": "Rolling v1 documentation (some generated with Julia 1.13), separate from inherited 1.11.1 measurements advice.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Methods",
+      "url": "https://docs.julialang.org/en/v1/manual/methods/",
+      "inspected": "Multiple dispatch, ambiguity and world-age visibility.",
+      "limits": "No method-invalidation benchmark."
+    },
+    {
+      "id": "S2",
+      "title": "Types",
+      "url": "https://docs.julialang.org/en/v1/manual/types/",
+      "inspected": "Parametric, composite/abstract, union and value types.",
+      "limits": "Concrete types cannot subclass concrete types."
+    },
+    {
+      "id": "S3",
+      "title": "Performance tips",
+      "url": "https://docs.julialang.org/en/v1/manual/performance-tips/",
+      "inspected": "Type stability, allocation, fusion/unfusion and compilation cost.",
+      "limits": "Advice not a workload-independent speed result."
+    },
+    {
+      "id": "S4",
+      "title": "Multithreading",
+      "url": "https://docs.julialang.org/en/v1/manual/multi-threading/",
+      "inspected": "Tasks, shared-state races, locks and task migration.",
+      "limits": "Programmer must ensure data-race freedom."
+    },
+    {
+      "id": "S5",
+      "title": "Metaprogramming",
+      "url": "https://docs.julialang.org/en/v1/manual/metaprogramming/",
+      "inspected": "Expressions, eval, macro hygiene and generated functions.",
+      "limits": "Staging is not a security boundary."
+    },
+    {
+      "id": "S6",
+      "title": "Package environments",
+      "url": "https://pkgdocs.julialang.org/v1/environments/",
+      "inspected": "Project/Manifest, activation and instantiation.",
+      "limits": "Identity pinning does not establish trust."
+    },
+    {
+      "id": "S7",
+      "title": "Functions",
+      "url": "https://docs.julialang.org/en/v1/manual/functions/",
+      "inspected": "Closures, argument passing, keywords/defaults/varargs and broadcast.",
+      "limits": "Pass-by-sharing and alias obligations remain."
+    },
+    {
+      "id": "S8",
+      "title": "Control flow",
+      "url": "https://docs.julialang.org/en/v1/manual/control-flow/",
+      "inspected": "Loops, exceptions and finally cleanup.",
+      "limits": "Task cancellation semantics not separately assessed."
+    },
+    {
+      "id": "S9",
+      "title": "Calling C/Fortran",
+      "url": "https://docs.julialang.org/en/v1/manual/calling-c-and-fortran-code/",
+      "inspected": "ccall conversion, pointers and GC preservation.",
+      "limits": "Foreign safety obligations remain explicit."
+    },
+    {
+      "id": "S10",
+      "title": "Modules",
+      "url": "https://docs.julialang.org/en/v1/manual/modules/",
+      "inspected": "Namespaces, import/export, initialization and loading.",
+      "limits": "Not a whole ecosystem compatibility audit."
+    },
+    {
+      "id": "S11",
+      "title": "AI-agent contribution guidance",
+      "url": "https://docs.julialang.org/en/v1/devdocs/contributing/aiagents/",
+      "inspected": "Project-specific agent setup and contributor responsibility.",
+      "limits": "Environment examples not current universal Codex claims or productivity evidence."
+    },
+    {
+      "id": "S12",
+      "title": "Inherited Julia screening",
+      "url": "../../languages/julia.md",
+      "inspected": "2026-09-29 dispatch/fusion rationale and shared comparison routes.",
+      "limits": "Rust witnesses were not Julia execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, expressions and functions.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops, break/continue and return.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structs/tuples; exhaustive ADT matching unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays and broadcast; maps/sets not separately reviewed.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings shown in APIs; complete Unicode/regex unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Extensible numeric types; decimal contracts unreviewed.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions, closures and higher-order calls.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Generators/comprehensions; streaming costs workload-dependent.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Keyword/default/variadic arguments.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Composite constructors; encapsulation conventions differ.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Generic methods; receiver/property details unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Abstract/parametric protocols via dispatch, not declared interfaces.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Runtime multiple dispatch.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Abstract subtyping; no concrete-type inheritance.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parametric types, inference and specialization.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Unions and type tests.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type/value parameters; arbitrary dependent proofs unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules, import and export.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Pass-by-sharing; no ownership proof inferred.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "try/finally; GC finalizers differ.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "GC-managed shared values.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C/Fortran FFI and pointers; safety manual.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions and catch/finally.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Assertions; effect/authority containment unestablished.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Tasks; cancellation scope needs separate contract.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Threads/locks; data races programmer responsibility.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Durable supervision/hot upgrade contract not established.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Macros and generated functions.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "language",
+      "note": "Expression objects and runtime evaluation.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Host calls possible; full service suite unreviewed.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Project/Manifest environment workflow.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Interactive/code-inspection workflow; full IDE unreviewed.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native execution/FFI; deployment latency varies.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Project agent guidance; safe-edit guarantees unestablished.",
+      "sources": [
+        "S11"
+      ]
+    }
+  },
+  "review": {
+    "design": "Extensible multiple dispatch and parametric types target interactive scientific composition without restricting algorithms to one receiver hierarchy [S1,S2].",
+    "implementation": "Specialization links type information to native-code quality; evolving methods have world-age visibility. Generated functions and eval introduce distinct staging costs [S1,S3,S5].",
+    "strengths": "Numeric extensibility, concise broadcast and explicit project environments form a useful whole workflow; foreign libraries remain accessible [S3,S6,S9].",
+    "tradeoffs": "Cold compilation, specialization growth and allocations matter alongside warmed kernels. Thread migration makes per-thread mutable buffers unsafe if tasks yield; data-race freedom remains the author’s obligation [S3,S4].",
+    "boundary": "Worked case: f(x::Float64,y) and f(x,y::Float64) leave f(1.0,2.0) ambiguous until an intersection method is supplied. A fused broadcast can also recompute an axis-constant expression; fewer temporaries need not mean less work [S1,S3].",
+    "alternatives": "Compare free functions, constrained interfaces and bounded multi-axis dispatch, plus cached versus fused array subexpressions. Reuse the shared B4/array campaigns [S12].",
+    "anvl_action": "F04/F06/F12/F13/F15/F28/F32 route B2/B4/B8/B9/B10; no open runtime dispatch or unrestricted eval is approved by this review [S12].",
+    "experiment": "Proposed: add each provider extension separately and jointly; demand stable behavior or ambiguity. Measure cold/warm time, invalidation, code size, allocations and numeric correctness; no Julia run claimed [S12].",
+    "ai_native": "Official contribution guidance makes the contributor responsible for understanding generated code [S11]. B8 should expose dispatch candidates and environment identity, not assume an agent understands implicit specialization [S1,S6].",
+    "open_questions": "Production deployment/latency, complete standard-library behavior and agent success rates need consumer-specific validation. Documentary mechanisms are covered; no universal adoption, performance or correctness conclusion follows [S3,S11]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "result": {
+      "diagnostics": [
+        "checked: main"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "exit_code": 0
+    },
+    "name": "anvl_check",
+    "index": 1
+  },
+  {
+    "result": {
+      "diagnostics": [
+        "checked: main"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "exit_code": 0
+    },
+    "name": "anvl_check",
+    "index": 2
+  },
+  {
+    "result": {
+      "diagnostics": [
+        "checked: main"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "exit_code": 0
+    },
+    "name": "anvl_check",
+    "index": 3
+  },
+  {
+    "result": {
+      "diagnostics": [
+        "anvl: program rejected: [TypeDiagnostic { code: \"E5001\", expression: \"main:00000000000000000039:00000000000000000048\", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some(\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: Some(\"declared_upper_bound\"), effect_detail: Some(EffectDiagnosticDetail { excess: [Panic], causal_path: [\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\", \"main:00000000000000000039:00000000000000000048\"] }) }]"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": false,
+      "exit_code": 1
+    },
+    "name": "anvl_check",
+    "index": 4
+  },
+  {
+    "result": {
+      "diagnostics": [
+        "checked: main"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "exit_code": 0
+    },
+    "name": "anvl_check",
+    "index": 5
+  },
+  {
+    "result": {
+      "diagnostics": [
+        "anvl: source rejected: []"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": false,
+      "exit_code": 1
+    },
+    "name": "anvl_check",
+    "index": 6
+  },
+  {
+    "result": {
+      "diagnostics": [
+        "checked: main"
+      ],
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "exit_code": 0
+    },
+    "name": "anvl_check",
+    "index": 7
+  }
+]

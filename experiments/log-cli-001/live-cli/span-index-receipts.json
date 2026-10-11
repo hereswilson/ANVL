@@ -1,0 +1,351 @@
+{
+  "schema": "anvl-span-index-receipts/1",
+  "date_utc": "2026-10-05",
+  "scope": "Nine selected worker receipts and 3566 archived source/spec/binary bindings verified. Component logs and ten qualifying binaries also retained. This is scoped evidence, not full repository or LOG005 closure.",
+  "source_binding": "Affected qualification binaries use the exact final semantic code and crates/spec snapshot in target/span-index-part5/candidate-normal-3/results.json; 351 current crates/spec inputs matched. Baseline/candidate normal repeats used original hash-verified binaries AND matching helper source, not rebuilt binaries inferred from the current checkout. The small baseline binary was rebuilt with the baseline helper for repeat2, then reused for repeat3. The small candidate binary is the archived initial candidate. Wrong-tie lib.rs replaces only the candidate >= comparison with >; all other source is the qualified snapshot.",
+  "caveats": [
+    "Initial invalid-empty-token fixture run was reported in tool output, not retained as a separate on-disk log. The corrected TDD baseline red log/source are retained; its unit executable was overwritten before archival, so no exact baseline-red binary reproducibility claim. Ten final qualifying executables and the wrong-tie executable ARE archived.",
+    "Elapsed test/CLI samples are local observations, not a statistical or whole-language speed claim. target/ artifacts are local scratch and must be preserved separately before cleanup."
+  ],
+  "receipts": [
+    {
+      "passed": 1,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/baseline-normal/111-lib.rs",
+        "sha256": "9afadeb1d7bee716bd901b2b3c0c476eefe2ac107c27024351e3b3977a927e05"
+      },
+      "sha256": "8df0c03106c6bc05d60187696e20ac623bf2071946a3ff64671e87791c4eebe1",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker",
+          "archive": "target/span-index-part5/baseline-normal/395-anvl-log-worker",
+          "sha256": "8e8661dd4f0c6dbdd8ab158a1c7a3a8ad821ff61b3c68afb00656d0906f5aaec"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/baseline-normal/results.json",
+      "run": "baseline-normal"
+    },
+    {
+      "passed": 3,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/candidate-normal/111-lib.rs",
+        "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da"
+      },
+      "sha256": "b0b4bc78457a3021b0cf9e4f5d6c71110764236ebd1503dca823dd5f0f4aa72f",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker",
+          "archive": "target/span-index-part5/candidate-normal/395-anvl-log-worker",
+          "sha256": "3870ac2a69cf23232ff7917b959dc5f50ceb1f0e9993119f19053cf2033d3fd2"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/candidate-normal/results.json",
+      "run": "candidate-normal"
+    },
+    {
+      "passed": 1,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/baseline-normal-2/111-lib.rs",
+        "sha256": "9afadeb1d7bee716bd901b2b3c0c476eefe2ac107c27024351e3b3977a927e05"
+      },
+      "sha256": "5093471b3b72f7640c01f96a16eb48baa9c95ab45be61f403907e6bdd65c9c7d",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker",
+          "archive": "target/span-index-part5/baseline-normal-2/395-anvl-log-worker",
+          "sha256": "8e8661dd4f0c6dbdd8ab158a1c7a3a8ad821ff61b3c68afb00656d0906f5aaec"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/baseline-normal-2/results.json",
+      "run": "baseline-normal-2"
+    },
+    {
+      "passed": 1,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/candidate-normal-2/111-lib.rs",
+        "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da"
+      },
+      "sha256": "187eec9f5a0917b6e11531ae6b12f538b058f2f3defc6e1dcc78afbc092cd5b8",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker",
+          "archive": "target/span-index-part5/candidate-normal-2/395-anvl-log-worker",
+          "sha256": "3870ac2a69cf23232ff7917b959dc5f50ceb1f0e9993119f19053cf2033d3fd2"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/candidate-normal-2/results.json",
+      "run": "candidate-normal-2"
+    },
+    {
+      "passed": 1,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/baseline-normal-3/111-lib.rs",
+        "sha256": "9afadeb1d7bee716bd901b2b3c0c476eefe2ac107c27024351e3b3977a927e05"
+      },
+      "sha256": "85d4a5eb9c0a902ef1b54deb4747dbd92ce62a98e0fdffb382d70329a7ba5bbd",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker",
+          "archive": "target/span-index-part5/baseline-normal-3/395-anvl-log-worker",
+          "sha256": "8e8661dd4f0c6dbdd8ab158a1c7a3a8ad821ff61b3c68afb00656d0906f5aaec"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/baseline-normal-3/results.json",
+      "run": "baseline-normal-3"
+    },
+    {
+      "passed": 1,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/candidate-normal-3/111-lib.rs",
+        "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da"
+      },
+      "sha256": "b953e932953089d2a2e86e2c946bd5bc40a0babbe1c8d622216f792011c6c565",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker",
+          "archive": "target/span-index-part5/candidate-normal-3/395-anvl-log-worker",
+          "sha256": "3870ac2a69cf23232ff7917b959dc5f50ceb1f0e9993119f19053cf2033d3fd2"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/candidate-normal-3/results.json",
+      "run": "candidate-normal-3"
+    },
+    {
+      "passed": 1,
+      "bindings": 397,
+      "semantic": {
+        "archive": "target/span-index-part5/baseline-compiler/112-lib.rs",
+        "sha256": "9afadeb1d7bee716bd901b2b3c0c476eefe2ac107c27024351e3b3977a927e05"
+      },
+      "sha256": "d83708d560c8b60ed697faa1f9e0de54f57f319e834b5ec75449d1ccaaa91989",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-stage-probe",
+          "archive": "target/span-index-part5/baseline-compiler/396-anvl-log-stage-probe",
+          "sha256": "33266dcf2452d541135ca9b538af5c83f4b80e4b5d6d65c8b5c20b8880e46ecb"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/baseline-compiler/results.json",
+      "run": "baseline-compiler"
+    },
+    {
+      "passed": 1,
+      "bindings": 397,
+      "semantic": {
+        "archive": "target/span-index-part5/candidate-compiler/112-lib.rs",
+        "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da"
+      },
+      "sha256": "37b3d4bb3cf37cae5634ed099bac0d8bad1f10ace02d8ecead3310f1f25994d4",
+      "binary": [
+        {
+          "path": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-stage-probe",
+          "archive": "target/span-index-part5/candidate-compiler/396-anvl-log-stage-probe",
+          "sha256": "8196c6d63daa01f69b67719112c087d0e8b8a7cc94cd334c7af51d8854477a20"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/candidate-compiler/results.json",
+      "run": "candidate-compiler"
+    },
+    {
+      "passed": 1,
+      "bindings": 396,
+      "semantic": {
+        "archive": "target/span-index-part5/candidate-windows-control/111-lib.rs",
+        "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da"
+      },
+      "sha256": "168b90e9e70056baec9b9bfcfeeaf4279b824a902a2a7c5e78ee30d787ec442e",
+      "binary": [
+        {
+          "path": "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\examples\\anvl-log-worker.exe",
+          "archive": "target/span-index-part5/candidate-windows-control/395-anvl-log-worker.exe",
+          "sha256": "b80aa35e5520a175864807702f7efc116266b99a8a720b66b3cdec9209910a57"
+        }
+      ],
+      "failed": 0,
+      "path": "target/span-index-part5/candidate-windows-control/results.json",
+      "run": "candidate-windows-control"
+    }
+  ],
+  "final_hashes": [
+    {
+      "sha256": "7f5ae0a601c82d9ea8a1b786885b893f870253c0631737faa35df27540b8b4da",
+      "path": "crates/anvl-semantic/src/lib.rs"
+    },
+    {
+      "sha256": "850f4484590329eeb40668d156d1c32c985fed9802b021c3736fbcad45b1fd30",
+      "path": "crates/anvl-semantic/src/span_index_tests.rs"
+    },
+    {
+      "sha256": "50b011e7ae66bfa2a15f2d26e95d277529e1f5a7fd4f3b246851bf3297328526",
+      "path": "crates/anvl-semantic/tests/semantic_graph.rs"
+    },
+    {
+      "sha256": "3870ac2a69cf23232ff7917b959dc5f50ceb1f0e9993119f19053cf2033d3fd2",
+      "path": "target/release/examples/anvl-log-worker"
+    },
+    {
+      "sha256": "b80aa35e5520a175864807702f7efc116266b99a8a720b66b3cdec9209910a57",
+      "path": "target/release/examples/anvl-log-worker.exe"
+    },
+    {
+      "sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+      "path": "crates/anvl-runtime/src/lib.rs"
+    },
+    {
+      "sha256": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+      "path": "examples/log-analysis/kernel.anvl"
+    }
+  ],
+  "artifacts": [
+    {
+      "sha256": "b9adae39720a77e5b13559acb7455e4174fc47587a306f7f7ec6d989d937e822",
+      "path": "target/span-index-part5/baseline-graphs.log"
+    },
+    {
+      "sha256": "9b976f04cb00a0f41a444b2457f692d8a0fe1f9a35c58f2a00939a321e3c01b5",
+      "path": "target/span-index-part5/baseline-red.log"
+    },
+    {
+      "sha256": "53a93f0c15e4912cea9070fcd54b694a15bfbe2fbae52b141ff2ac4468b3c6e5",
+      "path": "target/span-index-part5/baseline-small-2.log"
+    },
+    {
+      "sha256": "4b7b0c7cc7b0a633bbab40885e4db818927e0b225c1ef2d2ef82c13dc8f55ea6",
+      "path": "target/span-index-part5/baseline-small-3.log"
+    },
+    {
+      "sha256": "c1fa6509c9489c58c535cf37ed1bcefbe5821c6c276cd71f1b251b5272baba36",
+      "path": "target/span-index-part5/baseline-small.log"
+    },
+    {
+      "sha256": "d1141e52c23c2d2c22ddbb4d804537794580a3868c0e26941054c37f24244efd",
+      "path": "target/span-index-part5/candidate-graphs-windows.log"
+    },
+    {
+      "sha256": "1e40c332b9c8b22655ac47e92ab5981b13b212d8945999057080ade12d5a23cc",
+      "path": "target/span-index-part5/candidate-graphs.log"
+    },
+    {
+      "sha256": "561cfa77fb00cdd5490820fc3bf1ec25a6217f17fb7521a9c0545b7b6a453dd0",
+      "path": "target/span-index-part5/candidate-green.log"
+    },
+    {
+      "sha256": "d4cc8bfda19a747625d5ac484e8eb1595c72523a33f26c3ee36b417bb0000a4e",
+      "path": "target/span-index-part5/candidate-small-2.log"
+    },
+    {
+      "sha256": "7abeb80355d25aee5e74b75d9bcb0d9933c6ac636af029b034c28feba10ab6fd",
+      "path": "target/span-index-part5/candidate-small-3.log"
+    },
+    {
+      "sha256": "b1c9796e3d75717a7e58bd361ce8c7104ce02470b45b29f433e762eb1e2032a0",
+      "path": "target/span-index-part5/candidate-small.log"
+    },
+    {
+      "sha256": "3fa2a34e67ca37ad48dd3868a64b00afe05d122180a318dd9570f7e881eadb73",
+      "path": "target/span-index-part5/clippy-ubuntu.log"
+    },
+    {
+      "sha256": "11dcbb613b80eee9ec67a6f175ef5a494c4657a9dfe64078bd92c986bf85425f",
+      "path": "target/span-index-part5/clippy-windows.log"
+    },
+    {
+      "sha256": "b34b59727536e699084912a9aebb93cd0ee08c59713f7a16249c1c2fef8ebff3",
+      "path": "target/span-index-part5/qualified-semantic-ubuntu.log"
+    },
+    {
+      "sha256": "54b728e83ddc1bbb2a6d64f93dce3b8ebc70d8849a63091fbb0e46b28676a3ee",
+      "path": "target/span-index-part5/qualified-semantic-windows.log"
+    },
+    {
+      "sha256": "928d8b5d14c30b0f28fb2bfa5012ce82b9d1bb678940b7fac0b320d05af94964",
+      "path": "target/span-index-part5/qualified-source-ubuntu.log"
+    },
+    {
+      "sha256": "30cd90108e7c6f5a7cfcd143b3706b071bc6adae233a115e265081a586772eb7",
+      "path": "target/span-index-part5/qualified-source-windows.log"
+    },
+    {
+      "sha256": "b12a52009a10353ec8c77f866629c8bad1a174b7cc3ad5ec081c3aecb7c561a8",
+      "path": "target/span-index-part5/restored-green.log"
+    },
+    {
+      "sha256": "bf451821d64aac8a8e17f62fe393843bbdea3792f58b19ff7dda62e81952ac97",
+      "path": "target/span-index-part5/worker-build-windows.log"
+    },
+    {
+      "sha256": "535800895e4089e0eb50b36c83e742773bda6daa383aff55038c56336d848d40",
+      "path": "target/span-index-part5/wrong-tie.log"
+    },
+    {
+      "sha256": "8a56c9c35f631e34ee88744af913758d19fb893ff5a32b6a7db16027c50efc55",
+      "path": "target/span-index-part5/qualified-binaries/anvl_semantic-08b69311c89d9bbc"
+    },
+    {
+      "sha256": "785964d439e46225ffbf3768db28a400d5010e8764643df504697e5462c3c0db",
+      "path": "target/span-index-part5/qualified-binaries/anvl_semantic-1600e5b8ae4a0d97.exe"
+    },
+    {
+      "sha256": "7dde5abf60b92fdf5037ac168c8c94e7e21d02fa1937e2d31af50b0fb66fc17a",
+      "path": "target/span-index-part5/qualified-binaries/log_stream_source_boundary-149c65ee8223108a"
+    },
+    {
+      "sha256": "0ad3374925379691d59aa5731199243b3b8cadfc8593b93c8b03b040c8f1c3b1",
+      "path": "target/span-index-part5/qualified-binaries/log_stream_source_boundary-5d9930e06181b41b.exe"
+    },
+    {
+      "sha256": "70d432d7e39f6d9ec89b7796dfca77ca31e7b32e60523ee91cdd041388808434",
+      "path": "target/span-index-part5/qualified-binaries/semantic_graph-760673a9c0244499.exe"
+    },
+    {
+      "sha256": "88a1b3e35cb1135b580902a2600c27e01e5a6851c21137170e6346a5575fcda7",
+      "path": "target/span-index-part5/qualified-binaries/semantic_graph-faf7de210983867f"
+    },
+    {
+      "sha256": "4635ea14b62a14224edfdf3f26f5b29645ebf4f711485495040a6163eaf72bfc",
+      "path": "target/span-index-part5/qualified-binaries/source_elaboration-058e149066286fa6.exe"
+    },
+    {
+      "sha256": "fd838c298887cda6423acb5c8a984bb3fe32a922f295d457d86fa90583be492e",
+      "path": "target/span-index-part5/qualified-binaries/source_elaboration-623e377dbcb471a3"
+    },
+    {
+      "sha256": "38e99345be49b037be06f01e65ef00c3d487779f0482c2b5d31e866035f8b761",
+      "path": "target/span-index-part5/qualified-binaries/trusted_log_stream-0d27c9042dbd00df.exe"
+    },
+    {
+      "sha256": "3d2c713a1e3c8362c94f9bb4c158f73a422b8c69f791cd6c7b2928176b9715f3",
+      "path": "target/span-index-part5/qualified-binaries/trusted_log_stream-55dac4adff6f96e4"
+    },
+    {
+      "sha256": "8b076b085d29ab9d2bbedd762cae9b5d197350d17c2e4bd2da4ba32f9d6cd895",
+      "path": "target/span-index-part5/wrong-tie-lib.rs"
+    },
+    {
+      "sha256": "ea9796646438942862b992a929ecfc94d1840ea188bbe2d25de7f9b30d5cdcbc",
+      "path": "target/span-index-part5/wrong-tie-unit-binary"
+    },
+    {
+      "sha256": "414270f346c9a185c3b5d37ab0b8fe1cc3e15c1e35e039ded550e35eb8c1a5de",
+      "path": "target/span-index-part5/candidate-small-binary"
+    },
+    {
+      "sha256": "2ac3129192a68fb534f250f65bd5b03c4e0b87a53a91b9a68d8462f7ccf6df4f",
+      "path": "target/span-index-part5/baseline-small-binary"
+    }
+  ]
+}

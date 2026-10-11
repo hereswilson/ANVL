@@ -15,6 +15,142 @@ fn primitive(name: &str) -> CanonicalType {
 }
 
 #[test]
+fn checking_rejects_resolution_from_a_different_source_snapshot() {
+    let parse_text = |text: &str| {
+        let source = SourceText::new(text.as_bytes());
+        let lexed = lex(&source, LexLimits::new(16_384)).unwrap();
+        parse(
+            &source,
+            &lexed,
+            ParseLimits::new(10_000, 10_000, 128, TreeLimits::new(16_384, 10_000, 128)),
+        )
+        .unwrap()
+    };
+    let original = "module test; fn value() -> u8 !{} { 1_u8 }";
+    let parsed = parse_text(original);
+    let inputs = [ModuleInput::new("pkg:test", "test", &parsed)];
+    let resolved =
+        resolve_graph(&inputs, ResolveLimits::new(8, 64, 64, 10_000, 64, 16_384)).unwrap();
+    for target in [32, 64] {
+        let check = |inputs: &[ModuleInput<'_>]| {
+            check_modules(
+                inputs,
+                &resolved,
+                generous_limits(),
+                CheckMode::Build,
+                anvl_type::ConstConfig::core0(target).unwrap(),
+                anvl_type::PatternConfig::core0(),
+            )
+        };
+        assert!(check(&inputs).unwrap().is_build_accepted());
+        for changed in [
+            original.replace("1_u8", "2_u8"),
+            format!("{original} // changed"),
+        ] {
+            let parsed = parse_text(&changed);
+            assert!(
+                matches!(
+                    check(&[ModuleInput::new("pkg:test", "test", &parsed)]),
+                    Err(anvl_type::TypeError::RejectedInput)
+                ),
+                "stale resolution admitted at W{target}"
+            );
+        }
+    }
+}
+
+#[test]
+fn canonical_and_generic_ids_require_the_exact_symbol_digest_spelling() {
+    let valid = format!("s:sha256:{}", "a".repeat(64));
+    let nominal = |symbol: &str| CanonicalType::Nominal {
+        symbol: symbol.into(),
+        arguments: Box::new([]),
+    };
+    assert!(nominal(&valid).canonical_bytes(8).is_ok());
+    assert!(anvl_type::EqualityDefinition::structural(valid.as_str(), 0, []).is_ok());
+    assert!(
+        GenericFunction::new(
+            valid.as_str(),
+            [] as [&str; 0],
+            [],
+            TypeTemplate::Canonical(primitive("u8")),
+            []
+        )
+        .is_ok()
+    );
+    for digest in [
+        String::new(),
+        "a".repeat(63),
+        "a".repeat(65),
+        "A".repeat(64),
+        "g".repeat(64),
+    ] {
+        let symbol = format!("s:sha256:{digest}");
+        assert!(matches!(
+            nominal(&symbol).canonical_bytes(8),
+            Err(anvl_type::TypeError::InvalidCanonicalType)
+        ));
+        assert!(matches!(
+            anvl_type::EqualityDefinition::structural(symbol.as_str(), 0, []),
+            Err(anvl_type::TypeError::InvalidCanonicalType)
+        ));
+        assert!(matches!(
+            GenericFunction::new(
+                symbol.as_str(),
+                [] as [&str; 0],
+                [],
+                TypeTemplate::Canonical(primitive("u8")),
+                []
+            ),
+            Err(anvl_type::TypeError::InvalidGeneric)
+        ));
+    }
+}
+
+#[test]
+fn invalid_canonical_results_cannot_bypass_an_unlimited_response_ceiling() {
+    let function = |result| {
+        GenericFunction::new(
+            "s:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            [] as [&str; 0],
+            [],
+            TypeTemplate::Canonical(result),
+            [],
+        )
+        .unwrap()
+    };
+    let checker = || {
+        TypeChecker::new(
+            TypeLimits::new(8, 100, 10, 10, 10, 100, usize::MAX).unwrap(),
+            CheckMode::Build,
+        )
+        .unwrap()
+    };
+    let mut valid_checker = checker();
+    assert_eq!(
+        valid_checker.check_call(&function(primitive("u8")), &[], None, "e:valid-result"),
+        Some(primitive("u8"))
+    );
+    assert!(valid_checker.is_build_accepted());
+    let mut checker = checker();
+    assert!(
+        checker
+            .check_call(
+                &function(CanonicalType::Nominal {
+                    symbol: "not-a-symbol".into(),
+                    arguments: Box::new([]),
+                }),
+                &[],
+                None,
+                "e:invalid-result"
+            )
+            .is_none()
+    );
+    assert!(!checker.is_build_accepted());
+    assert!(checker.accepted_types().is_empty());
+}
+
+#[test]
 fn canonical_forms_have_exact_bytes_and_domain_separated_hashes() {
     let function = CanonicalType::Function {
         parameters: vec![FunctionParameter {
@@ -478,6 +614,40 @@ fn check_source(source_text: &str, mode: CheckMode) -> anvl_type::CheckedGraph {
 }
 
 #[test]
+fn analysis_checks_lexical_admission_even_when_source_bytes_match_resolution() {
+    let text = r#"module test; fn value() -> text !{} { "\q" }"#;
+    let source = SourceText::new(text.as_bytes());
+    let good_source = SourceText::new(text.replace(r#""\q""#, r#""ok""#).into_bytes());
+    let lexed = lex(&source, LexLimits::new(1024)).unwrap();
+    let separate_lexed = lex(&good_source, LexLimits::new(1024)).unwrap();
+    let limits = ParseLimits::new(1000, 1000, 64, TreeLimits::new(1024, 1000, 128));
+    let actual = parse(&source, &lexed, limits).unwrap();
+    let mismatched = parse(&source, &separate_lexed, limits).unwrap();
+    assert!(!actual.is_lexically_accepted());
+    assert!(mismatched.is_lexically_accepted());
+    let resolve_limits = ResolveLimits::new(1, 10, 10, 1000, 10, 1024);
+    let resolved = resolve_graph_analysis(
+        &[ModuleInput::new("pkg:test", "test", &mismatched)],
+        resolve_limits,
+    )
+    .unwrap();
+    let input = ModuleInput::new("pkg:test", "test", &actual);
+    // Matching bytes alone do not prove that this parser result passed lexing.
+    assert!(resolved.matches_source(input));
+    assert!(matches!(
+        check_modules(
+            &[input],
+            &resolved,
+            generous_limits(),
+            CheckMode::Analysis,
+            anvl_type::ConstConfig::core0(64).unwrap(),
+            anvl_type::PatternConfig::core0()
+        ),
+        Err(anvl_type::TypeError::RejectedInput)
+    ));
+}
+
+#[test]
 fn source_signatures_and_bodies_use_the_same_canonical_types() {
     let checked = check_source(
         "module test; fn identity<T>(take value: T) -> T !{} { take value } fn use_identity() -> u8 !{} { identity(255) } fn products(take pair: (u8, bool,), take values: [u8; 2]) -> (u8, bool,) !{} { pair }",
@@ -509,6 +679,275 @@ fn source_signatures_and_bodies_use_the_same_canonical_types() {
             effects: Box::new([]),
         }
     );
+}
+
+#[test]
+fn canonical_storage_graphs_and_resource_boundaries_are_checked() {
+    let node = "s:sha256:5555555555555555555555555555555555555555555555555555555555555555";
+    let recursive = CanonicalType::Nominal {
+        symbol: node.into(),
+        arguments: Box::new([]),
+    };
+    for field in [
+        recursive.clone(),
+        CanonicalType::Tuple(vec![recursive.clone()].into_boxed_slice()),
+        CanonicalType::Array {
+            element: Box::new(recursive),
+            length: 1,
+        },
+    ] {
+        let definition = NominalDefinition::new(node, false, [StoredType::Canonical(field)]);
+        assert_eq!(
+            validate_storage(&[definition], generous_limits()).diagnostic_codes(),
+            vec!["T3006"]
+        );
+    }
+    let limits = |depth, operations| {
+        TypeLimits::new(depth, operations, 64, 256, 128, 2_000, 16_384).unwrap()
+    };
+    let simple = NominalDefinition::new(node, false, [StoredType::Canonical(primitive("bool"))]);
+    // One catalog insert, one declaration, wrapper + primitive, graph root.
+    assert!(validate_storage(std::slice::from_ref(&simple), limits(1, 5)).is_build_accepted());
+    assert_eq!(
+        validate_storage(&[simple], limits(1, 4)).diagnostic_codes(),
+        vec!["T3007"]
+    );
+    let nested = NominalDefinition::new(
+        node,
+        false,
+        [StoredType::Canonical(CanonicalType::Tuple(
+            vec![primitive("bool")].into_boxed_slice(),
+        ))],
+    );
+    assert!(validate_storage(std::slice::from_ref(&nested), limits(2, 100)).is_build_accepted());
+    assert_eq!(
+        validate_storage(&[nested], limits(1, 100)).diagnostic_codes(),
+        vec!["T3007"]
+    );
+}
+
+#[test]
+fn source_storage_cycles_follow_actual_fields_after_alias_expansion() {
+    for source in [
+        "module test; struct Node { next: Node, }",
+        "module test; type Link = Node; struct Node { next: Link, }",
+        "module test; struct A { b: B, } struct B { a: A, }",
+        "module test; struct Node { next: Option<Node>, }",
+        "module test; struct Wrap<T> { value: T, } struct Node { next: Wrap<Node>, }",
+        "module test; struct Node { next: (bool, [Node; 1]), }",
+        "module test; struct Node { next: Outer<Node>, } struct Outer<T> { value: Inner<T>, } struct Inner<T> { value: T, }",
+        "module test; struct Inner<T> { value: T, } struct Outer<T> { value: Inner<T>, } struct Node { next: Outer<Node>, }",
+        "module test; struct Choose<A,B> { value: B, } struct Node { next: Choose<bool,Node>, }",
+    ] {
+        let checked = check_source(source, CheckMode::Build);
+        assert!(
+            checked.diagnostic_codes().contains(&"T3006"),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+    for source in [
+        "module test; struct Node { next: Box<Node>, }",
+        "module test; type Link = Box<Node>; struct Node { next: Link, }",
+        "module test; struct Phantom<T> { flag: bool, } struct Node { next: Phantom<Node>, }",
+        "module test; struct Wrap<T> { value: T, } struct Finite { next: Wrap<Wrap<u8>>, }",
+        "module test; struct Indirect<T> { value: Box<T>, } struct Node { next: Indirect<Node>, }",
+        "module test; struct Node { next: Outer<Node>, } struct Outer<T> { value: Inner<T>, } struct Inner<T> { flag: bool, }",
+        "module test; struct Choose<A,B> { value: B, } struct Node { next: Choose<Node,bool>, }",
+        "module test; struct Node { next: Result<Box<Node>,bool>, }",
+    ] {
+        let checked = check_source(source, CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
+fn finite_nested_copy_values_can_be_reused_and_classification_remains_bounded() {
+    let copy = check_source(
+        "module test; struct Pair<T> { value: T, } fn duplicate(value: Pair<Pair<u8>>) -> (Pair<Pair<u8>>, Pair<Pair<u8>>) !{} { (value, value) }",
+        CheckMode::Build,
+    );
+    assert!(copy.is_build_accepted(), "{:?}", copy.diagnostics());
+    let affine = check_source(
+        "module test; struct Pair<T> { value: T, } fn implicit(take value: Pair<Pair<text>>) -> Pair<Pair<text>> !{} { value }",
+        CheckMode::Build,
+    );
+    assert!(!affine.is_build_accepted());
+    assert!(
+        affine.diagnostic_codes().contains(&"O4002"),
+        "{:?}",
+        affine.diagnostics()
+    );
+    let boxed = check_source(
+        "module test; struct Node<T> { next: Box<Node<T>>, value: T, } fn inspect(value: Node<bool>) -> bool !{} { true }",
+        CheckMode::Build,
+    );
+    assert!(boxed.is_build_accepted(), "{:?}", boxed.diagnostics());
+    let function = boxed
+        .declarations()
+        .iter()
+        .find(|decl| matches!(decl.ty(), Some(CanonicalType::Function { .. })))
+        .unwrap();
+    assert_eq!(
+        boxed.lowering_facts().parameter_copy(function.symbol()),
+        Some([false].as_slice())
+    );
+    let recursive = check_source(
+        "module test; struct Node { next: Node, } fn inspect(value: Node) -> bool !{} { true }",
+        CheckMode::Build,
+    );
+    assert!(!recursive.is_build_accepted());
+    assert!(
+        recursive.diagnostic_codes().contains(&"T3006"),
+        "{:?}",
+        recursive.diagnostics()
+    );
+    let nested = format!("{}u8{}", "Pair<".repeat(70), ">".repeat(70));
+    let limited = check_source(
+        &format!(
+            "module test; struct Pair<T> {{ value: T, }} fn inspect(value: {nested}) -> bool !{{}} {{ true }}"
+        ),
+        CheckMode::Build,
+    );
+    assert!(!limited.is_build_accepted());
+    assert!(limited.diagnostic_codes().contains(&"T3007"));
+}
+
+#[test]
+fn lowering_retains_checked_parameter_copy_facts_for_nominal_instantiations() {
+    let checked = check_source(
+        "module test; struct Pair<T> { value: T, } struct Phantom<T> { flag: bool, } fn inspect(a: Pair<u8>, b: Pair<text>, c: Phantom<text>, d: Box<u8>, e: [bool; 2], f: Pair<Pair<u8>>, g: Pair<Pair<text>>, h: Phantom<Phantom<text>>, i: Option<Option<u8>>) -> bool !{} { true }",
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let function = checked
+        .declarations()
+        .iter()
+        .find(|declaration| matches!(declaration.ty(), Some(CanonicalType::Function { .. })))
+        .unwrap();
+    assert_eq!(
+        checked.lowering_facts().parameter_copy(function.symbol()),
+        Some([true, false, true, false, true, true, false, true, true].as_slice())
+    );
+    assert_eq!(checked.lowering_facts().parameter_copy("unknown"), None);
+}
+
+#[test]
+fn checked_nominal_shapes_reuse_declarations_and_substitute_generics() {
+    let checked = check_source(
+        "module test; struct Pair<T> { first: T, second: bool, }",
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let symbol = checked
+        .declarations()
+        .iter()
+        .find_map(|declaration| match declaration.ty()? {
+            CanonicalType::Nominal { symbol, .. } => Some(symbol.clone()),
+            _ => None,
+        })
+        .unwrap();
+    let nominal = CanonicalType::Nominal {
+        symbol: symbol.clone(),
+        arguments: Box::new([primitive("u8")]),
+    };
+    assert_eq!(
+        checked.nominal_shape(&nominal),
+        Some(anvl_type::CheckedNominalShape::Record(Box::new([
+            primitive("u8"),
+            primitive("bool")
+        ])))
+    );
+    assert_eq!(
+        checked.nominal_shape(&CanonicalType::Nominal {
+            symbol,
+            arguments: Box::new([])
+        }),
+        None
+    );
+    assert_eq!(
+        checked.nominal_shape(&CanonicalType::Nominal {
+            symbol: "unknown".into(),
+            arguments: Box::new([])
+        }),
+        None
+    );
+    assert_eq!(checked.nominal_shape(&primitive("u8")), None);
+    let rejected = check_source(
+        "module test; struct Pair { first: u8, } fn bad() -> u8 !{} { true }",
+        CheckMode::Build,
+    );
+    assert!(!rejected.is_build_accepted());
+    let rejected_nominal = rejected
+        .declarations()
+        .iter()
+        .find_map(|declaration| {
+            declaration
+                .ty()
+                .filter(|ty| matches!(ty, CanonicalType::Nominal { .. }))
+        })
+        .unwrap();
+    assert_eq!(rejected.nominal_shape(rejected_nominal), None);
+}
+
+#[test]
+fn checked_nominal_variant_shapes_preserve_payload_kinds() {
+    let checked = check_source(
+        "module test; enum Choice<T> { None, Some(T), Named { value: T, }, }",
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let symbol = checked
+        .declarations()
+        .iter()
+        .find_map(|declaration| match declaration.ty()? {
+            CanonicalType::Nominal { symbol, .. } => Some(symbol.clone()),
+            _ => None,
+        })
+        .unwrap();
+    let nominal = CanonicalType::Nominal {
+        symbol,
+        arguments: Box::new([primitive("u32")]),
+    };
+    assert_eq!(
+        checked.nominal_shape(&nominal),
+        Some(anvl_type::CheckedNominalShape::Enum(Box::new([
+            anvl_type::CheckedVariantShape::Unit,
+            anvl_type::CheckedVariantShape::Tuple(Box::new([primitive("u32")])),
+            anvl_type::CheckedVariantShape::Record(Box::new([primitive("u32")])),
+        ])))
+    );
+}
+
+#[test]
+fn checked_nominal_substitution_respects_output_depth_limit() {
+    let checked = check_source(
+        "module test; struct Deep<T> { value: (((T,),),), }",
+        CheckMode::Build,
+    );
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    let symbol = checked
+        .declarations()
+        .iter()
+        .find_map(|declaration| match declaration.ty()? {
+            CanonicalType::Nominal { symbol, .. } => Some(symbol.clone()),
+            _ => None,
+        })
+        .unwrap();
+    let mut argument = primitive("u8");
+    for _ in 0..62 {
+        argument = CanonicalType::Tuple(Box::new([argument]));
+    }
+    let nominal = CanonicalType::Nominal {
+        symbol,
+        arguments: Box::new([argument]),
+    };
+    assert!(nominal.canonical_bytes(64).is_ok());
+    assert_eq!(checked.nominal_shape(&nominal), None);
 }
 
 #[test]
@@ -575,6 +1014,33 @@ fn source_local_bindings_cannot_shadow_visible_names() {
         CheckMode::Build,
     );
     assert_eq!(checked.diagnostics()[0].suggested_name(), Some("value_2"));
+}
+
+#[test]
+fn source_block_locals_do_not_escape_their_lexical_scope() {
+    for body in [
+        "while false { let hidden = 1_u8; }; hidden",
+        "{ let hidden = 1_u8; }; hidden",
+        "while false { let hidden = 1_u8; }; let value = hidden; 0_u8",
+    ] {
+        let source = format!("module test; fn main() -> u8 !{{}} {{ {body} }}");
+        let checked = check_source(&source, CheckMode::Build);
+        assert!(!checked.is_build_accepted(), "{source}");
+        assert_eq!(checked.diagnostic_codes(), vec!["N2001"], "{source}");
+    }
+    for body in [
+        "while false { let item = 1_u8; }; let item = 2_u8; item",
+        "{ let item = 1_u8; }; { let item = 2_u8; }; 3_u8",
+        "var value = 0_u8; while false { value = 1_u8; }; value",
+    ] {
+        let source = format!("module test; fn main() -> u8 !{{}} {{ {body} }}");
+        let checked = check_source(&source, CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostic_codes()
+        );
+    }
 }
 
 #[test]
@@ -686,4 +1152,34 @@ fn source_typed_holes_survive_only_as_analysis_obligations() {
     assert_eq!(checked.holes().len(), 1);
     assert_eq!(checked.holes()[0].name(), "answer");
     assert_eq!(checked.holes()[0].expected(), Some(&primitive("u8")));
+}
+
+#[test]
+fn indexed_assignment_requires_panic_unless_bounds_are_proved() {
+    for (index, effects, accepted) in [
+        ("0_usize", "", true),
+        ("1_usize", "", true),
+        ("2_usize", "", false),
+        ("pos", "", false),
+        ("pos", "panic", true),
+        ("2_usize", "panic", true),
+    ] {
+        let source = format!(
+            "module test; fn write(inout bytes: [u32; 2], pos: usize) -> u32 !{{{effects}}} {{ bytes[{index}] = 7_u32; 0_u32 }}"
+        );
+        let checked = check_source(&source, CheckMode::Build);
+        assert_eq!(
+            checked.is_build_accepted(),
+            accepted,
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+        if !accepted {
+            assert!(
+                checked.diagnostic_codes().contains(&"E5001"),
+                "{:?}",
+                checked.diagnostics()
+            );
+        }
+    }
 }

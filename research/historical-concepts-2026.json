@@ -15,7 +15,13 @@
       "Its ANVL use can be tested at an owned milestone without changing Core-0 merely for elegance.",
       "It preserves deterministic authority, explicit capabilities, replay, and fail-closed validation."
     ],
-    "evidence_states": ["embodied", "adopt_now", "experiment", "defer", "decline"],
+    "evidence_states": [
+      "embodied",
+      "adopt_now",
+      "experiment",
+      "defer",
+      "decline"
+    ],
     "absence_limitation": "This is a broad, purpose-driven audit, not an exhaustive history. Omission means not selected in this pass, not that an idea lacks value.",
     "currency_rule": "Historical provenance establishes a design lineage, not current effectiveness. Every experiment must recheck current implementations and measure ANVL's actual result."
   },
@@ -23,7 +29,9 @@
     {
       "id": "HC-S01",
       "title": "Self-stabilizing Systems in Spite of Distributed Control",
-      "authors": ["Edsger W. Dijkstra"],
+      "authors": [
+        "Edsger W. Dijkstra"
+      ],
       "year": 1974,
       "kind": "author archive",
       "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD426.html",
@@ -34,7 +42,9 @@
     {
       "id": "HC-S02",
       "title": "On Self-stabilizing Systems",
-      "authors": ["Leslie Lamport"],
+      "authors": [
+        "Leslie Lamport"
+      ],
       "year": 1974,
       "kind": "author publication archive",
       "url": "https://www.microsoft.com/en-us/research/publication/self-stabilizing-systems/",
@@ -45,7 +55,11 @@
     {
       "id": "HC-S03",
       "title": "End-to-End Arguments in System Design",
-      "authors": ["Jerome H. Saltzer", "David P. Reed", "David D. Clark"],
+      "authors": [
+        "Jerome H. Saltzer",
+        "David P. Reed",
+        "David D. Clark"
+      ],
       "year": 1984,
       "kind": "institutional author copy",
       "url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoendA4.pdf",
@@ -56,29 +70,39 @@
     {
       "id": "HC-S04",
       "title": "Logic for Computable Functions: Description of a Machine Implementation",
-      "authors": ["Robin Milner"],
+      "authors": [
+        "Robin Milner"
+      ],
       "year": 1972,
       "kind": "institutional publication record",
       "url": "https://www.research.ed.ac.uk/en/publications/logic-for-computable-functions-description-of-a-machine-implement/",
       "accessed_on": "2026-08-19",
-      "finding": "Establishes the LCF lineage of a small proof-producing trusted kernel with extensible untrusted proof procedures.",
-      "caution": "A small kernel helps only if all accepted claims actually pass through it and its assumptions are visible."
+      "finding": "The 1972 Stanford LCF report documents a proof-checking program. The abstract theorem type and extensible ML tactic architecture are more precisely attributed to later Edinburgh LCF; see HC-S25.",
+      "caution": "A bibliographic record of Stanford LCF does not establish the later implementation technique or ANVL's trusted computing base.",
+      "reviewed_on": "2026-10-03"
     },
     {
       "id": "HC-S05",
       "title": "A Truth Maintenance System",
-      "authors": ["Jon Doyle"],
+      "authors": [
+        "Jon Doyle"
+      ],
       "year": 1979,
       "kind": "author archive and journal record",
       "url": "https://www.csc2.ncsu.edu/faculty/jdoyle2/publications/",
       "accessed_on": "2026-08-19",
+      "review_url": "https://dspace.mit.edu/entities/publication/5377b306-4ecc-4687-b1f5-78cbb4a0543a",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Original index returned 404. MIT AIM-521 institutional record/abstract inspected; detailed multi-environment and retraction claims use the separately inspected HC-S06 paper, not this abstract alone.",
       "finding": "Records reasons for derived beliefs so contradictions can trigger explanation and dependency-directed revision.",
       "caution": "A belief network is not itself authority, and unrestricted nonmonotonic revision can be difficult to reproduce."
     },
     {
       "id": "HC-S06",
       "title": "An Assumption-based TMS",
-      "authors": ["Johan de Kleer"],
+      "authors": [
+        "Johan de Kleer"
+      ],
       "year": 1986,
       "kind": "author-hosted paper",
       "url": "https://www.dekleer.org/Publications/An%20Assumption-Based%20TMS.pdf",
@@ -89,29 +113,43 @@
     {
       "id": "HC-S07",
       "title": "Sagas",
-      "authors": ["Hector Garcia-Molina", "Kenneth Salem"],
+      "authors": [
+        "Hector Garcia-Molina",
+        "Kenneth Salem"
+      ],
       "year": 1987,
       "kind": "publisher record",
       "url": "https://sigmodrecord.org/1987/12/09/sagas/",
       "accessed_on": "2026-08-19",
-      "finding": "Splits a long-lived transaction into smaller transactions with explicit compensating actions.",
-      "caution": "Compensation is semantic remediation, not guaranteed erasure of irreversible external effects."
+      "finding": "Compensating transactions restore application meaning, not the earlier database snapshot; other transactions can observe intermediate effects.",
+      "caution": "Pure forward recovery without compensation assumes eventual step success under retries; compensation bugs can require alternate code or manual intervention.",
+      "review_url": "https://sigmodrecord.org/?download_id=11106&smd_process_download=1",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Primary PDF physical2,6-7; compensation, forward recovery, failed compensation and transactional log integration."
     },
     {
       "id": "HC-S08",
       "title": "System Structure for Software Fault Tolerance",
-      "authors": ["Brian Randell"],
+      "authors": [
+        "Brian Randell"
+      ],
       "year": 1975,
       "kind": "publisher record",
       "url": "https://doi.org/10.1145/390016.808467",
       "accessed_on": "2026-08-19",
-      "finding": "Recovery blocks combine checkpointing, an acceptance test, and alternate implementations.",
-      "caution": "Correlated design errors and a weak acceptance test defeat the intended independence."
+      "finding": "Alternates use a shared side-effect-free acceptance check and restored entry state; success is acceptability, not necessarily full correctness.",
+      "caution": "The example's order-plus-sum check is weaker than permutation preservation; external effects must fit the rollback boundary.",
+      "review_url": "https://www.inf.pucrs.br/~zorzo/cs/system-structure-for-software.pdf",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Related IEEE TSE SE-1(2),June1975 reflowed institutional copy,physical3,5-6,9. Exact ACM endpoint403; pagination is not the ACM edition."
     },
     {
       "id": "HC-S09",
       "title": "Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints",
-      "authors": ["Patrick Cousot", "Radhia Cousot"],
+      "authors": [
+        "Patrick Cousot",
+        "Radhia Cousot"
+      ],
       "year": 1977,
       "kind": "author archive",
       "url": "https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml",
@@ -122,106 +160,144 @@
     {
       "id": "HC-S10",
       "title": "Update Semantics of Relational Views",
-      "authors": ["Francois Bancilhon", "Nicolas Spyratos"],
+      "authors": [
+        "Francois Bancilhon",
+        "Nicolas Spyratos"
+      ],
       "year": 1981,
       "kind": "publisher record",
       "url": "https://doi.org/10.1145/319628.319634",
-      "accessed_on": "2026-08-19",
+      "accessed_on": "2026-10-03",
       "finding": "Studies when an update to a derived view has a well-defined translation back to authoritative data.",
-      "caution": "Many view edits are ambiguous; arbitrary choice would silently change user intent."
+      "caution": "Publisher full text unavailable (403); institutional/citeseer routes failed, including a 404 download. Original full paper not re-read. HC-S31 supplies later authors' explicit comparison with constant complements; do not call this a full original-proof review."
     },
     {
       "id": "HC-S11",
       "title": "Making Reliable Distributed Systems in the Presence of Software Errors",
-      "authors": ["Joe Armstrong"],
+      "authors": [
+        "Joe Armstrong"
+      ],
       "year": 2003,
       "kind": "author thesis",
-      "url": "https://erlang.org/download/armstrong_thesis_2003.pdf",
-      "accessed_on": "2026-08-19",
-      "finding": "Uses isolation, explicit failure detection, supervisors, and restart to contain and repair software failures.",
-      "caution": "Restart is safe only with explicit durable-state and side-effect boundaries."
+      "url": "https://www.erlang.org/download/armstrong_thesis_2003.pdf",
+      "accessed_on": "2026-10-03",
+      "finding": "Selected thesis sections4.3.1-4.3.2 and AppendixB4.2 separate recovery workers from supervisors and identify an error kernel that must remain correct.",
+      "caution": "Not a blanket claim that restarting repairs corrupted durable state, hostile input or arbitrary hardware faults. Whole-thesis and ANVL runtime qualification are not claimed."
     },
     {
       "id": "HC-S12",
-      "title": "Microreboot—A Technique for Cheap Recovery",
-      "authors": ["George Candea", "Shinji Kawamoto", "Yuichi Fujiki", "Greg Friedman", "Armando Fox"],
+      "title": "Microreboot\u2014A Technique for Cheap Recovery",
+      "authors": [
+        "George Candea",
+        "Shinichi Kawamoto",
+        "Yuichi Fujiki",
+        "Greg Friedman",
+        "Armando Fox"
+      ],
       "year": 2004,
-      "kind": "conference archive",
-      "url": "https://www.usenix.org/conference/osdi-04/microreboot%E2%80%94-technique-cheap-recovery",
-      "accessed_on": "2026-08-19",
-      "finding": "Shows that fine-grained component restart can recover more cheaply when process recovery and data recovery are separated.",
-      "caution": "Results depend on clean component boundaries, reconstructible state, and idempotent interactions."
+      "kind": "conference paper HTML",
+      "url": "https://www.usenix.org/legacy/publications/library/proceedings/osdi04/tech/full_papers/candea/candea_html/index.html",
+      "accessed_on": "2026-10-03",
+      "finding": "Sections2 and7 require isolated components and separate state recovery; retries require idempotence or rollback/compensation. Escaped external resources and corrupted shared state can survive component restart.",
+      "caution": "Section6.4 process microrejuvenation is not Parnas's long-term design aging. JBoss prototype speedups do not predict ANVL or remove lower-layer failures."
     },
     {
       "id": "HC-S13",
       "title": "Semantics of Context-Free Languages",
-      "authors": ["Donald E. Knuth"],
+      "authors": [
+        "Donald E. Knuth"
+      ],
       "year": 1968,
       "kind": "publisher record",
       "url": "https://doi.org/10.1007/BF01692511",
       "accessed_on": "2026-08-19",
       "finding": "Introduces inherited and synthesized attributes as compositional semantic information over syntax.",
-      "caution": "Dependencies can cycle or become difficult to schedule, inspect, and incrementally invalidate."
+      "caution": "The publisher abstract establishes the inherited/synthesized attribute lineage, not a verified modern invalidation algorithm.",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Publisher abstract and bibliographic record only; full 1968 paper and its correction were not inspected. Modern circular/cache behavior is separately sourced."
     },
     {
       "id": "HC-S14",
       "title": "The Semantics of Predicate Logic as a Programming Language",
-      "authors": ["Maarten H. van Emden", "Robert A. Kowalski"],
+      "authors": [
+        "Maarten H. van Emden",
+        "Robert A. Kowalski"
+      ],
       "year": 1976,
       "kind": "author-hosted paper",
       "url": "https://www.doc.ic.ac.uk/~rak/papers/kowalski-van_emden.pdf",
-      "accessed_on": "2026-08-19",
-      "finding": "Connects Horn-clause program meaning to declarative models and least fixpoints.",
-      "caution": "Real policy systems need explicit treatment of negation, termination, resource bounds, and explanations."
+      "accessed_on": "2026-10-03",
+      "finding": "For definite procedure clauses, relates least Herbrand models, the immediate-consequence operator and hyperresolution closure. Selected sections1-8 inspected; theorem pages7-8 visually checked.",
+      "caution": "The least fixed point may require the union of arbitrarily many finite iterates; function symbols can generate an infinite Herbrand universe. This is not finite-time convergence, stratified negation, resource safety or an implementation performance result."
     },
     {
       "id": "HC-S15",
       "title": "The Use of Name Spaces in Plan 9",
-      "authors": ["Rob Pike", "Dave Presotto", "Ken Thompson", "Howard Trickey", "Phil Winterbottom"],
+      "authors": [
+        "Rob Pike",
+        "Dave Presotto",
+        "Ken Thompson",
+        "Howard Trickey",
+        "Phil Winterbottom"
+      ],
       "year": 1992,
       "kind": "project archive",
       "url": "https://9p.io/sys/doc/names.html",
-      "accessed_on": "2026-08-19",
-      "finding": "Uses per-process namespaces and a uniform resource protocol to compose scoped views of services.",
-      "caution": "A path is not authority, and forcing every semantic operation into a file abstraction can obscure types and effects."
+      "accessed_on": "2026-10-03",
+      "finding": "Per-process namespace composition uses bind/mount, ordered unions and namespace groups that may be shared or copied. The archived paper explicitly separates some process, network and shared-memory operations from the file interface.",
+      "caution": "1992 workshop/1993 lineage is not a byte-exact date for the currently archived text, which includes later examples and an old17-message protocol. Shared namespace groups are not isolated views; names and protocol do not establish permission, revocation or open-handle invalidation."
     },
     {
       "id": "HC-S16",
       "title": "On the Criteria To Be Used in Decomposing Systems into Modules",
-      "authors": ["David L. Parnas"],
+      "authors": [
+        "David L. Parnas"
+      ],
       "year": 1972,
       "kind": "publisher record",
       "url": "https://doi.org/10.1145/361598.361623",
       "accessed_on": "2026-08-19",
       "finding": "Decomposes modules around hidden design decisions likely to change rather than execution phases.",
-      "caution": "Information hiding needs explicit interfaces and tests; too many opaque seams can hinder whole-system optimization."
+      "caution": "Logical hiding and dependency hierarchy differ; neither implies free calls or behavioral correctness.",
+      "reviewed_on": "2026-10-03",
+      "inspected_copy": "https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html",
+      "review_scope": "Institutional digitized text: KWIC comparison, design error in unnecessary ordering, efficiency, compiler/interpreter example and hierarchy distinction. Publisher DOI denied access; digitization carries an accuracy disclaimer."
     },
     {
       "id": "HC-S17",
       "title": "Software Aging",
-      "authors": ["David L. Parnas"],
+      "authors": [
+        "David L. Parnas"
+      ],
       "year": 1994,
       "kind": "conference paper",
       "url": "https://www.cs.kent.edu/~jmaletic/cs63902/Papers/Parnas94.pdf",
-      "accessed_on": "2026-08-19",
-      "finding": "Explains aging through failure to adapt and deterioration caused by repeated change, and argues for long-term renewal work.",
-      "caution": "Compatibility alone does not prevent accumulated conceptual and operational complexity."
+      "accessed_on": "2026-10-03",
+      "finding": "Sections2-3 distinguish failure to adapt and change-induced design deterioration from unreleased-memory slowdown; sections7-8 discuss integrated documentation, incremental modularization and maintenance-oriented review.",
+      "caution": "This is product/design aging, not evidence for periodic process restart. Renewal and accurate documents reduce risk but cannot guarantee future changeability or eliminate aging."
     },
     {
       "id": "HC-S18",
       "title": "Literate Programming",
-      "authors": ["Donald E. Knuth"],
+      "authors": [
+        "Donald E. Knuth"
+      ],
       "year": 1984,
       "kind": "publisher record",
       "url": "https://doi.org/10.1093/comjnl/27.2.97",
       "accessed_on": "2026-08-19",
       "finding": "Organizes programs and explanations in an order intended for human understanding rather than machine processing alone.",
-      "caution": "A separate tangled source form can increase tooling cost and create another authority."
+      "caution": "One WEB source generates code and documentation; algorithmic/prose errors remain possible. Reported benefits are the author's experience, not an ANVL or controlled agent trial.",
+      "reviewed_on": "2026-10-03",
+      "inspected_copy": "https://www.cs.tufts.edu/~nr/cs257/archive/literate-programming/01-knuth-lp.pdf",
+      "review_scope": "15-page manuscript marked submitted to The Computer Journal, received September1983; linked journal publication remains1984. Sections A/B/L/N and Figure1 inspected; pages2/13/15 visually checked, not a full example algorithm audit."
     },
     {
       "id": "HC-S19",
       "title": "The N-Version Approach to Fault-Tolerant Software",
-      "authors": ["Algirdas Avizienis"],
+      "authors": [
+        "Algirdas Avizienis"
+      ],
       "year": 1985,
       "kind": "publisher paper",
       "url": "https://doi.org/10.1109/TSE.1985.231893",
@@ -232,57 +308,245 @@
     {
       "id": "HC-S20",
       "title": "An Experimental Evaluation of the Assumption of Independence in Multiversion Programming",
-      "authors": ["John C. Knight", "Nancy G. Leveson"],
+      "authors": [
+        "John C. Knight",
+        "Nancy G. Leveson"
+      ],
       "year": 1986,
       "kind": "publisher paper",
       "url": "https://doi.org/10.1109/TSE.1986.6312924",
       "accessed_on": "2026-08-19",
+      "review_url": "https://people.cs.rutgers.edu/~uli/cs673/papers/EvaluationMultiVersionProgramming86.pdf",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Authors' paper at an institutional mirror; abstract/introduction and discussion/conclusions. Its particular experiment challenges independence, not all possible benefits of diversity.",
       "finding": "Finds that independently produced program failures can still be correlated.",
       "caution": "Agreement among implementations or models cannot be treated as proof of correctness."
     },
     {
       "id": "HC-S21",
       "title": "Programming Semantics for Multiprogrammed Computations",
-      "authors": ["Jack B. Dennis", "Earl C. Van Horn"],
+      "authors": [
+        "Jack B. Dennis",
+        "Earl C. Van Horn"
+      ],
       "year": 1966,
       "kind": "publisher record",
       "url": "https://doi.org/10.1145/365230.365252",
-      "accessed_on": "2026-08-19",
+      "accessed_on": "2026-10-03",
       "finding": "Develops protected object references and capability-style authority for multiprogrammed computation.",
-      "caution": "Capabilities do not alone solve identity, policy, revocation, confinement, or human approval."
+      "caution": "1966 journal route unavailable. Selected protection and protected-entry pages were visually inspected in the December1965 MIT report HC-S32, not assumed byte-identical to the journal version. This does not prove modern distributed revocation, confinement or human approval."
     },
     {
       "id": "HC-S22",
       "title": "The Hearsay-II Speech-Understanding System: Integrating Knowledge to Resolve Uncertainty",
-      "authors": ["Lee D. Erman", "Frederick Hayes-Roth", "Victor R. Lesser", "D. Raj Reddy"],
+      "authors": [
+        "Lee D. Erman",
+        "Frederick Hayes-Roth",
+        "Victor R. Lesser",
+        "D. Raj Reddy"
+      ],
       "year": 1980,
       "kind": "institutional author copy",
       "url": "https://mas.cs.umass.edu/Documents/Erman_Hearsay80.pdf",
       "accessed_on": "2026-08-19",
-      "finding": "Coordinates diverse knowledge sources through a shared blackboard and opportunistic scheduling.",
-      "caution": "A mutable shared blackboard can hide provenance, ordering, conflicts, and authority boundaries."
+      "finding": "Knowledge sources exchange partial hypotheses through a shared state, with event-triggered opportunity selection.",
+      "caution": "The authors report costs from forcing specialized internal work through a general blackboard; a known algorithm may be preferable.",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Primary author PDF physical6 and34; architecture and section4.3 tradeoffs."
     },
     {
       "id": "HC-S23",
-      "title": "Partial Evaluation of Computation Process—An Approach to a Compiler-Compiler",
-      "authors": ["Yoshihiko Futamura"],
+      "title": "Partial Evaluation of Computation Process\u2014An Approach to a Compiler-Compiler",
+      "authors": [
+        "Yoshihiko Futamura"
+      ],
       "year": 1971,
       "kind": "author archive",
       "url": "https://fi.ftmr.info/",
       "accessed_on": "2026-08-19",
       "finding": "Shows how specializing an interpreter with respect to known inputs can derive compiled programs and compiler-generating structures.",
-      "caution": "Termination, code growth, staging mistakes, and translation correctness remain substantial engineering problems."
+      "caution": "Archive lineage alone is not implementation evidence; the 1999 retrospective separately reports practical self-application and termination difficulties.",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Author archive and page 382, section 2, of the 1999 revised reprint: known inputs produce a residual computation. Original 1971 full text was not read; do not attribute all later projections to it."
     },
     {
       "id": "HC-S24",
-      "title": "Pilot Execution: Testing Software Recovery to Mitigate Recovery Failures",
-      "authors": ["Zhenyu Li et al."],
+      "title": "Pilot Execution: Simulating Failure Recovery In Situ for Production Distributed Systems",
+      "authors": [
+        "Zhenyu Li",
+        "Angting Cai",
+        "Chang Lou"
+      ],
       "year": 2026,
       "kind": "peer-reviewed conference paper",
       "url": "https://www.usenix.org/conference/nsdi26/presentation/li-zhenyu",
       "accessed_on": "2026-08-19",
       "finding": "Empirically studies recovery failures and shows that testing recovery behavior before full execution can expose cascading failures.",
-      "caution": "This current validation evidence is not an old concept and does not prove recovery safe in every environment."
+      "caution": "This current validation evidence is not an old concept and does not prove recovery safe in every environment.",
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Conference abstract and BibTeX; corrected title/authors. Its empirical results are motivation, not ANVL execution evidence or a replication."
+    },
+    {
+      "id": "HC-S25",
+      "title": "From LCF to HOL: a short history",
+      "authors": [
+        "Michael J. C. Gordon"
+      ],
+      "year": 2000,
+      "kind": "participant author archive and paper",
+      "url": "https://www.cl.cam.ac.uk/archive/mjcg/papers/HolHistory.pdf",
+      "publication_record": "https://www.cl.cam.ac.uk/archive/mjcg/papers/HolHistory.html",
+      "accessed_on": "2026-10-03",
+      "finding": "Sections 2-3 distinguish Stanford proof storage from Edinburgh's abstract theorem values, inference operations and programmable ML tactics.",
+      "caution": "LCF-style protected construction is not identical to saving proof terms for a separate checker; the implementation, logic and type discipline still carry trust."
+    },
+    {
+      "id": "HC-S26",
+      "title": "Abstract Interpretation",
+      "authors": [
+        "Patrick Cousot"
+      ],
+      "year": 2008,
+      "kind": "author-maintained explanatory survey, last update 2008-08-05",
+      "url": "https://www.di.ens.fr/~cousot/AI/",
+      "accessed_on": "2026-10-03",
+      "finding": "Sections 1, 2.6 and 3.11 relate analysis soundness to concrete semantics and distinguish model guarantees from system guarantees and widening for potentially divergent iteration.",
+      "caution": "A cutoff or finite test suite is not a proof of a sound abstraction; infinite-domain machinery is not required merely because a finite worklist computes a fixpoint."
+    },
+    {
+      "id": "HC-S27",
+      "title": "JastAdd reference manual: attributes, circular attributes and caching",
+      "authors": [
+        "JastAdd project"
+      ],
+      "year": 2026,
+      "kind": "official rolling reference manual displaying JastAdd 2.4.0; access year, not a release-locked snapshot",
+      "url": "https://jastadd.cs.lth.se/web/documentation/reference-manual.php",
+      "accessed_on": "2026-10-03",
+      "finding": "Circular attributes use fixpoint iteration under monotone finite-height-lattice conditions. Equations require externally side-effect-free behavior, which the tool does not check. safeLazy tags cached values by evaluation cycle.",
+      "caution": "Cycle-aware caching is not arbitrary edit invalidation; incremental mode is labelled experimental. No JastAdd execution or release qualification here."
+    },
+    {
+      "id": "HC-S28",
+      "title": "JastAdd 2.3.3 release notes",
+      "authors": [
+        "JastAdd project"
+      ],
+      "year": 2019,
+      "kind": "official versioned release history",
+      "url": "https://jastadd.cs.lth.se/releases/jastadd2/2.3.3/release-notes.php",
+      "accessed_on": "2026-10-03",
+      "finding": "The 2.3.3 fixes include incremental collection attributes with missing updates and null-pointer failures.",
+      "caution": "Historical fixed defects motivate edit-sequence controls, not a claim that current JastAdd has those defects."
+    },
+    {
+      "id": "HC-S29",
+      "title": "Partial Evaluation of Computation Process, Revisited",
+      "authors": [
+        "Yoshihiko Futamura"
+      ],
+      "year": 1999,
+      "kind": "author-hosted retrospective, volume 12 pages 377-380; PDF copyright 2000",
+      "url": "https://fi.ftmr.info/PE-Museum/PE-Revisited1999.pdf",
+      "accessed_on": "2026-10-03",
+      "finding": "The author distinguishes principled self-application from practical efficiency, identifies termination and side-effect challenges, and dates the third projection to 1972-1973 rather than the original paper.",
+      "caution": "Generating a compiler does not automatically remove interpretive overhead or establish translation correctness. The retrospective is not an ANVL performance result."
+    },
+    {
+      "id": "HC-S30",
+      "title": "Knuth and Levy: CWEB",
+      "authors": [
+        "Donald E. Knuth"
+      ],
+      "year": 2026,
+      "kind": "author-maintained page, access year rather than release date",
+      "url": "https://www-cs-faculty.stanford.edu/~knuth/cweb.html",
+      "accessed_on": "2026-10-03",
+      "finding": "CTANGLE/CWEAVE derive code and cross-indexed documentation from one .w input. CWEB4.0 section routes ongoing development to the separate maintained project.",
+      "caution": "Earlier stability/support descriptions are dated; evolving-language formatting problems and author claims do not establish current compatibility or productivity. No version install or execution."
+    },
+    {
+      "id": "HC-S31",
+      "title": "Combinators for Bi-Directional Tree Transformations: A Linguistic Approach to the View Update Problem",
+      "authors": [
+        "J. Nathan Foster",
+        "Michael B. Greenwald",
+        "Jonathan T. Moore",
+        "Benjamin C. Pierce",
+        "Alan Schmitt"
+      ],
+      "year": 2006,
+      "kind": "author-hosted extended draft",
+      "url": "https://www.cis.upenn.edu/~bcpierce/papers/lenses-full.pdf",
+      "accessed_on": "2026-10-03",
+      "finding": "Selected introduction, semantic definitions and historical comparison distinguish get/put laws, partiality, explicit update policy and constant-complement translators. A round-trip law alone can hold vacuously for an undefined transformation.",
+      "caution": "93-page author draft with journal placeholders, not a full proof audit or ANVL implementation. Recursive totality and allowed update domain need separate evidence; lenses need not make every conceivable edit valid."
+    },
+    {
+      "id": "HC-S32",
+      "title": "Programming Semantics for Multiprogrammed Computations, MIT-LCS-TR-023",
+      "authors": [
+        "Jack B. Dennis",
+        "Earl C. Van Horn"
+      ],
+      "year": 1965,
+      "kind": "institutional technical report",
+      "url": "https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-023.pdf",
+      "accessed_on": "2026-10-03",
+      "finding": "Scanned protection pages distinguish designated objects/access indicators from ordinary names; protection spheres and protected entry capabilities mediate use of shared service state.",
+      "caution": "Selected printed pages5-6,21-22,27-28 and frontmatter inspected visually; not the entire54-page report, final1966 article or a modern security proof. Naming, policy, revocation and authentication still require explicit mechanisms."
+    },
+    {
+      "id": "HC-S33",
+      "title": "Souffle tutorial: finite Datalog versus arithmetic extension",
+      "authors": [
+        "Souffle project"
+      ],
+      "year": 2026,
+      "kind": "official project documentation",
+      "url": "https://souffle-lang.github.io/tutorial",
+      "accessed_on": "2026-10-03",
+      "finding": "Overview/Motivation contrast finite functor-free Datalog with arithmetic extensions that permit nonterminating generation; the transitive-closure example supplies a finite positive baseline.",
+      "caution": "Rolling page includes dated implementation remarks; use this semantic counterexample, not a current release API/performance contract. Arithmetic extension is not covered by a blanket finite-domain guarantee."
+    },
+    {
+      "id": "HC-S34",
+      "title": "Souffle rules: grounding and stratified negation",
+      "authors": [
+        "Souffle project"
+      ],
+      "year": 2026,
+      "kind": "official project documentation",
+      "url": "https://souffle-lang.github.io/rules",
+      "accessed_on": "2026-10-03",
+      "finding": "Negated literals do not bind their variables; rules with circular negative dependency are forbidden and negation must be stratifiable.",
+      "caution": "Grounding/stratification alone do not prove a finite universe when arithmetic or constructors generate new values. Documentation describes a rule language, not ANVL's current hand-coded closure."
+    },
+    {
+      "id": "HC-S35",
+      "title": "Plan 9 bind, mount, unmount manual",
+      "authors": [
+        "Plan 9 project"
+      ],
+      "year": 2026,
+      "kind": "official project manual snapshot",
+      "url": "https://9p.io/magic/man2html/2/bind",
+      "accessed_on": "2026-10-03",
+      "finding": "Bindings affect the namespace group; aliases resolve their source at bind time, union order controls lookup and creation, and mount accepts a server connection and authentication descriptor.",
+      "caution": "The manual describes undoing namespace bindings, not proof that unmount revokes already-open authority. Server authentication/authorization and handle lifetime remain separate; no current ANVL OS enforcement follows from this interface."
+    },
+    {
+      "id": "HC-S36",
+      "title": "Supervisor Behaviour, Erlang System Documentation29.1.1",
+      "authors": [
+        "Erlang/OTP project"
+      ],
+      "year": 2026,
+      "kind": "official system documentation",
+      "url": "https://www.erlang.org/doc/system/sup_princ.html",
+      "accessed_on": "2026-10-03",
+      "finding": "Restart strategies differ in affected child sets. Restart intensity bounds escalation; shutdown timeouts can force kill, and infinite worker shutdown can block recovery.",
+      "caution": "Inspected restart/intensity/child-shutdown sections, not executed OTP behavior. Version/configuration and child cooperation matter; supervision is neither transaction rollback nor durable exactly-once effects."
     }
   ],
   "concepts": [
@@ -290,237 +554,592 @@
       "id": "HC-SELF-STABILIZATION",
       "era": "1970s",
       "original_problem": "Restore legitimate distributed behavior after transient state corruption without external reinitialization.",
-      "assumptions": ["Transition code and invariants remain trustworthy", "Authoritative inputs remain available", "The fault eventually stops long enough for convergence", "Scheduling assumptions needed for liveness are declared"],
-      "anvl_fit": "Define legitimate operational and safe-quarantined states for reconstructible compiler-service, cache, build, package, and runtime control state; prove closure and bound convergence or quarantine.",
-      "failure_modes": ["Recovery invents source or authority", "Unbounded repair loop", "Repair cascades across components", "Claims of arbitrary-fault recovery hide lost roots or code corruption"],
+      "assumptions": [
+        "Transition code and invariants remain trustworthy",
+        "Authoritative inputs remain available",
+        "The fault eventually stops long enough for convergence",
+        "Scheduling assumptions needed for liveness are declared"
+      ],
+      "anvl_fit": "State operational legitimacy separately from safe quarantine for reconstructible service/cache/build state. Specify supported faults, recovery prerequisites, closure and bounds; quarantine protects safety but is not itself restored operation or arbitrary-state self-stabilization.",
+      "failure_modes": [
+        "Recovery invents source or authority",
+        "Unbounded repair loop",
+        "Repair cascades across components",
+        "Claims of arbitrary-fault recovery hide lost roots or code corruption"
+      ],
       "decision": "adopt_now",
-      "owners": ["M1E-002", "M7", "proof-applications"],
+      "owners": [
+        "M1E-002",
+        "M7",
+        "proof-applications"
+      ],
       "evidence_test": "Fault injection starts from every declared supported bad state and checks convergence to a named legitimate state, closure, bounds, idempotence, and unchanged authority.",
-      "sources": ["HC-S01", "HC-S02", "HC-S24"]
+      "sources": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S24"
+      ],
+      "campaign_review": {
+        "date": "2026-10-03",
+        "receipt": "experiments/process-018/historical-assurance-review-003.json",
+        "state": "reviewed_direction_retained",
+        "current_boundary": "Decision0045 tests bounded quarantine and explicit full-source resupply, not autonomous arbitrary-state convergence. No semantic cache exists in the inspected service evidence; recovery does not mint grants."
+      }
     },
     {
       "id": "HC-END-TO-END",
       "era": "1980s",
       "original_problem": "Place correctness functions at layers that possess the information required to establish them completely.",
-      "assumptions": ["The true endpoint property is named", "Lower-layer optimizations remain observable and replaceable"],
+      "assumptions": [
+        "The true endpoint property is named",
+        "Lower-layer optimizations remain observable and replaceable"
+      ],
       "anvl_fit": "Keep transport, cache, adapter, model, and package metadata non-authoritative; validate the complete source-to-receipt or source-to-artifact outcome at deterministic endpoints.",
-      "failure_modes": ["Misread as forbidding defense in depth", "Endpoint check is omitted because a lower layer reported success"],
+      "failure_modes": [
+        "Misread as forbidding defense in depth",
+        "Endpoint check is omitted because a lower layer reported success"
+      ],
       "decision": "embodied",
-      "owners": ["M1E-002", "M1E-003", "M4", "M7"],
+      "owners": [
+        "M1E-002",
+        "M1E-003",
+        "M4",
+        "M7"
+      ],
       "evidence_test": "Substitute, reorder, or corrupt non-authoritative intermediate state and show the endpoint either reconstructs the same result or rejects it.",
-      "sources": ["HC-S03"]
+      "sources": [
+        "HC-S03"
+      ],
+      "campaign_review": {
+        "date": "2026-10-03",
+        "receipt": "experiments/process-018/historical-assurance-review-003.json",
+        "state": "reviewed_direction_retained",
+        "current_boundary": "Keep endpoint value/event and exact-input checks alongside lower-layer rejection. Existing B10 weak-Boolean counterexample shows why receipt/transport success cannot substitute for the required operation result."
+      }
     },
     {
       "id": "HC-LCF-KERNEL",
       "era": "1970s",
       "original_problem": "Permit powerful extensible proof search without trusting every tactic or extension.",
-      "assumptions": ["All accepted evidence crosses one small deterministic kernel", "Kernel inputs and assumptions are versioned"],
-      "anvl_fit": "Agents, optimizers, migrators, and alternate models propose candidates; a small ordinary verifier is the only path to accepted obligations, receipts, or artifacts.",
-      "failure_modes": ["Bypass path around the kernel", "Kernel grows until it includes models and orchestration", "Hidden axioms or unverifiable evidence"],
+      "assumptions": [
+        "Each in-scope artifact crosses its named admission or checking boundary",
+        "Artifact inputs, assumptions and trusted base are explicit and versioned"
+      ],
+      "anvl_fit": "Keep agents, optimizers and migrators as proposal producers. Apply an LCF-inspired checked-admission discipline with an explicit trusted base per artifact; do not claim all ANVL receipts are formal theorems or pass through one proved universal kernel.",
+      "failure_modes": [
+        "Bypass path around the named checking boundary",
+        "Trusted base grows until it includes models and orchestration",
+        "Hidden axioms or unverifiable evidence"
+      ],
       "decision": "embodied",
-      "owners": ["M1F", "M2", "M3", "M7"],
-      "evidence_test": "Mutation tests ensure no proposal, proof, migration, or artifact can become accepted without a valid kernel receipt.",
-      "sources": ["HC-S04"]
+      "owners": [
+        "M1F",
+        "M2",
+        "M3",
+        "M7"
+      ],
+      "evidence_test": "For each named admission or checking boundary, attempt bypass, artifact substitution and stale-evidence mutations; require its documented artifact-specific evidence before acceptance. A passing finite test or receipt does not make the artifact a formal theorem.",
+      "sources": [
+        "HC-S04",
+        "HC-S25"
+      ],
+      "campaign_review": {
+        "date": "2026-10-03",
+        "receipt": "experiments/process-018/historical-assurance-review-003.json",
+        "state": "reviewed_analogy_narrowed",
+        "current_boundary": "Retain embodied as a design-discipline label, not universal proof. Seven approved Lean statements, classifiers, Rust bridges and approval gates have different trusted bases; T02/T04/T06 production correspondence remains limited."
+      }
     },
     {
       "id": "HC-ASSUMPTION-MAINTENANCE",
       "era": "1970s-1980s",
       "original_problem": "Explain derived conclusions and retract them when their supporting assumptions become inconsistent.",
-      "assumptions": ["Facts and assumptions have stable identities", "Dependency invalidation is bounded and deterministic", "Authority is external to belief status"],
+      "assumptions": [
+        "Facts and assumptions have stable identities",
+        "Dependency invalidation is bounded and deterministic",
+        "Authority is external to belief status"
+      ],
       "anvl_fit": "Attach assumptions and dependencies to semantic facts, diagnostics, agent claims, and cached explanations so snapshot, rule, capability, or configuration changes retract rather than silently reuse them.",
-      "failure_modes": ["Combinatorial assumption environments", "Non-reproducible belief revision", "Treating confidence or current belief as authority"],
+      "failure_modes": [
+        "Combinatorial assumption environments",
+        "Non-reproducible belief revision",
+        "Treating confidence or current belief as authority"
+      ],
       "decision": "experiment",
-      "owners": ["M1E-003"],
+      "owners": [
+        "M1E-003"
+      ],
       "evidence_test": "Compare explicit assumption environments with the conservative dependency graph on invalidation precision, memory, latency, explanation quality, and stale-fact escape mutations.",
-      "sources": ["HC-S05", "HC-S06"]
+      "sources": [
+        "HC-S05",
+        "HC-S06"
+      ],
+      "campaign_review": {
+        "date": "2026-10-03",
+        "receipt": "experiments/process-018/historical-assurance-review-003.json",
+        "state": "reviewed_experiment_retained",
+        "current_boundary": "The existing B8 diamond histories recompute snapshots; they do not implement ATMS labels or incremental deletion. Retain worklist/cold recomputation until a real explanation or cache consumer justifies assumption environments."
+      }
     },
     {
       "id": "HC-SAGAS",
       "era": "1980s",
       "original_problem": "Coordinate long-lived work that cannot hold one atomic database transaction.",
-      "assumptions": ["Each step has idempotency and an explicit compensation or declared irreversibility", "Intermediate visibility is acceptable and audited"],
-      "anvl_fit": "Model package publication, migrations, deployment, and other authority-bearing external workflows as small receipts plus tested compensations, not fictional global rollback.",
-      "failure_modes": ["Compensation cannot undo disclosure or an external consumer", "Compensation itself fails", "Concurrent observers act on intermediate state"],
+      "assumptions": [
+        "Subtransactions preserve the stated database consistency; compensation and concurrent observation have application-defined meaning.",
+        "Recovery metadata commits with the step; the modern ANVL consumer must separately define remote idempotency and irreversible actions."
+      ],
+      "anvl_fit": "Keep M7/package/deployment workflows as explicit step records with compensations or declared irreversibility; compare a single transaction first.",
+      "failure_modes": [
+        "Lost recovery metadata after an external commit",
+        "Compensation fails or cannot undo disclosure",
+        "A concurrent observer acts on intermediate state"
+      ],
       "decision": "experiment",
-      "owners": ["M7", "proof-applications"],
-      "evidence_test": "Inject failure after every step and verify the documented compensated, quarantined, or manual-recovery state and its immutable receipts.",
-      "sources": ["HC-S07"]
+      "owners": [
+        "M7",
+        "proof-applications"
+      ],
+      "evidence_test": "At the existing durable-job gate, inject commit/reply loss and compensation failure; assert the exact effect prefix, recovery metadata and approved manual/quarantine outcome. No generic rollback guarantee.",
+      "sources": [
+        "HC-S07"
+      ]
     },
     {
       "id": "HC-RECOVERY-BLOCKS",
       "era": "1970s",
       "original_problem": "Recover from a failed implementation by checking its result and trying an alternate from a checkpoint.",
-      "assumptions": ["Acceptance test is independent and strong", "Checkpoint restores all relevant state", "Alternates are meaningfully diverse"],
-      "anvl_fit": "Use independent deterministic acceptance checks and bounded fallbacks for agent candidates, compiler transformations, and migrations.",
-      "failure_modes": ["Shared-specification error fools every alternate", "Acceptance oracle is weaker than production correctness", "External side effects escape checkpoint"],
+      "assumptions": [
+        "One independent acceptance contract covers all alternates.",
+        "The declared checkpoint includes every relevant effect and state; failed alternatives cannot leak observations."
+      ],
+      "anvl_fit": "Retain independent acceptance principles already embodied in compiler/migration work; this is not an implemented general recovery-block runtime.",
+      "failure_modes": [
+        "A weak oracle accepts correlated wrong results",
+        "State reset omits external effects",
+        "Fallback silently weakens the accepted contract"
+      ],
       "decision": "embodied",
-      "owners": ["M1F", "M2", "M3", "MIG"],
-      "evidence_test": "Seed correlated and independent faults and show disagreement causes rejection or escalation rather than majority acceptance.",
-      "sources": ["HC-S08", "HC-S19", "HC-S20"]
+      "owners": [
+        "M1F",
+        "M2",
+        "M3",
+        "MIG"
+      ],
+      "evidence_test": "In existing oracle controls, reject replacing [1,4] with [2,3] although both are sorted and sum to5. Require preserved multiset and caller contract; seed rollback leakage and correlated faults. This example is a proposed falsifier, not a new executed probe.",
+      "sources": [
+        "HC-S08",
+        "HC-S19",
+        "HC-S20"
+      ]
     },
     {
       "id": "HC-ABSTRACT-INTERPRETATION",
       "era": "1970s",
       "original_problem": "Compute sound, terminating approximations of otherwise intractable program properties.",
-      "assumptions": ["Concrete semantics is explicit", "Abstraction and order are defined", "Termination strategy and precision loss are exposed"],
+      "assumptions": [
+        "Concrete semantics is explicit",
+        "Abstraction and order are defined",
+        "Termination strategy and precision loss are exposed"
+      ],
       "anvl_fit": "Provide a formal basis for bounded effects, resources, access, security, completeness, and semantic-query approximations while labeling heuristic analyses separately.",
-      "failure_modes": ["Unsound implementation called conservative", "Excess false positives", "Widening or cutoffs hidden from completeness metadata"],
+      "failure_modes": [
+        "Unsound implementation called conservative",
+        "Excess false positives",
+        "Widening or cutoffs hidden from completeness metadata"
+      ],
       "decision": "adopt_now",
-      "owners": ["M1E-003", "M6"],
+      "owners": [
+        "M1E-003",
+        "M6"
+      ],
       "evidence_test": "Check soundness over the executable reference subset and report precision, bounds, and every widening or unknown result.",
-      "sources": ["HC-S09"]
+      "sources": [
+        "HC-S09",
+        "HC-S26"
+      ],
+      "campaign_review": {
+        "date": "2026-10-03",
+        "receipt": "experiments/process-018/historical-assurance-review-003.json",
+        "state": "reviewed_direction_retained",
+        "current_boundary": "Production effects use a finite bounded worklist; B8 graph/bridge tests qualify a selected summary relation, not a theorem for all analyses. Preserve unknown/incomplete outcomes on exhaustion; do not add widening without an infinite-domain need."
+      }
     },
     {
       "id": "HC-VIEW-UPDATE",
       "era": "1980s",
       "original_problem": "Translate an edit to a derived view back into a well-defined update of authoritative data.",
-      "assumptions": ["View derivation and source identity are known", "Ambiguity can be detected", "Round-trip laws are stated"],
-      "anvl_fit": "Treat semantic slices, projections, and structured agent edits as views: apply only a unique source-qualified translation or require an explicit source patch.",
-      "failure_modes": ["Two source edits satisfy the same view edit", "Round trip drops trivia or intent", "Projection version differs from source snapshot"],
+      "assumptions": [
+        "View derivation, source identity and permitted update domain are explicit",
+        "A selected update policy/complement determines translation; a view alone need not determine it",
+        "Round-trip laws and definedness/totality obligations are stated separately"
+      ],
+      "anvl_fit": "Keep snapshot-bound semantic slices read-only unless a source-qualified update policy is explicitly selected. Current slice_output emits symbols/subjects/provenance; patch transactions carry source edits and revalidate them, not an arbitrary bidirectional lens. At M1E-003/MIG/B8 compare a restricted view updater with this structural-patch baseline.",
+      "failure_modes": [
+        "Different complements/policies choose different source updates",
+        "A transformation rejects every edit and passes conditional laws vacuously",
+        "Round trip drops hidden fields/trivia or silently changes unrelated intent",
+        "Projection identity/version differs from the source at apply time"
+      ],
       "decision": "experiment",
-      "owners": ["M1E-003", "MIG"],
-      "evidence_test": "Property-test get/put laws, snapshot pinning, ambiguity rejection, and byte-exact replay against structural patch baselines.",
-      "sources": ["HC-S10"]
+      "owners": [
+        "M1E-003",
+        "MIG"
+      ],
+      "evidence_test": "For an actual editable-view consumer, freeze valid edits that must succeed, GetPut/PutGet expectations, hidden-field preservation and allowed ambiguity failures against explicit source patches. Include reject-all and wrong-hidden-field mutants, stale snapshots and byte-exact replay. Measure total verified repair cost including policy/context; no current lens or productivity claim.",
+      "sources": [
+        "HC-S10",
+        "HC-S31"
+      ],
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Later authors' primary lens definitions/counterexamples and historical comparison, plus current service source/tests. Original1981 full text remains inaccessible. Experiment disposition unchanged; no new view-update authority."
     },
     {
       "id": "HC-SUPERVISION-MICROREBOOT",
       "era": "1990s-2000s",
       "original_problem": "Contain failures and cheaply recover a small component instead of restarting an entire system.",
-      "assumptions": ["Failure domains and durable state are separated", "Messages and effects are idempotent or deduplicated", "Supervisors do not share the failed state"],
-      "anvl_fit": "Isolate compiler-service workers, build actions, package operations, and runtime services so reconstructible state can restart while durable authority remains unchanged.",
-      "failure_modes": ["Restart loop", "Poisoned durable state", "Lost or repeated external effect", "Cascade caused by recovery load"],
+      "assumptions": [
+        "Recovery state and durable authority have explicit, separate owners",
+        "External effects need deduplication/idempotence or explicit rollback/compensation; timeout alone does not establish non-execution",
+        "A trusted error kernel and recovery supervisor remain outside the failed state",
+        "Restart set, escalation, shutdown and resource ownership are declared"
+      ],
+      "anvl_fit": "Compare restartable compiler/build workers at the existing recovery boundary, keeping durable authority and external effects explicit. Reuse current bounded recovery evidence as a control; no ANVL actor/supervisor implementation is inferred.",
+      "failure_modes": [
+        "Restart storm or poisoned durable state",
+        "Lost/repeated external effects after ambiguous acknowledgement",
+        "External resource escapes the recovery owner",
+        "Recovery overload/cascade or forced termination skips cleanup"
+      ],
       "decision": "experiment",
-      "owners": ["M6", "M7", "proof-applications"],
-      "evidence_test": "Crash each declared component boundary, measure blast radius and convergence, and reject designs that require implicit shared mutable state.",
-      "sources": ["HC-S11", "HC-S12", "HC-S24"]
+      "owners": [
+        "M6",
+        "M7",
+        "proof-applications"
+      ],
+      "evidence_test": "At M6/M7/proof-applications, freeze fault domain and effect oracle; compare retry/restart with explicit failure and escalation. Inject lost acknowledgement, repeated failure and leaked-resource ownership in a bounded disposable harness; require useful recovery, no unauthorized effect and measured blast radius. Current B5/B6 finite transfer/cleanup and recovery-closure controls remain baselines, not new executions.",
+      "sources": [
+        "HC-S11",
+        "HC-S12",
+        "HC-S24",
+        "HC-S36"
+      ]
     },
     {
       "id": "HC-ATTRIBUTE-GRAMMARS",
       "era": "1960s",
       "original_problem": "Attach compositional semantic calculations to syntax productions.",
-      "assumptions": ["Attribute dependencies are schedulable", "Cycles and invalidation are explicit", "Grammar remains an appropriate organizing structure"],
+      "assumptions": [
+        "Dependencies and cache lifetimes are explicit",
+        "Circular evaluation has a justified convergence condition",
+        "Equations are externally side-effect-free",
+        "Grammar remains an appropriate organizing structure"
+      ],
       "anvl_fit": "A candidate for generated local semantic facts and incremental dependencies, compared with ANVL's demand-driven semantic graph.",
-      "failure_modes": ["Cyclic attributes", "Non-local analyses become awkward", "Generated machinery obscures diagnostics and performance"],
+      "failure_modes": [
+        "Unjustified cyclic convergence or stale cached facts",
+        "Non-local analyses become awkward",
+        "Generated machinery obscures diagnostics and performance"
+      ],
       "decision": "experiment",
-      "owners": ["M1E-003"],
-      "evidence_test": "Implement one bounded semantic slice both ways and compare clarity, incremental invalidation, memory, latency, and diagnostic provenance.",
-      "sources": ["HC-S13"]
+      "owners": [
+        "M1E-003"
+      ],
+      "evidence_test": "At the existing incremental-semantic consumer, compare one bounded attribute slice with the demand-driven baseline. Use frozen expected facts plus independent full recomputation after edits, including dependency removal, cycles and interruption. Measure memory, invalidation work, latency and diagnostic provenance; reject stale facts even if warm queries are faster.",
+      "sources": [
+        "HC-S13",
+        "HC-S27",
+        "HC-S28"
+      ],
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Documentary mechanism/counterexample review only; no new implementation or adoption. Circularity itself is not a defect when convergence assumptions hold."
     },
     {
       "id": "HC-DECLARATIVE-FIXPOINTS",
       "era": "1970s",
-      "original_problem": "Give rule-based programs a declarative meaning and compute recursive consequences as fixpoints.",
-      "assumptions": ["Rule fragment and negation semantics are fixed", "Termination and resource budgets are enforced", "Derived facts retain explanations"],
-      "anvl_fit": "A candidate engine for dependency, capability, policy, and diagnostic closure where monotone rules fit better than bespoke traversal.",
-      "failure_modes": ["Unbounded closure", "Surprising negation", "Opaque provenance", "Incremental engine becomes a second semantic authority"],
+      "original_problem": "Give definite rule programs a declarative meaning and relate their consequences to a least fixpoint, not necessarily a finite computation.",
+      "assumptions": [
+        "A finite-domain, grounded fragment is specified for any bounded executable proposal",
+        "Negation and aggregation require an explicit stratification/semantics contract",
+        "Operations, fact growth and explanation work have budgets; incomplete results are not accepted",
+        "Incremental deletions invalidate derived facts and explanations against a recomputed baseline"
+      ],
+      "anvl_fit": "Current finite Rust worklists already settle explicit import/reexport names and closed effect sets. Compare a declarative subset only where policy/dependency explanations or maintenance improve; neither current engine is a general Datalog interpreter.",
+      "failure_modes": [
+        "Infinite term/arithmetic growth despite a least-model theorem",
+        "Circular negation or unbound variables",
+        "Stale facts after deletion and hidden provenance cost",
+        "General rule engine duplicates authority and costs more than a small explicit worklist"
+      ],
       "decision": "experiment",
-      "owners": ["M1E-003", "M7"],
-      "evidence_test": "Compare a finite stratified rule subset with ordinary Rust on determinism, explanation, incremental cost, mutations, and denial-of-service bounds.",
-      "sources": ["HC-S14"]
+      "owners": [
+        "M1E-003",
+        "M7"
+      ],
+      "evidence_test": "M1E-003/M7: retain current resolver grounded-cycle and effect-closure witnesses as controls. If consumer complexity justifies a rule-engine probe, compare finite monotone/stratified rules with ordinary Rust on literal closure sets, source-order invariance, deletion/recompute equality, denial-of-service bounds, explanation size, time and memory. Reject ungrounded/negative cycles and unbounded generators; require successful finite closure before any adoption.",
+      "sources": [
+        "HC-S14",
+        "HC-S33",
+        "HC-S34"
+      ]
     },
     {
       "id": "HC-PER-PROCESS-NAMESPACES",
       "era": "1990s",
-      "original_problem": "Let each process compose a private, understandable view of distributed resources.",
-      "assumptions": ["Resource bindings are explicit and scoped", "Protocol and identity do not imply permission", "Revocation and auditing exist separately"],
-      "anvl_fit": "Explore capability-scoped resource views for builds, tools, agents, and sandboxes without ambient workspace or network discovery.",
-      "failure_modes": ["Path confused with capability", "Everything-as-file loses typed contracts", "Namespace composition hides provenance"],
+      "original_problem": "Let a process or namespace group compose a local view of distributed resources while retaining useful naming conventions.",
+      "assumptions": [
+        "Bindings and union precedence are explicit; sharing versus copying a namespace is chosen deliberately",
+        "Server identity/authentication/permission and resource grants are not inferred from a path",
+        "Revocation and already-open handles have a separate contract",
+        "Typed service protocols remain available where a file interface loses semantics"
+      ],
+      "anvl_fit": "M7/B8/B9 and FORGE can compare scoped resource views with explicit capability manifests. ANVL's current package/module naming is compile-time identity, not a runtime filesystem namespace or an OS sandbox.",
+      "failure_modes": [
+        "Shared-group updates mistaken for isolated per-process state",
+        "Union precedence shadows the intended provider",
+        "Name or unmount confused with authority or revocation",
+        "File-only interface loses typed effects, protocols or lifecycle boundaries"
+      ],
       "decision": "experiment",
-      "owners": ["M7"],
-      "evidence_test": "Compare explicit scoped mounts with capability manifests on least authority, portability, auditability, revocation, and accidental ambient access.",
-      "sources": ["HC-S15", "HC-S21"]
+      "owners": [
+        "M7"
+      ],
+      "evidence_test": "M7/B8/B9: compare immutable explicit manifests with composed scoped mounts only at an actual build/tool consumer. Require allowed access to work and forbidden ambient paths to fail; test union shadowing, shared/copy divergence, stale bindings, traversal and server identity. Measure setup/audit/portability cost. Test new lookup denial separately from already-open handle revocation; no silent permission expansion during recovery.",
+      "sources": [
+        "HC-S15",
+        "HC-S21",
+        "HC-S35"
+      ]
     },
     {
       "id": "HC-INFORMATION-HIDING",
       "era": "1970s",
       "original_problem": "Reduce the cost of change by hiding likely-to-change design decisions behind stable interfaces.",
-      "assumptions": ["Hidden decisions and stable contracts are identified", "Cross-boundary behavior is tested", "Performance escape hatches remain explicit"],
+      "assumptions": [
+        "Identify change-prone decisions and necessary observable contracts, not merely pipeline stages",
+        "Test both valid clients and behavioral substitution; visibility/type shape alone is insufficient",
+        "Measure physical implementation costs separately from logical module boundaries"
+      ],
       "anvl_fit": "Keep transport adapters, caches, storage layouts, code generators, and model providers outside semantic authority and behind versioned typed interfaces.",
-      "failure_modes": ["Phase-oriented modules leak change", "Opaque modules accumulate duplicate state", "Abstraction blocks necessary whole-system optimization"],
+      "failure_modes": [
+        "Accidental ordering/layout commitments restrict replacement",
+        "Hidden state can still violate a typed interface's behavior",
+        "Procedure boundaries can add costs even when logical modules need not dictate machine-code boundaries"
+      ],
       "decision": "embodied",
-      "owners": ["all-milestones"],
-      "evidence_test": "Architecture checks prevent private transport, cache, provider, or backend types from crossing stable semantic interfaces.",
-      "sources": ["HC-S16"]
+      "owners": [
+        "all-milestones"
+      ],
+      "evidence_test": "Embodied is an architectural direction, not a universal architecture-check guarantee. Decision0046 separates published ANVL values from the Rust transport, and B4's dated two-provider probe rejects signature-correct wrong behavior. Before claiming ANVL provider substitution, retain B4's admitted positive/negative clients, changed-shape and resource/ordering controls.",
+      "sources": [
+        "HC-S16"
+      ],
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Parnas primary text at an institutional digitized copy; selected local Decision0046, transport/binding and B4 witnesses. Existing disposition unchanged; no fresh provider execution."
     },
     {
       "id": "HC-SOFTWARE-REJUVENATION",
       "era": "1990s",
-      "original_problem": "Keep long-lived successful software adaptable while preventing deterioration from accumulated change.",
-      "assumptions": ["Compatibility dimensions are separated", "Removal and migration have owners", "Long-term health is measured"],
-      "anvl_fit": "Add periodic renewal gates for editions, dependencies, generated interfaces, diagnostics, and experimental features instead of preserving every accident forever.",
-      "failure_modes": ["Compatibility freezes defects", "Rewrite discards validated behavior", "Deprecation has no executable migration"],
+      "original_problem": "Keep successful software adaptable as requirements and internal design evolve; this record concerns long-term design aging, not operational restart.",
+      "assumptions": [
+        "Compatibility dimensions are separated",
+        "Removal and migration have owners",
+        "Long-term health is measured"
+      ],
+      "anvl_fit": "Retain renewal checks for editions, dependencies, interfaces and diagnostics within M7/ADOPT0. Integrate each decision with its existing owner and executable migration; do not equate more documents or scheduled restarts with maintainability.",
+      "failure_modes": [
+        "Compatibility freezes defects",
+        "Rewrite discards validated behavior",
+        "Deprecation has no executable migration",
+        "Parallel documents drift from code and authority",
+        "Unnecessary abstraction or rewrite adds cost without demonstrated changeability"
+      ],
       "decision": "adopt_now",
-      "owners": ["M7", "ADOPT0"],
-      "evidence_test": "Each stable release reports removals, migration success, compatibility dimensions, maintenance burden, and unresolved aging debt.",
-      "sources": ["HC-S17"]
+      "owners": [
+        "M7",
+        "ADOPT0"
+      ],
+      "evidence_test": "Reuse the existing release/migration gate: report compatibility dimensions, migration success, maintenance burden and aging debt. Compare a representative supported old client before/after one change with literal expected behavior and incompatible-change rejection; count changed owners and review cost. No release cadence or new semantic policy is imposed here.",
+      "sources": [
+        "HC-S17"
+      ]
     },
     {
       "id": "HC-LITERATE-ARTIFACTS",
       "era": "1980s",
       "original_problem": "Make software understandable by presenting rationale and code in a human-oriented order.",
-      "assumptions": ["Code and explanation stay mechanically linked", "Only one artifact is authoritative", "Tooling can verify examples"],
-      "anvl_fit": "Generate linked explanations, examples, provenance views, and review packets from authority without introducing a second tangled source representation.",
-      "failure_modes": ["Prose drifts", "Tangling complicates editor and compiler tooling", "Narrative hides executable omissions"],
+      "assumptions": [
+        "One editable authority may generate multiple representations",
+        "Mechanical linkage does not prove explanatory prose true",
+        "Examples, stale views and diagnostic/source mapping need independent checks"
+      ],
+      "anvl_fit": "Reuse generated authority-linked explanations, examples and review views. WEB's single source with tangled and woven outputs is not inherently competing authority; avoid independently edited duplicates.",
+      "failure_modes": [
+        "Synchronized prose can still be wrong",
+        "Added translation and source mapping complicate tooling",
+        "Generation costs or stale views can erase reading benefits"
+      ],
       "decision": "experiment",
-      "owners": ["M7", "ADOPT0"],
-      "evidence_test": "Compare generated authority-linked explanations with handwritten docs on drift, task completion, review accuracy, and maintenance cost.",
-      "sources": ["HC-S18"]
+      "owners": [
+        "M7",
+        "ADOPT0"
+      ],
+      "evidence_test": "Retain experiment: compare existing generated views against handwritten documents on frozen repair/review tasks, stale and misleading-explanation controls, correctness, verified task cost and maintenance. Current design-check verifies input freshness, explicitly not prose correctness; no usability win follows from regeneration alone.",
+      "sources": [
+        "HC-S18",
+        "HC-S30"
+      ],
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Knuth manuscript sections A/B/L/N and Figure1, original journal identity, author CWEB page, local design-check and B3/B4 handoffs. No CWEB install or fresh human/agent trial."
     },
     {
       "id": "HC-N-VERSION-DIVERSITY",
       "era": "1980s",
       "original_problem": "Tolerate design faults through multiple independently developed implementations and a decision mechanism.",
-      "assumptions": ["Implementations and oracles are meaningfully independent", "Decision logic is trustworthy", "Disagreement is observable"],
+      "assumptions": [
+        "Implementations and oracles are meaningfully independent",
+        "Decision logic is trustworthy",
+        "Disagreement is observable"
+      ],
       "anvl_fit": "Use independent semantic models, backends, agents, and mechanization to expose disagreement and diversify validation.",
-      "failure_modes": ["Shared specification or training data causes common-mode error", "Majority is confidently wrong", "Cost multiplies without new fault detection"],
+      "failure_modes": [
+        "Shared specification or training data causes common-mode error",
+        "Majority is confidently wrong",
+        "Cost multiplies without new fault detection"
+      ],
       "decision": "embodied",
-      "owners": ["M1F", "M2", "M3"],
+      "owners": [
+        "M1F",
+        "M2",
+        "M3"
+      ],
       "evidence_test": "Measure correlated mutations and require an independent correctness oracle; disagreement is an alarm and majority agreement is never proof.",
-      "sources": ["HC-S19", "HC-S20"]
+      "sources": [
+        "HC-S19",
+        "HC-S20"
+      ],
+      "campaign_review": {
+        "date": "2026-10-03",
+        "receipt": "experiments/process-018/historical-assurance-review-003.json",
+        "state": "reviewed_direction_retained",
+        "current_boundary": "Independent oracles and scoped negative controls complement multiple engines/agents. Separate development or agreement does not quantify independence; preserve common-mode failure and true incremental defect-detection/cost measurements."
+      }
     },
     {
       "id": "HC-CAPABILITY-SEMANTICS",
       "era": "1960s",
       "original_problem": "Represent and constrain authority in a multiprogrammed system without ambient global permission.",
-      "assumptions": ["Capabilities are unforgeable and explicitly transferred", "Attenuation, revocation, identity, and policy are separately handled"],
-      "anvl_fit": "Continue using explicit requirements, grants, attenuation, lineage, and current-generation checks for agents, tools, effects, packages, and external state.",
-      "failure_modes": ["Capability presence mistaken for human approval", "Delegation widens scope", "Revocation is stale", "Confused deputy"],
+      "assumptions": [
+        "Unforgeability and authenticated authority must be supplied by the stated trusted boundary; a public content hash is not authentication",
+        "Designation, permitted actions and caller/service context are bound at use time",
+        "Delegation/attenuation, revocation, identity and approval have separately specified mechanisms and limits"
+      ],
+      "anvl_fit": "Current service patch approval/apply checks bind exact proposal, validation, subject/resource/audience, generation and host epoch. The service relies on external HostAuthority; hashes identify records but do not authenticate their origin. Current v2 accepts root grants only (no parent, attenuation_depth zero), so rejecting delegated grants is not implemented delegation. Retain this bounded embodiment and existing M1E-002/M1E-003/M7 gates.",
+      "failure_modes": [
+        "Capability-shaped data or a self-computed hash mistaken for authenticated human approval",
+        "Rejected non-root lineage mistaken for a working attenuation/delegation protocol",
+        "Host-supplied revocation freshness or authenticated context missing",
+        "Recovery or caching reuses permission outside its generation/epoch",
+        "Confused-deputy behavior survives shape/signature checks"
+      ],
       "decision": "embodied",
-      "owners": ["M1E-002", "M1E-003", "M7"],
-      "evidence_test": "Hostile lineage, audience, attenuation, expiry, revocation, and confused-deputy mutations fail closed at use time.",
-      "sources": ["HC-S21"]
+      "owners": [
+        "M1E-002",
+        "M1E-003",
+        "M7"
+      ],
+      "evidence_test": "Retain exact current root-grant positive flow and scope/lineage/generation/revocation rejection fixtures; read-only approval-check success is not execution authority by itself. Before any delegation or external transport expansion, add valid narrowed-child grants alongside widening/wrong-caller/replay faults and qualify trusted-host authentication/revocation delivery. No universal sandbox, covert-channel or distributed-revocation claim.",
+      "sources": [
+        "HC-S21",
+        "HC-S32"
+      ],
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Selected original-report protection/entry semantics plus current approval_authorized/approval_scope_valid/patch_apply and protocol mutations; no fresh execution. All19 historical disposition labels unchanged."
     },
     {
       "id": "HC-BLACKBOARD-COORDINATION",
       "era": "1970s-1980s",
       "original_problem": "Let heterogeneous problem solvers opportunistically cooperate on a shared evolving problem state.",
-      "assumptions": ["Shared state has disciplined schemas", "Scheduling and conflict behavior are controlled", "Contributors are not confused with authorities"],
-      "anvl_fit": "A non-authoritative scratch space may help multiple agents generate candidates, but immutable proposals and deterministic validation must remain the promotion path.",
-      "failure_modes": ["Hidden mutable global state", "Last-writer or scheduler-dependent truth", "Prompt or model output silently becomes authority", "Unbounded coordination cost"],
+      "assumptions": [
+        "Knowledge-source outputs are proposals, not authorization.",
+        "Shared hypothesis schema, trigger scheduling and work bounds are explicit."
+      ],
+      "anvl_fit": "Continue declining a blackboard as authority storage. If a real agent-search bottleneck appears, compare disposable shared hypotheses with the existing single-writer proposal queue.",
+      "failure_modes": [
+        "Scheduler-dependent accepted truth",
+        "Stale or malicious hypothesis gains authority",
+        "Coordination cost exceeds specialized solving"
+      ],
       "decision": "decline",
-      "owners": ["agent-integration"],
-      "evidence_test": "Do not use as an authority substrate; any exploratory prototype must prove that deleting the blackboard leaves accepted receipts replayable from ordinary inputs.",
-      "sources": ["HC-S22"]
+      "owners": [
+        "agent-integration"
+      ],
+      "evidence_test": "Any future prototype must preserve accepted receipts after scratch-state deletion; inject stale/conflicting candidates and vary scheduling. Measure verified completion and total coordination cost against the fixed queue.",
+      "sources": [
+        "HC-S22"
+      ]
     },
     {
       "id": "HC-PARTIAL-EVALUATION",
       "era": "1970s",
       "original_problem": "Specialize a general program with respect to known inputs and derive compiler-like behavior from interpreters.",
-      "assumptions": ["Binding times are sound", "Specialization terminates", "Generated code is validated", "Growth is bounded"],
+      "assumptions": [
+        "Binding times and effects are respected",
+        "Specialization terminates within the declared resource policy",
+        "Residual code preserves observable behavior",
+        "Growth is bounded"
+      ],
       "anvl_fit": "Later compare verified specialization of the reference interpreter or libraries with conventional lowering for bootstrap simplicity and performance.",
-      "failure_modes": ["Code explosion", "Nontermination", "Staging leaks semantics", "Generated compiler inherits an unvalidated interpreter defect"],
+      "failure_modes": [
+        "Code explosion",
+        "Nontermination",
+        "Staging leaks semantics",
+        "Generated compiler inherits an unvalidated interpreter defect"
+      ],
       "decision": "defer",
-      "owners": ["M4", "M5"],
-      "evidence_test": "After translation validation exists, specialize a bounded subset and compare correctness receipts, compile time, code size, runtime, and bootstrap complexity.",
-      "sources": ["HC-S23"]
+      "owners": [
+        "M4",
+        "M5"
+      ],
+      "evidence_test": "After translation validation exists, compare one bounded residual-program specializer with ordinary constant evaluation and conventional lowering. Freeze independent value/error/effect-order oracles, include effectful and growth-stress controls, and measure total specialization/compile time, code size, runtime and bootstrap complexity. Reject semantic drift or costs that erase the consumer benefit; self-application is a separate later experiment.",
+      "sources": [
+        "HC-S23",
+        "HC-S29"
+      ],
+      "reviewed_on": "2026-10-03",
+      "review_scope": "Original lineage, selected revised definition and complete four-page retrospective inspected; deferred disposition unchanged. Existing const evaluation is not evidence of a residual-program specializer."
     }
   ],
   "disposition_summary": {
-    "formalize_now": ["HC-SELF-STABILIZATION", "HC-ABSTRACT-INTERPRETATION", "HC-SOFTWARE-REJUVENATION"],
-    "already_embodied_and_now_named": ["HC-END-TO-END", "HC-LCF-KERNEL", "HC-RECOVERY-BLOCKS", "HC-INFORMATION-HIDING", "HC-N-VERSION-DIVERSITY", "HC-CAPABILITY-SEMANTICS"],
-    "experiment_at_owned_milestone": ["HC-ASSUMPTION-MAINTENANCE", "HC-SAGAS", "HC-VIEW-UPDATE", "HC-SUPERVISION-MICROREBOOT", "HC-ATTRIBUTE-GRAMMARS", "HC-DECLARATIVE-FIXPOINTS", "HC-PER-PROCESS-NAMESPACES", "HC-LITERATE-ARTIFACTS"],
-    "defer_until_prerequisites": ["HC-PARTIAL-EVALUATION"],
-    "decline_as_authority_substrate": ["HC-BLACKBOARD-COORDINATION"],
+    "formalize_now": [
+      "HC-SELF-STABILIZATION",
+      "HC-ABSTRACT-INTERPRETATION",
+      "HC-SOFTWARE-REJUVENATION"
+    ],
+    "already_embodied_and_now_named": [
+      "HC-END-TO-END",
+      "HC-LCF-KERNEL",
+      "HC-RECOVERY-BLOCKS",
+      "HC-INFORMATION-HIDING",
+      "HC-N-VERSION-DIVERSITY",
+      "HC-CAPABILITY-SEMANTICS"
+    ],
+    "experiment_at_owned_milestone": [
+      "HC-ASSUMPTION-MAINTENANCE",
+      "HC-SAGAS",
+      "HC-VIEW-UPDATE",
+      "HC-SUPERVISION-MICROREBOOT",
+      "HC-ATTRIBUTE-GRAMMARS",
+      "HC-DECLARATIVE-FIXPOINTS",
+      "HC-PER-PROCESS-NAMESPACES",
+      "HC-LITERATE-ARTIFACTS"
+    ],
+    "defer_until_prerequisites": [
+      "HC-PARTIAL-EVALUATION"
+    ],
+    "decline_as_authority_substrate": [
+      "HC-BLACKBOARD-COORDINATION"
+    ],
     "core_0_changes": []
   },
   "claim_boundary": "The audit records fit and testable hypotheses. It does not establish that an adopted concept is implemented everywhere, that an experiment will win, or that historical importance predicts ANVL product success."

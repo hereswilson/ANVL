@@ -1,0 +1,18 @@
+
+thread 'read_replay_has_literal_data_end_and_error_results_with_exact_requests' (111224) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:680:83:
+called `Result::unwrap()` on an `Err` value: "source rejected: [ParseDiagnostic { code: \"P1102\", span: ByteSpan { start: 43, end: 47 }, expected: None, found: Some(KwTake) }, ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 47, end: 47 }, expected: Some(Identifier), found: Some(Semicolon) }]"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'replay_rejects_bad_request_domains_channels_sizes_ordinals_and_entry_arguments' (126628) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:931:90:
+called `Result::unwrap()` on an `Err` value: "source rejected: [ParseDiagnostic { code: \"P1102\", span: ByteSpan { start: 43, end: 47 }, expected: None, found: Some(KwTake) }, ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 47, end: 47 }, expected: Some(Identifier), found: Some(Semicolon) }]"
+
+thread 'replay_rejects_semantically_impossible_read_and_write_counts_and_read_padding' (319080) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:765:90:
+called `Result::unwrap()` on an `Err` value: "source rejected: [ParseDiagnostic { code: \"P1102\", span: ByteSpan { start: 43, end: 47 }, expected: None, found: Some(KwTake) }, ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 47, end: 47 }, expected: Some(Identifier), found: Some(Semicolon) }]"
+
+thread 'replay_validates_discarded_malformed_responses_before_any_execution' (280424) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:883:17:
+assertion failed: matches!(stream_replay(source, target, vec![], host.clone(), engine),
+    Err(SourceExecutionError::Input(TypedInputError::Admission(anvl_semantic::AdmissionError::TypeMismatch))))
+
+thread 'write_replay_preserves_accepted_prefix_and_all_failure_kinds_on_both_channels' (111640) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:746:22:
+approved write response must execute through source: Input(Invalid(HostRequestMismatch))
+

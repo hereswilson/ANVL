@@ -1,0 +1,9 @@
+source reference W32
+checked SSA W32
+
+thread 'framing::exact_capacity_excludes_only_an_actual_crlf_terminator' (89692) panicked at crates\anvl-elaborate\tests\support\framing.rs:77:5:
+assertion `left == right` failed: frame state/cursor: W32 (0, 65536, false) [10] eof=false
+  left: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 65536 }, Bool(false), Unsigned { width: Pointer32, value: 0 }]
+ right: [Unsigned { width: W8, value: 1 }, Unsigned { width: Pointer32, value: 65536 }, Bool(false), Unsigned { width: Pointer32, value: 1 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

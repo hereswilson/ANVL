@@ -1,0 +1,97 @@
+PROCESS-018 Bend 2 / Lean documentation validation
+Date: 2026-09-29
+Scope: documentation and metadata only. No Bend installation, Lean proof replay,
+new feature execution, performance measurement or production qualification.
+The initial stale design snapshot is expected freshness detection after edits,
+not a behavioral TDD red. Existing compiler/evidence blockers remain open.
+
+COMMAND:
+& ./tools/schema-check.ps1
+EXIT: 0
+OUTPUT:
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+
+COMMAND:
+& ./tools/development-check.ps1
+EXIT: 0
+OUTPUT:
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+
+COMMAND:
+& ./tools/status-check.ps1
+EXIT: 0
+OUTPUT:
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+COMMAND:
+& ./experiments/process-018/check-coverage.ps1
+EXIT: 0
+OUTPUT:
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+COMMAND:
+git diff --check
+EXIT: 0
+OUTPUT:
+(no output)
+
+COMMAND:
+& ./tools/design-check.ps1
+EXIT: 1
+OUTPUT:
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+COMMAND:
+& ./tools/design-check.tests.ps1
+EXIT: 0
+OUTPUT:
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+
+COMMAND:
+$ErrorActionPreference = 'Stop'
+foreach ($entry in @(@{ Path = 'tasks/PROCESS-018.json'; Schema = 'spec/schemas/task.schema.json' }, @{ Path = 'evidence/agent/PROCESS-018.json'; Schema = 'spec/schemas/evidence.schema.json' })) {
+    if (-not (Get-Content -Raw $entry.Path | Test-Json -SchemaFile $entry.Schema)) { throw "Invalid JSON: $($entry.Path)" }
+}
+Write-Output 'PASS: PROCESS-018 task and agent evidence schemas.'
+$docs = @('experiments/process-018/bend-lean.md', 'research/language-feature-inventory-2026.md', 'research/feature-comparison-and-prospects-2026.md', 'research/feature-design-evidence-audit-2026.md', 'CONTRIBUTING.md', 'DESIGN.md')
+$linkCount = 0
+foreach ($doc in $docs) {
+    $body = Get-Content -Raw -LiteralPath $doc
+    foreach ($match in [regex]::Matches($body, '\[[^\]\r\n]+\]\(([^)\r\n]+)\)')) {
+        $link = $match.Groups[1].Value
+        if ($link -match '^(https?://|#)') { continue }
+        $relative = ($link -split '#', 2)[0]
+        $resolved = Join-Path (Split-Path -Parent (Join-Path (Get-Location) $doc)) $relative
+        if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) { throw "Missing file link: $doc -> $link" }
+        $linkCount++
+    }
+    $fenceCount = [regex]::Matches($body, '(?m)^```').Count
+    if ($fenceCount % 2) { throw "Unbalanced fenced blocks: $doc" }
+}
+Write-Output "PASS: $linkCount local file links and balanced fenced blocks in six changed Markdown documents (external URLs/anchors excluded)."
+
+EXIT: 0
+OUTPUT:
+PASS: PROCESS-018 task and agent evidence schemas.
+PASS: 272 local file links and balanced fenced blocks in six changed Markdown documents (external URLs/anchors excluded).
+
+COMMAND:
+& ./tools/design-check.ps1 -RecordReview
+EXIT: 0
+OUTPUT:
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 144 local references, 153 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+COMMAND:
+& ./tools/design-check.ps1
+EXIT: 0
+OUTPUT:
+Design handbook verified: 144 local references, 153 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.

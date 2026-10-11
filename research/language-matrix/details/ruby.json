@@ -1,0 +1,374 @@
+{
+  "id": "ruby",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Ruby3.4 language/runtime reference; separately marked RBS4.0-targeting and master extension/default-gem documents are not asserted version-identical.",
+  "coverage_note": "Fresh variable/control/Array inspection. Dynamic runtime typing is distinguished from RBS tooling, experimental Ractor restrictions from ownership, and indexable arrays from node-linked lists.",
+  "sources": [
+    {
+      "id": "D4",
+      "title": "Ruby3.4 recursive stack error",
+      "url": "https://docs.ruby-lang.org/en/3.4/SystemStackError.html",
+      "inspected": "Concrete self-recursive method and stack-overflow outcome.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D5",
+      "title": "Ruby3.4 integer iteration",
+      "url": "https://docs.ruby-lang.org/en/3.4/Integer.html",
+      "inspected": "times, upto and downto, including inclusive endpoint example and empty range.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D1",
+      "title": "Control expressions",
+      "url": "https://docs.ruby-lang.org/en/3.4/syntax/control_expressions_rdoc.html",
+      "inspected": "if/case, while/until, postcondition begin, for and break/next/redo values.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Array",
+      "url": "https://docs.ruby-lang.org/en/3.4/Array.html",
+      "inspected": "Growable indexed storage, array construction, fill growth, ranges, shift/unshift and bounds API choices.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D3",
+      "title": "Assignment",
+      "url": "https://docs.ruby-lang.org/en/3.4/syntax/assignment_rdoc.html",
+      "inspected": "Lexical local scope, block-local names, parse-time local recognition, nil and assignment expressions.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Methods may call themselves; unbounded depth can raise SystemStackError rather than providing stack-safe recursion.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "standard_library",
+      "note": "Integer#times yields zero through n-1; upto/downto supply inclusive numeric iteration through blocks, not a C-style for initializer.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Local bindings are mutable; blocks capture enclosing locals and may declare block-local names. for does not introduce an equivalent new block scope.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "A parsed but unexecuted local assignment can leave nil; an unrecognized local name may instead parse as a method call.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "Assignments can supply expression values; local-name recognition happens during parsing and can surprise modifier-condition code.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "if/unless/case and and/or forms select values without necessarily evaluating unused branches or operands.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "def declares methods; return exits their execution, with different nonlocal return behavior inside Proc versus lambda.",
+      "sources": [
+        "S7",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.loop_value"
+      ],
+      "support": "language",
+      "note": "while/until and begin-postcondition forms coexist with for; break can supply the loop result, next skips an iteration and redo repeats it.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Array grows through insertion/fill; repeated initialization may reuse one object, while a construction block can create separate elements.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Ordinary out-of-range lookup can return nil; fetch and selected range APIs instead raise or accept explicit fallbacks.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "partial",
+      "note": "Array has push/pop/shift/unshift operations, but this does not establish a linked deque representation or uniform endpoint complexity.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "Array and Hash APIs do not establish linked-list variants.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Blocks/Proc/lambda capture lexical state; lambda enforces different arity and return behavior than an ordinary Proc.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.keyword_only"
+      ],
+      "support": "language",
+      "note": "Methods distinguish positional, keyword, optional and rest parameters; required keywords differ from optional keyword defaults.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Classes construct objects and define methods; dynamic method definition supports DSLs without implying compile-time staging.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F11.extension_methods"
+      ],
+      "support": "language",
+      "note": "Refinements adapt methods lexically; a previously defined wrapper retains its own definition context.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.mixins"
+      ],
+      "support": "language",
+      "note": "Receiver lookup follows class/module composition; refinements modify lookup within their lexical activation scope.",
+      "sources": [
+        "S1",
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F16.union_types",
+        "F16.nullability"
+      ],
+      "support": "tooling",
+      "note": "RBS describes interface-like contracts, parameterized signatures, unions and optional types; these are not dynamically enforced Ruby generics.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Modules namespace methods/constants and support composition; gem distribution is a separate layer.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "ensure handles exit cleanup; actual resource release depends on the selected block/close API, not GC timing.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.gc_controls"
+      ],
+      "support": "language",
+      "note": "The documented implementation exposes major/minor/incremental collection controls and metrics; alternate runtimes can differ.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "C extensions access native data; VALUE liveness needs GC-aware handling and extensions must justify Ractor safety. Source here is master, not a3.4 ABI guarantee.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Exceptions interact with Proc's nonlocal exits; a non-lambda return may fail after its defining method has returned.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control",
+        "F26.actors",
+        "F26.isolation"
+      ],
+      "support": "partial",
+      "note": "Experimental Ractor restricts sharing/transfers across concurrent actors; this is not general static borrowing or a universal native-extension safety proof.",
+      "sources": [
+        "S4",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F29.dynamic_eval"
+      ],
+      "support": "language",
+      "note": "eval can read surrounding locals, while newly introduced eval locals do not automatically escape into the caller scope.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile",
+        "F31.artifact_integrity"
+      ],
+      "support": "tooling",
+      "note": "RubyGems/Bundler manage sources and locks; checksums need appropriate lockfile support. Installation still executes package code.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "rdbg provides source breakpoints and interactive debugging; it does not certify behavior under all production runtimes.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F33.jit"
+      ],
+      "support": "tooling",
+      "note": "YJIT is an implementation/deployment option with tuning and platform constraints, not a universal Ruby language promise.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation",
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Neither optional signatures nor runtime isolation are evidence of measured AI task gains or arbitrary-state convergence.",
+      "sources": []
+    }
+  ]
+}

@@ -1,5 +1,68 @@
 use std::{path::PathBuf, process::Command};
 
+const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
+
+#[test]
+fn cli_compilation_input_and_output_share_one_budget() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/telemetry-validation/validator.anvl");
+    let invoke = |command: &str, nodes: usize| {
+        let mut process = Command::new(env!("CARGO_BIN_EXE_anvl"));
+        process
+            .arg(command)
+            .arg(&source)
+            .args(["--admission-budget", &format!("{nodes},10000,128")]);
+        if command == "run" {
+            process.args(["42", "10", "100", "true", "true"]);
+        }
+        process.output().unwrap()
+    };
+    let (mut low, mut high) = (1, 100_000);
+    assert!(invoke("run", high).status.success());
+    while low < high {
+        let mid = low + (high - low) / 2;
+        let result = invoke("run", mid);
+        if result.status.success() {
+            high = mid;
+        } else {
+            assert!(result.stdout.is_empty());
+            assert!(String::from_utf8_lossy(&result.stderr).contains("Limit(Nodes)"));
+            low = mid + 1;
+        }
+    }
+    assert!(low > 1);
+    assert_eq!(invoke("run", low).stdout, b"0\n");
+    let failure = invoke("run", low - 1);
+    assert!(!failure.status.success());
+    assert!(failure.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("Limit(Nodes)"));
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("post-execution output"));
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("reference post-execution"));
+    let mut saw_ssa_output_limit = false;
+    for nodes in (1..low).rev() {
+        let output = invoke("run", nodes);
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        if error.contains("SSA post-execution") {
+            saw_ssa_output_limit = true;
+            break;
+        }
+        if !error.contains("post-execution") {
+            break;
+        }
+    }
+    assert!(
+        saw_ssa_output_limit,
+        "both engine output checks must consume shared fuel"
+    );
+    // Compilation alone fits; completed execution is not relabeled as an input failure.
+    assert!(invoke("check", low - 1).status.success());
+    eprintln!(
+        "CLI validator combined node minimum: {low}; one less rejects post-execution typing without printed result"
+    );
+}
+
 fn example() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
@@ -10,6 +73,7 @@ fn example() -> PathBuf {
 fn check_and_run_cross_the_complete_pre_backend_pipeline() {
     let checked = Command::new(env!("CARGO_BIN_EXE_anvl"))
         .args(["check", example().to_str().unwrap()])
+        .args(BUDGET)
         .output()
         .unwrap();
     assert!(
@@ -24,6 +88,7 @@ fn check_and_run_cross_the_complete_pre_backend_pipeline() {
 
     let run = Command::new(env!("CARGO_BIN_EXE_anvl"))
         .args(["run", example().to_str().unwrap()])
+        .args(BUDGET)
         .output()
         .unwrap();
     assert!(
@@ -32,4 +97,161 @@ fn check_and_run_cross_the_complete_pre_backend_pipeline() {
         String::from_utf8_lossy(&run.stderr)
     );
     assert_eq!(String::from_utf8(run.stdout).unwrap(), "42\n");
+}
+
+#[test]
+fn run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner() {
+    let validator = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/telemetry-validation/validator.anvl");
+    for (arguments, expected) in [
+        (["42", "10", "100", "true", "true"], "0\n"),
+        (["42", "10", "100", "false", "true"], "1\n"),
+        (["42", "100", "10", "false", "false"], "2\n"),
+        (["0", "10", "100", "true", "true"], "3\n"),
+        (["255", "10", "100", "true", "true"], "4\n"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(&validator)
+            .args(BUDGET)
+            .args(arguments)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
+    }
+    for arguments in [
+        vec![],
+        vec!["42"],
+        vec!["256", "10", "100", "true", "true"],
+        vec!["-1", "10", "100", "true", "true"],
+        vec!["42", "10", "100", "1", "true"],
+        vec!["42", "10", "100", "True", "true"],
+        vec!["42", "10", "100", "true", "true", "extra"],
+        vec!["42"; 129],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(&validator)
+            .args(BUDGET)
+            .args(arguments)
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(
+            output.stdout.is_empty(),
+            "invalid arguments must not produce a result"
+        );
+    }
+    assert!(
+        !Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("check")
+            .arg(&validator)
+            .args(BUDGET)
+            .arg("42")
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn scalar_cli_does_not_hide_inout_updates() {
+    use std::io::Write;
+    let path = std::env::temp_dir().join(format!("anvl-cli-inout-{}.anvl", std::process::id()));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .unwrap();
+    file.write_all(b"module main; fn main(inout x: u8) -> u8 !{} { x = 5_u8; x }")
+        .unwrap();
+    drop(file);
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(&path)
+        .args(BUDGET)
+        .arg("42")
+        .output()
+        .unwrap();
+    std::fs::remove_file(path).unwrap();
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("read-only"));
+}
+
+#[test]
+fn cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors() {
+    for command in ["check", "run"] {
+        for invalid in [
+            None,
+            Some("0,1,1"),
+            Some("1,0,1"),
+            Some("1,1,0"),
+            Some("1,2"),
+            Some("1,2,3,4"),
+            Some("-1,2,3"),
+            Some("no,2,3"),
+        ] {
+            let mut process = Command::new(env!("CARGO_BIN_EXE_anvl"));
+            process.arg(command).arg(example());
+            if let Some(value) = invalid {
+                process.args(["--admission-budget", value]);
+            }
+            let output = process.output().unwrap();
+            assert!(!output.status.success(), "{command}: {invalid:?}");
+            assert!(output.stdout.is_empty());
+            assert!(String::from_utf8_lossy(&output.stderr).contains("admission-budget"));
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg(command)
+            .arg(example())
+            .args(["--admission-budget", "1,1,1"])
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(error.contains("Limit"), "{error}");
+        assert!(!error.contains("TypeMismatch"), "{error}");
+    }
+}
+
+#[test]
+fn checking_a_panicking_program_does_not_execute_it() {
+    use std::io::Write;
+    let path =
+        std::env::temp_dir().join(format!("anvl-cli-output-panic-{}.anvl", std::process::id()));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .unwrap();
+    file.write_all(b"module main; fn main() -> u8 !{panic} { 1_u8 / 0_u8 }")
+        .unwrap();
+    drop(file);
+    for command in ["check", "run"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg(command)
+            .arg(&path)
+            .args(BUDGET)
+            .output()
+            .unwrap();
+        if command == "check" {
+            assert!(output.status.success());
+            assert_eq!(output.stdout, b"checked: main\n");
+        } else {
+            assert!(!output.status.success());
+            assert!(output.stdout.is_empty());
+            assert!(
+                String::from_utf8_lossy(&output.stderr).contains("program panicked: DivideByZero")
+            );
+        }
+    }
+    std::fs::remove_file(path).unwrap();
 }

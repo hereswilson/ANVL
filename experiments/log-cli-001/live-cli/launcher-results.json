@@ -1,0 +1,55 @@
+{
+  "status": "scoped_private_linux_diagnostic_launcher_passed",
+  "batch_started_utc": "2026-10-04",
+  "checks_completed_utc": "2026-10-05",
+  "plan": "experiments/log-cli-001/live-cli/launcher-batch.json",
+  "requirement": "LOG005 actual command and trustworthy completion, preserving existing invocation and containment contracts",
+  "implementation": "Private Python launcher composes the fixed existing ANVL worker and Linux supervisor. No host log processing, dependencies, downloads, implicit build, arbitrary worker/profile overrides or uncontained fallback. Supervisor adds only strict-bool opt-in same_directory using native --same-dir; old callers default false. Ponytail reuse kept containment and invocation rejection in their existing owners. No Rust/default/accounting/stable-profile changes.",
+  "current_bindings": {
+    "anvl_log.py": "defc78dd43c6c081aa8a93857603864c992953a0e615d7462d6e54ffc6fa818a",
+    "launcher_tests.py": "715b53bf723f93668670926c580d8565000d45786bb7c613d2aa78ee1e65789e",
+    "worker_tests.py": "204d3946c27e9ba949a4d8b657e8748cd76bb9fc11f678250c1c305a474ffaff",
+    "linux_supervisor.py": "96d6c7b7e30f497af539c87cf3c114fbced6d4d576d832b658e2c6ff5ea74bcc",
+    "target/release/examples/anvl-log-worker": "96c777ece95d8bc1a595e3b614e441d3c5d0681cb76a3ba8950d74daa6b127d3"
+  },
+  "completion_contract": "Require matching native main/client/worker exit codes, both native result fields, confirmed reaping, no deadline and recognized positive cgroup peak provenance. Peak is not incorrectly required to fit the numeric enforcement cap. ANVL completion requires validated return, absent adapter/boundary failures, bounded accepted bytes and consistent host counters; zero additionally requires successful stdout flush. Preserve invocation3/open4 as pre-application errors, not ANVL completion. Malformed/missing/inconsistent evidence returns125.",
+  "receipt_contract": "Fresh private temporary receipt, worker create_new, bounded read only after reaping; Linux no-follow/nonblocking open and regular-file check. Explicit UTF8, maximum16384 bytes, duplicate/nonfinite JSON rejection. This is trusted same-user evidence, not cryptographic attestation or an adversarial OS sandbox.",
+  "final_evidence": {
+    "linux_distinct_checks": 12,
+    "linux_checks": ["completion-contract", "receipt-contract", "empty", "file", "relative", "encoding", "invocation", "invalid-utf8-argument", "closed-stdin", "open", "budget", "unavailable-backend"],
+    "completion_matrix": {"valid_outcomes":9,"rejected_outcomes":57},
+    "receipt_matrix": {"valid_receipts":1,"rejected_receipts":15},
+    "windows_checks": "Two pass: portable completion matrix and actual unsupported CLI returning125 with no output. No Windows worker is executed or qualified.",
+    "supervisor_regression": "All11 existing synthetic checks pass after opt-in cwd support: separate streams, literal argv, native limits/peak, OOM, blocked read/write, descendant cleanup, unrelated-fd exclusion and two control-failure cleanup paths. These are component evidence, not11 additional launcher features.",
+    "oracle": "Literal exit/stdout/stderr triples from actual subprocesses. File fixtures select nonempty input with spaces and an invalid stdin decoy; relative input runs from a caller directory containing spaces and %n. Real invalid argv bytes must receive the existing contained invocation3. Closed stdin and missing backend fail125 without a Python traceback. Known16-record budget failure remains125 with no output, not a capacity success.",
+    "fault_control": "Removing the successful-stdout-flush guard is caught by the unchanged negative matrix on Windows. Correct launcher restored byte-identically and replayed on both hosts. This portable fault kill does not qualify Windows containment."
+  },
+  "preserved_failures": [
+    "Failclosed stub:0pass/3fail for valid completion, receipt and actual empty command, before implementation.",
+    "Initial candidate8/0 did not cover caller-relative paths or invalid UTF8 argv. Added checks found real failures: wrong service cwd produced open4, invalid argv produced125 and47 bytes of systemd error instead of contained invocation3. Native --same-dir and routing already-invalid argv to existing contained rejection fix them.",
+    "Closed stdin produced code1/440-byte Python traceback through sys.stdin.buffer. Passing descriptors0/1/2 reuses existing supervisor validation; corrected command returns125 silently.",
+    "One attempted WSL fault run exited1 without creating a receipt. Later elevated listing found no running distributions; cause unknown. Not counted as a test or fault kill. The subsequent portable Windows fault run is the actual recorded kill.",
+    "An initial read-only PowerShell archive-reconciliation command had a parser error before hashing. Corrected foreach collection completed verification; no test or production effect."
+  ],
+  "records": [
+    {"directory":"target/log-launcher/stub-red","result_sha256":"b1c3239a2116f89bdac6464d199a8c2c0fe3c09168d66bf96266d0aaaab39135","passed":0,"failed":3,"bindings_verified":372},
+    {"directory":"target/log-launcher/candidate-1","result_sha256":"85947dbd5783e58fdffac8ca207cbf391d062fa4f76d394b5d846f11bdd97427","passed":8,"failed":0,"bindings_verified":372},
+    {"directory":"target/log-launcher/invocation-edges-1","result_sha256":"10481afa5c74bd715177a9e63b447568722b31364a6b30951c452306fcc0d906","passed":0,"failed":2,"bindings_verified":372},
+    {"directory":"target/log-launcher/closed-stdin-red","result_sha256":"0e55461ea0c218c726d1b1f0de53b68d0d2564eafa6055fde9a08cd802dd45c4","passed":0,"failed":1,"bindings_verified":372},
+    {"directory":"target/log-launcher/invocation-edges-2","result_sha256":"eee583816951954258e02fce967d629830e50046b5e89723637e99c3cfe2d761","passed":4,"failed":0,"bindings_verified":372},
+    {"directory":"target/log-launcher/ignored-flush-fault-windows","result_sha256":"3981dca9f11d915eba00e761fc22e2aa68c4764ca80cc4c976be230db607575d","passed":0,"failed":1,"bindings_verified":372},
+    {"directory":"target/log-launcher/windows-final","result_sha256":"28d0a2614c39724f3b864694e8f2cfa48c1643feb1754d60e744ad1364b3d376","passed":2,"failed":0,"bindings_verified":372},
+    {"directory":"target/log-launcher/linux-final","result_sha256":"879f240d4d96f93e6521bba1e4eae368a1e25caf80114a69810d6696cffa56af","passed":11,"failed":0,"bindings_verified":372},
+    {"directory":"target/log-launcher/no-backend","result_sha256":"827245c10078036b6752f563521488f68b3242f962f05e88ee7d32b418b56c6a","passed":1,"failed":0,"bindings_verified":372},
+    {"directory":"target/log-launcher/supervisor-regression","result_sha256":"6f278536f6ea191df739c3b44b2b96d12657228fdcaf71a495a2ca28edc5c8d9","passed":11,"failed":0,"source_archives_verified":3,"limitation":"Python interpreter has a recorded hash, not an archived executable copy."}
+  ],
+  "reproduction": {
+    "linux_launcher": "python3 -B experiments/log-cli-001/live-cli/anvl_log.py [OPTIONS] -- INPUT",
+    "prerequisites": "Repository-relative script and existing release worker at target/release/examples/anvl-log-worker; recorded Python3/systemd user service/cgroup-v2 enforcement. INPUT - selects stdin. Native1GiB/60s/one-task/output1MiB and existing compiler/runtime diagnostic budgets remain fixed. No automatic worker build.",
+    "tests": "wsl -d Ubuntu -- python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence NEW_DIRECTORY --case launcher-completion-contract --case launcher-receipt-contract --case launcher-empty --case launcher-file --case launcher-relative --case launcher-encoding --case launcher-invocation --case launcher-invalid-utf8-argument --case launcher-closed-stdin --case launcher-open --case launcher-budget --case launcher-unavailable-backend",
+    "archive_scope": "Nine worker-harness archives verify3348 input bindings, plus3 supervisor sources. Per-case command details/streams and executed source variants remain in local target directories; not embedded or independently certified. Current test-only unavailable-backend addition followed the11-case final run; production launcher/supervisor/worker unchanged. Repeated positive runs are not additional distinct coverage."
+  },
+  "research_and_review": "Reused supervisor/worker/stream evidence and Decision0046. Primary Python JSON/os and systemd-run --same-dir documentation linked in preregistration. Existing read-only reviewer identified cwd/UTF8 coverage and closed-stdin bug, then found no material boundary bug in corrected lines; root inspected final runs and archives. Requested reviewer Astra/high; actual model/effort metadata unavailable. No broad search, extra worker, build, profile escalation or repeated unchanged campaign.",
+  "limits": "Private Linux W64/reference diagnostic command, not installed/stable/two-host CLI. Launcher itself writes no outer diagnostic, but systemd-run can emit infrastructure setup errors; --quiet suppresses informational output, not all errors. Universal setup-diagnostic redaction/nonblocking is not qualified. Accepted transport bytes are not kernel delivery. No statistical performance/capacity/profile claim.16-record original-limit stop persists. Windows query/usable-handle integration and temporary paired profiling remain separately permission-gated. Larger/hostile workloads, current A1/P03/build-empty/full-repository gates and LOG005 closure remain open. No commit/push/release.",
+  "next": "Reuse this scoped launcher result. Obtain pending narrow profiler/query permissions, finish paired optimization measurements and actual Windows integration, then qualify complete workloads and measured owner-approved stable profiles before final gates. Investigate infrastructure-diagnostic containment as a concrete remaining launch risk, not permission to broaden policy."
+}

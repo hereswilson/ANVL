@@ -1,0 +1,208 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "005",
+  "packet": "c-cpp-control",
+  "reviewed_on": "2026-10-03",
+  "status": "author_proposal_frozen_for_separate_peer_review",
+  "writer": "/root/campaign_c_cpp_control_005",
+  "acceptance": "Not self-accepted. Root must assign a separate reviewer before integrating.",
+  "owners": [
+    "research/language-matrix/details/c.json",
+    "research/language-matrix/details/cpp.json"
+  ],
+  "scope": {
+    "subjects": [
+      "c",
+      "cpp"
+    ],
+    "selector": "Every exact F01.* and F02.* question in research/language-matrix/subfeatures.json, applied independently to each subject.",
+    "ids_per_subject": 28,
+    "cells": 56,
+    "question_ids": [
+      "F01.mutable_binding",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.dynamic_scope",
+      "F01.shadowing",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.short_circuit",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.recursion",
+      "F01.assignment_expression",
+      "F01.evaluation_order",
+      "F02.while",
+      "F02.do_while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.labeled_exit",
+      "F02.loop_value",
+      "F02.tail_calls",
+      "F02.nested_loops",
+      "F02.loop_else",
+      "F02.loop_contracts",
+      "F02.goto"
+    ]
+  },
+  "author_counts": {
+    "inherited_reinspected": 34,
+    "previously_missing_answered": 22,
+    "investigated_unresolved_cells": 0,
+    "inherited_note_or_evidence_changes": 34,
+    "inherited_support_changes": 2,
+    "accepted_by_author": 0,
+    "per_subject": {
+      "c": {
+        "inherited": 19,
+        "new": 9,
+        "support": {
+          "language": 19,
+          "absent": 3,
+          "tooling": 3,
+          "partial": 1,
+          "constructible": 2
+        }
+      },
+      "cpp": {
+        "inherited": 15,
+        "new": 13,
+        "support": {
+          "language": 20,
+          "absent": 3,
+          "tooling": 3,
+          "partial": 1,
+          "constructible": 1
+        }
+      }
+    },
+    "limits": "Zero unresolved scoped classifications is not whole-language completeness, absence of residual qualification gaps, or execution evidence."
+  },
+  "source_review": {
+    "reused_ids": {
+      "c": [
+        "S6"
+      ],
+      "cpp": [
+        "S2",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ]
+    },
+    "appended_ids": {
+      "c": [
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7"
+      ],
+      "cpp": [
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12"
+      ]
+    },
+    "counts": {
+      "reused_subject_source_ids": 6,
+      "appended_source_objects": 12,
+      "distinct_appended_urls": 8
+    },
+    "versions": "C23 N3096, 2023-04-01; C++23 N4950, 2023-05-10. ISO metadata identifies published 9899:2024 and 14882:2024; final paid texts were not inspected. Clang 20.1.0 and GCC 15.2 manuals are fixed versions, not claims to be the latest installed releases. CBMC documentation is rolling, inspected 2026-10-03; Core Guidelines carries 2026-06-14.",
+    "c_S6_fresh_sections": "6.2.1-6.2.2 source scopes/linkage; 6.3.2.1 modifiable lvalues and uninitialized read; 6.5/6.5.2.2 call/recursion/sequencing; 6.5.13-6.5.17 logical/conditional/assignment/comma; 6.6 constants; 6.7 constraints, 6.7.1 constexpr, 6.7.3 const, 6.7.10 initialization; 6.8.1-6.8.6 labels, selection, loops and jumps. Reuse extends inspected coverage here without rewriting the historical S6 object.",
+    "cpp_fixed_sections": "D6 records the fixed N4950 clauses, including 6.7.4 indeterminate values, 6.9.1 unsequenced conflicts, 6.9.2.3 forward progress, 7.6.1.3 parameter ordering, 8.6 range lifetime example and 8.8 jump/initialization. Old rolling source objects remain intact; their changed cells now carry fixed-draft corroboration.",
+    "supplementary_routes": [
+      "https://diffblue.github.io/cbmc/contracts-loop-invariants.html: side-effect-free clauses and base/inductive proof obligations.",
+      "https://diffblue.github.io/cbmc/contracts-decreases.html: lower-bound/decrease reasoning and tuple measures.",
+      "https://www.frama-c.com/html/acsl.html: C invariant/assigns/variant construction as an alternative proof-tool route; no C++ support inferred.",
+      "Rolling eel.is basic.lookup.unqual, expr.log.and and expr.assign were cross-checked against fixed N4950 before classifying; newer draft rules were not imported."
+    ],
+    "failed_routes": "isocpp.org/std/the-standard failed; ISO publication pages and WG21 N4950 resolved version identity. GNU C manual goto/array paths under html and html_node failed/time-out; no absence was inferred. The distinct Core Guidelines ES.76 construction and CBMC array-wipe example, checked against N3096, supplied witnesses, so further crawling stopped.",
+    "method_limits": "Grouped primary-clause inspection, not one search per cell. PDF skill read before read-only PDF inspection; extracted clauses were used. Screenshot requests returned no model-visible image payload, so no visual verification is claimed. No final-standard purchase, tool installation, compiler run, proof execution or benchmark."
+  },
+  "challenge_groups": [
+    {
+      "ids": "F01.mutable_binding/immutable_binding/lexical_scope/dynamic_scope/shadowing/constants",
+      "finding": "C const is sufficient for non-reassignment (corrected partial to language), not deep immutability; C++ references cannot reseat. Runtime const and constant evaluation differ. Absence is limited to ordinary name lookup under the specified lexical rules."
+    },
+    {
+      "ids": "F01.definite_initialization/short_circuit/assignment_expression/evaluation_order",
+      "finding": "C inherited initialization absence becomes named optional GCC tooling, without claiming mandatory rejection. C++ indeterminate-int reads remain UB in N4950. Initialized non-overflowing int increments in f(int,int) distinguish C unsequenced UB from C++23 unspecified argument order; i++ + i++ stays UB. Built-in short circuit differs from overloaded C++ logical calls."
+    },
+    {
+      "ids": "F01.conditionals/direct_functions/early_return/recursion; F02.tail_calls",
+      "finding": "Return/recursive permission does not prove stack bounds or cleanup safety. Clang musttail has real bounded-edge guarantees but type/ABI/destruction/lifetime restrictions; virtual thunks may break a recursive-cycle claim. Ordinary recursive return is the cheaper portable baseline only when bounded stack is not required."
+    },
+    {
+      "ids": "F02.while/do_while/for_counted/for_each/infinite_loop/nested_loops",
+      "finding": "Counted endpoints belong to the chosen test/update; C array foreach is an inspected indexed construction, C++ range-for has a protocol and residual dangling-reference cases. C constant-condition empty loops and C++23 forward-progress rules must not be merged."
+    },
+    {
+      "ids": "F02.break/continue/labeled_exit/loop_value/loop_else/goto/loop_contracts",
+      "finding": "Forward goto after a nest is a documented named-exit construction, not proof of labeled-break syntax. Loop-value and exhaustion-else absences follow the complete scoped forms; locals/helpers/flags are alternatives. C can bypass ordinary initialization; C++ rejects non-vacuous entering jumps and destroys exited locals. CBMC proof annotations require suitable abstraction and a qualified frontend, not merely loop syntax."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "route": "B1, experiments/process-018/core-execution-review.md and experiments/log-cli-001/plan.md",
+      "trigger": "Next real LOG/source control-flow slice before closure.",
+      "baseline": "Retain ANVL's accepted source loop/operator semantics. Compare explicit result/flag plus ordinary loop with a named-exit/helper construction only for a demonstrated consumer need.",
+      "expected_and_faults": "Freeze hand-calculated outputs and side-effect traces for zero/one iteration, continue-before-update, nested switch break, outer exit, skipped RHS and both initialization branches. Include endpoint overflow and malformed admission; do not treat C UB as an expected output oracle.",
+      "measurements": "Semantic agreement, diagnostics and total repair effort; runtime/compile/allocation/stack costs only in a separately authorized matched execution.",
+      "falsifier_and_disposition": "Reject a proposed convenience/lowering if traces or cleanup differ, invalid reads are admitted, or verified consumer work/cost does not improve. No new loop syntax, tail-call policy or initialization semantics approved here."
+    },
+    {
+      "route": "B8, experiments/agent-workflow-closure-001/pilot-results.json; B1 consumer gate",
+      "trigger": "Before claiming better human/agent control-flow repair or admitting proof-tool evidence.",
+      "baseline": "Ordinary compiler warnings and explicit initialized temporaries versus bounded semantic context/structured diagnostics or loop annotations.",
+      "expected_and_faults": "Independent expected valid and invalid tasks; disable/change warnings and optimization, weaken an invariant, remove its decreasing measure, inject a stale version and an invalid musttail lifetime/signature. Distinguish false-positive warning, missed error, unsupported frontend, failed proof and timeout.",
+      "measurements": "Correct accepted tasks, reviewer accuracy, total verified-task time/tokens and tool/proof cost; do not score shorter syntax or warning counts as correctness.",
+      "falsifier_and_disposition": "Reject improvement claims if wrong programs pass, correct tasks regress, or total verified cost rises without consumer benefit. CBMC's documented C++98/03/11 modes cannot authorize a C++23 qualification; existing B8 evidence remains inconclusive until a separate controlled study."
+    }
+  ],
+  "remaining_gaps": [
+    "Final ISO publication text was not inspected; semantic claims remain explicitly draft-scoped. Revisit a disputed clause against the final standard before a portability commitment.",
+    "No installed Clang/GCC target or CBMC release is qualified. Before relying on musttail, pin target/ABI and all recursive edges; before proofs, pin frontend, solver, memory model and flags. CBMC C++23 frontend coverage is unestablished, not absent.",
+    "No completeness guarantee for optional uninitialized warnings, ecosystem-wide dynamic-environment libraries, or every proof/contract tool. Reopen only for a concrete provider/consumer need.",
+    "All proposed ANVL comparisons are unexecuted and leave existing source/backend/application gates unchanged. Other F03-F34 comparator cells and shared authorities are untouched."
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-005.json",
+    "canonicalization": "As baseline: SHA256 of UTF-8 sorted-key compact JSON, ensure_ascii=False, no newline; expand each claim per id excluding ids. Author computed matching canonical strings and SHA256 using .NET in memory.",
+    "c": {
+      "outside_cells": 29,
+      "outside_sha256": "eb094086a9dec179659e90ccf5f72ed6310c19e256eebf8f57d4c4fbdb625387",
+      "old_sources_sha256": "626c5c97729d91cc941c2cf976a87855528338f858a84376eb3d8593dfb87d96",
+      "scoped_after_sha256": "3459708b0755b9e8966647defceadcdd971d369ba871284d3353a26990aef30b",
+      "owner_file_sha256": "e1935523e5016c63244ca7d7556cd9a78dae6cbaf3ff2ba1c0e0a8a93e663210"
+    },
+    "cpp": {
+      "outside_cells": 43,
+      "outside_sha256": "36800c135265348d7c28721ecc45dbbb59315ac0a925a70529bc16d27f94ca9e",
+      "old_sources_sha256": "b0ed91e9aeedc6f94a0dd58dd588517dbcd106a66b09357253ab60634b300ea4",
+      "scoped_after_sha256": "c4b8ce24871da6680534f0ae3d627a88620d83360c827408b92ebd6ed48e707a",
+      "owner_file_sha256": "a802e1d2e0ca262fa65339424161a301b79ee98c3a692c67f5163d7d953b1fec"
+    },
+    "author_checks": "Both outside-cell hashes and original source-array hashes match the pre-edit baseline; JSON parsed and each subject has 28 selected IDs. These are preservation/count checks, not source acceptance. Coordinator owns structural tests, generator and shared ledger."
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 16:07:27 UTC",
+    "content_freeze_clock_utc": "2026-10-03 16:19:03 UTC",
+    "elapsed_seconds_to_content_freeze": 696,
+    "timing_scope": "Wall time from first clock through source inspection, owner edits, author preservation checks and receipt preparation; excludes subsequent peer review/integration and final receipt write.",
+    "tool_cost": null,
+    "token_cost": null,
+    "execution_seconds": 0,
+    "validation_scope": "Read-only JSON/count/hash checks only; no language/test/probe/benchmark execution."
+  }
+}

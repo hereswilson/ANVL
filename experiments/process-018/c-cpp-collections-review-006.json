@@ -1,0 +1,363 @@
+{
+  "schema": "anvl-comparative-research-receipt/1",
+  "checkpoint": "006",
+  "packet": "c-cpp-collections",
+  "status": "frozen_author_proposal_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "ids": [
+      "F03.records",
+      "F03.tuples",
+      "F03.variants",
+      "F03.enums",
+      "F03.destructuring",
+      "F03.pattern_matching",
+      "F03.exhaustiveness",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F03.view_patterns",
+      "F04.fixed_array",
+      "F04.dynamic_array",
+      "F04.slice",
+      "F04.multidimensional_array",
+      "F04.singly_linked_list",
+      "F04.doubly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.hash_map",
+      "F04.ordered_map",
+      "F04.set",
+      "F04.deque",
+      "F04.priority_queue",
+      "F04.bounds_checking",
+      "F04.iterator_invalidation",
+      "F04.array_repetition",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_key",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ],
+    "pairs": 80,
+    "inherited_pairs": 17,
+    "newly_reviewed_pairs": 63,
+    "new_non_unknown_pairs": 59,
+    "new_investigated_unknown_pairs": 4,
+    "classified_pairs": 76,
+    "explicit_unknown_pairs": 4
+  },
+  "timing": {
+    "started_utc": "2026-10-03 16:35:30 UTC",
+    "research_and_owner_validation_ended_utc": "2026-10-03 16:51:05 UTC",
+    "elapsed_seconds": 935,
+    "basis": "Live UTC clock; receipt emission follows this end capture. No compiler/runtime/probe/benchmark execution or time estimate."
+  },
+  "method": "Exact question-by-question notes, including all 17 inherited cells, checked against grouped primary-source inspections. Fixed draft semantics distinguish ISO publication identity, rolling providers, historical mechanisms and installed qualification. No one-search-per-cell threshold or absence inferred from failed retrieval.",
+  "owners": {
+    "c": {
+      "path": "research/language-matrix/details/c.json",
+      "before_sha256": "e1935523e5016c63244ca7d7556cd9a78dae6cbaf3ff2ba1c0e0a8a93e663210",
+      "after_sha256": "706ae6cac6c50c81b5f305bc5809dbfcbb7184507da6b6588a423793f6eaa2c7",
+      "inherited_ids": [
+        "F03.records",
+        "F03.enums",
+        "F03.recursive_data",
+        "F03.variants",
+        "F04.fixed_array",
+        "F04.multidimensional_array",
+        "F04.bounds_checking",
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list"
+      ],
+      "counts": {
+        "scoped": 40,
+        "outside": 48,
+        "old_sources": 7,
+        "new_sources": 25
+      },
+      "hashes": {
+        "outside_cells": "fc5c4ca5dfd350489e0c1491fa4f4f53676a97cbe0a5c7e4fe8add0294a6804d",
+        "old_sources": "d5ec03181db7c8e85b1bbaaa8ab06f6b68a79a20cd83daa4aa85a1e3eef2fd08"
+      },
+      "support_counts": {
+        "language": 6,
+        "third_party": 16,
+        "partial": 3,
+        "constructible": 3,
+        "tooling": 2,
+        "absent": 3,
+        "platform_api": 1,
+        "unknown": 4,
+        "standard_library": 2
+      },
+      "source_ids_used": [
+        "D1",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D2",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D8",
+        "D9",
+        "S6"
+      ]
+    },
+    "cpp": {
+      "path": "research/language-matrix/details/cpp.json",
+      "before_sha256": "a802e1d2e0ca262fa65339424161a301b79ee98c3a692c67f5163d7d953b1fec",
+      "after_sha256": "e36dddbade15862b33fd3c2b456638b3c1b8da0bc71e3e11c60cde93cdd8ac5c",
+      "inherited_ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array",
+        "F04.iterator_invalidation",
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.deque",
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "counts": {
+        "scoped": 40,
+        "outside": 63,
+        "old_sources": 12,
+        "new_sources": 7
+      },
+      "hashes": {
+        "outside_cells": "a649572e1e4c60579f0b779b28901be8e4d0ea58d773e0e0b691506609ee0f0e",
+        "old_sources": "d1ec4d84ac0bc93bb33e32d707019d752472c6ca13b9097d0ba75180846d90e1"
+      },
+      "support_counts": {
+        "language": 5,
+        "standard_library": 28,
+        "third_party": 5,
+        "partial": 2
+      },
+      "source_ids_used": [
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19"
+      ]
+    }
+  },
+  "inspections": {
+    "primary_source_entries_used": 35,
+    "new_detail_source_entries": 32,
+    "existing_entries_reused_without_modification": 3,
+    "c": {
+      "ids": [
+        "D1",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D2",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D8",
+        "D9",
+        "S6"
+      ],
+      "count": 28,
+      "fixed_core": "Reused S6 N3096: fresh 6.5.2.1/6.5.2.3, 6.5.6, 6.5.16.1, 6.7.2.1/6.7.2.2, 6.7.6.2, 6.8.4 and 7.24.5; structure/union tag example, products, array extent/bounds, selection grammar, comparator/search/sort contracts.",
+      "providers": "GLib tuple/data structures and API-level methods (2.89.x/2.90.0 generated views), GCC 15.2 enum diagnostics/range initialization, GNU libc manual strategy and record-key construction, Linux kernel embedded links. D1/D2 freshly revisited; old source objects untouched."
+    },
+    "cpp": {
+      "ids": [
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19"
+      ],
+      "count": 7,
+      "fixed_core": "D13 N4950 C++23 clauses named in source entry; products/visit, container requirements and concrete operations, borrowed spans/mdspan, sequential sorting/search/partition/selection/dedup and complexity/failure boundaries. Rolling eel.is clauses were discovery/cross-check routes, not evidence of later C++26 support.",
+      "providers": "GCC 15.2 libstdc++ doubly linked representation and rolling forward_list implementation; rolling Boost.Intrusive usage, immer site labelled 0.0.0, Mach7 GPCE 2013 C++11 paper and owner README. No installed release qualification."
+    },
+    "count_definition": "35 source entries/URLs actually relied on by scoped claims, including sources supporting investigated unknowns; not a count of all search results, PDF pages or exploratory opens. Repeated fixed-draft inspections count once.",
+    "skill": "PDF skill read before fixed-draft/paper inspection; browser PDF text inspected. No claim of full-PDF reading, rendered-layout verification, compiler audit or dependency execution."
+  },
+  "findings_and_routes": [
+    {
+      "group": "F03 products/patterns",
+      "contrast": "C manual tagged union/guard construction and optional enum warnings versus C++ variant visitation and historical Mach7 computed patterns. Product copy does not imply deep copy, checked discrimination, guard coverage or safe wire layout.",
+      "route": "Existing B1/B4/B8 and LOG source/schema consumer, before any new pattern or public type interface.",
+      "falsifier": "Freeze literal nested payload cases, invalid tags and a new alternative; compare explicit dispatch/records against the proposed abstraction. Reject if a missing case passes unnoticed, private representation must leak, or the independently expected selected branch/bindings differ. Measure compiler work, diagnostics and total verified edit cost, not syntax size."
+    },
+    {
+      "group": "F04 representations/lifetime",
+      "contrast": "Contiguous growable buffers, retained immutable byte subviews, borrowed spans, owning list nodes and intrusive hooks have different invalidation/retention. Persistent immer updates preserve versions but may allocate; GLib sequence mutability is not persistence.",
+      "route": "Existing B2/B5/B7 with LOG bounded transform/frequency-map or snapshot consumer; no container adoption here.",
+      "falsifier": "Compare fixed buffer/streaming baseline with selected container on the same independently specified records. Growth, erased-node use, escaped view, equal-hash keys, out-of-range input and exhausted allocator are negative controls; reject wrong bytes, dangling access, double release or hidden process termination. Record allocation/retention and peak memory before speed claims."
+    },
+    {
+      "group": "F04 algorithms/cost/failure",
+      "contrast": "C qsort's equal-order and resource latitude differs from GLib stable sort/fatal OOM and C++ comparison/projection bounds. Standard complexity bounds are not auxiliary-allocation or rollback guarantees. First match, any duplicate, insertion boundary, adjacent unique and global last-wins set are distinct results.",
+      "route": "Existing B2/B6/B10 and LOG ordering/aggregation consumer; B8 owns accurate diagnostic/AI interpretation. Activate only before the relevant API freeze.",
+      "falsifier": "Freeze empty/all-equal/duplicate/NaN data, original occurrence identities, lower/upper absent keys, nth/top-k ranks and callback counters. Compare stable full sort, partial selection and keyed-copy alternatives against literal expected order and survivor identity. Inject throwing callbacks/allocation failure and observe exact mutated state; reject a claimed once-only key extraction, zero allocation or rollback that the trace refutes."
+    }
+  ],
+  "contrary_evidence": [
+    "N3096 qsort has no required quicksort algorithm, complexity or space bound; GNU libc attempts merge-sort allocation and falls back.",
+    "GLib generic guide's historical quicksort wording does not override the specific g_array_sort stable-since-2.32 guarantee.",
+    "GLib g_try allocation helpers do not make ordinary container allocation failure recoverable; default allocation terminates.",
+    "C++ structured bindings may bind a copy, span borrows without keeping storage alive, and vector invalidation differs from deque/list/unordered containers.",
+    "Mach7 library dispatch/guards/views and immer persistent examples do not establish current compiler compatibility, exhaustive binding checks or measured costs.",
+    "C++ partition_copy uses caller outputs; its note deliberately does not infer a separate stability guarantee from the copy name alone."
+  ],
+  "remaining_gaps": [
+    {
+      "language": "c",
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "attempts": "N3096 array/library inventory plus GLib data-structures, GSequence and GBytes contracts.",
+      "consequence": "Immutable bytes and mutable tree do not establish persistent arbitrary sequence updates.",
+      "next": "Select and inspect a concrete C persistent-container provider with sharing/reclamation and allocator policy for an actual snapshot consumer."
+    },
+    {
+      "language": "c",
+      "ids": [
+        "F04.sort_copy",
+        "F04.selection"
+      ],
+      "attempts": "N3096 qsort/bsearch and GLib Array/Sequence API contracts, then official GNU GSL HTML sorting chapter and PDF/manual-source alternative; full GSL text inaccessible, indexed snippets not treated as qualification.",
+      "attempted_urls": [
+        "https://www.gnu.org/software/gsl/doc/html/sort.html",
+        "https://www.gnu.org/software/gsl/doc/latex/gsl-ref.pdf"
+      ],
+      "consequence": "Sorted-copy allocation/failure and top-k complexity/invalid-k contracts remain unknown, not absent.",
+      "next": "Obtain a readable pinned GSL manual or documented copy-then-sort provider construction; inspect all failure and aliasing conditions before promotion."
+    },
+    {
+      "language": "c",
+      "ids": [
+        "F04.partition"
+      ],
+      "attempts": "N3096 sorting/search inventory plus GLib Array/Sequence filtering/removal listings.",
+      "consequence": "No qualified operation partitions both groups with a stability/allocation contract.",
+      "next": "Inspect a named implementation or documented two-output construction when LOG needs predicate partition."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "attempts": "Mach7 owner README and 2013 paper's pattern algebra; raw guard/combinator file retrieval failed.",
+      "consequence": "Disjunction established, exact identical-binding-set/failed-branch rollback contract not established; partial classification retained.",
+      "next": "Inspect pinned combinator source/documentation before offering language-like binding guarantees."
+    },
+    {
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "ids": [
+        "F04.unstable_sort",
+        "F04.binary_search"
+      ],
+      "consequence": "C's portable resource/search bound remains partial; C++ comparison bounds and iterator movement are separate. Unspecified bounds are not silently filled by common implementations.",
+      "next": "Pin an implementation and consumer workload before resource budgets, independently of semantic API availability."
+    },
+    {
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "consequence": "Final purchased ISO text, installed libraries/toolchains, security review, all provider ABIs, general exception/allocator fault outcomes and current Mach7 compatibility remain unqualified.",
+      "next": "Existing B7/B9/B10 provider/target gates; not required to claim only the documented mechanism."
+    }
+  ],
+  "source_failures_and_bounded_reassessment": "GSL official HTML/PDF/manual-source and GNU C manual alternatives had retrieval failures; stopped rather than crawling indefinitely. Fixed N3096 supplies C semantics. Pinned Boost 1.89 usage failed; accessible latest usage is labelled rolling. Mach7 raw guard/combinator routes failed; owner paper/README establish only their inspected historical mechanisms. No missing page converted to absence.",
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-006.json",
+    "baseline_sha256": "25aee292dcf5b7ee65bb79db9a49517ad1be2101419d1aea8e5be253b729c5e0",
+    "canonicalization": "SHA256 of UTF-8 json.dumps(value, sort_keys=True, separators=(comma,colon), ensure_ascii=False), no trailing newline. Expanded claim maps copy every property except ids under each individual id.",
+    "outside_pairs_preserved": 111,
+    "old_source_objects_preserved": 19,
+    "result": "Canonical expanded outside cells and ordered old-source arrays match pre-edit baseline independently of JSON formatting; only assigned owners and this receipt written."
+  },
+  "input_hashes": {
+    "subfeatures_json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme_md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "records_c_json": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+    "records_cpp_json": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501",
+    "campaign_method_hash_observed_164825": "18930cf1a942c4a7416e8fe7604ace95fde0432cfb008422cc6a9477774a1c96",
+    "campaign_hash_at_preservation_check": "aa9a429321f420dab53a40f304a607407547859a78e6fa07a3449cd4562aa445",
+    "campaign_note": "Coordinator-owned shared document changed during this parallel packet; recorded both observed hashes, did not overwrite it."
+  },
+  "validation": "Read-only JSON parse, exact-ID set/duplicate check: 40 distinct questions per language and zero discrepancies. Canonical preservation hashes replayed; git diff --check clean. No repository generator, test, compiler, runtime or benchmark run.",
+  "peer_requested_correction": {
+    "id": "cpp:F04.intrusive_list",
+    "started_utc": "2026-10-03 16:56:50 UTC",
+    "claim_and_preservation_check_ended_utc": "2026-10-03 16:57:31 UTC",
+    "elapsed_seconds": 41,
+    "basis": "Observed correction interval; receipt emission follows. Separate from the initial author research interval and intervening independent Java/C# review.",
+    "change": "Narrowed the dangling-lifetime warning to the documented default safe_link/non-auto-unlink mode and distinguished configured assertions from automatic removal. Support label and provider qualification unchanged; no adoption decision.",
+    "inspected": [
+      "D14 usage guide: link_mode defaults and Object lifetime example",
+      "https://www.boost.org/doc/libs/latest/doc/html/intrusive/safe_hook.html: default safe_link destructor assertion and configurable BOOST_ASSERT",
+      "https://www.boost.org/doc/libs/latest/doc/html/intrusive/auto_unlink_hooks.html: destructor removal, non-constant-time-size requirement and absence of synchronization"
+    ],
+    "contrary_evidence": "auto_unlink hooks remove their node on destruction; applying the original unqualified dangling warning to that mode was incorrect. The exception does not confer ownership or synchronization.",
+    "scope": "Only the scoped C++ note and this receipt changed. No source object changed; claim-used source count remains35, with two additional linked Boost pages inspected for this correction.",
+    "preservation": "All four original baseline006 canonical digests replay-match:111 outside cells and19 old source objects. Exact question/support counts unchanged; diff whitespace check clean.",
+    "review": "Author correction remains pending independent reviewer recheck; author cannot accept it."
+  },
+  "acceptance": "Author cannot accept this packet. Independent peer must review all exact pairs, risk-sample primary claims and replay preservation/file hashes. No shared ledger, authority, adoption or execution state changed."
+}

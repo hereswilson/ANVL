@@ -1,0 +1,54 @@
+{
+  "status":"corpus_run_complete_acceptance_incomplete",
+  "date_utc":"2026-10-05",
+  "plan":"experiments/log-cli-001/live-cli/acceptance-cli-batch.json",
+  "requirement":"LOG005 real command acceptance/hostile fixtures and plan's existing oracle-corpus obligation",
+  "method":"Reused existing hand-written acceptance methods and independent stdlib oracle; observed analyze/render without changing their results, restored globals, froze all expected vectors before launching ANVL, and deduplicated exact data/options/rendering triples with originating methods retained. No second manually copied corpus, new framework or production change. This is validation-first evidence of existing code, not a claimed new production TDD cycle.",
+  "coverage":{
+    "baseline_methods_passed":25,
+    "methods_contributing_cli_vectors":23,
+    "unique_cli_vectors":80,
+    "passed":79,
+    "failed":1,
+    "table_vectors":1,
+    "excluded":"Three counter_max calls, one Python-boolean option-type call and the deliberately mutated-oracle method. These are model/fault seams, not production CLI behavior; no pass or native numeric-overflow claim. Exact exclusions are in acceptance-summary.json.",
+    "scope":"CLI-representable vectors collected from test_oracle.py: numeric tokens, decoded duplicate keys, Unicode/syntax/required-field precedence, validation before filtering, framing, exact/reduced limits, grouping/order and escaped human output. Not all possible inputs or all full-ceiling/hostile stream workloads. Whole-input Python fixtures establish no streaming memory bound."
+  },
+  "failure":{
+    "vector":"acceptance-003",
+    "origin":"test_oracle.OracleAcceptance.test_decoded_group_identity_has_literal_output_without_normalization",
+    "input_bytes":361,
+    "records":7,
+    "expected":"Exit0 with four correctly grouped/sorted services, preserving distinct Unicode normalizations and escaped backslash identity.",
+    "actual":"Exit125 with empty stdout/stderr. This remains failed acceptance; input/expected output were not weakened.",
+    "same_budget_worker_diagnosis":{
+      "state":"stopped","limit":"ValueElements","already_charged_elements":255975477,
+      "already_charged_value_bytes":259808318,"transitions":235120,
+      "host_attempts":2,"host_responses":2,"dispatched_calls":2,
+      "stdout_flushed":false,"validated_return":null,
+      "adapter_failure":null,"boundary_failure":null,
+      "native_result":"exit-code","deadline_exceeded":false,"reaped":true,
+      "cgroup_peak_bytes":339898368,"supervisor_elapsed_ms":2645
+    },
+    "interpretation":"The next charged operation cannot fit the unchanged256M-element work allowance; counters are already-consumed work, not an overspent cap. Native evidence identifies a logical-work stop, not OOM, deadline or diagnosed Unicode misgrouping. It does not prove Unicode output would be correct if allowed to finish. Capacity depends on record content, not only count; the earlier16-record failure is not the first useful workload affected. Single diagnostic memory/time observations are not statistical performance qualification."
+  },
+  "evidence":{
+    "directory":"target/log-acceptance-cli/corpus",
+    "command":"wsl -d Ubuntu -- python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence target/log-acceptance-cli/corpus --case launcher-acceptance-corpus",
+    "harness_exit":1,
+    "harness_cases_passed":0,"harness_cases_failed":1,
+    "results_sha256":"b18f6cc3ab38057640774c1956e7d2b0f91d490df28981c30e18467b1a0162c7",
+    "corpus_sha256":"d880751b8ad8f705b538f6bb93d09c4baaa885c813180b02d6141a9a5157bd60",
+    "summary_sha256":"809c74e1d183c679efcca135cee35b5659247a62b0cc6e86a9da0cf28bd00cbb",
+    "archived_input_bindings_verified":376,
+    "actual_cli_output_stream_hashes_verified":160,
+    "acceptance_cli_sha256":"81739cfe79974f956407b0eac841a01b5fc9ba38c9fbef10711089a433fe50e0",
+    "worker_tests_sha256":"c992e08e8dd33589d682716f70c4242c72796449401c94b38df01f50a054fe8a",
+    "worker_sha256":"96c777ece95d8bc1a595e3b614e441d3c5d0681cb76a3ba8950d74daa6b127d3",
+    "limits":"Original compiler/runtime/native diagnostic limits; no rebuild or instrumentation. Actual CLI80 runs plus exactly one worker diagnostic replay of the mismatch. Local target snapshots are not embedded or independently certified. Use a fresh evidence directory for a warranted rerun."
+  },
+  "review":"Existing separate read-only reviewer checked collector independence, restoration, exclusions, deduplication and failure accounting. It found an evidence-retention gap before execution: diagnostic failure or timeout could lose the current CLI outcome. Corrected runner freezes all expected vectors first, persists actual result before diagnosis, retains errors/partial timeout output and stops on uncertain execution/cleanup instead of continuing. Those exceptional harness branches were reviewed, not independently fault-injected. Requested routing Astra/high; actual model/effort metadata unavailable. Root reconciled terminal result, input snapshots and streams.",
+  "research":"No new language/application decision: reused the accepted Decision0046, plan baseline and its independent acceptance expectations. No duplicate literature search. New evidence strengthens the already identified logical-work/capacity blocker.",
+  "next":"Prioritize the blocked resource/performance path over accumulating more small passing fixtures. Keep failed361-byte/seven-record fixture alongside16-record workload as mandatory reruns after any approved profile/implementation change. Paired stage profiling and Windows native-query integration still require their separate pending permissions. Reuse79 passing vectors unless affected inputs change; final frozen qualification still requires the whole applicable corpus and original full gates.",
+  "limits":"No corpus acceptance closure, stable-profile/default/accounting change, Windows worker coverage, SSA/portable promotion, native overflow proof, full-ceiling/large-stream memory proof or LOG005 completion. Current A1/P03/build-empty/full-repository gates remain open. No commit/push/release."
+}

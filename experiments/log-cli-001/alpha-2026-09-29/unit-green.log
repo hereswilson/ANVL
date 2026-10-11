@@ -1,0 +1,18 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.53s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 11 tests
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+test invalid_shift_count_keeps_left_to_right_side_effects ... ok
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ok
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce
+test shifts_execute_fixed_width_bits_with_mixed_count_types ... ok
+test successful_preparation_enters_callee ... ok
+test unit_calls_keep_ordered_updates_and_stop_after_panic ... ok
+test unit_results_preserve_empty_statement_and_branch_bodies ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.22s

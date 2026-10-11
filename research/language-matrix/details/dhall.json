@@ -1,0 +1,395 @@
+{
+  "id": "dhall",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Dhall standard/tutorial and Haskell integration docs, retrieved 2026-10-03; implementation parity unqualified.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "sources": [],
+  "claims": [
+{"ids":["F32.repl","F33.interpreter"],"support":"tooling","note":"Haskell implementation supplies an evaluator/REPL; no performance qualification.","sources":["S8"]},
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Typed LET/lambda/IF expressions compose lexically scoped immutable values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.recursion"
+      ],
+      "support": "absent",
+      "note": "Core excludes assignment and unrestricted recursive definitions; total folds remain available.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.infinite_loop"
+      ],
+      "support": "absent",
+      "note": "Unrestricted statement loops are not part of the total configuration calculus.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "partial",
+      "note": "List/fold performs finite traversal rather than source FOR statements.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.variants",
+        "F03.enums",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Records/unions and merge/completion operators encode immutable structured configuration.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "MERGE handles union alternatives through records of handlers, not general nested patterns.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "partial",
+      "note": "Lists are immutable values; concrete storage-sharing representation is not established here.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.interpolation"
+      ],
+      "support": "language",
+      "note": "Text literals/interpolation form typed text; normalization policy is separate.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "partial",
+      "note": "Rolling standard describes Bytes; not guaranteed across every released interpreter.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.binary_float"
+      ],
+      "support": "partial",
+      "note": "Natural/Integer and Double are specified numeric domains; machine resources remain finite.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Typed lambda expressions are first-class and support curried application.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators"
+      ],
+      "support": "absent",
+      "note": "No effectful suspended YIELD protocol exists in the reviewed pure calculus.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments"
+      ],
+      "support": "partial",
+      "note": "Record completion fills schema defaults; not an ordinary optional call-parameter list.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "absent",
+      "note": "Core data model uses functions/records rather than mutable class instances.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "Records and functions compose configuration values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance"
+      ],
+      "support": "absent",
+      "note": "Record merge/completion is not class implementation inheritance.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "Explicit type abstraction parameterizes typed functions and containers.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing",
+        "F16.nullability",
+        "F23.option"
+      ],
+      "support": "language",
+      "note": "Structural records/unions and Optional make absence explicit.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F17.type_level_functions"
+      ],
+      "support": "partial",
+      "note": "Type abstraction is available without unrestricted dependent theorem proving.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F17.termination_checking",
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Well-typed pure evaluation terminates; enormous finite computations can still exhaust resources.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules"
+      ],
+      "support": "partial",
+      "note": "Imports return expressions; lexical composition differs from opaque separately compiled modules.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F22.raw_pointers",
+        "F25.structured_tasks",
+        "F26.threads",
+        "F27.supervision"
+      ],
+      "support": "not_applicable",
+      "note": "Application resource/thread/supervision operations belong to the embedding host, not Dhall configuration values.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "The Haskell interpreter uses its GHC-managed heap; other implementations differ.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "constructible",
+      "note": "Union alternatives model success/failure data; not host exception catching.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "Checked configuration schemas constrain shape, not application correctness.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Import restrictions/CORS limit retrieval authority; not object-capability application execution.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "support": "partial",
+      "note": "Normalization computes configuration before host use, not unrestricted executable compiler hooks.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "not_applicable",
+      "note": "Configuration values do not expose a mutable runtime object meta-protocol.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.http",
+        "F30.configuration"
+      ],
+      "support": "partial",
+      "note": "Imports read permitted file/HTTP/environment data; not general network/file mutation APIs.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.json"
+      ],
+      "support": "tooling",
+      "note": "Export tools translate checked values to JSON/YAML; host semantics remain separate.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity",
+        "F31.reproducible_build"
+      ],
+      "support": "partial",
+      "note": "Normalized semantic hashes pin imported expressions; full host build reproducibility is separate.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "partial",
+      "note": "Hashed imports organize dependencies; not a general version solver.",
+      "sources": [
+        "S2",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server"
+      ],
+      "support": "tooling",
+      "note": "Haskell implementation provides LSP/export tooling; exact editor behavior untested.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "Native bindings can call functions; JSON exporters preserve data, not higher-order behavior.",
+      "sources": [
+        "S10"
+      ]
+    }
+  ]
+}

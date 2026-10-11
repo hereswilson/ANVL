@@ -50,7 +50,7 @@ try {
     $first = Join-Path $runRoot 'first'
     $second = Join-Path $runRoot 'second'
     foreach ($output in @($first, $second)) {
-        & $producer build examples/m2-arithmetic.anvl $output
+        & $producer build examples/m2-arithmetic.anvl $output --admission-budget '100000,10000,128'
         if ($LASTEXITCODE -ne 0) { throw 'Actual artifact build failed.' }
         $inputs = [ordered]@{}
         foreach ($role in @('source','semantic_graph','core_ssa','target','profile','interface','dependency_lock','compiler_configuration','environment','debug','provenance','producer','payload')) { $inputs[$role] = [IO.File]::ReadAllBytes((Join-Path $output $role)) }
@@ -63,11 +63,11 @@ try {
         if ((Get-FileHash -LiteralPath $file.FullName).Hash -cne (Get-FileHash -LiteralPath (Join-Path $second $file.Name)).Hash) { throw "Nondeterministic artifact role: $($file.Name)" }
     }
     $before = (Get-FileHash -LiteralPath (Join-Path $first 'manifest.json')).Hash
-    & $producer build examples/m2-arithmetic.anvl $first 2>&1 | Out-String | Write-Host
+    & $producer build examples/m2-arithmetic.anvl $first --admission-budget '100000,10000,128' 2>&1 | Out-String | Write-Host
     if ($LASTEXITCODE -eq 0 -or (Get-FileHash -LiteralPath (Join-Path $first 'manifest.json')).Hash -cne $before) { throw 'Existing artifact was overwritten.' }
-    & $producer observe examples/m2-arithmetic.anvl 42
+    & $producer observe examples/m2-arithmetic.anvl 42 --admission-budget '100000,10000,128'
     if ($LASTEXITCODE -ne 0) { throw 'Complete observation comparison failed.' }
-    & $producer observe examples/m2-arithmetic.anvl 41 2>&1 | Out-String | Write-Host
+    & $producer observe examples/m2-arithmetic.anvl 41 --admission-budget '100000,10000,128' 2>&1 | Out-String | Write-Host
     if ($LASTEXITCODE -eq 0) { throw 'Forged observation was accepted.' }
     Write-Host "M2-002 passed: target/emitter tests, 102 source engine cases, 327680 V8 arithmetic comparisons, deterministic actual bindings, overwrite/forgery controls. Linux runtime: $LinuxRuntime"
     Write-Host "Retained local artifacts: $runRoot"

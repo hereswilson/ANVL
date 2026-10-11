@@ -1,0 +1,338 @@
+{
+  "id": "wuffs",
+  "name": "Wuffs",
+  "version_scope": "Current official repository docs; stable library v0.3 noted by project, not a pinned compiler revision.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Project rationale and limits",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/README.md",
+      "inspected": "Library/language distinction, C generation, restricted power, bugs and API stability warnings.",
+      "limits": "Project safety/performance claims are not independently reproduced."
+    },
+    {
+      "id": "S2",
+      "title": "Language guide",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/wuffs-the-language.md",
+      "inspected": "Structs, method-only functions, named args, arrays/slices, effects, loops and formatting.",
+      "limits": "Compact guide; not a complete formal specification."
+    },
+    {
+      "id": "S3",
+      "title": "Hermeticity",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/hermeticity.md",
+      "inspected": "No ambient system calls, allocation, mutable globals, callbacks or unbounded recursion.",
+      "limits": "Source restriction is not an OS sandbox for a host application."
+    },
+    {
+      "id": "S4",
+      "title": "Coroutines",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/coroutines.md",
+      "inspected": "Suspension/resumption, receiver state, no recursive coroutines and fact invalidation.",
+      "limits": "Buffer streaming, not a general task scheduler."
+    },
+    {
+      "id": "S5",
+      "title": "Facts",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/facts.md",
+      "inspected": "Bounds/null facts, mutation invalidation, join intersection and loop invariants.",
+      "limits": "Explicit TODO for exact invalidation rules prevents proof-completeness claims."
+    },
+    {
+      "id": "S6",
+      "title": "Memory safety",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/note/memory-safety.md",
+      "inspected": "Caller-owned buffers, no saved dynamic pointers, allocation-free APIs and thread boundary.",
+      "limits": "Unsafe host makes whole application unsafe; partial initialization exists."
+    },
+    {
+      "id": "S7",
+      "title": "Library guide",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/wuffs-the-library.md",
+      "inspected": "Generated codec APIs versus hand-written convenience helpers.",
+      "limits": "Helper code does not automatically inherit language guarantees."
+    },
+    {
+      "id": "S8",
+      "title": "Image decoder API",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/doc/std/image-decoders.md",
+      "inspected": "Common decoder protocol, coroutine call ordering, error-disabled state and reinitialization/stream rewind.",
+      "limits": "Current documentation, not a replay of every format."
+    },
+    {
+      "id": "S9",
+      "title": "GIF decoder interface implementation",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/std/gif/decode_gif.wuffs",
+      "inspected": "Source declaration implements base.image_decoder and checked state/field declarations.",
+      "limits": "Selected source sections, not a whole decoder audit."
+    },
+    {
+      "id": "S10",
+      "title": "Stable v0.3 C interface dispatch",
+      "url": "https://raw.githubusercontent.com/google/wuffs/main/release/c/wuffs-v0.3.c",
+      "inspected": "Decoder vtable fields/initialization and image_decoder decode_image_config dispatch through function pointers.",
+      "limits": "Inspected named generated-code regions only, not all 46,000 lines or compilation. Stable C ABI and rolling Wuffs source are separate snapshots."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, arithmetic and conditions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Labeled loops, break/continue and return.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structs/statuses; algebraic variants unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Fixed arrays/slices; dynamic allocation excluded.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Byte processing; no general String type.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Bounded unsigned arithmetic/refinements; broad numerics excluded.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F07": {
+      "support": "absent",
+      "note": "No user callbacks; functions are methods.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Buffer coroutines, not value generators.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Required named arguments; defaults/varargs unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Public/private structs; construction host-oriented.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Methods; extension/property families unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Built-in interfaces such as base.image_decoder have source implementations; a general user-defined constrained-generic/trait system is not established.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Generated library exposes decoder-interface vtable dispatch. This coexists with the ban on arbitrary user-supplied callbacks; it is not an open plugin/FFI system.",
+      "sources": [
+        "S3",
+        "S9",
+        "S10"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Class inheritance absent from documented struct language.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "unknown",
+      "note": "General user generics not established.",
+      "sources": []
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nullable pointers with checked facts.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Refinements/facts, explicitly not dependent types.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Packages and public/private declarations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Caller-owned/callee-borrowed dynamic memory.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F20": {
+      "support": "not_applicable",
+      "note": "No source allocation/free; host owns lifecycle.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "absent",
+      "note": "No allocation or retained dynamic-pointer graph.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C ABI output; no source atomics/thread control.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Statuses including suspension/error.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Effects, facts, loop invariants and hermetic restrictions.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Coroutines only; no task scheduler.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Separate objects may run independently; same object unsafe.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "not_applicable",
+      "note": "Durable recovery belongs to embedding host.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Compile-time proof checks; macros unestablished.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "General reflection not established.",
+      "sources": []
+    },
+    "F30": {
+      "support": "absent",
+      "note": "Ambient service I/O forbidden; host supplies buffers.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Generated library distribution; general resolver unreviewed.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Compiler/formatter; whole IDE/REPL not established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "C generation, host toolchain-dependent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Checked agent repair system not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Intentionally restricted language for untrusted-data libraries: remove capabilities that create lifetime and ambient-authority hazards rather than solve every general-purpose problem [S1,S3].",
+    "implementation": "Facts and interval reasoning discharge buffer/numeric checks; loop invariants are explicit, and branch joins retain common facts. C output makes integration possible without shipping a Wuffs compiler to consumers [S1,S5]. Source decoder structs implement built-in interfaces; stable generated C dispatches through named vtables. The callback restriction therefore does not imply absence of all runtime polymorphism [S9,S10].",
+    "strengths": "Caller-owned buffers and resumable codecs make memory/work boundaries inspectable. This is useful evidence for a restricted parser profile, not a universal-language replacement [S4,S6].",
+    "tradeoffs": "No allocation, callbacks or general host I/O changes API shape; parsing often needs multiple host calls. Hand-written convenience helpers and host code enlarge the trusted boundary [S3,S6,S7].",
+    "boundary": "Worked case: a bounds fact about an argument before suspension must not authorize access after resume with a different buffer. Wuffs discards receiver/argument facts across suspension. A bounds-safe decoder can still produce semantically wrong output [S4,S5]. A different decoder call during suspended work causes an error and subsequent calls stay disabled; recovery requires decoder reinitialization and host stream rewind, not merely retry [S8].",
+    "alternatives": "Compare a small checked parser profile, ordinary memory-safe code with runtime checks, and sandboxed host adapters. Restriction reduces proof obligations but does not eliminate compiler bugs [S1,S3].",
+    "anvl_action": "F19/F22/F24/F25 route B5/B6/B7/B10; add Wuffs as the restricted-power comparator within existing parser/weird-machine and authority studies, not a new general runtime commitment [S3,S6]. B4/B7 compare closed interface dispatch against open callbacks separately; restricted source authority can coexist with a useful host-selected provider [S3,S9,S10].",
+    "experiment": "Proposed B7/B10: malformed lengths, integer extrema, split input, changed resume buffers and host allocation failure. Use independent format examples plus lifecycle traces; compare proof effort, throughput and retained bytes [S4,S5,S6]. Add wrong-method-during-suspension and retry-without-rewind histories; B4 compares direct and interface-selected decoding under identical outputs [S8,S10].",
+    "ai_native": "B8/P02 should preserve fact provenance and invalidate edits across mutation/suspension. Compiler-accepted proofs establish only their predicates, not application intent or trust in the compiler [S1,S5].",
+    "open_questions": "Exact fact invalidation contains a documented TODO, and the project acknowledges compiler bugs. No full safety proof, host audit or new execution is claimed; these are established limits rather than silently closed assurance work [S1,S5,S6]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

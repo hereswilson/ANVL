@@ -1,0 +1,318 @@
+{
+  "id": "bend2",
+  "name": "Bend 2",
+  "version_scope": "Rolling bendlang/bend main and Bend 2 guide inspected 2026-10-03; not Bend 1/HVM, not a frozen runtime corpus.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Bend 2 guide",
+      "url": "https://github.com/bendlang/bend/blob/main/guide/GUIDE.md",
+      "inspected": "Entire guide: core, quantities, termination, arrays, laws, IO, parallelism, packages and runtime.",
+      "limits": "Author performance/correctness claims are not independently reproduced; translation explicitly unproved."
+    },
+    {
+      "id": "S2",
+      "title": "Base declarations",
+      "url": "https://github.com/bendlang/bend/blob/main/bend2/base.bend",
+      "inspected": "Data, quantities, Nat/Word/U32/F32, String, Array, Map, opaque handles, IO and initial foreign effect declarations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "BendTT kernel",
+      "url": "https://github.com/bendlang/bend/blob/main/bend2/bendtt.lean",
+      "inspected": "Theory/claims/proof organization; live/dead checking, evaluator, soundness proposition and selected substitution lemmas.",
+      "limits": "Selected source review only; no proof compilation or complete independent proof audit."
+    },
+    {
+      "id": "S4",
+      "title": "BendTT translation",
+      "url": "https://github.com/bendlang/bend/blob/main/bend2/safe.ts",
+      "inspected": "safe_book/pass, out-of-scope dependency propagation, unsafe exclusion and opaque foreign models.",
+      "limits": "Translation fidelity not proved; modeled primitives remain obligations."
+    },
+    {
+      "id": "S5",
+      "title": "CLI verdict",
+      "url": "https://github.com/bendlang/bend/blob/main/bend2/main.ts",
+      "inspected": "check-only/verdict routing, dependency promises, mismatch handling, native output command construction.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Foreign effects notes",
+      "url": "https://github.com/bendlang/bend/blob/main/guide/EFFECTS.md",
+      "inspected": "C/JS ownership, blocking work, handle boundary and ABI compatibility.",
+      "limits": "Explicitly AI-authored pending human review; source-design clue, not independent ABI validation."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "partial",
+      "note": "Typed definitions and arithmetic; conditional choice uses match, no if syntax in inspected guide.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Structurally terminating recursion/tail loops; unsafe bypass lies outside proof verdict.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "ADTs, tuples, dependent pairs and pattern decomposition.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists, unique power-of-two arrays and string-keyed maps/sets; not a general slice family.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Char/String and host UTF-8 operations; full Unicode/regex guarantees unreviewed.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Nat, U32 and F32 with explicit typed operations; no general fixed-width/decimal inventory.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Affine closures and partial application; captured reusable data does not make closures reusable.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Library list transformations via templates; no general generator/lazy sequence claim.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Positional calls and erased/template parameters; named/default forms not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Constructors/composition and opaque host handles, not a class system.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Consistent Type.verb function naming; dots are ordinary name characters, not methods.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Parameterized functions/kinds and explicit operations; no trait-resolution mechanism established.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "First-class closures allow selected behavior; plugin ABI not established.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Inspected complete syntax has ADTs/functions, no inheritance or override construct.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Type/quantity parameters and compile-time specialization; inference intentionally limited.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Either/Maybe and sum types; no structural-narrowing system established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "language",
+      "note": "Dependent functions/pairs, equality types and type-level definitions.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "File modules/import aliases; full visibility abstraction not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Affine ownership, erased/reusable quantities and uniqueness for arrays.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Affine node reclamation documented; dropped foreign-handle cleanup needs host qualification.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Runtime reclamation/reference counting for shared Data; not tracing GC or arbitrary cyclic-data support.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C/JS host adapters and common heap runtime; effects notes explicitly deny ABI stability.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Result/Maybe and IO failure propagation; source declarations distinguish failures from values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Laws/proofs and explicit IO; proof verdict excludes unsafe/foreign dependencies outside Base.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Event-loop computations, fork/join and timeouts; timeout loser is not cancelled.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Channels plus CPU/GPU fork-join; JS target sequential.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No fresh evidence for supervision/restart or distributed recovery contracts.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Erasure and closed syntax templates; specialization can multiply emitted code.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "API/type queries and proof-goal inspection; no broad runtime reflection claim.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "File/socket/process/time/graphics/audio effects; not complete database/crypto coverage.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Content-hash and named packages; publishing is public/permanent and license-sensitive.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Bundled guide/Base queries, typed goals and two-checker verdict diagnostics.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "tooling",
+      "note": "C/native and JS targets, GPU compilation; backend preservation not implied by kernel theorem.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "tooling",
+      "note": "Human-owned laws and generated proofs plus goal feedback; no universal bug-free-agent guarantee.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "Bend 2 combines dependent propositions, affine quantities and a small expression/pattern language. Its live/dead distinction bounds a type theory allowing Type : Type; this is not conventional Lean transplanted wholesale. [S2][S3]",
+    "implementation": "The bridge translates checked books to BendTT, propagates out-of-scope dependencies and rejects unsafe reliance; the CLI distinguishes checker disagreement. The emitted C/JS runtime is a separate assurance layer. Foreign adapters expose internals and rebuilding is required. [S4][S5][S6]",
+    "strengths": "Explicit data/proof quantities, small Base vocabulary and separate law/proof ownership make obligations inspectable. Kernel claims are tied to concrete checker structures rather than theorem counts alone. [S2][S3]",
+    "tradeoffs": "Restricted matching/recursion, affine closures and limited inference increase source burden. Parallel scheduling favors balanced work; dense sharing costs atomics. These costs must be measured for the actual workload, not inferred from the project's performance claims. [S1]",
+    "boundary": "A sorting law that requires only ordered output admits an empty result. Even a strong law needs its referenced definitions protected, correct translation and backend correspondence. Native foreign resources and effects remain outside the pure kernel guarantee. [S3][S4][S6]",
+    "alternatives": "For B10 compare independent property/literal-oracle testing with a small implementation-linked certified checker and supported Rust-to-Lean translation. For B5 compare explicit fork/join against the unchanged sequential baseline before any GPU redesign. [S3][S6]",
+    "anvl_action": "Keep existing B6/B8/B10 F24/F34 law/evidence work and B5 F19/F25/F26 ownership/parallel experiments. Any expansion of Decision 0037 requires its existing amendment gate; do not replace ANVL theory or mandate user proofs from this review. [S3][S4]",
+    "experiment": "Pending: freeze statement and dependency closure, mutate implementation, weaken referenced law, corrupt translation, supply unsupported foreign term and stale checker evidence. Classify rejection reasons independently, compare unique defect detection and total proof/repair cost. Historical finite ANVL Lean runs are not Bend execution or production correctness. [S3][S4][S5]",
+    "ai_native": "Precise goals and separately owned requirements can constrain agents, but the author claim of bug-free generated programs exceeds the modeled guarantee. Treat AI-written effect guidance as untrusted documentation until confirmed against implementation. [S4][S6]",
+    "open_questions": "Pin the rolling compiler/kernel/backend and replay proofs before assurance comparison. Native cleanup, host ownership transfer and cancellation deserve adversarial qualification; full theory papers and compiler preservation remain beyond this documentary pass. [S3][S6]"
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

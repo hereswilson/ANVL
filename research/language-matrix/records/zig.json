@@ -1,0 +1,311 @@
+{
+  "id": "zig",
+  "name": "Zig",
+  "version_scope": "Pinned language reference 0.15.2; rolling overview/build documentation used only for design. Not a latest-release recommendation.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Zig 0.15.2 reference",
+      "url": "https://ziglang.org/documentation/0.15.2/",
+      "inspected": "Types, control, errors, comptime, defer, lifetime/ownership, safety modes and C translation.",
+      "limits": "Selected sections; async remnants do not establish delivered support."
+    },
+    {
+      "id": "S2",
+      "title": "Zig overview",
+      "url": "https://ziglang.org/learn/overview/",
+      "inspected": "Explicit allocation, no hidden control flow, comptime/C interop design.",
+      "limits": "Design positioning, not independent speed/safety proof."
+    },
+    {
+      "id": "S3",
+      "title": "Build system",
+      "url": "https://ziglang.org/learn/build-system/",
+      "inspected": "Build graph, dependencies and native integration.",
+      "limits": "Rolling API; build code has host authority."
+    },
+    {
+      "id": "S4",
+      "title": "Upstream issue 25553",
+      "url": "https://github.com/ziglang/zig/issues/25553",
+      "inspected": "0.15.2 build-script hang/memory-growth report.",
+      "limits": "Upstream report, not reproduced; resolution details incomplete."
+    },
+    {
+      "id": "S5",
+      "title": "Inherited Zig record",
+      "url": "../../languages/zig.md",
+      "inspected": "Versioned allocator, compile budget and native-boundary routes.",
+      "limits": "No compiler execution; standard-library JS page did not expose API detail."
+    },
+    {
+      "id": "S6",
+      "title": "0.15.1 release notes",
+      "url": "https://ziglang.org/download/0.15.1/release-notes.html",
+      "inspected": "Removed async/await keywords, I/O transition, allocator-explicit collections and target tiers.",
+      "limits": "Applies to 0.15 line; future std.Io scheduling is not delivered evidence here."
+    },
+    {
+      "id": "S7",
+      "title": "0.15.2 standard-library entry source",
+      "url": "https://raw.githubusercontent.com/ziglang/zig/0.15.2/lib/std/std.zig",
+      "inspected": "ArrayList allocator lifecycle and exported collections/host/text/crypto families.",
+      "limits": "API surface/source declarations, not all implementations audited."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings/operators/branches/functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "while/for and labeled exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Struct/tuple/tagged-union/switch mechanisms.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays/slices plus ArrayList/maps/sets; explicit allocator lifecycle.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Bytes, Unicode and format modules; API details version-sensitive.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer widths/floats/vectors; runtime big/decimal unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Function pointers; capturing closure solution unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    },
+    "F09": {
+      "support": "partial",
+      "note": "C variadics/comptime calls; named/default bundle unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Struct composition/public declarations; invariants explicit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Struct namespace call conventions; properties/extensions unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Compile-time structural checks, not declared trait contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Function pointers/DynLib; no universal interface dispatch policy.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Composition/mixin patterns; no language class hierarchy.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Comptime types/parameters and inferred arguments.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Optionals/tagged unions; general structural subtyping unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type computation/reflection; GADT proof mechanisms unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Imports/container namespaces/public visibility.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Explicit lifetime responsibility, no automatic alias proof.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "defer and errdefer distinguish normal/error exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Explicit allocators; general cycle collector not established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Layout/pointers/atomics/C translation; target obligations persist.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Error sets/unions, catch/try and optionals.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Safety checks depend on modes; general effects unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Language async/await removed; std.Io direction is future for this scope.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Atomic primitives; actor/channel lifecycle unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Comptime type/value evaluation with branch quota.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compile-time type inspection, not unrestricted runtime reflection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Filesystem/process/network/crypto/time modules; no builtin DB established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Build/dependency graph tooling; registry scope unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Tests/error traces/build graph; full debugger/REPL unreviewed.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/cross/C integration; individual target qualification required.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Explicit allocator/error/target decisions and compile-time reuse seek inspectable costs [S2]. They do not mean every lifetime is checked.",
+    "implementation": "The build program is distinct from comptime evaluation. Branch quota is not a complete build-memory or authority budget [S1,S3]; upstream regression is report evidence only [S4].",
+    "strengths": "defer/errdefer and error unions clarify acquisition paths; target-aware C translation makes integration assumptions visible [S1].",
+    "tradeoffs": "Programmer-maintained pointer lifetimes, mode-dependent checks and evolving build APIs impose obligations. Native speed measured with safety disabled is not equal-contract evidence [S1,S3].",
+    "boundary": "Worked case: returning a slice into a function-local array leaves a dangling view; a slice's bounds do not extend storage lifetime. errdefer on a partially acquired resource does not undo an already committed external write [S1].",
+    "alternatives": "Compare an owned-value library baseline, allocator-aware scoped API and checked generated adapter. Use a normal library before new ANVL compile-time machinery [S5].",
+    "anvl_action": "B5/B6 own F19/F20/F23; B7 owns F22; B9 owns build authority/upgrade; B10 owns specialization cost. Preserve accepted checked semantics [S5].",
+    "experiment": "Fail each allocation, retain an invalid view, vary C target flags and deny build access; require identical behavior across optimization modes before runtime/memory comparison. Unrun [S5].",
+    "ai_native": "Explicit errors and layouts aid precise questions, but agents still need versioned APIs, host permission checks and independent lifetime validation [S1,S3]. F34 advantage unmeasured.",
+    "open_questions": "0.15 async ambiguity is resolved by release notes: keywords removed, replacement interface is a roadmap in this scope. Standard-library source resolves JS-rendering gap. Exact upstream regression resolution and workload performance remain unverified, not documentary blockers [S4,S6,S7]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

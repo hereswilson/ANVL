@@ -1,0 +1,17 @@
+{
+  "owner": "hereswilson",
+  "date": "2026-10-06",
+  "approval_text": "Ok let's do all that",
+  "status": "approved_for_implementation_and_validation",
+  "context": "Approval follows the explanation of whole-array charges for scalar reads and the mismatch between accepted report capacity and the1MiB output allowance.",
+  "scope": [
+    "Revise resource accounting so bounded scalar access does not repeatedly charge the whole containing buffer. Retain size-dependent construction/copy/bulk charges, deterministic accounting, validation, bounds, mutation/alias and failure behavior; distinguish execution work, live memory, output and elapsed time.",
+    "Compare fused preflight with the existing three passes, preserving encoding/framing/depth precedence and complete validation.",
+    "Qualify an8MiB combined output allowance against permitted worst-case reports, short writes and exact/over-limit behavior while retaining4KiB streaming buffers and existing native containment.",
+    "Measure actual elapsed time, allocations and peak memory independently of logical-counter reductions; retain failures and original LOG005 acceptance."
+  ],
+  "research_reused": ["alpha-research.md", "live-cli/capacity-envelope-part16-results.json", "live-cli/output-boundary-part17-results.json", "index-read-results.md", "live-cli/post-cache-results.json"],
+  "migration": "Freeze the precise revised accounting contract and old/new regression expectations before promotion; preserve dated legacy evidence. An explicitly identified experimental policy is not automatically a stable/default profile. Unknown/unsupported route claims must remain excluded.",
+  "not_approved": "No native-backend expansion, weaker input/grant validation, removal of containment, new dependency, general filesystem/network authority, full-alpha/FORGE work, commit, push or release.8MiB qualification is not automatic permanent adoption.",
+  "goal_state": "The existing app goal was blocked at the approval boundary. This direct owner request authorizes work on the four listed actions; no replacement goal or altered LOG005 finish line is created."
+}

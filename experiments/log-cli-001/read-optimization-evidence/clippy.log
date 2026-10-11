@@ -1,0 +1,28 @@
+    Checking anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+error: this `if` statement can be collapsed
+    --> crates\anvl-runtime\src\lib.rs:3596:9
+     |
+3596 | /         if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last() {
+3597 | |             if matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
+3598 | |                 && matches!(
+3599 | |                     self.graph.nodes[index.0 as usize].operation,
+...    |
+3626 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+3596 ~         if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last()
+3597 ~             && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
+3598 |                 && matches!(
+ ...
+3624 |                 return Step::Control(index);
+3625 ~             }
+     |
+
+error: could not compile `anvl-runtime` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `anvl-runtime` (lib test) due to 1 previous error

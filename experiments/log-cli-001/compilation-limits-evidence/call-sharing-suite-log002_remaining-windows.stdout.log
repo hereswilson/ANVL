@@ -1,0 +1,9 @@
+
+running 3 tests
+test bounded_byte_keys_and_whole_record_replacement_support_group_storage ... ok
+test bounded_byte_numeric_conversion_and_decimal_digit_storage_need_no_cast ... ok
+test direct_record_field_mutation_remains_explicitly_unsupported ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

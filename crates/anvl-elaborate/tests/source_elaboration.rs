@@ -171,7 +171,16 @@ fn source_elaboration_assurance_alpha_and_trivia_are_structural() {
     let renamed = PROGRAM.replace("base", "seed");
     let with_trivia = renamed.replace("let seed", "/* ignored */ let seed");
     let variant = compile(&with_trivia);
-    assert_eq!(baseline, variant);
+    assert_eq!(baseline.schema(), variant.schema());
+    assert_eq!(baseline.nodes(), variant.nodes());
+    assert_eq!(baseline.definitions(), variant.definitions());
+    assert_eq!(baseline.entry(), variant.entry());
+    assert_eq!(
+        baseline.target_pointer_width(),
+        variant.target_pointer_width()
+    );
+    assert_eq!(baseline.runtime_nominals(), variant.runtime_nominals());
+    assert_ne!(baseline.nominal_context(), variant.nominal_context());
 }
 
 #[test]
@@ -259,12 +268,69 @@ fn source_elaboration_assurance_runtime_and_checked_ssa_agree() {
 }
 
 #[test]
+fn source_elaboration_rejects_a_semantic_graph_from_another_snapshot() {
+    with_frontend(PROGRAM, |_, _, _, original_semantic| {
+        // Even trivia changes require a fresh checked binding, although logical hashes agree.
+        for changed in [
+            PROGRAM.replace("41_u8", "40_u8"),
+            format!("{PROGRAM} // new snapshot"),
+        ] {
+            with_frontend(&changed, |input, resolved, checked, _| {
+                let entry = resolved.modules()[0].symbol("main").unwrap().id();
+                assert!(
+                    matches!(
+                        elaborate_checked_module(
+                            input,
+                            resolved,
+                            checked,
+                            original_semantic,
+                            entry,
+                            TargetPointerWidth::W64,
+                            ElaborationLimits::new(64, 1024, 128)
+                        ),
+                        Err(anvl_elaborate::ElaborationError::InvalidInput)
+                    ),
+                    "a stale semantic snapshot must not authorize changed source"
+                );
+            });
+        }
+    });
+}
+
+#[test]
+fn source_elaboration_rejects_a_target_different_from_checked_facts() {
+    with_frontend(PROGRAM, |input, resolved, checked, semantic| {
+        let entry = resolved.modules()[0].symbol("main").unwrap().id();
+        for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+            let result = elaborate_checked_module(
+                input,
+                resolved,
+                checked,
+                semantic,
+                entry,
+                target,
+                ElaborationLimits::new(64, 1024, 128),
+            );
+            if target == TargetPointerWidth::W64 {
+                assert!(result.is_ok());
+            } else {
+                assert!(
+                    matches!(result, Err(anvl_elaborate::ElaborationError::InvalidInput)),
+                    "W64 checked facts must not authorize W32 elaboration"
+                );
+            }
+        }
+    });
+}
+
+#[test]
 fn source_elaboration_assurance_excluded_forms_and_limits_fail_closed() {
     let excluded = [
-        "module task; fn main() -> u8 !{} { let (x, y,) = (1_u8, 2_u8,); x }",
+        "module task; fn main() -> u8 !{} { let (x, y,) = (1_u8, 2_u8,); 1_u8 }",
         "module task; fn main() -> u8 !{} { return 1_u8; }",
-        "module task; fn main() -> u8 !{panic} { 1 << 1 }",
-        "module task; fn main() -> bool !{} { true && false }",
+        // Decision 0048 shifts now have positive execution cases in authority_clarifications.
+        // DELIVERY-002 covers lazy booleans positively; unary lowering stays closed.
+        "module task; fn main() -> bool !{} { !true }",
         "module task; fn main() -> (u8, u8,) !{} { (1_u8, 2_u8,) }",
         "module task; fn main() -> u8 !{panic} requires true; { 1_u8 }",
         "module task; fn main(take value: u8) -> u8 !{} { take value }",

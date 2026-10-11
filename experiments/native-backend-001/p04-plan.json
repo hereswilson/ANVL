@@ -1,0 +1,255 @@
+{
+  "schema": "anvl-native-p04-plan/1",
+  "task_id": "M3-GATE",
+  "state": "frozen_before_p04_implementation_and_execution",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "source_semantics_changed": false,
+  "production_backend": false,
+  "research": {
+    "llvm_commit": "ea7d852a70e8bdfaf601d6626a760f9771b2c4b4",
+    "llubi_sha256": "d1f853b25831d13b68c0bdefe16d45eaff803cb507c464ecee7c48789c8610c1",
+    "paths": [
+      "llvm/docs/CommandGuide/llubi.rst",
+      "llvm/tools/llubi/llubi.cpp",
+      "llvm/tools/llubi/lib/Interpreter.cpp",
+      "llvm/tools/llubi/lib/Context.cpp",
+      "llvm/docs/UndefinedBehavior.rst"
+    ]
+  },
+  "execution": {
+    "host": "Ubuntu WSL x86-64",
+    "tool": "llubi",
+    "entry": "main",
+    "entry_signature": "i32 ()",
+    "seed": 31004,
+    "undef_behavior": "nondet",
+    "disable_verify": false,
+    "deterministic": false,
+    "max_memory_bytes": 65536,
+    "max_stack_depth": 16,
+    "qualification_max_steps": 10000,
+    "source_max_steps": 1000000,
+    "outer": "Existing NativeTools.run: 2 GiB address space, 60 s CPU and wall, 4 MiB output files, no core files, clean environment. Only frozen internal IR; no guest host calls, native JIT, remote job or new codegen route."
+  },
+  "qualification": {
+    "cases": [
+      {
+        "id": "return-zero",
+        "ir": "define i32 @main() {\nentry:\nret i32 0\n}\n",
+        "expected": "returned:0",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "ordinary-return-one",
+        "ir": "define i32 @main() {\nentry:\nret i32 1\n}\n",
+        "expected": "returned:1",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "ordinary-wrong-answer",
+        "ir": "define i32 @main() {\nentry:\nret i32 42\n}\n",
+        "expected": "returned:42",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "defined-wrap",
+        "ir": "define i32 @main() {\nentry:\n%v = add i8 127, 1\n%c = icmp eq i8 %v, -128\n%r = select i1 %c, i32 0, i32 42\nret i32 %r\n}\n",
+        "expected": "returned:0",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "unchosen-zero-divide",
+        "ir": "define i32 @main() {\nentry:\nbr i1 false, label %bad, label %ok\nbad:\n%v = udiv i32 1, 0\nret i32 %v\nok:\nret i32 0\n}\n",
+        "expected": "returned:0",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "masked-poison",
+        "ir": "define i32 @main() {\nentry:\n%p = add nsw i8 127, 1\n%v = select i1 false, i8 %p, i8 0\n%r = zext i8 %v to i32\nret i32 %r\n}\n",
+        "expected": "returned:0",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "nsw-poison-branch",
+        "ir": "define i32 @main() {\nentry:\n%v = add nsw i8 127, 1\n%c = icmp eq i8 %v, 0\nbr i1 %c, label %yes, label %no\nyes:\nret i32 0\nno:\nret i32 0\n}\n",
+        "expected": "immediate-ub",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "nuw-poison-branch",
+        "ir": "define i32 @main() {\nentry:\n%v = add nuw i8 255, 1\n%c = icmp eq i8 %v, 0\nbr i1 %c, label %yes, label %no\nyes:\nret i32 0\nno:\nret i32 0\n}\n",
+        "expected": "immediate-ub",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "exact-poison-branch",
+        "ir": "define i32 @main() {\nentry:\n%v = udiv exact i8 3, 2\n%c = icmp eq i8 %v, 0\nbr i1 %c, label %yes, label %no\nyes:\nret i32 0\nno:\nret i32 0\n}\n",
+        "expected": "immediate-ub",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "speculated-zero-divide",
+        "ir": "define i32 @main() {\nentry:\n%v = udiv i32 1, 0\nret i32 0\n}\n",
+        "expected": "immediate-ub",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "inbounds-outside-object",
+        "ir": "define i32 @main() {\nentry:\n%a = alloca [2 x i8], align 1\n%p = getelementptr inbounds [2 x i8], ptr %a, i64 0, i64 3\n%v = load i8, ptr %p, align 1\n%r = zext i8 %v to i32\nret i32 %r\n}\n",
+        "expected": "immediate-ub",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "overstated-store-alignment",
+        "ir": "define i32 @main() {\nentry:\n%a = alloca [16 x i8], align 8\n%p = getelementptr [16 x i8], ptr %a, i64 0, i64 1\nstore i8 1, ptr %p, align 8\nret i32 0\n}\n",
+        "expected": "immediate-ub",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "poison-entry-return",
+        "ir": "define i32 @main() {\nentry:\nret i32 poison\n}\n",
+        "expected": "poison-return",
+        "stages": [
+          "raw",
+          "O0",
+          "O2"
+        ],
+        "post_optimization": "record-only-no-equivalence-credit"
+      },
+      {
+        "id": "malformed-return-type",
+        "ir": "define i32 @main() {\nentry:\nret i64 0\n}\n",
+        "expected": "malformed-ir",
+        "stages": [
+          "raw"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "malformed-dominance",
+        "ir": "define i32 @main() {\nentry:\nbr i1 true, label %yes, label %no\nyes:\n%v = add i32 1, 2\nbr label %end\nno:\nbr label %end\nend:\nret i32 %v\n}\n",
+        "expected": "malformed-ir",
+        "stages": [
+          "raw"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "bounded-step-loop",
+        "ir": "define i32 @main() {\nentry:\nbr label %loop\nloop:\nbr label %loop\n}\n",
+        "expected": "resource-limit",
+        "stages": [
+          "raw"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "bounded-stack-recursion",
+        "ir": "define i32 @recur() {\n%v = call i32 @recur()\nret i32 %v\n}\ndefine i32 @main() {\nentry:\n%v = call i32 @recur()\nret i32 %v\n}\n",
+        "expected": "resource-limit",
+        "stages": [
+          "raw"
+        ],
+        "post_optimization": "same-outcome"
+      },
+      {
+        "id": "bounded-memory-allocation",
+        "ir": "define i32 @main() {\nentry:\n%a = alloca [65536 x i8], align 1\nstore i8 0, ptr %a, align 1\nret i32 0\n}\n",
+        "expected": "resource-limit",
+        "stages": [
+          "raw"
+        ],
+        "post_optimization": "same-outcome"
+      }
+    ],
+    "classification": "Verifier rejection, Immediate UB detected, poison entry return, exact interpreter resource errors, ordinary returned status and other tool failures remain distinct. Exit 1 alone never counts as UB. Preserve exact stdout/stderr and commands. The 18 hand-authored cases qualify the tool/controller, not ANVL translation.",
+    "optimizer_caveat": "Executed UB in preoptimization IR can optimize to apparently normal output. Require the frozen raw detection and record all postoptimization outcomes without treating success as equivalence."
+  },
+  "source_coverage": {
+    "fixtures": [
+      "fixtures-p01-p02.json",
+      "p03-layout-contract.json"
+    ],
+    "routes": [
+      "N01",
+      "N02"
+    ],
+    "stages": [
+      "raw",
+      "O0",
+      "O2"
+    ],
+    "source_widths": [
+      32,
+      64
+    ],
+    "scalar_cells": 12,
+    "scalar_observations_per_stage_route": 60,
+    "layout_cells": 18,
+    "layout_observations_per_stage_route": 306,
+    "expected_comparisons": 2196,
+    "procedure": "Reproduce pinned source/SSA exports and independent complete observations. Emit actual source-derived SSA with the existing emitters, never oracle-fed emission. Optimize the candidate module before appending the validation-only zero-argument main wrapper. Compare every scalar or all 129 layout wire words, including panic subject/payload and canonical zero tail. The wrapper returns zero only if all exact comparisons pass; nonzero is failure, never a language outcome.",
+    "negative_controls": "For each emitted module/stage run a changed-oracle-word wrapper and require ordinary mismatch, not UB, timeout or invalid IR. This qualifies observation sensitivity independently of the existing compiled mutation campaigns.",
+    "limits": "Executed frozen paths only. This is not translation validation or coverage of every LLVM UB/attribute, nor GCC IR, host calls/inout, new architecture execution, performance evidence or ANVL-wide proof. Existing native compiled mutation/transport/admission checks remain complementary; P04 coverage mapping and P05-P08 remain required."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 339,
+  "inputs_sha256": "266d8541b2947332e5fe3b16602bfa4a1aba5806b64f9531a22279c735d2adc1",
+  "stdout_sha256": "1db540b30a0ef29e58e75c8c3932b82529f465bdf9934b72bbc9cd1709bcb2e9",
+  "stderr_sha256": "04d8656fd2f4f1a55f4602ac1dfd5f90bf5074e51a090ef38289071328cacb44",
+  "capture": "Child stdout/stderr text captured separately; evidence files use UTF-8 and LF line endings. Canonical host summaries were compared byte-for-byte by the unchanged tool."
+}

@@ -1,0 +1,12 @@
+
+running 1 test
+test inout_aggregate_snapshots_preserve_early_values_and_raw_copyback_places ... FAILED
+
+failures:
+
+failures:
+    inout_aggregate_snapshots_preserve_early_values_and_raw_copyback_places
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+

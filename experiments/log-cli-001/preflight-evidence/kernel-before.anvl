@@ -1,0 +1,70 @@
+module main;
+
+struct Decimal { valid: bool, value: u64, }
+
+fn valid_utf8(input: [u8; 65536], start: usize, end: usize) -> bool !{panic} {
+    var valid = start <= end && end <= 65536_usize;
+    var cursor = start;
+    while valid && cursor < end {
+        let first = input[cursor];
+        var width = 0_usize;
+        if first <= 127_u8 { width = 1_usize; };
+        if first >= 194_u8 && first <= 223_u8 { width = 2_usize; };
+        if first >= 224_u8 && first <= 239_u8 { width = 3_usize; };
+        if first >= 240_u8 && first <= 244_u8 { width = 4_usize; };
+        if width == 0_usize || end - cursor < width {
+            valid = false;
+        } else {
+            if width > 1_usize {
+                let second = input[cursor + 1_usize];
+                valid = second >= 128_u8 && second <= 191_u8;
+                if first == 224_u8 { valid = valid && second >= 160_u8; };
+                if first == 237_u8 { valid = valid && second <= 159_u8; };
+                if first == 240_u8 { valid = valid && second >= 144_u8; };
+                if first == 244_u8 { valid = valid && second <= 143_u8; };
+            };
+            var offset = 2_usize;
+            while valid && offset < width {
+                let continuation = input[cursor + offset];
+                valid = continuation >= 128_u8 && continuation <= 191_u8;
+                offset = offset + 1_usize;
+            };
+            cursor = cursor + width;
+        };
+    };
+    valid
+}
+
+fn decimal(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
+    var valid = start < end && end <= 65536_usize;
+    var cursor = start;
+    var value = 0_u64;
+    if valid {
+        if end - start > 1_usize && input[start] == 48_u8 { valid = false; };
+    };
+    while valid && cursor < end {
+        let byte = input[cursor];
+        if byte < 48_u8 || byte > 57_u8 {
+            valid = false;
+        } else {
+            var remainder = byte - 48_u8;
+            var digit = 0_u64;
+            while remainder > 0_u8 {
+                digit = digit + 1_u64;
+                remainder = remainder - 1_u8;
+            };
+            if value > maximum / 10_u64 || (value == maximum / 10_u64 && digit > maximum % 10_u64) {
+                valid = false;
+            } else {
+                value = value * 10_u64 + digit;
+            };
+        };
+        cursor = cursor + 1_usize;
+    };
+    if valid { Decimal { valid: true, value: value } }
+    else { Decimal { valid: false, value: 0_u64 } }
+}
+
+fn main(input: [u8; 65536], start: usize, end: usize, maximum: u64) -> Decimal !{panic} {
+    decimal(input, start, end, maximum)
+}

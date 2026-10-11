@@ -1,0 +1,9 @@
+..
+----------------------------------------------------------------------
+Ran 2 tests in 2.095s
+
+OK
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `release` profile [optimized] target(s) in 2.32s
+Allocation regression gate passed: <=10% growth in every frozen cell.
+Large repeated SSA writes also stay within 2x reference allocation traffic.

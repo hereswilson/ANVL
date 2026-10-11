@@ -1,0 +1,596 @@
+{
+  "reason": "Pre-edit exact-question check found F14 incorrectly assigned: already reviewed for Swift/Kotlin but not Racket/Clojure. Swift/Kotlin correct F15-F18=34 each; Racket/Clojure F10-F14=33 each. All four owner bytes verified unchanged before amendment; original baseline retained.",
+  "captured_on": "2026-10-03",
+  "original_baseline_sha256": "b06c603231d85fe797ecb1b6ac7c663bd9bbb5f9d5d4878b910e2a04d57b69ea",
+  "checkpoint": "016",
+  "canonicalization": "SHA256 of UTF-8 sorted-key compact JSON,ensure_ascii=False equivalent; expanded claims omit ids; arrays preserve order. Explicit UTF-8 reads.",
+  "schema": "anvl-comparative-research-baseline-amendment/1",
+  "supersedes_scoped_owners_only": "experiments/process-018/comparative-research-baseline-016.json",
+  "owners": {
+    "research/language-matrix/details/swift.json": {
+      "sources_before_sha256": "a3f98c0524b0b2616b2f1295201e6e9c7cc499c0cedd4d977a85593454cb4be2",
+      "outside_cells_sha256": "bdb3ddf044f91d11bba0dcd0234e22762b5119c14949f22ac3bade7583fc36ef",
+      "outside_cell_count": 178,
+      "before_sha256": "8f65040e7f478c1b4a66522644c210c80316d16514fe112dde261ad01774b9a8",
+      "metadata_before": {
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Rolling Swift language book and evolution sources; platform/interop profile must be pinned before execution. F01/F02 checkpoint005 uses book-main declared Swift 6.4, implemented evolution version markers, and explicitly non-adopted proposal/ABI evidence. F03/F04 checkpoint006 separately identifies book-main declared 6.4, fixed Swift 6.2 sources, rolling stdlib-main implementations, and Swift Collections/Algorithms 1.2.1 external first-party packages. F05/F06 checkpoint007 uses fixed Swift 6.2 implementation sections, book-main declared 6.4, implemented-version evolution records and separately rolling Foundation/Numerics/attaswift provider snapshots. F07/F08/F09 checkpoint008 distinguishes rolling book-main, fixed Swift 6.2 iteration implementations, implemented evolution version markers, and unqualified once-callable/yielding-accessor proposals. F10-F14 checkpoint009 separates rolling book/compiler documentation, implemented Swift 6.0 conformance warnings and the documented Swift 5.x library-evolution model from current provider evidence.",
+        "id": "swift",
+        "coverage_note": "Core protocols, standard collections and concurrency are itemized; linked lists, allocator profiles and advanced ownership additions remain unqualified. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only."
+      },
+      "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86"
+      ],
+      "scoped_before": {
+        "F15.generic_functions": {
+          "support": "language",
+          "note": "Generic parameters and associated types relate protocol requirements through where constraints.",
+          "sources": [
+            "S8"
+          ]
+        },
+        "F16.nullability": {
+          "support": "language",
+          "note": "Optional expresses present/absent values requiring explicit handling or a trapping unwrap.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F15.generic_constraints": {
+          "support": "language",
+          "note": "Generic parameters and associated types relate protocol requirements through where constraints.",
+          "sources": [
+            "S8"
+          ]
+        },
+        "F18.visibility": {
+          "support": "language",
+          "note": "Module/package/file/private access controls declaration reachability.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F15.generic_types": {
+          "support": "language",
+          "note": "Generic parameters and associated types relate protocol requirements through where constraints.",
+          "sources": [
+            "S8"
+          ]
+        },
+        "F18.modules": {
+          "support": "language",
+          "note": "Module/package/file/private access controls declaration reachability.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F17.associated_types": {
+          "support": "language",
+          "note": "Generic parameters and associated types relate protocol requirements through where constraints.",
+          "sources": [
+            "S8"
+          ]
+        }
+      },
+      "scoped_families": [
+        "F15.",
+        "F16.",
+        "F17.",
+        "F18."
+      ]
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "sources_before_sha256": "44775c7b7db08d4b4f3648ba57b2239224eee8b448ccb5d16c08ef5e45afcfab",
+      "outside_cells_sha256": "811012b8e3673cd7442f9472cc83c4a98b31ea2f5ff5019e6415694689bf8db3",
+      "outside_cell_count": 174,
+      "before_sha256": "e3b5ab393907d32b5727b2c538b2e3c2adb65a1a921b241e6baf1bf3e672d890",
+      "metadata_before": {
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Rolling Kotlin 2.4-era documentation; Kotlin/Native, JVM and JS plus kotlinx.coroutines are distinct profiles. F01/F02 checkpoint005 separates formal specification 1.9-rfc+0.1, rolling handbook, core API 2.4 and kotlinx.coroutines 1.11.0 JVM. F03/F04 checkpoint006 separately identifies formal 1.9, stable 2.2 guard syntax, rolling handbook, API pages labeled 2.4, rolling master implementations, kotlinx.collections.immutable 0.4.0, and Java 21 JVM-only APIs. F05/F06 checkpoint007 distinguishes rolling handbook, API 2.4/common contracts, JDK 21 JVM-only providers, Commons Numbers Fraction API 1.3 and Complex master. F07/F08/F09 checkpoint008 separates rolling handbook, formal specification 1.9-rfc+0.1, core API labeled 2.4, rolling common implementations and separately supplied kotlinx.coroutines 1.11.0. F10-F14 checkpoint009 separates formal Kotlin 1.9-rfc+0.1 rules, rolling handbook/API 2.4 pages, Kotest 6.2 and JVM21 platform contracts.",
+        "id": "kotlin",
+        "coverage_note": "Common-library collections do not establish every target representation. JVM Java LinkedList availability is not silently promoted to common Kotlin. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only."
+      },
+      "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103"
+      ],
+      "scoped_before": {
+        "F18.namespaces": {
+          "support": "partial",
+          "note": "Packages/imports organize source; Gradle target modules add separate build identity.",
+          "sources": [
+            "S1",
+            "S8"
+          ]
+        },
+        "F16.flow_narrowing": {
+          "support": "language",
+          "note": "Nullable types and smart casts check selected paths; Java/platform inputs and initialization can still violate expectations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F16.nullability": {
+          "support": "language",
+          "note": "Nullable types and smart casts check selected paths; Java/platform inputs and initialization can still violate expectations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F15.generic_constraints": {
+          "support": "language",
+          "note": "Interfaces, declaration/use-site variance and projections constrain generic reuse.",
+          "sources": [
+            "S3",
+            "S4"
+          ]
+        },
+        "F15.variance": {
+          "support": "language",
+          "note": "Interfaces, declaration/use-site variance and projections constrain generic reuse.",
+          "sources": [
+            "S3",
+            "S4"
+          ]
+        },
+        "F15.generic_types": {
+          "support": "language",
+          "note": "Interfaces, declaration/use-site variance and projections constrain generic reuse.",
+          "sources": [
+            "S3",
+            "S4"
+          ]
+        },
+        "F18.modules": {
+          "support": "partial",
+          "note": "Packages/imports organize source; Gradle target modules add separate build identity.",
+          "sources": [
+            "S1",
+            "S8"
+          ]
+        }
+      },
+      "scoped_families": [
+        "F15.",
+        "F16.",
+        "F17.",
+        "F18."
+      ]
+    },
+    "research/language-matrix/details/racket.json": {
+      "sources_before_sha256": "f8ee88ff5e9793d782900f25e92c74184523b80841d5029ce9393e664ac871ae",
+      "outside_cells_sha256": "14f569f172d8988238af57c268db37e5ac991b283a70f3bf82a60d0f97226c8e",
+      "outside_cell_count": 162,
+      "before_sha256": "c284d7e6990ee7b32c635e6c07470520e9634d765c28625724dcb7887e90a5ad",
+      "metadata_before": {
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Racket 9.3-labelled rolling Guide/Reference; Typed Racket dialect and CS/BC differences identified.",
+        "id": "racket",
+        "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct."
+      },
+      "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58"
+      ],
+      "scoped_before": {
+        "F10.classes": {
+          "support": "language",
+          "note": "Class forms define fields/initialization and method interfaces.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F11.methods": {
+          "support": "language",
+          "note": "Class forms define fields/initialization and method interfaces.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F10.composition": {
+          "support": "language",
+          "note": "Class forms define fields/initialization and method interfaces.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F14.mixins": {
+          "support": "language",
+          "note": "Classes/interfaces/mixins and trait composition provide runtime object reuse.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F10.constructors": {
+          "support": "language",
+          "note": "Class forms define fields/initialization and method interfaces.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Classes/interfaces/mixins and trait composition provide runtime object reuse.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "Classes/interfaces/mixins and trait composition provide runtime object reuse.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F14.single_inheritance": {
+          "support": "language",
+          "note": "Classes/interfaces/mixins and trait composition provide runtime object reuse.",
+          "sources": [
+            "S4"
+          ]
+        }
+      },
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ]
+    },
+    "research/language-matrix/details/clojure.json": {
+      "sources_before_sha256": "95721374e2a97e824694768adaf4bcb8297190d2144f201e2a078c1391088763",
+      "outside_cells_sha256": "c0c89bafac3a70487a5239840362ef5b4e2506288b0960ba87cbe3f3cb30f6b0",
+      "outside_cell_count": 136,
+      "before_sha256": "299b04be2861d51616c5946d1c027767c02af0619551375db22ced4f8c7565d6",
+      "metadata_before": {
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Clojure 1.12 rolling reference and 1.12.4 PersistentList implementation; JVM host facilities retain separate contracts.",
+        "id": "clojure",
+        "coverage_note": "Core special forms, core-library macros and Java interop are distinguished. Lists are qualified from representation code, not the name List."
+      },
+      "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57"
+      ],
+      "scoped_before": {
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "Protocol dispatch selects receiver-type implementations supplied with or apart from the type.",
+          "sources": [
+            "S5"
+          ]
+        },
+        "F12.coherence": {
+          "support": "language",
+          "note": "Protocols extend preexisting types; unrelated interface extensions can require explicit ambiguity handling.",
+          "sources": [
+            "S5"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Protocols extend preexisting types; unrelated interface extensions can require explicit ambiguity handling.",
+          "sources": [
+            "S5"
+          ]
+        },
+        "F12.retroactive_conformance": {
+          "support": "language",
+          "note": "Protocols extend preexisting types; unrelated interface extensions can require explicit ambiguity handling.",
+          "sources": [
+            "S5"
+          ]
+        }
+      },
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ]
+    }
+  }
+}

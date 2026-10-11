@@ -1,0 +1,38 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.20s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 5 tests
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... FAILED
+test unit_calls_keep_ordered_updates_and_stop_after_panic ... FAILED
+test unit_results_preserve_empty_statement_and_branch_bodies ... FAILED
+
+failures:
+
+---- omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates stdout ----
+
+thread 'omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates' (21004) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"signature\")"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- unit_calls_keep_ordered_updates_and_stop_after_panic stdout ----
+
+thread 'unit_calls_keep_ordered_updates_and_stop_after_panic' (7884) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"signature\")"))
+
+---- unit_results_preserve_empty_statement_and_branch_bodies stdout ----
+
+thread 'unit_results_preserve_empty_statement_and_branch_bodies' (32100) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"signature\")"))
+
+
+failures:
+    omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates
+    unit_calls_keep_ordered_updates_and_stop_after_panic
+    unit_results_preserve_empty_statement_and_branch_bodies
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`

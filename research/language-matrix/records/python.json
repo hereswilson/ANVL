@@ -1,0 +1,344 @@
+{
+  "id": "python",
+  "name": "Python",
+  "version_scope": "CPython/Python 3.14 documentation displayed 3.14.8; implementation-specific behavior is separated from the language and optional checker contracts.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Python data model",
+      "url": "https://docs.python.org/3.14/reference/datamodel.html",
+      "inspected": "Objects, mutability, numeric/container types, lookup and CPython collection limits.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Compound statements",
+      "url": "https://docs.python.org/3.14/reference/compound_stmts.html",
+      "inspected": "Control flow, functions/default evaluation, classes, with, pattern and async statements.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Typing",
+      "url": "https://docs.python.org/3.14/library/typing.html",
+      "inspected": "Protocol structural checks and runtime-checkable attribute-only checks; generic parameters, TypedDict/optional keys, ParamSpec forwarding and TypeVarTuple variadic relations; annotations do not enforce runtime values.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Async tasks",
+      "url": "https://docs.python.org/3.14/library/asyncio-task.html",
+      "inspected": "TaskGroup, cancellation, timeout and swallowed-cancellation warning.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Free threading",
+      "url": "https://docs.python.org/3.14/howto/free-threading-python.html",
+      "inspected": "Optional free-threaded build, extension compatibility and built-in synchronization limits.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Standard library",
+      "url": "https://docs.python.org/3.14/library/index.html",
+      "inspected": "Collections, codecs, numeric, I/O, test/debug and platform service module catalogue.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Packaging projects",
+      "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+      "inspected": "pyproject build-system, frontend/backend distinction and isolated build dependencies.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S8",
+      "title": "pip secure installs",
+      "url": "https://pip.pypa.io/en/stable/topics/secure-installs/",
+      "inspected": "Hash-checking mode and whole-requirement pin/hash closure.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Built-in numeric, text and binary types",
+      "url": "https://docs.python.org/3/builtins/stdtypes.html",
+      "inspected": "Unlimited-precision integers, machine float information, immutable Unicode strings and binary-sequence distinctions.",
+      "limits": "Python 3.14.8 documentation; selected sections, not all methods or a runtime test."
+    },
+    {
+      "id": "S10",
+      "title": "Decimal context and conversion",
+      "url": "https://docs.python.org/3.14/library/decimal.html",
+      "inspected": "Precision/rounding/signals/traps, exact conversion of binary floats and construction-versus-arithmetic precision.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Dynamic bindings, expression evaluation and functions define ordinary sequential programs.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "For/while iteration, break/continue and loop-else have defined control-flow behavior; return exits the function.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tuple/class destructuring and match; static exhaustiveness is not a language guarantee.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Lists, dictionaries, sets and slicing; additional collections in libraries.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "str is immutable Unicode code-point text; bytes/bytearray are separate binary sequences. Code points are not grapheme clusters; regex/packing are libraries.",
+      "sources": [
+        "S9",
+        "S6"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integers have arbitrary precision; float/complex use finite floating arithmetic. Decimal adds explicit precision, rounding and signal/trap policy.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions are values; closures and callable objects implement higher-order APIs through the call protocol.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "Generators suspend execution at yield; comprehensions and async iteration support other traversal forms with distinct consumption behavior.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Positional-only, keyword-only, default and variadic parameters coexist; default expressions run at definition time rather than each call.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes construct instances and hold attributes; naming conventions and name mangling are not hostile-code security boundaries.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Functions bind as methods; descriptor hooks implement property-like access and can execute user code during lookup.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "tooling",
+      "note": "Protocol expresses structural interfaces for static checkers; runtime_checkable inspects attribute presence, not signatures.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Attribute lookup selects methods dynamically; heterogeneous collections can contain values following the same call protocol.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Classes support multiple inheritance and a defined method-resolution order; metaclasses can customize creation.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "tooling",
+      "note": "Type parameters and TypeVar bounds relate generic arguments for checkers; they do not specialize or validate ordinary runtime values.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "tooling",
+      "note": "Union/Optional and TypedDict describe alternatives and keyed shapes; Required/NotRequired govern expected keys, not runtime decoding.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "ParamSpec preserves callable parameter relationships and TypeVarTuple expresses variadic type sequences for checkers; not general dependent proof.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Module objects/import facilities; environment/package resolution is distinct.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Aliasing/mutability documented; no general static borrow enforcement established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "With/finally provide explicit scoped cleanup; GC timing is not that contract.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "CPython reference counting plus cyclic collection; language permits other collection strategies.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Extension/foreign modules exist; general safe layout/freestanding bundle not established.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions and finally/with interaction; cleanup can suppress/replace outcomes.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Annotations are not authority/effect enforcement; application validation remains explicit.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "library",
+      "note": "Asyncio structured tasks/cancellation; swallowing cancellation can break composition.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Threading and synchronized built-ins depend on build/runtime; compound operations need their own discipline.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Runtime compilation/evaluation and code objects are available; they are not hygienic compile-time macros.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Attribute/code/type introspection supports dynamic adapters; executing descriptors or annotations requires a trust policy.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F30": {
+      "support": "library",
+      "note": "Broad standard-library services with platform/optional-extension constraints.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "pyproject specifies build backends; pip supports exact/hash-checked dependency closure. Build isolation separates environments, not installer authority.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Standard testing/debugging/interactive modules; integrated editor/formatter choice remains external.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Runtime/extension integration varies by interpreter/build; no general native-AOT promise.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Type-checker/tool feedback is available; annotations alone do not prove safe agent repair.",
+      "sources": [
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Python uses a small set of dynamic object protocols to make containers, iteration, callables and resource scopes composable. Optional typing is an additional analysis layer, not a replacement runtime [S1,S2,S3]. [S1,S2,S3]",
+    "implementation": "The data model explicitly separates CPython reference counting/cycle handling from language guarantees. Free-threaded builds change synchronization and extension assumptions; they are not an automatic proof that application state is race-free. [S1,S5]",
+    "strengths": "Readable control flow, practical built-ins and reusable context/iterator protocols enable useful programs with modest ceremony. Optional typing can expose API intent incrementally. [S1,S2,S3]",
+    "tradeoffs": "Implicit aliasing, dynamic lookup and definition-time defaults hide work/state if readers assume value semantics. Multiple runtimes, builds and type checkers make reproducibility a configuration problem. [S1,S2,S5]",
+    "boundary": "A mutable default is shared across calls, an immutable tuple can reference a mutable list, and a type annotation accepts no runtime-validation responsibility. Swallowed CancelledError can disrupt TaskGroup behavior [S4]. Decimal(float) preserves the binary float's exact value, not the source decimal spelling; arithmetic precision does not retroactively round construction. [S1,S2,S3,S4,S10]",
+    "alternatives": "Compare options records plus explicit factories with default arguments; explicit pull/close with generators; nominal checked decoders with annotations-only and generated adapters.",
+    "anvl_action": "B2/B3/B6 transfer useful library protocols without implicit lifetime promises; B4/B7 keep checked external boundaries; B8 measures complete repair tasks and B5 tests compound shared-state operations.",
+    "experiment": "Unrun: repeated default calls, early-stopped stream, cleanup suppression and cancel-during-acquire using independently fixed values/resource histories. Shared state, missing release or invalid accepted input rejects a candidate before token/latency/retention comparisons. Include a wrong-signature object satisfying runtime_checkable and decimal-from-float versus decimal-from-text as independent negative controls.",
+    "ai_native": "Hypothesis: regular syntax and broad libraries reduce invention, but annotation-only generated adapters are a negative control. Evaluate real change/review outcomes with version-bound docs and no hidden network authority. [S3,S6]",
+    "open_questions": "Pinned extension/free-threaded behavior and target-specific deployment require workload evidence. No durable-supervision framework selected for F27; packaging authority and build inputs are now explicitly scoped, not a sandbox claim."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

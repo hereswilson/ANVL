@@ -1,0 +1,3 @@
+Command: C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe -B experiments/process-018/shift-policy.py --check
+Exit: 0
+PASS: 210 outcomes; 10 faults rejected; retained result exact

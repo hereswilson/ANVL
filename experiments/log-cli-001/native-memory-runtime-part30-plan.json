@@ -1,0 +1,67 @@
+{
+  "checkpoint": "part30",
+  "date_utc": "2026-10-06",
+  "state": "frozen_before_private_copy_implementation",
+  "need": "Part29 swap/O2 cannot statically link because the pinned optimizer produces ordinary memcpy calls. Resolve the actual internal runtime prerequisite, then finish the frozen aggregate-read vertical.",
+  "authority": "Existing active native/log-delivery goal authorizes needed private native/runtime implementation. No new source semantics, logical accounting, defaults, grants, public/stable ABI/schema, SDK installation, ambient library, release or broader target authority.",
+  "owner": "Main implementation; existing read-only reviewer for ABI/extents; no additional implementation worker or parallel build/native run.",
+  "reuse": {
+    "result": "experiments/log-cli-001/native-memory-part29-results.json",
+    "fixture": "target/native-toolchain-tests/part29-source-02/fixture.json",
+    "fixture_sha256": "feed56abadde1dfd2014cee69a2e4a14fa55a2f3084f2838f4eaf2d638032143",
+    "storage": "target/native-toolchain-tests/part29-source-02/storage.json",
+    "storage_sha256": "a7192acb1a411b5330196c044ab0015b51973d77747e37adc6f72ca2c5a0797a",
+    "failed_execution": "target/native-toolchain-tests/part29-source-02/execution.json",
+    "failed_execution_sha256": "922dd4ed8346f16c6d6a506a7a3223774d9f240a050283bba1b3524461a4f300",
+    "objects": "All18 exact bound objects are reusable: source lowering/SDK/object bytes are unchanged. Revalidate manifests/inputs/object hashes and local tool pins; do not repeat compiler production merely for a different static link. Use a new execution-memory-part30.json receipt, never overwrite failed execution.json.",
+    "harness": "Existing strict aggregate/storage controller, scalar C caller, start assembly, pinned assembler/linker/readobj, NativeTools resource/namespace/seccomp bounds. Extend only closed private runtime/link parameters and receipt choice; defaults preserve part28/29 no-helper behavior."
+  },
+  "private_copy_contract": {
+    "version": "anvl-private-native-memory-runtime/1",
+    "target": "x86_64-unknown-linux-gnu; existing x86-64 baseline and SysV call convention",
+    "symbol": "Hidden static memcpy function, not public ANVL FFI or runtime API",
+    "parameters": "RDI destination, RSI source, RDX unsigned64 byte count; RAX returns original destination. Valid readable/writable extents required for nonzero count; nonoverlap or identical ranges supported. Partial overlap remains forbidden; no inferred memmove support.",
+    "implementation": "Minimum conventional target leaf: preserve original destination in RAX, move the full64-bit count to RCX, clear DF, REP MOVSB, RET. Touch no preserved register or stack storage; no syscall, allocation, host effect, library or exceptional path. Bind assembly/object/executable bytes and inspect symbol, instructions and unresolved references.",
+    "limits": "Helper trusts already-generated caller extents/counts; it is not a hostile-pointer API, execution permit, resource meter or production safety proof. Existing admission/storage/layout/caps and guest process separation remain. Only memcpy is presently required; add other routines only for observed named prerequisites with equivalent evidence."
+  },
+  "probe_rows": [
+    [0,0,0],[1,0,0],[1,7,0],[255,3,0],[256,3,0],[257,1,0],[288,5,0],
+    [4096,7,0],[1179648,0,0],[0,7,1],[1,3,1],[257,7,1],[1179648,0,1],
+    [0,0,2],[1,0,2],[255,7,2],[256,3,2],[257,1,2],[4096,5,2],[1179648,0,2],
+    [0,0,3]
+  ],
+  "probe_invalid_rows": [[1179649,0,0],[1,8,0],[1,0,4],[1,0,3],[1179648,1,0]],
+  "probe_modes": "0 disjoint offset copy;1 identical source/destination;2 source tail reaches the unmapped guard page;3 zero-length null-pointer instruction check (private leaf only, no general C/ANVL pointer API). Successful rows emit exactly[0,0,0]; invalid private probe inputs emit[2,0,0]. Independent C byte formula(index*37+11) modulo256, destination outside region0xA7, original return pointer and separately observed ABI/DF mask. No helper used by the oracle.",
+  "probe_faults": "Non-copying red leaf and length-minus-one control discriminate[256,3,0]; wrong-return control same row; preserved-RBX control same row; DF-left-set control same row; guarded length-plus-one control uses[1179648,0,2] and must fail with an access fault rather than produce a successful frame. All wrong-result primitive controls remain test-only; none replace an ANVL artifact's source table/literal oracle.",
+  "research": {
+    "checked": "2026-10-06",
+    "sources": [
+      "https://llvm.org/docs/LangRef.html",
+      "https://clang.llvm.org/docs/UsersManual.html#freestanding-builds",
+      "https://clang.llvm.org/docs/AttributeReference.html#no-builtin",
+      "https://github.com/llvm/llvm-project/issues/56876",
+      "https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf",
+      "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
+    ],
+    "decision_changed": "Inline input intrinsics do not establish a whole-pipeline no-libcall guarantee. Freestanding compiler output needs explicit memory runtime support. Use an owned, inspectable static primitive rather than ambient libc or claiming inline syntax proves no dependency.",
+    "counterevidence": "Observed O2 regular memcpy intrinsics/three relocations outweigh the original inline-only expectation. Related historical memset issue is not attribution of this exact optimizer pass. No-builtins does not guarantee no backend memory libcalls. ABI draft/ISA documentation supplies instruction/call rules, not current execution or speed evidence."
+  },
+  "alternatives": [
+    "Keep link fail-closed: control, not delivery solution.",
+    "Disable builtins/optimization passes: does not robustly solve backend intrinsic requirements and sacrifices optimization; no SDK/flag change adopted.",
+    "Late textual rewrite to inline intrinsics: would require new constant-length/nonoverlap/IR validation and pipeline proof; defer custom IR parsing.",
+    "Private noinline/optnone constant-size LLVM helpers: may avoid optimizer rewriting but obstruct copy/liveness optimization and require extra helper/codegen proof; defer unless explicit runtime primitive fails.",
+    "Ambient/full libc or new compiler-runtime installation: unnecessary dependency/authority expansion for current single primitive; excluded.",
+    "Explicit minimal static copy leaf: provisional correctness baseline, not a claimed fastest implementation. Native/real-app timing can reopen it after semantic qualification."
+  ],
+  "tdd_and_controls": {
+    "governing_check": "Frozen private primitive check must fail on a non-copying leaf before implementation, then pass the same runnable check. This is separate from the retained part29 no-helper link failure; do not manufacture a same-command red claim from different wrappers.",
+    "positive": "Independent literal/pattern bytes and exact extent/sentinel/source-preservation/return-pointer observations. Zero,1,255,256,257,4096, actual Group288 and full Group[4096]1179648-byte extents; unaligned offsets and varied bytes; identical ranges where valid. Check SysV preserved registers/stack and clear DF using executable probes plus inspected instructions.",
+    "guard": "Prefer a statically mapped/aligned source extent ending at an unmapped ELF page boundary, verified from actual program headers/symbols; no new mmap/mprotect syscall grant. A bounded over-read control must fail at that guard if this mechanism is used. If guard construction is not qualified, state that limitation rather than calling sentinels an over-read proof.",
+    "faults": "At least clean wrong byte/extent, wrong return pointer and preserved-register/DF controls with independent discriminators; explicit guarded-access fault if guard pages are qualified. Show calls truly reach the helper; no implementation-derived expected results.",
+    "bindings": "Exact helper/probe/control source/object/executable/output/header/journal identities; hidden function, no unresolved symbols, static ELF/no interpreter/nonexecutecutable stack. Reject stale/missing helper or unknown runtime dependencies."
+  },
+  "aggregate_requalification": "After primitive qualification, explicitly link its bound object into the unchanged18 ANVL-source objects and compare all seven normal O0/O2 fixtures and all four targeted wrong controls to original literals/PanicInfo. Preserve malformed/full-u64/zero/bounds/snapshot/parallel-edge observations, frozen sources and failed receipts. Entire read vertical is qualified only if all pass; not real log application/native calls/update/copyback/accounting qualification.",
+  "promotion_stop_reopen": "No helper/source-read promotion before all required primitive/fault/link/aggregate observations pass. Preserve failures; fix internal prerequisites, not workload/caps/oracles. Unknown symbol or stale binding fails closed. New authority needs owner input while unaffected work continues. Reopen representation/backend only for material contrary evidence; no blanket searches/full repository/SDK/matrix reruns.",
+  "next": "Aggregate arguments/calls/update and alias-safe normal/panic copyback, restricted hosts and actual ANVL log CLI; then frozen runtime/compile/startup/e2e/allocation/physical-memory measurements and original LOG005 gates. Goal stays active."
+}

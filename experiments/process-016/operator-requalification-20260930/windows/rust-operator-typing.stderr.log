@@ -1,0 +1,3 @@
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.18s
+     Running tests\operator_typing.rs (target\debug\deps\operator_typing-827281931c9b1483.exe)

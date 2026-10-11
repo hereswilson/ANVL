@@ -1,0 +1,12 @@
+
+running 1 test
+test external_copy_reads_reserve_access_until_all_arguments_finish ... FAILED
+
+failures:
+
+failures:
+    external_copy_reads_reserve_access_until_all_arguments_finish
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+

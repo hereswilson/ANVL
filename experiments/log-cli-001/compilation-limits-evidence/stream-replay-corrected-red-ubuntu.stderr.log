@@ -1,0 +1,17 @@
+
+thread 'read_replay_has_literal_data_end_and_error_results_with_exact_requests' (684) panicked at crates/anvl-elaborate/tests/log_stream_execution.rs:701:26:
+approved read response must execute through source: Input(Invalid(HostRequestMismatch))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'replay_rejects_bad_request_domains_channels_sizes_ordinals_and_entry_arguments' (690) panicked at crates/anvl-elaborate/tests/log_stream_execution.rs:997:17:
+assertion failed: matches!(stream_replay(READ,target,vec![word(3)],vec![entry],engine),
+    Err(SourceExecutionError::Input(TypedInputError::Invalid(found))) if
+    found==expected)
+
+thread 'replay_validates_discarded_malformed_responses_before_any_execution' (694) panicked at crates/anvl-elaborate/tests/log_stream_execution.rs:883:17:
+assertion failed: matches!(stream_replay(source, target, vec![], host.clone(), engine),
+    Err(SourceExecutionError::Input(TypedInputError::Admission(anvl_semantic::AdmissionError::TypeMismatch))))
+
+thread 'write_replay_preserves_accepted_prefix_and_all_failure_kinds_on_both_channels' (696) panicked at crates/anvl-elaborate/tests/log_stream_execution.rs:746:22:
+approved write response must execute through source: Input(Invalid(HostRequestMismatch))
+

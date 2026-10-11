@@ -17,7 +17,12 @@ if ($RecordedEvidenceOnly) {
             if ($record.runs.$mode.exit_code -ne 0 -or $record.runs.$mode.corpus_sha256 -cne 'e575141145c91cf2fc2b97f11bd46f4d1ef0021e6da324a47e06657225adbffc') { throw 'Incomplete or changed semantic campaign.' }
         }
         $required = @('crates/anvl-wasm/Cargo.toml', 'semantics/independent/m1f_model.py')
-        $required += @(Get-ChildItem -Recurse -File -LiteralPath (Join-Path $repoRoot 'crates/anvl-wasm/src'), (Join-Path $repoRoot 'crates/anvl-wasm/tests') -Filter '*.rs' | ForEach-Object { [IO.Path]::GetRelativePath($repoRoot, $_.FullName).Replace('\','/') })
+        # Historical closure must enumerate the same revision whose bytes it checks.
+        # A later test belongs to its own evidence, not a retroactive M2-003 claim.
+        if ([string]$record.evidence_revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Historical evidence revision is invalid.' }
+        $historicalSources = @(& git -C $repoRoot ls-tree -r --name-only $record.evidence_revision -- crates/anvl-wasm/src crates/anvl-wasm/tests)
+        if ($LASTEXITCODE -ne 0 -or $historicalSources.Count -eq 0) { throw 'Historical source inventory is unavailable.' }
+        $required += @($historicalSources | Where-Object { $_ -cmatch '\.rs$' })
         $required += @('check.ps1','compare.py','execute.cjs','measure.ps1') | ForEach-Object { 'experiments/wasm-validation-001/' + $_ }
         foreach ($path in $required) { if ($null -eq $record.input_hashes.PSObject.Properties[$path]) { throw "Missing M2-003 evidence input: $path" } }
         $upstream = Get-Content -Raw (Join-Path $repoRoot 'experiments/wasm-emitter-001/results.json') | ConvertFrom-Json
@@ -29,18 +34,20 @@ if ($RecordedEvidenceOnly) {
         }
     }
     Assert-RecordedEvidence $results
-    foreach ($mutation in @('stale', 'missing', 'incomplete')) {
+    foreach ($mutation in @('stale', 'missing', 'incomplete', 'invalid_revision', 'missing_revision')) {
         $bad = $results | ConvertTo-Json -Depth 50 | ConvertFrom-Json
         switch ($mutation) {
             'stale' { $bad.input_hashes.'crates/anvl-wasm/src/lib.rs' = 'sha256:' + ('0' * 64) }
             'missing' { $bad.input_hashes.PSObject.Properties.Remove('crates/anvl-wasm/tests/campaign.rs') }
             'incomplete' { $bad.observations.wrong_code_controls = 0 }
+            'invalid_revision' { $bad.evidence_revision = 'HEAD' }
+            'missing_revision' { $bad.evidence_revision = '0' * 40 }
         }
         $rejected = $false
         try { Assert-RecordedEvidence $bad } catch { $rejected = $true }
         if (-not $rejected) { throw "Recorded-evidence negative control escaped: $mutation" }
     }
-    Write-Host 'M2-003 historical input closure and recorded engine evidence verified; three negative controls detected. External engines are not rerun in this mode.'
+    Write-Host 'M2-003 historical input closure and recorded engine evidence verified; five negative controls detected. Later source files are covered by their own live tests/evidence. External engines are not rerun in this mode.'
     exit 0
 }
 $runtimeRelative = if ($LinuxRuntime) { 'target/m2-gate/tools/wasmtime-linux/wasmtime-v48.0.1-x86_64-linux/wasmtime' } else { 'target/m2-gate/tools/wasmtime/wasmtime-v48.0.1-x86_64-windows/wasmtime.exe' }

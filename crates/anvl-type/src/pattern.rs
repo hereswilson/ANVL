@@ -179,6 +179,124 @@ pub(super) fn field_type(
     field.ty.instantiate(&substitutions)
 }
 
+pub(super) fn nominal_shape(
+    definitions: &[Definition],
+    ty: &CanonicalType,
+) -> Option<CheckedNominalShape> {
+    let CanonicalType::Nominal { symbol, arguments } = ty else {
+        return None;
+    };
+    let definition = definitions
+        .iter()
+        .find(|definition| &definition.symbol == symbol)?;
+    if arguments.len() != definition.generic_arity {
+        return None;
+    }
+    Some(match &definition.kind {
+        DefinitionKind::Struct(fields) => CheckedNominalShape::Record(instantiate_fields(
+            fields,
+            arguments,
+            definition.generic_arity,
+        )?),
+        DefinitionKind::Enum(variants) => {
+            CheckedNominalShape::Enum(
+                variants
+                    .iter()
+                    .map(|variant| {
+                        Some(match &variant.shape {
+                            Shape::Unit => CheckedVariantShape::Unit,
+                            Shape::Tuple(types) => CheckedVariantShape::Tuple(instantiate(
+                                types,
+                                arguments,
+                                definition.generic_arity,
+                            )?),
+                            Shape::Record(fields) => CheckedVariantShape::Record(
+                                instantiate_fields(fields, arguments, definition.generic_arity)?,
+                            ),
+                        })
+                    })
+                    .collect::<Option<Box<[_]>>>()?,
+            )
+        }
+        DefinitionKind::Opaque => CheckedNominalShape::Opaque,
+    })
+}
+
+pub(super) fn nominal_declaration(
+    definitions: &[Definition],
+    symbol: &str,
+) -> Option<(u32, CheckedDeclarationShape)> {
+    fn named_fields(fields: &[Field]) -> Option<CheckedDeclarationFields> {
+        fields
+            .iter()
+            .map(|field| {
+                Some((
+                    field.normalized_name.clone(),
+                    field.ty.canonical_parameterized().ok()?,
+                ))
+            })
+            .collect()
+    }
+    let definition = definitions
+        .iter()
+        .find(|definition| definition.symbol.as_ref() == symbol)?;
+    let shape = match &definition.kind {
+        DefinitionKind::Struct(fields) => CheckedDeclarationShape::Record(named_fields(fields)?),
+        DefinitionKind::Enum(variants) => CheckedDeclarationShape::Enum(
+            variants
+                .iter()
+                .map(|variant| {
+                    Some((
+                        variant.normalized_name.clone(),
+                        match &variant.shape {
+                            Shape::Unit => CheckedDeclarationPayload::Unit,
+                            Shape::Tuple(types) => CheckedDeclarationPayload::Tuple(
+                                types
+                                    .iter()
+                                    .map(|ty| ty.canonical_parameterized().ok())
+                                    .collect::<Option<Box<[_]>>>()?,
+                            ),
+                            Shape::Record(fields) => {
+                                CheckedDeclarationPayload::Record(named_fields(fields)?)
+                            }
+                        },
+                    ))
+                })
+                .collect::<Option<Box<[_]>>>()?,
+        ),
+        DefinitionKind::Opaque => CheckedDeclarationShape::Opaque,
+    };
+    Some((u32::try_from(definition.generic_arity).ok()?, shape))
+}
+
+pub(super) fn record_fields(
+    definitions: &[Definition],
+    ty: &CanonicalType,
+) -> Option<Vec<(Box<str>, CanonicalType)>> {
+    let CanonicalType::Nominal { symbol, arguments } = ty else {
+        return None;
+    };
+    let definition = definitions
+        .iter()
+        .find(|definition| &definition.symbol == symbol)?;
+    if arguments.len() != definition.generic_arity {
+        return None;
+    }
+    let DefinitionKind::Struct(fields) = &definition.kind else {
+        return None;
+    };
+    let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+    fields
+        .iter()
+        .map(|field| {
+            Some((
+                field.normalized_name.clone(),
+                field.ty.instantiate(&substitutions)?,
+            ))
+        })
+        .collect()
+}
+
 fn fields(
     node: &SyntaxNode,
     module: &ResolvedModule,
@@ -263,10 +381,14 @@ pub(super) fn check_match(
             checker,
             1,
         );
+        let Some(pattern) = pattern else {
+            // Invalid patterns do not establish their bindings. Checking the
+            // dependent guard/body would manufacture unresolved-name cascades.
+            match_valid = false;
+            continue;
+        };
         let expressions = children(arm, SyntaxKind::Expression);
-        let guarded = arm
-            .tokens()
-            .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwIf));
+        let guarded = has_guard(arm);
         let (guard, body) = if guarded {
             (expressions.first(), expressions.get(1))
         } else {
@@ -296,15 +418,11 @@ pub(super) fn check_match(
         if result_type.is_none() {
             result_type = body_type.clone();
         }
-        if let Some(pattern) = pattern {
-            typed_arms.push((
-                pattern,
-                guarded,
-                expression_id(module.module_path(), &pattern_node),
-            ));
-        } else {
-            match_valid = false;
-        }
+        typed_arms.push((
+            pattern,
+            guarded,
+            expression_id(module.module_path(), &pattern_node),
+        ));
         match_valid &= guard_valid && body_type.is_some();
     }
 
@@ -375,6 +493,13 @@ pub(super) fn check_match(
     )
 }
 
+pub(super) fn has_guard(arm: &SyntaxNode) -> bool {
+    // tokens() includes descendants: an if-expression in the BODY is not a guard.
+    arm.children_with_tokens()
+        .filter_map(SyntaxElement::into_token)
+        .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwIf))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_pattern(
     node: &SyntaxNode,
@@ -386,6 +511,9 @@ fn build_pattern(
     checker: &mut TypeChecker,
     depth: usize,
 ) -> Option<Pattern> {
+    if !checker.charge_operations(1) {
+        return None;
+    }
     checker.pattern_metrics.maximum_pattern_depth =
         checker.pattern_metrics.maximum_pattern_depth.max(depth);
     if depth > checker.pattern_config.max_pattern_depth {
@@ -403,6 +531,10 @@ fn build_pattern(
                     token.leaf_kind() == LeafKind::Token(TokenKind::Underscore)
                 })
             }) {
+                checker.source_match_patterns.insert(
+                    expression_id(module.module_path(), node).into(),
+                    CheckedMatchPattern::Wildcard,
+                );
                 return Some(Pattern::Wild);
             }
             build_pattern(
@@ -493,6 +625,18 @@ fn bind(
     checker
         .source_pattern_bindings
         .insert(expression_id(module.module_path(), node).into(), ty.clone());
+    let id = expression_id(module.module_path(), node);
+    if let Some(descriptor) = environment.binder_descriptors.get(id.as_str()) {
+        checker
+            .source_binders
+            .insert(id.clone().into(), descriptor.clone());
+        environment
+            .local_binders
+            .insert(name.into(), descriptor.clone());
+        checker
+            .source_match_patterns
+            .insert(id.into(), CheckedMatchPattern::Bind(descriptor.clone()));
+    }
     Some(())
 }
 
@@ -573,7 +717,7 @@ fn literal_pattern(
     ))
 }
 
-fn normalized_literal(text: &str) -> Option<NormalizedValue> {
+pub(super) fn normalized_literal(text: &str) -> Option<NormalizedValue> {
     let source = SourceText::new(text.as_bytes());
     let lexed = lex(&source, LexLimits::new(text.len())).ok()?;
     lexed.items().first()?.value.clone()
@@ -595,6 +739,10 @@ fn tuple_pattern(
         if expected != &CanonicalType::Primitive(PrimitiveType::Unit) {
             return invalid("T3001", node, expected, module, checker);
         }
+        checker.source_match_patterns.insert(
+            expression_id(module.module_path(), node).into(),
+            CheckedMatchPattern::Unit,
+        );
         return Some(Pattern::Constructor(
             Constructor {
                 key: "unit".into(),
@@ -627,6 +775,10 @@ fn tuple_pattern(
             )
         })
         .collect::<Option<Box<[_]>>>()?;
+    checker.source_match_patterns.insert(
+        expression_id(module.module_path(), node).into(),
+        CheckedMatchPattern::Tuple,
+    );
     Some(Pattern::Constructor(
         Constructor {
             key: format!("tuple:{}", types.len()).into(),
@@ -668,9 +820,10 @@ fn variant_pattern(
         return invalid("T3001", node, expected, module, checker);
     };
     let variant_name = normalize_identifier(&segments[segments.len() - 1]);
-    let Some(variant) = variants
+    let Some((variant_ordinal, variant)) = variants
         .iter()
-        .find(|variant| variant.normalized_name.as_ref() == variant_name)
+        .enumerate()
+        .find(|(_, variant)| variant.normalized_name.as_ref() == variant_name)
     else {
         return invalid("N2001", node, expected, module, checker);
     };
@@ -703,6 +856,14 @@ fn variant_pattern(
         })
         .collect::<Option<Box<[_]>>>()?;
     let type_name = display_name(environment, &definition);
+    checker.source_match_patterns.insert(
+        expression_id(module.module_path(), node).into(),
+        CheckedMatchPattern::Variant {
+            symbol: symbol.clone(),
+            ordinal: variant_ordinal as u32,
+            tuple_payload: has_tuple,
+        },
+    );
     Some(Pattern::Constructor(
         Constructor {
             key: format!("variant:{symbol}:{}", variant.normalized_name).into(),
@@ -855,7 +1016,7 @@ fn invalid(
     None
 }
 
-fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {
+pub(super) fn path_segments(node: &SyntaxNode) -> Vec<Box<str>> {
     children(node, SyntaxKind::Identifier)
         .into_iter()
         .filter_map(|identifier| token_text(&identifier, TokenKind::Identifier))

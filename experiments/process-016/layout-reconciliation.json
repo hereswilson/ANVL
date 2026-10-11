@@ -1,0 +1,34 @@
+{
+  "schema": "anvl-layout-reconciliation/1",
+  "status": "current_input_binding_requalification_passed",
+  "a1_final_qualification_2026_09_12": "Final graph Windows aggregate and separate Ubuntu layout checks pass all18source cells/306observations and existing replay/fault/transport/54mutation-text controls. Current PROCESS-016 receipt binds transitive build inputs. Zero fresh native executions; candidate and prior hashes below remain historical checkpoints, not pending work.",
+  "a1_candidate_2026_09_12": {
+    "status": "candidate_pins_updated_execution_pending",
+    "reason": "Reviewed live adapter v2 subject migration and current checked type/semantic/runtime/SSA changes, including allocation temporary cleanup. Candidate origin pins permit rebuilding the existing layout bridge for qualification; they are not a passing result. Frozen contract, historical producer hashes and scored/native campaigns remain unchanged. New admission modules are transitive build inputs that must also appear in the final task receipt.",
+    "previous_live_origin": {
+      "crates/anvl-ssa/tests/m1f_adapter.rs": "136de53e33d473346c928d155c7683a12c9c87ee18b6a04652736b8f8c53470a",
+      "crates/anvl-ssa/src/lib.rs": "6c48bb556bbcd8b1236f3f464575fed81638215c2ddd1e7a24f18cdce239f16f",
+      "crates/anvl-runtime/src/lib.rs": "cfab01b9773c33c4adf9f1675834b1060a37476dbe5c0de0794cc5fdcc4743c3",
+      "crates/anvl-semantic/src/lib.rs": "f294d48755c997f7d8b65ccc99b378198afcbcbfbb83198ffe8744fb93777d8a",
+      "crates/anvl-type/src/lib.rs": "f92b22d6f1d3c89a57e7c0de0926656c1d4dbbf69ae924a42cc2ace425c4b4f2"
+    }
+  },
+  "changes": [
+    {
+      "path": "crates/anvl-ssa/src/lib.rs",
+      "previous": "ce664bdcecb226e757ac2a17670e2e5aa9c1f40c97cb4858eea20152eecb6150",
+      "current": "69e1ad49a38f2aa7f93af7f470edf49b067e4a15b0aad3fda34081ad40610b8e"
+    },
+    {
+      "path": "crates/anvl-runtime/src/lib.rs",
+      "previous": "5e07ae1253e52151b1d224059c4c6aec245a7b21b1dc493abbc232a1fc11a8ad",
+      "current": "cfab01b9773c33c4adf9f1675834b1060a37476dbe5c0de0794cc5fdcc4743c3"
+    },
+    {
+      "path": "crates/anvl-type/src/lib.rs",
+      "previous": "80b0359515a91405eb051665ac915ca80c109bc652bc5e1122bac1b42e0b19b2",
+      "current": "1c70523b82ec6f5963a5cb8a400e1d57b6717cc7970bc9f6d6322e24af4be92d"
+    }
+  ],
+  "reason": "Current SSA array updates/bounds proof, reference IndexWrite execution, and checked source widths/scopes/records/text facts changed after prior live binding. 223 current affected-crate tests passed on each platform. New hashes identify candidate build inputs; they do not establish layout qualification. Frozen contract, producer campaigns and original native results remain unchanged. Run existing layout bridge qualification on both platforms before declaring reconciliation complete."
+}

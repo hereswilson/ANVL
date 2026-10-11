@@ -1,0 +1,29 @@
+{
+  "owner": "hereswilson",
+  "date": "2026-09-26",
+  "approval_text": "I do approve",
+  "task": "PROCESS-018",
+  "finding": "LR14",
+  "selection": "checked_integer",
+  "proposal": "experiments/process-018/shift-policy-review.md",
+  "proposal_sha256": "e9c31c1a8792be546311c656354de92aa570656f41f16d97118cdc0bcf45ce67",
+  "results": "experiments/process-018/shift-policy-results.json",
+  "results_sha256": "fdbe35ae536ddea85bf4bd5de604e1f30fa3481faabdbfa85b4177ed2faa0b7c",
+  "model": "experiments/process-018/shift-policy.py",
+  "model_sha256": "0980cfcf71cc041c0e0ffabbde339a4a737afbc4ba4dc1ea144246e47589166a",
+  "contract": {
+    "operators": ["<<", ">>"],
+    "rhs_integer_types": ["i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "usize"],
+    "implicit_conversion": false,
+    "unsuffixed_count_literal_context": "usize",
+    "result_type": "unchanged_left_operand_type",
+    "count_check": "At the shift operation, reject mathematical count < 0 or count >= left operand bit width with InvalidShift before narrowing the count to a backend representation.",
+    "evaluation": "Preserve existing left-to-right operand evaluation and effects; this is not a pre-execution check of the entire program or a rollback promise.",
+    "right_shift": "Preserve arithmetic signed and zero-filling unsigned right shift."
+  },
+  "scope": "Owner selection authorizes preparation and TDD implementation of the governed count-policy migration and affected consumer qualification. It does not select a new left-shift overflow/bit-loss policy, a bounded Count<N> type, literal-default change, source-type expansion, new backend profile, budget change, completion, commit or push.",
+  "implementation_status_at_approval": "not_implemented",
+  "authority_patch_status_at_approval": "pending",
+  "qualification_status_at_approval": "pending",
+  "historical_evidence": "Preserve the proposal/model/results and earlier operator/constant holdouts unchanged. Their proposed/unselected wording is historical; this record captures the subsequent selection, not a new measured result."
+}

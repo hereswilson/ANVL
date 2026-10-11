@@ -1,0 +1,5 @@
+
+thread 'json_values_validate_nested_grammar_and_complete_input' (26940) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:75:85:
+called `Result::unwrap()` on an `Err` value: Source("LimitExceeded(\"nodes\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

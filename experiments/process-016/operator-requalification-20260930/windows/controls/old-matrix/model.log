@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\process-016\operator-requalification-20260930\windows\controls\old-matrix\semantics\independent\operator-model.ps1:178
+Line |
+ 178 |  … irst -cne $expected) { throw "Independent operator model mismatch." }
+     |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Independent operator model mismatch.

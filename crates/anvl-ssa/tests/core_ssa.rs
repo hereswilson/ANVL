@@ -17,11 +17,11 @@ fn ty(primitive: PrimitiveType) -> SsaType {
 }
 
 fn subject() -> DigestDescriptor {
-    DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"11".repeat(32)).unwrap()
+    DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"11".repeat(32)).unwrap()
 }
 
 fn other_subject() -> DigestDescriptor {
-    DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"22".repeat(32)).unwrap()
+    DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"22".repeat(32)).unwrap()
 }
 
 fn value(id: u32, ty: SsaType) -> ResultDef {
@@ -43,6 +43,36 @@ fn limits() -> SsaLimits {
 
 fn verify_error(function: Function) -> VerificationError {
     verify(function, limits()).unwrap_err()
+}
+
+#[test]
+fn direct_verification_rejects_historical_definition_subjects() {
+    for domain in [
+        "definition-v1",
+        "recursive-component-v1",
+        "node-v1",
+        "definition-v2",
+    ] {
+        let owner =
+            DigestDescriptor::parse("anvl-digest/1", domain, "sha256", &"11".repeat(32)).unwrap();
+        let function = Function::new(
+            owner,
+            FunctionSignature::new([], ty(PrimitiveType::Bool)),
+            [],
+        )
+        .blocks([Block::new(
+            BlockId::new(0),
+            [],
+            [constant(0, Constant::Bool(true))],
+            Terminator::Return(ValueId::new(0)),
+        )]);
+        let result = verify(function, limits());
+        if domain == "definition-v2" {
+            assert!(result.is_ok());
+        } else {
+            assert_eq!(result.unwrap_err().code(), "SSA-SUBJECT", "{domain}");
+        }
+    }
 }
 
 #[test]
@@ -496,6 +526,293 @@ fn access_tokens_must_end_before_control_leaves_the_block() {
         Terminator::Return(ValueId::new(0)),
     )]);
     assert_eq!(verify_error(open_access).code(), "SSA-ACCESS");
+}
+
+#[test]
+fn transferred_access_tokens_keep_their_root_and_mode() {
+    for first in [AccessMode::Read, AccessMode::Inout] {
+        for second in [AccessMode::Read, AccessMode::Inout] {
+            for next_root in [0, 1] {
+                let boolean = ty(PrimitiveType::Bool);
+                let function = Function::new(
+                    subject(),
+                    FunctionSignature::new([boolean.clone(), boolean.clone()], boolean.clone()),
+                    [],
+                )
+                .blocks([
+                    Block::new(
+                        BlockId::new(0),
+                        [value(0, boolean.clone()), value(1, boolean)],
+                        [Instruction::new(
+                            [ResultDef::new(
+                                ValueId::new(2),
+                                SsaType::AccessToken,
+                                Ownership::Affine,
+                            )],
+                            Operation::BeginAccess {
+                                root: ValueId::new(0),
+                                mode: first,
+                            },
+                            Some(anvl_runtime::NodeSubject::new(subject(), 0)),
+                            None,
+                        )],
+                        Terminator::Jump(Edge::new(
+                            EdgeId::new(0),
+                            BlockId::new(1),
+                            [EdgeArgument::Value(ValueId::new(2))],
+                        )),
+                    ),
+                    Block::new(
+                        BlockId::new(1),
+                        [ResultDef::new(
+                            ValueId::new(3),
+                            SsaType::AccessToken,
+                            Ownership::Affine,
+                        )],
+                        [
+                            Instruction::new(
+                                [ResultDef::new(
+                                    ValueId::new(4),
+                                    SsaType::AccessToken,
+                                    Ownership::Affine,
+                                )],
+                                Operation::BeginAccess {
+                                    root: ValueId::new(next_root),
+                                    mode: second,
+                                },
+                                Some(anvl_runtime::NodeSubject::new(subject(), 1)),
+                                None,
+                            ),
+                            Instruction::new(
+                                [],
+                                Operation::EndAccess {
+                                    token: ValueId::new(4),
+                                },
+                                None,
+                                None,
+                            ),
+                            Instruction::new(
+                                [],
+                                Operation::EndAccess {
+                                    token: ValueId::new(3),
+                                },
+                                None,
+                                None,
+                            ),
+                        ],
+                        Terminator::Return(ValueId::new(0)),
+                    ),
+                ]);
+                let result = verify(function, limits());
+                if next_root == 0 && (first == AccessMode::Inout || second == AccessMode::Inout) {
+                    assert_eq!(result.unwrap_err().code(), "SSA-ACCESS");
+                } else {
+                    result.expect("shared reads and distinct roots remain valid after transfer");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn access_origin_loops_terminate_and_end_access_releases_transferred_facts() {
+    for overlap in [false, true] {
+        let boolean = ty(PrimitiveType::Bool);
+        let begin = Instruction::new(
+            [ResultDef::new(
+                ValueId::new(5),
+                SsaType::AccessToken,
+                Ownership::Affine,
+            )],
+            Operation::BeginAccess {
+                root: ValueId::new(1),
+                mode: AccessMode::Inout,
+            },
+            Some(anvl_runtime::NodeSubject::new(subject(), 1)),
+            None,
+        );
+        let end = Instruction::new(
+            [],
+            Operation::EndAccess {
+                token: ValueId::new(4),
+            },
+            None,
+            None,
+        );
+        let function = Function::new(
+            subject(),
+            FunctionSignature::new([boolean.clone(), boolean.clone()], boolean.clone()),
+            [],
+        )
+        .blocks([
+            Block::new(
+                BlockId::new(0),
+                [value(0, boolean.clone()), value(1, boolean)],
+                [Instruction::new(
+                    [ResultDef::new(
+                        ValueId::new(2),
+                        SsaType::AccessToken,
+                        Ownership::Affine,
+                    )],
+                    Operation::BeginAccess {
+                        root: ValueId::new(1),
+                        mode: AccessMode::Inout,
+                    },
+                    Some(anvl_runtime::NodeSubject::new(subject(), 0)),
+                    None,
+                )],
+                Terminator::Jump(Edge::new(
+                    EdgeId::new(0),
+                    BlockId::new(1),
+                    [EdgeArgument::Value(ValueId::new(2))],
+                )),
+            ),
+            Block::new(
+                BlockId::new(1),
+                [ResultDef::new(
+                    ValueId::new(3),
+                    SsaType::AccessToken,
+                    Ownership::Affine,
+                )],
+                [],
+                Terminator::Branch {
+                    condition: ValueId::new(0),
+                    then_edge: Edge::new(
+                        EdgeId::new(1),
+                        BlockId::new(1),
+                        [EdgeArgument::Value(ValueId::new(3))],
+                    ),
+                    else_edge: Edge::new(
+                        EdgeId::new(2),
+                        BlockId::new(2),
+                        [EdgeArgument::Value(ValueId::new(3))],
+                    ),
+                },
+            ),
+            Block::new(
+                BlockId::new(2),
+                [ResultDef::new(
+                    ValueId::new(4),
+                    SsaType::AccessToken,
+                    Ownership::Affine,
+                )],
+                if overlap {
+                    vec![begin, end]
+                } else {
+                    vec![end, begin]
+                }
+                .into_iter()
+                .chain([Instruction::new(
+                    [],
+                    Operation::EndAccess {
+                        token: ValueId::new(5),
+                    },
+                    None,
+                    None,
+                )]),
+                Terminator::Return(ValueId::new(1)),
+            ),
+        ]);
+        let result = verify(function, limits());
+        if overlap {
+            assert_eq!(result.unwrap_err().code(), "SSA-ACCESS");
+        } else {
+            result.expect("cyclic token forwarding remains valid when the old access ends first");
+        }
+    }
+}
+
+#[test]
+fn access_origin_joins_check_each_incoming_root_without_merging_distinct_roots() {
+    let begin = |id, root, mode| {
+        Instruction::new(
+            [ResultDef::new(
+                ValueId::new(id),
+                SsaType::AccessToken,
+                Ownership::Affine,
+            )],
+            Operation::BeginAccess {
+                root: ValueId::new(root),
+                mode,
+            },
+            Some(anvl_runtime::NodeSubject::new(subject(), id)),
+            None,
+        )
+    };
+    for next_root in [0, 1] {
+        let boolean = ty(PrimitiveType::Bool);
+        let function = Function::new(
+            subject(),
+            FunctionSignature::new([boolean.clone(), boolean.clone()], boolean.clone()),
+            [],
+        )
+        .blocks([
+            Block::new(
+                BlockId::new(0),
+                [value(0, boolean.clone()), value(1, boolean)],
+                [],
+                Terminator::Branch {
+                    condition: ValueId::new(0),
+                    then_edge: Edge::new(EdgeId::new(0), BlockId::new(1), []),
+                    else_edge: Edge::new(EdgeId::new(1), BlockId::new(2), []),
+                },
+            ),
+            Block::new(
+                BlockId::new(1),
+                [],
+                [begin(2, 0, AccessMode::Inout)],
+                Terminator::Jump(Edge::new(
+                    EdgeId::new(2),
+                    BlockId::new(3),
+                    [EdgeArgument::Value(ValueId::new(2))],
+                )),
+            ),
+            Block::new(
+                BlockId::new(2),
+                [],
+                [begin(3, 1, AccessMode::Read)],
+                Terminator::Jump(Edge::new(
+                    EdgeId::new(3),
+                    BlockId::new(3),
+                    [EdgeArgument::Value(ValueId::new(3))],
+                )),
+            ),
+            Block::new(
+                BlockId::new(3),
+                [ResultDef::new(
+                    ValueId::new(4),
+                    SsaType::AccessToken,
+                    Ownership::Affine,
+                )],
+                [
+                    begin(5, next_root, AccessMode::Read),
+                    Instruction::new(
+                        [],
+                        Operation::EndAccess {
+                            token: ValueId::new(5),
+                        },
+                        None,
+                        None,
+                    ),
+                    Instruction::new(
+                        [],
+                        Operation::EndAccess {
+                            token: ValueId::new(4),
+                        },
+                        None,
+                        None,
+                    ),
+                ],
+                Terminator::Return(ValueId::new(1)),
+            ),
+        ]);
+        let result = verify(function, limits());
+        if next_root == 0 {
+            assert_eq!(result.unwrap_err().code(), "SSA-ACCESS");
+        } else {
+            result.expect("only the read-origin root overlaps; the inout origin is distinct");
+        }
+    }
 }
 
 #[test]
@@ -1071,7 +1388,7 @@ fn lowers_ordered_match_arms_to_explicit_tests_and_join_edges() {
 #[test]
 fn inout_call_lowering_has_explicit_balanced_access_operations() {
     let callee_owner =
-        DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"22".repeat(32))
+        DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"22".repeat(32))
             .unwrap();
     let entry_owner = subject();
     let callee_binder = BinderId::new(callee_owner.clone(), 0, 0);
@@ -1373,7 +1690,7 @@ fn rejects_duplicate_affine_transfer_on_one_edge() {
 #[test]
 fn rejects_semantic_subjects_owned_by_another_definition() {
     let other =
-        DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"22".repeat(32))
+        DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"22".repeat(32))
             .unwrap();
     let function = Function::new(
         subject(),

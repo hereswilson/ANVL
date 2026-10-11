@@ -1,0 +1,132 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "012",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "author_interval": {
+    "started_utc": "2026-10-03 19:53:54 UTC",
+    "content_frozen_utc": "2026-10-03 20:05:32 UTC",
+    "elapsed_seconds": 698,
+    "scope": "Root research, selected original-paper visual inspection, consumer readback, drafting, baseline verification and coordination; wall time, not CPU or ETA."
+  },
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "reviewed_ids": [
+      "RI-SESSION-PROTOCOLS",
+      "RI-INCREMENTAL-ATTRIBUTES",
+      "RI-SUPERCOMPILATION"
+    ],
+    "reviewed_count": 3
+  },
+  "inspected_hashes": {
+    "research/recovered-ideas-portfolio-2026.json": "e08a6cd2031644a76fa1e6f1c35709d762b20aafbd8cbe59b3e73df8ead8b751",
+    "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+    "experiments/process-018/tooling-query-review.md": "0ae46cd70845f895c9b0c938522189ce475b5851291724130d6fc79f2ef699f5",
+    "experiments/process-018/memory-concurrency-review.md": "146467055041632a555b5460dfbffb2dc6a450a26bbdbe774035be84ea46b242",
+    "research/feature-design-evidence-audit-2026.md": "2023c7c7da9eea5c4cf923ad99e134f1c925cba9abbcf2f37b65cfa84c890a97"
+  },
+  "source_review": {
+    "reused_ids": [
+      "RI-S07",
+      "RI-S12",
+      "RI-S16"
+    ],
+    "new_ids": [],
+    "substantive_original_or_successor_documents": 3,
+    "original_source_gap": "RI-S12's 1981 full text remains unverified in this checkpoint; explicit author successor evidence supports the narrowed comparison. This is a reviewed portfolio idea, not a fully inspected 1981 proof.",
+    "failed_routes": [
+      "Honda CiteSeer open failed; institutional Kyoto original succeeded.",
+      "1981 incremental-evaluation ACM PDF/authorizer failed; author abstract verification wall. Reps1986 institutional successor succeeded.",
+      "Turchin publisher PDF failed; original mirrored paper succeeded; provenance cross-checked with Keldysh group citation.",
+      "Web PDF screenshots did not yield usable local visual evidence; selected local PDF renders used."
+    ],
+    "local_pdfs": [
+      {
+        "url": "https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/0851-05.pdf",
+        "sha256": "2038d05e83c889a89669ab4b747e739fd6c4acc554db4a364fbf027a6c4515c1",
+        "pages": 17,
+        "visually_inspected_one_based": [
+          15
+        ],
+        "text_sections": [
+          "Introduction/type construction",
+          "5.3"
+        ],
+        "scope": "Extended1993version; not full proof review."
+      },
+      {
+        "url": "https://research.cs.wisc.edu/techreports/1986/TR671.pdf",
+        "sha256": "2b5f7cbbba6834b2ca845cba1edb45f1c9abca48c45fc320da022cc90237095b",
+        "pages": 24,
+        "visually_inspected_one_based": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          22
+        ],
+        "scope": "1986 successor cover/introduction/notation/example/projection diagram; not entire algorithm/proof."
+      },
+      {
+        "url": "https://stanleymiracle.github.io/blogs/org/docs/supercompiler.pdf",
+        "sha256": "0857637163ecb32dda08700a3b87fd845c4b35c416d73ce65a214db774770239",
+        "pages": 34,
+        "visually_inspected_one_based": [
+          9
+        ],
+        "text_sections": [
+          "Introduction",
+          "graph construction",
+          "closing implementation discussion pp.323-324"
+        ],
+        "scope": "Original1986mirroredscan; no reproduction of performance numbers."
+      }
+    ],
+    "downloads": 3,
+    "rendered_pages": 9,
+    "dependency_installs": 0,
+    "fresh_execution": 0,
+    "scratch": "tmp/pdfs/campaign-012; retain for peer sample then remove only the three PDFs and nine PNGs."
+  },
+  "consumer_readback": [
+    "crates/anvl-service/src/lib.rs:compile_document freshly lexes/parses/resolves/checks.",
+    "tooling-query-review.md frozen candidates rebuild per snapshot; no persistent incremental-deletion engine.",
+    "memory-concurrency-review.md B5 executed narrow host controls, not full session/liveness evidence.",
+    "feature-design-evidence-audit-2026.md P03/P08/B8/B5 and recovered RX routing retained."
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-012.json",
+    "baseline_sha256": "642cbe6ce4d230388b465575e321f541fcfaf03d8246b1d598671b2ff00fe97a",
+    "outside_ideas": 48,
+    "unchanged_source_objects": 50,
+    "all_source_ids_order": "preserved",
+    "all51_dispositions": "preserved",
+    "all13_synthesized_experiments": "preserved",
+    "all10_disciplines": "preserved",
+    "disposition_summary": "preserved",
+    "result": "canonical replay match"
+  },
+  "workflow_observations": [
+    "Source discovery was bounded by primary institutional/author routes; inaccessible1981fulltext remains explicit, not replaced by a false original-read claim.",
+    "One nonexistent guessed local receipt path and one Windows glob query failed harmlessly; subsequent reads used discovered exact paths.",
+    "Selected-output truncation required narrower source reads; no full historical recount or second ANVL baseline audit.",
+    "No compiler/runtime/dependency/authority change; source evidence is separate from executable qualification."
+  ],
+  "handoff": {
+    "owners": [
+      "B5",
+      "B8",
+      "B10",
+      "P03",
+      "P08",
+      "RX-TYPED-TEMPORAL-PROTOCOLS",
+      "RX-INCREMENTAL-SEMANTIC-TRUTH",
+      "RX-BOUNDED-SPECIALIZATION"
+    ],
+    "next": "Use the three campaign_review.next_probe records to refine existing comparisons at their current gates. Keep all dispositions. Nine portfolio ideas cumulatively reviewed if accepted;42ideas plus synthesized bundles/disciplines and broader lanes remain.",
+    "decision_blocker": false
+  }
+}

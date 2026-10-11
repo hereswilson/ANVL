@@ -331,7 +331,12 @@ else {
         $global:LASTEXITCODE = 0
         Write-Host "M1E-004 frozen launcher fixtures are preserved but not replayed against a later compiler binary."
     }
-    & (Join-Path $root "codex-mcp-tests.ps1")
+    if ($currentScorerMatchesFreeze) {
+        & (Join-Path $root "codex-mcp-tests.ps1")
+    } else {
+        # Decision 0045 changes live envelopes; preserve the old test with its captured profile.
+        & (Join-Path $repoRoot "experiments/recovery-closure-001/adapter-current-tests.ps1")
+    }
     Assert ($LASTEXITCODE -eq 0) "Codex MCP tests failed."
     if ($currentScorerMatchesFreeze) {
         & (Join-Path $root "batch-controller-tests.ps1")

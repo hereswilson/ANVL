@@ -1,0 +1,185 @@
+{
+  "id": "sun",
+  "reviewed_on": "2026-10-05",
+  "version_scope": "Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision.",
+  "coverage_note": "Only 21 exact subfeatures screened from cited sections. All omitted questions remain unreviewed unknowns, not investigated negatives. Documentary availability is not local execution, full Sun safety qualification or ANVL support.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F19.moves"
+      ],
+      "support": "language",
+      "note": "Compound class/payload values move ownership; use after move is documented as rejected. Not locally executed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "partial",
+      "note": "Primitive assignment copies; compound ownership transfers without implicit copy. No complete generic Copy/clone contract audited.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.exclusive_borrow",
+        "F19.shared_borrow",
+        "F19.lifetimes"
+      ],
+      "support": "partial",
+      "note": "Scoped ref/const ref, conservative returned-input borrowing and optional named signature relationships documented. Scalar owner writes and legacy no-lifetime wording prevent assuming Rust-equivalent alias/race guarantees.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors"
+      ],
+      "support": "language",
+      "note": "deinit and partial-move/drop-flag rules documented; full failure/abort guarantees unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "Owned values and thread/lock guards clean up on described scope exits; blocking join and unspecified external aborts remain separate.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "standard_library",
+      "note": "std.thread Shared<T> documents an atomic live-handle count, explicit clone and last-owner reclamation; cycles unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "std.thread spawn/Thread and Mutex; documented OS threads with 8MiB stacks and lock blocking. No empirical scaling or race proof.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks"
+      ],
+      "support": "partial",
+      "note": "Thread-handle drop joins; borrowed capture handles are frame-bound while capture-free owned-argument handles may move outward. Not a general async/cancellation contract.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "standard_library",
+      "note": "Matrix<T> allocator/shape interface and contiguous heap elements documented.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "MatrixView shares element storage and owns shape/stride metadata; owner must stay live. General slice semantics/zero allocation not established.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "tooling",
+      "note": "Downloaded target-specific .moon dependencies name a SHA256 in config; complete download/archive/verification implementation not audited.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "sun test sun-config.json documented; complete assertion/isolation/failure contracts not reviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "partial",
+      "note": "Unchanged config builds skip compilation; fine-grained incremental parsing/checking and invalidation correctness not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.jit"
+      ],
+      "support": "tooling",
+      "note": "sun -c emits a native executable and sun file.sun performs JIT execution according to documentation; no local run.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F33.cross_compile"
+      ],
+      "support": "partial",
+      "note": "--target and target-specific library configuration documented; no cross-target artifacts executed here and bundles are not universal binaries.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F33.static_binary"
+      ],
+      "support": "partial",
+      "note": "Linux static default requires musl; dynamic option exists and macOS uses dynamic system linkage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F33.gpu"
+      ],
+      "support": "partial",
+      "note": "Optional first-party cuda.moon requires NVIDIA libraries/driver and supported Linux native target; selected docs exclude static/musl/cross-compiled GPU builds. No hardware execution.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

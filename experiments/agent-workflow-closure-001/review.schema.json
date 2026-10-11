@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bounded DELIVERY-003 impact review; experiment-local, not an ANVL protocol schema",
+  "description": "Publish this entire schema and its field meanings to every successor participant before answering. Format conformance is separate from correct facts. Arrays of effects and blocking facts are sets; u8_range is an ordered inclusive [minimum, maximum] pair. Use null when a result comparison or range is not established/applicable; null is not false. build_accepted describes the supplied candidate, or the base if no candidate is supplied. Effects are checked source effect-set changes, not host permission grants. Blocking facts describe compile-time rejection, not runtime speculation. subject is the exact source-qualified function being reviewed. All fields are required; no magic answer phrase is graded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject", "build_accepted", "result_changed", "effects_added", "effects_removed", "blocking_facts", "u8_range"],
+  "properties": {
+    "subject": {"type": "string", "maxLength": 256, "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)+$"},
+    "build_accepted": {"type": "boolean"},
+    "result_changed": {"type": ["boolean", "null"]},
+    "effects_added": {"$ref": "#/$defs/effects"},
+    "effects_removed": {"$ref": "#/$defs/effects"},
+    "blocking_facts": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"enum": ["missing_panic_effect", "u8_literal_out_of_range"]}},
+    "u8_range": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0, "maximum": 255}}
+  },
+  "$defs": {
+    "effects": {"type": "array", "maxItems": 3, "uniqueItems": true, "items": {"enum": ["alloc", "io", "panic"]}}
+  }
+}

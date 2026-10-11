@@ -1,0 +1,5 @@
+
+thread 'json_cost_w64_wide' (485) panicked at crates/anvl-elaborate/tests/json_costs.rs:227:6:
+called `Result::unwrap()` on an `Err` value: Source("program rejected: [TypeDiagnostic { code: \"T3007\", expression: \"type-check\", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some(\"s:sha256:44b6662af35d5654645fb1664c81db6d0c2b34528c23aa792797e8cd22152019\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }]")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

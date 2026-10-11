@@ -1,0 +1,337 @@
+{
+  "id": "dafny",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Dafny 4 reference/tutorials; backend-specific capabilities and standard-library version coupling retained.",
+  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Sequences",
+      "url": "https://dafny.org/dafny/OnlineTutorial/Sequences",
+      "inspected": "Immutable sequence values, update expressions, slicing and array snapshots.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.constants",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Imperative methods coexist with immutable values/functions; recursion requires termination obligations.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "language",
+      "note": "Definite-assignment rules constrain reads; ghost and compiled contexts have distinct initialization rules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.nested_loops",
+        "F02.loop_contracts"
+      ],
+      "support": "language",
+      "note": "Loops carry invariants/decreases/frame obligations; checked loop exits preserve their specified control semantics.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data",
+        "F03.pattern_matching",
+        "F03.destructuring",
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Datatypes/tuples and match distinguish alternatives; coinductive families have separate rules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Heap arrays have fixed allocated extent and supported ranks; contents may mutate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "Sequence slices and array-to-sequence slices create immutable values/snapshots, not guaranteed zero-copy borrowed views.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "unknown",
+      "note": "Immutable seq semantics do not establish a particular persistent storage/sharing representation across backends.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.ordered_map"
+      ],
+      "support": "unknown",
+      "note": "Mathematical map values do not promise hash or sorted-tree representation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "language",
+      "note": "Finite sets/multisets have mathematical value semantics, distinct from heap object identity.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Verification requires valid array/sequence indices; unchecked extern assumptions remain outside this guarantee.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Arrow types distinguish partial/total functions and read-frame restrictions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.object_identity",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Heap classes have identity and methods; value datatypes have different equality and allocation semantics.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.default_methods",
+        "F14.multiple_inheritance"
+      ],
+      "support": "language",
+      "note": "Traits support declared inheritance/default implementations with compatibility restrictions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Type parameters carry characteristics needed for equality, initialization and compilation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F17.refinement_types",
+        "F17.proof_terms",
+        "F17.termination_checking"
+      ],
+      "support": "language",
+      "note": "Subset types, ghost lemmas and decreases obligations express proof requirements; axioms/assume/decreases * alter guarantees.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces",
+        "F18.signature_files"
+      ],
+      "support": "language",
+      "note": "Modules, exports and abstract interfaces organize visible definitions and refinement boundaries.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Reads/modifies frames specify heap effects; they are not a general ownership/borrow discipline.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.defer",
+        "F20.finally",
+        "F20.destructors"
+      ],
+      "support": "absent",
+      "note": "Reviewed statement/type grammar provides no general defer/finally/RAII destructor mechanism.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result",
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "Failure-compatible types and assign-or-return propagate declared failure values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants",
+        "F24.effect_types",
+        "F24.purity",
+        "F24.formal_verification"
+      ],
+      "support": "tooling",
+      "note": "Boogie/Z3 verifies declared pre/postconditions, frames and invariants; proof success depends on assumptions and specification adequacy.",
+      "sources": [
+        "S2",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads"
+      ],
+      "support": "absent",
+      "note": "The reviewed source model does not supply general thread spawning; host interoperation is separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F28.build_authority"
+      ],
+      "support": "unknown",
+      "note": "Verified source and .doo artifacts do not establish sandboxed compiler/plugin execution.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.json"
+      ],
+      "support": "standard_library",
+      "note": "Compiler-linked standard libraries include JSON and target-specific FileIO; Unicode/backend compatibility must match.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "unknown",
+      "note": "Project configuration and library artifacts do not establish a general dependency registry/resolver.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.linter"
+      ],
+      "support": "tooling",
+      "note": "Proof-dependency warnings flag some vacuity/redundancy cases; incomplete detection is explicitly documented.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "tooling",
+      "note": "JSON diagnostics exist; unsupported target features and location/code details remain version-specific.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "C#/Python host integration uses generated code/runtime and extern shims; documentation/version mismatches need validation.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    }
+  ]
+}

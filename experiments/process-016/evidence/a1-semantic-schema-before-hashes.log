@@ -1,0 +1,20 @@
+
+Algorithm : SHA256
+Hash      : 7D01432EAC64EECF762898D5BB534D6824E5A4675002D30371D74C108FF8CDBB
+Path      : C:\Users\Wilson\dev\repos\AILang\spec\spec-graph.json
+
+Algorithm : SHA256
+Hash      : 7290B47021887ACB91CAE99EFFD5FD08626174350A0C8880F40EAD1C7BAC9E40
+Path      : C:\Users\Wilson\dev\repos\AILang\spec\schemas\semantic-digest.schema.json
+
+Algorithm : SHA256
+Hash      : A4A00D74BCB47DA932A69749D8FE6C7380EAC86BBA838E5D207DD833AE334D71
+Path      : C:\Users\Wilson\dev\repos\AILang\spec\schemas\semantic-graph.schema.json
+
+Algorithm : SHA256
+Hash      : CE43D325BE9AC44C1E850A6937BCB633C5DC7B7543F41725BEE69BE69E29583C
+Path      : C:\Users\Wilson\dev\repos\AILang\semantics\independent\semantic-identity-model.ps1
+
+Algorithm : SHA256
+Hash      : D31A232D4E6E066022B3DFB44C64C390223DF002348B3D68B13C0F7202696126
+Path      : C:\Users\Wilson\dev\repos\AILang\semantics\independent\fixtures\semantic-identity.expected.json

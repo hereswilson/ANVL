@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\progress.tests.ps1:11
+Line |
+  11 |  …  [StringComparison]::Ordinal)) { throw "Missing literal: $Expected" }
+     |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Missing literal: | [LOG-002](tasks/LOG-002.json) | in_progress |

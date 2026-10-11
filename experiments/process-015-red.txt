@@ -1,0 +1,16 @@
+Tool-output transcript from the genuine pre-implementation test run (not a rerun).
+Command: python -B experiments/log-cli-001/test_index_budget.py
+Exit: 1
+F.
+======================================================================
+FAIL: test_current_baseline_passes (__main__.BudgetTests.test_current_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\log-cli-001\test_index_budget.py", line 19, in test_current_baseline_passes
+    self.assertEqual(self.run_gate(BASE).returncode, 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.336s
+
+FAILED (failures=1)

@@ -1,5 +1,11 @@
 # M2-001: portable metadata contract
 
+Reading note, 2026-09-26: this is historical M2-001/M2-002 implementation evidence.
+The "next" and "later" slices below record that sequence; M2-003 through M2-006
+subsequently completed their bounded tasks. Use [DESIGN](../../DESIGN.md) and the
+owning task records for current status. This note does not refresh measurements,
+qualify today's inputs or widen the restricted profile.
+
 Authority: accepted Decision 0040, first implementation slice. These local M2
 task numbers subdivide its ordered proposal; they are not new guide milestones.
 No source semantics, stable ABI, emitter, runtime, or package transport is added.

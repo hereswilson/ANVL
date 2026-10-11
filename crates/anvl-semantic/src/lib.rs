@@ -3,6 +3,7 @@
 //! Bounded typed-semantic graph materialization for ANVL Core-0.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use std::{error::Error, fmt};
 
 use anvl_diagnostic::{
@@ -16,24 +17,56 @@ use anvl_resolve::{
 use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{LeafKind, LexLimits, NodeKind, NormalizedValue, SourceText, SyntaxNode, lex};
 use anvl_type::{CanonicalType, Effect, ParameterMode, PrimitiveType};
-use anvl_type::{CheckedGraph, CheckedOperationKind};
+use anvl_type::{
+    CheckedDeclarationPayload, CheckedDeclarationShape, CheckedGraph, CheckedOperationKind,
+};
 use sha2::{Digest, Sha256};
+
+/// Incremental SHA-256 for bootstrap evidence only. This is not an ANVL semantic
+/// identity, digest domain, serialization contract or authentication mechanism.
+/// Reuses the existing dependency without adding a runtime dependency edge.
+#[derive(Default)]
+pub struct BootstrapSha256(Sha256);
+
+impl BootstrapSha256 {
+    pub fn update(&mut self, bytes: &[u8]) {
+        self.0.update(bytes);
+    }
+
+    pub fn finish(self) -> [u8; 32] {
+        self.0.finalize().into()
+    }
+}
 
 const DIGEST_SCHEMA: &str = "anvl-digest/1";
 const HASH_SCHEMA: &str = "anvl-semantic-hash/1";
 const HASH_ALGORITHM: &str = "sha256";
+#[cfg(test)]
+mod identity_vectors;
+#[cfg(test)]
+mod span_index_tests;
 const KNOWN_DOMAINS: &[&str] = &[
     "node-v1",
     "definition-v1",
     "recursive-component-v1",
+    "definition-v2",
+    "recursive-component-v2",
     "core0-source-interface-v1",
     "anvl-rule-set-v1",
     "anvl-semantic-configuration-v1",
     "agent-projection-v1",
 ];
 
-#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct DigestDescriptor {
+    // Identities are immutable. Sharing their fields keeps runtime slots small
+    // and avoids four string allocations on every node/binder/value clone.
+    // Arc preserves Send/Sync; derived comparisons still compare field content.
+    fields: Arc<DigestFields>,
+}
+
+#[derive(Eq, Hash, Ord, PartialEq, PartialOrd)]
+struct DigestFields {
     schema: Box<str>,
     domain: Box<str>,
     algorithm: Box<str>,
@@ -58,48 +91,64 @@ impl DigestDescriptor {
             return Err(SemanticError::InvalidDigest);
         }
         Ok(Self {
-            schema: schema.into(),
-            domain: domain.into(),
-            algorithm: algorithm.into(),
-            digest: digest.into(),
+            fields: Arc::new(DigestFields {
+                schema: schema.into(),
+                domain: domain.into(),
+                algorithm: algorithm.into(),
+                digest: digest.into(),
+            }),
         })
     }
 
     pub fn schema(&self) -> &str {
-        &self.schema
+        &self.fields.schema
     }
 
     pub fn domain(&self) -> &str {
-        &self.domain
+        &self.fields.domain
     }
 
     pub fn algorithm(&self) -> &str {
-        &self.algorithm
+        &self.fields.algorithm
     }
 
     pub fn digest(&self) -> &str {
-        &self.digest
+        &self.fields.digest
     }
 
     pub fn qualified(&self) -> String {
         format!(
             "{}:{}:{}:{}",
-            self.schema, self.domain, self.algorithm, self.digest
+            self.schema(),
+            self.domain(),
+            self.algorithm(),
+            self.digest()
         )
     }
 
     fn transcript_bytes(&self) -> Vec<u8> {
         let mut bytes = Vec::new();
         for field in [
-            &*self.schema,
-            &*self.domain,
-            &*self.algorithm,
-            &*self.digest,
+            self.schema(),
+            self.domain(),
+            self.algorithm(),
+            self.digest(),
         ] {
             bytes.extend_from_slice(&(field.len() as u32).to_be_bytes());
             bytes.extend_from_slice(field.as_bytes());
         }
         bytes
+    }
+}
+
+impl fmt::Debug for DigestDescriptor {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DigestDescriptor")
+            .field("schema", &self.schema())
+            .field("domain", &self.domain())
+            .field("algorithm", &self.algorithm())
+            .field("digest", &self.digest())
+            .finish()
     }
 }
 
@@ -362,15 +411,160 @@ mod diagnostic_tests {
     use super::*;
 
     #[test]
+    fn contextual_float_payloads_have_literal_ieee_bytes() {
+        for (literal, primitive, width, expected) in [
+            ("1", PrimitiveType::F32, 32, &[0x3f, 0x80, 0x00, 0x00][..]),
+            (
+                "16777216",
+                PrimitiveType::F32,
+                32,
+                &[0x4b, 0x80, 0x00, 0x00][..],
+            ),
+            (
+                "1",
+                PrimitiveType::F64,
+                64,
+                &[0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00][..],
+            ),
+            (
+                "9007199254740992",
+                PrimitiveType::F64,
+                64,
+                &[0x43, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00][..],
+            ),
+        ] {
+            let source = SourceText::new(
+                format!(
+                    "module fixture; fn value() -> {} !{{}} {{ {literal} }}",
+                    primitive.as_str()
+                )
+                .into_bytes(),
+            );
+            let lexical = lex(&source, LexLimits::new(1024)).unwrap();
+            let parsed = anvl_syntax::parse(
+                &source,
+                &lexical,
+                anvl_syntax::ParseLimits::new(
+                    1024,
+                    1024,
+                    64,
+                    anvl_syntax::TreeLimits::new(4096, 1024, 64),
+                ),
+            )
+            .unwrap();
+            assert!(parsed.is_build_accepted());
+            for target in [32, 64] {
+                assert_eq!(
+                    literal_payload(&parsed.root(), &CanonicalType::Primitive(primitive), target),
+                    Some(SemanticPayload::Float {
+                        width,
+                        bits: expected.into()
+                    })
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn admission_counter_overflow_precedes_depth_and_node_limits() {
+        let limits = AdmissionLimits::new(1, 1, 1).unwrap();
+        for (nodes, instantiations) in [(usize::MAX, 0), (0, usize::MAX)] {
+            let mut budget = AdmissionBudget {
+                limits,
+                nodes,
+                instantiations,
+            };
+            assert_eq!(
+                budget.charge(2, true),
+                Err(AdmissionError::Limit(AdmissionLimit::CounterOverflow))
+            );
+        }
+        let mut budget = AdmissionBudget::new(limits);
+        budget.charge(1, true).unwrap();
+        assert_eq!(
+            budget.charge(2, true),
+            Err(AdmissionError::Limit(AdmissionLimit::Depth))
+        );
+        assert_eq!(
+            budget.charge(1, true),
+            Err(AdmissionError::Limit(AdmissionLimit::Nodes))
+        );
+    }
+
+    #[test]
+    fn nominal_shape_matches_independent_literal_byte_vectors() {
+        // Hand-framed from Decision 0047: tag:u8, length:u32be, bytes;
+        // counted lists contain count:u32be and tag-0 framed members.
+        // Expected bytes never call Encoder or canonical_type_transcript.
+        let cases = [
+            (1, CheckedDeclarationShape::Opaque,
+                b"\x01\0\0\0\x14anvl-nominal-shape/1\x02\0\0\0\x06opaque\x03\0\0\0\x04\0\0\0\x01\x04\0\0\0\x04\0\0\0\0".as_slice()),
+            (0, CheckedDeclarationShape::Record(Box::new([("x".into(), CanonicalType::Primitive(PrimitiveType::Bool))])),
+                b"\x01\0\0\0\x14anvl-nominal-shape/1\x02\0\0\0\x06struct\x03\0\0\0\x04\0\0\0\0\x04\0\0\0\x34\0\0\0\x01\0\0\0\0\x2b\x01\0\0\0\x04\0\0\0\0\x02\0\0\0\x01x\x03\0\0\0\x17\x01\0\0\0\x09primitive\x02\0\0\0\x04bool".as_slice()),
+            (0, CheckedDeclarationShape::Enum(Box::new([
+                ("A".into(), CheckedDeclarationPayload::Unit),
+                ("B".into(), CheckedDeclarationPayload::Tuple(Box::new([]))),
+                ("C".into(), CheckedDeclarationPayload::Record(Box::new([]))),
+            ])),
+                b"\x01\0\0\0\x14anvl-nominal-shape/1\x02\0\0\0\x04enum\x03\0\0\0\x04\0\0\0\0\x04\0\0\0\x79\0\0\0\x03\0\0\0\0\x21\x01\0\0\0\x04\0\0\0\0\x02\0\0\0\x01A\x03\0\0\0\x04unit\x04\0\0\0\x04\0\0\0\0\0\0\0\0\x22\x01\0\0\0\x04\0\0\0\x01\x02\0\0\0\x01B\x03\0\0\0\x05tuple\x04\0\0\0\x04\0\0\0\0\0\0\0\0\x23\x01\0\0\0\x04\0\0\0\x02\x02\0\0\0\x01C\x03\0\0\0\x06record\x04\0\0\0\x04\0\0\0\0".as_slice()),
+        ];
+        for (arity, shape, expected) in cases {
+            let mut limits = SemanticLimits::new(
+                32,
+                128,
+                128,
+                1024,
+                128,
+                128,
+                32,
+                128,
+                expected.len(),
+                4096,
+                32,
+                32,
+                128,
+                4096,
+            )
+            .unwrap();
+            assert_eq!(
+                encode_nominal_shape(arity, &shape, &limits).unwrap(),
+                expected
+            );
+            limits.max_transcript_bytes -= 1;
+            assert_eq!(
+                encode_nominal_shape(arity, &shape, &limits),
+                Err(SemanticError::LimitExceeded(GraphLimit::TranscriptBytes))
+            );
+        }
+    }
+
+    #[test]
     fn semantic_failures_expose_only_a_stable_incident() {
-        assert!(
+        assert_eq!(
             SemanticError::InvalidNode
                 .diagnostic_draft(
                     "semantic_incident",
                     0,
                     DiagnosticCompleteness::complete("semantic_validation_finished").unwrap(),
                 )
-                .is_ok()
+                .unwrap(),
+            DiagnosticDraft::new(
+                "semantic_incident",
+                "I9001",
+                DiagnosticSeverity::Error,
+                DiagnosticPhase::Semantic,
+                "internal_compiler_error",
+                ["ENG-002"],
+                0,
+                DiagnosticMessage::new("internal_compiler_error", []).unwrap(),
+                DiagnosticCompleteness::complete("semantic_validation_finished").unwrap(),
+            )
+            .unwrap()
+            .with_facts([Fact::new(
+                FactKind::Incident,
+                FactValue::Subject(DiagnosticHash::of_bytes(b"invalidnode"))
+            )
+            .unwrap()])
         );
     }
 }
@@ -469,6 +663,7 @@ pub enum SemanticKind {
     Reference,
     Tuple,
     Array,
+    ArrayRepeat,
     Record,
     Variant,
     Operator,
@@ -505,6 +700,7 @@ impl SemanticKind {
             Self::Reference => "reference",
             Self::Tuple => "tuple",
             Self::Array => "array",
+            Self::ArrayRepeat => "array_repeat",
             Self::Record => "record",
             Self::Variant => "variant",
             Self::Operator => "operator",
@@ -810,20 +1006,24 @@ impl DeclarationKind {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct DefinitionSpec {
+    checked_nominal: Option<(u32, CheckedDeclarationShape)>,
     symbol: Box<str>,
     kind: DeclarationKind,
     root: NodeIndex,
     signature: Box<[u8]>,
+    nominal_shape: Box<[u8]>,
     dependencies: Box<[Box<str>]>,
 }
 
 impl DefinitionSpec {
     pub fn new(symbol: &str, kind: DeclarationKind, root: NodeIndex) -> Self {
         Self {
+            checked_nominal: None,
             symbol: symbol.into(),
             kind,
             root,
             signature: Box::new([]),
+            nominal_shape: Box::new([]),
             dependencies: Box::new([]),
         }
     }
@@ -1030,6 +1230,12 @@ impl SemanticGraphBuilder {
             self.record_failure(SemanticError::InvalidDefinition);
             return Err(SemanticError::InvalidDefinition);
         }
+        if matches!(spec.kind, DeclarationKind::Struct | DeclarationKind::Enum)
+            && spec.nominal_shape.is_empty()
+        {
+            self.record_failure(SemanticError::IncompleteBuild);
+            return Err(SemanticError::IncompleteBuild);
+        }
         if self.definitions.insert(spec.symbol.clone(), spec).is_some() {
             self.record_failure(SemanticError::DuplicateDefinition);
             return Err(SemanticError::DuplicateDefinition);
@@ -1048,6 +1254,7 @@ impl SemanticGraphBuilder {
             &self.definitions,
         )?;
         Ok(BuildGraph {
+            nominal_context: None,
             level: self.level,
             context: self.context,
             limits: self.limits,
@@ -1082,8 +1289,595 @@ impl SemanticGraphBuilder {
     }
 }
 
+/// Read-only nominal metadata tied to a completed checked semantic build.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CheckedNominalDeclaration {
+    subject: DigestDescriptor,
+    generic_arity: u32,
+    shape: CheckedDeclarationShape,
+}
+
+impl CheckedNominalDeclaration {
+    pub fn subject(&self) -> &DigestDescriptor {
+        &self.subject
+    }
+    pub const fn generic_arity(&self) -> u32 {
+        self.generic_arity
+    }
+    pub fn shape(&self) -> &CheckedDeclarationShape {
+        &self.shape
+    }
+}
+
+/// No public constructor or mutable metadata access. Runtime admission must
+/// still validate closed types, operations, values and resource budgets.
+#[derive(Debug, Eq, PartialEq)]
+pub struct CheckedNominalContext {
+    authority: HashContext,
+    sources: anvl_type::CheckedSourceBinding,
+    target_pointer_width: u16,
+    declarations: BTreeMap<Box<str>, CheckedNominalDeclaration>,
+    functions: BTreeMap<DigestDescriptor, (CanonicalType, Box<[bool]>)>,
+    log_stream_operations: BTreeMap<DigestDescriptor, anvl_resolve::LogStreamOperation>,
+    log_stream_types: BTreeSet<Box<str>>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AdmissionLimit {
+    Nodes,
+    Instantiations,
+    Depth,
+    CounterOverflow,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AdmissionError {
+    ContextMismatch,
+    TypeMismatch,
+    Limit(AdmissionLimit),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct AdmissionLimits {
+    nodes: usize,
+    instantiations: usize,
+    depth: usize,
+}
+
+impl AdmissionLimits {
+    pub fn new(nodes: usize, instantiations: usize, depth: usize) -> Option<Self> {
+        (nodes > 0 && instantiations > 0 && depth > 0).then_some(Self {
+            nodes,
+            instantiations,
+            depth,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct AdmissionBudget {
+    limits: AdmissionLimits,
+    nodes: usize,
+    instantiations: usize,
+}
+
+impl AdmissionBudget {
+    pub const fn new(limits: AdmissionLimits) -> Self {
+        Self {
+            limits,
+            nodes: 0,
+            instantiations: 0,
+        }
+    }
+
+    /// Charge before inspecting a node or expanding its requested instantiation.
+    /// One budget is shared across the entire admission, never reset per field.
+    pub fn charge(&mut self, depth: usize, instantiate: bool) -> Result<(), AdmissionError> {
+        use AdmissionError::Limit;
+        use AdmissionLimit::*;
+        let nodes = self.nodes.checked_add(1).ok_or(Limit(CounterOverflow))?;
+        let instantiations = self
+            .instantiations
+            .checked_add(usize::from(instantiate))
+            .ok_or(Limit(CounterOverflow))?;
+        if depth == 0 || depth > self.limits.depth {
+            return Err(Limit(Depth));
+        }
+        if nodes > self.limits.nodes {
+            return Err(Limit(Nodes));
+        }
+        if instantiations > self.limits.instantiations {
+            return Err(Limit(Instantiations));
+        }
+        self.nodes = nodes;
+        self.instantiations = instantiations;
+        Ok(())
+    }
+}
+
+fn admission_type_child(ty: &CanonicalType, index: usize) -> Option<&CanonicalType> {
+    match ty {
+        CanonicalType::Nominal { arguments, .. } | CanonicalType::Tuple(arguments) => {
+            arguments.get(index)
+        }
+        CanonicalType::Array { element, .. } => (index == 0).then_some(element.as_ref()),
+        CanonicalType::Function {
+            parameters, result, ..
+        } => parameters
+            .get(index)
+            .map(|parameter| &parameter.ty)
+            .or_else(|| (index == parameters.len()).then_some(result.as_ref())),
+        CanonicalType::Primitive(_) | CanonicalType::Parameter { .. } => None,
+    }
+}
+
+fn rebuild_admission_type(
+    ty: &CanonicalType,
+    mut children: Vec<CanonicalType>,
+) -> Result<CanonicalType, AdmissionError> {
+    Ok(match ty {
+        CanonicalType::Primitive(primitive) => CanonicalType::Primitive(*primitive),
+        CanonicalType::Nominal { symbol, .. } => CanonicalType::Nominal {
+            symbol: symbol.clone(),
+            arguments: children.into_boxed_slice(),
+        },
+        CanonicalType::Tuple(_) => CanonicalType::Tuple(children.into_boxed_slice()),
+        CanonicalType::Array { length, .. } => CanonicalType::Array {
+            element: Box::new(children.pop().ok_or(AdmissionError::TypeMismatch)?),
+            length: *length,
+        },
+        CanonicalType::Function {
+            parameters,
+            effects,
+            ..
+        } => {
+            let result = children.pop().ok_or(AdmissionError::TypeMismatch)?;
+            CanonicalType::Function {
+                parameters: parameters
+                    .iter()
+                    .zip(children)
+                    .map(|(parameter, ty)| anvl_type::FunctionParameter {
+                        mode: parameter.mode,
+                        ty,
+                    })
+                    .collect(),
+                result: Box::new(result),
+                effects: effects.clone(),
+            }
+        }
+        CanonicalType::Parameter { .. } => return Err(AdmissionError::TypeMismatch),
+    })
+}
+
+impl CheckedNominalContext {
+    /// Derive Copy from actual stored components, with closed generic identity
+    /// checked first (including phantom arguments). No declaration-symbol cycle
+    /// shortcut: finite repeated instantiations are valid. Shared fuel and
+    /// depth bound recursive classification before each child substitution.
+    pub fn is_copy_type_at_depth(
+        &self,
+        ty: &CanonicalType,
+        target: u16,
+        budget: &mut AdmissionBudget,
+        root_depth: usize,
+    ) -> Result<bool, AdmissionError> {
+        let root = self.instantiate_closed_type_at_depth(ty, &[], target, budget, root_depth)?;
+        let mut pending = vec![(root, root_depth, 0usize, 0usize)];
+        while let Some((ty, depth, mut field, mut variant)) = pending.pop() {
+            if field == 0 && variant == 0 {
+                budget.charge(depth, matches!(ty, CanonicalType::Nominal { .. }))?;
+            }
+            let child = match &ty {
+                CanonicalType::Primitive(PrimitiveType::Text) | CanonicalType::Function { .. } => {
+                    return Ok(false);
+                }
+                CanonicalType::Primitive(_) => None,
+                CanonicalType::Parameter { .. } => return Err(AdmissionError::TypeMismatch),
+                CanonicalType::Tuple(elements) => elements.get(field).map(|child| (child, &[][..])),
+                CanonicalType::Array { element, .. } => {
+                    (field == 0).then_some((element.as_ref(), &[][..]))
+                }
+                CanonicalType::Nominal { symbol, arguments } => {
+                    let declaration = self
+                        .declaration(symbol)
+                        .ok_or(AdmissionError::TypeMismatch)?;
+                    match declaration.shape() {
+                        CheckedDeclarationShape::Opaque => return Ok(false),
+                        CheckedDeclarationShape::Record(fields) => {
+                            fields.get(field).map(|(_, ty)| (ty, arguments.as_ref()))
+                        }
+                        CheckedDeclarationShape::Enum(variants) => loop {
+                            let Some((_, payload)) = variants.get(variant) else {
+                                break None;
+                            };
+                            if field == 0 {
+                                budget.charge(depth, false)?;
+                            }
+                            let child = match payload {
+                                CheckedDeclarationPayload::Unit => None,
+                                CheckedDeclarationPayload::Tuple(fields) => fields.get(field),
+                                CheckedDeclarationPayload::Record(fields) => {
+                                    fields.get(field).map(|(_, ty)| ty)
+                                }
+                            };
+                            if let Some(child) = child {
+                                break Some((child, arguments.as_ref()));
+                            }
+                            variant = variant
+                                .checked_add(1)
+                                .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                            field = 0;
+                        },
+                    }
+                }
+            };
+            if let Some((child, arguments)) = child {
+                let child_depth = depth
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                let child = self.instantiate_closed_type_at_depth(
+                    child,
+                    arguments,
+                    target,
+                    budget,
+                    child_depth,
+                )?;
+                let next = field
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                pending.push((ty, depth, next, variant));
+                pending.push((child, child_depth, 0, 0));
+            }
+        }
+        Ok(true)
+    }
+
+    /// Current checked identity for an authority-generated nominal family.
+    /// Absent families are not synthesized or resolved from caller metadata.
+    pub fn builtin_subject(&self, name: &str) -> Option<&DigestDescriptor> {
+        let binding = anvl_spec::PRELUDE_NOMINAL_TYPES
+            .iter()
+            .find(|binding| binding.name == name)?;
+        self.declaration(binding.symbol)
+            .map(CheckedNominalDeclaration::subject)
+    }
+
+    /// The complete checked signature, keyed by the current definition subject.
+    /// No caller-supplied signature map or historical subject can mint this data.
+    pub fn function_type(&self, subject: &DigestDescriptor) -> Option<&CanonicalType> {
+        self.functions.get(subject).map(|(ty, _)| ty)
+    }
+
+    /// Authenticated operation identity, not a live host permission.
+    pub fn log_stream_operation(
+        &self,
+        subject: &DigestDescriptor,
+    ) -> Option<anvl_resolve::LogStreamOperation> {
+        self.log_stream_operations.get(subject).copied()
+    }
+
+    pub fn log_stream_function(
+        &self,
+        operation: anvl_resolve::LogStreamOperation,
+    ) -> Option<(&DigestDescriptor, &CanonicalType)> {
+        let (subject, _) = self
+            .log_stream_operations
+            .iter()
+            .find(|(_, op)| **op == operation)?;
+        Some((subject, self.function_type(subject)?))
+    }
+
+    pub fn is_log_stream_type(&self, symbol: &str) -> bool {
+        self.log_stream_types.contains(symbol)
+    }
+
+    /// Ownership-checker classification, aligned with the trusted signature.
+    pub fn function_parameter_copy(&self, subject: &DigestDescriptor) -> Option<&[bool]> {
+        self.functions.get(subject).map(|(_, copy)| copy.as_ref())
+    }
+
+    /// Recognize only the authority's Box family present in this checked build;
+    /// opaque declarations in general do not authorize logical-box values.
+    pub fn is_builtin_box(&self, symbol: &str) -> bool {
+        self.is_builtin_nominal(symbol, "Box")
+            && self.declaration(symbol).is_some_and(|declaration| {
+                declaration.generic_arity() == 1
+                    && matches!(declaration.shape(), CheckedDeclarationShape::Opaque)
+            })
+    }
+
+    /// Match an authority-generated family only when this checked build contains
+    /// its declaration. User declarations with the same spelling do not match.
+    pub fn is_builtin_nominal(&self, symbol: &str, name: &str) -> bool {
+        anvl_spec::PRELUDE_NOMINAL_TYPES
+            .iter()
+            .any(|binding| binding.name == name && binding.symbol == symbol)
+            && self.declaration(symbol).is_some()
+    }
+
+    /// Check closed type equality in deterministic depth-first order, charging
+    /// both visited nodes even when they point to the same object. No recursive
+    /// equality, type cloning, or nominal declaration unfolding is performed.
+    pub fn compare_closed_types(
+        &self,
+        left: &CanonicalType,
+        right: &CanonicalType,
+        target: u16,
+        budget: &mut AdmissionBudget,
+    ) -> Result<(), AdmissionError> {
+        self.compare_closed_types_at_depth(left, right, target, budget, 1)
+    }
+
+    /// Compare children as part of a larger admission without resetting depth
+    /// or fuel. Each visited node on both sides is still charged.
+    pub fn compare_closed_types_at_depth(
+        &self,
+        left: &CanonicalType,
+        right: &CanonicalType,
+        target: u16,
+        budget: &mut AdmissionBudget,
+        root_depth: usize,
+    ) -> Result<(), AdmissionError> {
+        if target != self.target_pointer_width {
+            return Err(AdmissionError::ContextMismatch);
+        }
+        let mut pending = vec![(left, right, root_depth, 0usize, true)];
+        while let Some((left, right, depth, next, modes_match)) = pending.pop() {
+            if next == 0 {
+                budget.charge(depth, matches!(left, CanonicalType::Nominal { .. }))?;
+                budget.charge(depth, matches!(right, CanonicalType::Nominal { .. }))?;
+                let same = match (left, right) {
+                    (CanonicalType::Primitive(left), CanonicalType::Primitive(right)) => {
+                        left == right
+                    }
+                    (CanonicalType::Tuple(left), CanonicalType::Tuple(right)) => {
+                        left.len() == right.len()
+                    }
+                    (
+                        CanonicalType::Array { length: left, .. },
+                        CanonicalType::Array { length: right, .. },
+                    ) => left == right,
+                    (
+                        CanonicalType::Nominal {
+                            symbol: left,
+                            arguments: left_args,
+                        },
+                        CanonicalType::Nominal {
+                            symbol: right,
+                            arguments: right_args,
+                        },
+                    ) => {
+                        left == right
+                            && left_args.len() == right_args.len()
+                            && self.declaration(left).is_some_and(|declaration| {
+                                usize::try_from(declaration.generic_arity()).ok()
+                                    == Some(left_args.len())
+                            })
+                    }
+                    (
+                        CanonicalType::Function {
+                            parameters: left,
+                            effects: left_effects,
+                            ..
+                        },
+                        CanonicalType::Function {
+                            parameters: right,
+                            effects: right_effects,
+                            ..
+                        },
+                    ) => {
+                        left.len() == right.len()
+                            && left_effects.len() <= 3
+                            && left_effects == right_effects
+                            && left_effects.windows(2).all(|pair| pair[0] < pair[1])
+                    }
+                    _ => false,
+                };
+                if !modes_match || !same {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+            }
+            if let Some(left_child) = admission_type_child(left, next) {
+                let right_child =
+                    admission_type_child(right, next).ok_or(AdmissionError::TypeMismatch)?;
+                let child_modes_match = match (left, right) {
+                    (
+                        CanonicalType::Function {
+                            parameters: left, ..
+                        },
+                        CanonicalType::Function {
+                            parameters: right, ..
+                        },
+                    ) => {
+                        left.get(next).map(|parameter| parameter.mode)
+                            == right.get(next).map(|parameter| parameter.mode)
+                    }
+                    _ => true,
+                };
+                let next_depth = depth
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                let next_index = next
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                // Parents have been charged; no sibling list is materialized.
+                pending.push((left, right, depth, next_index, modes_match));
+                pending.push((left_child, right_child, next_depth, 0, child_modes_match));
+            }
+        }
+        Ok(())
+    }
+
+    /// Substitute a declaration template without recursive cloning or unfolding
+    /// nominal declarations. Each template node and each copied argument node is
+    /// charged before work; a parameter's replacement occupies the same depth.
+    /// Arguments must themselves be closed when referenced (no recursive
+    /// substitution into caller-supplied arguments).
+    pub fn instantiate_closed_type(
+        &self,
+        template: &CanonicalType,
+        arguments: &[CanonicalType],
+        target: u16,
+        budget: &mut AdmissionBudget,
+    ) -> Result<CanonicalType, AdmissionError> {
+        self.instantiate_closed_type_at_depth(template, arguments, target, budget, 1)
+    }
+
+    /// Continue substitution within a larger type/value admission traversal.
+    /// The caller supplies the actual child depth; this does not reset fuel.
+    pub fn instantiate_closed_type_at_depth(
+        &self,
+        template: &CanonicalType,
+        arguments: &[CanonicalType],
+        target: u16,
+        budget: &mut AdmissionBudget,
+        root_depth: usize,
+    ) -> Result<CanonicalType, AdmissionError> {
+        if target != self.target_pointer_width {
+            return Err(AdmissionError::ContextMismatch);
+        }
+        let mut parents: Vec<(&CanonicalType, bool, usize, Vec<CanonicalType>)> = Vec::new();
+        let mut current = (template, true, root_depth);
+        loop {
+            let (ty, substitute, depth) = current;
+            budget.charge(depth, matches!(ty, CanonicalType::Nominal { .. }))?;
+            if let CanonicalType::Parameter { ordinal } = ty {
+                if !substitute {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+                current = (
+                    arguments
+                        .get(usize::try_from(*ordinal).map_err(|_| AdmissionError::TypeMismatch)?)
+                        .ok_or(AdmissionError::TypeMismatch)?,
+                    false,
+                    depth,
+                );
+                continue;
+            }
+            if let CanonicalType::Nominal { symbol, arguments } = ty {
+                let declaration = self
+                    .declaration(symbol)
+                    .ok_or(AdmissionError::TypeMismatch)?;
+                if usize::try_from(declaration.generic_arity()).ok() != Some(arguments.len()) {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+            }
+            // Canonical effects are a set over the three admitted effects. This
+            // bounds metadata copying even for an untrusted template.
+            if let CanonicalType::Function { effects, .. } = ty
+                && (effects.len() > 3 || effects.windows(2).any(|pair| pair[0] >= pair[1]))
+            {
+                return Err(AdmissionError::TypeMismatch);
+            }
+            if let Some(child) = admission_type_child(ty, 0) {
+                let next_depth = depth
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                parents.push((ty, substitute, depth, Vec::new()));
+                current = (child, substitute, next_depth);
+                continue;
+            }
+            let mut result = rebuild_admission_type(ty, Vec::new())?;
+            loop {
+                let Some((parent, substitute, depth, mut children)) = parents.pop() else {
+                    return Ok(result);
+                };
+                // The completed child was charged before this storage growth.
+                children.push(result);
+                if let Some(child) = admission_type_child(parent, children.len()) {
+                    let next_depth = depth
+                        .checked_add(1)
+                        .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                    parents.push((parent, substitute, depth, children));
+                    current = (child, substitute, next_depth);
+                    break;
+                }
+                result = rebuild_admission_type(parent, children)?;
+            }
+        }
+    }
+
+    /// Checks the closed type expression, not its unfolded declaration payload.
+    /// Uses depth-first argument order without recursion or cloned types.
+    pub fn validate_closed_type(
+        &self,
+        ty: &CanonicalType,
+        target: u16,
+        budget: &mut AdmissionBudget,
+    ) -> Result<(), AdmissionError> {
+        self.validate_closed_type_at_depth(ty, target, budget, 1)
+    }
+
+    /// Validate a type embedded in a larger admission tree without resetting
+    /// the caller's depth or fuel.
+    pub fn validate_closed_type_at_depth(
+        &self,
+        ty: &CanonicalType,
+        target: u16,
+        budget: &mut AdmissionBudget,
+        root_depth: usize,
+    ) -> Result<(), AdmissionError> {
+        if target != self.target_pointer_width {
+            return Err(AdmissionError::ContextMismatch);
+        }
+        let mut parents = Vec::new();
+        let mut current = Some((ty, root_depth));
+        while let Some((ty, depth)) = current.take() {
+            budget.charge(depth, matches!(ty, CanonicalType::Nominal { .. }))?;
+            match ty {
+                CanonicalType::Parameter { .. } => return Err(AdmissionError::TypeMismatch),
+                CanonicalType::Nominal { symbol, arguments } => {
+                    let declaration = self
+                        .declaration(symbol)
+                        .ok_or(AdmissionError::TypeMismatch)?;
+                    if usize::try_from(declaration.generic_arity()).ok() != Some(arguments.len()) {
+                        return Err(AdmissionError::TypeMismatch);
+                    }
+                }
+                CanonicalType::Function { effects, .. }
+                    if effects.len() > 3 || effects.windows(2).any(|pair| pair[0] >= pair[1]) =>
+                {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+                _ => {}
+            }
+            if let Some(first) = admission_type_child(ty, 0) {
+                let next_depth = depth
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                // Parent was charged before growing traversal storage.
+                parents.push((ty, 1usize, depth));
+                current = Some((first, next_depth));
+            } else {
+                while let Some((parent, index, parent_depth)) = parents.pop() {
+                    if let Some(next) = admission_type_child(parent, index) {
+                        let next_index = index
+                            .checked_add(1)
+                            .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                        let next_depth = parent_depth
+                            .checked_add(1)
+                            .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                        parents.push((parent, next_index, parent_depth));
+                        current = Some((next, next_depth));
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub const fn target_pointer_width(&self) -> u16 {
+        self.target_pointer_width
+    }
+    pub fn declaration(&self, symbol: &str) -> Option<&CheckedNominalDeclaration> {
+        self.declarations.get(symbol)
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct BuildGraph {
+    nominal_context: Option<Arc<CheckedNominalContext>>,
     level: SemanticLevel,
     context: HashContext,
     limits: SemanticLimits,
@@ -1095,6 +1889,27 @@ pub struct BuildGraph {
 }
 
 impl BuildGraph {
+    pub fn nominal_context(&self) -> Option<Arc<CheckedNominalContext>> {
+        self.nominal_context.clone()
+    }
+
+    pub fn matches_checked_source(
+        &self,
+        input: ModuleInput<'_>,
+        target_pointer_width: u16,
+    ) -> bool {
+        self.nominal_context
+            .as_ref()
+            .is_some_and(|context| context.sources.matches(input, target_pointer_width))
+    }
+
+    /// Reconcile the complete checked source set and profile, not just one file.
+    pub fn matches_checker(&self, checked: &CheckedGraph) -> bool {
+        self.nominal_context
+            .as_ref()
+            .is_some_and(|context| checked.source_binding().as_ref() == Some(&context.sources))
+    }
+
     pub const fn level(&self) -> SemanticLevel {
         self.level
     }
@@ -1447,16 +2262,42 @@ pub fn materialize_checked_modules(
     target_pointer_width: u16,
     document_version: u64,
 ) -> Result<BuildGraph, SemanticError> {
+    if context.edition() != anvl_spec::EDITION
+        || context.semantic_schema() != "anvl-semantic/1"
+        || Some(context.rule_set().digest()) != anvl_spec::RULE_SET_HASH.strip_prefix("sha256:")
+        || Some(context.semantic_configuration().digest())
+            != anvl_spec::SEMANTIC_CONFIGURATION_HASH.strip_prefix("sha256:")
+    {
+        return Err(SemanticError::InvalidContext);
+    }
     if !resolved.is_build_accepted()
         || !checked.is_build_accepted()
+        || resolved.trusted_log_stream() != checked.trusted_log_stream()
         || inputs.len() != resolved.modules().len()
+        || inputs.len() != checked.source_count()
+        || inputs.iter().any(|input| !checked.matches_source(*input))
+        || inputs.iter().any(|input| !resolved.matches_source(*input))
+        || target_pointer_width != checked.target_pointer_width()
         || !matches!(target_pointer_width, 32 | 64)
+    {
+        return Err(SemanticError::IncompleteBuild);
+    }
+    // Expression IDs carry module path/span but no package identity. Do not
+    // merge same-path facts across packages, or accept a repeated input in
+    // place of another resolved module. General package-qualified IDs are a
+    // separate change; source matching alone cannot establish this boundary.
+    if inputs
+        .iter()
+        .map(|input| input.module_path)
+        .collect::<BTreeSet<_>>()
+        .len()
+        != inputs.len()
     {
         return Err(SemanticError::IncompleteBuild);
     }
     let mut builder = SemanticGraphBuilder::new(SemanticLevel::Elaborated, context, limits);
     let mut pending_definitions = Vec::new();
-    let known_definitions = resolved
+    let mut known_definitions = resolved
         .modules()
         .iter()
         .flat_map(|module| {
@@ -1472,6 +2313,7 @@ pub fn materialize_checked_modules(
             .ok_or(SemanticError::InvalidDefinition)?;
         let root = input.parsed.root();
         let syntax_nodes = all_syntax_nodes(&root);
+        let syntax_index = syntax_span_index(&syntax_nodes);
         let mut expressions = checked
             .expressions()
             .iter()
@@ -1484,7 +2326,7 @@ pub fn materialize_checked_modules(
         let mut materialized = Vec::<MaterializedExpression>::new();
         let mut generated_operations = Vec::<MaterializedExpression>::new();
         for (start, end, expression) in expressions {
-            let syntax = best_syntax_node(&syntax_nodes, start, end);
+            let syntax = best_syntax_node(&syntax_index, start, end);
             let children = direct_contained_expression_indexes(start, end, &materialized);
             let provenance = builder.add_source_origin(SourceOrigin::new(
                 &format!("{}:{}", input.package_id, input.module_path),
@@ -1605,6 +2447,50 @@ pub fn materialize_checked_modules(
         }
 
         for symbol in module.symbols() {
+            let external = resolved.external_function(symbol.id());
+            if external != checked.external_function(symbol.id()) {
+                return Err(SemanticError::IncompleteBuild);
+            }
+            if let Some(operation) = external {
+                let profile = resolved
+                    .trusted_log_stream()
+                    .ok_or(SemanticError::IncompleteBuild)?;
+                let ty = checked
+                    .declaration(symbol.id())
+                    .and_then(|declaration| declaration.ty())
+                    .ok_or(SemanticError::IncompleteBuild)?;
+                let CanonicalType::Function { effects, .. } = ty else {
+                    return Err(SemanticError::IncompleteBuild);
+                };
+                let provenance =
+                    builder.add_derived_origin("Decision-0046", operation.name(), [])?;
+                // Fixed-profile content, not a new digest domain or a grant.
+                // Provenance/interface notes alone are not fingerprinted.
+                let mut payload = format!("log-stream-0.1:{}:", operation.name());
+                write_hex(&mut payload, profile.types_digest());
+                payload.push(':');
+                write_hex(&mut payload, profile.catalog_digest());
+                let root = builder.add_node(
+                    NodeSpec::new(SemanticKind::Reference, ty.clone(), provenance)
+                        .resolved_symbol(symbol.id())
+                        .effects(effects.iter().copied())
+                        .text(&payload),
+                )?;
+                let mut definition =
+                    DefinitionSpec::new(symbol.id(), DeclarationKind::Function, root)
+                        .signature(canonical_type_transcript(ty, &limits)?);
+                let mut dependencies = BTreeSet::new();
+                let mut dependency_budget = limits.max_nodes;
+                collect_type_dependencies(ty, &mut dependencies, &mut dependency_budget)?;
+                for dependency in dependencies {
+                    if !known_definitions.contains(&dependency) {
+                        return Err(SemanticError::MissingDependency);
+                    }
+                    definition = definition.dependency(&dependency);
+                }
+                pending_definitions.push(definition);
+                continue;
+            }
             let declaration = declaration_node(&syntax_nodes, symbol.kind(), symbol.span().start)
                 .ok_or(SemanticError::InvalidDefinition)?;
             let span = declaration.text_range();
@@ -1647,6 +2533,66 @@ pub fn materialize_checked_modules(
             let mut definition =
                 DefinitionSpec::new(symbol.id(), declaration_kind(symbol.kind()), root)
                     .signature(canonical_type_transcript(declaration_type, &limits)?);
+            let mut declared_dependencies = BTreeSet::new();
+            let mut dependency_budget = limits.max_nodes;
+            collect_type_dependencies(
+                declaration_type,
+                &mut declared_dependencies,
+                &mut dependency_budget,
+            )?;
+            if matches!(
+                symbol.kind(),
+                ResolvedDeclarationKind::Struct | ResolvedDeclarationKind::Enum
+            ) {
+                let (arity, shape) = checked
+                    .nominal_declaration(symbol.id())
+                    .ok_or(SemanticError::IncompleteBuild)?;
+                definition.nominal_shape = encode_nominal_shape(arity, &shape, &limits)?.into();
+                let mut collect = |ty: &CanonicalType| {
+                    collect_type_dependencies(
+                        ty,
+                        &mut declared_dependencies,
+                        &mut dependency_budget,
+                    )
+                };
+                match &shape {
+                    CheckedDeclarationShape::Record(fields) => {
+                        for (_, ty) in fields.iter() {
+                            collect(ty)?;
+                        }
+                    }
+                    CheckedDeclarationShape::Enum(variants) => {
+                        for (_, payload) in variants.iter() {
+                            match payload {
+                                CheckedDeclarationPayload::Unit => {}
+                                CheckedDeclarationPayload::Tuple(types) => {
+                                    for ty in types.iter() {
+                                        collect(ty)?;
+                                    }
+                                }
+                                CheckedDeclarationPayload::Record(fields) => {
+                                    for (_, ty) in fields.iter() {
+                                        collect(ty)?;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    CheckedDeclarationShape::Opaque => {}
+                }
+                definition.checked_nominal = Some((arity, shape));
+            }
+            for expression in materialized
+                .iter()
+                .chain(&generated_operations)
+                .filter(|expression| span.start <= expression.start && expression.end <= span.end)
+            {
+                collect_type_dependencies(
+                    builder.nodes[expression.index.0].ty(),
+                    &mut declared_dependencies,
+                    &mut dependency_budget,
+                )?;
+            }
             let dependencies = materialized
                 .iter()
                 .filter(|expression| span.start <= expression.start && expression.end <= span.end)
@@ -1656,19 +2602,239 @@ pub fn materialize_checked_modules(
             for dependency in dependencies {
                 definition = definition.dependency(dependency);
             }
+            for dependency in declared_dependencies {
+                if !known_definitions.contains(&dependency) {
+                    let builtin =
+                        checked_builtin_definition(&dependency, checked, &mut builder, &limits)?;
+                    pending_definitions.push(builtin);
+                    known_definitions.insert(dependency.clone());
+                }
+                definition = definition.dependency(&dependency);
+            }
             pending_definitions.push(definition);
         }
     }
     for definition in pending_definitions {
         builder.add_definition(definition)?;
     }
-    builder.finish_build()
+    let mut graph = builder.finish_build()?;
+    let mut declarations = BTreeMap::new();
+    let mut functions = BTreeMap::new();
+    let mut log_stream_operations = BTreeMap::new();
+    let log_stream_types = if checked.trusted_log_stream().is_some() {
+        resolved
+            .module("pkg:anvl-log-stream-0.1", "log_stream")
+            .ok_or(SemanticError::IncompleteBuild)?
+            .symbols()
+            .iter()
+            .filter(|symbol| symbol.kind() == anvl_resolve::DeclarationKind::Enum)
+            .map(|symbol| Box::<str>::from(symbol.id()))
+            .collect()
+    } else {
+        BTreeSet::new()
+    };
+    for (symbol, definition) in &mut graph.definitions {
+        if definition.kind == DeclarationKind::Function {
+            // This root and its canonical transcript already passed checked
+            // materialization and SemanticLimits before the context is minted.
+            let ty = graph
+                .nodes
+                .get(definition.root.0)
+                .ok_or(SemanticError::IncompleteBuild)?
+                .ty();
+            let CanonicalType::Function { parameters, .. } = ty else {
+                return Err(SemanticError::IncompleteBuild);
+            };
+            let parameter_copy = checked
+                .lowering_facts()
+                .parameter_copy(symbol)
+                .ok_or(SemanticError::IncompleteBuild)?;
+            if parameter_copy.len() != parameters.len() {
+                return Err(SemanticError::IncompleteBuild);
+            }
+            let subject = graph
+                .identities
+                .get(symbol)
+                .ok_or(SemanticError::IncompleteBuild)?
+                .subject
+                .clone();
+            if let Some(operation) = checked.external_function(symbol) {
+                log_stream_operations.insert(subject.clone(), operation);
+            }
+            functions.insert(subject, (ty.clone(), parameter_copy.into()));
+        }
+        if let Some((generic_arity, shape)) = definition.checked_nominal.take() {
+            let subject = graph
+                .identities
+                .get(symbol)
+                .ok_or(SemanticError::IncompleteBuild)?
+                .subject
+                .clone();
+            declarations.insert(
+                symbol.clone(),
+                CheckedNominalDeclaration {
+                    subject,
+                    generic_arity,
+                    shape,
+                },
+            );
+        }
+    }
+    graph.nominal_context = Some(Arc::new(CheckedNominalContext {
+        authority: graph.context.clone(),
+        sources: checked
+            .source_binding()
+            .ok_or(SemanticError::IncompleteBuild)?,
+        target_pointer_width,
+        declarations,
+        functions,
+        log_stream_operations,
+        log_stream_types,
+    }));
+    Ok(graph)
 }
 
 fn parse_expression_span(id: &str, module_path: &str) -> Option<(usize, usize)> {
     let suffix = id.strip_prefix(module_path)?.strip_prefix(':')?;
     let (start, end) = suffix.split_once(':')?;
     Some((start.parse().ok()?, end.parse().ok()?))
+}
+
+fn checked_builtin_definition(
+    symbol: &str,
+    checked: &CheckedGraph,
+    builder: &mut SemanticGraphBuilder,
+    limits: &SemanticLimits,
+) -> Result<DefinitionSpec, SemanticError> {
+    // Only generated prelude declarations can fill absent source dependencies.
+    // Their shapes come from the same accepted checker as source declarations.
+    let builtin = anvl_spec::PRELUDE_NOMINAL_TYPES
+        .iter()
+        .find(|builtin| builtin.symbol == symbol)
+        .ok_or(SemanticError::MissingDependency)?;
+    let (arity, shape) = checked
+        .nominal_declaration(symbol)
+        .ok_or(SemanticError::IncompleteBuild)?;
+    let (kind, node_kind) = match builtin.kind {
+        anvl_spec::PreludeNominalKind::Enum => (DeclarationKind::Enum, SemanticKind::Variant),
+        anvl_spec::PreludeNominalKind::Opaque => (DeclarationKind::Type, SemanticKind::Reference),
+    };
+    let ty = CanonicalType::Nominal {
+        symbol: symbol.into(),
+        arguments: (0..arity)
+            .map(|ordinal| CanonicalType::Parameter { ordinal })
+            .collect(),
+    };
+    let provenance =
+        builder.add_derived_origin("Decision-0047", "checked-prelude-declaration", [])?;
+    let root = builder
+        .add_node(NodeSpec::new(node_kind, ty.clone(), provenance).resolved_symbol(symbol))?;
+    let mut definition =
+        DefinitionSpec::new(symbol, kind, root).signature(canonical_type_transcript(&ty, limits)?);
+    definition.nominal_shape = encode_nominal_shape(arity, &shape, limits)?.into();
+    definition.checked_nominal = Some((arity, shape));
+    Ok(definition)
+}
+
+fn collect_type_dependencies(
+    ty: &CanonicalType,
+    dependencies: &mut BTreeSet<Box<str>>,
+    remaining: &mut usize,
+) -> Result<(), SemanticError> {
+    *remaining = remaining
+        .checked_sub(1)
+        .ok_or(SemanticError::LimitExceeded(GraphLimit::Nodes))?;
+    match ty {
+        CanonicalType::Nominal { symbol, arguments } => {
+            dependencies.insert(symbol.clone());
+            for argument in arguments.iter() {
+                collect_type_dependencies(argument, dependencies, remaining)?;
+            }
+        }
+        CanonicalType::Tuple(elements) => {
+            for element in elements.iter() {
+                collect_type_dependencies(element, dependencies, remaining)?;
+            }
+        }
+        CanonicalType::Array { element, .. } => {
+            collect_type_dependencies(element, dependencies, remaining)?
+        }
+        CanonicalType::Function {
+            parameters, result, ..
+        } => {
+            for parameter in parameters.iter() {
+                collect_type_dependencies(&parameter.ty, dependencies, remaining)?;
+            }
+            collect_type_dependencies(result, dependencies, remaining)?;
+        }
+        CanonicalType::Primitive(_) | CanonicalType::Parameter { .. } => {}
+    }
+    Ok(())
+}
+
+fn encode_nominal_shape(
+    arity: u32,
+    shape: &CheckedDeclarationShape,
+    limits: &SemanticLimits,
+) -> Result<Vec<u8>, SemanticError> {
+    fn fields(
+        values: &[(Box<str>, CanonicalType)],
+        limits: &SemanticLimits,
+    ) -> Result<Vec<Vec<u8>>, SemanticError> {
+        values
+            .iter()
+            .enumerate()
+            .map(|(ordinal, (name, ty))| {
+                let mut field = Encoder::new(limits.max_transcript_bytes);
+                let ordinal =
+                    u32::try_from(ordinal).map_err(|_| SemanticError::InvalidDefinition)?;
+                field.field(0x01, &ordinal.to_be_bytes())?;
+                field.field(0x02, name.as_bytes())?;
+                field.field(0x03, &canonical_type_transcript(ty, limits)?)?;
+                Ok(field.finish())
+            })
+            .collect()
+    }
+    let mut encoder = Encoder::new(limits.max_transcript_bytes);
+    encoder.field(0x01, b"anvl-nominal-shape/1")?;
+    let (kind, entries) = match shape {
+        CheckedDeclarationShape::Record(values) => ("struct", fields(values, limits)?),
+        CheckedDeclarationShape::Opaque => ("opaque", Vec::new()),
+        CheckedDeclarationShape::Enum(variants) => {
+            let entries = variants
+                .iter()
+                .enumerate()
+                .map(|(ordinal, (name, payload))| {
+                    let mut variant = Encoder::new(limits.max_transcript_bytes);
+                    let ordinal =
+                        u32::try_from(ordinal).map_err(|_| SemanticError::InvalidDefinition)?;
+                    variant.field(0x01, &ordinal.to_be_bytes())?;
+                    variant.field(0x02, name.as_bytes())?;
+                    let (kind, items) = match payload {
+                        CheckedDeclarationPayload::Unit => ("unit", Vec::new()),
+                        CheckedDeclarationPayload::Tuple(types) => (
+                            "tuple",
+                            types
+                                .iter()
+                                .map(|ty| canonical_type_transcript(ty, limits))
+                                .collect::<Result<Vec<_>, _>>()?,
+                        ),
+                        CheckedDeclarationPayload::Record(values) => {
+                            ("record", fields(values, limits)?)
+                        }
+                    };
+                    variant.field(0x03, kind.as_bytes())?;
+                    variant.list(0x04, items.iter().map(Vec::as_slice))?;
+                    Ok(variant.finish())
+                })
+                .collect::<Result<Vec<_>, SemanticError>>()?;
+            ("enum", entries)
+        }
+    };
+    encoder.field(0x02, kind.as_bytes())?;
+    encoder.field(0x03, &arity.to_be_bytes())?;
+    encoder.list(0x04, entries.iter().map(Vec::as_slice))?;
+    Ok(encoder.finish())
 }
 
 fn all_syntax_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
@@ -1683,15 +2849,31 @@ fn all_syntax_nodes(root: &SyntaxNode) -> Vec<SyntaxNode> {
     output
 }
 
-fn best_syntax_node(nodes: &[SyntaxNode], start: usize, end: usize) -> Option<SyntaxNode> {
-    nodes
-        .iter()
-        .filter(|node| {
-            let span = node.text_range();
-            span.start == start && span.end == end
-        })
-        .max_by_key(|node| syntax_priority(node))
-        .cloned()
+fn syntax_span_index(nodes: &[SyntaxNode]) -> BTreeMap<(usize, usize), SyntaxNode> {
+    let mut index: BTreeMap<(usize, usize), SyntaxNode> = BTreeMap::new();
+    for node in nodes {
+        #[cfg(test)]
+        span_index_tests::span_read();
+        let span = node.text_range();
+        index
+            .entry((span.start, span.end))
+            .and_modify(|selected| {
+                // max_by_key selected the last traversal node on equal priority.
+                if syntax_priority(node) >= syntax_priority(selected) {
+                    *selected = node.clone();
+                }
+            })
+            .or_insert_with(|| node.clone());
+    }
+    index
+}
+
+fn best_syntax_node(
+    index: &BTreeMap<(usize, usize), SyntaxNode>,
+    start: usize,
+    end: usize,
+) -> Option<SyntaxNode> {
+    index.get(&(start, end)).cloned()
 }
 
 fn syntax_priority(node: &SyntaxNode) -> u8 {
@@ -1760,6 +2942,40 @@ fn classify_expression(
     let Some(node) = node else {
         return (SemanticKind::Error, None, AccessTransition::None);
     };
+    // Inspect only transparent single-child expression wrappers. Searching all
+    // descendants would mistake a seed call for the repeat itself, or a repeat
+    // argument for its enclosing call/index/ordinary array.
+    let mut shape = node.clone();
+    while matches!(
+        shape.kind(),
+        NodeKind::Syntax(
+            SyntaxKind::Expression
+                | SyntaxKind::Primary
+                | SyntaxKind::Postfix
+                | SyntaxKind::Unary
+                | SyntaxKind::LogicalOr
+                | SyntaxKind::LogicalAnd
+                | SyntaxKind::Equality
+                | SyntaxKind::Comparison
+                | SyntaxKind::BitOr
+                | SyntaxKind::BitXor
+                | SyntaxKind::BitAnd
+                | SyntaxKind::Shift
+                | SyntaxKind::Additive
+                | SyntaxKind::Multiplicative
+        )
+    ) {
+        let mut nested = shape.children();
+        let Some(child) = nested.next() else { break };
+        if nested.next().is_some() {
+            break;
+        }
+        drop(nested);
+        shape = child;
+    }
+    if shape.kind() == NodeKind::Syntax(SyntaxKind::ArrayRepeatExpression) {
+        return (SemanticKind::ArrayRepeat, None, AccessTransition::None);
+    }
     let path = semantic_path(node);
     let kind = if contains_kind(node, SyntaxKind::ContractExpression) {
         SemanticKind::ContractCheck
@@ -1868,6 +3084,22 @@ fn literal_payload(
                 NormalizedValue::Integer { radix, digits, .. } => {
                     let digits = digits.replace('_', "");
                     let value = u128::from_str_radix(&digits, u32::from(*radix)).ok()?;
+                    // Checked contextual integers already satisfy exact float representability.
+                    match ty {
+                        CanonicalType::Primitive(PrimitiveType::F32) => {
+                            return Some(SemanticPayload::Float {
+                                width: 32,
+                                bits: (value as f32).to_bits().to_be_bytes().into(),
+                            });
+                        }
+                        CanonicalType::Primitive(PrimitiveType::F64) => {
+                            return Some(SemanticPayload::Float {
+                                width: 64,
+                                bits: (value as f64).to_bits().to_be_bytes().into(),
+                            });
+                        }
+                        _ => {}
+                    }
                     let (signed, width, target_width) = integer_layout(ty, target_pointer_width)?;
                     let representable = if signed {
                         width == 128 || value < (1_u128 << (width - 1))
@@ -2292,6 +3524,9 @@ fn encode_canonical_type(
             result,
             effects,
         } => {
+            if effects.len() > 3 || effects.windows(2).any(|pair| pair[0] >= pair[1]) {
+                return Err(SemanticError::InvalidNode);
+            }
             encoded.field(0x01, b"function")?;
             let parameters = parameters
                 .iter()
@@ -2483,7 +3718,7 @@ fn hash_component(
         .enumerate()
         .map(|(ordinal, member)| (member.as_ref(), ordinal as u32))
         .collect::<BTreeMap<_, _>>();
-    let mut encoder = Encoder::with_header(context, "recursive-component-v1", limits)?;
+    let mut encoder = Encoder::with_header(context, "recursive-component-v2", limits)?;
     let mut encoded_members = Vec::new();
     for member in members {
         let definition = &definitions[member];
@@ -2516,18 +3751,19 @@ fn hash_component(
         }
         dependencies.sort();
         encoded.list(0x57, dependencies.iter().map(Vec::as_slice))?;
+        encoded.field(0x59, &definition.nominal_shape)?;
         encoded_members.push(encoded.finish());
     }
     encoder.list(0x58, encoded_members.iter().map(Vec::as_slice))?;
-    let component_digest = hash_encoded("recursive-component-v1", encoder.finish())?;
+    let component_digest = hash_encoded("recursive-component-v2", encoder.finish())?;
     component_digests.insert(component, component_digest.clone());
 
     for (ordinal, member) in members.iter().enumerate() {
-        let mut definition_encoder = Encoder::with_header(context, "definition-v1", limits)?;
+        let mut definition_encoder = Encoder::with_header(context, "definition-v2", limits)?;
         definition_encoder.field(0x60, &component_digest.transcript_bytes())?;
         definition_encoder.field(0x61, &(ordinal as u32).to_be_bytes())?;
         definition_encoder.field(0x62, member.as_bytes())?;
-        let subject = hash_encoded("definition-v1", definition_encoder.finish())?;
+        let subject = hash_encoded("definition-v2", definition_encoder.finish())?;
         identities.insert(
             member.clone(),
             DefinitionIdentity {

@@ -1,0 +1,104 @@
+{
+  "schema": "anvl-comparative-research-broader-review/1",
+  "date": "2026-10-03",
+  "checkpoint": "008",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/historical-concepts-2026.json",
+    "reviewed_ids": [
+      "HC-SUPERVISION-MICROREBOOT",
+      "HC-SOFTWARE-REJUVENATION"
+    ],
+    "reviewed_count": 2,
+    "other_concepts_not_reviewed": 17,
+    "all19_dispositions_unchanged": true
+  },
+  "inspected_hashes": {
+    "experiments/process-018/memory-concurrency-review.md": "146467055041632a555b5460dfbffb2dc6a450a26bbdbe774035be84ea46b242",
+    "experiments/process-018/failure-effects-review.md": "a3308e06db4c816ed4113f93c7fe0b15079e7a3b319806383f816f6a2111d5a8",
+    "research/historical-concepts-2026.json": "213e4838382eb09246b18281bd7f9202b3bb1ca5907be6e470325c3f5c30f914"
+  },
+  "source_review": {
+    "reused_ids": [
+      "HC-S11",
+      "HC-S12",
+      "HC-S17"
+    ],
+    "new_ids": [
+      "HC-S36"
+    ],
+    "successful_primary_urls": 4,
+    "scopes": [
+      "Armstrong2003 selected4.3.1-4.3.2 and AppendixB4.2; PDF physical117/printed105 visually checked; adjacent selected complete pages read via extracted text. Whole-thesis review not claimed.",
+      "Microreboot2004 primary HTML title/sections2,6.4,7-8: separated state, retry, resource and lower-layer limits. Corrected author name from Shinji to Shinichi using paper header/conference record.",
+      "Parnas1994 sections2-3,7-8: product/design aging distinct from operational resource leaks; physical2/printed280 visually checked, selected complete later pages read. Not a scheduled-restart recommendation.",
+      "Erlang/OTP29.1.1 official supervisor restart strategies/intensity and child shutdown; configuration/cooperation limits, not an Erlang execution."
+    ],
+    "failed_routes": [
+      "Non-www Armstrong PDF web open failed; www route text succeeded but screenshot cache missed. Downloaded exact public PDFs and rendered selected pages with existing Poppler instead; no install."
+    ],
+    "local_pdfs": [
+      {
+        "url": "https://www.erlang.org/download/armstrong_thesis_2003.pdf",
+        "sha256": "da585b914eb07350e2d6f727db5eb0fb1551f49fc1270f7d4dc079f2c8c1ab7a",
+        "pages": 295,
+        "visually_inspected_one_based": [
+          117
+        ]
+      },
+      {
+        "url": "https://www.cs.kent.edu/~jmaletic/cs63902/Papers/Parnas94.pdf",
+        "sha256": "859e8dcc1a8994ea5d04fe4df9574f5a992e0248bb7a86a836c8eb09c527e9d1",
+        "pages": 9,
+        "visually_inspected_one_based": [
+          2
+        ]
+      }
+    ],
+    "downloads": 2,
+    "dependency_installs": 0,
+    "scratch": "tmp/pdfs/campaign-008; remove the two task-created PDFs and two PNGs after independent inspection"
+  },
+  "findings": [
+    "Failure isolation, retry policy and durable-state repair are different obligations; define trusted error kernel and resource owner before evaluating smaller restart domains.",
+    "Operational process rejuvenation and long-term design aging must retain distinct evidence and consumers; neither is arbitrary-state self-stabilization.",
+    "Existing research dispositions preserved; no production supervisor, new architecture mandate or release cadence adopted."
+  ],
+  "handoff": {
+    "owners": [
+      "M6",
+      "M7",
+      "ADOPT0",
+      "proof-applications",
+      "B5",
+      "B6",
+      "B8",
+      "B9"
+    ],
+    "alternatives": [
+      "For a declared disposable worker consumer, compare explicit failure/escalation, bounded retry and component restart using current recovery-closure and B5/B6 controls.",
+      "For one release change, compare a bounded compatible migration with a larger replacement using current client behavior and maintenance cost, not document count."
+    ],
+    "falsifiers": [
+      "Restart must perform useful recovery without replaying a committed effect; include ambiguous acknowledgement, repeated fault, stale authority and externally owned resource controls.",
+      "Changing one documented owner must reach linked code/acceptance artifacts; stale or incompatible client must fail while a valid client continues to work."
+    ],
+    "next": "Preregister consumer-specific probes only when these remaining interactions are activated. No new runtime probe justified merely to repeat existing finite cleanup/recovery work.",
+    "limits": "No new crash experiment, actor/supervisor implementation, durable exactly-once guarantee, formal self-stabilization proof or universal maintenance result."
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-008.json",
+    "outside17_concepts_digest_pass": true,
+    "unchanged32_sources_digest_pass": true,
+    "all19_dispositions_equal": true
+  },
+  "effort": {
+    "start": "2026-10-03 17:41:43 UTC",
+    "author_content_freeze": "2026-10-03 17:51:27 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 584,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval includes baseline/coordination and source latency; do not sum the two root packets. No new runtime execution. Corrections before freeze: oversized read caused a rejected full-file patch; targeted patch hunks reordered top-to-bottom and comma-exact; invalid source kind research changed to existing evidence. Some guessed paths failed read-only; remaining paths taken from source records. UTF-8 flag fixed one PDF text-console encoding error. None of these failures contributed evidence or partial acceptance."
+  }
+}

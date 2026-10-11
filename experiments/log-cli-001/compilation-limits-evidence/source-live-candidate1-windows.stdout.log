@@ -1,0 +1,10 @@
+
+running 4 tests
+test admitted_source_dispatches_each_current_request_once ... ok
+test discarded_malformed_response_stops_before_a_second_effect ... ok
+test exhausted_output_budget_preserves_effects_and_original_return_without_retry ... ok
+test missing_or_inexact_grant_never_dispatches ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+

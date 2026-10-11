@@ -1,0 +1,140 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "007",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "reviewed_count": 34,
+    "reviewed_ids": [
+      "F15.generic_types",
+      "F15.generic_functions",
+      "F15.type_inference",
+      "F15.global_inference",
+      "F15.generic_constraints",
+      "F15.value_parameters",
+      "F15.variance",
+      "F15.specialization",
+      "F16.nominal_typing",
+      "F16.structural_typing",
+      "F16.union_types",
+      "F16.intersection_types",
+      "F16.nullability",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.row_polymorphism",
+      "F17.associated_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.rank_polymorphism",
+      "F17.dependent_types",
+      "F17.refinement_types",
+      "F17.type_level_functions",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.termination_checking",
+      "F17.session_types",
+      "F18.modules",
+      "F18.visibility",
+      "F18.namespaces",
+      "F18.separate_compilation",
+      "F18.functors",
+      "F18.cyclic_modules",
+      "F18.signature_files"
+    ],
+    "baseline_explicit": 14,
+    "baseline_implicit": 20,
+    "coverage": "Exact evidence/intent audit, not new implementation."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/anvl-details.json": "93e3b259774cb16915cbcc4aff952583872c11d8a9562c7dc76b761b7806cce6",
+    "spec/grammar/core0.ebnf": "80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983",
+    "anvl_unified_development_guide_v0_4.md": "933237d71c0650cde987d3406900b19b28751abdabbfd56d6369c6f6dedb53fb",
+    "crates/anvl-type/src/lib.rs": "d0e8a2219162053d981ce9f4dd449ca72eb97f5ed6edce06705674e2c06393ba",
+    "crates/anvl-type/tests/type_checking.rs": "61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4",
+    "crates/anvl-type/tests/effect_contract_resource.rs": "6f98e6312a34a02c10bccd4788326881cd1f7b474be1b4fc5ced077a7ad9eb9d",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-elaborate/tests/source_elaboration.rs": "17c15d18d24317fa8b2d85f3fbc4722dc1afed7c7dbf13d69b6cdb9a8bc7361b",
+    "crates/anvl-elaborate/tests/nominal_identity.rs": "1912da0fedb594dc9c4ba160493b7cf94f50ec900db1d76dd661145f51662515",
+    "crates/anvl-resolve/src/lib.rs": "4b6534118253100fb03d04e7581de8728e1fa4d1b9e12afb16cbed6a7644ebe4",
+    "crates/anvl-resolve/tests/resolution.rs": "6d6343dfe4dbc4002694f8db15e6c1b8d025530cd27d35c0220a108609942a95",
+    "spec/decisions/0016-layered-module-package-frontier.md": "1862f158ebfefc60a8f2eb4cd8d4383594c54c73bf7581ca7f6a765df12016e4",
+    "spec/decisions/0018-bounded-bidirectional-type-frontier.md": "b4dce5984a0b3bd6cb42ccece2d6756b57d4906e06191174cd8d5c7bcc07cc26"
+  },
+  "findings": [
+    "Local inference corrected specified to bounded using an existing literal42 source witness; broader generic calls are checker-only and source preflight rejects generic_or_contract.",
+    "Structural tuples/arrays/functions correct an inherited unassessed underclaim to specified; structural record/trait conformance is not inferred.",
+    "GEN002/GEN003 deliberately exclude implicit generalization and generic trait constraints in Core-0. Recording these existing boundaries is not new policy; all inherited intents preserved.",
+    "Fixed array literal extents are a restricted value-indexed type, not user constant generic binders; nominal invariance is not a subtyping lattice.",
+    "Affine is not exactly-once linear, contract proof counts are not source proof terms/refinement types, and resource budgets are not arbitrary program termination proofs.",
+    "Grounded reexport cycles establish name closure, not cyclic runtime initialization; generated interface hashes are not independently compiled usable client artifacts or handwritten source signatures."
+  ],
+  "source_review": {
+    "selected_sections": [
+      "Guide TYP001-TYP008,GEN001-GEN003; grammar complete; Decision0018 outcome/comparison and Decision0016 module/interface boundaries, not entire dossier rereads.",
+      "TypeChecker canonical alternatives, generic template/instantiate/check_call; exact call-local argument/result inference, conflict T3001 and monomorphic T3003 witnesses.",
+      "Source elaboration preflight and exact literal42 outcome; generic source negative fixture is is_err, not an exact-code assertion.",
+      "Nominal checked-admission wrong-argument/field negatives, shape-change and whitespace controls; not generic source execution.",
+      "Resolver finite named-import worklist and exact grounded reexport identity; reuse previous private-item boundary review."
+    ],
+    "fresh_execution": 0
+  },
+  "handoff": {
+    "owners": [
+      "B4",
+      "B6",
+      "B7",
+      "B8",
+      "B9",
+      "B10",
+      "M6"
+    ],
+    "next": "Consumer-first B4/B9: qualify reusable source generics and public module interfaces before selecting richer abstractions. Individual claims retain exact next probes and semantic gates.",
+    "falsifiers": [
+      "Two concrete instantiations must yield independently frozen expected outputs; changing only checker metadata cannot qualify execution.",
+      "Wrong nominal/type/length substitutions and conflicting inference must fail; broadening one type relation must not silently broaden others.",
+      "Module clients must actually succeed, not only reject invalid exports. Cyclic names and cyclic initialization require different fixtures.",
+      "Reject-all proof/validation mechanisms fail required valid inputs; budget exhaustion must never count as a proof."
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-007.json",
+    "outside_expanded_cells": 193,
+    "outside_digest_pass": true,
+    "original_sources": 53,
+    "source_digest_pass": true,
+    "inherited_intents_preserved": true,
+    "authority_changes": 0,
+    "implementation_edits": 0
+  },
+  "validation": {
+    "json_readback": "pass",
+    "scope_unique_ids": 34,
+    "new_sources": 3,
+    "scoped_status_counts": {
+      "bounded": 1,
+      "specified": 11,
+      "excluded": 2,
+      "unassessed": 20
+    },
+    "fresh_runtime_executions": 0,
+    "new_probes": 0,
+    "performance_claims": false,
+    "author_readback_correction": "Initial matrix summary rejected the bounded inference claim because it linked tests/specification without an implementation-kind reference. Added inspected A2/A52 implementation sources; no wording/status or authority change."
+  },
+  "effort": {
+    "start": "2026-10-03 17:09:14 UTC",
+    "freeze": "2026-10-03 17:20:00 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 646,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval includes baseline/coordination and source latency; do not sum root packets twice. Bounded selected-code and primary-source review, no runtime execution. Misnamed paths/empty line ranges, one JS object-as-array error and a rejected duplicate-target patch produced no claims or owner writes; corrected direct reads/patch succeeded."
+  }
+}

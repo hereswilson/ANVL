@@ -1,0 +1,266 @@
+{
+  "id": "mercury",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Current Mercury release documentation plus rolling standard list implementation; grade-specific runtime distinctions retained.",
+  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.",
+  "sources": [
+    {
+      "id": "D2",
+      "title": "Mercury standard library array implementation",
+      "url": "https://raw.githubusercontent.com/Mercury-Language/mercury/master/library/array.m",
+      "inspected": "Dynamic array interface, resize/shrink, C allocation/copy representation and explicit uniqueness caveat.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D1",
+      "title": "Mercury library list source",
+      "url": "https://raw.githubusercontent.com/Mercury-Language/mercury/master/library/list.m",
+      "inspected": "Recursive nil/cons declaration, head/tail, indexing, map/fold and mode-specific APIs.",
+      "limits": "Selected declaration/API sections, not a complete backend representation audit."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "array.resize expands or shrinks storage, initializing new entries. The inspected C backend allocates/copies contiguous element slots; callers must respect documented alias/ordering limitations because uniqueness is not fully enforced.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Logical variables unify rather than rebind; predicates/functions use recursive and conditional goals with mode/determinism checking.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "unknown",
+      "note": "Unique/dead state update modes do not establish named-local rebinding; that specific mechanism remains unqualified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_each"
+      ],
+      "support": "unknown",
+      "note": "Recursive list traversals were inspected, but condition-tested and for-form loop contracts were not established.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data",
+        "F03.pattern_matching",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Discriminated unions support constructor matching and named field selectors, including recursive/polymorphic definitions.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "partial",
+      "note": "The library defines recursive nil/cons head-tail lists; concrete pointer layout is backend-dependent and was not audited.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "unknown",
+      "note": "Pure list APIs preserve logical values, but this review does not establish a backend-specific sharing representation contract.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "List indexing distinguishes semidet failure and det-error APIs; this is not unchecked array indexing.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Higher-order values capture one procedure mode; lambdas and currying do not retain every mode of an overloaded predicate.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "unknown",
+      "note": "Documented map/fold traversal does not establish a reusable next/exhaustion protocol.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility",
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces",
+        "F18.signature_files"
+      ],
+      "support": "language",
+      "note": "Modules separate interface and implementation declarations; abstract types hide constructors.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.type_classes",
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Parametric types and type-class constraints select explicitly declared operations.",
+      "sources": [
+        "S3",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F17.gadts"
+      ],
+      "support": "unknown",
+      "note": "Existential/phantom union parameters alone do not establish constructor-result GADT refinement.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Unique/dead instantiations and di/uo modes permit destructive update; backtracking places additional restrictions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup"
+      ],
+      "support": "partial",
+      "note": "Module finalization has defined ordering, but an uncaught exception can skip it; no universal RAII guarantee.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "Boehm-enabled grades trace memory; no-GC grades and foreign allocations have different obligations.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi"
+      ],
+      "support": "language",
+      "note": "Foreign C values obey grade/backend ABI rules, including word/float conversions.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F22.unsafe_boundary"
+      ],
+      "support": "language",
+      "note": "Impure calls/declarations identify unchecked effects; purity promises remain trusted assertions.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Purity classifications constrain ordering and optimization, subject to explicit impurity and promises.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures",
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Thread, future, channel and synchronization APIs depend on grades and native-thread support.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "Declarative debugging asks an intended-interpretation oracle; it does not infer requirements from the implementation.",
+      "sources": [
+        "S11"
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import json
 import os
 import select
@@ -42,14 +43,157 @@ def emit_report(
     print(json.dumps(report, separators=(",", ":"), sort_keys=True))
 
 
-def read_line(process: subprocess.Popen[str], deadline: float) -> str:
-    remaining = deadline - time.monotonic()
-    if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
-        raise TimeoutError("contained worker deadline exceeded")
-    line = process.stdout.readline()  # type: ignore[union-attr]
-    if not line:
-        raise RuntimeError("contained worker closed before final")
-    return line
+def read_line(process: subprocess.Popen[str], deadline: float, max_bytes: int = MAX_OUTPUT) -> str:
+    line = bytearray()
+    # shortcut: one-byte reads avoid buffered-line/deadline races, batch only if measured cost warrants it.
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
+            raise TimeoutError("contained worker deadline exceeded")
+        byte = os.read(process.stdout.fileno(), 1)  # type: ignore[union-attr]
+        if not byte:
+            if line:
+                raise RuntimeError("protocol_violation: truncated record")
+            raise RuntimeError("contained worker closed before final")
+        if len(line) >= max_bytes:
+            raise RuntimeError("resource_exhausted: output")
+        line.extend(byte)
+        if byte == b"\n":
+            try:
+                return line.decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise RuntimeError("protocol_violation: invalid utf8") from error
+
+
+def capture_preflight(process: subprocess.Popen[bytes], command: list[str], request_line: str,
+                      deadline: float | None = None,
+                      before_release: Callable[[], None] | None = None) -> subprocess.CompletedProcess[str]:
+    if deadline is None:
+        deadline = time.monotonic() + SETUP_SECONDS
+    pending = memoryview(request_line.encode("utf-8"))
+    outputs = {process.stdout: bytearray(), process.stderr: bytearray()}
+    total = 0
+    try:
+        for stream in (process.stdin, process.stdout, process.stderr):
+            os.set_blocking(stream.fileno(), False)
+        active = list(outputs)
+        while pending or active:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, SETUP_SECONDS)
+            readable, writable, _ = select.select(active, [process.stdin] if pending else [], [], remaining)
+            if writable:
+                try:
+                    written = os.write(process.stdin.fileno(), pending[:4096])
+                    pending = pending[written:]
+                except BrokenPipeError:
+                    if before_release is not None:
+                        raise RuntimeError("protocol_violation: preflight closed input before measurement")
+                    pending = pending[len(pending):]
+                if not pending and before_release is None:
+                    process.stdin.close()
+            for stream in readable:
+                data = os.read(stream.fileno(), min(4096, MAX_OUTPUT - total + 1))
+                if not data:
+                    active.remove(stream)
+                    continue
+                total += len(data)
+                if total > MAX_OUTPUT:
+                    raise RuntimeError("resource_exhausted: preflight output")
+                outputs[stream].extend(data)
+            if before_release is not None and not pending and b"\n" in outputs[process.stdout]:
+                before_release()
+                before_release = None
+                process.stdin.close()
+        if before_release is not None:
+            raise RuntimeError("protocol_violation: preflight missing measurement frame")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(command, SETUP_SECONDS)
+        exit_code = process.wait(timeout=remaining)
+        stdout = outputs[process.stdout].decode("utf-8")
+        if not stdout.endswith("\n"):
+            raise RuntimeError("protocol_violation: preflight framing")
+        return subprocess.CompletedProcess(command, exit_code, stdout,
+            outputs[process.stderr].decode("utf-8"))
+    finally:
+        try:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=RUN_SECONDS)
+        finally:
+            for stream in (process.stdin, process.stdout, process.stderr):
+                stream.close()
+
+
+def read_admission_peak(unit: str) -> int:
+    state = properties(unit)
+    group = state.get("ControlGroup", "")
+    if state.get("ActiveState") != "active" or not state.get("MainPID", "").isdigit() or int(state["MainPID"]) == 0 or not group.startswith("/"):
+        raise RuntimeError("preflight measurement boundary is not live")
+    # Read the kernel watermark before systemd v255 prunes the empty cgroup.
+    with open("/sys/fs/cgroup" + group + "/memory.peak", "rb") as counter:
+        value = counter.read(128)
+    if not value.endswith(b"\n") or not value[:-1].isdigit() or int(value) <= 0:
+        raise RuntimeError("preflight memory.peak is invalid")
+    return int(value)
+
+
+def run_preflight(worker: str, bwrap: str, request_line: str) -> tuple[subprocess.CompletedProcess[str], int]:
+    if len(request_line.encode("utf-8")) > 2 * 1024 * 1024:
+        raise RuntimeError("resource_exhausted: preflight input")
+    if not request_line.endswith("\n"):
+        raise RuntimeError("protocol_violation: preflight input framing")
+    unit = f"anvl-admission-{os.getpid()}-{uuid.uuid4().hex[:8]}.service"
+    command = contained_command(worker, bwrap, unit, "--preflight-measured")
+    deadline = time.monotonic() + SETUP_SECONDS
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE)
+    peak = 0
+
+    def measure() -> None:
+        nonlocal peak
+        peak = read_admission_peak(unit)
+
+    try:
+        result = capture_preflight(process, command, request_line, deadline, measure)
+        return result, peak
+    finally:
+        # The direct child can exit while unit members still hold inherited pipes.
+        stop = subprocess.run(["systemctl", "--user", "stop", unit],
+                              capture_output=True, timeout=2)
+        state = properties(unit)
+        # systemd v255 only collects a transient unit after its recursive cgroup is empty.
+        if state.get("LoadState") != "not-found":
+            if stop.returncode != 0:
+                raise RuntimeError("preflight containment cleanup failed")
+            if state.get("ActiveState") not in {"inactive", "failed"} or state.get("MainPID") != "0":
+                raise RuntimeError("preflight containment did not stop")
+            group = state.get("ControlGroup", "")
+            events = "/sys/fs/cgroup" + group + "/cgroup.events"
+            if group and os.path.exists(events):
+                with open(events, encoding="ascii") as status:
+                    if "populated 0" not in status.read().splitlines():
+                        raise RuntimeError("preflight containment remains populated")
+            subprocess.run(["systemctl", "--user", "reset-failed", unit],
+                           capture_output=True, timeout=2)
+
+
+def contained_command(worker: str, bwrap: str, unit: str, mode: str, probe: bool = False) -> list[str]:
+    return [
+        "systemd-run", "--user", f"--unit={unit.removesuffix('.service')}",
+        "--quiet", "--pipe", "--wait",
+        "-p", "MemoryAccounting=yes", "-p", "MemoryMax=268435456",
+        "-p", "MemorySwapMax=0", "-p", "CPUAccounting=yes", "-p", "CPUQuota=100%",
+        # Admission needs only the reaper and parser; execution also has a control reader.
+        "-p", f"TasksMax={2 if probe or mode in {'--preflight', '--preflight-measured'} else 3}",
+        "-p", "RuntimeMaxSec=5s", "-p", "NoNewPrivileges=yes",
+        "-p", "KillMode=control-group", "-p", "TimeoutStopSec=1s",
+        "--", bwrap, "--die-with-parent", "--new-session", "--unshare-all",
+        "--unshare-user", "--as-pid-1", "--disable-userns", "--assert-userns-disabled",
+        "--clearenv", "--ro-bind", worker, "/worker", "--proc", "/proc",
+        "--dev", "/dev", "--tmpfs", "/tmp", "--chdir", "/tmp", "/worker", mode,
+    ]
 
 
 def properties(unit: str) -> dict[str, str]:
@@ -69,10 +213,12 @@ def properties(unit: str) -> dict[str, str]:
             "MemoryCurrent",
             "-p",
             "CPUUsageNSec",
+            "-p", "ActiveState", "-p", "MainPID", "-p", "ControlGroup", "-p", "LoadState",
         ],
         check=True,
         capture_output=True,
         text=True,
+        timeout=2,
     )
     return dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
 
@@ -106,18 +252,16 @@ def main() -> int:
     if not shutil.which(args.bwrap) or not shutil.which("systemd-run"):
         raise SystemExit("required containment primitive is absent")
 
-    request_line = sys.stdin.readline()
-    if not request_line.endswith("\n") or len(request_line.encode()) > 2 * 1024 * 1024:
+    request_bytes = sys.stdin.buffer.readline(2 * 1024 * 1024 + 1)
+    if not request_bytes.endswith(b"\n") or len(request_bytes) > 2 * 1024 * 1024:
         raise SystemExit("exactly one bounded newline-terminated request is required")
+    request_line = request_bytes.decode("utf-8")
     request = json.loads(request_line)
     invocation_id = request["invocation_id"]
     engine = request.get("engine")
     probe_mode = request.get("mode") if args.probe else None
     if not args.probe:
-        admission = subprocess.run(
-            [worker, "--preflight"], input=request_line, capture_output=True, text=True,
-            timeout=SETUP_SECONDS, env={},
-        )
+        admission, _ = run_preflight(worker, args.bwrap, request_line)
         lines = admission.stdout.splitlines()
         if len(lines) != 1:
             raise SystemExit("preflight did not emit exactly one bounded record")
@@ -138,55 +282,7 @@ def main() -> int:
         if admission.returncode != 0:
             raise SystemExit("accepted preflight returned failure")
     unit = f"anvl-m2-{os.getpid()}-{uuid.uuid4().hex[:8]}.service"
-    command = [
-        "systemd-run",
-        "--user",
-        f"--unit={unit.removesuffix('.service')}",
-        "--quiet",
-        "--pipe",
-        "--wait",
-        "-p",
-        "MemoryAccounting=yes",
-        "-p",
-        "MemoryMax=268435456",
-        "-p",
-        "MemorySwapMax=0",
-        "-p",
-        "CPUAccounting=yes",
-        "-p",
-        "CPUQuota=100%",
-        "-p",
-        # bubblewrap's PID-namespace reaper, the worker, and its bounded control
-        # reader consume the complete task budget; the guest cannot add one.
-        f"TasksMax={2 if args.probe else 3}",
-        "-p",
-        "RuntimeMaxSec=5s",
-        "-p",
-        "NoNewPrivileges=yes",
-        "--",
-        args.bwrap,
-        "--die-with-parent",
-        "--new-session",
-        "--unshare-all",
-        "--unshare-user",
-        "--as-pid-1",
-        "--disable-userns",
-        "--assert-userns-disabled",
-        "--clearenv",
-        "--ro-bind",
-        worker,
-        "/worker",
-        "--proc",
-        "/proc",
-        "--dev",
-        "/dev",
-        "--tmpfs",
-        "/tmp",
-        "--chdir",
-        "/tmp",
-        "/worker",
-        "--sealed-worker",
-    ]
+    command = contained_command(worker, args.bwrap, unit, "--sealed-worker", args.probe)
     process = subprocess.Popen(
         command,
         stdin=subprocess.PIPE,
@@ -258,7 +354,7 @@ def main() -> int:
                     process.stdin.flush()  # type: ignore[union-attr]
             elif record["kind"] != "ready":
                 raise RuntimeError("protocol_violation: unknown record kind")
-            line = read_line(process, time.monotonic() + RUN_SECONDS)
+            line = read_line(process, time.monotonic() + RUN_SECONDS, MAX_OUTPUT - output_bytes)
         process.stdin.close()  # type: ignore[union-attr]
         try:
             exit_code = process.wait(timeout=RUN_SECONDS)

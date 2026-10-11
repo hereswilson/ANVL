@@ -1,0 +1,5 @@
+
+thread 'json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors' (15768) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:371:85:
+called `Result::unwrap()` on an `Err` value: Source("LimitExceeded(ProvenanceRecords)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

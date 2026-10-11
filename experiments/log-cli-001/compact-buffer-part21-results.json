@@ -1,0 +1,139 @@
+{
+  "date": "2026-10-06",
+  "task": "LOG-005",
+  "status": "identity_larger_comparison_qualified_compact_candidate_not_retained",
+  "plan": "compact-buffer-part21-plan.json",
+  "authority": "Owner approved all three follow-ups, including the pending temporary128-record diagnostic comparison. No stable profile, public representation, accounting policy, native scope, app-goal status, commit or push changed.",
+  "decision": "Retain part20 immutable identity sharing. Do not retain this private compact-byte candidate: it misses the preregistered >=10%128-record whole-CLI improvement on both hosts. Archive its reproducible patch and measurements; restore both production runtime sources exactly. Preserve one independent-value regression in the existing snapshot suite and tighten two allocation guards for the smaller32-byte slots.",
+  "measurement": {
+    "method": "Fresh serial release/locked/offline builds. Existing contained worker and actual CLI harness, independent literal report/return/flush/effect/reaping checks. Identity-old128; identity-only2/128; compact2/128 on Windows and Ubuntu WSL. One worker/CLI pair per input/variant/host, screening observations not distributions or causal phase attribution. No extra repetitions because neither host reaches the useful-improvement threshold; no4096 retry.",
+    "temporary_profile": {
+      "transitions": 32000000,
+      "value_elements": 32000000000,
+      "value_bytes": 64000000000,
+      "native_memory_bytes": 1073741824,
+      "deadline_seconds": 60,
+      "native_tasks": 1,
+      "output_bytes": 1048576,
+      "notes": "Only three cumulative diagnostic counters were temporarily changed; admission/native/output bounds unchanged. Legacy reference accounting for every measured variant. Normal defaults restored after measurements."
+    },
+    "windows": {
+      "cli_ms_128_old_identity_compact": [
+        25953,
+        6141,
+        6594
+      ],
+      "worker_ms_128_old_identity_compact": [
+        22467,
+        4738,
+        5194
+      ],
+      "job_peak_commit_bytes_128_old_identity_compact": [
+        233259008,
+        92913664,
+        89534464
+      ],
+      "cli_ms_2_identity_compact": [
+        2438,
+        2500
+      ],
+      "worker_ms_2_identity_compact": [
+        1074,
+        1067
+      ],
+      "job_peak_commit_bytes_2_identity_compact": [
+        85716992,
+        83329024
+      ]
+    },
+    "ubuntu_wsl": {
+      "cli_ms_128_old_identity_compact": [
+        17571.807708,
+        3823.036608,
+        3778.930929
+      ],
+      "worker_ms_128_old_identity_compact": [
+        18964,
+        3782,
+        3673
+      ],
+      "cgroup_peak_bytes_128_old_identity_compact": [
+        234606592,
+        86421504,
+        84054016
+      ],
+      "cli_ms_2_identity_compact": [
+        1033.660693,
+        958.100724
+      ],
+      "worker_ms_2_identity_compact": [
+        806,
+        726
+      ],
+      "cgroup_peak_bytes_2_identity_compact": [
+        86216704,
+        84131840
+      ]
+    },
+    "unchanged_128_metrics_all_six_pairs": {
+      "transitions": 4539410,
+      "value_elements": 4590830396,
+      "value_bytes": 4663890317,
+      "maximum_call_frames": 10,
+      "maximum_continuations": 113,
+      "maximum_locals": 124,
+      "heap_objects": 0
+    },
+    "input_128_sha256": "11da57b33ae407cab91eef1015c243b258052bd2821d6f339bc6b2a8e80e3313",
+    "input_2_sha256": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+    "output": "128 records:85 independently expected bytes,7 host calls;2 records:81 bytes,6 calls. Every measured worker/CLI completed with return0 and flush, no boundary/adapter failure and clean native reaping. Standalone worker and CLI are separate executions; do not subtract their times for a phase estimate.",
+    "retention": "Identity128 CLI elapsed falls76.34% Windows/78.24% Ubuntu, physical peak about60.2%/63.2% lower. Compact versus identity-only: Windows7.38% more CLI elapsed, Ubuntu1.15% less; both fail required10% reduction. Small-input and physical-peak guardrails pass, but cannot override the main retention gate. Not evidence that packing is generally bad; this integration does not demonstrate the required application benefit."
+  },
+  "compact_experiment": {
+    "implementation": "Private Rc-backed flat-u8 storage only on snapshot use; keeps public expanded RuntimeValue and SSA unchanged. Checked byte eligibility, lazy expanded view, COW byte writes, scalar indexed reads, exact logical shape, generic fallback. Untouched owned handoffs and nested group-record arrays stay generic.",
+    "counterevidence": "Reuses part9 conversion counterevidence: lower focused allocation traffic need not improve actual application latency. Boundary/generic materializations and generic aggregate costs remain. They are possible explanations, not a newly measured phase attribution or proven dominant function.",
+    "allocation_tdd": {
+      "baseline_red": "W32 first target:1/8 mutating nested helper calls requested5247536/34620208 bytes; additional29372672 exceeds589824. Fails before W64, not a two-target baseline claim.",
+      "candidate_green": "Both W32/W64:1/8 calls requested4854248/5325096 bytes; additional470848. Peak extra live heap1049772 versus baseline2099988. Includes runtime input/output boundaries, literal full final array and independently derived transitions/elements/bytes; no host/allocation semantic events.",
+      "limit": "Allocator traffic and extra live heap are not native process peak. Compilation/prepared input are outside allocation timing. These gains did not qualify the actualCLI candidate."
+    },
+    "fault_control": "Removing expanded.take from the packed write path produces stale[7,9] instead of literal[3,9]; the private lifetime test fails. Exact source restored to e662318fbb9814c19905202128b704e8fac45b0e6a41020b72bb0ffcc7672ac0 and restored test passes. This private test belongs to the archived candidate, not currently implemented packed support.",
+    "archive": "compact-buffer-part21-candidate.patch",
+    "archive_sha256": "10c16d9a09d3306c78fe0942539d727ce7b177c49aa3e24232d6d9646e06e250",
+    "reproduction": "git apply --check succeeds against restored runtime sources. Patch includes production candidate, private tests and isolated allocation discriminator; no benchmark-limit increase or CI activation. Apply only in a separately authorized experiment, not as an accepted optimization."
+  },
+  "tests": {
+    "candidate_windows_distinct_passes": 252,
+    "candidate_windows_breakdown": "66 runtime +74 SSA +97 source/nominal/live-boundary +15 snapshot/inout/compact test functions. Includes isolated ignored allocation checks and one diagnostic-only measurement function; not252 independent language-feature proofs. Ordinary suites cover both-target validation, budget/admission, aliases, invalid raw values, bounds, panic/copyback and source behavior. Strict scoped clippy passes after replacing constant assert with a release-only panic guard.",
+    "candidate_linux_limit": "Actual contained worker/CLI pairs pass, but broader candidate unit/integration qualification deliberately stopped after the performance gate failed. Do not claim symmetric252-test coverage.",
+    "retained_per_host": "14 snapshot/inout test functions pass after exact production restoration, including the new source snapshot/materialization regression, tightened allocation guards and the existing diagnostic measurement. Strict scoped clippy passes on Windows/Ubuntu. Windows gate-wiring test confirms exact isolated invocation and failure stop.",
+    "guard_maintenance": "Two inout guards now cap bookkeeping allowance below the additional full-copy cost at32-byte slots. Tightened, not relaxed. New ordinary regression is in reference_call_snapshots.rs. Candidate-only allocation guard/private storage tests are archived with the rejected implementation and removed from liveCI.",
+    "logs": "target/compact-buffer-part21/{runtime-windows,ssa-windows,source-windows,snapshots-windows,stale-cache-fault,stale-cache-restored,retained-tests-windows,retained-tests-linux}.log. Initial intended allocation RED, strict lint, normal controls and wiring output are also in this thread's tool transcript."
+  },
+  "restoration": {
+    "environment_sha256": "af94501dbd6c72c7d97996f20fbddcd8318ad818b1cb5c4b7b126917522a77e7",
+    "runtime_lib_sha256": "5b230132f69a3d7fa7a49974a2cb089fc083ff4b72a1100561ae266f182b05c0",
+    "semantic_lib_sha256": "16cd4119430ad096ea2ad60fb20c87bbbc7f2cab56287a034b9e98597cb8b036",
+    "worker_source_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "normal_windows_worker_sha256": "b4bc4479387e6eb41ff02f4c0dc8ca2b23869954cb9c91b3e4f524b33bebf612",
+    "normal_linux_worker_sha256": "f37cfa3874e530f976ca8376b1648f1d181274d7fe0ffc7562e1469ff0da1042",
+    "controls": "Both normal-limit binaries rebuilt; contained file-two-records checks pass with exact145-byte independent reports,return0,flush and reaping. This is a different fixture from the timing pair. Normal1M transitions/256M elements/1GiB logical bytes,1MiB output; no permanent benchmark counters."
+  },
+  "provenance": {
+    "receipts": [
+      "target/compact-buffer-part21/identity-old-windows/results.json",
+      "target/compact-buffer-part21/identity-old-linux/results.json",
+      "target/compact-buffer-part21/identity-only-windows/results.json",
+      "target/compact-buffer-part21/identity-only-linux/results.json",
+      "target/compact-buffer-part21/compact-windows/results.json",
+      "target/compact-buffer-part21/compact-linux/results.json",
+      "target/compact-buffer-part21/normal-windows/results.json",
+      "target/compact-buffer-part21/normal-linux/results.json"
+    ],
+    "verified_archived_input_bindings": 3252,
+    "verified_additional_plan_runner_bindings": 12,
+    "limits": "Bound source/binary archives are local target evidence, not portable release artifacts. Candidate patch is retained in the repository for reproducibility; only this turn's rejected implementation/test file was removed, recoverable from patch/archives. Unrelated dirty work preserved."
+  },
+  "next": "Do not re-run the same compact integration or raise ceilings to claim success. Before another representation change, inspect/count expanded materializations and generic aggregate transfers on the actual workload, with a bounded discriminating check; reopen compact storage only if that identifies an avoidable hot conversion or a different workload justifies it. Full4096 capacity, helper-snapshot accounting, worst-case output/rendering, currentA1/P03/routes/stable profile/clean setup and finalLOG005 gates remain open. No native expansion or research-matrix prerequisite.",
+  "documentation": "Current execution, owning results, central design and comparative progress checkpoint updated together. One documentation-only design-check -RecordReview cascade follows; target/compact-buffer-part21/documentation.log and its exit status own generated freshness. No task/research/support counters or app goal status changed."
+}

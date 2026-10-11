@@ -1,0 +1,7 @@
+Verified test process, immediately before deliberate termination. Not a peak-memory or per-cell timing measurement.
+
+Id           : 24744
+Path         : C:\Users\Wilson\dev\repos\AILang\target\release\deps\log003_kernel-8169cecf16046872.exe
+CPU          : 145.765625
+StartTime    : 9/29/2026 9:47:34 PM
+WorkingSet64 : 32002048

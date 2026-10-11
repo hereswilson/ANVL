@@ -1,0 +1,272 @@
+{
+  "schema": "anvl-m1f-current-measurements/1",
+  "scope": "Current independent-model 18-test suite plus one 1000-evaluation finite R04 baseline and one 1000-evaluation K04 certificate-check batch per child, five children per host. Broader than the frozen 14-test suite; no like-for-like speed improvement, full ANVL/application benchmark or fresh Rust clean-build claim.",
+  "method": {
+    "command": [
+      "python_or_python3",
+      "-B",
+      "experiments/independent-semantics-001/measure-current.py"
+    ],
+    "time": "Parent wall time includes Python startup, suite, both timing batches and teardown; nearest-rank p95 of five is max.",
+    "memory": "OS-reported resident/working-set high-water at completion of measured child work, before final JSON serialization/teardown. Windows GetProcessMemoryInfo.PeakWorkingSetSize; Ubuntu resource.RUSAGE_SELF.ru_maxrss * 1024. Not committed memory, descendants or full lifecycle qualification.",
+    "k04": "Ratio of max checker seconds/case to max finite R04 model seconds/case; preserves the original finite execution-cost comparison, not a symbolic-arithmetic baseline.",
+    "environment": "Same local Windows/Ubuntu WSL machine; both host captures ran concurrently. Five samples are a bounded budget check, not a robust performance distribution.",
+    "input_boundary": "Four Python model/test sources, measurement script and two JSON fixtures hashed before/after each host run; unchanged.",
+    "limits_unchanged": {
+      "seconds_p95": 10,
+      "peak_working_set_mib": 256,
+      "k04_p95_check_over_baseline_ratio": 2
+    }
+  },
+  "hosts": [
+    {
+      "host": "windows",
+      "measured_on": "2026-10-10",
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "sources": {
+        "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f",
+        "semantics/independent/m1f_certificate.py": "84d5f6c6457c98562c0a51a62a8be61119aad87d43423803ca0226d99be196cc",
+        "semantics/independent/m1f_suite.py": "5fdca95569c66c15083f4564f2d61873f0d57275e2aa34855a7ce3c4ece32f56",
+        "semantics/independent/test_m1f_model.py": "e662d59c494bd5ce3ead638e573f2dcfc4df35139221d1723276d2c365c5db34",
+        "experiments/independent-semantics-001/measure-current.py": "3f4d03e49e42ff215b050d4b753a72669c44171caf777290b690b9cfd98f8660",
+        "experiments/independent-semantics-001/production-corpus.json": "0b7bde533213f98578b074be7e6f7f2519a442d5774dcabfa61ffc29a444c810",
+        "experiments/independent-semantics-001/adapter-smoke.json": "be06ddfa403f9b04d7d57479d47e9ab2687c2c81b6966f26693e40a052926330"
+      },
+      "samples": [
+        {
+          "run": 1,
+          "seconds": 0.4559255000203848,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.73828125,
+          "baseline_seconds_per_case": 0.00004324570001335815,
+          "check_seconds_per_case": 0.00000637680001091212
+        },
+        {
+          "run": 2,
+          "seconds": 0.4557437000039499,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.61328125,
+          "baseline_seconds_per_case": 0.000042996500007575376,
+          "check_seconds_per_case": 0.00000581679999595508
+        },
+        {
+          "run": 3,
+          "seconds": 0.45077710002078675,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.29296875,
+          "baseline_seconds_per_case": 0.00004295250002178363,
+          "check_seconds_per_case": 0.000006142199999885634
+        },
+        {
+          "run": 4,
+          "seconds": 0.4533430000010412,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.66796875,
+          "baseline_seconds_per_case": 0.00004286970000248402,
+          "check_seconds_per_case": 0.000006119800003943965
+        },
+        {
+          "run": 5,
+          "seconds": 0.4522276000061538,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.46875,
+          "baseline_seconds_per_case": 0.00004362730000866577,
+          "check_seconds_per_case": 0.000006209799990756437
+        }
+      ]
+    },
+    {
+      "host": "ubuntu_wsl",
+      "measured_on": "2026-10-10",
+      "python": "3.12.3",
+      "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "sources": {
+        "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f",
+        "semantics/independent/m1f_certificate.py": "84d5f6c6457c98562c0a51a62a8be61119aad87d43423803ca0226d99be196cc",
+        "semantics/independent/m1f_suite.py": "5fdca95569c66c15083f4564f2d61873f0d57275e2aa34855a7ce3c4ece32f56",
+        "semantics/independent/test_m1f_model.py": "e662d59c494bd5ce3ead638e573f2dcfc4df35139221d1723276d2c365c5db34",
+        "experiments/independent-semantics-001/measure-current.py": "3f4d03e49e42ff215b050d4b753a72669c44171caf777290b690b9cfd98f8660",
+        "experiments/independent-semantics-001/production-corpus.json": "0b7bde533213f98578b074be7e6f7f2519a442d5774dcabfa61ffc29a444c810",
+        "experiments/independent-semantics-001/adapter-smoke.json": "be06ddfa403f9b04d7d57479d47e9ab2687c2c81b6966f26693e40a052926330"
+      },
+      "samples": [
+        {
+          "run": 1,
+          "seconds": 0.47912836999999975,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 26.9609375,
+          "baseline_seconds_per_case": 0.000040296259999999864,
+          "check_seconds_per_case": 0.00000527939799999988
+        },
+        {
+          "run": 2,
+          "seconds": 0.48322906900000007,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27,
+          "baseline_seconds_per_case": 0.00004195783100000039,
+          "check_seconds_per_case": 0.000005171591000000752
+        },
+        {
+          "run": 3,
+          "seconds": 0.47500566799999966,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.05078125,
+          "baseline_seconds_per_case": 0.000040220566000000345,
+          "check_seconds_per_case": 0.000005399021999999753
+        },
+        {
+          "run": 4,
+          "seconds": 0.475746011,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 26.890625,
+          "baseline_seconds_per_case": 0.00004232657199999945,
+          "check_seconds_per_case": 0.0000056404299999996966
+        },
+        {
+          "run": 5,
+          "seconds": 0.4853151000000002,
+          "exit_code": 0,
+          "tests": 18,
+          "peak_working_set_mib": 27.20703125,
+          "baseline_seconds_per_case": 0.00004100506400000015,
+          "check_seconds_per_case": 0.0000057267689999997986
+        }
+      ]
+    }
+  ],
+  "prior_python_only_capture": {
+    "scope": "Initial same-day five-source capture lacked explicit fixture identity and was not accepted as the final current budget evidence; retained as superseded measurements.",
+    "hosts": [
+      {
+        "host": "windows",
+        "measured_on": "2026-10-10",
+        "python": "3.13.15",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "sources": {
+          "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f",
+          "semantics/independent/m1f_certificate.py": "84d5f6c6457c98562c0a51a62a8be61119aad87d43423803ca0226d99be196cc",
+          "semantics/independent/m1f_suite.py": "5fdca95569c66c15083f4564f2d61873f0d57275e2aa34855a7ce3c4ece32f56",
+          "semantics/independent/test_m1f_model.py": "e662d59c494bd5ce3ead638e573f2dcfc4df35139221d1723276d2c365c5db34",
+          "experiments/independent-semantics-001/measure-current.py": "b993755a6c6181747a1c29aa44f512f96bef6ef0141667bc3fa5b9a2c736889b"
+        },
+        "samples": [
+          {
+            "run": 1,
+            "seconds": 1.3105279000010341,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.65625,
+            "baseline_seconds_per_case": 0.00011274760001106188,
+            "check_seconds_per_case": 0.000014339999994263053
+          },
+          {
+            "run": 2,
+            "seconds": 1.1642975000140723,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.65625,
+            "baseline_seconds_per_case": 0.00009297219998552464,
+            "check_seconds_per_case": 0.000012449499976355582
+          },
+          {
+            "run": 3,
+            "seconds": 1.1309737999981735,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.53125,
+            "baseline_seconds_per_case": 0.00006989969999995083,
+            "check_seconds_per_case": 0.0000187988999823574
+          },
+          {
+            "run": 4,
+            "seconds": 1.079429799981881,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.7109375,
+            "baseline_seconds_per_case": 0.00010867679998045787,
+            "check_seconds_per_case": 0.000017215300002135337
+          },
+          {
+            "run": 5,
+            "seconds": 1.196759300015401,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.390625,
+            "baseline_seconds_per_case": 0.00007679319998715072,
+            "check_seconds_per_case": 0.00000953400001162663
+          }
+        ]
+      },
+      {
+        "host": "ubuntu_wsl",
+        "measured_on": "2026-10-10",
+        "python": "3.12.3",
+        "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "sources": {
+          "semantics/independent/m1f_model.py": "405a89169a18378fc0b4826c515dd900e72fb9ebbec783631158306675d0296f",
+          "semantics/independent/m1f_certificate.py": "84d5f6c6457c98562c0a51a62a8be61119aad87d43423803ca0226d99be196cc",
+          "semantics/independent/m1f_suite.py": "5fdca95569c66c15083f4564f2d61873f0d57275e2aa34855a7ce3c4ece32f56",
+          "semantics/independent/test_m1f_model.py": "e662d59c494bd5ce3ead638e573f2dcfc4df35139221d1723276d2c365c5db34",
+          "experiments/independent-semantics-001/measure-current.py": "b993755a6c6181747a1c29aa44f512f96bef6ef0141667bc3fa5b9a2c736889b"
+        },
+        "samples": [
+          {
+            "run": 1,
+            "seconds": 2.1851330869999988,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.06640625,
+            "baseline_seconds_per_case": 0.00010921181400000002,
+            "check_seconds_per_case": 0.000013797845999999225
+          },
+          {
+            "run": 2,
+            "seconds": 2.3556110940000003,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 27.15625,
+            "baseline_seconds_per_case": 0.00012338428600000028,
+            "check_seconds_per_case": 0.000015710213000000196
+          },
+          {
+            "run": 3,
+            "seconds": 2.539453022,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 26.83984375,
+            "baseline_seconds_per_case": 0.00014381137199999828,
+            "check_seconds_per_case": 0.000027667074000000014
+          },
+          {
+            "run": 4,
+            "seconds": 2.1675001980000026,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 26.9296875,
+            "baseline_seconds_per_case": 0.0001928356870000023,
+            "check_seconds_per_case": 0.000047715832000001513
+          },
+          {
+            "run": 5,
+            "seconds": 1.9135540760000005,
+            "exit_code": 0,
+            "tests": 18,
+            "peak_working_set_mib": 26.58984375,
+            "baseline_seconds_per_case": 0.00012212128000000177,
+            "check_seconds_per_case": 0.000019329134999999553
+          }
+        ]
+      }
+    ]
+  }
+}

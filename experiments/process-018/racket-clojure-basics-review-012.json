@@ -1,0 +1,359 @@
+{
+  "schema": "anvl-comparative-review/1",
+  "checkpoint": "012",
+  "reviewed_on": "2026-10-03",
+  "status": "author_frozen_pending_independent_review",
+  "scope": {
+    "languages": [
+      "racket",
+      "clojure"
+    ],
+    "families": [
+      "F01",
+      "F02"
+    ],
+    "exact_question_ids": [
+      "F01.mutable_binding",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.dynamic_scope",
+      "F01.shadowing",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.short_circuit",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.recursion",
+      "F01.assignment_expression",
+      "F01.evaluation_order",
+      "F02.while",
+      "F02.do_while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.labeled_exit",
+      "F02.loop_value",
+      "F02.tail_calls",
+      "F02.nested_loops",
+      "F02.loop_else",
+      "F02.loop_contracts",
+      "F02.goto"
+    ],
+    "question_source": "research/language-matrix/subfeatures.json",
+    "reviewed_pairs": 56,
+    "execution": "Documentary only. No language execution, tests, probes, benchmarks, installs, generators, commits or authority changes; read-only Python used only for JSON, references and canonical preservation."
+  },
+  "counts": {
+    "existing_classifications_reviewed": 25,
+    "new_classifications": 29,
+    "new_investigated_unknowns": 2,
+    "previous_unknowns_resolved": 0,
+    "previous_unknowns_reinvestigated": 0,
+    "existing_support_label_changes": 0,
+    "explicit_record_delta": 31,
+    "partial_cells_after": 9,
+    "languages": [
+      {
+        "language": "racket",
+        "reviewed_pairs": 28,
+        "existing_classifications_reviewed": 14,
+        "new_classifications": 13,
+        "new_investigated_unknowns": 1,
+        "unknown_ids": [
+          "F02.loop_contracts"
+        ],
+        "support_counts": {
+          "language": 17,
+          "partial": 6,
+          "third_party": 4,
+          "unknown": 1
+        }
+      },
+      {
+        "language": "clojure",
+        "reviewed_pairs": 28,
+        "existing_classifications_reviewed": 11,
+        "new_classifications": 16,
+        "new_investigated_unknowns": 1,
+        "unknown_ids": [
+          "F02.loop_contracts"
+        ],
+        "support_counts": {
+          "absent": 5,
+          "language": 13,
+          "partial": 3,
+          "standard_library": 6,
+          "unknown": 1
+        }
+      }
+    ]
+  },
+  "id_accounting": {
+    "racket": {
+      "inherited_classification_ids": [
+        "F01.conditionals",
+        "F01.early_return",
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.evaluation_order",
+        "F01.definite_initialization",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.nested_loops",
+        "F02.break",
+        "F02.loop_else"
+      ],
+      "new_classification_ids": [
+        "F01.immutable_binding",
+        "F01.dynamic_scope",
+        "F01.constants",
+        "F01.short_circuit",
+        "F01.assignment_expression",
+        "F02.while",
+        "F02.do_while",
+        "F02.infinite_loop",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.loop_value",
+        "F02.tail_calls",
+        "F02.goto"
+      ],
+      "investigated_unknown_ids": [
+        "F02.loop_contracts"
+      ]
+    },
+    "clojure": {
+      "inherited_classification_ids": [
+        "F02.for_counted",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.mutable_binding",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion",
+        "F02.tail_calls",
+        "F02.while",
+        "F02.for_each"
+      ],
+      "new_classification_ids": [
+        "F01.dynamic_scope",
+        "F01.definite_initialization",
+        "F01.constants",
+        "F01.short_circuit",
+        "F01.early_return",
+        "F01.assignment_expression",
+        "F01.evaluation_order",
+        "F02.do_while",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.loop_value",
+        "F02.nested_loops",
+        "F02.loop_else",
+        "F02.goto"
+      ],
+      "investigated_unknown_ids": [
+        "F02.loop_contracts"
+      ]
+    }
+  },
+  "source_accounting": {
+    "cited_source_entries": 22,
+    "distinct_cited_primary_urls": 22,
+    "new_detail_entries": 16,
+    "freshly_reinspected_existing_entries": 6,
+    "racket": {
+      "new_ids": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13"
+      ],
+      "reused_ids": [
+        "D3",
+        "D4",
+        "S1",
+        "S12",
+        "S13"
+      ],
+      "scopes": [
+        "9.3-labelled rolling Racket Reference/Guide, not a pinned distribution or blanket CS/BC qualification. D5 let/let*/letrec full binding contracts, D6 ordinary set!/transformer exception, D11 #%app full argument/result rules, D12 module/import assignment and reflective constant enforcement.",
+        "D3 if/and/or/cond sections; S1 evaluation continuations, tail space, locations, procedures and module instantiation; D4 prompts, barriers, call/cc, call/ec, let/ec and dynamic-wind transition/cleanup rules.",
+        "D7 for clause ordering/guards/break/final, shortest traversal, zero-clause behavior and collection-result caveats; S13 sequence/range/naturals and parallel-versus-nested guide sections; D8 parameterize complete examples, restoration, closure and thread distinctions.",
+        "D9 independently maintained control package manual: full control-structure sections and historical 2.0 heading; D13 catalog provenance/checksum, not verified release source. This package is not base racket/control.",
+        "S12 Typed Racket occurrence-typing predicate propositions; D10 Rosette Essentials assertions/assumptions, verify, finite bitwidth and symbolic recursion/fuel. These dialect/provider routes do not qualify general loop proof."
+      ]
+    },
+    "clojure": {
+      "new_ids": [
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9"
+      ],
+      "reused_ids": [
+        "S3"
+      ],
+      "scopes": [
+        "JVM Clojure 1.12.4 fixed core.clj selected complete definitions for and/or, doseq, dotimes, for, trampoline, while and letfn, plus *assert* documentation; not full compiler/runtime source audit.",
+        "Rolling S3 special forms: if/do/let/fn/pre-post/loop/recur/throw/try and other-special-form inventory; D3 Vars root/unbound/thread-binding/set!/const; D4 symbol resolution and expression/call/collection evaluation. Newer 1.13-alpha-specific binding additions are not imported.",
+        "D6 flow-control branching, collection loops, loop-result and exception/finally constructions; D7 functional-programming nearest recur target and no general JVM TCO.",
+        "D8 rolling ClojureScript differences used solely as a portability boundary: no pinned CLJS compiler qualification, JVM thread/Var/long/Throwable facts not transferred. D9 spec guide setup, predicates, instrumentation/testing contracts and overhead; not termination proof."
+      ]
+    },
+    "failed_or_auxiliary_routes": [
+      "control catalog checksum 51bc2319c07a06b1275a231c8ccfc433a8f34258 raw GitHub until.rkt/dotimes.rkt/tagged-begin.rkt and control/ subpath attempts returned unavailable content. Manual and catalog/source routes were compared; no package source was inspected or inferred from names."
+    ],
+    "count_limit": "Counts describe distinct cited pages/files actually read in selected relevant sections, not whole manuals, page counts, release audits or executed examples."
+  },
+  "consequential_updates": [
+    "All 25 inherited classifications were freshly inspected and notes split to exact child questions; no inherited label change or automatic parent inheritance.",
+    "Racket #:final is explicitly not exhaustion-only else. Optional control dotimes completion is only partial evidence; it is not finally-style guaranteed cleanup.",
+    "Racket until body-before-test is documented, but prose/example polarity contradicts. Tagged-begin supplies independent documented post-test construction; no polarity was guessed from its name.",
+    "Clojure maps/sets and metadata maps have undefined evaluation order despite ordinary calls/vector elements being left-to-right. Mutable referents do not make let locals assignable.",
+    "Clojure trampoline is only partial postcondition evidence: the continuation condition is returned-function identity, not a native Boolean do-while. recur is nearest-target tail rebinding, not general mutual TCO or named outer exit.",
+    "Clojure 1.12.4 for chunk construction can perform extra body effects ahead of a single-result consumer. JVM dotimes long coercion is not arbitrary-precision iteration."
+  ],
+  "unresolved": [
+    {
+      "language": "racket",
+      "id": "F02.loop_contracts",
+      "routes": [
+        "Typed Racket occurrence typing S12",
+        "Rosette assertion/verify/finitization D10"
+      ],
+      "gap": "Type propositions and finite symbolic execution do not establish an integrated preservation-plus-progress mechanism.",
+      "consequence": "No general loop-contract or total-correctness classification; finite unsat can omit longer executions under assume-based fuel.",
+      "next_trigger": "Before a B4/B6 proof-bearing loop is proposed, inspect a versioned provider example checking both invariant initiation/preservation and a decreasing well-founded variant, with domain/unrolling assumptions and false-proof controls."
+    },
+    {
+      "language": "clojure",
+      "id": "F02.loop_contracts",
+      "routes": [
+        "Core fn pre/post and *assert* S3/D5",
+        "clojure.spec.alpha instrumentation and generated check D9"
+      ],
+      "gap": "Function assertions/testing are not documented inductive loop preservation plus progress checks.",
+      "consequence": "No claim that passing tests, instrumented arguments or elidable assertions prove loop termination.",
+      "next_trigger": "Only if B4/B6 needs a proof-bearing consumer, inspect a named versioned loop checker and its variant, induction and disabling/unchecked-host boundaries."
+    },
+    {
+      "language": "racket",
+      "id": "F02.do_while",
+      "retained_label": "partial",
+      "routes": [
+        "control until prose and example D9",
+        "catalog checksum/raw provider source D13"
+      ],
+      "gap": "Until true/false repeat polarity contradicts within manual; fixed raw sources unavailable.",
+      "consequence": "Retain documented body-first capability/alternative tagged construction but do not port until polarity.",
+      "next_trigger": "Retrieve package source at the recorded checksum or an explicit released revision and read until expansion before a B1 post-test loop comparison."
+    }
+  ],
+  "scoped_negative_evidence": {
+    "clojure": [
+      "F01.mutable_binding: explicit local/set! prohibition, not absence of all mutable identities.",
+      "F01.early_return: core fn implicit-do/final-result model and control-form inventory; exceptional throw is separately documented.",
+      "F02.labeled_exit and F02.goto: nearest recursion point, tail/arity constraints and core syntax, not ecosystem-wide absence.",
+      "F02.loop_else: selected core loop macro definitions enumerate modifiers; finally is normal/abnormal cleanup, not exhaustion-only else."
+    ]
+  },
+  "consumer_handoff": [
+    {
+      "route": "B1 / LOG-002 and LOG-003 source execution",
+      "alternatives": "Racket left-to-right applications plus dynamic initialization checks versus Clojure expression bindings, unordered map/set contents and nearest recur. Reuse accepted source execution baseline; do not adopt another syntax queue.",
+      "literal_falsifiers": [
+        "If a skipped and/or operand appends to the trace, reject the short-circuit transfer.",
+        "A port that assumes fixed key/value map-effect order is invalid even when one run happens to match.",
+        "If a letrec read before initialization is silently treated as an initialized value, reject that Racket model.",
+        "Racket for with zero clauses must not be used as an infinite-loop oracle; control until polarity is blocked by contradictory documentation."
+      ]
+    },
+    {
+      "route": "B3 / streaming iteration and callable consumer",
+      "alternatives": "Eager for/doseq baseline versus lazy chunked for; Racket named escape versus Clojure explicit loop result/recur or trampoline thunk protocol.",
+      "literal_falsifiers": [
+        "Reject a one-output/one-effect claim if the fixed for chunk path can evaluate additional bodies.",
+        "Reject an outer-loop jump model if recur targets an inner recursion point.",
+        "Reject universal constant-space claims for ordinary JVM recursive calls or for retained/growing data under Racket tail calls."
+      ]
+    },
+    {
+      "route": "B4/B6 / existing type, failure and constant-engine consumers",
+      "alternatives": "Immutable bindings versus immutable referents; module constant enforcement versus compile-time Var inlining; explicit status/Result baseline versus continuation/exception escape.",
+      "literal_falsifiers": [
+        "An imported binding can remain nonassignable while its provider changes the value; do not infer a snapshot or frozen referent.",
+        "A redefined ^:const Var need not change old compiled clients; reflective Racket constant enforcement can be disabled.",
+        "A finally or dynamic-wind cleanup that throws/transfers may alter the original exit; no exactly-once successful cleanup claim follows.",
+        "A bounded unsat result or finite generated test pass without an invariant/variant argument cannot close an unbounded progress obligation."
+      ]
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-012.json",
+    "baseline_sha256": "642cbe6ce4d230388b465575e321f541fcfaf03d8246b1d598671b2ff00fe97a",
+    "outside_cells_preserved": 118,
+    "old_source_objects_preserved": 6,
+    "original_source_order_preserved": true,
+    "canonicalization": "SHA256 of UTF-8 JSON sorted keys, compact separators, ensure_ascii=false, no trailing newline. Expanded claims exclude ids; source objects retain original order.",
+    "owners": [
+      {
+        "path": "research/language-matrix/details/racket.json",
+        "sha256": "95125a5c8c0e4f13e41df9dad2b1acef4031bc99248cc2c7dc91e7680167b7c2",
+        "outside_cell_count": 79,
+        "outside_cells_sha256": "5d927b7111d37148a02894204c84d0ddc64c60c61646254d229d939782c0da70",
+        "old_source_count": 4,
+        "old_sources_sha256": "7bd50a3a798d6899ea43bdf0e3b88048233e4b8656d6c8d17c1acddc1bf467e8",
+        "old_source_order_match": true
+      },
+      {
+        "path": "research/language-matrix/details/clojure.json",
+        "sha256": "607f7d9625b67a3c16f8d20bcefd1cfbfdeb0f765d0f48750c0510bcd0328730",
+        "outside_cell_count": 39,
+        "outside_cells_sha256": "2a1dfc36921b87aa41760a143c7b1c88b3f47f8a1ae4e68510d81e0269f44aa4",
+        "old_source_count": 2,
+        "old_sources_sha256": "a59ea624e57045a5d894a811ff2909f6743f0c18528ef49a4e4c6a52f7d0a842",
+        "old_source_order_match": true
+      }
+    ],
+    "limits": "Preservation compares expanded outside claims and old source objects/order against immutable baseline; no claim that all outside text was freshly researched."
+  },
+  "checks": {
+    "json_parse": true,
+    "exact_28_ids_each": true,
+    "no_duplicate_ids": true,
+    "all_source_refs_resolve": true,
+    "baseline_preservation_matches": true,
+    "git_diff_check": "Command succeeded; owners are untracked, so explicit whitespace scan also performed and found no trailing whitespace in either owner or receipt.",
+    "scope_writes_only": [
+      "research/language-matrix/details/racket.json",
+      "research/language-matrix/details/clojure.json",
+      "experiments/process-018/racket-clojure-basics-review-012.json"
+    ],
+    "independent_review": "Required; author cannot accept own packet."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 19:56:17 UTC",
+    "author_source_edit_check_end_utc": "2026-10-03 20:05:57 UTC",
+    "author_elapsed_seconds": 580,
+    "receipt_finalization": "After substantive author end: composed receipt, replayed ID partitions/source counts/owner hashes, checked whitespace, and narrowed new Clojure D5 doseq line endpoint from 3071 to 3069. Final publication/hash readback occurs after this recorded checkpoint and is timed separately in freeze message.",
+    "receipt_checks_recorded_utc": "2026-10-03 20:08:00 UTC",
+    "receipt_elapsed_through_recorded_check_seconds": 123
+  }
+}

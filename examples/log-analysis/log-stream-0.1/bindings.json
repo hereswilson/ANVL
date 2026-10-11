@@ -1,0 +1,59 @@
+{
+  "profile": "log-stream-0.1",
+  "package": "pkg:anvl-log-stream-0.1",
+  "module": "log_stream",
+  "type_source": "types.anvl",
+  "capability": "log-stream-0.1",
+  "functions": [
+    {
+      "name": "read_chunk",
+      "parameters": [
+        {
+          "name": "max",
+          "type": "u32"
+        }
+      ],
+      "result": "ReadResult",
+      "effects": [
+        "io"
+      ],
+      "operation": "read_chunk"
+    },
+    {
+      "name": "write_chunk",
+      "parameters": [
+        {
+          "name": "channel",
+          "type": "u8"
+        },
+        {
+          "name": "bytes",
+          "type": "[u8; 4096]"
+        },
+        {
+          "name": "used",
+          "type": "u32"
+        }
+      ],
+      "result": "WriteResult",
+      "effects": [
+        "io"
+      ],
+      "operation": "write_chunk"
+    },
+    {
+      "name": "flush",
+      "parameters": [
+        {
+          "name": "channel",
+          "type": "u8"
+        }
+      ],
+      "result": "FlushResult",
+      "effects": [
+        "io"
+      ],
+      "operation": "flush"
+    }
+  ]
+}

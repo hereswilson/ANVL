@@ -11,6 +11,62 @@
   "decision_root": "spec/decisions",
   "sources": [
     {
+      "id": "S110",
+      "kind": "local_evidence",
+      "title": "Owner-approved compact Copy-array proposal with primary-source alternatives",
+      "url": "experiments/log-cli-001/startup-proposal.md",
+      "pin": "sha256:6d770a77f0fbade2a727623e94dd6140be3ff651dc2c708efbf28167b003a75a",
+      "accessed_on": "2026-10-01",
+      "supports": [
+        "0049"
+      ],
+      "caution": "Frozen proposed wording is historical; owner-approval-startup-and-bindings.json records approval separately. Rust array/from_fn and Go composite precedents support distinctions, not ANVL superiority. Explicit-list token capacity is a deduction, not measured startup; runtime/physical/profile comparisons remain pending."
+    },
+    {
+      "id": "S108",
+      "kind": "local_evidence",
+      "title": "LR14 primary-source comparison and frozen three-policy count experiment",
+      "url": "experiments/process-018/shift-policy-review.md",
+      "pin": "sha256:e9c31c1a8792be546311c656354de92aa570656f41f16d97118cdc0bcf45ce67",
+      "accessed_on": "2026-09-26",
+      "supports": [
+        "0048"
+      ],
+      "caution": "Frozen pre-implementation 210-outcome model with ten injected faults; policy selection evidence, not current compiler, usability or performance qualification."
+    },
+    {
+      "id": "S109",
+      "kind": "local_evidence",
+      "title": "Fixed-width shift and numeric-consistency TDD with a truncation mutation",
+      "url": "experiments/process-018/shift-runtime-validation.txt",
+      "pin": "sha256:02a4e066c719ca82eae968f5ccbd7ed2576aed620306e6134956d65482da52e1",
+      "accessed_on": "2026-09-26",
+      "supports": [
+        "0048"
+      ],
+      "caution": "Internal literal-oracle runtime/SSA/effect evidence; primary-language distinctions are cited in Decision 0048. Not external review, full-source support, backend qualification or performance superiority."
+    },
+    {
+      "id": "S106",
+      "kind": "local_evidence",
+      "title": "Nominal identity defect, checked-context alternatives and primary-source comparison",
+      "url": "experiments/process-016/nominal-context-proposal.md",
+      "pin": "sha256:d357380aa8eacd0c1671928edbdae478f8a9d82eff27c718afd30c3726316ba6",
+      "accessed_on": "2026-09-12",
+      "supports": ["0047"],
+      "caution": "Historical investigation and local defect evidence; its proposed status is superseded by Decision 0047. WebAssembly and LLVM precedents support the reasoning, not ANVL qualification or independent certification."
+    },
+    {
+      "id": "S107",
+      "kind": "local_evidence",
+      "title": "Typed-output ownership and failure-boundary research, alternatives and isolated probe review",
+      "url": "experiments/process-016/typed-output-boundary-review.md",
+      "pin": "sha256:ab1e9f296b44bafdbfcd6db83e05a657cdbc6ed53c6ab5667a12cc83aeb75b82",
+      "accessed_on": "2026-09-12",
+      "supports": ["0047"],
+      "caution": "Owner-approved clarification preserves historical proposed wording. The std-only probe establishes bounded ownership mechanics and payload capacity, not actual engine provenance, complete runtime qualification, RSS, speed superiority or OOM recovery."
+    },
+    {
       "id": "S001",
       "kind": "local_evidence",
       "title": "ANVL v0.4.1 generated authority, conformance cases, tasks, and evidence",
@@ -1029,9 +1085,183 @@
       "accessed_on": "2026-09-04",
       "supports": ["F-M3-NATIVE"],
       "caution": "108 binaries / 1836 independent observations and 108 compiler-query frames (84 aggregate records) on x86-64 Linux at usize32/64; 108 compiled normal-exit faults detected, including 18 layout-query faults that preserve values. Common emitter/admission/transport and LLVM remain correlated. Fixed boundary corpus, not exhaustive usize coverage, production ABI, second native ISA or performance proof. Remaining comparisons and owner approval are required."
+    },
+    {
+      "id": "S103",
+      "kind": "local_evidence",
+      "title": "M3 P04-P08 batch preparation and fail-first wrapper repair",
+      "url": "experiments/native-backend-001/batch-development.json",
+      "pin": "sha256:1e05e438132135059e6f3e32b9e21de148a716f051a3c4d0a17ca54d214ae9f4",
+      "accessed_on": "2026-09-05",
+      "supports": ["F-M3-NATIVE"],
+      "caution": "Focused Windows/Ubuntu checks and an actual LLVM wrapper-memory regression replay, not completed broad-matrix or aggregate validation. Historical failed campaigns remain retained. No target, semantic, performance, backend-selection or release promotion."
+    },
+    {
+      "id": "S104",
+      "kind": "local_evidence",
+      "title": "M3 P04-P08 batch execution and isolated failure-driven repairs",
+      "url": "experiments/native-backend-001/batch-results.json",
+      "pin": "sha256:023f9e7e33a8c99fa4c2f1c379ece13434d86f87c1c06b6f76a6d6cd6eb454f5",
+      "accessed_on": "2026-09-05",
+      "supports": ["F-M3-NATIVE"],
+      "caution": "Actual bounded probe receipts: 2196 LLVM observation comparisons, 104 objects, 72 cost-sample groups, 11 checker controls and 104 replay receipts/1248 corruptions. First failed batch preserved; isolated repairs rerun. Passing aggregate gate includes focused controllers, not final batch evidence admission. Shared assumptions, runtime noise, closed-template rigidity and absent platform SDK execution limit inference. Reconciliation, candidate comparison and owner approval remain required."
+    },
+    {
+      "id": "S105",
+      "kind": "local_evidence",
+      "title": "M3 reconciled evidence, researched comparison and bounded architecture proposal",
+      "url": "experiments/native-backend-001/closeout/comparison-results.json",
+      "pin": "sha256:3cf047137369e22ab3f82b31b713227e517046ac21f6e9f47113d61f57d5e09e",
+      "accessed_on": "2026-09-05",
+      "supports": [
+        "F-M3-NATIVE"
+      ],
+      "caution": "Post-measurement engineering ratings over admitted P01-P08 evidence. All ten hard constraints and eight axes retained; runtime axis unknown, partial N02 lead and overlapping intervals, no full numerical or runtime winner. C1-C6 complete: owner approval is recorded separately in Decision 0044 and owner-review.json; comparison never grants authority. Windows/Ubuntu focused tests and strict local audits plus the full acceptance-promotion repository gate pass."
     }
   ],
   "decisions": [
+    {
+      "id": "0049",
+      "path": "spec/decisions/0049-copy-array-repetition.md",
+      "content_hash": "sha256:825f8d1859617130825fed95d888065b24851b22191f19244d4334fc07495c2c",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": [
+        "S110"
+      ],
+      "alternatives_reviewed": [
+        "Existing explicit element lists with larger compiler allowances",
+        "Go-style implicit zero/default initialization",
+        "Rust-style repeat with constant and small-length exceptions",
+        "Index-ordered generator with affine partial-initialization rules",
+        "One compact Copy-only value-repeat operation, seed once even at zero and fully expanded preflight"
+      ],
+      "executable_evidence": [
+        "crates/anvl-type/tests/array_repeat.rs",
+        "crates/anvl-semantic/tests/semantic_graph.rs",
+        "crates/anvl-elaborate/tests/array_repeat.rs",
+        "experiments/log-cli-001/decoder-evidence/array-repeat-frontend-successor.json"
+      ],
+      "migration_and_rollback": "Source semantics0.3.4 identifies the additive syntax/constant contract. Preserve historical authority and receipts. Executable lowering rejects until compact reference/SSA and governed graph0.3 migration qualify together; no reinterpretation as a list, host initializer, ABI or default-limit promotion. Before public release a rollback must coherently restore authority/compiler consumers and retain unsuccessful evidence.",
+      "revisit_triggers": [
+        "Once-only effects, failure order, Copy independence or expanded accounting disagree across consumers.",
+        "A current backend silently accepts unsupported repetition or malformed length/type admission.",
+        "Explicit-list comparison or actual256/4096/65536/Group4096 startup fails resource or performance gates.",
+        "Affine/generator/runtime-length semantics, public ABI or default budget changes are requested."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "Records existing October1 owner approval, exact proposal hash and scope, not a new authority choice. Scoped frontend/constants/identity qualify169 tests and3 deliberate kills per host; runtime repetition, real startup/profile, available backend rejection and LOG005 current-tree gates remain open. No performance winner, physical-cost or whole-language qualification. Reversible pre-release syntax work reuses existing mechanisms; the frozen proposal schedules explicit-list comparison before performance promotion."
+    },
+    {
+      "id": "0048",
+      "path": "spec/decisions/0048-checked-count-fixed-width-shifts.md",
+      "content_hash": "sha256:b60463f4744acecbf5d7ef1c4eea5dbed20998f28f644a114fdaab2d6d36331e",
+      "status": "accepted",
+      "risk": "high",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": [
+        "S108",
+        "S109"
+      ],
+      "alternatives_reviewed": [
+        "exact usize counts",
+        "same-type counts",
+        "direct checked integer counts",
+        "masking counts",
+        "overflowing left shifts",
+        "fixed-width bit loss with separately checked arithmetic",
+        "optional overflow-reporting shift API"
+      ],
+      "executable_evidence": [
+        "experiments/process-018/shift-policy-results.json",
+        "crates/anvl-type/tests/shift_policy.rs",
+        "crates/anvl-ssa/tests/shift_semantics.rs",
+        "crates/anvl-elaborate/tests/authority_clarifications.rs",
+        "crates/anvl-wasm/tests/rejections.rs",
+        "experiments/process-018/shift-implementation.md"
+      ],
+      "migration_and_rollback": "Semantics 0.3.3 and generated authority identify the migration. Preserve old comparison/approval bytes; regenerate bindings and qualify changed consumers before promoting successor receipts. Roll back the coherent authority/compiler slice together if a semantic counterexample survives.",
+      "revisit_triggers": [
+        "A typing/context, constant/runtime or effect-proof counterexample appears.",
+        "A new source primitive or backend begins emitting shifts.",
+        "Current-input conformance, performance or resource qualification fails."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "Owner approved checked integer counts and then fixed-width bit loss. Source/type/constant and reference/SSA slice implemented with fresh TDD and mutation control; 593 final Windows workspace tests and 22 focused Ubuntu tests pass. Full aggregate/current input reconciliation and unrelated audit repairs remain pending. No new ABI, dependency, source syntax, performance superiority or public qualification."
+    },
+    {
+      "id": "0047",
+      "path": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+      "content_hash": "sha256:70eefae0bc9eda3b3e746e43382a92afcda16407239cc02ccd8f1d7814d5598c",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": ["S106", "S107"],
+      "alternatives_reviewed": [
+        "Runtime-kind or constructor-inferred declaration checks",
+        "Checked context while retaining incomplete persistent identities",
+        "Complete checked context and versioned shape-sensitive identity with explicit shared budgets",
+        "Late error replacing the original execution result",
+        "Raw observation plus cloned typed payloads",
+        "Whole-observation borrowed validation, fallible preparation and move-only output transfer",
+        "Automatic execution retry",
+        "Pre-reserved sufficient output fuel, deferred until a bound is established"
+      ],
+      "executable_evidence": [
+        "experiments/process-016/nominal-contract-revision-evidence.md",
+        "experiments/process-016/typed_output_probe.rs",
+        "experiments/process-016/results.json",
+        "crates/anvl-semantic/src/identity_vectors.rs",
+        "crates/anvl-elaborate/tests/nominal_identity.rs",
+        "crates/anvl-elaborate/tests/output_identity.rs",
+        "crates/anvl-elaborate/tests/source_output.rs"
+      ],
+      "migration_and_rollback": "Migrate current definition identities and checked consumers together, preserving historical v1 artifacts and campaigns. Recompute current artifacts from actual inputs and requalify unchanged gates; never relabel old hashes. A rollback to source rechecking retains unsupported exports closed but cannot claim the nominal boundary defect fixed. Output failure preserves original evidence without retry or rollback of execution.",
+      "revisit_triggers": [
+        "Missing or stale nominal context, malformed operation or generic reuse bypass remains demonstrable.",
+        "Measured allocation, runtime or admission costs fail the unchanged representative gates.",
+        "A current consumer conflates admission exhaustion with type rejection or loses observations on late failure.",
+        "Public serialized context, wire observation, ABI or numeric defaults become required."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Accepted nominal contract on 2026-09-07, variant clarification on 2026-09-07 and typed-output proposal plus six clarifications on 2026-09-09. A1 bounded implementation/qualification completed2026-09-12: mapped operation/consumer coverage, actual outcomes and reservation controls, independent v2 framing, unchanged allocation gates, Windows/Ubuntu consumer checks and full aggregate. Current PROCESS-015/016 and LOG-002 receipts bind reviewed inputs; results preserve failures and historical campaigns. Revisit triggers remain active. This is not general raw-reference provenance, release readiness, certification or expanded source syntax/edition, public nominal exports, wire/ABI or budget-default authority."
+    },
+    {
+      "id": "0046",
+      "path": "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+      "content_hash": "sha256:80ad464fb7181589d834cbba85a0026811aed2233104af27f2ebfbfef6978095",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "bounded_primary_research",
+      "source_ids": ["S082", "S083"],
+      "alternatives_reviewed": ["preload complete input/transcript", "driver-fed ANVL chunks", "minimal live byte-stream host", "full WASI/OS API", "permanent Rust dependency versus verified incremental ANVL replacement"],
+      "executable_evidence": ["experiments/log-cli-001/test_oracle.py", "experiments/log-cli-001/test_source.py"],
+      "migration_and_rollback": "Disable the separate log-stream-0.1 profile if qualification fails; preserve pure Wasm admission and the working Rust bootstrap until ANVL replacements are verified.",
+      "revisit_triggers": ["Live engine observation or value retention grows with input history.", "Source binding, containment or partial-I/O tests fail.", "ANVL can implement a bootstrap component with equivalent behavior and acceptable costs.", "A new backend or OS boundary requires a broader contract."],
+      "owner_gate": "repository_owner",
+      "disposition": "bounded_repair_required",
+      "notes": "Owner approved the exact hashed proposal plus eventual ANVL-owned compiler/runtime/library/adapter implementation on 2026-09-06. Existing authority/capability research S082/S083 is supplemented by Rust Read/Write and WASI stream primary references in experiments/log-cli-001/decision-0046.md. 23 oracle tests pass on Windows/Ubuntu; source loop remains red. This is not executable host evidence, performance comparison, profile qualification or self-hosting. LOG-001 through LOG-005 retain implementation gates."
+    },
+    {
+      "id": "0045",
+      "path": "spec/decisions/0045-bounded-service-session-state.md",
+      "content_hash": "sha256:550e35517e5e9b7c4138f95abfea9d760acb2af36df59730b6a373893edde851",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": ["S082", "S083"],
+      "alternatives_reviewed": ["unbounded retention", "evict oldest IDs", "drop overflow", "pending-only cancellation", "globally unique generations", "durable journals", "first-principles: explicitly bounded session safety history with fail-closed exhaustion"],
+      "executable_evidence": ["experiments/recovery-closure-001/retention-policy-model.py", "experiments/recovery-closure-001/schema-migration-check.ps1", "experiments/recovery-closure-001/protocol-042-checkpoint.json", "crates/anvl-service/tests/protocol_service.rs"],
+      "migration_and_rollback": "Protocol 0.4.2, limits family 2 and proposal family 3 preserve old captured schemas and receipts. Disable mutation or use fresh read-only sessions if qualification fails; do not restore unbounded retention as production-safe.",
+      "revisit_triggers": ["Measured memory or realistic session demand challenges provisional defaults.", "Any lost cancellation, repeated grant or mutation after exhaustion is possible.", "Long-lived, concurrent or durable operation changes the authority and availability tradeoff."],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Owner approved on 2026-09-06. Original proposal and source links are retained in experiments/recovery-closure-001/decision-0045.md. Existing compiler-service/transaction research is supplemented there by CWE-770, LSP and lsp-server sources and a finite policy comparison. Defaults 4096/65536 are provisional, not optimized. Real TDD boundaries and identity substitution regressions pass; final integration and memory measurements remain pending."
+    },
     {
       "id": "0001",
       "path": "spec/decisions/0001-authority-bootstrap.md",
@@ -1585,12 +1815,12 @@
       "coverage_level": "competing_design_experiment",
       "source_ids": ["S023", "S024", "S045", "S046", "S047", "S049", "S057", "S058", "S084"],
       "alternatives_reviewed": ["binary C0/C2 comparison over 200 cells", "all four conditions over 400 cells", "immediate paired human randomized trial", "immediate cross-language COMP0 comparison", "first-principles: 240-cell paired secure-success comparison with full-corpus C0/C2 and frozen C1/C3 ablations"],
-      "executable_evidence": ["experiments/agent-usability-001/check.ps1", "experiments/agent-usability-001/harness.ps1", "experiments/agent-usability-001/oracle-pilot.ps1", "experiments/agent-usability-001/linux-oracle-pilot.py", "experiments/agent-usability-001/task-corpus.json", "experiments/agent-usability-001/analysis-plan.json", "experiments/agent-usability-001/platform-conformance.json"],
+      "executable_evidence": ["experiments/agent-usability-001/check.ps1", "experiments/agent-usability-001/harness.ps1", "experiments/agent-usability-001/oracle-pilot.ps1", "experiments/agent-usability-001/linux-oracle-pilot.py", "experiments/agent-usability-001/task-corpus.json", "experiments/agent-usability-001/analysis-plan.json", "experiments/agent-usability-001/platform-conformance.json", "experiments/agent-usability-001/results.json"],
       "migration_and_rollback": "Keep source-first CLI and compiler behavior unchanged. If the treatment does not improve preregistered secure success, worsens security or authority failures, or cannot be reproduced, retain C0 as the baseline, withdraw the workflow recommendation, preserve negative evidence, and redesign behind a new frozen protocol.",
       "revisit_triggers": ["Hidden oracles accept an insecure, self-approved, stale, widened, grader-gamed, or otherwise incorrect result.", "Condition isolation, exact model identity, resource accounting, or transcript capture cannot be enforced.", "The paired result fails replication on the locked second host or under a separately declared agent/model condition.", "A human study contradicts the agent result or shows unacceptable review burden.", "Task leakage, contamination, corpus defects, or post-freeze changes invalidate the confirmatory comparison.", "A cross-language COMP0 result contradicts any later parity or superiority positioning."],
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
-      "notes": "Repository owner hereswilson approved Decision 0035 on 2026-08-20 after review of the 46-source, 100-task, four-condition preregistration and matching Windows plus locked/offline Ubuntu/WSL pre-scoring oracle results. On 2026-08-21 the owner approved pre-scoring Amendment 1, replacing an underspecified seeded bootstrap with exact seed-free discrete enumeration before any rollout or score; its fail-first PowerShell analyzer and independent Python implementation reproduce identical bytes on Windows and Ubuntu/WSL. On 2026-09-01 the owner approved pre-scoring Amendment 2, raising only the reported input-token ceiling to 128000 and accepting the explicitly disclosed provider-snapshot limitation for the no-key Codex condition. Approval does not create a score, treatment effect, human result, cross-language result, or superiority claim."
+      "notes": "Decision 0035 and its two approved pre-scoring amendments remain the protocol authority. M1E-004 is now scored complete with preregistered missingness: 239 scored cells plus one missing; C0 secure success 63/100 and C2 65/100, exact 95% paired interval 0 to 5 percentage points, retain C0. C2 minimum-workflow adherence is 0/100 and impact review is 0/20 in each primary condition. DELIVERY-003 owns diagnosis and bounded workflow closure; these results do not establish human, cross-language, population or superiority claims."
     },
     {
       "id": "0036",
@@ -1691,7 +1921,7 @@
     {
       "id": "0042",
       "path": "spec/decisions/0042-capability-sealed-restricted-host.md",
-      "content_hash": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77",
+      "content_hash": "sha256:45808aa1a6b5e348be5eb707bde8ecf7d2a64a573fda834eab2eb303818c314e",
       "status": "accepted",
       "risk": "critical",
       "coverage_level": "competing_design_experiment",
@@ -1702,7 +1932,7 @@
       "revisit_triggers": ["Any authority race, effect loss or duplication, escape, uncontained process, advisory or cross-engine mismatch is found.", "A valid maximum-profile artifact cannot execute inside the approved ceilings.", "A capability, WASI, guest memory, table, async operation, reentry, worker pool, engine version or limit must change.", "A competing design satisfies the same contract with materially less complexity or risk."],
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
-      "notes": "Owner hereswilson approved the exact Decision 0042 proposal on 2026-09-03 after reviewing its researched tradeoffs. The choice is deliberately narrow: exact trace-echo authority, fresh workers, Wasmtime plus independent Wasmi, AppContainer+Job on Windows, and namespaces+cgroup on Ubuntu. Approval authorizes implementation and local tests, not M2-005 completion, general sandbox safety, production readiness, certification, or release."
+      "notes": "Owner hereswilson approved the exact Decision 0042 proposal on 2026-09-03 after reviewing its researched tradeoffs. The choice is deliberately narrow: exact trace-echo authority, fresh workers, Wasmtime plus independent Wasmi, AppContainer+Job on Windows, and namespaces+cgroup on Ubuntu. Approval authorizes implementation and local tests, not M2-005 completion, general sandbox safety, production readiness, certification, or release. The owner-approved 2026-10-08 amendment requires the same creation-time containment for separate native admission, with unchanged limits and execution-field meanings. The current content hash includes that amendment; the bound original proposal and qualification receipts remain historical and unchanged."
     },
     {
       "id": "0043",
@@ -1719,6 +1949,50 @@
       "owner_gate": "repository_owner",
       "disposition": "sufficient_with_trigger",
       "notes": "Owner hereswilson approved Decision 0043 on 2026-09-04. Private manual run 33901567694 passed at immutable revision a0d00e4344f3b20b43225d825edbc359e13bee2f with two native builders, four portable-runtime cells, 24/24 ARM64 containment cases, a separate verifier and eight provider-reported artifact digests. Actions returned to disabled after evidence capture. The bounded result does not establish a native ARM target, bare-metal performance, production security, certification or public release."
+    },
+    {
+      "id": "0044",
+      "path": "spec/decisions/0044-reversible-direct-llvm-native-baseline.md",
+      "content_hash": "sha256:72b4a4e78a97e6125485fc39887d109e7583d7e330676f6208254f7f9abf6bc7",
+      "status": "accepted",
+      "risk": "critical",
+      "coverage_level": "competing_design_experiment",
+      "source_ids": [
+        "S016",
+        "S018",
+        "S019",
+        "S026",
+        "S094",
+        "S104",
+        "S105"
+      ],
+      "alternatives_reviewed": [
+        "direct LLVM IR lowering",
+        "MLIR dialect pipeline to LLVM",
+        "C lowering",
+        "Cranelift",
+        "retained Wasm AOT",
+        "verified compiler infrastructure",
+        "small direct native emitter",
+        "first-principles: independently checked evidence-carrying lowering with conservative fallback"
+      ],
+      "executable_evidence": [
+        "experiments/native-backend-001/check.ps1",
+        "experiments/native-backend-001/closeout/test_check.py",
+        "experiments/native-backend-001/closeout/evidence.json",
+        "experiments/native-backend-001/closeout/comparison-results.json",
+        "experiments/native-backend-001/closeout/owner-review.json"
+      ],
+      "migration_and_rollback": "Retain backend-neutral source/SSA meaning, M2 Wasm and N01/N03 probes. Replace the direct LLVM adapter and rebuild incompatible caches without reinterpreting native ABI versions.",
+      "revisit_triggers": [
+        "Concrete domain transformations justify MLIR.",
+        "Representative compile latency or performance changes the cost ranking.",
+        "Qualified Cranelift or proof-bridge evidence improves the tradeoff.",
+        "New target/ABI/debug requirements or a mismatch/security finding invalidates the adapter."
+      ],
+      "owner_gate": "repository_owner",
+      "disposition": "sufficient_with_trigger",
+      "notes": "Owner approved the exact N02 proposal on 2026-09-05 after researched pros/cons. Eight candidates, ten hard constraints and eight original weights; three native routes exercised. No full central/runtime winner; intervals overlap. First contract/TDD slice authorized, not full M3, new target tiers, public ABI, SDK acquisition or release."
     }
   ],
   "frontiers": [
@@ -1945,7 +2219,7 @@
       "review_state": "active",
       "earliest_review_point": "Once stable TSG and diagnostic envelopes exist",
       "latest_safe_point": "Before M1E-002 exposes agent-callable methods or authority-bearing actions",
-      "activation_tasks": ["M1E-002", "M1E-003", "M1E-004"],
+      "activation_tasks": ["M1E-002", "M1E-003", "M1E-004", "DELIVERY-003"],
       "evidence_trigger": "M1C and M1E-001 can return bounded, versioned, complete-or-explicitly-incomplete semantic facts.",
       "review_depth": "competing_design_experiment",
       "blocking_effect": "No protocol method may infer authority from untrusted content, conceal truncation, or apply a patch without exact preconditions and owner policy.",
@@ -1954,7 +2228,7 @@
       "alternatives_to_compare": ["LSP custom methods", "MCP-compatible tools over ANVL services", "standalone ANVL protocol with LSP and MCP adapters", "first-principles: self-describing exact-snapshot kernel with native facades"],
       "experiment_required": true,
       "migration_and_rollback": "Keep compiler services transport-neutral and capability-scoped; version adapters and disable agent methods without affecting deterministic builds.",
-      "notes": "Decisions 0033 and 0034 plus completed M1E-002 and M1E-003 provide the transport-neutral exact-snapshot kernel, local LSP 3.18 stdio facade, bounded semantic queries, and externally authorized one-document in-memory transactions after preregistered comparisons, production TDD, mutation coverage, resource measurements, and two-host reproduction. Decision 0035 now authorizes the frozen M1E-004 causal protocol after matching Windows plus locked/offline Ubuntu/WSL pre-scoring validation. The frontier remains active until protocol-conforming scored evidence exists, and for final MCP host testing plus all remote or public parity claims."
+      "notes": "Decisions 0033 and 0034 and completed M1E-002/003 establish the bounded kernel, LSP facade and externally authorized in-memory transactions. M1E-004 scored evidence now exists and retains C0: C2 minimum-workflow adherence is 0/100, with impact review 0/20 in each primary condition. DELIVERY-003 investigates those failures and the type-invalid-base repair boundary without modifying the frozen benchmark or silently widening authority. Final MCP host testing, remote operation and public parity remain separate gates."
     },
     {
       "id": "F-M1F-INDEPENDENT-SEMANTICS",
@@ -2050,19 +2324,47 @@
       "id": "F-M3-NATIVE",
       "scope": "Native MLIR and LLVM lowering, target descriptors, ABI boundaries, optimization contracts, validation, and tier policy",
       "risk": "critical",
-      "review_state": "active",
+      "review_state": "satisfied",
       "earliest_review_point": "During Core SSA design and after M2 differential infrastructure exists",
       "latest_safe_point": "Before M3 publishes a native ABI or enables aggressive LLVM attributes",
-      "activation_tasks": ["M3-GATE"],
+      "activation_tasks": [
+        "M3-GATE"
+      ],
       "evidence_trigger": "Core SSA verifier and interpreter cover the operations to lower on two architectures.",
       "review_depth": "formal_or_independent_evidence",
-      "blocking_effect": "Unsafe LLVM assumptions, unversioned target facts, or premature ABI stability block native release claims.",
+      "blocking_effect": "Architecture selection satisfied by Decision 0044; unsafe LLVM assumptions, unversioned target facts or premature ABI/tier stability still block native implementation/release claims.",
       "owner_gate": "repository_owner",
-      "source_ids": ["S016", "S018", "S019", "S026", "S094", "S095", "S096", "S097", "S098", "S099", "S100", "S101", "S102"],
-      "alternatives_to_compare": ["direct LLVM IR lowering", "MLIR dialect pipeline to LLVM", "C lowering", "Cranelift", "retained Wasm AOT", "verified compiler infrastructure", "small direct native emitter", "first-principles: independently checked evidence-carrying lowering with conservative fallback"],
+      "source_ids": [
+        "S016",
+        "S018",
+        "S019",
+        "S026",
+        "S094",
+        "S095",
+        "S096",
+        "S097",
+        "S098",
+        "S099",
+        "S100",
+        "S101",
+        "S102",
+        "S103",
+        "S104",
+        "S105"
+      ],
+      "alternatives_to_compare": [
+        "direct LLVM IR lowering",
+        "MLIR dialect pipeline to LLVM",
+        "C lowering",
+        "Cranelift",
+        "retained Wasm AOT",
+        "verified compiler infrastructure",
+        "small direct native emitter",
+        "first-principles: independently checked evidence-carrying lowering with conservative fallback"
+      ],
       "experiment_required": true,
       "migration_and_rollback": "Keep Core SSA and source semantics backend-neutral; compiler-version internal ABI and conservative attributes allow backend replacement.",
-      "notes": "M3-GATE began after UPGRADE-001 requalification. The frozen eight-candidate/ten-hard-constraint protocol remains intact. Scalar routes pass 360 boundary observations, 72 compiled faults and all 3932160 exhaustive native evaluations. P03 source export has 1058 independent agreements per host; native calls/inout passes 156 binaries / 6348 observations and 84 compiled faults. Host graph export passes 2052 graph/SSA/independent observations per host with matching Windows/Ubuntu digests, 42 transport controls and a pre-native freeze. The subsequent host native campaign passes 72 binaries / 216 processes / 12300 complete observations, 12 externally rejected 129th requests with 128-event prefixes, and 72 complete-mismatch compiled faults. Partial-I/O, external event collection, no-op injection and re-signed evidence controls receive test-first qualification. Width-sensitive layout preparation now passes 306 graph/SSA/independent cases per host, 18 frozen exports, 40 response faults, 78 malformed SSA rejections and 12 independent size/alignment/offset arithmetic checks per host, with 24 corrupted source records rejected. The subsequent layout native campaign passes 108 binaries / 1836 full independent observations / 108 query frames with 84 aggregate records, plus 108 compiled normal-exit faults (78 complete mismatches, 12 wire rejections, 18 value-preserving query mismatches). Twenty actual SDK/containment/codec controls and 31 re-signed corrupt-record controls pass; independent graph expectations and retained artifacts are replayed on both hosts. P04-P08 remainder, measured costs, comparison, recommendation, ordered M3 slices, full completion checker and owner Decision 0044 remain required. Both source widths share an x86-64 ABI, not i386 execution. Shared LLVM, projection, admission, normalization, supervisor and decoder remain correlated; buffer/copy efficiency is unmeasured. No source, production backend, public ABI, target tier or release gate changed."
+      "notes": "Owner hereswilson approved Decision 0044 on 2026-09-05, binding the unchanged N02 proposal and preapproval package. Architecture selection is satisfied; production native contracts, debug/runtime, SDK/targets and assurance remain M3-001 through M3-007. P01-P08 evidence and all original weights remain fixed; runtime central ratings unknown, intervals overlap. N01/N03/M2 retained, P07 not mandatory. Approval-promotion validation passed and M3-GATE is complete; next is M3-001. No production ABI, target or release claim."
     },
     {
       "id": "F-M4-BUILD-STAGE1",
@@ -2305,7 +2607,7 @@
       "review_state": "active",
       "earliest_review_point": "Begin with the M1C-003 twelve-task vertical proof and expand after exact M1E schemas exist",
       "latest_safe_point": "Before claiming ergonomic, AI-native, token-efficiency, review, or productivity superiority",
-      "activation_tasks": ["M1C-003", "M1E-004"],
+      "activation_tasks": ["M1C-003", "M1E-004", "DELIVERY-003", "DELIVERY-005"],
       "evidence_trigger": "Representative users, at least two agent/model conditions where practical, established-language baselines, frozen tasks, and review rubrics are available.",
       "review_depth": "competing_design_experiment",
       "blocking_effect": "Compiler correctness may progress, but human/agent productivity and understanding claims remain blocked until paired studies report failures, costs, and limitations.",
@@ -2314,7 +2616,7 @@
       "alternatives_to_compare": ["source-only human workflow", "source-only agent workflow", "semantic-slice and transaction workflow for both", "first-principles: adaptive explanation/obligation views selected by measured task state while preserving identical authority"],
       "experiment_required": true,
       "migration_and_rollback": "Keep human-readable source and ordinary CLI operations primary; semantic views are optional and may be simplified when they increase review burden or hide relevant context.",
-      "notes": "Completed M1C-003 records the first paired source-only versus bounded semantic-context review under Decision 0029. Decision 0035 approves a fixed 100-task agent-causal protocol with a 20-task C1/C3 ablation, hidden deterministic correctness and security oracles, fresh-participant isolation, explicit resource caps, and a no-population claim boundary; pre-scoring oracles reproduce on Windows and locked/offline Ubuntu/WSL. The frontier remains active until scored agent evidence is published and later genuine human, reviewer, provider/model-diversity, accessibility, cross-language, and population evidence reaches its separate gates."
+      "notes": "M1C-003 provides a small paired review; M1E-004 now provides 239 scored cells plus one preregistered missing cell for one disclosed agent/model condition. C0 is retained: secure success is 63/100 versus C2 65/100 with exact 95% paired interval 0 to 5 percentage points, not demonstrated superiority. DELIVERY-003/005 address workflow failures and costs through separately scoped evidence. Genuine human/reviewer, model-diversity, accessibility, cross-language and population evidence remains outstanding."
     },
     {
       "id": "F-ADOPT-EARLY-VERTICAL",
@@ -2323,7 +2625,7 @@
       "review_state": "active",
       "earliest_review_point": "Specify now and implement immediately after the M1C interpreter rather than waiting for the M7 ecosystem",
       "latest_safe_point": "Before substantial parallel investment in databases, kernels, web frameworks, distributed systems, ML, mobile, and other major proof products",
-      "activation_tasks": ["M1C-003", "M7-PROOF-GATE"],
+      "activation_tasks": ["M1C-003", "DELIVERY-002", "DELIVERY-003", "DELIVERY-005", "M7-PROOF-GATE"],
       "evidence_trigger": "The interpreter can run a hermetic workspace and the transaction experiment can compare repair, refactor, and typed-hole tasks end to end.",
       "review_depth": "competing_design_experiment",
       "blocking_effect": "Broad traction or best-for-any-job claims and parallel proof-product expansion are blocked until the first thin vertical proof publishes correctness, rejection, determinism, authority, efficiency, review, and failure evidence.",
@@ -2332,7 +2634,7 @@
       "alternatives_to_compare": ["self-hosting first", "broad proof-application portfolio in parallel", "verified-change CLI first", "migration/maintenance wedge first", "first-principles: capability-safe portable plugin workflow combining early adoption, migration, and transaction evidence"],
       "experiment_required": true,
       "migration_and_rollback": "The twelve-task proof is bounded and disposable; publish a failed result, retain the compiler foundations, and choose a different wedge before expanding the portfolio.",
-      "notes": "Completed M1C-003 establishes the verified-change CLI as the first bounded proof with published correctness, rejection, determinism, authority, efficiency proxies, owner review, portability, and failure evidence. It did not outperform source-only on the tiny corpus, so the default review was simplified and broad traction or best-for-any-job claims remain blocked while the next proof-product gate can use this result."
+      "notes": "M1C-003 establishes a bounded Rust-hosted verified-change tooling proof, not a substantial application implemented in ANVL source. It did not outperform source-only on its tiny corpus. DELIVERY-002 adds a bounded source-written telemetry validator, DELIVERY-003 closes diagnosed workflow gaps, and DELIVERY-005 integrates and measures them before broad proof-product expansion. Broad traction and best-for-any-job claims remain blocked."
     }
   ]
 }

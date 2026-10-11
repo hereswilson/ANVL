@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-aggregate-part28.py", line 212, in execute
+    tools.checked([tools.tools["ld"], "-m", "elf_x86_64", "-static", "--build-id=none", "-z", "noexecstack",
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/native.py", line 71, in checked
+    raise RuntimeError(f"tool failed ({code}): {argv}\n{stderr.decode(errors='replace')[-2048:]}")
+RuntimeError: tool failed (1): ['/usr/bin/x86_64-linux-gnu-ld.bfd', '-m', 'elf_x86_64', '-static', '--build-id=none', '-z', 'noexecstack', '-e', '_start', '-o', PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-kx7e3xpi/full_groups/o2/probe'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-kx7e3xpi/runner.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-kx7e3xpi/start.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part31-source-01/full_groups/o2/module.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-__m911k0/helper.o')]
+/usr/bin/x86_64-linux-gnu-ld.bfd: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part31-source-01/full_groups/o2/module.o: in function `anvl_entry_v1':
+input.ll:(.text+0x43): undefined reference to `memset'
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-update-part31.py", line 66, in <module>
+    execute(parser.parse_args().fixture_directory)
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-update-part31.py", line 59, in execute
+    aggregate.execute(directory, fixture_plan=PLAN, receipt_name=RECEIPT, private_storage=private_storage,
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-aggregate-part28.py", line 220, in execute
+    raise RuntimeError("Aggregate link requires existing memory runtime helper(s): " + ", ".join(helpers) + "; no helper invented. " + str(error)) from error
+RuntimeError: Aggregate link requires existing memory runtime helper(s): memset; no helper invented. tool failed (1): ['/usr/bin/x86_64-linux-gnu-ld.bfd', '-m', 'elf_x86_64', '-static', '--build-id=none', '-z', 'noexecstack', '-e', '_start', '-o', PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-kx7e3xpi/full_groups/o2/probe'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-kx7e3xpi/runner.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-kx7e3xpi/start.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part31-source-01/full_groups/o2/module.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-__m911k0/helper.o')]
+/usr/bin/x86_64-linux-gnu-ld.bfd: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part31-source-01/full_groups/o2/module.o: in function `anvl_entry_v1':
+input.ll:(.text+0x43): undefined reference to `memset'

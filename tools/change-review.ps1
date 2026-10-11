@@ -29,10 +29,13 @@ try {
     foreach ($mode in @("text", "semantic")) {
         $proposal = Join-Path $runRoot "$mode-proposal.cap"
         $validation = Join-Path $runRoot "$mode-validation.cap"
-        $null = & $binary change propose $mode $task.class $task.expected 1 $task.id $base $candidate agent $proposal
-        $null = & $binary change validate $task.class $task.expected $task.id 1 $base $proposal 100000 $validation
+        $null = & $binary change propose --admission-budget 100000,10000,128 $mode $task.class $task.expected 1 $task.id $base $candidate agent $proposal
+        if ($LASTEXITCODE -ne 0) { throw "Review proposal failed: $($task.id)/$mode" }
+        $null = & $binary change validate --admission-budget 100000,10000,128 $task.class $task.expected $task.id 1 $base $proposal 100000 $validation
+        if ($LASTEXITCODE -ne 0) { throw "Review validation failed: $($task.id)/$mode" }
         Write-Output "`n=== $($mode.ToUpperInvariant()) VIEW ==="
         & $binary change review $proposal $validation
+        if ($LASTEXITCODE -ne 0) { throw "Review view failed: $($task.id)/$mode" }
         Write-Output "RAW CONTEXT (optional): $validation"
     }
 }

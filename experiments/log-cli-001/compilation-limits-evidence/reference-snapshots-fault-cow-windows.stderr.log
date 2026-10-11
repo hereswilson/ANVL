@@ -1,0 +1,5 @@
+
+thread 'earlier_argument_captures_a_value_not_a_live_binding' (125096) panicked at crates\anvl-elaborate\tests\reference_call_snapshots.rs:34:17:
+W32 bytes[0_usize] = 7_u8;: SemanticObservation { complete: false, outcome: None, limit: None, invalid: Some(TypeMismatch), host_events: [], allocation_events: [], inout_outputs: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

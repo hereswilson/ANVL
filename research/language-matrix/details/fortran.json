@@ -1,0 +1,258 @@
+{
+  "id": "fortran",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Fortran 2023 draft plus scoped Flang/GNU documentation and fpm; no new execution.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Arrays and strings",
+      "url": "https://fortran-lang.org/learn/quickstart/arrays_strings/",
+      "inspected": "Fixed and allocatable arrays, ranks, slices/strides, column-major layout, allocatable characters and scope cleanup.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "RETURN completes the current function or subroutine.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.constants",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Variables, PARAMETER constants, scoped program units, IF/SELECT and recursive procedures have explicit declaration rules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "DO WHILE, counted/unconditional DO, EXIT and CYCLE support named nested constructs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array",
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "Arrays carry bounds/rank; sections support strides and multidimensional views, possibly requiring argument temporaries.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "ALLOCATABLE arrays have runtime extents and reallocation, not an automatically growing vector API.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition",
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "Array constructors and implied-DO construction specify element sequences; scalar broadcast also assigns arrays.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "Character kinds and processor encodings differ; default CHARACTER is not a universal Unicode guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "language",
+      "note": "Substring bounds operate on character positions; allocatable text can change length on assignment.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float",
+        "F06.complex"
+      ],
+      "support": "language",
+      "note": "Kind-parameterized numeric types include complex; available kinds are processor-dependent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "unknown",
+      "note": "IEEE floating status/control does not establish checked integer arithmetic; that facility remains unqualified.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "partial",
+      "note": "Keyword and OPTIONAL arguments are supported; omitted optional arguments require presence checks, not implicit default expressions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors",
+        "F10.field_visibility",
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Derived types and structure constructors use declared components and accessibility.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Type-bound procedures and extensible derived types support polymorphic dispatch.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Parameterized derived types expose kind/length parameters; not arbitrary generic type constructors.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces",
+        "F18.separate_compilation"
+      ],
+      "support": "language",
+      "note": "Modules and submodules separate specifications and implementation under explicit use association.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout",
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "INTENT and aliasing rules constrain procedures; INTENT(IN) does not make every reachable pointer target immutable.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors",
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "Final procedures and allocatable deallocation apply at specified events, not universally at every program termination.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.explicit_layout",
+        "F33.c_abi"
+      ],
+      "support": "language",
+      "note": "ISO_C_BINDING, BIND(C) and C descriptors delimit interoperable layouts and calls.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F26.parallel_collections"
+      ],
+      "support": "language",
+      "note": "DO CONCURRENT asserts iteration independence; actual parallel lowering and supported locality are implementation-specific.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "language",
+      "note": "Coarrays/images use segment ordering and failed-image facilities; recovery policy remains application/processor-specific.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "fpm manages Fortran packages and build/test workflows.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

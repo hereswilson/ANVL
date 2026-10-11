@@ -1,0 +1,13 @@
+
+running 7 tests
+test budgets_fall_back_and_typed_holes_are_analysis_only ... ok
+test control_heads_and_nested_generics_follow_context ... ok
+test every_green_leaf_reconstructs_the_source ... ok
+test generated_inputs_always_progress_and_preserve_text ... ok
+test precedence_and_suffixes_use_the_normative_tiers ... ok
+test record_rest_is_explicit_final_and_lossless ... ok
+test recovery_is_lossless_deterministic_and_build_rejected ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

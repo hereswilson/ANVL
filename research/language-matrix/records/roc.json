@@ -1,0 +1,307 @@
+{
+  "id": "roc",
+  "name": "Roc",
+  "version_scope": "Current main/new Zig-compiler docs, explicitly pre-0.1; alpha4 examples are separate and not assumed compatible.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "New-compiler mini tutorial",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/docs/mini-tutorial-new-compiler.md",
+      "inspected": "Current syntax, loops, records/tags, Try, inference, effects, tests and nonblocking checking.",
+      "limits": "Work in progress; source tutorial is not a compiler conformance run."
+    },
+    {
+      "id": "S2",
+      "title": "Platforms",
+      "url": "https://www.roc-lang.org/docs/main/langref/platforms/",
+      "inspected": "Single platform, host I/O/allocation, exact version/hash identity and scheduling limits.",
+      "limits": "Native host is trusted; concurrent scheduling still has missing pieces."
+    },
+    {
+      "id": "S3",
+      "title": "Language reference",
+      "url": "https://www.roc-lang.org/docs/main/langref/",
+      "inspected": "Declaration/type/module organization and current builtin reference navigation.",
+      "limits": "Rolling documentation; individual library implementations not audited."
+    },
+    {
+      "id": "S4",
+      "title": "FAQ rationale",
+      "url": "https://www.roc-lang.org/faq",
+      "inspected": "Explicit errors, no wildcard imports, type-system limits, platform noncomposition and target choices.",
+      "limits": "Author reasoning, not comparative productivity or universal type-theory proof."
+    },
+    {
+      "id": "S5",
+      "title": "Compiler repository README",
+      "url": "https://raw.githubusercontent.com/roc-lang/roc/main/README.md",
+      "inspected": "Project/compiler state and contribution/build context.",
+      "limits": "Not a stable-release guarantee."
+    },
+    {
+      "id": "S6",
+      "title": "Inherited Roc screening",
+      "url": "../../languages/roc.md",
+      "inspected": "2026-09-29 platform/authority and migration comparisons.",
+      "limits": "No Roc runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, expressions and functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "for, mutable locals and early return.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Records, tag unions and exhaustive match.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists and collection builtins; individual contracts unreviewed.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "UTF-8 Str; advanced Unicode via libraries.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed integers/floats/decimal; builtin bigints excluded.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "First-class closures/functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "fold/iteration; general lazy generators unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Fixed-arity calls; named/default facilities unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Records/type modules; class construction unestablished.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Type-associated method syntax, not class dispatch.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Method requirements constrain type variables.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Functions/tagged alternatives; plugin host controls integration.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Value/type-module model has no class inheritance.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parameterized types and inference.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Structural records/tag unions; no null.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type parameters; higher-kinded/dependent types excluded.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Explicit modules/imports; no wildcard imports.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Value semantics; user ownership annotations deliberately excluded.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Host allocation lifecycle; general deterministic cleanup unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Automatic host-managed allocation; cycles unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Foreign access only through selected platform.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Try with explicit error tags and propagation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Pure/effectful distinction and platform I/O boundary.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Platform scheduling architecture incomplete.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Immutable values; practical task scheduling incomplete.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Crash response host-defined, not durable recovery guaranteed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Constant evaluation; macros unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "General reflection contract not established.",
+      "sources": []
+    },
+    "F30": {
+      "support": "library",
+      "note": "Domain platform supplies service primitives.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Platform/package identity by version/hash.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "check/test/fmt/repl with explicit exit statuses.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/Wasm design; actual target matrix not qualified.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Structured CLI outputs helpful; checked agent edits unestablished.",
+      "sources": [
+        "S1"
+      ]
+    }
+  },
+  "review": {
+    "design": "A small inferred functional/value language separates application logic from a single domain-specific platform; explicit failure tags preserve error meaning [S1,S2,S4].",
+    "implementation": "The new compiler is in Zig. Host code controls entry, allocation and I/O; public docs distinguish it from alpha4 and acknowledge unfinished concurrent scheduling [S2,S5].",
+    "strengths": "Coherent platform APIs can eliminate inapplicable operations, while explicit imports and method constraints make source dependencies more inspectable [S2,S4].",
+    "tradeoffs": "One platform cannot simply compose with another. Native hosts remain trusted, and version/content identity constrains platform-specific packages. Stronger advanced type systems are deliberately outside scope [S2,S4].",
+    "boundary": "Worked case: a package tied to platform version/hash A cannot silently use B's differently authorized file API. Also roc may run reachable code despite type errors and exit nonzero; an execution-authorizing workflow must gate with roc check first [S1,S2].",
+    "alternatives": "Compare one domain host, explicit capability adapters and separately sandboxed plugins. ANVL need not copy Roc's single-platform rule to obtain visible authority boundaries [S6].",
+    "anvl_action": "F18/F23/F24/F30/F31/F33 route B6/B7/B8/B9/B10; reuse platform/host-identity gates. New host runtime or compatibility commitments still require approval [S6].",
+    "experiment": "Proposed B7/B9: swap host identity, omit authority, mismatch package hash, fail allocation and inject invalid source. Require fail-closed approval and independently checked outcomes before scoring wrapper overhead [S6].",
+    "ai_native": "P02/P09 can borrow explicit error/type context and deterministic formatting. Type errors that do not stop evaluation are a concrete reason to separate exploration from authorized execution [S1].",
+    "open_questions": "Current main is evolving, not production-qualified. Concurrent scheduling and host construction documentation remain incomplete; these are documented product limits. No stability, universal safety or AI-performance claim follows [S2,S5]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

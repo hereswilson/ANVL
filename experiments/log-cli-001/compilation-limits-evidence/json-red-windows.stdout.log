@@ -1,0 +1,12 @@
+
+running 1 test
+test json_values_validate_nested_grammar_and_complete_input ... FAILED
+
+failures:
+
+failures:
+    json_values_validate_nested_grammar_and_complete_input
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.29s
+
+

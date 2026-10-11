@@ -1,0 +1,36 @@
+
+running 30 tests
+test admission_substitution_charges_before_expanding_generic_arguments ... ok
+test admission_substitution_preserves_nested_nominals_arrays_and_function_metadata ... ok
+test analysis_holes_never_become_build_graphs ... ok
+test boxed_recursive_nominal_identity_binds_shape_and_ignores_declaration_order ... ok
+test checked_context_binds_function_types_to_exact_current_subjects ... ok
+test checked_nominal_context_retains_exact_declarations_and_target ... ok
+test checked_source_materializes_an_executable_graph_and_bounded_agent_view ... ok
+test closed_nominal_type_admission_is_exact_and_budgeted ... ok
+test closed_type_admission_checks_every_container_and_generic_argument ... ok
+test closed_type_comparison_checks_metadata_and_stops_at_the_first_failure ... ok
+test contracts_and_allocations_are_explicit_nodes ... ok
+test digest_descriptors_fail_closed ... ok
+test enum_identity_distinguishes_payload_kinds_names_and_order ... ok
+test function_identity_binds_nominals_used_only_in_its_body ... ok
+test incomplete_analysis_preserves_the_first_limit_reason ... ok
+test invalid_integer_property_configuration_fails_closed ... ok
+test limit_failure_publishes_no_partial_build ... ok
+test materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target ... ok
+test node_identity_excludes_provenance_but_binds_semantics_and_authority ... ok
+test nominal_generic_identity_preserves_arity_and_parameter_ordinals ... ok
+test raw_nominal_definition_without_checked_shape_rejects ... ok
+test recursive_subjects_are_permutation_stable_and_nominally_distinct ... ok
+test referenced_prelude_nominals_receive_current_definition_identities ... ok
+test rename_changes_exact_subject ... ok
+test repeat_identity_is_explicit_and_does_not_capture_nested_seed_calls ... ok
+test scc_member_limit_applies_per_component_not_to_all_definitions ... ok
+test source_interface_ignores_private_bodies_and_binds_public_effects ... ok
+test source_trivia_and_equivalent_integer_spelling_do_not_change_exact_subject ... ok
+test typed_framing_distinguishes_ambiguous_raw_fields ... ok
+test typed_integer_properties_bind_fixed_and_target_widths ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

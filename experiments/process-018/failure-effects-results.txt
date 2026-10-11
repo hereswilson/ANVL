@@ -1,0 +1,407 @@
+PROCESS-018 B6 cleanup/effect/constant evidence -- 2026-09-29
+This file retains command scripts, selected red output, and complete green/fault
+and ANVL replay outputs. It is not a cross-language performance benchmark.
+No installs, production edits, retry/repair, authority change, commit or push.
+
+Preregistration failure-effects-review.md SHA256 (before code):
+b3262ece3295ba7bcf4f3a00460d24c05f487b0fefddd3961f3fd798cca4c35f
+Stub CleanupProbe.java SHA256:
+5a17b1015a395624dee6242cd5d74351ffa9ddd3716129a4ae171b4e9c41ee33
+Green CleanupProbe.java SHA256:
+b5a48ea05078abc7522767a4a58bde8686d525aa67af7c06377242d148d42a80
+Selected compiler/spec binding: 261 paths, unchanged
+f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+Cargo.lock:
+4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+
+=== Red command ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 32768) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+$jdk = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin'
+$classes = 'target/process-018/failure-effects'
+
+New-Item -ItemType Directory -Force -Path $classes | Out-Null
+Run-Bounded "$jdk/javac.exe" @('--release','11','-d',$classes,'experiments/process-018/CleanupProbe.java') 60
+if ($script:probeExit -ne 0) { throw 'compiler failure does not count as red' }
+Run-Bounded "$jdk/java.exe" @('-Xmx64m','-XX:MaxMetaspaceSize=64m','-Xss512k','-cp',$classes,'CleanupProbe') 10
+if ($script:probeExit -ne 1) { throw 'expected literal-oracle red' }
+
+=== Red outcome (selected output; all27 rows failed, both native edges passed) ===
+javac exit0; java exit1; harness exit0 because literal-oracle failure expected.
+ROW	manual	normal	FAIL	|none||0|0
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	scoped	normal	FAIL	|none||0|0
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	ledger	normal	FAIL	|none||0|0
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+EDGE	self-suppression	IllegalArgumentException	body,close	PASS
+EDGE	disabled-suppression	body;secondary=0	body,close	PASS
+SUMMARY	rows=27	failures=27	fault=none
+Original literals and boundary checks unchanged by candidate implementation.
+
+=== Green/fault command ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 32768) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+$jdk = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin'
+$classes = 'target/process-018/failure-effects'
+
+Run-Bounded "$jdk/javac.exe" @('--release','11','-d',$classes,'experiments/process-018/CleanupProbe.java') 60
+if ($script:probeExit -ne 0) { throw 'compile failed' }
+foreach ($fault in @('none','omit-b','replace-primary')) {
+  Run-Bounded "$jdk/java.exe" @('-Xmx64m','-XX:MaxMetaspaceSize=64m','-Xss512k','-cp',$classes,'CleanupProbe',$fault) 10
+  $expectedExit = if ($fault -eq 'none') { 0 } else { 1 }
+  if ($script:probeExit -ne $expectedExit) { throw "unexpected exit: $fault" }
+}
+Get-FileHash experiments/process-018/CleanupProbe.java, "$jdk/java.exe", "$jdk/javac.exe"
+
+=== Green/fault output (harness exit0) ===
+COMMAND C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin/javac.exe --release 11 -d target/process-018/failure-effects experiments/process-018/CleanupProbe.java
+EXIT 0
+
+COMMAND C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin/java.exe -Xmx64m -XX:MaxMetaspaceSize=64m -Xss512k -cp target/process-018/failure-effects CleanupProbe none
+EXIT 0
+ROW	manual	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	manual	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	manual	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	manual	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	manual	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	manual	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	manual	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	manual	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	manual	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+ROW	scoped	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	scoped	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	scoped	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	scoped	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	scoped	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	scoped	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	scoped	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	scoped	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	scoped	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+ROW	ledger	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	ledger	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	ledger	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	ledger	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	ledger	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	ledger	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	ledger	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	ledger	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	ledger	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+EDGE	self-suppression	IllegalArgumentException	body,close	PASS
+EDGE	disabled-suppression	body;secondary=0	body,close	PASS
+SUMMARY	rows=27	failures=0	fault=none
+
+COMMAND C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin/java.exe -Xmx64m -XX:MaxMetaspaceSize=64m -Xss512k -cp target/process-018/failure-effects CleanupProbe omit-b
+EXIT 1
+ROW	manual	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	manual	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	manual	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	manual	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	manual	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	manual	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	manual	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	manual	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	manual	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+ROW	scoped	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	scoped	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	scoped	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	scoped	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	scoped	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	scoped	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	scoped	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	scoped	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	scoped	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+ROW	ledger	normal	FAIL	acquire:A,acquire:B,body,close:A|none||1|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	ledger	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	ledger	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	ledger	body	FAIL	acquire:A,acquire:B,body,close:A|body||1|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	ledger	close-b	FAIL	acquire:A,acquire:B,body,close:A|none||1|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	ledger	body-both-close	FAIL	acquire:A,acquire:B,body,close:A|body|close:A|2|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	ledger	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	ledger	both-close	FAIL	acquire:A,acquire:B,body,close:A|close:A||2|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	ledger	body-close-a	FAIL	acquire:A,acquire:B,body,close:A|body|close:A|2|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+EDGE	self-suppression	IllegalArgumentException	body,close	PASS
+EDGE	disabled-suppression	body;secondary=0	body,close	PASS
+SUMMARY	rows=27	failures=6	fault=omit-b
+
+COMMAND C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin/java.exe -Xmx64m -XX:MaxMetaspaceSize=64m -Xss512k -cp target/process-018/failure-effects CleanupProbe replace-primary
+EXIT 1
+ROW	manual	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	manual	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	manual	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	manual	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	manual	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	manual	body-both-close	FAIL	acquire:A,acquire:B,body,close:B,close:A|close:A||2|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	manual	acquire-b-close-a	FAIL	acquire:A,acquire:B,close:A|close:A||1|0
+EXPECTED	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	manual	both-close	FAIL	acquire:A,acquire:B,body,close:B,close:A|close:A||2|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	manual	body-close-a	FAIL	acquire:A,acquire:B,body,close:B,close:A|close:A||1|7
+EXPECTED	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+ROW	scoped	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	scoped	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	scoped	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	scoped	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	scoped	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	scoped	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	scoped	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	scoped	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	scoped	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+ROW	ledger	normal	PASS	acquire:A,acquire:B,body,close:B,close:A|none||0|7
+ROW	ledger	acquire-a	PASS	acquire:A|acquire:A||0|0
+ROW	ledger	acquire-b	PASS	acquire:A,acquire:B,close:A|acquire:B||0|0
+ROW	ledger	body	PASS	acquire:A,acquire:B,body,close:B,close:A|body||0|7
+ROW	ledger	close-b	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B||1|7
+ROW	ledger	body-both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:B,close:A|2|7
+ROW	ledger	acquire-b-close-a	PASS	acquire:A,acquire:B,close:A|acquire:B|close:A|1|0
+ROW	ledger	both-close	PASS	acquire:A,acquire:B,body,close:B,close:A|close:B|close:A|2|7
+ROW	ledger	body-close-a	PASS	acquire:A,acquire:B,body,close:B,close:A|body|close:A|1|7
+EDGE	self-suppression	IllegalArgumentException	body,close	PASS
+EDGE	disabled-suppression	body;secondary=0	body,close	PASS
+SUMMARY	rows=27	failures=4	fault=replace-primary
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          B5A48EA05078ABC7522767A4A58BDE8686D525AA67AF7C06377242D148D42A80       C:\Users\Wilson\dev\repos\AILan…
+SHA256          9FCC7D5D43918E389DF240D44601C98A4D3AA9E7D0CBBD6D208304E0B574C7E2       C:\Program Files\Eclipse Adopti…
+SHA256          9A54EFFE7088D627A433A61DA65D71FB420B5A67D163577C6C4F0EC3DFC3DBD6       C:\Program Files\Eclipse Adopti…
+
+
+=== ANVL replay command ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 32768) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+$jdk = 'C:\Program Files\Eclipse Adoptium\jdk-11.0.32.101-hotspot\bin'
+$classes = 'target/process-018/failure-effects'
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-type','--test','effect_contract_resource','function_calls_are_forbidden_in_contracts_even_when_pure','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: function_calls_are_forbidden_in_contracts_even_when_pure' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-type','--test','effect_contract_resource','contextual_function_effect_inclusion_only_widens','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: contextual_function_effect_inclusion_only_widens' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-type','--test','constant_evaluation','rejects_forbidden_or_non_copy_constants_and_suppresses_dependents','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: rejects_forbidden_or_non_copy_constants_and_suppresses_dependents' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-type','--test','constant_evaluation','target_width_and_each_deterministic_limit_are_explicit','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: target_width_and_each_deterministic_limit_are_explicit' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-runtime','--test','reference_interpreter','panic_unwinds_affine_bindings_in_reverse_completion_order','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: panic_unwinds_affine_bindings_in_reverse_completion_order' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-runtime','--test','reference_interpreter','panic_drops_only_completed_affine_aggregate_fields_in_reverse_order','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: panic_drops_only_completed_affine_aggregate_fields_in_reverse_order' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-runtime','--test','reference_interpreter','allocation_failures_preserve_the_semantic_boundary','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: allocation_failures_preserve_the_semantic_boundary' }
+
+
+$run = @(Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p','anvl-runtime','--test','core0_machine','contracts_execute_even_when_statically_discharged','--','--exact','--test-threads=1') 60)
+$run
+if ($script:probeExit -ne 0 -or ($run -join "`n") -notmatch 'test result: ok\. 1 passed; 0 failed;') { throw 'exact test failed or filtered out: contracts_execute_even_when_statically_discharged' }
+
+Get-FileHash crates/anvl-type/tests/effect_contract_resource.rs, crates/anvl-type/tests/constant_evaluation.rs, crates/anvl-runtime/tests/reference_interpreter.rs, crates/anvl-runtime/tests/core0_machine.rs
+
+=== ANVL replay output (harness exit0;8 exact tests passed) ===
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test effect_contract_resource function_calls_are_forbidden_in_contracts_even_when_pure -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test function_calls_are_forbidden_in_contracts_even_when_pure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests\effect_contract_resource.rs (target\debug\deps\effect_contract_resource-3dba8c66a47cd41e.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test effect_contract_resource contextual_function_effect_inclusion_only_widens -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test contextual_function_effect_inclusion_only_widens ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\effect_contract_resource.rs (target\debug\deps\effect_contract_resource-3dba8c66a47cd41e.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test constant_evaluation rejects_forbidden_or_non_copy_constants_and_suppresses_dependents -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test rejects_forbidden_or_non_copy_constants_and_suppresses_dependents ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.18s
+     Running tests\constant_evaluation.rs (target\debug\deps\constant_evaluation-b44ba1d9f30661ef.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test constant_evaluation target_width_and_each_deterministic_limit_are_explicit -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test target_width_and_each_deterministic_limit_are_explicit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\constant_evaluation.rs (target\debug\deps\constant_evaluation-b44ba1d9f30661ef.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-runtime --test reference_interpreter panic_unwinds_affine_bindings_in_reverse_completion_order -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test panic_unwinds_affine_bindings_in_reverse_completion_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running tests\reference_interpreter.rs (target\debug\deps\reference_interpreter-9ee5cea441761cb1.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-runtime --test reference_interpreter panic_drops_only_completed_affine_aggregate_fields_in_reverse_order -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test panic_drops_only_completed_affine_aggregate_fields_in_reverse_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\reference_interpreter.rs (target\debug\deps\reference_interpreter-9ee5cea441761cb1.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-runtime --test reference_interpreter allocation_failures_preserve_the_semantic_boundary -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test allocation_failures_preserve_the_semantic_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\reference_interpreter.rs (target\debug\deps\reference_interpreter-9ee5cea441761cb1.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-runtime --test core0_machine contracts_execute_even_when_statically_discharged -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test contracts_execute_even_when_statically_discharged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running tests\core0_machine.rs (target\debug\deps\core0_machine-78bc5403d5b55334.exe)
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          6F98E6312A34A02C10BCCD4788326881CD1F7B474BE1B4FC5CED077A7AD9EB9D       C:\Users\Wilson\dev\repos\AILan…
+SHA256          B38FF572859E50991B2AD9FD18A11D17D5FA01B560BA6D75660B873B13EEAA5C       C:\Users\Wilson\dev\repos\AILan…
+SHA256          9D3023E937407461D4A786CE0BAADF68C06F1D514693267E2B4BBE1B5A599E03       C:\Users\Wilson\dev\repos\AILan…
+SHA256          2A162E44AFF32290135AF9215F9320353F0FABEBAE1E775BFADB112951371D61       C:\Users\Wilson\dev\repos\AILan…
+
+
+=== Qualifications ===
+Green:27 of27 rows plus2 native boundaries pass. Deliberate omit-b fault:
+6 ledger failures including normal, other18 candidate rows pass; java exit1.
+Replace-primary:4 manual failures including body-both-close, other18 pass; exit1.
+These are two intended caught faults, not a claim of zero surviving mutants.
+Fixture shared operations do not derive expected answers; literals catch absent
+cleanup and lost-primary faults. Synthetic resources are not OS handles.
+No wall-time/heap/RSS ranking: JVM flags bound configured components, not process
+memory. Timeout supervision terminates launched process tree on expiry; no expiry.
+Output limit is checked after capture, not during streaming. No retry or repair.
+Tests of source checking are not execution; runtime tests construct executable IR.
+Partial-aggregate test asserts exact drop list but does not assert final Outcome.
+Recoverable TryBox test does not establish any ResourceAbort cleanup guarantee.
+The const limit replay covers four explicit configured resources, not causal-path
+truncation. Existing C1 fixed-point/budget tests are reused, not new executions.
+

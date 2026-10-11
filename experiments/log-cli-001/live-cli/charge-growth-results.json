@@ -1,0 +1,43 @@
+{
+  "status": "diagnosis_closed_experimental_growth_passed_stable_profile_open",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-005: diagnose the actual fixed-capacity failure before proposing profile changes; distinguish cumulative logical work from physical memory and complete-workload cost.",
+  "preregistrations": ["experiments/log-cli-001/live-cli/charge-attribution-batch.json", "experiments/log-cli-001/live-cli/growth-profile-2.json"],
+  "attribution": {
+    "scope": "Temporary fixed-size private counters on successful charges; one bounded diagnostic stderr line, no event history. Not normal CLI output or throughput qualification. Same 16-record stopped execution under original budgets.",
+    "missing_probe_red": "Uninstrumented worker fails the explicit probe assertion; preserved receipt has 0 passed/1 failed. This is a measurement-harness control, not an application behavior bug or a mutant killed.",
+    "unchanged_stop": {"limit":"ValueElements","value_elements":255969583,"value_bytes":259462515,"transitions":234647,"dispatched_calls":1,"stdout_bytes":0},
+    "elements_by_shape": {"line":228330908,"groups":25755672,"chunk_or_order":1519987,"service":44204,"other":318812},
+    "elements_by_read_path": {"pure_index":186619156,"shared_call_argument":53390796},
+    "interpretation": "Shape buckets reconcile exactly with total charged elements. Line-sized values account for 89.2%; indexed reads plus shared arguments account for 93.8%. Shape and read-path breakdowns are overlapping views, not additive categories. Existing read_local/read_local_for_call charge whole fixed-array shapes even when physical values are shared. This explains the logical limit stop; it does not identify 89.2% of elapsed time or physical allocations. No accounting change is proposed or implemented."
+  },
+  "growth_variant": {
+    "temporary_machine_limits": {"value_elements":8000000000,"value_bytes":16000000000,"transitions":16000000},
+    "unchanged_native_bounds": {"memory_bytes":1073741824,"deadline_ms":60000,"tasks":1,"accepted_output_bytes":1048576},
+    "other_bounds": "Frontend, admission/output and all other machine limits unchanged. No per-record budget reset. Runtime instrumentation removed and byte-identically restored before these measurements.",
+    "workload": "49-byte valid record repeated for one service at unchanged fixed capacities. 128 records crosses the 4096-byte host input-chunk boundary. Independent Python oracle agrees with literal count/sum/max/output; success requires typed return, flush, no boundary/adapter failure, expected supervisor result and confirmed reaping, not OS zero alone.",
+    "samples": [
+      {"records":16,"input_bytes":784,"worker_ms":5449,"supervisor_ms":5617,"cgroup_peak_bytes":443752448,"transitions":586803,"value_elements":628232623,"value_bytes":637943131,"dispatched_calls":6,"stdout_bytes":83},
+      {"records":64,"input_bytes":3136,"worker_ms":17833,"supervisor_ms":17994,"cgroup_peak_bytes":443867136,"transitions":2320167,"value_elements":2499055255,"value_bytes":2536040185,"dispatched_calls":6,"stdout_bytes":83},
+      {"records":128,"input_bytes":6272,"worker_ms":34192,"supervisor_ms":34348,"cgroup_peak_bytes":444211200,"transitions":4631826,"value_elements":4993563708,"value_bytes":5066915981,"dispatched_calls":7,"stdout_bytes":85}
+    ],
+    "result": "All three complete with correct independent output, return 0, successful stdout flush, no adapter/boundary failure, no deadline and reaping confirmed. Roughly flat sampled cgroup peaks contrast with cumulative logical growth, but do not prove constant memory for arbitrary inputs. About 34 seconds for 128 tiny records is slow, not a usability/performance success. No 256-record run: observed scaling suggests approaching the unchanged deadline and another larger sample would not change the next action.",
+    "measurement_limits": "One sample per size on Ubuntu/WSL W64/reference; compiler/runtime not separately timed. Cgroup memory.peak includes stop-post scope, not process-only RSS, Windows commit or requested-heap accounting. No distribution, cross-backend comparison, maximum-capacity, adversarial or two-host qualification. Logical value_bytes may exceed native memory because they are cumulative charges."
+  },
+  "restoration": {
+    "runtime_sha256": "35ffadbcdcc392de27c362278d82180ffe27013b2462b45687a377cf59aed892",
+    "worker_sha256": "62dff8c6539a7e8751549e5e24a32f85095f4cedffac4546846f1dbd28d55fb0",
+    "rebuilt_baseline_binary_sha256": "0162cd1191bae47e7e47db1f61a901e62bd059344d90ebe912361a9075ed5c8f",
+    "result": "Both production files exactly match pre-experiment hashes. Offline release rebuild matches the archived prior eight-case positive worker binary byte-for-byte; reuse those dated positives instead of rerunning unchanged work. Temporary counters and higher profile do not remain in current production source/binary. Harness retains explicit-only diagnostic/growth selectors; baseline 16-record failure remains open and is not relabeled passing."
+  },
+  "evidence": {
+    "manifest": "experiments/log-cli-001/live-cli/charge-growth-receipts.json",
+    "reconciliation": "Four new run receipts, 1444 archived input bindings verified, including actual runtime/worker/harness/compiler/spec/binary variants. Sidecar input/output/worker/supervisor hashes recorded. Batch JSON final hashes are recorded after runs and are not independent timestamps; 47-to-49-byte prose correction and later 128 extension remain disclosed.",
+    "reuse": "worker-results.json, worker-receipts.json and earlier allocation/index-read evidence remain historical scopes, not newly rerun or promoted. This batch adds one attribution check and three completed diagnostic workloads, not four implemented features."
+  },
+  "review": "Read-only live_boundary_review found no material execution-evidence defect and independently confirmed source restorations, exact charge reconciliation, genuine 16/64/128 completion and chunk-boundary distinction. It flagged omitted preregistration files in the run inventories; no retained pre-run note snapshots were found, so final note hashes are not claimed as proof of chronology. Requested next check: reuse the counting allocator for a bounded paired 2/16-record live experiment with compilation/execution separated.",
+  "next": "Do not raise limits again or change logical accounting based on these timings. Use existing allocation instrumentation for a bounded paired 2/16-record diagnostic, separating compiler/admission/runtime/output time and allocation scope before selecting the smallest measured implementation optimization. Reuse earlier argument-copy evidence as a hypothesis, not proof of current elapsed-time dominance. Actual user-command/Windows integration, hostile capacity corpus, measured stable-profile approval, current A1/P03/build-from-empty/full-repository gates remain open.",
+  "authority": "The three internal dev edges are owner-approved. Separate Windows-only read-only native-query unsafe exception remains pending; Windows worker fails closed. No stable profile, semantics, dependency, release, commit or push approval inferred.",
+  "collaboration": "Root owns temporary instrumentation, restored sources and serial measurement. Existing live_boundary_review provides read-only counterevidence review, requested Astra/high. Actual runtime model identity/usage unavailable. Ponytail: fixed counters and reused native supervisor/oracles, no new profiler or dependency.",
+  "claims": {"logical_stop_diagnosed":true,"diagnostic_128_records_complete":true,"baseline_16_records_complete":false,"stable_profile":false,"qualified_public_cli":false,"windows_worker":false,"log005_complete":false}
+}

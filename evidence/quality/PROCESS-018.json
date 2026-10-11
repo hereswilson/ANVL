@@ -1,0 +1,5 @@
+{
+  "task_id": "PROCESS-018",
+  "status": "pending",
+  "reason": "2026-09-26: Approved Decision 0048 is implemented in authority 0.3.3, typing/constants/effect facts, existing source lowering and both typed execution engines. Final Windows workspace: 593 passed, 10 ignored; focused Ubuntu: 22 passed, 2 ignored; clippy, bindings, schemas and 47 type-conformance cases pass. Full scripts/check.ps1 exits 1 at core-ssa-001: the recorded production hash for crates/anvl-ssa/src/lib.rs is stale. Historical receipts and authority pins are preserved, not silently rebound. Current-input experiment/conformance qualification, unit/indexed-inout source gaps, LR12/LR17/presentation repairs, LR19 before reuse and P03 remain open. Bounded implementation is not full PROCESS-018 completion, wider backend support, performance qualification or certification. No commit or push. See shift-implementation.md and shift-validation.txt under experiments/process-018."
+}

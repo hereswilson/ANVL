@@ -1,0 +1,14 @@
+
+running 2 tests
+test accepted_repeat_source_cannot_escape_through_a_cli_backend_route ... FAILED
+test source_commands_require_admission_before_output_or_execution ... FAILED
+
+failures:
+
+failures:
+    accepted_repeat_source_cannot_escape_through_a_cli_backend_route
+    source_commands_require_admission_before_output_or_execution
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

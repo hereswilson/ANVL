@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-06",
+  "task": "LOG-005",
+  "status": "retained_immutable_identity_storage_normal_limit_small_input_qualified",
+  "plan": "identity-storage-part20-plan.json",
+  "implementation": "DigestDescriptor now owns one Arc of its existing private immutable fields. Public accessors, parsing, equality/order/hash, Debug spelling, identity transcripts and Send/Sync are preserved. No intern table, new dependency, payload aliasing, interpreter accounting, grant, language or profile change. Reuse stdlib Arc already used by this crate. Tradeoff: one extra allocation per fresh descriptor, atomic reference counting and indirection, repaid by cheap clones and smaller containing values in this workload.",
+  "layout_and_allocations": {
+    "host": "x64 Windows and Ubuntu WSL; ANVL W32/W64 semantics tested separately",
+    "digest_descriptor_bytes_before_after": [64, 8],
+    "runtime_value_bytes_before_after": [96, 32],
+    "byte_buffer_65536_element_slot_bytes_before_after": [6291456, 2097152],
+    "clone_128_requested_bytes_before_after": [12288, 0],
+    "limitations": "This is NOT packed byte storage: a64KiB byte array still needs2MiB of element slots. Whole-process memory is measured separately. No general3x speed claim follows from layout. No payload conversion is introduced."
+  },
+  "tests": {
+    "tdd": "Before implementation, size<=32 failed and allocation-free128-clone guard failed with12288 requested/peak bytes. Both now pass. Independent field-order hashing, separately parsed identity equality/ordering, cross-domain inequality, set behavior, Debug/accessors, parser rejection and Send/Sync pass; existing independent transcript vectors remain unchanged.",
+    "per_host_distinct_passes": 290,
+    "breakdown": "45 semantic +138 runtime/SSA +103 source/identity/ownership/live-boundary ordinary checks =286; three isolated snapshot/identity allocation guards and one owned-handoff allocation guard add4. Scoped strict clippy passes on both hosts. Not the whole workspace or fullLOG005 gate.",
+    "guard_maintenance": "The pre-existing seven-call copy discriminator assumed96-byte slots in its2MB ceiling. Tightened to min(2MB,half the seven full-copy bytes) so smaller slots cannot make accidental copying pass. New identity allocation guard is automatically included by the existing check-live-budget.ps1 ignored-test lane.",
+    "preexisting_failure": "The source affine-match boundary expected the obsolete Unsupported(match_expression), while unchanged lowering returns Unsupported(affine_match). Reproduced the same failure after temporarily restoring pre-change identity storage, then restored the candidate and corrected only the exact test expectation. Four source/target combinations still require rejection. Baseline failure log retained; not hidden or counted as an optimization regression.",
+    "harness_correction": "Ubuntu core suites passed, then a shell PIPESTATUS check failed before subsequent commands. Resumed only remaining suites using set -e -o pipefail; did not repeat successful core checks.",
+    "logs": "target/identity-storage-part20/{runtime-ssa-windows,elaborate-windows,baseline-stale-assertion,corrected-boundary-windows,remaining-windows,owned-allocation-windows,core-linux,elaborate-linux,allocation-linux}.log. Additional semantic/isolated Windows checks and lint output are in this thread's tool transcript."
+  },
+  "measurement": {
+    "method": "One fresh before/after contained worker plus actual CLI pair per x64 host, two identical49-byte records, exact independent81-byte report and validated return0/flush/6 host calls/reaping. Release, locked, offline; serial builds/benchmarks. Normal legacy accounting,256M elements/1GiB logical bytes, original transitions/admission,1MiB output and native1GiB/60s/one-task containment unchanged. Compilation/startup are included; no execution-only attribution. Single screening observations, not distributions, statistical confidence or larger-input qualification.",
+    "windows": {"cli_ms_before_after": [4375.0, 2422.0], "worker_ms_before_after": [2752, 1037], "job_peak_commit_bytes_before_after": [231518208, 85528576]},
+    "ubuntu_wsl": {"cli_ms_before_after": [3846.623862, 1030.30041], "worker_ms_before_after": [2819, 788], "cgroup_peak_bytes_before_after": [234860544, 86224896]},
+    "unchanged_metrics_both_hosts_variants": {"transitions":79547,"value_elements":76283101,"value_bytes":78033077,"maximum_call_frames":10,"maximum_continuations":113,"maximum_locals":124,"heap_objects":0},
+    "input_sha256": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+    "interpretation": "Observed command time falls44.64% Windows/73.22% Ubuntu and physical peak about63% on both. Retain for demonstrated normal-limit small-input improvement. No128-record or4096-group claim, no full capacity closure; premeasurement narrowed-scope amendment is explicit."
+  },
+  "larger_benchmark_blocker": "Auto-review rejected a temporary reuse of the previous32B-element/64B-logical-byte diagnostic profile, including after existing approval/containment were checked. Both patch attempts were rejected; worker source never changed. An explicit owner approval question is pending. Do not work around the rejection or claim the original128-record retention criterion passed. The safe normal-limit two-record comparison was frozen in the plan amendment before baseline measurements.",
+  "provenance": {
+    "receipts": ["target/identity-storage-part20/before-windows/results.json", "target/identity-storage-part20/before-linux/results.json", "target/identity-storage-part20/after-windows/results.json", "target/identity-storage-part20/after-linux/results.json"],
+    "verified_archived_input_bindings": 1624,
+    "batch_plan_and_runner_archives": "Two additional batch-input bindings per receipt verified. metadata_lifetime.py now accepts bounded --counts choices2/128 and --plan; old defaults preserved. No duplicate measurement framework.",
+    "semantic_source_sha256": "16cd4119430ad096ea2ad60fb20c87bbbc7f2cab56287a034b9e98597cb8b036",
+    "unchanged_worker_source_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "normal_windows_worker_sha256": "b7baff65454483585aee9eadaf1ecf001f5dab7abdbb7f11d332970e833aa1dc",
+    "normal_linux_worker_sha256": "f37cfa3874e530f976ca8376b1648f1d181274d7fe0ffc7562e1469ff0da1042",
+    "limits": "Raw target archives are local, not a portable release qualification. No commit/push or app goal mutation."
+  },
+  "next": "Obtain explicit permission before the larger diagnostic comparison. Packed lifetime/aggregate-copy reduction remains a separate candidate, reusing part9 conversion counterevidence and preserving alias/snapshot/budget/failure behavior. Helper-snapshot accounting, worst-case reports, native prerequisites, reopened A1/P03/routes/stable profile and finalLOG005 gates remain open. Do not repeat broad research or unchanged validation.",
+  "documentation": "Owning records updated; one documentation-only cascade follows. Its command result determines generated freshness, not these implementation tests."
+}

@@ -1,0 +1,5 @@
+
+thread 'exact_semantic_boundaries_and_one_below_are_distinct' (4172) panicked at crates\anvl-elaborate\tests\compilation_limits.rs:62:37:
+exact boundary: LimitExceeded(Nodes)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,14 @@
+
+running 8 tests
+test all_integer_count_types_preserve_left_result_and_reject_nonintegers ... ok
+test constants_use_fixed_width_bits_and_checked_original_counts ... ok
+test effect_proofs_do_not_treat_shift_as_unbounded_multiplication ... ok
+test previous_usize_context_and_typed_call_results_are_preserved ... ok
+test signed_minimum_remainder_facts_preserve_the_existing_overflow_rule ... ok
+test typed_source_counts_and_unsuffixed_count_context ... ok
+test unsigned_not_facts_do_not_hide_overflow_in_shift_counts ... ok
+test unsuffixed_control_flow_counts_retain_usize_context ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

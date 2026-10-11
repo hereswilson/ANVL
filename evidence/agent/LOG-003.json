@@ -1,0 +1,305 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-003",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Source-written application TDD using existing admitted execution paths; no new semantics, host grants, commit or push."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "REPRO-001"
+    ],
+    "context_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9"
+  },
+  "changes": {
+    "files": [
+      "tasks/LOG-003.json",
+      "tasks/LOG-005.json",
+      "evidence/agent/LOG-003.json",
+      "evidence/quality/LOG-003.json",
+      "examples/log-analysis/kernel.anvl",
+      "crates/anvl-elaborate/tests/log003_kernel.rs",
+      "crates/anvl-elaborate/tests/decoder_costs.rs",
+      "crates/anvl-elaborate/tests/json_costs.rs",
+      "crates/anvl-elaborate/tests/inout.rs",
+      "crates/anvl-ssa/src/interpreter.rs",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-ssa/tests/ssa_execution.rs",
+      "crates/anvl-elaborate/tests/support/render.rs",
+      "crates/anvl-elaborate/tests/support/report.rs",
+      "crates/anvl-elaborate/tests/support/processing.rs",
+      "experiments/log-cli-001/decoder-evidence/process-line-successor.json",
+      "experiments/log-cli-001/startup-proposal.md",
+      "experiments/log-cli-001/decoder-evidence/report-cursor-successor.json",
+      "experiments/log-cli-001/decoder-evidence/render-row-successor.json",
+      "experiments/log-cli-001/decoder-evidence/render-quote-successor.json",
+      "experiments/log-cli-001/decoder-evidence/call-storage-successor.json",
+      "experiments/log-cli-001/decoder-evidence/owned-successor.json",
+      "experiments/log-cli-001/decoder-evidence/group-successor.json",
+      "experiments/log-cli-001/decoder-evidence/index-successor.json",
+      "experiments/log-cli-001/decoder-evidence/indexed-plan.md",
+      "examples/log-analysis/fold-indexed.anvl",
+      "crates/anvl-elaborate/tests/support/group_indexed.rs",
+      "experiments/log-cli-001/decoder-evidence/key-successor.json",
+      "experiments/log-cli-001/decoder-evidence/number-successor.json",
+      "experiments/log-cli-001/decoder-evidence/json-successor.json",
+      "experiments/log-cli-001/decoder-evidence/json-scaling-summary.json",
+      "experiments/log-cli-001/decoder-evidence/cost-summary.json",
+      "crates/anvl-elaborate/tests/compilation_limits.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-elaborate/src/lib.rs",
+      "experiments/log-cli-001/compilation-limits-evidence/plan.md",
+      "experiments/log-cli-001/compilation-limits-evidence/results.md",
+      "experiments/log-cli-001/compilation-limits-evidence/stage-successor.json",
+      "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+      "experiments/log-cli-001/decoder-evidence/plan.md",
+      "experiments/log-cli-001/decoder-evidence/results.md",
+      "experiments/log-cli-001/test_oracle.py",
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-runtime/src/environment.rs",
+      "crates/anvl-elaborate/tests/index_read_optimization.rs",
+      "crates/anvl-elaborate/examples/measure_index_reads.rs",
+      "experiments/log-cli-001/check_read_budget.py",
+      "experiments/log-cli-001/index-read-results.md",
+      "experiments/log-cli-001/plan.md",
+      "experiments/log-cli-001/results.json",
+      "experiments/log-cli-001/alpha-checkpoint.json",
+      "experiments/log-cli-001/alpha-research.md",
+      "crates/anvl-runtime/src/metadata_probe.rs",
+      "crates/anvl-elaborate/examples/measure_alpha.rs",
+      "experiments/log-cli-001/run-metadata-measurements.ps1",
+      "experiments/log-cli-001/summarize_metadata.py",
+      "experiments/log-cli-001/test_metadata_summary.py",
+      "experiments/log-cli-001/check_metadata_reuse.py",
+      "experiments/log-cli-001/test_metadata_reuse.py",
+      "experiments/log-cli-001/metadata-reuse-results.md",
+      "experiments/log-cli-001/metadata-reuse-evidence/summary-windows.json",
+      "experiments/log-cli-001/metadata-reuse-evidence/summary-ubuntu.json",
+      "experiments/log-cli-001/metadata-reuse-evidence/receipt-windows.json",
+      "experiments/log-cli-001/metadata-reuse-evidence/receipt-ubuntu.json",
+      "experiments/log-cli-001/metadata-reuse-evidence/integrity.json",
+      "experiments/log-cli-001/preflight-evidence/receipt-windows.json",
+      "experiments/log-cli-001/preflight-evidence/receipt-ubuntu.json",
+      "experiments/log-cli-001/preflight-evidence/integrity.json",
+      "experiments/log-cli-001/string-scan-evidence/red-windows.envelope.json",
+      "experiments/log-cli-001/string-scan-evidence/green-windows.envelope.json",
+      "experiments/log-cli-001/string-scan-evidence/candidate-inputs.json",
+      "experiments/log-cli-001/metadata-evidence/summary-windows.json",
+      "experiments/log-cli-001/metadata-evidence/summary-ubuntu.json",
+      "experiments/log-cli-001/metadata-evidence/receipt-windows.json",
+      "experiments/log-cli-001/metadata-evidence/receipt-ubuntu.json",
+      "experiments/log-cli-001/metadata-evidence/integrity.json",
+      "experiments/log-cli-001/log003-decimal-results.md",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json",
+      "experiments/log-cli-001/test_read_budget.py",
+      "experiments/log-cli-001/check-live-budget.ps1",
+      "experiments/log-cli-001/index-read-checkpoint.json",
+      "crates/anvl-elaborate/tests/support/framing.rs",
+      "experiments/log-cli-001/decoder-evidence/framing-successor.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:fb2066859f09726b972280a0166f9d52bd7fa28268db0d6a66a2e69709444783"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:780256d8b7fecabf913cce6ef393e3e7bce8189abc46d6403fa3c7a5dcc43831"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-elaborate --test log003_kernel -- --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:55191cbbe87237ec5c3a27c18d590bdcdf33774dac30ff075a6692b681a7d35e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:7ff7de64a6428eadea2a71c44727592716c5d437f4a10bc33e4e3057c2577129"
+    },
+    {
+      "argv": [
+        "target/release/examples/measure_index_reads.exe",
+        "--gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0dae59d1f1c3acfa14255d5a69b6bb4db928b30c01411e41eea1ad99eb1093d6"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && target/release/examples/measure_index_reads --gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3255da21263105eda23f6ab30270d848a8a43ef99d3ec88b59a9e10a7195dd46"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:52b56b94d4038417502ebf5fec8959ec29975cdc1660addb7bcdf23e7630f830"
+    },
+    {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7ef1fa4648d0cda459e2d6bff87e8557df25f79d221b7510eec015ebbc3d7303"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:7ff7de64a6428eadea2a71c44727592716c5d437f4a10bc33e4e3057c2577129",
+      "expected_failure": "264814764 requested bytes exceed the frozen <150000000-byte large-read ceiling."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7ef1fa4648d0cda459e2d6bff87e8557df25f79d221b7510eec015ebbc3d7303"
+    }
+  },
+  "external_validations": [],
+  "results": {
+    "tests_passed": 536,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "2026-10-01 framing checkpoint:27 checks per host,188 paired observations/376 executions and10 intended assertion kills;75 receipts/340 source-tool keys reconcile. Five stub reds,three compiler-capacity failures andone corrected blank-line fixture are preserved. Scope is supplied-buffer framing/preflight/record composition plus processing/report regressions, not live I/O, source-owned startup or LOG005 qualification. Only composed framing/processing graph capacities use8192 after measured exact/one-below tests; all shared/product/runtime/admission defaults/accounting unchanged. Evidence:decoder-evidence/framing-successor.json. Subsequent owner authorization resolves both startup/binding scope approvals; their implementation remains pending. Earlier totals/development cycles below remain historical.",
+    "2026-10-01 line composition:26 checks per host pass (12 composition,4 cursor,2 resource probes,8 compiler),76 pairs/152 executions and6 intended oracle assertion kills.45 envelopes/334 source-tool keys reconcile; all binaries/snapshots retained, including executable stub and three diagnostic capacity stops. Only composition tests use reference256M/SSA32M; exact measured boundaries128282969/20074230 pass both widths/hosts. Original inline fixture retained after scoped-loop alternative did not resolve SSA16M stop and slightly increased reference work. Defaults/accounting/compiler/runtime unchanged. Stage-tagged preflight/record/fold and ANVL fixed-three-line failure/no-summary witness pass; no live CLI/startup/physical-resource/broad-gate claim. Reviewed README/DESIGN/results/plan and pending quality; feature inventory unchanged for this private composition. startup-proposal.md is an owner-pending NEW Copy-only repeat syntax proposal, not implemented authority. See process-line-successor.json; older campaigns and totals below are historical.",
+    "2026-10-01 current report-cursor checkpoint: 25 tests per host pass on Windows/local WSL Ubuntu: 10 cursor, 6 renderer regressions, 1 explicit capacity probe and 8 compiler tests; one historical compiler probe remains ignored. 152 paired observations/304 engine executions and 8 intended unchanged-oracle assertion kills per host. 36 final envelopes/45 overall and 333 source-tool keys reconcile with exact decoded logs and archived binaries/runner; no archive exceptions. Sorted chunks, sticky failures, idempotent terminal and literal ANVL-loop reports pass, including valid-first/invalid-second-row fail-stop cases. Initial T3007 stop is not behavioral red; the actual stub red follows measured test-only response allowance 131072->262144 (stub 131146/current 134811, exact/one-below). Product defaults/accounting and compiler/runtime implementation unchanged. No new language feature, native/release/full-gate or application resource claim; whole LOG-003 quality remains pending. Next: stage-tagged process_line and first-failure sequencing, then live I/O, startup, whole-stream resources and broad A1/P03/current-tree qualification. See decoder-evidence/report-cursor-successor.json; all older counts/statuses and next steps below remain historical checkpoints.",
+    "Latest row/report-piece checkpoint:28 rendering tests per host pass,12 new and16 decimal/quote regressions;368 paired observations/736 engine executions and4 intended unchanged-oracle assertion kills per host.60 envelopes/332 source-tool keys reconcile with two genuine stub reds, one unsupported-unary failure, explicit intermediate-binary archive exception and final archived binaries. Exact JSON/human rows, edges, maximum sizes and no-write errors pass. Successful composition fixture is not fail-stop or sorted orchestration. No new source feature/default/accounting/security or application performance claim; feature inventory unchanged. Sorted driver, composed processing, live I/O, startup, whole-stream resources and broad qualification remain. See decoder-evidence/render-row-successor.json; earlier entries are historical.",
+    "Latest quoted-service/reservation checkpoint:115 nonempty compiler tests and16 renderer tests per host pass Windows/local WSL Ubuntu.154 paired quoting observations and42 decimal pairs per host;68 reconciled envelopes with332 source/tool keys. Genuine stub/access reds, seven retained failures and two zero-test helper invocations remain distinct. Exact wrong-output witnesses are not unchanged-oracle assertion kills. All passing binaries archived; one failed unsupported-fixture binary was overwritten, with source/inputs/logs retained. Private SSA transport/cleanup fix preserves verification/timing/defaults/accounting. No new source match/propagation support, full reports, live I/O, physical-memory/performance result or full gate. See decoder-evidence/render-quote-successor.json; older checkpoint notes below are historical.",
+    "Latest decimal-rendering checkpoint: ANVL append_u64 passes6 tests/host,42 paired observations/84 engine executions per host,12 successful receipts plus retained real stub red.332 source/tool inputs and exact logs/binaries/runner verified. Literal full-buffer and19/20-digit/capacity tests, two completed wrong-output controls and reviewer inspection. No new defaults, performance result, full-row/report or live I/O claim. See decoder-evidence/render-decimal-successor.json; earlier in-progress notes are historical.",
+    "Current promotion checkpoint: indexed is the live ANVL grouping implementation;19 ordinary tests and1 compiler probe per host pass,40 successful receipts and one retained pre-execution4096-node failure. Exact requirement4140 and one-below4139 validated; explicit test-only8192, product defaults/accounting unchanged. Decimal renderer has executable literal stub red and first green; remaining two-host checks running. Full rendering/live I/O/whole-stream and broad qualification open. See decoder-evidence/index-promotion-successor.json.",
+    "Current grouping-cost checkpoint:48 verified envelopes,329 shared source/tool hashes and exact archived binaries/runner;768 rows including192 warmups. Indexed completes48/48 cells per host versus30/48 linear. Small reference regressions and substantial insertion allocation traffic remain explicit. Provisionally selected for private application grouping; exact source promotion and real u64-boundary replay underway. Rendering/live I/O/whole-stream and broad qualification remain open. See decoder-evidence/group-cost-successor.json; earlier candidate-pending notes are historical.",
+    "Current indexed-grouping candidate: Indexed ANVL grouping candidate passes14 distinct tests per host on Windows/local WSL Ubuntu:28 verified envelopes,80 paired observations/160 engine executions per host. Full4096 rows,256-byte names and4095-index shifts complete under unchanged reference128M/SSA16M test profiles. Actual stub red, inline SSA stop, source-only shift-helper fix, three exact wrong-result controls and reviewer insertion-overflow gate retained.328 input hashes plus exact archived binaries/runner reconciled across additive test revisions. Matched timing/allocation cost comparison and representation adoption remain pending; LOG003 rendering, LOG004 live I/O and LOG005 whole-workload/broad qualification are unfinished. Earlier notes below are historical checkpoints.",
+    "Current grouping checkpoint: Linear ANVL grouping/count/sum/max has scoped two-host evidence:31 distinct ordinary tests and2 probes per host;58 verified envelopes include6 review-only replays.16 grouping tests complete100 initial paired observations/200 engine executions per host with exact wrong-result controls. Existing128M full-table reference stop retained; separate8B/8GiB diagnostic completes, not a speedup or production profile.326 source/tool keys, exact archives and test-only supersession checked in decoder-evidence/group-successor.json. LOG003 lookup efficiency/rendering, LOG004 live I/O and LOG005 whole-workload/broad qualification remain open. Earlier notes below are historical.",
+    "Current owned-key successor:33 ordinary tests plus1 opt-in compiler probe per host pass on Windows/local WSL Ubuntu,54 complete envelopes;12 new tests produce202 paired owned-key/filter observations/404 engine executions per host.13 existing record and8 compiler tests also pass. All326 shared source/tool keys, decoded logs and actual binary/runner hashes match; exact green source/tests and executed binaries are archived. Three executed reds, three exact wrong-result mutations and forced-failure controls retained. Reviewer boundary additions pass; no concrete defect found. Existing parser tail, compiler/runtime, defaults/accounting and diagnostic allowances unchanged. All children terminal. LOG003 grouping/totals/rendering, LOG004 live I/O and LOG005 whole-workload/broad qualification remain open. See decoder-evidence/owned-successor.json. Earlier notes below are historical checkpoint claims, not current full-task status.",
+    "Current September30 successor: owner-approved TypeLimits forwarding and ANVL record validation pass52 ordinary tests plus1 opt-in compiler probe per host on Windows/local WSL Ubuntu,84 successful envelopes. Record literals/fault controls complete592 engine executions per host. All326 source/tool keys and actual binary/runner fingerprints checked;72 earlier receipts preserve the frozen before hash of a test-only width partition,12 use final inventory. All cases/bounds preserved, three timeouts retained, no blind repinning. All children terminal. Defaults/accounting unchanged; LOG003/004/005, owned keys/filter/group/render/live I/O/stable profile/broad gate remain open. Earlier blocked/unexecuted notes below are historical; see decoder-evidence/record-successor.json.",
+    "2026-09-30 approval-wait follow-up: record-frontend-followup-{windows,ubuntu} pass the frozen checking-only probe with identical12 profile/width outcomes and counters,325 unchanged source/tool inputs and checked binary/runner fingerprints per host. Three review fixture gaps now add14 intended paired observations; both affected Rust test targets build/lint on both hosts. Record behavior remains unexecuted, not green. The73,328 checking requirement belongs to the frozen whole kernel before the test entry wrapper, whose later-stage requirements are still unmeasured. The same TypeLimits-configuration owner decision persisted across three goal turns; independent work is exhausted and no process/agent is live. Goal blocked with full LOG005 objective preserved. No compiler API/default/runtime or ANVL-source change; no blind receipt repinning.",
+    "2026-09-30 current record candidate: the real stub red is retained; implemented parse_record stops before execution with T3007. Windows checking-only diagnosis passes both logical widths at73,328 response bytes and rejects73,327; default65,536 fails, and operations/variable increases do not help. All325 source/tool inputs plus binary/runner still match the exact-probe receipt. This is canonical type-output accounting, not physical memory or executed validator evidence. Separate TypeLimits configuration approval is pending; no API/default change or unchanged aggregate rerun. Owner reconfirmed production-tuning deferral to LOG005, with earlier review only for measured capacity/safety or trust-boundary triggers. See decoder-evidence/results.md#required-field-record-candidate. Earlier successes below remain historical checkpoints, not current validator passes.",
+    "2026-09-30 call-storage successor: private SSA calls reuse existing immutable storage and root arguments pack once.290 ordinary plus6 opt-in tests pass per host in134 successful envelopes; strict lint passes Windows/Ubuntu. Real allocation red, three new preservation witnesses and two completed exact wrong-result faults with restored positives. W64 large-array call-specific requests202418592 to40864 bytes. Original JSON rerun144 rows,132 complete/12 unchanged reference stops; reference work/allocation unchanged. W64 SSA16-key requests15.64GB to102.69MB, local instrumented median4541.761 to537.887ms Windows and1672.656 to517.178ms Ubuntu. Traffic is not RSS.324 inputs reconciled:72 broad receipts preserve an older integration-test-only lint hash; that target rebuilt/rerun,62 final receipts fully current. Actual binaries/runners checked; no historical repinning. Windows CLI temp setup failure retained; existing explicit TEMP/TMP option passes6/6. No default/accounting/reference/source/public-contract change. Required-field validation, full CLI and LOG005 whole-workload/broad qualification remain open. See decoder-evidence/call-storage-successor.json. Earlier counters below remain historical packages, not current task-completion totals.",
+    "2026-09-30 recursive JSON successor:28 focused tests pass per host on Windows/Ubuntu, with324 common source/tool inputs across48 correctness and8 scaling envelopes. Seven JSON tests execute332 paired observations/664 completed engine runs plus2 expected reference stops per host. Five exact-result faults account for20 faulty and40 original executions. Entire source1839 semantic/provenance,2617 executable nodes,15 functions,1350 SSA instructions. Diagnostic elaboration4096 and JSON-reference128M only; defaults/accounting unchanged and earlier stops retained. Three large helper matrices split by width after a retained60s timeout, with every case preserved. Scaling records144 rows:132 completed and12 reference16-key ValueElements stops. SSA16-key allocation traffic15.64GB is a measured efficiency concern, not resident memory or profile qualification. Record validation, full CLI/profile/physical RSS and broad qualification remain open. See decoder-evidence/json-successor.json and json-scaling-summary.json.",
+    "2026-09-30 number grammar successor:18 scoped tests per host,28 successful bounded envelopes,323 common inputs unchanged.302 literal observations/604 engine executions plus36 exact fault/control executions per host; root and read-only reviewer checked syntax/span/cursors and counts. Genuine stub red, parser setup failure and semantic1024 capacity failure retained. Diagnostic semantic nodes2048 only, default/runtime/SSA accounting unchanged; old stop preserved. Entire source has1254 semantic/provenance,1782 executable nodes,11 functions,919 SSA instructions. Strict lint, formatting, method checks and snapshots pass. No complete JSON/CLI, maximum-token capacity or broad qualification. See decoder-evidence/number-successor.json.",
+    "2026-09-30 key/cost successor: decoded key equality passes17 focused tests per host with323 shared source/tool inputs and bounded processes.102 literal/span observations, eight long-key observations, two exact wrong-result faults and two expected reference stops yield246 key-related engine executions per host. Long-key correctness uses explicitly128M reference elements while SSA remains16M; default accounting unchanged. Frozen source/tests and envelopes are indexed by decoder-evidence/key-successor.json. The432-row decoder comparison has24 resource stops and rejects unrolled widening: mixed timings, no material allocation/peak win. No complete parser/CLI or broad qualification. Subsequent number-parser source invalidates live-input equivalence, not these preserved checkpoints; consult Current execution for that successor.",
+    "2026-09-30 approved stage successor: additive CompilationLimits APIs preserve all old signatures/defaults and the same source-owned adapter. Behavioral forwarding-stub red retained; five compiler-limit tests cover exact/one-below, all zero elaboration fields, identity/output and failure phases. Whole kernel924 semantic/provenance and1345 executable nodes now compiles with diagnostic elaboration2048; SSA defaults unchanged. Each host passes19 scoped tests with320 unchanged shared source/tool inputs, strict lint and preserved60s/1MiB bounds. Decoder296 literal cases/592 engine executions and24 fault/control executions per host pass. Read-only reviewer checked plumbing/control sensitivity/counts, not external certification. See stage-successor.json and decoder-evidence/results.md. Earlier failed attempts/536 historical total below are not current completion claims. LOG005 now explicitly tracks deferred production-limit tuning; representative decoder costs, complete JSON/CLI, physical-memory and broad qualification remain. No pending approval for this configuration or next accepted slice.",
+    "2026-09-30 approval-pending continuation: three permanent oracle tests add exact whole-record precedence/decoded identity/ordering and two specific wrong-result controls. All26 tests pass on Windows/Ubuntu under60s/1MiB bounds with unchanged oracle and scoped inputs. Retained first Windows import failure is setup-only. These are independent expectations for later ANVL replay, not parser/CLI qualification. No new stage API, host implementation or aggregate run; original approval question remains pending. See decoder-evidence/results.md.",
+    "2026-09-30 decoder successor: genuine ASCII wrong-value/cursor stub red retained, then whole implemented candidate fails before execution at the separate fixed1024 executable-node limit. No semantic/runtime defaults changed, no earlier functions stripped. Read-only review found no concrete defect and prompted decomposed-accent cases, but candidate is not qualified. Explicit elaboration/SSA stage-configuration approval requested; no extension implemented. See decoder-evidence/results.md and current plan. Operator and dependent M1F successors pass both hosts;18 accounting controls and standalone checker pass. No full aggregate rerun while the kernel failure is known.",
+    "Latest aggregate exits 1 at semantics/independent/operator-model.ps1:12 after M1F and expanded compiler-package checks pass; whole-workspace/P03 stages not reached. Read-only diagnosis traces stale fixture authority/matrix to accepted Decision0048, not a new language decision. Current successor fixtures and independent two-host replay are next; no blind hash refresh performed. Retained log: compilation-limits-evidence/aggregate.log.",
+    "2026-09-30 owner-approved successor supersedes the pending-approval/failed-scanner state below: explicit SemanticLimits APIs and unchanged-default wrappers pass four new tests per host; existing output/target tests plus six kernel tests yield 16 focused tests per host. Scanner executes 284 cases/568 engine runs per host with two specific wrong-result fault controls; original kernel bytes unchanged. M1F now passes current input-bound accounting and actual two-host replay under its unchanged ceiling. See compilation-limits-evidence/results.md. Top-level test totals retain the older campaign, not this batch. No stable profile, scanner/full-line memory, complete application or aggregate qualification is inferred.",
+    "2026-09-30 string-scanner attempt is NOT green: a genuine wrong-cursor stub red precedes implementation, then the whole candidate fails compilation at the fixed 512 provenance-record ceiling before execution. 284 cases/568 engine executions per host are intended, not completed. Read-only reviews found no concrete scanner defect and identified a narrow explicit-SemanticLimits pipeline path, but do not establish correctness. Compiler API and M1F path-scope approvals are pending; no limits/API/scope changes or M1F repair performed. Current worktree includes this unqualified candidate; old preflight test totals/receipts remain historical. See string-scan-evidence and the live plan for exact resumption.",
+    "2026-09-30 preflight successor: actual ANVL length/encoding/BOM/framing/depth checks pass 204 literal cases (408 reference/SSA executions) per host across W32/W64; representative exact/one-below resource controls pass. Final Windows/Ubuntu kernel replay passes four tests, with two explicit measurement probes ignored; strict lint and formatting pass. Constant-success behavioral red, two detected/restored quote/depth faults, and separately labeled unsupported-syntax setup failures remain in preflight-evidence. Bounded read-only agent review found no concrete defect, not external review. JSON parsing and full-line/application profile remain open; old test totals are not this batch. Fresh separate PROCESS-016 canonical SSA replay now clears the earlier stale binding, without relabeling historical campaigns.",
+    "2026-09-30 successor: bounded reference metadata reuse implemented with fresh allocation red/green and five restored invalidation/target/undercharge faults. 293 affected-crate tests plus one capacity replay pass per host; strict lint passes on both hosts. 644 measurement rows per host pass unchanged accounting and old/new allocation gates; indexed-write allocation gates also pass. See metadata-reuse-results.md and metadata-reuse-evidence. Defaults and logical limits unchanged; no alpha-row, full-application, peak-RSS or broad current-receipt qualification. Historical TDD/test totals remain their original batches, not this run.",
+    "2026-09-29 measurement follow-up: 644 measured rows per host; all bounded processes complete, full-line counts match predictions, allocation and unchanged-counter controls pass. Microprobe TDD red/green and restored undercharge mutant; per-host 3 runtime + 2 kernel + 1 capacity tests pass, plus 4 checker tests once. Exact measurements, original harness snapshots, source/binary receipts and retained tooling failures are in metadata-evidence; alpha-research.md interprets them. No production cache, new limit, whole-alpha or current-receipt qualification. The historical test totals below are not this batch's count.",
+    "2026-09-29 research follow-up: alpha-research.md records primary sources, local reference/SSA lifecycle findings, competing designs and the bounded test/measurement handoff. Research/documentation only, validation-first; corrected navigation/JSON validation, development-method checks and design-checker tests pass. No new runtime, budget, capacity run or current-receipt qualification. Historical TDD and test counts below are not new runs.",
+    "2026-09-29 successor: alpha-checkpoint.json retains UTF-8 source red/green, surrogate fault detection, cross-platform source checks, fast capacity survey and a stopped larger-cap release probe. No completed log CLI, full-line performance, default-budget, whole-alpha or qualified-receipt claim. Current aggregate first failure is the historical Core SSA production binding, before the old P03 freshness stage.",
+    "2026-09-24/25 read-copy slice: 268 passing scoped Rust test invocations per host (536 combined), plus two comparator tests per host. Allocation red/green, measured deltas and unchanged accounting are recorded in index-read-results.md and index-read-checkpoint.json. Full aggregate exit 1: stale P03 current-input inventory, not a demonstrated behavioral mismatch; downstream qualification remains pending.",
+    "Historical decimal checkpoint: one integration test on each host, 19 cases x 2 logical widths x reference/SSA = 76 diagnostic executions per host, not features. LOG-003 remains in progress.",
+    "The two 20-digit cases on each width stop at ValueElements in the default reference-budget diagnostic. Larger harness-only budgets establish bounded correctness, NOT default-budget qualification or an efficiency improvement.",
+    "Historical decimal checkpoint did not implement UTF-8. September 29 now adds span validity including malformed/truncated bytes and invalid spans; full JSON parsing, escapes, duplicate keys, filtering, aggregation, rendering, frozen-oracle agreement and LOG-004 host I/O remain unimplemented. UTF-8 short spans do not qualify full application resources.",
+    "Retained logs: experiments/log-cli-001/log003-evidence. Existing A1 completed receipts were archived; their broad input inventories require fresh qualification after this batch. No prior completed checkpoint is erased."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "Framing: root and read-only reviewers verified literals, complete-buffer/state reuse, fault controls, scoped compiler profile forwarding and75 receipts. Exact current/historical snapshots and archived test binaries match; current runner hashes verified, no separate runner archive. New compiler work will reopen broad input qualification. No production framer defect found; no external certification. Earlier review: Current line-composition review: read-only reviewer and root found no helper/profile-propagation defect; added filtered-middle/nonzero-span witnesses pass. Root audited45 envelopes/334 input keys and exact archived binaries, all three source/test revision changes, literal/fault controls and exact enforcement boundaries. Prior renderer/parser helpers are byte-for-byte unchanged from fn render_next onward. Fixed capture ignores report failure status and is not a live driver. Startup research/proposal reviewed and clarified expanded-value accounting and unsupported-route negatives; awaiting owner approval, no implementation. Historical review: Current cursor review: read-only reviewer found no production defect and prompted valid-first/invalid-second-row ANVL-loop coverage, now passing. Integrator's report-cursor-successor.json records the full 45-envelope/333-key audit, exact archived binaries/runner and intended unchanged-oracle assertion kills; no archive exceptions. This documentation integration reconciles owning/navigation records without rerunning tests or recording a design snapshot. Whole LOG-003 quality, live I/O, startup, resources and broad qualification remain pending; no external certification. Historical record-stage review retained: no defect in narrow TypeLimits change; above-old-ceiling discriminator and literal/fault controls passed, with 84 successful envelopes/326 keys and exact executed binaries/runner reconciled. Those are the earlier campaign's counts, not this batch."
+  }
+}

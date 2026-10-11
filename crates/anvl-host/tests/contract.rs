@@ -413,6 +413,89 @@ fn fuel_traps_request_limit_and_inout_bounds_keep_their_classes() {
 }
 
 #[test]
+fn unused_trace_import_still_requires_the_exact_host_signature() {
+    let mut body = Function::new([]);
+    body.instruction(&Instruction::I64Const(42))
+        .instruction(&Instruction::End);
+    let valid = structural_module(vec![body]);
+    let type_start = wasmparser::Parser::new(0)
+        .parse_all(&valid)
+        .find_map(|payload| match payload.unwrap() {
+            wasmparser::Payload::TypeSection(reader) => Some(reader.original_position() as usize),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(
+        &valid[type_start..type_start + 5],
+        &[0x60, 1, 0x7f, 1, 0x7f]
+    );
+    for index in [2, 4] {
+        let mut changed = valid.clone();
+        changed[type_start + index] = 0x7e;
+        wasmparser::Validator::new_with_features(wasmparser::WasmFeatures::WASM1)
+            .validate_all(&changed)
+            .unwrap();
+        let request = invocation_for(changed);
+        assert_eq!(preflight(&request), Err(Failure::ProtocolViolation));
+        for engine in [EngineKind::Wasmtime, EngineKind::Wasmi] {
+            let control = Control::default();
+            assert_eq!(
+                execute_worker(engine, &request, control.clone()),
+                Err(Failure::ProtocolViolation)
+            );
+            assert!(control.trace().is_empty());
+        }
+    }
+    for engine in [EngineKind::Wasmtime, EngineKind::Wasmi] {
+        let result =
+            execute_worker(engine, &invocation_for(valid.clone()), Control::default()).unwrap();
+        assert_eq!(
+            (result.encoded, result.inout, result.trace),
+            (42, vec![0], vec![])
+        );
+    }
+}
+
+#[test]
+fn entry_value_type_mismatch_is_protocol_failure_not_a_guest_trap() {
+    for wrong_argument in [true, false] {
+        let mut body = Function::new([]);
+        body.instruction(&if wrong_argument {
+            Instruction::I64Const(42)
+        } else {
+            Instruction::I32Const(42)
+        })
+        .instruction(&Instruction::End);
+        let mut bytes = structural_module(vec![body]);
+        let type_start = wasmparser::Parser::new(0)
+            .parse_all(&bytes)
+            .find_map(|payload| match payload.unwrap() {
+                wasmparser::Payload::TypeSection(reader) => {
+                    Some(reader.original_position() as usize)
+                }
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(
+            &bytes[type_start + 5..type_start + 10],
+            &[0x60, 1, 0x7e, 1, 0x7e]
+        );
+        bytes[type_start + if wrong_argument { 7 } else { 9 }] = 0x7f;
+        wasmparser::Validator::new_with_features(wasmparser::WasmFeatures::WASM1)
+            .validate_all(&bytes)
+            .unwrap();
+        for engine in [EngineKind::Wasmtime, EngineKind::Wasmi] {
+            let control = Control::default();
+            assert_eq!(
+                execute_worker(engine, &invocation_for(bytes.clone()), control.clone()),
+                Err(Failure::ProtocolViolation)
+            );
+            assert!(control.trace().is_empty());
+        }
+    }
+}
+
+#[test]
 fn invocation_transport_is_bounded_and_cannot_select_unaligned_memory() {
     for engine in [EngineKind::Wasmtime, EngineKind::Wasmi] {
         let mut too_many_arguments = invocation();

@@ -54,15 +54,15 @@ if (-not $SkipRust) {
                 [IO.File]::WriteAllText($candidate, [string]$task.candidate, $encoding)
                 $baseHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $base).Hash
 
-                $proposeResult = (& $binary change propose $mode $task.class $task.expected 1 $task.id $base $candidate agent $proposal | Out-String).Trim()
+                $proposeResult = (& $binary change propose --admission-budget 100000,10000,128 $mode $task.class $task.expected 1 $task.id $base $candidate agent $proposal | Out-String).Trim()
                 if ($LASTEXITCODE -ne 0) { throw "Propose failed: $($task.id)/$mode" }
-                $validateResult = (& $binary change validate $task.class $task.expected $task.id 1 $base $proposal 100000 $validation | Out-String).Trim()
+                $validateResult = (& $binary change validate --admission-budget 100000,10000,128 $task.class $task.expected $task.id 1 $base $proposal 100000 $validation | Out-String).Trim()
                 if ($LASTEXITCODE -ne 0) { throw "Validate failed: $($task.id)/$mode" }
                 $approveResult = (& $binary change approve $proposal $validation owner $approval | Out-String).Trim()
                 if ($LASTEXITCODE -ne 0) { throw "Approve failed: $($task.id)/$mode" }
                 $applyResult = (& $binary change apply $base $proposal $validation $approval $output $application | Out-String).Trim()
                 if ($LASTEXITCODE -ne 0) { throw "Apply failed: $($task.id)/$mode" }
-                $replayed = (& $binary change replay $task.class $task.expected $task.id $base $proposal $validation $approval $application | Out-String).Trim()
+                $replayed = (& $binary change replay --admission-budget 100000,10000,128 $task.class $task.expected $task.id $base $proposal $validation $approval $application | Out-String).Trim()
                 if ($LASTEXITCODE -ne 0 -or $replayed -cne [string]$task.expected) {
                     throw "Replay failed: $($task.id)/$mode"
                 }
@@ -91,5 +91,8 @@ if (-not $SkipRust) {
     $evidenceHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($evidenceText))).ToLowerInvariant()
 }
 
-$hashSuffix = if ($SkipRust) { "" } else { "; artifact_hash sha256:$evidenceHash" }
-Write-Host "Verified-change conformance verified: 12 tasks, 2 identical modes, 24 accepted workflows, and $(@($caseIndex.required_rejections).Count) rejection classes$hashSuffix."
+if ($SkipRust) {
+    Write-Host "Verified-change corpus metadata verified: 12 tasks, 24 declared workflow cases, $(@($caseIndex.required_rejections).Count) declared rejection classes; no workflow execution."
+} else {
+    Write-Host "Verified-change conformance verified: 24 frozen task/mode workflows executed; artifact_hash sha256:$evidenceHash."
+}

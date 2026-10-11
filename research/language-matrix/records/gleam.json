@@ -1,0 +1,382 @@
+{
+  "id": "gleam",
+  "name": "Gleam",
+  "version_scope": "Rolling language tour/CLI; gleam_stdlib 1.0.5 and gleam_otp 1.3.0 documents, not a pinned compiler trial.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Custom types",
+      "url": "https://tour.gleam.run/data-types/custom-types/",
+      "inspected": "Whole short page: nominal custom variants and case matching.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Case expressions",
+      "url": "https://tour.gleam.run/flow-control/case-expressions/",
+      "inspected": "Whole short page: pattern matching and exhaustiveness.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Recursion",
+      "url": "https://tour.gleam.run/flow-control/recursion/",
+      "inspected": "Whole short page: recursion replaces loop syntax.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Modules",
+      "url": "https://tour.gleam.run/basics/modules/",
+      "inspected": "Whole short page: file modules, import aliases.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Use expressions",
+      "url": "https://tour.gleam.run/advanced-features/use/",
+      "inspected": "Continuation desugaring and overuse warning.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Opaque types",
+      "url": "https://tour.gleam.run/advanced-features/opaque-types/",
+      "inspected": "Hidden constructors and module-defined construction.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Labelled arguments",
+      "url": "https://tour.gleam.run/functions/labelled-arguments/",
+      "inspected": "Public labels versus parameter names.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "Bit arrays",
+      "url": "https://tour.gleam.run/data-types/bit-arrays/",
+      "inspected": "Segment size, endianness and target limitations.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S9",
+      "title": "Dynamic decoders",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/dynamic/decode.html",
+      "inspected": "Generic Decoder, runtime boundary, generated decoder action, target differences.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S10",
+      "title": "OTP actors",
+      "url": "https://gleam-otp.hexdocs.pm/gleam/otp/actor.html",
+      "inspected": "Builder, selectors, named subjects, unexpected message handling.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S11",
+      "title": "Externals",
+      "url": "https://gleam.run/documentation/externals/",
+      "inspected": "Foreign declarations, representation contracts, target fallbacks and external types.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S12",
+      "title": "Command-line reference",
+      "url": "https://gleam.run/documentation/command-line-reference/",
+      "inspected": "Build, test, format, Hex commands, package-interface JSON, fix currently no-op.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S13",
+      "title": "Integer library",
+      "url": "https://gleam-stdlib.hexdocs.pm/gleam/int.html",
+      "inspected": "Core zero division versus checked division; bitwise target behavior.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S14",
+      "title": "FAQ and exclusions",
+      "url": "https://gleam.run/frequently-asked-questions/",
+      "inspected": "Core omissions, immutable/impure model, library messaging, GC and unchecked hot-upgrade types.",
+      "limits": "Design rationale is not independent performance evidence."
+    },
+    {
+      "id": "S15",
+      "title": "Writing Gleam",
+      "url": "https://gleam.run/writing-gleam/",
+      "inspected": "Manifest locking, dependency-vs-library publication distinction, host helpers, tests and escript deployment.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Functions, bindings and case-based control appear throughout the typed examples.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursion and collection functions provide iteration; no loop statements.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Custom variants plus exhaustive case analysis.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Typed list, dictionary and set library surface; decoder examples cover nested collection values.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings and bit-array segments; backend restrictions mean not identical binary operations everywhere.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Int library exposes checked operations and target-specific bitwise costs; not every numeric domain.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions passed to combinators; use expresses a callback continuation.",
+      "sources": [
+        "S5",
+        "S9"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Higher-order collection traversal is available; generator/lazy-sequence coverage unestablished.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Calls support labels; optional arguments are explicitly excluded from the intended core.",
+      "sources": [
+        "S7",
+        "S14"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Opaque constructors hide representations behind module functions.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Record fields and ordinary module functions; broad extension/property mechanisms not established.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Explicit callbacks and variants cover abstraction; the FAQ excludes type classes/traits from core design.",
+      "sources": [
+        "S14",
+        "S9"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Generic decoder/callback composition and explicit variants cover some abstraction needs; no trait/plugin guarantee.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Object orientation, hence native class implementation inheritance, is excluded; opaque records and functions supply composition.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Generic Decoder(t) and polymorphic combinators; specialization strategy not inspected.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Explicit options/results and discriminated variants; not arbitrary structural union subtyping.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence.",
+      "sources": []
+    },
+    "F18": {
+      "support": "language",
+      "note": "File modules, imports, aliases and opaque exports.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Immutable structurally shared data limits mutation; the FAQ excludes affine/linear types, so this is not borrow checking.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Use provides callback-scoped patterns, but cleanup behavior belongs to the supplied function.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Automatic GC is inherited from Erlang/JavaScript VMs; no manual-memory profile is claimed.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Erlang/JavaScript externals provide host interop, not a reviewed C ABI or freestanding profile.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Result and Option carry expected failure/absence; invalid foreign declarations remain a trust boundary.",
+      "sources": [
+        "S9",
+        "S11"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Gleam is impure; compiler-internal limited effect tracking is not a published whole-program authority system.",
+      "sources": [
+        "S14",
+        "S9"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Callback composition and actor operations; whole cancellation/structured-task contract not established.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "OTP actor library supplies typed messaging and restart-compatible named subjects; distributed upgrade policy remains separate.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Erlang hot loading is usable, but upgrades cannot be typechecked against already-running code; OTP callback/state compatibility remains manual.",
+      "sources": [
+        "S14",
+        "S10"
+      ]
+    },
+    "F28": {
+      "support": "tooling",
+      "note": "Language-server decoder generation is code generation, not proof of a general macro language.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Dynamic decoding introspects host values; no unrestricted reflection claim.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Core avoids host-specific argv/environment facilities; separately versioned packages provide those operations for selected hosts.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Integrated Hex tooling locks application dependencies in manifest.toml; that manifest is not published to constrain consumers of the library.",
+      "sources": [
+        "S15",
+        "S12"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Integrated Hex, build/test/format and package metadata export; solver/security details still require targeted checks.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Erlang and JavaScript targets share source but differ at foreign and binary boundaries.",
+      "sources": [
+        "S8",
+        "S11"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "JSON interface export and canonical formatting support tools; fix is currently no-op and agent gains unmeasured.",
+      "sources": [
+        "S12"
+      ]
+    }
+  },
+  "review": {
+    "design": "Small typed functional core: nominal variants, exhaustive cases, opaque construction and explicit results favor regularity over many interchangeable abstractions. [S1,S2,S4,S6,S14]",
+    "implementation": "Compiler targets Erlang/JavaScript representations. Externals are trusted signatures; decoding is the checked alternative for genuinely unknown input. Actor behavior is a library/backend capability. [S9,S10,S11]",
+    "strengths": "A narrow core plus package-interface JSON and generated decoders gives ANVL a concrete semantic-tooling baseline rather than an AI-native slogan. [S9,S12,S14]",
+    "tradeoffs": "Continuation-style use can obscure control flow when overused. Foreign calls and target-specific binary representations complicate portable guarantees despite shared source. [S5,S8,S11]",
+    "boundary": "A JavaScript array and an Erlang list can reach different decoder paths. Core integer division by zero returns zero whereas int.divide returns Error; API similarity does not imply identical failure policy. A checked source package does not typecheck an in-flight Erlang upgrade, and a library's manifest does not freeze downstream consumers. [S9,S13,S14,S15]",
+    "alternatives": "Compare explicit callback/Result composition with richer traits/effects and handwritten validators. Preserve a simple-language baseline rather than assume more features improve repair.",
+    "anvl_action": "B2/B3/B6/B8: compare regular variant/decoder interfaces, labelled calls and compiler-produced semantic JSON under existing F03/F09/F23/F34. Do not import zero-division policy without approval.",
+    "experiment": "Unrun proposal: freeze malformed records, unknown variant tags, duplicate labels and binary boundary fixtures; independently specify accepted values and exact error paths. Cross-target acceptance drift or unsafe decoder generation falsifies portability/tooling hypotheses.",
+    "ai_native": "Hypothesis: uniform APIs and compiler-generated structure reduce schema guessing; evaluate repair accuracy and token cost, including a foreign-signature trap, before claiming agent superiority. [S9,S11,S12]",
+    "open_questions": "Advanced associated/GADT-style relations remain unestablished rather than inferred from ordinary polymorphism. Backend GC/lifetime and foreign-schema hypotheses need the recorded experiments; no full ecosystem security or runtime qualification claimed."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

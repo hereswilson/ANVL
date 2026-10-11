@@ -1,0 +1,12 @@
+
+running 1 test
+test repeated_records_with_array_fields_preserve_each_sibling_and_original ... FAILED
+
+failures:
+
+failures:
+    repeated_records_with_array_fields_preserve_each_sibling_and_original
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.02s
+
+

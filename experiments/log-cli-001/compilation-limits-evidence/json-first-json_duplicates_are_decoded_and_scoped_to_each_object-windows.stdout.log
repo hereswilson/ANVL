@@ -1,0 +1,12 @@
+
+running 1 test
+test json_duplicates_are_decoded_and_scoped_to_each_object ... FAILED
+
+failures:
+
+failures:
+    json_duplicates_are_decoded_and_scoped_to_each_object
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 15.34s
+
+

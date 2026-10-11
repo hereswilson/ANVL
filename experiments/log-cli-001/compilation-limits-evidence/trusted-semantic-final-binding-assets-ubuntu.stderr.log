@@ -1,0 +1,12 @@
+
+thread 'frozen_shape_assertion_detects_wrong_capacity_and_error_order' (741) panicked at crates/anvl-elaborate/tests/log_stream_bindings.rs:150:13:
+assertion `left == right` failed: binding shape ReadResult
+  left: Some((0, Enum([("Data", Tuple([Primitive(U32), Array { element: Primitive(U8), length: 4095 }])), ("End", Unit), ("Failed", Tuple([Nominal { symbol: "s:sha256:dd7dde9aaab3cbd5ec362ab1b1faeee40892887d85e86870adc6c1be0ee232f7", arguments: [] }]))])))
+ right: Some((0, Enum([("Data", Tuple([Primitive(U32), Array { element: Primitive(U8), length: 4096 }])), ("End", Unit), ("Failed", Tuple([Nominal { symbol: "s:sha256:dd7dde9aaab3cbd5ec362ab1b1faeee40892887d85e86870adc6c1be0ee232f7", arguments: [] }]))])))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'frozen_shape_assertion_detects_wrong_capacity_and_error_order' (741) panicked at crates/anvl-elaborate/tests/log_stream_bindings.rs:150:13:
+assertion `left == right` failed: binding shape IoFailure
+  left: Some((0, Enum([("Unavailable", Unit), ("Interrupted", Unit), ("Failed", Unit)])))
+ right: Some((0, Enum([("Interrupted", Unit), ("Unavailable", Unit), ("Failed", Unit)])))
+

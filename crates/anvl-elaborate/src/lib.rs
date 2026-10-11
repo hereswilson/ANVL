@@ -1,23 +1,37 @@
 #![forbid(unsafe_code)]
 
+mod log_stream;
 mod pipeline;
-pub use pipeline::{Compilation, compile_source};
+pub use log_stream::{
+    LiveBoundaryFailure, LiveBoundaryPhase, ReplayEngine, SourceLiveOutput,
+    execute_log_stream_source, execute_log_stream_source_with_cost_policy,
+    replay_log_stream_flush_source, replay_log_stream_source,
+};
+pub use pipeline::{
+    CheckedCompilationError, Compilation, CompilationLimits, SourceExecutionError,
+    SourceReferenceOutput, compile_log_stream_source, compile_source,
+    compile_source_with_admission, compile_source_with_admission_and_compilation_limits,
+    compile_source_with_admission_and_limits, compile_source_with_compilation_limits,
+    compile_source_with_limits, execute_source_reference,
+    execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
+};
 
 use std::collections::BTreeMap;
 
 use anvl_resolve::{DeclarationKind, ModuleInput, ResolvedGraph, Symbol};
 use anvl_runtime::{
-    BinaryOperator, BinderId, CallArgument, DefinitionIndex, EXECUTABLE_GRAPH_SCHEMA,
-    ExecutableDefinition, ExecutableGraph, ExecutableGraphBuilder, ExecutableNodeFacts, GraphError,
-    IntegerWidth, NodeIndex, Parameter, ParameterMode as RuntimeParameterMode, RuntimeValue,
-    SemanticOp, TargetPointerWidth,
+    BinaryOperator, BinderId, CallArgument, CheckedPattern, DefinitionIndex,
+    EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph, ExecutableGraphBuilder,
+    ExecutableNodeFacts, GraphError, IntegerWidth, MatchArm, NodeIndex, Parameter,
+    ParameterMode as RuntimeParameterMode, RuntimeValue, SemanticOp, ShortCircuitOperator,
+    TargetPointerWidth,
 };
 use anvl_semantic::{AccessTransition, BuildGraph, DigestDescriptor, ValueCategory};
 use anvl_spec::{SyntaxKind, TokenKind};
 use anvl_syntax::{LeafKind, NodeKind, SyntaxElement, SyntaxNode};
 use anvl_type::{
-    CanonicalType, CheckedBinderDescriptor, CheckedGraph, CheckedScalarLiteral, Effect,
-    ParameterMode, PrimitiveType, source_expression_id,
+    CanonicalType, CheckedBinderDescriptor, CheckedGraph, CheckedMatchPattern,
+    CheckedScalarLiteral, Effect, ParameterMode, PrimitiveType, source_expression_id,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -61,30 +75,113 @@ pub fn elaborate_checked_module(
     target: TargetPointerWidth,
     limits: ElaborationLimits,
 ) -> Result<ExecutableGraph, ElaborationError> {
+    if resolved.modules().len() != 1 || checked.trusted_log_stream().is_some() {
+        return Err(ElaborationError::InvalidInput);
+    }
+    elaborate_module(
+        input,
+        resolved,
+        checked,
+        semantic,
+        entry_symbol,
+        target,
+        limits,
+    )
+}
+
+/// Narrow two-module executable bridge. Bodyless trusted declarations never
+/// become executable definitions; the application must be exactly pkg:cli/main.
+pub fn elaborate_log_stream_module(
+    inputs: &[ModuleInput<'_>],
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &BuildGraph,
+    entry_symbol: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+) -> Result<ExecutableGraph, ElaborationError> {
+    if inputs.len() != 2
+        || resolved.modules().len() != 2
+        || checked.source_count() != 2
+        || checked.trusted_log_stream().is_none()
+        || resolved.trusted_log_stream() != checked.trusted_log_stream()
+        || !inputs
+            .iter()
+            .all(|input| resolved.matches_source(*input) && checked.matches_source(*input))
+    {
+        return Err(ElaborationError::InvalidInput);
+    }
+    let app = inputs
+        .iter()
+        .find(|input| input.package_id == "pkg:cli" && input.module_path == "main")
+        .ok_or(ElaborationError::InvalidInput)?;
+    if !inputs.iter().any(|input| {
+        input.package_id == "pkg:anvl-log-stream-0.1" && input.module_path == "log_stream"
+    }) {
+        return Err(ElaborationError::InvalidInput);
+    }
+    elaborate_module(
+        *app,
+        resolved,
+        checked,
+        semantic,
+        entry_symbol,
+        target,
+        limits,
+    )
+}
+
+fn elaborate_module(
+    input: ModuleInput<'_>,
+    resolved: &ResolvedGraph,
+    checked: &CheckedGraph,
+    semantic: &BuildGraph,
+    entry_symbol: &str,
+    target: TargetPointerWidth,
+    limits: ElaborationLimits,
+) -> Result<ExecutableGraph, ElaborationError> {
     if limits.max_definitions == 0 || limits.max_nodes == 0 || limits.max_depth == 0 {
         return Err(ElaborationError::InvalidInput);
     }
     if !input.parsed.is_build_accepted()
         || !resolved.is_build_accepted()
+        || !resolved.matches_source(input)
         || !checked.is_build_accepted()
         || !checked.matches_source(input)
+        || u16::from(target.bits()) != checked.target_pointer_width()
         || !semantic.is_elaborated()
-        || resolved.modules().len() != 1
+        || !semantic.matches_checked_source(input, u16::from(target.bits()))
+        || !semantic.matches_checker(checked)
+        || resolved.trusted_log_stream() != checked.trusted_log_stream()
     {
         return Err(ElaborationError::InvalidInput);
     }
-    let module = &resolved.modules()[0];
+    let module = resolved
+        .module(input.package_id, input.module_path)
+        .ok_or(ElaborationError::InvalidInput)?;
+    // Public nominal exports require complete interface shape metadata first.
+    if module
+        .symbols()
+        .iter()
+        .any(|symbol| symbol.kind() == DeclarationKind::Struct && symbol.is_public())
+    {
+        return Err(ElaborationError::Unsupported("public_record_interface"));
+    }
     if module.package_id() != input.package_id
         || module.module_path() != input.module_path
-        || !module.bindings().is_empty()
+        || (!module.bindings().is_empty() && checked.trusted_log_stream().is_none())
         || module
             .symbols()
             .iter()
-            .any(|symbol| symbol.kind() != DeclarationKind::Fn)
+            .any(|symbol| !matches!(symbol.kind(), DeclarationKind::Fn | DeclarationKind::Struct))
     {
         return Err(ElaborationError::Unsupported("module_shape"));
     }
-    let mut functions = module.symbols().iter().collect::<Vec<_>>();
+    let mut functions = module
+        .symbols()
+        .iter()
+        .filter(|symbol| symbol.kind() == DeclarationKind::Fn)
+        .collect::<Vec<_>>();
     functions.sort_by_key(|symbol| symbol.span().start);
     if functions.is_empty() || functions.len() > limits.max_definitions {
         return Err(ElaborationError::LimitExceeded("definitions"));
@@ -137,8 +234,13 @@ pub fn elaborate_checked_module(
         )?;
     }
 
-    let mut builder =
-        ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).target_pointer_width(target);
+    let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
+        .target_pointer_width(target)
+        .nominal_context(
+            semantic
+                .nominal_context()
+                .ok_or(ElaborationError::InvalidInput)?,
+        );
     let mut definitions = Vec::with_capacity(functions.len());
     let mut total_nodes = 0_usize;
     for (symbol, node) in functions {
@@ -194,7 +296,11 @@ pub fn elaborate_checked_module(
             return Err(ElaborationError::InvalidInput);
         }
     }
-    Ok(builder.finish(entry)?)
+    let mut admission = anvl_semantic::AdmissionBudget::new(
+        anvl_semantic::AdmissionLimits::new(limits.max_nodes, limits.max_nodes, limits.max_depth)
+            .ok_or(ElaborationError::InvalidInput)?,
+    );
+    Ok(builder.finish_with_admission_budget(entry, &mut admission)?)
 }
 
 fn preflight_function(
@@ -224,12 +330,20 @@ fn preflight_function(
     else {
         return Err(ElaborationError::Unsupported("function_type"));
     };
+    let supports_copy = |ty| supported_copy_type(ty, semantic, limits.max_nodes, limits.max_depth);
     if types.len() != parameters(node).len()
         || types.iter().any(|parameter| {
-            runtime_parameter_mode(parameter.mode).is_err() || !scalar(&parameter.ty)
+            runtime_parameter_mode(parameter.mode).is_err() || !supports_copy(&parameter.ty)
         })
-        || !scalar(result)
-        || effects.iter().any(|effect| *effect != Effect::Panic)
+        || !(supports_copy(result)
+            || matches!(
+                **result,
+                CanonicalType::Primitive(PrimitiveType::Text | PrimitiveType::Unit)
+            ))
+        || effects.iter().any(|effect| {
+            *effect != Effect::Panic
+                && !(*effect == Effect::Io && checked.trusted_log_stream().is_some())
+        })
     {
         return Err(ElaborationError::Unsupported("signature"));
     }
@@ -312,6 +426,54 @@ impl Lowerer<'_> {
                     continue;
                 }
                 if syntax_kind(&binding_node) == Some(SyntaxKind::AssignmentStatement) {
+                    if let Some((descriptor, bounds_panic)) =
+                        self.checked.lowering_facts().index_assignment_target(
+                            &source_expression_id(self.module_path, &binding_node),
+                        )
+                    {
+                        let target = binder(descriptor, self.semantic)?;
+                        if target.owner() != &self.owner {
+                            return Err(ElaborationError::InvalidInput);
+                        }
+                        let value = self.lower_expression(
+                            &child(&binding_node, SyntaxKind::Expression)
+                                .ok_or(ElaborationError::InvalidInput)?,
+                            depth + 1,
+                        )?;
+                        if !self.supports_copy(&value.ty) {
+                            return Err(ElaborationError::Unsupported("assignment_type"));
+                        }
+                        let place = child(&binding_node, SyntaxKind::Place)
+                            .ok_or(ElaborationError::InvalidInput)?;
+                        let index = self.lower_expression(
+                            &child(&place, SyntaxKind::Expression)
+                                .ok_or(ElaborationError::InvalidInput)?,
+                            depth + 1,
+                        )?;
+                        let mut effects = value
+                            .effects
+                            .iter()
+                            .chain(index.effects.iter())
+                            .copied()
+                            .collect::<Vec<_>>();
+                        if *bounds_panic {
+                            effects.push(Effect::Panic);
+                        }
+                        effects.sort();
+                        effects.dedup();
+                        let assignment = self.emit(
+                            CanonicalType::Primitive(PrimitiveType::Unit),
+                            effects.into_boxed_slice(),
+                            AccessTransition::Assign,
+                            SemanticOp::IndexWrite {
+                                binder: target,
+                                value: value.index,
+                                index: index.index,
+                            },
+                        )?;
+                        bindings.push((None, assignment));
+                        continue;
+                    }
                     let descriptor = self
                         .checked
                         .lowering_facts()
@@ -326,7 +488,7 @@ impl Lowerer<'_> {
                             .ok_or(ElaborationError::InvalidInput)?,
                         depth + 1,
                     )?;
-                    if !scalar(&value.ty) {
+                    if !self.supports_copy(&value.ty) {
                         return Err(ElaborationError::Unsupported("assignment_type"));
                     }
                     let assignment = self.emit(
@@ -376,10 +538,15 @@ impl Lowerer<'_> {
                 return Err(ElaborationError::Unsupported("block_item"));
             }
         }
-        let mut body = self.lower_expression(
-            &tail.ok_or(ElaborationError::Unsupported("empty_block"))?,
-            depth + 1,
-        )?;
+        let mut body = match tail {
+            Some(tail) => self.lower_expression(&tail, depth + 1)?,
+            None => self.emit(
+                CanonicalType::Primitive(PrimitiveType::Unit),
+                Box::new([]),
+                AccessTransition::None,
+                SemanticOp::Literal(RuntimeValue::Unit),
+            )?,
+        };
         for (binder, initializer) in bindings.into_iter().rev() {
             let effects = merge_effects(&initializer.effects, &body.effects);
             let ty = body.ty.clone();
@@ -390,7 +557,7 @@ impl Lowerer<'_> {
                         binder,
                         initializer: initializer.index,
                         body: body.index,
-                        affine: false,
+                        affine: initializer.ty == CanonicalType::Primitive(PrimitiveType::Text),
                     },
                 ),
                 None => (
@@ -417,22 +584,35 @@ impl Lowerer<'_> {
         let id = source_expression_id(self.module_path, node);
         let kind = syntax_kind(node).ok_or(ElaborationError::InvalidInput)?;
         match kind {
+            SyntaxKind::Block => self.lower_block(node, depth + 1),
+            SyntaxKind::TupleOrGroup if children(node, SyntaxKind::Expression).is_empty() => self
+                .emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::Literal(RuntimeValue::Unit),
+                ),
             SyntaxKind::IntegerLiteral => {
-                let CheckedScalarLiteral::U8(value) = self
+                let literal = self
                     .checked
                     .lowering_facts()
                     .literal(&id)
-                    .ok_or(ElaborationError::MissingFact("u8_literal"))?
-                else {
-                    return Err(ElaborationError::MissingFact("u8_literal"));
+                    .ok_or(ElaborationError::MissingFact("unsigned_literal"))?;
+                let (width, value) = match literal {
+                    CheckedScalarLiteral::U8(value) => (IntegerWidth::W8, u128::from(value)),
+                    CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
+                    CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
+                    CheckedScalarLiteral::Usize32(value) => {
+                        (IntegerWidth::Pointer32, u128::from(value))
+                    }
+                    CheckedScalarLiteral::Usize64(value) => {
+                        (IntegerWidth::Pointer64, u128::from(value))
+                    }
+                    _ => return Err(ElaborationError::MissingFact("unsigned_literal")),
                 };
                 self.emit_checked(
                     node,
                     AccessTransition::None,
-                    SemanticOp::Literal(RuntimeValue::Unsigned {
-                        width: IntegerWidth::W8,
-                        value: u128::from(value),
-                    }),
+                    SemanticOp::Literal(RuntimeValue::Unsigned { width, value }),
                 )
             }
             SyntaxKind::Literal if bool_token(node).is_some() => {
@@ -450,7 +630,69 @@ impl Lowerer<'_> {
                     SemanticOp::Literal(RuntimeValue::Bool(value)),
                 )
             }
-            SyntaxKind::PathPrimary => {
+            SyntaxKind::TextLiteral => {
+                let value = self
+                    .checked
+                    .lowering_facts()
+                    .text_literal(&id)
+                    .ok_or(ElaborationError::MissingFact("text_literal"))?;
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::Literal(RuntimeValue::Text(value.into())),
+                )
+            }
+            SyntaxKind::PathPrimary if child(node, SyntaxKind::RecordInitializer).is_some() => {
+                let ordinals = self
+                    .checked
+                    .lowering_facts()
+                    .record_fields(&id)
+                    .ok_or(ElaborationError::MissingFact("record_fields"))?
+                    .to_vec();
+                let ty = self
+                    .checked
+                    .expression(&id)
+                    .ok_or(ElaborationError::MissingFact("record_type"))?
+                    .ty();
+                let CanonicalType::Nominal { symbol, arguments } = ty else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                if !arguments.is_empty() {
+                    return Err(ElaborationError::Unsupported("generic_record"));
+                }
+                let definition = self
+                    .semantic
+                    .subject(symbol)
+                    .ok_or(ElaborationError::MissingFact("record_definition"))?
+                    .clone();
+                let initializer = child(node, SyntaxKind::RecordInitializer)
+                    .ok_or(ElaborationError::InvalidInput)?;
+                let fields = children(&initializer, SyntaxKind::FieldInit);
+                if fields.len() != ordinals.len() {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                let mut lowered = Vec::new();
+                for (field, ordinal) in fields.iter().zip(&ordinals) {
+                    let value = self.lower_expression(
+                        &child(field, SyntaxKind::Expression).unwrap_or_else(|| field.clone()),
+                        depth + 1,
+                    )?;
+                    if !self.supports_copy(&value.ty) {
+                        return Err(ElaborationError::Unsupported("record_field_type"));
+                    }
+                    lowered.push((*ordinal, value.index));
+                }
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::ConstructRecord {
+                        definition,
+                        field_count: ordinals.len() as u32,
+                        fields_in_evaluation_order: lowered.into_boxed_slice(),
+                    },
+                )
+            }
+            SyntaxKind::PathPrimary | SyntaxKind::FieldInit => {
                 let descriptor = self
                     .checked
                     .lowering_facts()
@@ -466,7 +708,11 @@ impl Lowerer<'_> {
                     SemanticOp::LocalRead { binder },
                 )
             }
-            SyntaxKind::Additive | SyntaxKind::Multiplicative => {
+            SyntaxKind::Additive
+            | SyntaxKind::Multiplicative
+            | SyntaxKind::Shift
+            | SyntaxKind::Equality
+            | SyntaxKind::Comparison => {
                 let operands = node.children().collect::<Vec<_>>();
                 let operators = binary_operators(node, kind)?;
                 if operators.is_empty() {
@@ -496,6 +742,209 @@ impl Lowerer<'_> {
                 }
                 Ok(current)
             }
+            SyntaxKind::LogicalAnd | SyntaxKind::LogicalOr => {
+                let operands = node.children().collect::<Vec<_>>();
+                if operands.len() == 1 {
+                    return self.lower_single(node, depth);
+                }
+                let (token_kind, spelling, operator) = if kind == SyntaxKind::LogicalAnd {
+                    (TokenKind::LogicalAnd, "&&", ShortCircuitOperator::And)
+                } else {
+                    (TokenKind::LogicalOr, "||", ShortCircuitOperator::Or)
+                };
+                let tokens = node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .filter(|token| !matches!(token.leaf_kind(), LeafKind::Trivia(_)))
+                    .collect::<Vec<_>>();
+                if operands.len() < 2
+                    || tokens.len() + 1 != operands.len()
+                    || !tokens
+                        .iter()
+                        .all(|token| token.leaf_kind() == LeafKind::Token(token_kind))
+                    || !self
+                        .checked
+                        .operators()
+                        .iter()
+                        .any(|op| op.expression() == id && op.symbol() == spelling)
+                {
+                    return Err(ElaborationError::MissingFact("typed_operator"));
+                }
+                let mut current = self.lower_expression(&operands[0], depth + 1)?;
+                for right in &operands[1..] {
+                    let right = self.lower_expression(right, depth + 1)?;
+                    // Constructing the RHS graph does not evaluate it. The existing
+                    // semantic operation owns laziness and SSA owns branch lowering.
+                    current = self.emit_checked(
+                        node,
+                        AccessTransition::None,
+                        SemanticOp::ShortCircuit {
+                            operator,
+                            left: current.index,
+                            right: right.index,
+                        },
+                    )?;
+                }
+                Ok(current)
+            }
+            SyntaxKind::Unary
+                if node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwTake)) =>
+            {
+                let tokens = node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+                    .collect::<Vec<_>>();
+                if tokens.len() != 1 {
+                    return Err(ElaborationError::Unsupported("take_shape"));
+                }
+                let descriptor = self
+                    .root_read(node)
+                    .ok_or(ElaborationError::Unsupported("take_place"))?;
+                let target = binder(descriptor, self.semantic)?;
+                let ty = self
+                    .checked
+                    .expression(&id)
+                    .ok_or(ElaborationError::MissingFact("take_type"))?
+                    .ty();
+                let operation = if *ty == CanonicalType::Primitive(PrimitiveType::Text) {
+                    SemanticOp::Move { binder: target }
+                } else if self.supports_copy(ty) {
+                    SemanticOp::LocalRead { binder: target }
+                } else {
+                    return Err(ElaborationError::Unsupported("take_type"));
+                };
+                let access = if matches!(operation, SemanticOp::Move { .. }) {
+                    AccessTransition::Take
+                } else {
+                    AccessTransition::Read
+                };
+                self.emit_checked(node, access, operation)
+            }
+            SyntaxKind::ArrayRepeatExpression => {
+                let ty = self
+                    .checked
+                    .expression(&id)
+                    .ok_or(ElaborationError::MissingFact("array_type"))?
+                    .ty();
+                if !self.supports_copy(ty) {
+                    return Err(ElaborationError::Unsupported("array_element_type"));
+                }
+                let CanonicalType::Array { length, .. } = ty else {
+                    return Err(ElaborationError::InvalidInput);
+                };
+                let length = *length;
+                let seed = self.lower_expression(
+                    &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+                    depth + 1,
+                )?;
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::ArrayRepeat {
+                        seed: seed.index,
+                        length,
+                    },
+                )
+            }
+            SyntaxKind::ArrayExpression => {
+                let ty = self
+                    .checked
+                    .expression(&id)
+                    .ok_or(ElaborationError::MissingFact("array_type"))?
+                    .ty();
+                if !self.supports_copy(ty) {
+                    return Err(ElaborationError::Unsupported("array_element_type"));
+                }
+                let elements = children(node, SyntaxKind::Expression)
+                    .iter()
+                    .map(|element| {
+                        self.lower_expression(element, depth + 1)
+                            .map(|value| value.index)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::Array(elements.into_boxed_slice()),
+                )
+            }
+            SyntaxKind::Postfix
+                if child(node, SyntaxKind::IndexSuffix).is_some()
+                    || child(node, SyntaxKind::FieldSuffix).is_some() =>
+            {
+                let parts = node.children().collect::<Vec<_>>();
+                if parts.len() < 2
+                    || parts[1..].iter().any(|part| {
+                        !matches!(
+                            syntax_kind(part),
+                            Some(SyntaxKind::IndexSuffix | SyntaxKind::FieldSuffix)
+                        )
+                    })
+                {
+                    return Err(ElaborationError::Unsupported("index_shape"));
+                }
+                let mut base = self.lower_expression(&parts[0], depth + 1)?;
+                for suffix in &parts[1..] {
+                    if syntax_kind(suffix) == Some(SyntaxKind::FieldSuffix) {
+                        let ordinal = self
+                            .checked
+                            .lowering_facts()
+                            .field_projection(&source_expression_id(self.module_path, suffix))
+                            .ok_or(ElaborationError::MissingFact("field_projection"))?;
+                        let CanonicalType::Nominal { symbol, arguments } = &base.ty else {
+                            return Err(ElaborationError::InvalidInput);
+                        };
+                        if !arguments.is_empty() {
+                            return Err(ElaborationError::Unsupported("generic_record"));
+                        }
+                        let context = self
+                            .semantic
+                            .nominal_context()
+                            .ok_or(ElaborationError::InvalidInput)?;
+                        let declaration = context
+                            .declaration(symbol)
+                            .ok_or(ElaborationError::MissingFact("record_definition"))?;
+                        let anvl_type::CheckedDeclarationShape::Record(fields) =
+                            declaration.shape()
+                        else {
+                            return Err(ElaborationError::InvalidInput);
+                        };
+                        let ty = fields
+                            .get(ordinal as usize)
+                            .ok_or(ElaborationError::InvalidInput)?
+                            .1
+                            .clone();
+                        base = self.emit(
+                            ty,
+                            base.effects,
+                            AccessTransition::None,
+                            SemanticOp::ProjectField {
+                                base: base.index,
+                                field_ordinal: ordinal,
+                            },
+                        )?;
+                        continue;
+                    }
+                    let index = self.lower_expression(
+                        &child(suffix, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    base = self.emit_checked(
+                        suffix,
+                        AccessTransition::None,
+                        SemanticOp::Index {
+                            base: base.index,
+                            index: index.index,
+                        },
+                    )?;
+                }
+                Ok(base)
+            }
             SyntaxKind::Postfix if child(node, SyntaxKind::CallSuffix).is_some() => {
                 let suffixes = node
                     .children()
@@ -510,12 +959,16 @@ impl Lowerer<'_> {
                     .lowering_facts()
                     .direct_call(&id)
                     .ok_or(ElaborationError::MissingFact("direct_call"))?;
-                let definition = *self
-                    .indexes
-                    .get(target)
+                let subject = self
+                    .semantic
+                    .subject(target)
                     .ok_or(ElaborationError::MissingFact("call_target"))?;
-                if self.semantic.subject(target).is_none() {
-                    return Err(ElaborationError::MissingFact("call_target"));
+                let operation = self
+                    .semantic
+                    .nominal_context()
+                    .and_then(|context| context.log_stream_operation(subject));
+                if operation != self.checked.external_function(target) {
+                    return Err(ElaborationError::InvalidInput);
                 }
                 let CanonicalType::Function { parameters, .. } = self
                     .checked
@@ -549,18 +1002,83 @@ impl Lowerer<'_> {
                         Ok::<_, ElaborationError>(CallArgument::new(value.index, mode, place))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
+                let call = if let Some(operation) = operation {
+                    if arguments
+                        .iter()
+                        .any(|arg| arg.mode() != RuntimeParameterMode::Read)
+                    {
+                        return Err(ElaborationError::InvalidInput);
+                    }
+                    SemanticOp::HostCall {
+                        capability: "log-stream-0.1".into(),
+                        operation: operation.name().into(),
+                        arguments: arguments.iter().map(CallArgument::value).collect(),
+                    }
+                } else {
+                    SemanticOp::Call {
+                        definition: *self
+                            .indexes
+                            .get(target)
+                            .ok_or(ElaborationError::MissingFact("call_target"))?,
+                        arguments: arguments.into_boxed_slice(),
+                    }
+                };
+                self.emit_checked(node, AccessTransition::None, call)
+            }
+            SyntaxKind::MatchExpression => {
+                let scrutinee = self.lower_expression(
+                    &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+                    depth + 1,
+                )?;
+                if !self.supports_copy(&scrutinee.ty) {
+                    return Err(ElaborationError::Unsupported("affine_match"));
+                }
+                let mut arms = Vec::new();
+                for arm in children(node, SyntaxKind::MatchArm) {
+                    let expressions = children(&arm, SyntaxKind::Expression);
+                    // Guard state/ownership joins need their own source qualification.
+                    if expressions.len() != 1 {
+                        return Err(ElaborationError::Unsupported("guarded_match"));
+                    }
+                    let pattern = self.lower_pattern(
+                        &child(&arm, SyntaxKind::Pattern).ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    let body = self.lower_expression(&expressions[0], depth + 1)?;
+                    arms.push(MatchArm::new(pattern, None, body.index));
+                }
                 self.emit_checked(
                     node,
                     AccessTransition::None,
-                    SemanticOp::Call {
-                        definition,
-                        arguments: arguments.into_boxed_slice(),
+                    SemanticOp::Match {
+                        scrutinee: scrutinee.index,
+                        arms: arms.into_boxed_slice(),
+                    },
+                )
+            }
+            SyntaxKind::WhileExpression => {
+                let condition = self.lower_expression(
+                    &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+                    depth + 1,
+                )?;
+                let body = self.lower_block(
+                    &child(node, SyntaxKind::Block).ok_or(ElaborationError::InvalidInput)?,
+                    depth + 1,
+                )?;
+                self.emit_checked(
+                    node,
+                    AccessTransition::None,
+                    SemanticOp::While {
+                        condition: condition.index,
+                        body: body.index,
                     },
                 )
             }
             SyntaxKind::IfExpression => {
                 let blocks = children(node, SyntaxKind::Block);
-                if blocks.len() != 2 || child(node, SyntaxKind::IfExpression).is_some() {
+                if !(1..=2).contains(&blocks.len())
+                    || child(node, SyntaxKind::IfExpression).is_some()
+                {
                     return Err(ElaborationError::Unsupported("if_shape"));
                 }
                 let condition = self.lower_expression(
@@ -568,7 +1086,16 @@ impl Lowerer<'_> {
                     depth + 1,
                 )?;
                 let then_node = self.lower_block(&blocks[0], depth + 1)?;
-                let else_node = self.lower_block(&blocks[1], depth + 1)?;
+                let else_node = if let Some(block) = blocks.get(1) {
+                    self.lower_block(block, depth + 1)?
+                } else {
+                    self.emit(
+                        CanonicalType::Primitive(PrimitiveType::Unit),
+                        Box::new([]),
+                        AccessTransition::None,
+                        SemanticOp::Literal(RuntimeValue::Unit),
+                    )?
+                };
                 self.emit_checked(
                     node,
                     AccessTransition::None,
@@ -580,21 +1107,17 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::Expression
-            | SyntaxKind::LogicalOr
-            | SyntaxKind::LogicalAnd
-            | SyntaxKind::Equality
-            | SyntaxKind::Comparison
             | SyntaxKind::BitOr
             | SyntaxKind::BitXor
             | SyntaxKind::BitAnd
-            | SyntaxKind::Shift
             | SyntaxKind::Unary
             | SyntaxKind::Postfix
             | SyntaxKind::Primary
             | SyntaxKind::Literal => self.lower_single(node, depth),
             SyntaxKind::TupleOrGroup => {
                 if node
-                    .tokens()
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
                     .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma))
                 {
                     return Err(ElaborationError::Unsupported("tuple"));
@@ -603,6 +1126,77 @@ impl Lowerer<'_> {
             }
             _ => Err(ElaborationError::Unsupported(kind.as_str())),
         }
+    }
+
+    fn lower_pattern(
+        &self,
+        node: &SyntaxNode,
+        depth: usize,
+    ) -> Result<CheckedPattern, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let fact = self
+            .checked
+            .lowering_facts()
+            .match_pattern(&source_expression_id(self.module_path, node));
+        // Transparent Pattern and its child may have the same source span/id.
+        // Inspect fields on the constructor node, not that wrapper.
+        if syntax_kind(node) == Some(SyntaxKind::Pattern)
+            && let Some(nested) = node.children().next()
+        {
+            return self.lower_pattern(&nested, depth + 1);
+        }
+        match fact.ok_or(ElaborationError::Unsupported("match_pattern"))? {
+            CheckedMatchPattern::Wildcard => Ok(CheckedPattern::Wildcard),
+            CheckedMatchPattern::Bind(descriptor) => {
+                let bound = binder(descriptor, self.semantic)?;
+                if bound.owner() != &self.owner {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                Ok(CheckedPattern::Bind(bound))
+            }
+            CheckedMatchPattern::Unit => Ok(CheckedPattern::Literal(RuntimeValue::Unit)),
+            CheckedMatchPattern::Tuple => Ok(CheckedPattern::Tuple(
+                children(node, SyntaxKind::Pattern)
+                    .iter()
+                    .map(|pattern| self.lower_pattern(pattern, depth + 1))
+                    .collect::<Result<_, _>>()?,
+            )),
+            CheckedMatchPattern::Variant {
+                symbol,
+                ordinal,
+                tuple_payload,
+            } => {
+                let definition = self
+                    .semantic
+                    .subject(symbol)
+                    .ok_or(ElaborationError::MissingFact("pattern_definition"))?
+                    .clone();
+                let mut fields = children(node, SyntaxKind::Pattern)
+                    .iter()
+                    .map(|pattern| self.lower_pattern(pattern, depth + 1))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let payload = if *tuple_payload {
+                    Some(Box::new(if fields.len() == 1 {
+                        fields.pop().ok_or(ElaborationError::InvalidInput)?
+                    } else {
+                        CheckedPattern::Tuple(fields.into_boxed_slice())
+                    }))
+                } else {
+                    None
+                };
+                Ok(CheckedPattern::Variant {
+                    definition,
+                    variant_ordinal: *ordinal,
+                    payload,
+                })
+            }
+        }
+    }
+
+    fn supports_copy(&self, ty: &CanonicalType) -> bool {
+        supported_copy_type(ty, self.semantic, self.max_nodes, self.max_depth)
     }
 
     fn lower_single(
@@ -790,12 +1384,28 @@ fn binary_operators(
             LeafKind::Token(token) => Some(match (kind, token) {
                 (SyntaxKind::Additive, TokenKind::Plus) => Ok((BinaryOperator::Add, "+")),
                 (SyntaxKind::Additive, TokenKind::Minus) => Ok((BinaryOperator::Subtract, "-")),
+                (SyntaxKind::Shift, TokenKind::ShiftLeft) => Ok((BinaryOperator::ShiftLeft, "<<")),
+                (SyntaxKind::Shift, TokenKind::ShiftRight) => {
+                    Ok((BinaryOperator::ShiftRight, ">>"))
+                }
                 (SyntaxKind::Multiplicative, TokenKind::Star) => {
                     Ok((BinaryOperator::Multiply, "*"))
                 }
                 (SyntaxKind::Multiplicative, TokenKind::Slash) => Ok((BinaryOperator::Divide, "/")),
                 (SyntaxKind::Multiplicative, TokenKind::Percent) => {
                     Ok((BinaryOperator::Remainder, "%"))
+                }
+                (SyntaxKind::Equality, TokenKind::EqualEqual) => Ok((BinaryOperator::Equal, "==")),
+                (SyntaxKind::Equality, TokenKind::BangEqual) => {
+                    Ok((BinaryOperator::NotEqual, "!="))
+                }
+                (SyntaxKind::Comparison, TokenKind::Less) => Ok((BinaryOperator::Less, "<")),
+                (SyntaxKind::Comparison, TokenKind::LessEqual) => {
+                    Ok((BinaryOperator::LessEqual, "<="))
+                }
+                (SyntaxKind::Comparison, TokenKind::Greater) => Ok((BinaryOperator::Greater, ">")),
+                (SyntaxKind::Comparison, TokenKind::GreaterEqual) => {
+                    Ok((BinaryOperator::GreaterEqual, ">="))
                 }
                 _ => Err(ElaborationError::Unsupported("operator")),
             }),
@@ -821,11 +1431,73 @@ fn binder(
     ))
 }
 
-fn scalar(ty: &CanonicalType) -> bool {
-    matches!(
-        ty,
-        CanonicalType::Primitive(PrimitiveType::U8 | PrimitiveType::Bool)
-    )
+fn supported_copy_type(
+    ty: &CanonicalType,
+    semantic: &BuildGraph,
+    max_nodes: usize,
+    max_depth: usize,
+) -> bool {
+    fn visit(
+        ty: &CanonicalType,
+        context: &anvl_semantic::CheckedNominalContext,
+        nodes: &mut usize,
+        depth: usize,
+    ) -> bool {
+        if *nodes == 0 || depth == 0 {
+            return false;
+        }
+        *nodes -= 1;
+        match ty {
+            CanonicalType::Primitive(
+                PrimitiveType::U8
+                | PrimitiveType::U32
+                | PrimitiveType::U64
+                | PrimitiveType::Usize
+                | PrimitiveType::Unit
+                | PrimitiveType::Bool,
+            ) => true,
+            CanonicalType::Array { element, .. } => visit(element, context, nodes, depth - 1),
+            CanonicalType::Nominal { symbol, arguments } if arguments.is_empty() => {
+                let Some(declaration) = context.declaration(symbol) else {
+                    return false;
+                };
+                if declaration.generic_arity() != 0 {
+                    return false;
+                }
+                use anvl_type::{
+                    CheckedDeclarationPayload as Payload, CheckedDeclarationShape as Shape,
+                };
+                match declaration.shape() {
+                    Shape::Record(fields) => fields
+                        .iter()
+                        .all(|(_, field)| visit(field, context, nodes, depth - 1)),
+                    Shape::Enum(variants) if context.is_log_stream_type(symbol) => {
+                        variants.iter().all(|(_, payload)| {
+                            // Only the four authenticated, fixed, nonrecursive library
+                            // enums enter this existing bounded Copy subset filter.
+                            match payload {
+                                Payload::Unit => true,
+                                Payload::Tuple(fields) => fields
+                                    .iter()
+                                    .all(|field| visit(field, context, nodes, depth - 1)),
+                                Payload::Record(fields) => fields
+                                    .iter()
+                                    .all(|(_, field)| visit(field, context, nodes, depth - 1)),
+                            }
+                        })
+                    }
+                    _ => false,
+                }
+            }
+            _ => false,
+        }
+    }
+    // Borrow checked declarations instead of expanding/cloning nominal shapes.
+    // This source-subset filter is bounded; checked admission still owns runtime fuel.
+    let mut nodes = max_nodes;
+    semantic
+        .nominal_context()
+        .is_some_and(|context| visit(ty, &context, &mut nodes, max_depth))
 }
 
 fn runtime_parameter_mode(mode: ParameterMode) -> Result<RuntimeParameterMode, ElaborationError> {

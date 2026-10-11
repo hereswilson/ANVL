@@ -1,0 +1,442 @@
+{
+  "id": "idris2",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Idris 2 tutorials and selected 0.8.0 generated APIs; backend snapshots need not coincide.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
+  "sources": [{"id":"D1","title":"Idris 2 base IOArray implementation","url":"https://www.idris-lang.org/Idris2/base/source/Data.IOArray.html","inspected":"Fixed maxSize allocation, checked access and explicit newArrayCopy allocation/copy semantics.","limits":"Generated base source reviewed without execution; backend primitive layout is not independently qualified."}],
+  "claims": [
+    {"ids":["F04.dynamic_array"],"support":"partial","note":"newArrayCopy allocates a separate array at least as large as the old one and copies entries; it does not resize the original or supply automatic vector growth/invalidation behavior.","sources":["D1"]},
+{"ids":["F32.repl"],"support":"tooling","note":"Interactive environment evaluates expressions and displays hole types/local contexts.","sources":["S1","S2"]},
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Definitions/WHERE/LET use lexical scope; recursive declarations require typed dependency ordering.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "partial",
+      "note": "Data.IORef mutates references; ordinary value definitions remain immutable.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Dependent datatypes/records and constructor patterns describe structured values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "Default covering checks reject missing cases; PARTIAL can opt out.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "standard_library",
+      "note": "List uses Nil/Cons head-tail constructors; dependent Vect is also inductive, not a contiguous array.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "Base IOArray has fixed maxSize and mutable indexed optional elements in IO; backend physical layout remains unqualified. This differs from inductive length-indexed Vect.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Fin n indices exclude out-of-range Vect access statically when trusted typing assumptions hold.",
+      "sources": [
+        "S1",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "SortedMap provides ordered lookup/merge with caller duplicate handling.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "standard_library",
+      "note": "File-buffer APIs handle bytes with caller size and partial-write obligations.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "FFI documents UTF-8 strings versus C encodings; full Unicode operations unqualified.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.big_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Int, Integer and Double are primitive numeric domains; backend details remain scoped.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Higher-order lexical functions interact with erased/linear/unrestricted quantities.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable",
+        "F17.linear_types"
+      ],
+      "support": "language",
+      "note": "Multiplicity one restricts consumption; erased zero and unrestricted uses differ.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "partial",
+      "note": "Lazy/Delay/Force suspend values within otherwise eager evaluation; cleanup behavior is separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "language",
+      "note": "Implicit arguments may be supplied explicitly by name.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors",
+        "F10.composition",
+        "F10.opaque_types",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Records and module exports can hide constructors/definitions; PUBLIC EXPORT reveals more.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F12.interfaces",
+        "F12.default_methods",
+        "F12.type_classes",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Interfaces supply constrained operations/defaults and selected implementations.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.value_parameters",
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Dependent types and inferred implicit arguments parameterize values/types.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability",
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Maybe/Either and typed IO error alternatives require explicit handling.",
+      "sources": [
+        "S1",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F17.dependent_types",
+        "F17.gadts",
+        "F17.type_level_functions",
+        "F17.proof_terms"
+      ],
+      "support": "language",
+      "note": "Value-indexed families and equality rewriting express term-level relationships.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F17.termination_checking",
+        "F24.formal_verification"
+      ],
+      "support": "partial",
+      "note": "Totality supports proofs under explicit assumptions; documented universe/implementation warnings limit trust.",
+      "sources": [
+        "S3",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Private/export/public export, namespaces and public imports have distinct visibility.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves",
+        "F19.alias_control",
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "Linear resource protocols constrain consumption; OS cleanup/foreign correctness is not automatic.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.reference_counting"
+      ],
+      "support": "partial",
+      "note": "Scheme/JS managed runtimes and experimental RefC use different memory systems.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.raw_pointers"
+      ],
+      "support": "language",
+      "note": "Foreign declarations trust types/effects and string ownership; callback double-free requires wrapper repair.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation",
+        "F24.effect_types"
+      ],
+      "support": "standard_library",
+      "note": "Control.App typed error lists/state constrain application effects, not all foreign behavior.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks"
+      ],
+      "support": "partial",
+      "note": "Linear concurrency offers fork/receiver/join patterns; cancellation and deadlines remain unqualified.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Concurrency APIs include mutexes/conditions/channels; some operations are Chez-only.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F22.atomics"
+      ],
+      "support": "partial",
+      "note": "IORef modify is not atomic; consistency requires coordinated lock usage.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation",
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Type-level computation and Elab quotation/checking/declarations occur during elaboration.",
+      "sources": [
+        "S1",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F28.build_authority"
+      ],
+      "support": "partial",
+      "note": "Elaborator file access exists; checked terms do not imply sandboxed compile-time authority.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F29.typed_holes"
+      ],
+      "support": "language",
+      "note": "Holes retain expected type and local binding context.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Elab reflects compile-time goals/types; no universal runtime object reflection claim.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "HasIO file operations expose typed errors and partial byte counts.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "ipkg/Pack installation resolves versions with local-first lookup and executable hooks.",
+      "sources": [
+        "S7",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server",
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "IDE/Elab queries expose types/goals; full protocol/version stability unqualified.",
+      "sources": [
+        "S16",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.embedding"
+      ],
+      "support": "partial",
+      "note": "Scheme/JS and experimental RefC routes differ; RefC shared-library deployment is scoped.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    }
+  ]
+}

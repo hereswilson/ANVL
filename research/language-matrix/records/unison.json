@@ -1,0 +1,412 @@
+{
+  "id": "unison",
+  "name": "Unison",
+  "version_scope": "Official rolling language/tooling docs inspected 2026-10-03; release 1.1.1 notes plus separately pinned development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f. The 2022 JIT article is retained as historical rationale, not current native-backend qualification.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "The big idea",
+      "url": "https://www.unison-lang.org/docs/the-big-idea/",
+      "inspected": "Content-addressed definitions, dependency hashing, names, coexistence and code movement.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Abilities and handlers",
+      "url": "https://www.unison-lang.org/docs/language-reference/abilities-and-ability-handlers/",
+      "inspected": "Ability inclusion rule, inference, top-level purity, handlers and resumptions.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Unique types",
+      "url": "https://www.unison-lang.org/docs/language-reference/unique-types/",
+      "inspected": "Structural identity and domain-confusion example; generated unique identity.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Syntax at a glance",
+      "url": "https://www.unison-lang.org/docs/at-a-glance/",
+      "inspected": "Core forms, records, Text/Pattern, IO, Remote fork/await and STM examples.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "General FAQ",
+      "url": "https://www.unison-lang.org/docs/usage-topics/general-faqs/",
+      "inspected": "Type classes, strictness, developing FFI, distributed security questions, update propagation and runtime FAQ.",
+      "limits": "Rolling FAQ includes plans and historical descriptions; not proof all planned security/runtime capabilities ship."
+    },
+    {
+      "id": "S6",
+      "title": "Updating code",
+      "url": "https://www.unison-lang.org/docs/usage-topics/workflow-how-tos/update-code/",
+      "inspected": "Temporary repair branches, transitive impacted terms, deletions, library upgrade workflow.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "MCP setup",
+      "url": "https://www.unison-lang.org/docs/usage-topics/mcp-setup/",
+      "inspected": "Tool surface for definition/dependency/type search, typechecking and project context; process isolation recommendations.",
+      "limits": "Tool availability is documented, not an evaluated AI productivity or security guarantee."
+    },
+    {
+      "id": "S8",
+      "title": "Common collections",
+      "url": "https://www.unison-lang.org/docs/fundamentals/values-and-functions/common-collection-types/",
+      "inspected": "Homogeneous eager lists, Map and Set constructors and operations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Functions",
+      "url": "https://www.unison-lang.org/docs/fundamentals/values-and-functions/functions/",
+      "inspected": "Currying, lexical blocks, lambdas, higher-order functions and unused-expression checking.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S10",
+      "title": "JIT early progress report",
+      "url": "https://www.unison-lang.org/blog/jit-announce/",
+      "inspected": "2022 rationale: GHC runtime, ANF, native-code target requirements, delimited continuations and Chez prototype.",
+      "limits": "Historical implementation explanation, not current JIT completion or reproduced speed comparison."
+    },
+    {
+      "id": "S11",
+      "title": "Running Unison programs: portable bytecode packaging",
+      "url": "https://www.unison-lang.org/docs/usage-topics/running-programs/",
+      "inspected": "run main signatures, IO/Exception handling and command-line arguments; compile emits .uc dependency-inclusive bytecode consumed by ucm run.compiled.",
+      "limits": "Current documentation, not a claim that portable bytecode is native machine code or tested on all platforms."
+    },
+    {
+      "id": "S12",
+      "title": "Unison dynamic FFI implementation",
+      "url": "https://github.com/unisonweb/unison/blob/a1652e3ada28924cb9e75ff1d62408ee8df6b78f/unison-runtime/src/Unison/Runtime/Foreign/Dynamic.hs",
+      "inspected": "Selected FFType encodings, CSpec ForeignPtr lifetimes, prepareSpec fixed/variadic libffi calls and callForeign lifetime retention.",
+      "limits": "Pinned development source, not universal FFI ABI/callback correctness or a release compatibility guarantee."
+    },
+    {
+      "id": "S13",
+      "title": "Unison foreign runtime function implementations",
+      "url": "https://github.com/unisonweb/unison/blob/a1652e3ada28924cb9e75ff1d62408ee8df6b78f/unison-runtime/src/Unison/Runtime/Foreign/Function.hs",
+      "inspected": "Selected filesystem/socket close operations, killThread mapping, MVar/TVar/STM, bound-checked arrays/byte arrays, crypto imports and foreign-memory helpers.",
+      "limits": "Selected function bodies, not every builtin or full standard library audit; no executable security claim."
+    },
+    {
+      "id": "S14",
+      "title": "Unison runtime value/stack representations",
+      "url": "https://github.com/unisonweb/unison/blob/a1652e3ada28924cb9e75ff1d62408ee8df6b78f/unison-runtime/src/Unison/Runtime/Stack.hs",
+      "inspected": "Selected tagged boxed/unboxed values, data closures, captured continuations, managed arrays, host IORef references, and Keep constructor retaining values from GC.",
+      "limits": "GHC-hosted representation and retention evidence; collector latency and cyclic workload behavior not benchmarked."
+    },
+    {
+      "id": "S15",
+      "title": "Unison machine threading and exception boundaries",
+      "url": "https://github.com/unisonweb/unison/blob/a1652e3ada28924cb9e75ff1d62408ee8df6b78f/unison-runtime/src/Unison/Runtime/Machine.hs",
+      "inspected": "Selected Fork/Atomically/TryForce sandbox checks, asynchronous exception conversion, forkEval with forkFinally and thread tracking, profiler cleanup with finally.",
+      "limits": "Internal lifetime handling is not evidence of a universal application structured-concurrency guarantee."
+    },
+    {
+      "id": "S16",
+      "title": "Unison Wordle file reader: bracketed cleanup",
+      "url": "https://www.unison-lang.org/docs/labs/wordle/docs/game-loop/",
+      "inspected": "The basic.readFile implementation acquires a handle and calls bracket with Handle.close around chunked reads and UTF-8 conversion.",
+      "limits": "Tutorial usage establishes a library cleanup idiom; linked Share definition was inaccessible, so masking/async failure semantics are not asserted."
+    },
+    {
+      "id": "S17",
+      "title": "Unison Share projects, visibility and library conventions",
+      "url": "https://www.unison-lang.org/docs/tooling/unison-share/",
+      "inspected": "Primary documentation on project privacy defaults, contributor branches, release/library conventions and namespaces as name mappings.",
+      "limits": "Host access control is not source-language private constructor or abstract-type enforcement."
+    },
+    {
+      "id": "S18",
+      "title": "Unison release 1.1.1 changes",
+      "url": "https://github.com/unisonweb/unison/releases",
+      "inspected": "Release 1.1.1 entries for FFI null pointers, Integer/Natural serialization and sandboxed tests; distinguishes implementation updates from older FAQ roadmap statements.",
+      "limits": "Release-specific notes, not evidence that all trunk FFI additions belong to that release."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lexical definitions, arithmetic, conditional expressions and functions.",
+      "sources": [
+        "S4",
+        "S9"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursion/tail calls and folds provide iteration; no imperative-loop inventory claimed.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Parameterized variants, records, tuples and constructor/guard matching.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Eager List/Map/Set plus runtime-backed mutable/immutable arrays and byte arrays with selected bounds checks; complete slice/alias invariants remain unqualified.",
+      "sources": [
+        "S8",
+        "S13"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Text, Bytes, UTF-8 file APIs and Pattern text matching; full normalization/binary codec policies uninspected.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Nat arithmetic and explicit Int conversion examples; precision/overflow/vector semantics not established.",
+      "sources": [
+        "S6",
+        "S9"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Lexically scoped lambdas, currying and higher-order functions.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Explicit delayed computations and map/filter/fold; ordinary lists remain eager.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Currying, application pipelines and tuple arguments; named/default/variadic forms not established.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Algebraic constructors and record composition; visibility-enforced representation hiding not established.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Record accessor/update helpers generated; not a class-method system.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Ability- or record-passed interfaces possible; automatic Haskell-style type-class resolution not provided by inspected FAQ.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Handlers supply runtime-selected interpretations; general plugin ABI not established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the inheritance/delegation family in the inspected scope.",
+      "sources": []
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parametric data/functions and ability polymorphism with inference.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Structural/unique identity and Optional variants; not arbitrary structural subtyping.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the advanced type relations family in the inspected scope.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Namespaces map names to hashed definitions; projects/branches and private Share hosting organize and restrict distribution. This does not establish source-level private constructors or opaque module seals.",
+      "sources": [
+        "S1",
+        "S6",
+        "S17"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Immutable values support sharing; linear borrow checking not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "The base bracket idiom acquires a handle, runs work and closes it; runtime forkFinally/finally also clean internal bookkeeping. Full masking, cancellation and failing-release semantics remain unverified.",
+      "sources": [
+        "S16",
+        "S15"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Pinned GHC runtime uses managed boxed closures/arrays, references and captured continuations, with explicit Keep retention. Shared/cyclic representation is supported in design; GC timing and resource release are not language guarantees.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Pinned runtime implements libffi dynamic calls with typed C signatures, fixed/variadic preparation and retained ForeignPtr metadata. FFI exists, but pointer lifetime, callback/ABI portability and freestanding operation are separate qualifications.",
+      "sources": [
+        "S12",
+        "S18"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exception abilities/handlers and Optional/Either data.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Type-level ability requirements constrain effect availability; not OS authorization or resource bounds.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Remote fork/await and runtime local Fork are accompanied by killThread-based cancellation and forkFinally bookkeeping. These do not establish universal scoped-task cancellation or cleanup guarantees.",
+      "sources": [
+        "S4",
+        "S13",
+        "S15"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "MVar and STM/TVar operations are backed by host concurrency primitives; unsafe internal STM bridging is implementation machinery, not a user guarantee that arbitrary side effects are transactional.",
+      "sources": [
+        "S4",
+        "S13",
+        "S15"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Remote computation and dependency transfer; general supervisor/restart/hot-upgrade guarantees not established.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Generated record operations and structured code management; macro system not established.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Type/term links and code metadata; broad reflective mutation not claimed.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Selected builtins cover files, sockets, processes, clocks, TLS and cryptographic operations; broad integration is implemented, not merely planned. Database drivers and full protocol/security properties are outside this review.",
+      "sources": [
+        "S4",
+        "S13"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "UCM/Share support dependency namespaces, releases, contributor branches, coexistence and guided upgrades; project privacy is a hosting policy distinct from package semantic correctness.",
+      "sources": [
+        "S1",
+        "S6",
+        "S17"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "UCM watches, type feedback, editor/LSP and dependency-aware repair.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "compile emits dependency-inclusive .uc bytecode run by UCM. Content-addressed distribution is distinct from machine-code compilation; the 2022 Chez/JIT work is historical and does not prove current native-target parity.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    "F34": {
+      "support": "tooling",
+      "note": "Structured code/dependency identity and MCP inspection/typecheck tools; no measured AI superiority.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    }
+  },
+  "review": {
+    "design": "Content-addressed typed definitions separate identity from names; structural versus unique data types make domain identity explicit. Abilities expose effect requirements and resumptions. This is a coherent alternative to text-first build systems, not merely a package hash bolted onto one. [S1][S2][S3]",
+    "implementation": "UCM stores immutable content-addressed definitions and repairs dependency changes. Current pinned runtime inspection adds concrete tagged boxed/unboxed closures, captured continuations, managed arrays, libffi call metadata retention, and local thread bookkeeping with forkFinally; portable deployment documentation specifies .uc bytecode run by UCM. The older ANF/JIT account is historical rationale rather than a current backend-status claim. [S1,S6,S10,S11,S12,S14,S15]",
+    "strengths": "Dependency-aware repair and coexisting versions are useful migration mechanisms. Explicit handler boundaries, eager collections, currying and type-aware MCP queries provide relatively small, composable programmer/agent surfaces. [S2][S7][S8][S9] Bracketed resource use, portable dependency-inclusive bytecode and typed dynamic FFI provide practical mechanisms alongside code identity; release notes show FFI is no longer merely the older FAQ's future plan. [S11,S12,S16,S18]",
+    "tradeoffs": "Content-addressed code changes repository/tool expectations; effect availability and immutable hashes are not resource authorization. FFI reintroduces host ABI and lifetime obligations: call metadata must outlive each call, and typed preparation cannot establish that a foreign implementation matches its declared signature. Hosting privacy is separate from language abstraction. [S1,S2,S5,S12,S17]",
+    "boundary": "Two structural four-constructor types can identify directions with card suits; unique identity prevents that confusion. Separately, replacing a function with a same-typed wrong answer remains type-compatible: update propagation cannot prove application correctness. [S3][S6] A wrong C signature can violate the foreign-call contract despite a valid Unison function type; a private Share project does not itself make a record constructor opaque to code already holding its definition. A .uc file is not a standalone native binary. [S11,S12,S17]",
+    "alternatives": "Compare ordinary source/lockfile plus dependency graph and explicit migration patches before adopting semantic identity. Compare typed capability records with handlers where resumption power is unnecessary. These are ANVL alternatives, not claims of equivalent Unison behavior. [S1][S2]",
+    "anvl_action": "B8/B9 own F18/F31/F34: preserve ANVL accepted identity rules while testing source-bound evidence keys and guided repair. B6 owns effect comparison. Hash integrity must remain distinct from publisher authorization and runtime configuration. No codebase-storage redesign is approved. [S1][S6] Keep B5/B7/B10 resource lifetime, explicit FFI signatures and portable-artifact requirements separate from B8/B9 semantic identity; benchmark neither bytecode nor native backends by label alone.",
+    "experiment": "Pending independent trial: freeze rename-only, changed dependency, same-type behavior change, incompatible schema, coexistence and revoked-permission cases. Compare text/lockfile baseline with structured identities; judge outputs with separately written application oracles and authority checks, counting stale acceptance and repair effort. Earlier finite ANVL identity trials are inherited, not a UCM benchmark. [S3][S6] Add interrupted bracketed IO, failing cleanup, wrong FFI signatures in an isolated harness, stale library visibility assumptions and bytecode-runtime version mismatches; lifetime/authority escapes or silently accepted stale results falsify transfer. These are proposed tests, not executed here.",
+    "ai_native": "MCP provides actual structured query/typecheck tools, not just marketing. Test relevance/token/repair gains on isolated tasks while preserving approval boundaries and including wrong-but-well-typed changes; a model's successful tool invocation is not correctness. [S7]",
+    "open_questions": "The scoped documentary review now includes current pinned runtime/FFI/threading and deployment/hosting sources. Remaining qualifications: exact cancellation/masking behavior of the inaccessible bracket implementation, application-level structured lifetimes, source-level opacity (not inferred from hosting ACLs), full numeric overflow policy and native-backend parity. Selected FFI/GC evidence is not a whole-runtime security or performance audit; no new runtime or MCP runs occurred."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

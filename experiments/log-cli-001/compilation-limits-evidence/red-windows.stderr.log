@@ -1,0 +1,15 @@
+
+thread 'default_wrappers_still_reject_whole_kernel_and_explicit_profile_compiles_it' (18156) panicked at crates\anvl-elaborate\tests\compilation_limits.rs:64:125:
+called `Result::unwrap()` on an `Err` value: Source("LimitExceeded(ProvenanceRecords)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'exact_semantic_boundaries_and_one_below_are_distinct' (35068) panicked at crates\anvl-elaborate\tests\compilation_limits.rs:51:9:
+assertion `left == right` failed
+  left: None
+ right: Some("LimitExceeded(Nodes)")
+
+thread 'explicit_semantic_limits_are_enforced_before_admission_or_execution' (42252) panicked at crates\anvl-elaborate\tests\compilation_limits.rs:28:9:
+assertion `left == right` failed
+  left: None
+ right: Some("LimitExceeded(ProvenanceRecords)")
+

@@ -1,0 +1,10 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-56a9199d70d0f809.exe)
+
+running 2 tests
+test scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence ... ok
+test scalar::tests::unsupported_primitive_and_internal_types_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+

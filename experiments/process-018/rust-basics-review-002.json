@@ -1,0 +1,1550 @@
+{
+  "id": "rust-basics-review-002",
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "status": "frozen_for_separate_agent_cross_review",
+  "writer": "/root/campaign_rust_basics",
+  "designated_reviewer": "/root; separate-agent cross-review, not independent external expertise",
+  "first_observed_clock_utc": "2026-10-03T14:49:03Z",
+  "receipt_prepared_at_utc": "2026-10-03T15:00:03Z",
+  "elapsed_observed_seconds": 660,
+  "time_basis": "First clock after initial local-file reading through receipt preparation; excludes initial unmeasured setup, final receipt parsing and later peer review. Not a model-token timing estimate.",
+  "scope": {
+    "language": "rust",
+    "families": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "frozen_questions": 68,
+    "work": "Source-coherent review of all inherited and missing questions in this bounded packet. All 68 revisited; 66 classifications and 2 investigated unknowns. Not Rust conformance, execution, whole-language, campaign completion or ANVL semantic approval.",
+    "owned_files": [
+      "research/language-matrix/details/rust.json",
+      "experiments/process-018/rust-basics-review-002.json"
+    ],
+    "excluded": "No source-code changes, probes, compiler/verifier execution, package installation, generated views, commits, pushes or full-repository validation. Nonpacket claims are semantically unchanged."
+  },
+  "versions": {
+    "stable_docs": "Live std pages identify 1.99.0 (b940084d7 2026-09-28); rolling Reference inspected 2026-10-03. No local rustc binary qualified.",
+    "edition": "Edition-2024 let-chain and pattern-binding-mode differences stated explicitly. Other claims do not imply edition-independent parsing for those constructs.",
+    "nightly": "explicit_tail_calls/become is experimental; tracking issue #112788, RFC PR #3407 not accepted. No nightly version, target ABI or execution qualified. partial_sort_unstable, partition_in_place, sort_floats and LinkedList cursor APIs are not promoted to stable.",
+    "external_providers": [
+      {
+        "name": "ndarray",
+        "displayed_version": "0.17.2",
+        "role": "Dynamic-dimensional alternative; nested fixed arrays remain the language answer."
+      },
+      {
+        "name": "intrusive-collections",
+        "displayed_version": "0.10.3",
+        "role": "Named embedded-Link/adapters construction."
+      },
+      {
+        "name": "im",
+        "displayed_version": "15.1.0",
+        "role": "Persistent Vector construction."
+      },
+      {
+        "name": "itertools",
+        "displayed_version": "0.15.0",
+        "role": "Eager sorted iterator construction; use_alloc/default-feature scope."
+      },
+      {
+        "name": "Verus",
+        "displayed_version": null,
+        "role": "Rolling guide documents verified Rust-subset loop annotations; no release/toolchain or proof run qualified."
+      }
+    ],
+    "source_stability": "Live aliases are not immutable snapshots. No remote source-content hashes obtained. Displayed versions and local owner hashes identify this evidence packet, not reproducible remote fetches."
+  },
+  "counts": {
+    "before": {
+      "questions": 68,
+      "classified": 45,
+      "explicit_unknown": 0,
+      "missing": 23,
+      "support": {
+        "language": 28,
+        "standard_library": 14,
+        "constructible": 1,
+        "absent": 2
+      }
+    },
+    "after": {
+      "questions": 68,
+      "classified": 66,
+      "explicit_unknown": 2,
+      "missing": 0,
+      "support": {
+        "language": 38,
+        "standard_library": 19,
+        "constructible": 2,
+        "absent": 2,
+        "partial": 1,
+        "tooling": 1,
+        "third_party": 3,
+        "unknown": 2
+      }
+    },
+    "inherited": {
+      "revalidated": 45,
+      "support_retained": 44,
+      "support_corrected": 1,
+      "exact_note_and_source_lists_unchanged": 3,
+      "support_retained_with_scope_or_evidence_refined": 41
+    },
+    "new": {
+      "classified": 21,
+      "investigated_unknown": 2
+    },
+    "by_family": [
+      {
+        "id": "F01",
+        "questions": 14,
+        "before_classified": 9,
+        "after_classified": 13,
+        "unknown": 1
+      },
+      {
+        "id": "F02",
+        "questions": 14,
+        "before_classified": 11,
+        "after_classified": 14,
+        "unknown": 0
+      },
+      {
+        "id": "F03",
+        "questions": 12,
+        "before_classified": 8,
+        "after_classified": 11,
+        "unknown": 1
+      },
+      {
+        "id": "F04",
+        "questions": 28,
+        "before_classified": 17,
+        "after_classified": 28,
+        "unknown": 0
+      }
+    ],
+    "other_rust_cells": "64 inherited explicit claims outside F01-F04 preserved exactly when expanded by ID; neither revalidated nor counted as newly reviewed. Full Rust explicit claims after: 132."
+  },
+  "reviewed": [
+    {
+      "id": "F01.mutable_binding",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D2",
+        "D8",
+        "D11"
+      ]
+    },
+    {
+      "id": "F01.immutable_binding",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D2",
+        "D8",
+        "D11"
+      ]
+    },
+    {
+      "id": "F01.lexical_scope",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D2",
+        "D9"
+      ]
+    },
+    {
+      "id": "F01.shadowing",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D2",
+        "D9"
+      ]
+    },
+    {
+      "id": "F01.dynamic_scope",
+      "before": "missing",
+      "after": "unknown",
+      "disposition": "newly_investigated_unknown",
+      "sources": [
+        "D9",
+        "D33"
+      ]
+    },
+    {
+      "id": "F01.definite_initialization",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D2",
+        "D8"
+      ]
+    },
+    {
+      "id": "F01.constants",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "id": "F01.conditionals",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "id": "F01.short_circuit",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "id": "F01.direct_functions",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_revalidated_unchanged",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "id": "F01.early_return",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_revalidated_unchanged",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "id": "F01.recursion",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "id": "F01.assignment_expression",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "id": "F01.evaluation_order",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D11",
+        "D12"
+      ]
+    },
+    {
+      "id": "F02.while",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.for_each",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.infinite_loop",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.break",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.continue",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.labeled_exit",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.nested_loops",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.for_counted",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10",
+        "D35"
+      ]
+    },
+    {
+      "id": "F02.loop_value",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.do_while",
+      "before": "absent",
+      "after": "constructible",
+      "disposition": "inherited_support_corrected",
+      "sources": [
+        "D13",
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.loop_else",
+      "before": "absent",
+      "after": "absent",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "id": "F02.tail_calls",
+      "before": "missing",
+      "after": "partial",
+      "disposition": "newly_classified",
+      "sources": [
+        "D14",
+        "D15"
+      ]
+    },
+    {
+      "id": "F02.loop_contracts",
+      "before": "missing",
+      "after": "tooling",
+      "disposition": "newly_classified",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "id": "F02.goto",
+      "before": "missing",
+      "after": "absent",
+      "disposition": "newly_classified",
+      "sources": [
+        "D12",
+        "D2",
+        "S10"
+      ]
+    },
+    {
+      "id": "F03.records",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D17"
+      ]
+    },
+    {
+      "id": "F03.tuples",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D19"
+      ]
+    },
+    {
+      "id": "F03.variants",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "id": "F03.enums",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "id": "F03.destructuring",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S15",
+        "D2"
+      ]
+    },
+    {
+      "id": "F03.pattern_matching",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S15",
+        "D20"
+      ]
+    },
+    {
+      "id": "F03.exhaustiveness",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "id": "F03.pattern_guards",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D20"
+      ]
+    },
+    {
+      "id": "F03.recursive_data",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "id": "F03.record_update",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D22"
+      ]
+    },
+    {
+      "id": "F03.or_patterns",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "id": "F03.view_patterns",
+      "before": "missing",
+      "after": "unknown",
+      "disposition": "newly_investigated_unknown",
+      "sources": [
+        "S15",
+        "D20"
+      ]
+    },
+    {
+      "id": "F04.fixed_array",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "id": "F04.dynamic_array",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D3",
+        "D26"
+      ]
+    },
+    {
+      "id": "F04.slice",
+      "before": "language",
+      "after": "language",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D25"
+      ]
+    },
+    {
+      "id": "F04.multidimensional_array",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D23",
+        "D24",
+        "D28"
+      ]
+    },
+    {
+      "id": "F04.singly_linked_list",
+      "before": "constructible",
+      "after": "constructible",
+      "disposition": "inherited_revalidated_unchanged",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "id": "F04.doubly_linked_list",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "id": "F04.intrusive_list",
+      "before": "missing",
+      "after": "third_party",
+      "disposition": "newly_classified",
+      "sources": [
+        "D29"
+      ]
+    },
+    {
+      "id": "F04.persistent_sequence",
+      "before": "missing",
+      "after": "third_party",
+      "disposition": "newly_classified",
+      "sources": [
+        "D30",
+        "D31"
+      ]
+    },
+    {
+      "id": "F04.hash_map",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "id": "F04.ordered_map",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "id": "F04.set",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D36",
+        "D37"
+      ]
+    },
+    {
+      "id": "F04.deque",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "id": "F04.priority_queue",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "id": "F04.bounds_checking",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D23",
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.iterator_invalidation",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D3",
+        "D11",
+        "D26"
+      ]
+    },
+    {
+      "id": "F04.array_repetition",
+      "before": "missing",
+      "after": "language",
+      "disposition": "newly_classified",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "id": "F04.sort_in_place",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.unstable_sort",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.sort_copy",
+      "before": "missing",
+      "after": "third_party",
+      "disposition": "newly_classified",
+      "sources": [
+        "D32",
+        "D27"
+      ]
+    },
+    {
+      "id": "F04.stable_sort",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.sort_comparator",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.sort_key",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.linear_search",
+      "before": "missing",
+      "after": "standard_library",
+      "disposition": "newly_classified",
+      "sources": [
+        "D27"
+      ]
+    },
+    {
+      "id": "F04.binary_search",
+      "before": "standard_library",
+      "after": "standard_library",
+      "disposition": "inherited_support_retained_scope_or_evidence_refined",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.search_boundaries",
+      "before": "missing",
+      "after": "standard_library",
+      "disposition": "newly_classified",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.partition",
+      "before": "missing",
+      "after": "standard_library",
+      "disposition": "newly_classified",
+      "sources": [
+        "D27",
+        "D34"
+      ]
+    },
+    {
+      "id": "F04.selection",
+      "before": "missing",
+      "after": "standard_library",
+      "disposition": "newly_classified",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "id": "F04.deduplication",
+      "before": "missing",
+      "after": "standard_library",
+      "disposition": "newly_classified",
+      "sources": [
+        "D26"
+      ]
+    }
+  ],
+  "inherited_corrections": [
+    {
+      "id": "F02.do_while",
+      "before": "absent",
+      "after": "constructible",
+      "basis": [
+        "D13",
+        "S10"
+      ],
+      "explanation": "The frozen question asks whether a body can run before testing continuation, not whether do-while is a keyword. The official worked loop performs body work and then conditional break. A naive bottom-test rewrite is not control-flow equivalent when continue skips the test. Preserve break/continue paths explicitly; no Turing-completeness inference.",
+      "separate_evidence": "Parent reports a separately executed JS/Python control-flow-probe-002 comparison distinguishing bottom-test and first-flag/top-test rewrites. This worker did not run or validate that probe; its eventual plan/results own execution authority."
+    },
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.definite_initialization"
+      ],
+      "change": "Clarified rebinding versus referent mutation, forbidden shadow targets, nested-item scope exclusion and every-reachable-path initialization. Categories retained.",
+      "sources": [
+        "D2",
+        "D8",
+        "D9",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F03.destructuring",
+        "F03.or_patterns"
+      ],
+      "change": "Scoped 2024-specific rules, let-else divergence, match binding modes and equal binding types/modes across alternatives; no implicit coercion across incompatible or-patterns.",
+      "sources": [
+        "D5",
+        "D2",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.variants",
+        "F03.enums",
+        "F03.pattern_matching"
+      ],
+      "change": "Added nominal/default-layout, payload/discriminant and value/place distinctions, without borrowing claims from other type families.",
+      "sources": [
+        "D17",
+        "D18",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.slice",
+        "F04.set",
+        "F04.iterator_invalidation"
+      ],
+      "change": "Added capacity/growth non-guarantee, raw-pointer invalidation, owning Box slice distinction, equality/hash/order obligations and live-safe-borrow restrictions.",
+      "sources": [
+        "D3",
+        "D25",
+        "D26",
+        "D36",
+        "D37",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort",
+        "F04.stable_sort",
+        "F04.sort_comparator",
+        "F04.sort_key",
+        "F04.binary_search"
+      ],
+      "change": "Separated no-allocation, stability, comparator validity, panic preservation, cached-key evaluation order, duplicate matches and sorted-input preconditions; stable API availability is not stable tie ordering.",
+      "sources": [
+        "D7"
+      ]
+    }
+  ],
+  "evidence": {
+    "source_id_resolution": {
+      "S": "research/language-matrix/records/rust.json",
+      "D": "research/language-matrix/details/rust.json"
+    },
+    "reinspected_source_count": 39,
+    "new_source_count": 30,
+    "new_source_ids": "D8-D37; no preexisting ID reassigned",
+    "existing_expanded_source": "D7 retained same URL/identity, widened inspected sections and limits",
+    "existing_record_sources": [
+      {
+        "id": "S10",
+        "url": "https://doc.rust-lang.org/reference/expressions/loop-expr.html",
+        "inspected": "Loop-expression grammar, while/for desugarings, IntoIterator, labels, nested exits, continue and break values; complete stable grammar is the evidence boundary for absent exhaustion-else and arbitrary goto."
+      },
+      {
+        "id": "S15",
+        "url": "https://doc.rust-lang.org/reference/patterns.html",
+        "inspected": "Full pattern-form grammar, refutability, binding modes and edition-2024 restrictions, constant-pattern constraints and or-pattern binding/type/mode equality. Not an ecosystem-wide absence proof for view patterns."
+      }
+    ],
+    "detail_sources": [
+      {
+        "id": "D7",
+        "action": "existing_identity_expanded",
+        "inspected": "std 1.99.0 (b940084d7 2026-09-28): sort/by/key/cached_key, unstable variants, binary_search, partition_point, select_nth_unstable, get/get_unchecked; current implementation and panic sections.",
+        "limits": "Stable runtime APIs only; const stability is separate. partial_sort_unstable and sort_floats are nightly. No execution or measured complexity."
+      },
+      {
+        "id": "D4",
+        "action": "existing_identity_reinspected",
+        "inspected": "Named function calls, parameters, return types, tail expressions and explicit return.",
+        "limits": "Targeted documentary review; no new execution."
+      },
+      {
+        "id": "D5",
+        "action": "existing_identity_reinspected",
+        "inspected": "Boolean and pattern branches, else and expression results.",
+        "limits": "Targeted documentary review; no new execution."
+      },
+      {
+        "id": "D6",
+        "action": "existing_identity_reinspected",
+        "inspected": "Cons/Nil single-link construction with Box and explicitly recursive len/stringify.",
+        "limits": "Targeted documentary review; no new execution."
+      },
+      {
+        "id": "D1",
+        "action": "existing_identity_reinspected",
+        "inspected": "Doubly linked nodes, end operations, append, iterators; nightly APIs distinguished.",
+        "limits": "Targeted documentary review; no new execution."
+      },
+      {
+        "id": "D2",
+        "action": "existing_identity_reinspected",
+        "inspected": "Local bindings, mutability, patterns and initializer rules.",
+        "limits": "Targeted documentary review; no new execution."
+      },
+      {
+        "id": "D3",
+        "action": "existing_identity_reinspected",
+        "inspected": "Vector, deque, hashing, ordered trees, heap and iterator contracts.",
+        "limits": "Targeted documentary review; no new execution."
+      },
+      {
+        "id": "D8",
+        "action": "new_primary_source",
+        "inspected": "Local/parameter mutability; initialization through every reachable path.",
+        "limits": "Safe initialized bindings; not an audit of unsafe uninitialized storage."
+      },
+      {
+        "id": "D9",
+        "action": "new_primary_source",
+        "inspected": "Pattern binding scope, item boundaries and shadowing exceptions.",
+        "limits": "Lexical-name rules, not an exhaustive dynamic-context library review."
+      },
+      {
+        "id": "D10",
+        "action": "new_primary_source",
+        "inspected": "Typed constant items, evaluation and inlining rather than storage identity.",
+        "limits": "Constants are not immutable runtime let bindings."
+      },
+      {
+        "id": "D11",
+        "action": "new_primary_source",
+        "inspected": "Borrow lifetime, lazy booleans, assignment result/order and primitive versus trait compound assignment.",
+        "limits": "Current Reference rules; no execution or optimizer qualification."
+      },
+      {
+        "id": "D12",
+        "action": "new_primary_source",
+        "inspected": "Expression grammar and left-to-right operand/call evaluation list.",
+        "limits": "Assignment and conditional operands use their own rules."
+      },
+      {
+        "id": "D13",
+        "action": "new_primary_source",
+        "inspected": "Body increment/output followed by conditional break, with continue example.",
+        "limits": "Documented postcondition construction, not do-while syntax; continue skips later tests."
+      },
+      {
+        "id": "D14",
+        "action": "new_primary_source",
+        "inspected": "become expression and explicit_tail_calls feature gate.",
+        "limits": "Unstable experiment, not a stable Rust guarantee."
+      },
+      {
+        "id": "D15",
+        "action": "new_primary_source",
+        "inspected": "Current experimental status, implementation history and unresolved target/ABI/by-value concerns.",
+        "limits": "RFC 3407 is not accepted according to this issue; not execution or stabilization evidence."
+      },
+      {
+        "id": "D16",
+        "action": "new_primary_source",
+        "inspected": "Rolling guide loop_triangle: invariant, decreases and modular loop isolation.",
+        "limits": "Separate Verus verification tool and annotated subset; release/toolchain not pinned or executed."
+      },
+      {
+        "id": "D17",
+        "action": "new_primary_source",
+        "inspected": "Named-field nominal products, tuple structs and unspecified default layout.",
+        "limits": "Product semantics do not establish a C ABI layout."
+      },
+      {
+        "id": "D18",
+        "action": "new_primary_source",
+        "inspected": "Unit, tuple and struct variants; discriminants.",
+        "limits": "Ordinary enums, not an FFI encoding guarantee."
+      },
+      {
+        "id": "D19",
+        "action": "new_primary_source",
+        "inspected": "Heterogeneous positional types, numeric fields and unit.",
+        "limits": "Not nominal tuple structs."
+      },
+      {
+        "id": "D20",
+        "action": "new_primary_source",
+        "inspected": "Scrutinee matching, arm binding compatibility and guard evaluation/move timing.",
+        "limits": "Computed scrutinees and guards do not by themselves qualify reusable active patterns."
+      },
+      {
+        "id": "D21",
+        "action": "new_primary_source",
+        "inspected": "Usefulness, irrefutability, non-exhaustive diagnostics, check_match/rustc_pattern_analysis and empty-type caveats.",
+        "limits": "Implementation description, not proof of the checker or all unsafe empty-place cases."
+      },
+      {
+        "id": "D22",
+        "action": "new_primary_source",
+        "inspected": "Functional update syntax, same-type base, field visibility, move/copy of omitted fields.",
+        "limits": "No promise of a deep copy or continued usability of moved fields."
+      },
+      {
+        "id": "D23",
+        "action": "new_primary_source",
+        "inspected": "Repeat evaluation, const exceptions, nested two-dimensional examples and checked indexing.",
+        "limits": "Nested fixed arrays, not a runtime-rank tensor API."
+      },
+      {
+        "id": "D24",
+        "action": "new_primary_source",
+        "inspected": "Extent in [T; N], constant usize length, initialized elements and safe access.",
+        "limits": "Placement is separate from fixed extent."
+      },
+      {
+        "id": "D25",
+        "action": "new_primary_source",
+        "inspected": "Unsized [T], shared/mutable borrowed views and owned Box<[T]>.",
+        "limits": "A slice type is not inherently borrowed; pointer form matters."
+      },
+      {
+        "id": "D26",
+        "action": "new_primary_source",
+        "inspected": "1.99.0 capacity/reallocation, guarantees, raw-pointer validity, dedup/by/by_key and insertion shifts.",
+        "limits": "No fixed growth factor; safe borrows and raw-pointer obligations differ."
+      },
+      {
+        "id": "D27",
+        "action": "new_primary_source",
+        "inspected": "1.99.0 find/position, partition and nightly partition_in_place; cloned.",
+        "limits": "Iterator consumption is not mutation of a borrowed input; arbitrary Extend targets need their own order contract."
+      },
+      {
+        "id": "D28",
+        "action": "new_primary_source",
+        "inspected": "Displayed 0.17.2: dimensionality, shape/strides, owned arrays/views, indexing and feature flags.",
+        "limits": "External rust-ndarray provider; optional BLAS needs configuration; no install, audit or performance qualification."
+      },
+      {
+        "id": "D29",
+        "action": "new_primary_source",
+        "inspected": "Displayed 0.10.3: links/adapters, cursors, scoped borrowed collections and lifetime obligations.",
+        "limits": "External intrusive-collections project; custom unsafe adapters remain a trust boundary; no install or audit."
+      },
+      {
+        "id": "D30",
+        "action": "new_primary_source",
+        "inspected": "Displayed 15.1.0: persistent structures, structural sharing and copy-on-write.",
+        "limits": "External im project; documentation speed comparisons were not adopted as measurements."
+      },
+      {
+        "id": "D31",
+        "action": "new_primary_source",
+        "inspected": "15.1.0 Vector RRB representation, update(&self) and copy-on-write operations.",
+        "limits": "Clone bounds and retained versions matter; deep immutability of element referents is not promised."
+      },
+      {
+        "id": "D32",
+        "action": "new_primary_source",
+        "inspected": "Displayed 0.15.0: sorted/by and borrowed-versus-consuming iteration contract.",
+        "limits": "External rust-itertools provider; eager allocation, not streaming or deep-copy semantics."
+      },
+      {
+        "id": "D33",
+        "action": "new_primary_source",
+        "inspected": "1.99.0 explicit TLS key, with closure, Cell access and platform cleanup caveats.",
+        "limits": "Thread-local storage is not caller-environment name resolution."
+      },
+      {
+        "id": "D34",
+        "action": "new_primary_source",
+        "inspected": "1.99.0 iterator.rs source lines 2267-2294: fold and Extend::extend_one dispatch.",
+        "limits": "Current default implementation with Vec targets; generic Extend has no universal sequence-order contract."
+      },
+      {
+        "id": "D35",
+        "action": "new_primary_source",
+        "inspected": "Half-open/inclusive endpoints and for-range example.",
+        "limits": "Only iteratable ranges qualify for for; range syntax alone does not make every type iterable."
+      },
+      {
+        "id": "D36",
+        "action": "new_primary_source",
+        "inspected": "1.99.0 HashMap-backed set, Eq/Hash consistency, mutation logic errors and seeded hashing.",
+        "limits": "Custom hashers can weaken HashDoS protection; not a security audit."
+      },
+      {
+        "id": "D37",
+        "action": "new_primary_source",
+        "inspected": "1.99.0 Ord-based key contract, sorted iteration and key mutation logic errors.",
+        "limits": "Logical ordering errors are distinct from memory-unsafe behavior."
+      }
+    ],
+    "supplementary_inspections": [
+      {
+        "url": "https://github.com/rust-lang/rfcs/pull/3407",
+        "scope": "Proposal discussion/status; not treated as accepted stable semantics."
+      },
+      {
+        "url": "https://verus-lang.github.io/verus/guide/reference-decreases.html",
+        "scope": "Termination/decreases distinction for proof/spec recursion; no additional loop implementation claim."
+      },
+      {
+        "url": "https://docs.rs/itertools/latest/itertools/",
+        "scope": "Displayed version, features including allocation support and MSRV context; source linked from Itertools::sorted inspected for collect then slice sort. No installation or benchmark."
+      }
+    ]
+  },
+  "unresolved": [
+    {
+      "id": "F01.dynamic_scope",
+      "status": "unknown",
+      "attempts": [
+        "Read Reference names/scopes rules, including source nesting, shadowing and local-scope exclusion from nested items (D9).",
+        "Read std LocalKey/with and interior-mutable TLS examples (D33).",
+        "Searched official documentation for dynamic scoping; no qualified caller-environment binding provider was found."
+      ],
+      "established": "Ordinary documented name resolution is lexical. Explicit TLS lookup is not automatic resolution of free names through the active caller chain; lexical captures and macro hygiene are not counted as dynamic scoping.",
+      "missing": "A named reusable construction with nested binding, restoration, panic, thread/task and async semantics; or a deliberately narrower language-only absence question.",
+      "consequence": "Do not claim whole-Rust dynamic scope absent or supplied by TLS. No ANVL caller-environment feature selected.",
+      "next_action": "Only when B3/B6 has a dynamic-context consumer, review a named provider and its restoration/thread/task contract; freeze lexical free-name versus explicit-key controls before a probe.",
+      "stop_reason": "Authoritative scope and TLS boundaries are established; broad speculative package searches would exceed this bounded packet."
+    },
+    {
+      "id": "F03.view_patterns",
+      "status": "unknown",
+      "attempts": [
+        "Inspected all stable Reference pattern forms (S15) and match/guard rules (D20).",
+        "Searched official Rust documentation and rust-lang RFCs for view patterns; results did not establish an accepted implementation or named provider."
+      ],
+      "established": "Computed scrutinees, destructuring and guards are documented; they are not automatically a reusable representation-hiding active/view pattern with exhaustiveness rules.",
+      "missing": "A named macro/library/verifier construction and evaluation, visibility, failure and pattern-checker behavior.",
+      "consequence": "Do not promote ad hoc accessors/guards to view-pattern support, and do not infer ecosystem-wide absence from an unsuccessful search.",
+      "next_action": "When B4 representation hiding needs it, compare explicit accessors/ordinary match with a named provider and preserve valid-client, repeated-evaluation and nonexhaustiveness controls.",
+      "stop_reason": "No qualified construction found in authoritative sources within the bounded search; remain explicit unknown."
+    },
+    {
+      "id": "F02.tail_calls",
+      "status": "partial",
+      "attempts": [
+        "Unstable Book explicit_tail_calls entry (D14).",
+        "rust-lang/rust issue #112788 and RFC PR #3407 status (D15 plus supplementary inspection)."
+      ],
+      "missing": "A pinned nightly/toolchain/target ABI and supported-call-shape conformance run.",
+      "consequence": "No stable bounded-stack guarantee, no arbitrary calling-convention guarantee and no adoption based on an optimizer's optional tail-call elimination.",
+      "next_action": "If B1/B10 requires unbounded logical recursion, first compare an explicit state loop; pin one nightly target and inspect accepted ABI restrictions before a separate bounded-stack probe."
+    },
+    {
+      "id": "F02.loop_contracts",
+      "status": "tooling",
+      "attempts": [
+        "Read Verus while-loop invariant/decreases example and modular loop-isolation discussion (D16); consulted decreases reference."
+      ],
+      "missing": "Pinned Verus release, compiler revision, solver configuration and independently checked proof outputs.",
+      "consequence": "A documented external verifier capability only, not stable Rust compiler enforcement, runtime progress or ANVL proof adoption.",
+      "next_action": "Only under B6/B10's proof-consumer gate, pin trust inputs and compare explicit runtime assertions plus negative invariant/decreases mutations."
+    }
+  ],
+  "resolved_navigation_limits": [
+    {
+      "attempt": "Initial postcondition-loop query included a malformed domain prefix and returned irrelevant results.",
+      "resolution": "Direct official Rust by Example loop page supplies the concrete construction; no absence claim rests on that search."
+    },
+    {
+      "attempt": "Fixed older docs.rs index URLs for ndarray 0.16.1, intrusive-collections 0.10.2 and im 15.1.0 were inaccessible through the web tool.",
+      "resolution": "Opened latest primary crate documentation and recorded actually displayed versions (0.17.2, 0.10.3, 15.1.0); did not infer old-version behavior."
+    },
+    {
+      "attempt": "Exact find strings containing rendered function syntax did not always match linked HTML tokens.",
+      "resolution": "Used named sections and direct line windows; these were retrieval issues, not missing APIs."
+    }
+  ],
+  "alternatives_and_counterevidence": [
+    {
+      "topic": "Control flow and scalar evaluation",
+      "sources": [
+        "D11",
+        "D12",
+        "D13",
+        "S10",
+        "D14",
+        "D15"
+      ],
+      "alternatives": "Explicit state loops and temporaries versus range iteration, value exits and experimental tail calls.",
+      "counterevidence": "Compact syntax can change condition timing, early-exit work, operand order and temporary lifetime. Assignment's value is unit; primitive versus trait compound assignment has different evaluation order.",
+      "interactions": [
+        "F01/F02/F08",
+        "F19/F20/F23",
+        "B1/B3/B5/B6/B10"
+      ],
+      "implication": "Do not translate or optimize from a capability label. Preserve trace/cleanup behavior and distinguish optional optimization from guaranteed bounded stack."
+    },
+    {
+      "topic": "Data alternatives and representation hiding",
+      "sources": [
+        "D17",
+        "D18",
+        "D20",
+        "D21",
+        "D22",
+        "S15"
+      ],
+      "alternatives": "Nominal record/enum plus explicit accessor/match baseline versus future active patterns or richer abstraction.",
+      "counterevidence": "Or-pattern guards may run more than once; guards and reachable values do not prove semantic exhaustiveness. Record updates can partially move the original and default layouts are not FFI contracts.",
+      "interactions": [
+        "F03/F10/F16/F19/F22",
+        "B1/B4/B5/B7"
+      ],
+      "implication": "Keep representation identity, access validity, move checking and effect counts separate. Current ANVL bounded records/variants do not qualify all combinations."
+    },
+    {
+      "topic": "Collection representation",
+      "sources": [
+        "D1",
+        "D3",
+        "D6",
+        "D26",
+        "D28",
+        "D29",
+        "D30",
+        "D31"
+      ],
+      "alternatives": "Nested fixed arrays or Vec plus indices versus dynamic-rank ndarray, boxed singly linked values, owned LinkedList, embedded intrusive links or persistent Vector.",
+      "counterevidence": "Embedding links does not eliminate ownership or custom unsafe-adapter duties. Persistent snapshots share/retain storage and Clone does not imply deep freezing. Dynamic rank and view strides add shape/layout obligations. No speed winner measured.",
+      "interactions": [
+        "F04/F19/F20/F21/F22/F31",
+        "B2/B5/B7/B9"
+      ],
+      "implication": "Select only against real retained-version, stable-node, shape or traversal requirements; ordinary contiguous storage is the control, not an inferior default."
+    },
+    {
+      "topic": "Collection operations and equality",
+      "sources": [
+        "D7",
+        "D26",
+        "D27",
+        "D32",
+        "D34",
+        "D36",
+        "D37"
+      ],
+      "alternatives": "In-place unstable/stable sort, explicit cloned copy or eager sorted iterator; scan versus binary search/boundaries; full sorting versus nth selection; adjacency compaction versus set uniqueness.",
+      "counterevidence": "Ordering and equality preconditions differ. Cached keys trade storage for calls; copied output may still alias referents. Generic partition collection does not promise sequence order; Vec order is qualified by the inspected implementation. Stable-channel nth selection does not preserve ties. Sorting before dedup changes the identity of first unless tie order is preserved.",
+      "interactions": [
+        "F04/F06/F08/F19/F23/F31",
+        "B2/B3/B5/B6/B9/B10"
+      ],
+      "implication": "Freeze equality, comparator, allocation, mutation, iterator demand and failure contracts before an API or performance comparison."
+    }
+  ],
+  "anvl_consumers": [
+    {
+      "family": "F01",
+      "owners": [
+        "B1",
+        "B6",
+        "B10"
+      ],
+      "existing_owner_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/process-018/core-execution-review.md",
+        "experiments/process-018/array-screening.md",
+        "tasks/LOG-002.json",
+        "tasks/LOG-003.json"
+      ],
+      "observed_existing_boundary": "Audit reports scalar/operator source cases; wider operators still require claimed-path boundary cases. Ordered checked scalar evaluation is not reassociable reduction.",
+      "concrete_next_use": "Reuse LOG/source-execution trace oracles and array/numeric falsifiers when evaluating operand-order, short-circuit or repetition initialization changes. The Rust packet informs the contract comparison, not a new ANVL operator decision."
+    },
+    {
+      "family": "F02",
+      "owners": [
+        "B1",
+        "B3"
+      ],
+      "existing_owner_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/process-018/core-execution-review.md",
+        "experiments/process-018/callable-screening.md",
+        "crates/anvl-elaborate/tests/source_while.rs"
+      ],
+      "observed_existing_boundary": "Audit qualifies bounded source while/nesting/mutation; not for/iterator/lazy behavior or every early exit.",
+      "concrete_next_use": "Before callable/iterator API freeze, compare explicit loops and pull cursors on the same streaming callback with early exit, effects and cleanup. No syntax addition or renewed source-execution qualification follows from this review."
+    },
+    {
+      "family": "F03",
+      "owners": [
+        "B1",
+        "B4",
+        "B5"
+      ],
+      "existing_owner_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/process-018/abstraction-review.md",
+        "experiments/type-system-001/research.json",
+        "crates/anvl-type/tests/type_checking.rs"
+      ],
+      "observed_existing_boundary": "Audit reports non-generic source records and bounded variant/admission layers; generic/match/affine combinations remain open and nominal identity retained.",
+      "concrete_next_use": "Extend existing rejected-misuse/valid-client comparisons only when an approved bounded match/record-update consumer appears. Compare explicit accessors before active-pattern machinery; preserve move/effect behavior."
+    },
+    {
+      "family": "F04",
+      "owners": [
+        "B2",
+        "B5",
+        "B9",
+        "B10"
+      ],
+      "existing_owner_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/process-018/array-screening.md",
+        "experiments/process-018/representation-contract-screening.md",
+        "experiments/log-cli-001/plan.md",
+        "examples/log-analysis/kernel.anvl",
+        "crates/anvl-elaborate/tests/source_arrays.rs"
+      ],
+      "observed_existing_boundary": "Audit reports fixed Copy arrays and read/write allocation experiments; growable collections/maps/sets remain prospective. No map primitive selected.",
+      "concrete_next_use": "Use existing LOG data-heavy/Performance Lab route only when its real operation needs a collection API. Compare snapshot, consuming and checked reuse contracts, with fixed buffers/Vec or streaming as controls. Do not introduce sorting or retained snapshots into LOG merely to exercise a feature."
+    }
+  ],
+  "proposed_probes": [
+    {
+      "id": "RUST-BASICS-P1",
+      "owners": [
+        "B1",
+        "B6",
+        "B10"
+      ],
+      "status": "proposal_not_executed",
+      "question": "Can a lowering preserve specified effects for assignment, compound assignment, short circuit and array repetition?",
+      "baseline": "Explicit temporaries and hand-calculated event sequence; ordinary repeat versus const-block initialization kept separate.",
+      "discriminators": [
+        "Operand/argument event order including primitive versus trait compound assignment",
+        "Repeat lengths 0, 1 and 2 with effectful ordinary initializer versus allowed const initializer",
+        "Untaken branch/boolean operand counts"
+      ],
+      "negative_controls": [
+        "Deliberately reversed RHS/target evaluation",
+        "Incorrect once-per-element ordinary repetition",
+        "Incorrect zero-length skip of an ordinary initializer"
+      ],
+      "metrics": [
+        "Exact trace and value",
+        "Compilation/rejection status",
+        "Temporary/drop trace separately"
+      ],
+      "gate": "Freeze cases and independent expected events before execution under the existing scalar/source consumer; do not infer portable timing from a trace."
+    },
+    {
+      "id": "RUST-BASICS-P2",
+      "owners": [
+        "B1",
+        "B3",
+        "B5"
+      ],
+      "status": "proposal_not_executed",
+      "question": "Which post-test construction preserves condition timing, continue, break and cleanup?",
+      "baseline": "Explicit state loop with first-iteration flag and top-test placement; compare bottom-test only in its limited control-flow subset.",
+      "discriminators": [
+        "Immediate continue before bottom test",
+        "Continue after work with state-changing condition",
+        "Labeled nested break/continue and loop result",
+        "Zero-exhaustion iterator versus body-first execution",
+        "Resource destruction on all exits"
+      ],
+      "negative_controls": [
+        "Naive bottom-test translation",
+        "Dropped normal-completion flag",
+        "Moved condition effects"
+      ],
+      "metrics": [
+        "Condition-call count",
+        "Ordered work/cleanup events",
+        "Exit value and final state"
+      ],
+      "gate": "Parent's separate JS/Python control-flow-probe-002 owns its execution result; Rust execution would require its own pinned compiler/source receipt. No inherited result recounted."
+    },
+    {
+      "id": "RUST-BASICS-P3",
+      "owners": [
+        "B1",
+        "B4",
+        "B5"
+      ],
+      "status": "proposal_not_executed",
+      "question": "Do match/record-update conveniences preserve moves, side effects and rejected misuse?",
+      "baseline": "Explicit branches and field/accessor operations over existing bounded records/variants.",
+      "discriminators": [
+        "Guard-false then later arm",
+        "Or-pattern guard called multiple times",
+        "Different binding types/modes rejected",
+        "Missing-arm/refutable-let diagnostics",
+        "Copy versus non-Copy record update"
+      ],
+      "negative_controls": [
+        "One guard call incorrectly assumed",
+        "Base reused after moved field",
+        "Guard treated as exhaustive coverage"
+      ],
+      "metrics": [
+        "Diagnostic category and accepted valid clients",
+        "Exact move/drop/event traces",
+        "Code size/compile time only after semantics matches"
+      ],
+      "gate": "Existing B4/M6 approval precedes implementation; this proposal does not reopen nominal identity."
+    },
+    {
+      "id": "RUST-BASICS-P4",
+      "owners": [
+        "B2",
+        "B6",
+        "B10"
+      ],
+      "status": "proposal_not_executed",
+      "question": "Which collection operation meets a real LOG/Performance Lab data requirement at equal semantics?",
+      "baseline": "Simple Vec/fixed-array operation or streaming pass; no workload invented solely to rank libraries.",
+      "discriminators": [
+        "Stable ties and comparator/key invocation counts",
+        "Lower/upper bounds with duplicates",
+        "Nth partition and retained multiset",
+        "Adjacent dedup versus global uniqueness",
+        "Copy-sort input order and shared referent identity",
+        "Partition to Vec versus unordered collection"
+      ],
+      "negative_controls": [
+        "NaN under an invalid order",
+        "Unsorted binary-search input",
+        "Comparator panic and empty/out-of-bounds cases",
+        "Intentionally unstable tie control"
+      ],
+      "metrics": [
+        "Independent output/multiset checks",
+        "Allocations and peak/live retained bytes",
+        "Comparison/key counts",
+        "Latency distributions, compiler cost and binary size if executed"
+      ],
+      "gate": "Freeze data, oracle, cost limits and success/failure threshold before runs; no numeric threshold or performance claim manufactured here."
+    },
+    {
+      "id": "RUST-BASICS-P5",
+      "owners": [
+        "B2",
+        "B5",
+        "B9"
+      ],
+      "status": "proposal_not_executed",
+      "question": "Does a real stable-node or retained-snapshot consumer justify intrusive/persistent structures?",
+      "baseline": "Vec plus indices/generational arena or explicit snapshot copy; select only if a concrete consuming workload needs it.",
+      "discriminators": [
+        "Repeated retained snapshots",
+        "Aliased mutable referents",
+        "Borrowed intrusive nodes outliving list requirements",
+        "Growth invalidating raw-pointer assumptions"
+      ],
+      "negative_controls": [
+        "Dropped snapshot accounting",
+        "Assumed deep immutability",
+        "Invalid custom adapter/lifetime escape"
+      ],
+      "metrics": [
+        "Retained storage",
+        "Clone/allocation counts",
+        "Rejected invalid clients",
+        "Dependency/build/trust burden"
+      ],
+      "gate": "Named provider pin and B9 dependency review before install; no package was installed for this documentary packet."
+    },
+    {
+      "id": "RUST-BASICS-P6",
+      "owners": [
+        "B6",
+        "B10"
+      ],
+      "status": "proposal_not_executed",
+      "question": "What does loop proof add over runtime assertions under explicit trust assumptions?",
+      "baseline": "Same bounded algorithm with independent oracle and runtime invariant checks.",
+      "discriminators": [
+        "Wrong invariant",
+        "Missing progress measure",
+        "Incorrect body update",
+        "Changed solver/compiler/tool configuration"
+      ],
+      "negative_controls": [
+        "Proof succeeds only after omitting a needed postcondition",
+        "Unqualified nightly/stable translation"
+      ],
+      "metrics": [
+        "Accepted/rejected proof obligations",
+        "Trusted assumptions",
+        "Proof/tool cost separately from runtime"
+      ],
+      "gate": "Pin Verus/toolchain/solver and approved proof consumer before running; documented proof capability is not complete Rust or ANVL soundness."
+    }
+  ],
+  "local_validation": {
+    "executed": true,
+    "command_scope": "Bundled Python -B imports tools/language_matrix.py and uses read_json/expand_claims plus equivalent scoped source metadata checks. No generation.",
+    "results": {
+      "duplicate_json_keys": false,
+      "duplicate_claim_ids": false,
+      "unresolved_source_references": false,
+      "packet_questions": 68,
+      "explicit_packet_claims": 68,
+      "full_rust_explicit": 132,
+      "source_ids": 52,
+      "all_packet_sources_valid": true,
+      "outside_packet_expanded_claims_unchanged": true
+    },
+    "not_run": [
+      "Full-repository validator",
+      "Generated-view freshness regeneration",
+      "Rust/compiler/verifier probes"
+    ],
+    "post_receipt": "Receipt is parsed and local hashes checked separately; parser success does not establish evidence adequacy."
+  },
+  "cost_and_stop": {
+    "numerical_budget": "No numeric time/token/dollar budget supplied to this worker. Scope limited to one source-coherent 68-question packet; no broad ecosystem crawl or runtime qualification.",
+    "actual": "30 new detailed source identities, 9 preexisting detailed/record identities reinspected; provider and verifier limits recorded. 45 inherited claims revisited, not only missing cells filled.",
+    "unavailable": [
+      "Model token count",
+      "Dollar cost",
+      "Exact web-call/request count"
+    ],
+    "stop": "Stop after source qualification, two honest unknowns, scoped validation and frozen receipt. Separate-agent challenge remains; no semantic promotion, global completion claim or new design task."
+  },
+  "hashes": {
+    "algorithm": "SHA256",
+    "before": {
+      "research/language-matrix/details/rust.json": "F344AB62DFDDD7BD808D9513A1AF8EC61E4E8A412F9A2AFF15555ADE8FEE2EFB"
+    },
+    "after": {
+      "research/language-matrix/details/rust.json": "47B89DF60A57EC91E44DC56D0117A5FF4917D315AB20E571FA0019C4E7B992DD"
+    },
+    "frozen_unchanged": {
+      "research/language-matrix/subfeatures.json": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+      "research/language-matrix/roster.json": "C67312C5E93103A42FFF9C1CE3D98BDD742FD2067D55C1B689E50B1B3EC4D7D3"
+    },
+    "self": "Receipt hash reported in handoff after writing; excluded here to avoid self-reference."
+  },
+  "authority": "Research evidence only. Foreign capability does not approve ANVL adoption. Parent/peer challenge, exact probe receipts, existing F/B owner gates and human semantic authority remain separate."
+}

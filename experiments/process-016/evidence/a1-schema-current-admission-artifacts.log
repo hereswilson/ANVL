@@ -1,0 +1,2 @@
+PASS build: exact bindings/budgets, deterministic repeat, budget-independent payload, exhaustion and create-only rejection
+PASS component: exact bindings/budgets, deterministic repeat, budget-independent payload, exhaustion and create-only rejection

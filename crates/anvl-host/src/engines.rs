@@ -123,7 +123,14 @@ pub(super) fn wasmtime(invocation: &Invocation, control: Control) -> Result<Exec
     let function = instance
         .get_func(&mut store, anvl_wasm::COMPONENT_CORE_EXPORT)
         .ok_or(Failure::ProtocolViolation)?;
-    if function.ty(&store).params().len() != invocation.arguments.len() {
+    let signature = function.ty(&store);
+    if signature.params().len() != invocation.arguments.len()
+        || signature
+            .params()
+            .any(|ty| !matches!(ty, wasmtime::ValType::I64))
+        || signature.results().len() != 1
+        || !matches!(signature.results().next(), Some(wasmtime::ValType::I64))
+    {
         return Err(Failure::ProtocolViolation);
     }
     let arguments = invocation
@@ -227,7 +234,14 @@ pub(super) fn wasmi(invocation: &Invocation, control: Control) -> Result<Executi
     let function = instance
         .get_func(&store, anvl_wasm::COMPONENT_CORE_EXPORT)
         .ok_or(Failure::ProtocolViolation)?;
-    if function.ty(&store).params().len() != invocation.arguments.len() {
+    let signature = function.ty(&store);
+    if signature.params().len() != invocation.arguments.len()
+        || signature
+            .params()
+            .iter()
+            .any(|ty| !matches!(ty, wasmi::ValType::I64))
+        || signature.results() != [wasmi::ValType::I64]
+    {
         return Err(Failure::ProtocolViolation);
     }
     let arguments = invocation
@@ -270,3 +284,91 @@ fn classify_wasmi(error: wasmi::Error) -> Failure {
 }
 
 impl wasmi::errors::HostError for Failure {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_encoder::{
+        CodeSection, ExportKind, ExportSection, Function, FunctionSection, Instruction,
+        MemorySection, MemoryType, Module, TypeSection, ValType,
+    };
+
+    #[test]
+    fn received_sequence_zero_cancellation_overrides_actual_guest_fuel_trap() {
+        let mut types = TypeSection::new();
+        types.ty().function([ValType::I64], [ValType::I64]);
+        let mut functions = FunctionSection::new();
+        functions.function(0);
+        let mut memories = MemorySection::new();
+        memories.memory(MemoryType {
+            minimum: 1,
+            maximum: Some(1),
+            memory64: false,
+            shared: false,
+            page_size_log2: None,
+        });
+        let mut exports = ExportSection::new();
+        exports.export(anvl_wasm::COMPONENT_CORE_EXPORT, ExportKind::Func, 0);
+        exports.export(anvl_wasm::COMPONENT_CORE_MEMORY, ExportKind::Memory, 0);
+        let mut function = Function::new([]);
+        function
+            .instruction(&Instruction::Loop(wasm_encoder::BlockType::Empty))
+            .instruction(&Instruction::Br(0))
+            .instruction(&Instruction::End)
+            .instruction(&Instruction::LocalGet(0))
+            .instruction(&Instruction::End);
+        let mut code = CodeSection::new();
+        code.function(&function);
+        let mut module = Module::new();
+        module
+            .section(&types)
+            .section(&functions)
+            .section(&memories)
+            .section(&exports)
+            .section(&code);
+        // Direct private engine entry intentionally bypasses execute_worker's
+        // pre-execution control check. The effect-free loop really exhausts
+        // fuel, then exercises each engine's post-call cancellation precedence.
+        // This proves received-control handling, not asynchronous receipt timing.
+        let invocation = Invocation {
+            id: "terminal-precedence".into(),
+            module: module.finish(),
+            arguments: vec![42],
+            inout_offset: 0,
+            inout_count: 1,
+            now: 15,
+            grant: Grant {
+                schema: "anvl-capability-grant/0.1".into(),
+                id: "test".into(),
+                issuer: ISSUER.into(),
+                subject_sha256: String::new(),
+                audience: AUDIENCE.into(),
+                resource: anvl_wasm::TRACE_CAPABILITY.into(),
+                action: anvl_wasm::TRACE_OPERATION.into(),
+                scope: SCOPE.into(),
+                policy: POLICY.into(),
+                not_before: 10,
+                not_after: 20,
+                lineage: "test".into(),
+                generation: 1,
+            },
+            revocations: vec![],
+        };
+        for engine in [wasmtime, wasmi] {
+            let control = Control::supervised(|_, _| panic!("effect-free guest"));
+            assert_eq!(
+                engine(&invocation, control.clone()),
+                Err(Failure::FuelExhausted)
+            );
+            assert!(control.trace().is_empty());
+            assert_eq!(control.cancel_at(1), Err(Failure::ProtocolViolation));
+            control.cancel_at(0).unwrap();
+            assert_eq!(control.check(), Err(Failure::Cancelled));
+            assert_eq!(
+                engine(&invocation, control.clone()),
+                Err(Failure::Cancelled)
+            );
+            assert!(control.trace().is_empty());
+        }
+    }
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "anvl-comparative-research-broader-review/1",
+  "date": "2026-10-03",
+  "checkpoint": "006",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/historical-concepts-2026.json",
+    "reviewed_ids": [
+      "HC-VIEW-UPDATE",
+      "HC-CAPABILITY-SEMANTICS"
+    ],
+    "reviewed_count": 2,
+    "other_concepts_not_reviewed": 17,
+    "all19_dispositions_unchanged": true
+  },
+  "inspected_hashes": {
+    "research/historical-concepts-2026.json": "3746300c93ca3572f80ebe52c9e0c26f129163568b206b9bfd60e7d9beae4aa8",
+    "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+    "crates/anvl-service/tests/protocol_service.rs": "afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a",
+    "experiments/process-018/security-composition.md": "eace0404eed4a3cf5a576d69e4f54812c1a5192c9b37f4fc1702a9f1e6bd97c2"
+  },
+  "source_review": {
+    "reused_ids": [
+      "HC-S10",
+      "HC-S21"
+    ],
+    "new_ids": [
+      "HC-S31",
+      "HC-S32"
+    ],
+    "successful_primary_urls": 3,
+    "scopes": [
+      "Foster et al author draft2006: introduction, definitions3.1/3.2 including vacuous partiality, counterexamples, historical constant-complement comparison. Not full93-page proof audit.",
+      "Dennis/Van Horn institutional December1965 report: scanned abstract/contents and printed5-6,21-22,27-28 including Figure4; distinct from inaccessible1966 journal. MIT metadata verified date/title.",
+      "Current service slice/approval/apply and mutation fixtures; no fresh execution or cryptographic/authentication proof."
+    ],
+    "failed_routes": [
+      "1981 DOI403; institutional PDF404; citeseer unavailable. Original paper not re-read; later authors' primary comparison supplies scoped lineage, gap retained.",
+      "1966 DOI inaccessible; MIT DSpace download click failed; direct CSAIL report download succeeded.",
+      "Lens slides timeout; full author draft succeeded.",
+      "ERights ode/myths/confinement routes timeout; JHU myths PDF502. No detailed modern revocation/confinement claim drawn from snippets.",
+      "A guessed Berkeley report resolved to unrelated Schedule-Carrying Code; title checked and excluded.",
+      "Web PDF screenshots yielded no usable images; installed Poppler used, no install."
+    ],
+    "local_pdfs": [
+      {
+        "url": "https://www.cis.upenn.edu/~bcpierce/papers/lenses-full.pdf",
+        "sha256": "1733a5e9e6dfedb391b7a4cb1d679ec231e72c47b1a96dc06a3d7693f0320a5b",
+        "pages": 93,
+        "visually_inspected_one_based": [
+          6,
+          50
+        ]
+      },
+      {
+        "url": "https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-023.pdf",
+        "sha256": "56a7c1c764ba47432903a6c56215c73ceaa750373a283f5027f13e4589f08c48",
+        "pages": 54,
+        "visually_inspected_one_based": [
+          3,
+          4,
+          5,
+          11,
+          12,
+          27,
+          28,
+          33,
+          34
+        ]
+      }
+    ],
+    "downloads": 2,
+    "dependency_installs": 0,
+    "scratch": "tmp/pdfs/campaign-006; remove task-created PDFs/PNGs after independent inspection"
+  },
+  "findings": [
+    "A view does not determine its unique intended update policy. Conditional round-trip laws can be vacuous; a valid-edit success corpus and explicit domain/totality matter.",
+    "Current semantic slices and explicit source patch transactions are not a general bidirectional lens.",
+    "Capability embodiment is bounded to externally authenticated host/root-grant checks. Public hashes identify records, not origin. Current v2 explicitly rejects parents/nonzero attenuation depth; that is not a working delegation protocol."
+  ],
+  "handoff": {
+    "owners": [
+      "M1E-002",
+      "M1E-003",
+      "MIG",
+      "M7",
+      "B8",
+      "B9"
+    ],
+    "alternatives": [
+      "Read-only derived views plus explicit source patches versus a restricted policy-defined bidirectional updater.",
+      "Current externally authenticated root grants versus future constrained delegation; neither content identity nor typechecked requests alone grants authority."
+    ],
+    "falsifiers": [
+      "Reject-all updater must fail required valid edits; hidden-field corruption must fail independently frozen round-trip/retention expectations.",
+      "Valid narrowed-child grants must work before claiming delegation; widening/replay/wrong-caller and stale host epochs must fail.",
+      "Revalidation/recovery must not recreate or silently extend authority."
+    ],
+    "next": "Reuse current source patch/security controls; only introduce new view updater or delegated-grant experiment at a real consumer and approved authority gate.",
+    "limits": "No new execution, lens implementation, grant delegation, security certification, language semantics or productivity claim."
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-006.json",
+    "outside17_concepts_digest_pass": true,
+    "unchanged28_sources_digest_pass": true,
+    "all19_dispositions_equal": true
+  },
+  "effort": {
+    "start": "2026-10-03 16:34:50 UTC",
+    "freeze": "2026-10-03 16:42:39 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 469,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval includes baseline capture/coordination/source latency; do not sum root packets twice. One unsupported JS clone helper and several misrouted/truncated reads made no evidence claims. Reused current code and dated B4 evidence, no runtime execution."
+  }
+}

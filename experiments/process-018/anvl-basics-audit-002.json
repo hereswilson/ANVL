@@ -1,0 +1,632 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "002",
+  "status": "frozen_author_proposals_pending_coordinator_cross_review",
+  "writer": "campaign_anvl_basics_audit",
+  "reviewer": "coordinator cross-review pending; not external expertise",
+  "scope": {
+    "owner": "research/language-matrix/subfeatures.json",
+    "families": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "reviewed_count": 68,
+    "reviewed_ids": [
+      "F01.mutable_binding",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.shadowing",
+      "F01.assignment_expression",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.short_circuit",
+      "F01.evaluation_order",
+      "F01.dynamic_scope",
+      "F01.recursion",
+      "F02.while",
+      "F02.nested_loops",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.loop_value",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.labeled_exit",
+      "F02.do_while",
+      "F02.tail_calls",
+      "F02.loop_else",
+      "F02.loop_contracts",
+      "F02.goto",
+      "F03.records",
+      "F03.tuples",
+      "F03.variants",
+      "F03.enums",
+      "F03.exhaustiveness",
+      "F03.destructuring",
+      "F03.pattern_matching",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F03.view_patterns",
+      "F04.fixed_array",
+      "F04.bounds_checking",
+      "F04.multidimensional_array",
+      "F04.array_repetition",
+      "F04.dynamic_array",
+      "F04.hash_map",
+      "F04.set",
+      "F04.singly_linked_list",
+      "F04.doubly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.slice",
+      "F04.iterator_invalidation",
+      "F04.ordered_map",
+      "F04.deque",
+      "F04.priority_queue",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_key",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ],
+    "unreviewed_ids": [],
+    "coverage": "Exact-question documentary review including unresolved dispositions; not 68 implementations or qualification passes.",
+    "baseline_explicit_claim_ids": 39,
+    "baseline_implicit_unassessed_ids": 29
+  },
+  "authority": {
+    "source_semantics": "0.3.4",
+    "edition": "core0-2026",
+    "specification_version": "0.4.1",
+    "head": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+    "warning": "Working checkout evidence is not guaranteed identical to HEAD; hashes below bind selected inspected current inputs."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/anvl-details.json": "5700c3785c2f19351d670e8d1d5775edd23edd1a45af9cf4cbf6445da6bd6b8b",
+    "spec/grammar/core0.ebnf": "80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983",
+    "spec/rules.json": "452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76",
+    "spec/prelude.json": "543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-elaborate/tests/array_repeat.rs": "c0825bb7190c0e0951fd1a7885db99bdcdbb7f90b4a10b21c5ce856cc008855a",
+    "crates/anvl-elaborate/tests/log_stream_execution.rs": "b1de7eca37fb6786121fe31387d08ca73e2b9224b94af5db8a97d91db785a1cd",
+    "crates/anvl-type/tests/type_checking.rs": "61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4"
+  },
+  "method": {
+    "plan": "experiments/process-018/comparative-research-campaign.md",
+    "matrix_method": "research/language-matrix/README.md",
+    "reused_sources": "Existing A1-A15/A25/A26/A33/A34 as applicable; actual code/test sections named per group, plus new existing local witnesses listed here.",
+    "new_external_sources": [],
+    "execution_this_audit": "None. Only read-only text/hash/metadata inspection and this new receipt; no compiler, runtime, tests, generator, full check, benchmark, install, approval, commit or push.",
+    "limits": "Inspected test code is not an executed result. Dated receipt summaries and one retained stream-match envelope were inspected, not every binary/archive/hash in the qualification chains. No automatic freshness or safety renewal. No ANVL authority, implementation, tests or support-owner edits."
+  },
+  "review_groups": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "crates/anvl-elaborate/tests/source_while.rs:9-104",
+        "crates/anvl-elaborate/tests/source_elaboration.rs:187-221",
+        "crates/anvl-elaborate/src/lib.rs:392-565",
+        "crates/anvl-type/tests/type_checking.rs:904-928"
+      ],
+      "finding": "Mutation and nonescaping local source tests use literal results and rejection diagnostics. Immutable binding is not a universal deep-immutability claim; supported aggregates are Copy and affine text is separate."
+    },
+    {
+      "ids": [
+        "F01.shadowing",
+        "F01.assignment_expression"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/rules.json:NAM-005",
+        "spec/grammar/core0.ebnf:25-36",
+        "crates/anvl-type/tests/type_checking.rs:869-901"
+      ],
+      "finding": "Active-path shadowing is deliberately rejected with exact N2002 tests. Assignment is a statement in the closed grammar, not a value-producing expression. Do not turn exclusions into implementation backlog."
+    },
+    {
+      "ids": [
+        "F01.definite_initialization",
+        "F01.constants"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/grammar/core0.ebnf:13-29",
+        "spec/rules.json:CST-001,CST-002,OWN-003",
+        "crates/anvl-type/tests/affine_flow.rs:139-225",
+        "crates/anvl-type/tests/constant_evaluation.rs:82-245"
+      ],
+      "finding": "Bindings require initializers; move/reinitialization joins are checker evidence. Constants have fixed scalar expected values and rejection controls, while aggregate test here checks type/kind and delegates exact payload checks. These are not general executable source const or compile-time programming qualification."
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "crates/anvl-elaborate/src/lib.rs:937-1023,1074-1112",
+        "crates/anvl-elaborate/tests/source_elaboration.rs:107-267",
+        "crates/anvl-elaborate/tests/authority_clarifications.rs:201-269"
+      ],
+      "finding": "Named direct calls and if/else source cases have independent expected results. The A8 helper is W64; W32/W64 source coverage comes from other named suites, not from A8 alone. Nested else-if remains rejected as if_shape; unit-result calls have a later bounded witness, not all unit parameters or aggregates."
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "disposition": "note_correction_proposed",
+      "evidence": [
+        "spec/rules.json:EXP-006",
+        "crates/anvl-elaborate/src/lib.rs:500-506",
+        "crates/anvl-elaborate/tests/source_elaboration.rs:327-344",
+        "crates/anvl-elaborate/tests/array_repeat.rs:362-496"
+      ],
+      "finding": "Keep specified/retain; strengthen the note to say source return statements are explicitly rejected. Raw SemanticOp::Return seed tests returning42 and preserving inout7 are TSG/reference/SSA evidence, not source return support."
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "crates/anvl-elaborate/src/lib.rs:747-785",
+        "crates/anvl-wasm/tests/delivery_vertical.rs:23-65,124-192"
+      ],
+      "finding": "Literal Boolean and DivideByZero expectations distinguish skipped/taken RHS and precedence. Wasm encode/decode of an interpreter observation is not engine execution. Named source runtime/reference and SSA assertions are stronger than engine agreement alone."
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/rules.json:DYN-001,ACC-003,EXP-002",
+        "crates/anvl-elaborate/tests/source_arrays.rs:59-136,230-252",
+        "crates/anvl-elaborate/tests/source_records_text.rs:70-79,107-151",
+        "crates/anvl-elaborate/tests/authority_clarifications.rs:129-199"
+      ],
+      "finding": "Literal event-state controls distinguish index order12 versus1, record field order21, call preparation12/no entry versus after-entry12/entered. Indexed inout argument probe is ignored and lowering rejects inout_place; whole-array inout copyback must not imply indexed-place support."
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope",
+        "F01.recursion"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/grammar/core0.ebnf",
+        "spec/rules.json:NAM-005,TSG-006",
+        "crates/anvl-elaborate/src/lib.rs:937-1023",
+        "experiments/source-lowering-001/proposal.md:84,137"
+      ],
+      "finding": "Lexical binder/definition identities and reusable direct-call indexes do not establish a dynamic-scope mechanism or executed recursive-call boundary. Recursive identity construction is not recursive execution. Retain unassessed; a real caller-scope or self/mutual-recursion witness with exact results, frame exhaustion and target limits is the next useful check.",
+      "consumer": "B1/PROCESS-016; reopen when an actual source consumer needs the mechanism."
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.nested_loops"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/grammar/core0.ebnf:38-44",
+        "crates/anvl-elaborate/src/lib.rs:1055-1073",
+        "crates/anvl-elaborate/tests/source_while.rs:9-104"
+      ],
+      "finding": "Literal 9/7 zero-trip,1/3 repeated-condition,6 nested and Overflow controls justify the bounded while scope. Nested tests establish independent bindings, not labeled exit targets or break/continue support."
+    },
+    {
+      "ids": [
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.loop_value"
+      ],
+      "disposition": "note_correction_proposed",
+      "evidence": [
+        "spec/grammar/core0.ebnf:25-44",
+        "spec/rules.json:EXP-005",
+        "crates/anvl-type/tests/affine_flow.rs:172-225",
+        "crates/anvl-elaborate/src/lib.rs:500-506,1113-1125",
+        "crates/anvl-elaborate/tests/array_repeat.rs:362-496"
+      ],
+      "finding": "Keep specified/retain. Checker fixed-point/value-break and raw TSG terminal-flow evidence are stronger than grammar alone, but source loop/return/break/continue lack admitted lowering in this path. The raw repeat break test must not promote source loop exits."
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/grammar/core0.ebnf:25-44",
+        "research/language-matrix/anvl-intent.json:F02",
+        "research/language-feature-inventory-2026.md:326"
+      ],
+      "finding": "The exact current grammar has while/loop, not a for production; direction calls for comparison before selection. A numeric while over fixed arrays is not a counted/collection for API. Retain candidate/unassessed, not absent."
+    },
+    {
+      "ids": [
+        "F02.labeled_exit"
+      ],
+      "disposition": "new_deferred_entry_proposed",
+      "evidence": [
+        "spec/rules.json:EXP-005",
+        "spec/grammar/core0.ebnf:34-44"
+      ],
+      "finding": "Explicit authority says Labels are deferred. Add current deferred, intent deferred instead of implicit unselected/unassessed. No semantic adoption or backend claim."
+    },
+    {
+      "ids": [
+        "F02.do_while",
+        "F02.tail_calls",
+        "F02.loop_else",
+        "F02.loop_contracts",
+        "F02.goto"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/grammar/core0.ebnf:15-44",
+        "spec/rules.json:EXP-005,CON-002,DYN-006",
+        "crates/anvl-elaborate/src/lib.rs:302-344,1055-1125"
+      ],
+      "finding": "The closed syntax and accepted rule families do not establish these exact mechanisms. Function requires/ensures are not loop invariants/variants; runtime frame limits are not guaranteed tail calls. No repository-wide absence inferred. Next useful check is the consumer's exact postcondition/exhaustion/outer-jump or bounded-stack requirement and corresponding authority decision.",
+      "consumer": "B1/B6; retain unknowns until an actual workload makes the distinction material."
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "crates/anvl-elaborate/tests/source_records_text.rs:40-56,70-97,107-235",
+        "crates/anvl-elaborate/src/lib.rs:1429-1497"
+      ],
+      "finding": "Independent12 and source-order21 outcomes, malformed-field controls, and explicit affine/public export rejections support only non-generic Copy-record source paths. Decoded UTF-8/text ownership tests are separate F05 evidence, not arbitrary record support."
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/grammar/core0.ebnf:61-80",
+        "crates/anvl-elaborate/src/lib.rs:584-590,1113-1121",
+        "crates/anvl-elaborate/tests/source_elaboration.rs:327-344",
+        "crates/anvl-elaborate/tests/variant_payloads.rs:657-726"
+      ],
+      "finding": "Heterogeneous positional tuple grammar/checker/packed admission is specified, but comma-bearing source TupleOrGroup is rejected. Unit () and tuple-packed host variant payloads do not promote heterogeneous source tuple expressions."
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums",
+        "F03.exhaustiveness"
+      ],
+      "disposition": "note_correction_proposed",
+      "evidence": [
+        "spec/rules.json:EXP-004,MAT-005",
+        "crates/anvl-type/tests/pattern_usefulness.rs:63-250",
+        "crates/anvl-elaborate/tests/variant_payloads.rs:657-726",
+        "crates/anvl-elaborate/src/lib.rs:1465-1493",
+        "experiments/log-cli-001/decoder-evidence/stream-replay-successor.json:28-31"
+      ],
+      "finding": "Keep specified/retain for general declarations/construction/exhaustiveness, attach exact source-checker missing-case/unreachable diagnostics and note the separate authenticated stream-enum execution slice. Checked enum declarations and packed IR admission do not prove arbitrary enum construction from executable source; final explicit-constructor-only exhaustive arm remains a stated SSA limitation."
+    },
+    {
+      "ids": [
+        "F03.destructuring",
+        "F03.pattern_matching"
+      ],
+      "disposition": "bounded_narrow_slice_proposed",
+      "evidence": [
+        "crates/anvl-elaborate/src/lib.rs:1024-1054,1127-1194,1465-1493",
+        "crates/anvl-elaborate/tests/log_stream_execution.rs:622-696,1178-1200",
+        "experiments/log-cli-001/decoder-evidence/stream-replay-successor.json:28-60"
+      ],
+      "finding": "Split from the specified-only group. Bounded source non-consuming Copy matches over authenticated log-stream enums use nested variants, one/multi-field payload binding, wildcard/catchall, arm-local reads and mutation joins. Literal expected outcomes2/9/7/11/12/13 and6/22 exercise reference/SSA W32/W64. General tuple/record/literal/generic/affine/guarded matching and let destructuring remain outside this claim. Intent retain."
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "spec/grammar/core0.ebnf:41",
+        "spec/rules.json:EXP-004",
+        "crates/anvl-type/tests/pattern_usefulness.rs:105-131",
+        "crates/anvl-elaborate/src/lib.rs:1033-1037",
+        "crates/anvl-elaborate/tests/log_stream_execution.rs:1185-1199"
+      ],
+      "finding": "Bool checking and ignored-for-coverage are checker semantics; source compilation returns exact guarded_match rejection. Retain specified, not executable."
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "disposition": "new_specified_entry_proposed",
+      "evidence": [
+        "spec/rules.json:TYP-004",
+        "spec/prelude.json:Box",
+        "crates/anvl-type/tests/type_checking.rs:605-641,660-682",
+        "crates/anvl-elaborate/src/lib.rs:1429-1497"
+      ],
+      "finding": "Add specified/retain: storage cycles require crossing Box; Option/Result alone do not create indirection. Source checker tests accept boxed recursion and reject direct, aliased, mutual and nested nonindirected cycles with T3006. This is storage/checker evidence, not source allocation/traversal/runtime qualification."
+    },
+    {
+      "ids": [
+        "F03.record_update",
+        "F03.or_patterns",
+        "F03.view_patterns"
+      ],
+      "disposition": "record_reconstruction_bounded_proposal_other_two_unassessed",
+      "evidence": [
+        "spec/grammar/core0.ebnf:57-72",
+        "spec/rules.json:MAT-004",
+        "crates/anvl-elaborate/tests/array_repeat.rs:143-184",
+        "crates/anvl-elaborate/src/lib.rs:1127-1194"
+      ],
+      "finding": "Propose bounded/retain for F03.record_update only: its question permits reconstruction, and A7 manually rebuilds complete non-generic Copy-record literals after copying/changing array fields, then independently checks all12 surviving original/sibling components. This is whole-record reconstruction, not dedicated update/spread syntax or direct field assignment; generic/affine guarantees remain open. Keep F03.or_patterns and F03.view_patterns unselected/unassessed: exact grammar/pattern lowering does not establish those mechanisms, and no repository-wide absence is inferred. MAT-004 also explicitly says record rest is not record update.",
+      "consumer": "B1/B2/B4. Preserve the full-literal reconstruction boundary; reopen richer update or pattern mechanisms only for a concrete consumer."
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.bounds_checking",
+        "F04.multidimensional_array"
+      ],
+      "disposition": "retain_axes_clarify_inout_note",
+      "evidence": [
+        "spec/rules.json:ARR-001",
+        "crates/anvl-elaborate/tests/source_arrays.rs:59-169,199-252,254-397",
+        "crates/anvl-elaborate/tests/inout.rs:372-438",
+        "crates/anvl-elaborate/tests/authority_clarifications.rs:160-180",
+        "crates/anvl-elaborate/src/lib.rs:1000-1009"
+      ],
+      "finding": "Fixed nested Copy arrays have independent values, target-sized indexing, RHS-first writes, bounds-failure prefix controls and root-array inout copyback. Pure indexing additionally requires independently verified bounds/effect proof. Explicitly state arrays-of-arrays, not rank/stride APIs, and root-array inout, not indexed inout argument places."
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "disposition": "retain_inherited_axes_add_qualification_links",
+      "evidence": [
+        "spec/rules.json:ARR-002",
+        "spec/decisions/0049-copy-array-repetition.md",
+        "crates/anvl-elaborate/src/lib.rs:823-849",
+        "crates/anvl-elaborate/tests/array_repeat.rs:90-358,362-496",
+        "experiments/log-cli-001/decoder-evidence/array-repeat-execution-successor.json:1-99",
+        "experiments/log-cli-001/decoder-evidence/startup-successor.json:1-60"
+      ],
+      "finding": "Retain bounded/retain. Source tests freeze seed-once N0/N1/N3, seed panic/prefix, nested independence, literal repeat/list trees and all12 record fields rather than only engine agreement/checksums. Raw terminal/forged-affinity/admission tests remain separate. Dated receipts report Windows/local WSL and W32/W64; no new execution, total OOM guarantee, physical32-bit platform or Wasm/native support."
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "research/language-matrix/anvl-intent.json:F04",
+        "research/language-feature-inventory-2026.md:328",
+        "spec/prelude.json:functions,nominal_types",
+        "examples/log-analysis/fold-indexed.anvl:1-73"
+      ],
+      "finding": "Keep candidate/unassessed. A private fixed-capacity grouping table/order array is not a selected general growable sequence, hash map or set API, and compiler Rust maps are implementation internals."
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list",
+        "F04.persistent_sequence"
+      ],
+      "disposition": "retain_inherited_axes",
+      "evidence": [
+        "research/language-matrix/anvl-details.json:61",
+        "spec/prelude.json:nominal_types",
+        "spec/rules.json:TYP-004",
+        "research/feature-design-evidence-audit-2026.md:259"
+      ],
+      "finding": "Keep unselected/unassessed after checking accepted storage and finite prelude routes. Box-recursive expressibility does not establish any supplied linked or persistent representation. Next evidence must name a concrete representation and ownership/lifetime/mutation contract, not a type called List.",
+      "consumer": "B2/B5 bounded-buffer/frequency-map comparison; reopen only for a measured consumer requirement."
+    },
+    {
+      "ids": [
+        "F04.slice",
+        "F04.iterator_invalidation"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/grammar/core0.ebnf:49-83",
+        "spec/rules.json:ARR-001,ACC-002,ACC-003",
+        "spec/prelude.json:functions,nominal_types",
+        "research/language-feature-inventory-2026.md:328"
+      ],
+      "finding": "Nonescaping indexed read/inout projections are not a sequence slice API or iterator-invalidation contract; array value copies do not prove zero-copy views. Existing grammar/prelude and access rules do not settle these exact questions. Next useful check must freeze a view lifetime/mutation/ownership or iterator invalidation contract.",
+      "consumer": "B2/B5, before publishing views or traversal APIs."
+    },
+    {
+      "ids": [
+        "F04.ordered_map",
+        "F04.deque",
+        "F04.priority_queue"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/prelude.json:functions,nominal_types",
+        "research/language-matrix/anvl-intent.json:F04",
+        "research/feature-design-evidence-audit-2026.md:259",
+        "examples/log-analysis/fold-indexed.anvl:1-73"
+      ],
+      "finding": "Neither the finite accepted prelude nor existing F04 selection names these APIs. LOG's private sorted order does not establish an ordered associative map contract, double-ended queue or priority-removal API. Keep unselected/unassessed, not absent.",
+      "consumer": "B2; first name the real lookup/traversal/removal need, ordering and allocation bounds."
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.sort_copy",
+        "F04.stable_sort",
+        "F04.unstable_sort",
+        "F04.sort_key",
+        "F04.sort_comparator"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/prelude.json:functions",
+        "research/language-matrix/README.md:Library capability coverage",
+        "research/feature-design-evidence-audit-2026.md:259",
+        "examples/log-analysis/fold-indexed.anvl:15-73"
+      ],
+      "finding": "Existing sources do not establish supplied sorting API/provider, copy versus mutation, equal-key stability, extraction counts or comparator obligations. Private order insertion is not all sorting mechanisms. Do not change to absent. Next useful check selects consumer/API and freezes empty/duplicate/order/error/allocation expectations independently.",
+      "consumer": "B2 LOG frequency-map/report ordering; no new sorting framework requested."
+    },
+    {
+      "ids": [
+        "F04.linear_search",
+        "F04.binary_search",
+        "F04.search_boundaries"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/prelude.json:functions",
+        "examples/log-analysis/fold-indexed.anvl:1-73",
+        "research/language-matrix/README.md:Library capability coverage"
+      ],
+      "finding": "Private bounded application search exists (fold_record uses sorted order and insertion boundary), so lack of a prelude API is not absence of source implementation. This audit has not qualified the exact first-match/not-found/duplicates/complexity contracts as a supplied general API. Keep unassessed; use existing LOG witnesses for a separately scoped constructible claim if desired.",
+      "consumer": "B2, pin actual grouping/search contract and tests before promotion."
+    },
+    {
+      "ids": [
+        "F04.partition",
+        "F04.selection",
+        "F04.deduplication"
+      ],
+      "disposition": "investigated_unassessed",
+      "evidence": [
+        "spec/prelude.json:functions",
+        "research/language-matrix/README.md:Library capability coverage",
+        "research/language-matrix/anvl-intent.json:F04",
+        "research/feature-design-evidence-audit-2026.md:259"
+      ],
+      "finding": "Neither accepted prelude nor selected collection direction establishes exact stable/allocating partition, nth/top-k guarantees, or adjacent/global deduplication semantics. Keep unselected/unassessed; a future consumer check must freeze allocation, survivor and ordering contracts rather than infer support from iteration.",
+      "consumer": "B2; no current adoption or mandatory implementation."
+    }
+  ],
+  "proposed_owner_actions": [
+    {
+      "target": "research/language-matrix/anvl-details.json",
+      "ids": [
+        "F02.labeled_exit"
+      ],
+      "action": "Add deferred/deferred from EXP-005; reuse A33 rules source with expanded inspected scope."
+    },
+    {
+      "target": "research/language-matrix/anvl-details.json",
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "action": "Add specified/retain from TYP-004 and A34 source storage-cycle tests; no source allocator/traversal promotion."
+    },
+    {
+      "target": "research/language-matrix/anvl-details.json",
+      "ids": [
+        "F03.destructuring",
+        "F03.pattern_matching"
+      ],
+      "action": "Split from specified group and document bounded authenticated non-consuming Copy stream-enum match/payload-binding slice with new local source IDs for log_stream_execution.rs and stream-replay-successor.json."
+    },
+    {
+      "target": "research/language-matrix/anvl-details.json",
+      "ids": [
+        "F01.early_return",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.loop_value",
+        "F03.variants",
+        "F03.enums",
+        "F03.exhaustiveness",
+        "F04.fixed_array",
+        "F04.bounds_checking",
+        "F04.array_repetition"
+      ],
+      "action": "Keep current axes; make source/layer/qualification and indexed-inout limits explicit; add existing dated repetition/startup qualification links without changing their dates."
+    },
+    {
+      "target": "research/language-feature-inventory-2026.md:327",
+      "ids": [
+        "F03.pattern_matching",
+        "F03.destructuring"
+      ],
+      "action": "If narrow promotions accepted, reconcile F03 family with bounded authenticated Copy stream-enum matching while preserving general variant/match/generic limits."
+    },
+    {
+      "target": "research/language-matrix/anvl-details.json",
+      "ids": [
+        "F03.record_update"
+      ],
+      "action": "Add proposed bounded/retain for explicit full-literal reconstruction of non-generic Copy records, using A2/A7. Name the no update/spread syntax, no direct field assignment, no generic/affine guarantee limits. Coordinator concurs on the narrow reading; final checkpoint acceptance remains separate."
+    }
+  ],
+  "qualification_caveats": [
+    "Stage0 conformance mappings are claim routing, not a new execution. conformance/implementations/stage0.json:4-8 pins graph5ff4c5.../rules9f3056.../confige4eef9..., whereas crates/anvl-spec/src/generated.rs:4-10 pins graphdc4c4e.../rules452518.../config2358ca... for source0.3.4. Preserve historical pins; do not silently rebind.",
+    "array-repeat-execution-successor.json is dated2026-10-01 and startup-successor.json/stream-replay-successor.json are dated2026-10-02. The latter reports historical scoped Windows/local WSL logicalW32/W64 passes and qualified source matching, not physical32-bit machines, general live CLI/profile completion, or current whole-repository qualification.",
+    "Array repetition Wasm exposed routes are explicitly rejected in the dated implementation receipt, not supported. Wasm emission/admission/round-trip tests for short-circuit source do not execute a Wasm engine.",
+    "Raw Return/Break repeat seeds, variant payload packing, SSA admission and source checker tests are valuable independent layers but cannot be merged into executable source claims.",
+    "Read-only comparison does not resolve outstanding native/current qualification, external review, ignored indexed-inout source gaps or other consumer gates."
+  ],
+  "test_quality": [
+    "Strong existing tests: array repeat/list each independently matched to frozen value trees; sibling record changes expose all12 fields; while literal outcomes; side-effect counters and panic payload controls; exact N2001/N2002/T3020/T3021 and malformed SSA bounds proofs.",
+    "Qualified limits: some array/record failure tests assert any Panic rather than exact Bounds/DivideByZero; neighboring inout.rs and authority_clarifications.rs pin exact payloads but do not make every case precise. At the next related test edit, pin exact failure category and prior mutation prefix.",
+    "source_elaboration runtime_and_checked_ssa_agree alone is differential agreement; exact_graph_and_result and literal branch cases supply independent result anchors. An engine can share bugs with another layer.",
+    "constant_evaluation aggregate test asserts kind/type and delegates exact payload validation; do not cite it alone as independently checking every aggregate value.",
+    "Stream nominal identity is derived from a checked catalog, but constructor ordinals/layout and branch outputs are fixed independently; retained source-match tests assert complete outcome and event count. Source/external execution and host authority remain distinct.",
+    "Unknown cells are investigated unresolved, not failed-search absence. Record reconstruction is a narrow whole-literal construction claim; dedicated update syntax and private LOG search generalization still require separate evidence before broader support claims."
+  ],
+  "followup_queue": [
+    {
+      "ids": [
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic"
+      ],
+      "outside_frozen_packet": true,
+      "issue": "A6 description and grouped claim say u16/u32/u64, but source_unsigned.rs:49-72 actually enumerates u32/u64 and supported_copy_type lib.rs:1446-1454 omits U16. This is a source-traceable likely wording error, not a new execution result.",
+      "owner": "research/language-matrix/anvl-details.json A6 and F06 group; coordinator to accept separately or queue."
+    }
+  ],
+  "consumers": [
+    "B1/PROCESS-016 source execution",
+    "B2/LOG-004 buffers, records, grouping and stream source",
+    "B5 access/ownership and resource profiles",
+    "B10 backend qualification"
+  ],
+  "costs": {
+    "elapsed_seconds": null,
+    "tokens": null,
+    "monetary_cost": null,
+    "note": "Not measured; no throughput or completion projection."
+  }
+}

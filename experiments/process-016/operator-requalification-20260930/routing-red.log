@@ -1,0 +1,6 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\process-016\operator-requalification-20260930\controls.ps1:40
+Line |
+  40 |  … nations') { throw "Valid current control failed (exit $exit); see $lo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Valid current control failed (exit 1); see
+     | C:\Users\Wilson\dev\repos\AILang\experiments\process-016\operator-requalification-20260930\red-controls\valid\model.log

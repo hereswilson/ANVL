@@ -1,0 +1,266 @@
+{
+  "schema": "anvl-comparative-research-checkpoint/1",
+  "checkpoint": "011",
+  "date": "2026-10-03",
+  "status": "validated_documentary_research_goal_active",
+  "goal": "Active; no completion, semantic approval or language-readiness claim.",
+  "scope": "C/C++/Java/C# F19-F22 (32 questions each); CommonLisp/Scheme F01-F02 (28 each); ANVL F31-F34 (39 new reviews) plus26 previously reviewed explicit-entry followups; RI-LINEAR-RESOURCES,RI-REGIONS,RI-REFINEMENTS. Documentary/code/test inspection only; no new runtime qualification.",
+  "previous_checkpoint": {
+    "receipt": "experiments/process-018/comparative-research-checkpoint-010.json",
+    "receipt_sha256": "e6cd981900fd932ab62789457881f8895ac68da377f88453502bc32e8aded2cf",
+    "status_verified": "validated_documentary_research_goal_active",
+    "bound_input_hashes_checked": 22,
+    "mismatches": 0
+  },
+  "baseline": "experiments/process-018/comparative-research-baseline-011.json",
+  "independent_reviews": [
+    {
+      "status": "accept",
+      "reviewer": "campaign_js_ts_text_numeric",
+      "reviewed_questions": 64,
+      "source_sample_count": 15,
+      "review_elapsed_seconds": 192,
+      "review_scope": "All64 exact pairs and15/48 primary URLs sampled: Splint, GCC15.2, GIO, Asio, libffi, BDWGC8.2.8/2004 architecture, unique_ptr, fixed C/C++ atomics, GWeakRef, Clang20.1. Collector screenshot failed; text-only architecture review, no runtime.",
+      "preservation": "395outsidecells/244originalsources+order/exact32IDs each matchbaseline011",
+      "owners": {
+        "research/language-matrix/details/c.json": "3780259f6937c78daa9f08b3209039f11e747adb135d6cdf2bda4de2f32c1496",
+        "research/language-matrix/details/cpp.json": "c56af667255c94dad09fcb606ac0088032eb281e17bdd0851564e8646019dd3f"
+      },
+      "receipt_sha256": "be76d3bdf8fd9e6e93e115bd3044b0c0da9ecbf51b05224f0bdbb77281521985"
+    },
+    {
+      "status": "accept_after_question_fit_repair",
+      "reviewer": "campaign_c_cpp_control_005",
+      "reviewed_questions": 64,
+      "source_sample_count": 15,
+      "initial_review_seconds": 123,
+      "repair_readback_seconds": 22,
+      "review_elapsed_seconds": 145,
+      "review_scope": "All64 pairs and15 primary URLs consequence-sampled: Java Linker/JNI/Reactor/Checker/MemorySegment/Cleaner/JLS14; C# rooting/finalization/layout/no-GC/using/finally/fixed/Cosmos plus ReaderWriterLockSlim. No runtime.",
+      "preservation": "411outsidecells/202originalsources+order matchbaseline011. RepaironlyF19.exclusive_borrow+D132; all131pre-repair sources and other fields unchanged.",
+      "owners": {
+        "research/language-matrix/details/java.json": "8609081c8708f141746d21c5b8ec2e05826dfcc048a44d09ac1ab0297cc06eef",
+        "research/language-matrix/details/csharp.json": "21da535237805f0133dbec82567c3ee13405db3e928961fda4f01d60bf59c08c"
+      },
+      "receipt_sha256": "4bcedad33ef43887a227719e7a210711591fde27f8d22dd7f1f0d492e081f176",
+      "corrections": [
+        "C# exclusive access absent→partial with cooperative dynamic ReaderWriterLockSlim; not static exclusive borrowing."
+      ]
+    },
+    {
+      "status": "accept",
+      "reviewer": "root",
+      "reviewed_questions": 56,
+      "source_sample_count": 11,
+      "review_scope": "All56 exact claims and packet;11 primary URLs sampled: CL constant/evaluation/GO/FINALLY/WHILE/DO, SBCL tail policy, R7RS errors/imports/parameters/continuations, R6RS initialization, SRFI42 filtering/pre-post skeleton and TSPL escape construction. Source sections only, not all32 author URLs or complete reports; no execution or visual PDF claim.",
+      "timing": "Review finished2026-10-03 19:42:32 UTC. The147-second interval since root contentfreeze19:40:05 includes receipt assembly and coordination; review-only elapsed was not independently measured.",
+      "preservation": "98outsidecells/5originalsources+order/exact28IDs each and all34inherited labels replay-match baseline011.",
+      "owners": {
+        "research/language-matrix/details/common-lisp.json": "1ce7af4dd3f0ca61a390d1a1ba5706b56112244d92fed14376b269863d53bbcb",
+        "research/language-matrix/details/scheme.json": "e7183311618919d1c5597728eedaf134a0b7550b3b7bcf672060efe9e0a7036a"
+      },
+      "receipt_sha256": "12d7e4589098d7ec9d8f5c0588c221fb7be2310f5c71b869a77a9f010eb9e9d1",
+      "corrections": []
+    },
+    {
+      "status": "accept_after_source_link_repair",
+      "reviewer": "campaign_java_csharp_control_005",
+      "initial_review_seconds": 109,
+      "repair_readback_seconds": 40,
+      "review_elapsed_seconds": 149,
+      "review_scope": "All65 exact ANVL pairs (39 new/26 followups) and3RI ideas; selected syntax/service/semantic/Wasm/affine code/tests, three original papers including two refinement visual pages. Repair adds direct implementation/test links; all26 bound file hashes plus PDF hash match. No complete proof/source audit or runtime execution.",
+      "preservation": "ANVL300outside/84originalsources+order/14status-intent pairs and all RI48outside/50sources/allorder/dispositions/experiments/disciplines/summary match. Repair: only two source arrays+A97 append, all96 pre-repair sources unchanged.",
+      "owners": {
+        "research/language-matrix/anvl-details.json": "8017e607a85555702d57e62d5fb5bd7195003b0f93cb423a7262900f9dbc1a57",
+        "research/recovered-ideas-portfolio-2026.json": "71d5082c286c50195b23fe09de83d4d3603ad536657a382e5f626e3fd4a1de9e"
+      },
+      "receipt_hashes": {
+        "experiments/process-018/anvl-delivery-ai-audit-011.json": "72b285d78692061cf9207a09f2c019e3fa5baf2ebc9c0c6396d1655c7ec511ef",
+        "experiments/process-018/recovered-resources-refinements-review-011.json": "2ef542048d7bf8b94083d687d7e0d62ed638ff8aed24f0b58a2bc28d3bba74ea"
+      },
+      "corrections": [
+        "Initial content review missed two missing implementation/test links caught by matrix validation. Accepted only after repair and exact independent readback."
+      ]
+    },
+    {
+      "status": "accept",
+      "reviewer": "campaign_js_ts_text_numeric",
+      "started_utc": "2026-10-03 19:49:45 UTC",
+      "finished_utc": "2026-10-03 19:50:55 UTC",
+      "duration_seconds": 70,
+      "scope": "Validated010 totals plus five accepted011 deltas; current owner/receipt/reconciliation/frozen-scope bindings,seven required outputs and shared prose.",
+      "required_corrections": [],
+      "observed": "184=121+5+58;1802=1159(1158newexplicit+1priorresolved)+99+544. All365 ANVL IDs/states independently counted,39newreviews/26followups/51newexplicit distinct.25broader=19HC+6RI and49packets.21bindings/20uniquefiles match;all7outputs parse.",
+      "limits": "No repeated prior source reviews,generators or runtime;checkpoint/cascade pending.",
+      "ledger_sha256": "b6dd5f5ca3375824c7a6f6089b6f9be8632838e1454ea554b89cca0b2cd07c4f"
+    }
+  ],
+  "checks": [
+    {
+      "command": "language_matrix.py --summary (selected comparator/ANVL output)",
+      "result": "pass_after_two_evidence_link_repairs",
+      "limits": "Initial check rejected missing direct implementation/test links; the first wrapper also attempted to parse error text as JSON. No generator ran. Counts are not source adequacy or execution."
+    },
+    {
+      "command": "read-only baseline/input checks",
+      "result": "pass",
+      "observed": "Eight owners preserved: comparator904outsidecells/451oldsourceobjects+order; ANVL300outside/84oldsourceobjects and14inheritedstatuses/intents; RI48outside/50unchangedsources/all53sourceIDs/order/all51dispositions/13experiments/10disciplines. Exact peer repairs rechecked."
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass",
+      "limits": "Tracked whitespace only."
+    },
+    {
+      "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand <existing bundled Python>",
+      "result": "pass",
+      "observed": "One frozen cascade72.8001624s.200localreferences,438Markdownfiles,49decisions,83taskstates;381researchfiles,10routes,238codefiles,8inheritedstalewatchpoints. Structural freshness is not prose correctness, semantic approval or executed behavior."
+    }
+  ],
+  "current_counts": {
+    "anvl": {
+      "current": {
+        "bounded": 54,
+        "deferred": 51,
+        "excluded": 4,
+        "specified": 46,
+        "unassessed": 210
+      },
+      "explicit_dispositions": 365,
+      "intent": {
+        "candidate": 45,
+        "deferred": 29,
+        "exclude": 2,
+        "retain": 85,
+        "unselected": 204
+      },
+      "questions": 365,
+      "without_individual_disposition": 0,
+      "new_runtime_qualifications": 0
+    },
+    "comparators": {
+      "cells": 22630,
+      "classified": 5078,
+      "explicit_unknown": 219,
+      "questions": 365,
+      "subjects": 62,
+      "total_unknown": 17552,
+      "unreviewed": 17333
+    },
+    "meaning": "Availability, fresh review, specification, implementation, tests and executed qualification remain distinct; no language-completion score.",
+    "accepted_this_checkpoint": {
+      "comparator_questions_reviewed": 184,
+      "new_classifications": 121,
+      "new_explicit_classifications": 121,
+      "new_investigated_unknowns": 5,
+      "inherited_classifications_revalidated": 58,
+      "inherited_classification_label_corrections": 4,
+      "prior_unknown_resolutions": 0,
+      "previously_missing_comparator_cells_filled": 126,
+      "anvl_questions_audited": 39,
+      "anvl_previously_reviewed_materializations": 26,
+      "anvl_new_explicit_dispositions": 51,
+      "anvl_inherited_status_corrections": 0,
+      "recovered_portfolio_ideas_reconciled": 3
+    },
+    "campaign_totals": {
+      "comparator_cells_reviewed": 1802,
+      "new_classifications": 1159,
+      "new_explicit_classifications": 1158,
+      "prior_unknown_resolutions": 1,
+      "new_investigated_unknowns": 99,
+      "inherited_classifications_revalidated": 544,
+      "anvl_questions_reviewed": 365,
+      "broader_units_substantively_reconciled": 25,
+      "accepted_comparator_probes": 1
+    },
+    "remaining_scope": {
+      "anvl_questions_not_yet_reviewed": 0,
+      "anvl_previously_reviewed_implicit_entries": 0,
+      "recovered_portfolio_ideas_not_yet_reviewed": 45,
+      "synthesized_recovered_experiments": 13,
+      "note": "ANVL documentary baseline now complete at question granularity, not implementation or research campaign closure. Most comparator cells and broader architecture, AI, assurance, ecosystem and proof-application lanes remainopen."
+    },
+    "traceability": {
+      "research_files": 381,
+      "routes": 10,
+      "code_files": 238,
+      "stale_watchpoints": 8
+    }
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-011.json",
+    "owners": 8,
+    "comparator_outside_cells": 904,
+    "comparator_original_sources": 451,
+    "anvl_outside_cells": 300,
+    "anvl_original_sources": 84,
+    "outside_recovered_ideas": 48,
+    "recovered_unchanged_source_objects": 50,
+    "all51_recovered_dispositions_preserved": true,
+    "all13_recovered_experiments_preserved": true,
+    "all10_recovered_disciplines_preserved": true,
+    "review_status": "Independent checks against immutablebaseline011; only RI S04-S06 source metadata clarified. C# lock alternative and two ANVL direct evidence links repaired and independently rechecked."
+  },
+  "retained_validation": {
+    "receipt": "experiments/process-018/comparative-research-checkpoint-002.json",
+    "not_rerun": [
+      "17 matrix-tool tests",
+      "Ubuntu matrix freshness check",
+      "six-case loop-transfer probe"
+    ],
+    "reason": "Tool/probe/platform code unchanged; no runtime or compiler correctness claim added. Documentary views receive one frozen integration cascade."
+  },
+  "monitoring_checkpoint": {
+    "automation": "anvl-research-progress-review",
+    "scheduled_run": "Existing four-hour read-only automation retained; not reinspected or duplicated.",
+    "manual_review": "Five independently accepted packets and a70-second narrow integration review accepted. C# runtime-lock omission and two ANVL direct evidence-link omissions corrected and independently rechecked. One frozen cascade and read-only freshness/hash checks passed; no new material blocker.",
+    "efficiency": "Comparator author763/654/489s; receipt95/73/108s, final handoff overhead20/14s for C/Java. C#repair97+8s. Rootcombined author1021s countedonce; rootrepair notisolated. Peer192/145s plus combinedroot149s. Lisppeer elapsed notisolated from receipt/coordination; finished19:42:32UTC. No newruntime or unchangedtest repetition. Full cascade72.8001624s, one attempt; narrow integration70s.",
+    "next_adjustment": "Run cheap existing matrix structural admission before peer freeze. Reuse the completed365ANVL documentary baseline via delta maintenance; advance comparator breadth and remaining broader synthesis. Preserve exact scoped patches in source order and pending checkpoint before incoming links; one frozen cascade.",
+    "limitations": "Most frozen research scope remains outside fresh review; filled cells are not implementation or completeness. Eight inherited stale execution watchpoints and external release review remain separate. Reliable per-packet token/dollar accounting unavailable.",
+    "scratch_cleanup": "Removed only refinements1991.pdf and refinements-p1.png/-p2.png/-p5.png/-p8.png from tmp/pdfs/campaign-011 after independent inspection. Public URL/PDF hash retained; temporary copies reproducible and user originals untouched."
+  },
+  "timing_boundary": "Author and review wall intervals overlap; combined ANVL/RI author and reviewer work count once. No ETA or isolated speedup inferred. Failed narrow patches changed nothing; final structural cascade timed separately.",
+  "cascade_runs": [
+    {
+      "phase": "final_frozen_integration",
+      "result": "pass",
+      "exit_code": 0,
+      "elapsed_seconds": 72.8001624,
+      "ledger_sha256": "b6dd5f5ca3375824c7a6f6089b6f9be8632838e1454ea554b89cca0b2cd07c4f",
+      "snapshot_sha256": "37e9e930e3fc58c32774525906e92f303ada2668762aca253cfab02de2add238"
+    }
+  ],
+  "input_sha256": {
+    "design-review.json": "37e9e930e3fc58c32774525906e92f303ada2668762aca253cfab02de2add238",
+    "experiments/process-018/anvl-delivery-ai-audit-011.json": "72b285d78692061cf9207a09f2c019e3fa5baf2ebc9c0c6396d1655c7ec511ef",
+    "experiments/process-018/c-cpp-resource-interop-review-011.json": "be76d3bdf8fd9e6e93e115bd3044b0c0da9ecbf51b05224f0bdbb77281521985",
+    "experiments/process-018/comparative-research-baseline-011.json": "326275f20ff7b01f0eaf95d2f6bb7122427ad99a3ac3db9b99ded99a18a11446",
+    "experiments/process-018/comparative-research-campaign.md": "b107e84c1f284f421e80d97580106c03cd930ba28fb9ad133a3442f9ad6a0c96",
+    "experiments/process-018/comparative-research-progress.json": "b6dd5f5ca3375824c7a6f6089b6f9be8632838e1454ea554b89cca0b2cd07c4f",
+    "experiments/process-018/java-csharp-resource-interop-review-011.json": "4bcedad33ef43887a227719e7a210711591fde27f8d22dd7f1f0d492e081f176",
+    "experiments/process-018/lisp-scheme-basics-review-011.json": "12d7e4589098d7ec9d8f5c0588c221fb7be2310f5c71b869a77a9f010eb9e9d1",
+    "experiments/process-018/recovered-resources-refinements-review-011.json": "2ef542048d7bf8b94083d687d7e0d62ed638ff8aed24f0b58a2bc28d3bba74ea",
+    "research/feature-comparison-and-prospects-2026.md": "a3dfd5a5d9abb97412bbdd72eab3266023410b8a44d692806b7d0c3c8b5888f4",
+    "research/language-feature-inventory-2026.md": "989f9536489d3285010e241c7a85fdc17ce97925b177bd379a8138e9b36327b3",
+    "research/language-matrix/anvl-details.json": "8017e607a85555702d57e62d5fb5bd7195003b0f93cb423a7262900f9dbc1a57",
+    "research/language-matrix/details/c.json": "3780259f6937c78daa9f08b3209039f11e747adb135d6cdf2bda4de2f32c1496",
+    "research/language-matrix/details/common-lisp.json": "1ce7af4dd3f0ca61a390d1a1ba5706b56112244d92fed14376b269863d53bbcb",
+    "research/language-matrix/details/cpp.json": "c56af667255c94dad09fcb606ac0088032eb281e17bdd0851564e8646019dd3f",
+    "research/language-matrix/details/csharp.json": "21da535237805f0133dbec82567c3ee13405db3e928961fda4f01d60bf59c08c",
+    "research/language-matrix/details/java.json": "8609081c8708f141746d21c5b8ec2e05826dfcc048a44d09ac1ab0297cc06eef",
+    "research/language-matrix/details/scheme.json": "e7183311618919d1c5597728eedaf134a0b7550b3b7bcf672060efe9e0a7036a",
+    "research/language-matrix/roster.json": "c67312c5e93103a42fff9c1ce3d98bdd742fd2067d55c1b689e50b1b3ec4d7d3",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/recovered-ideas-portfolio-2026.json": "71d5082c286c50195b23fe09de83d4d3603ad536657a382e5f626e3fd4a1de9e",
+    "tasks/PROCESS-018.json": "66d74e1b3316e45b125e00fcf4bb2e0dee0cce59b46b4ba3b70e5d3800703b96"
+  },
+  "post_record_verification": {
+    "status": "pass",
+    "scope": "Read-only Assert-DesignReview,22checkpointinput hashes and26audit-bound hash checks plus git diff --check; no full cascade repeated.",
+    "observed": "No hash mismatches; snapshot matches200references/438Markdown/49decisions/83taskstates. CheckpointJSON is not itself an input to the documentation snapshot and does not bind itself. Final annotation changes no bound owner; saved JSON receives exact parsed readback.",
+    "runtime_qualification": false
+  },
+  "total_cascade_elapsed_seconds": 72.8001624,
+  "validated_on": "2026-10-03"
+}

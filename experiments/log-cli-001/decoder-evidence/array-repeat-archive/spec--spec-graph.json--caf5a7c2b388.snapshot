@@ -1,0 +1,906 @@
+{
+  "core_source_semantics": "0.3.3",
+  "diagnostic_count": 55,
+  "edition": "core0-2026",
+  "generation": {
+    "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
+    "serializer": "anvl-canonical-json/1",
+    "source_rendering": "anvl_unified_development_guide_v0_4.md",
+    "source_rendering_hash": "sha256:8cbcd7b83e0e15053a0d6584ede3e989b814b3b0a070c31d19ec57d42f7c1ce7",
+    "tool": "tools/specgen.ps1",
+    "tool_hash": "sha256:4912f94967e1f8db165e3c3a2fe3f91521b83eb2873dabd5b1380e4d4a296f32"
+  },
+  "known_limits": [
+    "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
+    "Specification obligations are implementation-neutral; implementation claims and executable cases are tracked separately under conformance/.",
+    "M1E-002 fixes the exact-snapshot local LSP facade; M1E-003 enables bounded slicing, explanation, typed-hole completion, and verified propose, validate, external-approval-check, one-document in-memory apply, and replay stages.",
+    "Version-1 transaction records remain readable but non-applicable; M1E-003 live changes use separately versioned node-anchored records, while disk, multi-document, durable, remote, cryptographic-identity, and external-effect application remain deferred.",
+    "M1C-002 fixes AllocError constructors and internal executable/runtime observation schemas. These inspection schemas do not publish an M1E wire protocol, ABI, package, cache, or live-host adapter contract."
+  ],
+  "migration": {
+    "decision": "spec/decisions/0001-authority-bootstrap.md",
+    "semantics_changed": false,
+    "source_guide_version": "0.4",
+    "unavailable_declared_graph_hash": "sha256:f08de8b97907171748060d89c46181658d6d8f109fcb81325ae1c6b89158163d"
+  },
+  "normative_assets": [
+    {
+      "kind": "registry",
+      "path": "spec/const-eval.json",
+      "sha256": "sha256:d94bf540e25675d3cd6034a317b927eeb47dbb20f2da736a89f2156ce5923780"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/conversation-traceability.json",
+      "sha256": "sha256:e91c797fa411b308f5d92758b63aa12adef514d40afb318b139f48822f93dc37"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0001-authority-bootstrap.md",
+      "sha256": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0002-source-encoding-diagnostics.md",
+      "sha256": "sha256:2cb17e54971c5727bac4757ce845b0d3583251ecd4052685351e04bfba8b2453"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0003-implementation-neutral-obligations.md",
+      "sha256": "sha256:06a4cafd523b62aae7bf50fff288e3bac385da647e3be49fb1917f2522690f73"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0004-source-coordinate-conventions.md",
+      "sha256": "sha256:49db768ebc2b45015d8cf2b52c3d57ccb992280a70b6f4d372148e93ccf76d83"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0005-development-method-enforcement.md",
+      "sha256": "sha256:6ce87ac04f3594bc693b5b819cda906276f3a28cf777f9ce116379dbf0df972e"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0006-staged-verification-gates.md",
+      "sha256": "sha256:ee1c449503452cbed2e71651f279cae073e4ea5709f3ec2b40f87046661a3dad"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0007-separate-artifact-interface-transport.md",
+      "sha256": "sha256:814c00e344bd725e4b5347bbcb54deead8ddf8c62c37ba24716c8f2ad1ff8d0c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0008-cross-build-publication-contract.md",
+      "sha256": "sha256:72a4284762d9410309ce04a14adee4f0e28b13bd06404b5c1e47a32ef4dabe4e"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0009-lifecycle-wide-agent-plane.md",
+      "sha256": "sha256:6071ab794c5733073062e861ba9ee32c556945cbcf3e40102b5ebf28151f0a07"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0010-staged-proof-application-portfolio.md",
+      "sha256": "sha256:9ae6c13a39c1083cabac6a3cc6685c714a64686b46ea23a567618b9585ddc0e1"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0011-unicode-17-lossless-lexer.md",
+      "sha256": "sha256:ad4e6b23748d34cf2f3230e90f3f0bc87ccc1d500a0b01a00c845c2ba6855ce4"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0012-safe-stdlib-full-fidelity-trees.md",
+      "sha256": "sha256:dd8e11bf949473a6aad1a637d64c855d967dd29ff78c83c3f3e932ceae90986d"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0013-deterministic-recursive-descent-parser.md",
+      "sha256": "sha256:1fa153482e1834fac3dc0e3080f0a85d2c3b63a0658f814ca3e3982f7bc0ec3c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0014-canonical-formatting-and-reuse-aware-reparse.md",
+      "sha256": "sha256:43136a3c5adc780910834be66c6eb478f8deb977f0bbce04f190feaafa672c8c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0015-hermetic-module-resolution.md",
+      "sha256": "sha256:1889912e82f1047df4b83cfebdf9da865b693a605bf5f4bfd3eb29ddf06218e7"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0016-layered-module-package-frontier.md",
+      "sha256": "sha256:1862f158ebfefc60a8f2eb4cd8d4383594c54c73bf7581ca7f6a765df12016e4"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0017-risk-tiered-design-review-triggers.md",
+      "sha256": "sha256:aa0891dc4eefdcb7d48487517fecda1577ec4a3aac12dbc8f609c41bc235018f"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0018-bounded-bidirectional-type-frontier.md",
+      "sha256": "sha256:b4dce5984a0b3bd6cb42ccece2d6756b57d4906e06191174cd8d5c7bcc07cc26"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0019-verified-semantic-transactions-and-early-innovation-gates.md",
+      "sha256": "sha256:e5f8f1ffc3ca1598dc2a00f3060261168c988dc26b11b94d96f4ef574dee1f73"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md",
+      "sha256": "sha256:4e14af002ed3bf6bc56dead074c73a1839ebd25c31332525765104e74d81abbd"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0021-finite-target-aware-constant-engine.md",
+      "sha256": "sha256:7cdbeed5797eb62023b36f17aceeec14dc49721ae414d88f6abd2b9a22ccfae8"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0022-bounded-typed-pattern-usefulness.md",
+      "sha256": "sha256:6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "sha256": "sha256:40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0024-bounded-root-place-affine-flow.md",
+      "sha256": "sha256:f19054929b0d005825b7aadb49dbb95cab7d5cd2bc309bb9e839c37d9285e502"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0025-bounded-second-class-access.md",
+      "sha256": "sha256:b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0026-bounded-closed-effects-contracts-resources.md",
+      "sha256": "sha256:46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0027-layered-typed-semantic-graph-identities.md",
+      "sha256": "sha256:c3981c030619e20989b1cf333e3022aa664c6020d77f3fdfc7a04db28ad2957d"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0028-executable-semantic-ops-reference-machine.md",
+      "sha256": "sha256:0014699686b11912d99440226fb3a92ab932bc800d33b6084554c0edb4dd4ff2"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0029-immutable-verified-change-capsules.md",
+      "sha256": "sha256:5059377ffc3d5f0b514bba47296877432108b54306b13bc5be6fcc1b650a1b41"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0030-bounded-block-argument-core-ssa.md",
+      "sha256": "sha256:1992a104fe8c1abbc6a910a33a0a008c74527eda006e19b337ffaaa0fcc1c606"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0031-explicit-executable-core-ssa.md",
+      "sha256": "sha256:5f57e5b54bf37329effe566ba45a15dd96ac1d0bfc9d4ab2812b5edc184663c3"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md",
+      "sha256": "sha256:036dca96e95cd8a8c5c29b178c078eb811c53c3c19481fc1569ecfdb927f5c3c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0033-self-describing-compiler-service.md",
+      "sha256": "sha256:5e73e00af80a3c40478537de54aab489d5935165e05fab0b871d821b2cf1a938"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0034-bounded-semantic-transactions.md",
+      "sha256": "sha256:cb673d91f8687b1a852a6059637c32229b20c78130b5d6261b606d640c1ea077"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0035-causal-agent-benchmark.md",
+      "sha256": "sha256:30dde4c9549dfc0c2305d4b7e8b744b33347c160c3a9147572c88e001b2e1381"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0036-independent-executable-core-semantics.md",
+      "sha256": "sha256:de688ee15e6c4fc8e7b6ba17b0e0654f5a764f5271b36ede48c34b48842a58ca"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0037-bounded-mechanized-assurance-bridge.md",
+      "sha256": "sha256:7ea9ad52a96721ea9949dafd0264a9fbbc4dae7071e4959eeb6211410abd3271"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0038-dedicated-checked-source-elaboration.md",
+      "sha256": "sha256:39059be3252b6a29a9001b6f7aaa8caa29a7db4510c4c96586ab269cd596396e"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0039-pre-m2-authority-closure.md",
+      "sha256": "sha256:ae22111db0463a1b76674d2e2ae6b24f58716b47432de4e8e66406ae56e839b7"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0040-portable-backend-architecture.md",
+      "sha256": "sha256:6c26538e034b599b71dc2119bd80908bc361526594e943d19a090b451266646d"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0041-bounded-typed-component-projection.md",
+      "sha256": "sha256:f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0042-capability-sealed-restricted-host.md",
+      "sha256": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0043-native-second-isa-portability.md",
+      "sha256": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0044-reversible-direct-llvm-native-baseline.md",
+      "sha256": "sha256:72b4a4e78a97e6125485fc39887d109e7583d7e330676f6208254f7f9abf6bc7"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0045-bounded-service-session-state.md",
+      "sha256": "sha256:550e35517e5e9b7c4138f95abfea9d760acb2af36df59730b6a373893edde851"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+      "sha256": "sha256:80ad464fb7181589d834cbba85a0026811aed2233104af27f2ebfbfef6978095"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+      "sha256": "sha256:70eefae0bc9eda3b3e746e43382a92afcda16407239cc02ccd8f1d7814d5598c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0048-checked-count-fixed-width-shifts.md",
+      "sha256": "sha256:b60463f4744acecbf5d7ef1c4eea5dbed20998f28f644a114fdaab2d6d36331e"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/diagnostics.json",
+      "sha256": "sha256:cd6392aa66df81dd0e96e3b96b2db1582d22f13d26c2ee84be783cfaaf075c89"
+    },
+    {
+      "kind": "grammar",
+      "path": "spec/grammar/core0.ebnf",
+      "sha256": "sha256:54eb4d03b16fdcdbd32babd30270a0cec52601a38260badef7ccb0d1f5c79b61"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/lexical.json",
+      "sha256": "sha256:95b43ea19620929fcbf013737df1e8617d551ea6bd68f19c1e42475199d7e640"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/operators.json",
+      "sha256": "sha256:6ded788114185201967c75e11324bf48dbefadc3a82212e2b41309c8110723cc"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/pattern-analysis.json",
+      "sha256": "sha256:49c0659cf9080169468cc036f2c7ef9a391d994fba174277c90bb2e2f1ffac89"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/prelude.json",
+      "sha256": "sha256:543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/protocol-methods-v2.json",
+      "sha256": "sha256:fff102e9cfef9ac0c5b47d06b29be403229485543be1668eeff04e6bb47fe60e"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/protocol-methods.json",
+      "sha256": "sha256:c5cf2817bddc3f72bff869bbeba0513109fe179d79575c604042f7dc3ca6c3dd"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/resource-model.json",
+      "sha256": "sha256:6f5a8fe2cc0378851644f921fb292253262c400ef75408722cbb12e6ed54dede"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/rule-coverage.json",
+      "sha256": "sha256:3591de633cbbbc9069461e2d230c485629b794015d0852557a2ce29b0eae753c"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/rule-obligations.json",
+      "sha256": "sha256:42f47453cf5ba1676fe568147595e8ed8bf9ac974a4ee5b57c2a3406d58c2cc7"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/rules.json",
+      "sha256": "sha256:6b4a5ba152950fd98cae701388d9ac8ab4625eb5369da94f666f1c39bc6d8a7b"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/runtime-model.json",
+      "sha256": "sha256:13cb618bcceeef2deff8f6e4222e3385ebfebe1415168deac33c8f2b2116c0db"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/authority-context.schema.json",
+      "sha256": "sha256:4f8e3689cabbbad45315925e212d004eb008e86f76131edf08d263e38d43aaf6"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability-delta-v2.schema.json",
+      "sha256": "sha256:10c7f94ba0d55943b32df7c5ee172dacdc227a25c4d3a6bb59547d51c7262caf"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability-delta.schema.json",
+      "sha256": "sha256:c7545c24c54d28beb532125a33a0764d49207cf522c3917fb50df810d4e65816"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability-grant.schema.json",
+      "sha256": "sha256:2f24fe537645f451008e50cdbb2e5f52a92dacdb5f1e70f988edaf4ec0e7e8a3"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability-lineage.schema.json",
+      "sha256": "sha256:899646a6782682600bcd9a8241d10552e61f58139503b11c183d25f918d77d36"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability-requirement.schema.json",
+      "sha256": "sha256:8a3b53ed0e3e37a227763f74f9b8e61c86289f41bbe50686401c6d1879ff71fe"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability-revocation.schema.json",
+      "sha256": "sha256:c52f4abec8cc05cb8f98c2fa763b8012e171173bc923abd9a84812d9d4a749ee"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/capability.schema.json",
+      "sha256": "sha256:e58c263eb20e24f83b4cc1e95bd8e729e850483db62b6e3886aef4892ae4b571"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/command-result.schema.json",
+      "sha256": "sha256:5d95bd5373176e3f312b9f3467b6346bf975e053c4ff225290a258e5638b8fe7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/conformance-case-index.schema.json",
+      "sha256": "sha256:2fc4809d368839d3cf4af496ed55b36a57d113e7fa385ea34b3873140ff159ec"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/conformance-implementation.schema.json",
+      "sha256": "sha256:4a2f57796c7ec1c8cbe8ac2d17d3b1e263de47d6539b47557c461584fc38deab"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/conversation-traceability.schema.json",
+      "sha256": "sha256:4a6a354139489063e19322255a9787d5db37bf5a0bb85d24ba188f5927f3abe8"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/design-review-ledger.schema.json",
+      "sha256": "sha256:43123e79a0424378dbc22464c0fde460fcf41fb97d4eb7d18dfcc67a03e9cab7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/diagnostic-report.schema.json",
+      "sha256": "sha256:f7e0b475f0dc87164c15ab7867dbfa64ea5130f2e0c1c57bf3a0ab2df4cb11bb"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/diagnostic.schema.json",
+      "sha256": "sha256:de0cfd6bebd6f690ed61b2367aa20389c47e921fc577320f429f4a48ce091f72"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/evidence.schema.json",
+      "sha256": "sha256:e4530d16e77e5d684ee821abafadf64623867d4187d275493ef59f5b05eb1a4c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/executable-manifest.schema.json",
+      "sha256": "sha256:0fbc55fabc8de681890b70388dc4007690c6ef2d59bce86b62bccfe7ac0f152f"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/executable-semantic-graph.schema.json",
+      "sha256": "sha256:697e65dd2c613bd6f89145ca0372ccc1d394c7eb41b82653ac35ba2df0b96ea7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/experiment.schema.json",
+      "sha256": "sha256:6701e557f3cb1553a3bc1314796a5600b403e97adc21fce10bf5e67b9bd1c7b6"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/formatter-conformance-case.schema.json",
+      "sha256": "sha256:ba0993ee64288b945eba399fa585a321b8fa71ca961b4105aeea6865d9b3f33f"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/incremental-conformance-case.schema.json",
+      "sha256": "sha256:72d77f44d9279a5ef7bd5cead0b9fff40e11151321eee09382b93b26d2459a96"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/lexer-conformance-case.schema.json",
+      "sha256": "sha256:677e1d3fd8592f6d4d75f97704e0fd015890fc66e68bc8c31b7720569ca18f24"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-artifact.schema.json",
+      "sha256": "sha256:1d2b925442730708740ac550606ac99119f88ce53d7e364ce2f675e535ba65cf"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-adapter.schema.json",
+      "sha256": "sha256:0d2bf5bf2e756cdde139ff385afa01eec6f1c58c9ab5c5646b35ecb4762ea6b3"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-artifact.schema.json",
+      "sha256": "sha256:86c6643dbdc3d9f2d657d103fb63437dc591bcae7ea4ec042708ff539c85c75d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-profile.schema.json",
+      "sha256": "sha256:e9b73efca92e3079d9268965c4e5203cd6a72f328f96912dde315c5907e8cf90"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-component-target.schema.json",
+      "sha256": "sha256:8f599b3757a74faf451e8cb595ccd547c45800a6b71dcb61d826c84b2d01726c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-control.schema.json",
+      "sha256": "sha256:1f6fc3417dbed9381fd247d35b41c14489903051662f54982f41aeb3e67c6f0d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-preflight.schema.json",
+      "sha256": "sha256:31ba1981f8ad78e009de71958205bccb90d0e8e3315465b941ae8f5462f17b59"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-request.schema.json",
+      "sha256": "sha256:acffd76ec86ad04299f3331172b81dce08cd6af712c0a03b5c86e6350414adb1"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-result.schema.json",
+      "sha256": "sha256:0fc1d74245ac86c3d14d89c7ed232fc24cb13d5041c6012375f1d1ee7468a982"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-host-worker.schema.json",
+      "sha256": "sha256:f2445eb257072dd19483b023f398c043560b6468f4320f73219865efa9754752"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-profile.schema.json",
+      "sha256": "sha256:da53efd09be5b32d05061813b239160df6e2b72f6f230e674193224a5cf2437c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-restricted-capability-grant.schema.json",
+      "sha256": "sha256:0240f323896307a2bf93537e424c6acb4520cbaf2f47ffad31745d6b482d7d0c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-restricted-host-profile.schema.json",
+      "sha256": "sha256:a18e896666fd4e1b692be138567480e102d56c6572ec33e8976f5c7caa2de92a"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/m2-target.schema.json",
+      "sha256": "sha256:13a2d5253c62fe1277c9216816da851e9140d43fa38c20c3ad41c7ef35f1270e"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/obligation-registry.schema.json",
+      "sha256": "sha256:2134d5c68f7f15b5e9da15e47ebea5087df0182c82a408689d9d1756e3771a63"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/oracle-corpus.schema.json",
+      "sha256": "sha256:f709551d453d83667aaa393868f186a6d46f17780d6fba0e9ae57eb60ce51021"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/oracle-dossier.schema.json",
+      "sha256": "sha256:20619312fe404b6a18fd3767b96e263ca59d6450a24a9f7519454378c47cacc8"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/oracle-result.schema.json",
+      "sha256": "sha256:d1cb06c43961d0768cafd7256081fa085bfa6d1bd00493921f23488b3e82d2f0"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/package.schema.json",
+      "sha256": "sha256:c3633be7a0623d2f22ea39c0ed3bdfee14c28380df251b1ef50d5c94f51bfcad"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/parser-conformance-case.schema.json",
+      "sha256": "sha256:7eedd9c05c1009439a1901b6047813871003fc4247bbc894d1e389fc1d258183"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/patch-envelope.schema.json",
+      "sha256": "sha256:8006b07a5336994da3f2c74742c6f0e739caddb9c1d923b284b00dc7eba6ddf6"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/profile.schema.json",
+      "sha256": "sha256:a38b6f0bde1b8881b2e016afe073a6057d7452fa8eb8eaa74be552b8eb835e38"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-context-0.4.2.schema.json",
+      "sha256": "sha256:3105f370b66dbbdf6e91995cbd801c49f61c794f5e3bacdf7968789c177ba42d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-context.schema.json",
+      "sha256": "sha256:8ed087ea471f3b5dddd0c7184b797cce3e2de7ad8cc476b0a33a72c394657aba"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-error.schema.json",
+      "sha256": "sha256:1a9349a8902381e1b60001ae9f74f52be96688396aefdc35e16b5b08f4ee7de7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-limits-v2.schema.json",
+      "sha256": "sha256:0cb85b69f5563851eec4d566e7e3f4b6ee7597b32187b96b363c17d239e80328"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-limits.schema.json",
+      "sha256": "sha256:19e14bb8be66543cad2fe4a3531b0fd2a79304f3dae7795332d819e161a0f255"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-method-availability.schema.json",
+      "sha256": "sha256:88b8b48125b8b468f8a075e64d8bb0cb175e16000394d6363a0d2875a99ea4b2"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-methods-v2.schema.json",
+      "sha256": "sha256:83aaa8ad1afc88bb7fee84ce2687c99c63ccedd8c3f8d16ed0a78efec78814e7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-methods.schema.json",
+      "sha256": "sha256:7bf1d9488a0a447690c40f76ec13261925451b67cb33a8bf957b7e05ab699dcf"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-payloads-v2.schema.json",
+      "sha256": "sha256:2de9a8cb39a4a8738f160de3a589004894dd0fb90540fb2f23895680cbd70bc8"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-payloads.schema.json",
+      "sha256": "sha256:851db05cac3eeaf92fc33f4b96aa2f1c2096d121eb3b6949f44db3405d903ba9"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-snapshot.schema.json",
+      "sha256": "sha256:421797b151dfdb3e4278fdbe6e21e6dad246c966e90a6c7fb3c7cad9482ddc6d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/repair-claim.schema.json",
+      "sha256": "sha256:1730198bff911773c61efe820306145dadb2a93b483afc6da3ce6e09c8a6f3fb"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/resolver-conformance-case.schema.json",
+      "sha256": "sha256:fc195b4ffdc126ef51730604d9933168d589842f8999fc4df073811d2946aacb"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/rule-coverage.schema.json",
+      "sha256": "sha256:e171d6970297429088bff98a8b76efae42e23ac91943ff53a0b3ad825f6e1d10"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/rule-registry.schema.json",
+      "sha256": "sha256:5cb046584020f3478b73108f02847ccd5b21662c8aed6d67560c7f1b5dfe7f18"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/runtime-model.schema.json",
+      "sha256": "sha256:632302161aadaf28cbdede0d640e81fa843b73b3c2772e0d77adf06b87724f56"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/runtime-observation.schema.json",
+      "sha256": "sha256:1f55393e3ce0c2b414b1f4dabdead9f0bc8d93dbb6045ba9e589beb9851eca63"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/runtime-value.schema.json",
+      "sha256": "sha256:dce1b38412481825ef5b651a2f0d189e15e760246275b6ce86d9202fecf421e4"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-completeness.schema.json",
+      "sha256": "sha256:5c3ea690cae10f808cd2d156ea8ee5e8f643968467d6a292713f96fb1f3e8701"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-conformance-case.schema.json",
+      "sha256": "sha256:df0ef5796d2b2f256aef02e2f7321d4a662e6436632791438beff1ea84dfea7b"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-digest.schema.json",
+      "sha256": "sha256:0d165c004c65a0feb8e5a4a27464331c9025311276024e7a7051f6997b769849"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-graph.schema.json",
+      "sha256": "sha256:32a4722b22026ff1e8c41ba23e7cc4dc96822438ee133f13ab3d2916828d1f45"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-interface.schema.json",
+      "sha256": "sha256:f5d7ef630eab5056c5cd6ed057891efa10cd5262430bf9daf80e3385be3a155b"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-node.schema.json",
+      "sha256": "sha256:377fc641bb0edb7a16cd5a20f8a00dbaebe541b88155d94c916d3c91cc922738"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-provenance.schema.json",
+      "sha256": "sha256:d053dfd29dd67cf8f9c21311995b9b880489217434dbf1d1034603d43d4b4da0"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/semantic-transaction-model.schema.json",
+      "sha256": "sha256:d254e6c17a521e9d7940a93d7822d6196d81f7c9a5e9d5f8f93450f0ec3d826e"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/slice-completeness.schema.json",
+      "sha256": "sha256:34eb6e3c62b1767c7bc941456c9a27a5f2411ed927f11e633b2338d8e36fe6db"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/source-anchor-v2.schema.json",
+      "sha256": "sha256:ff2fcc5c0f185d8a5fac6529fe070ebe47f0ea3e11d99748707ce956930530b4"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/source-conformance-case.schema.json",
+      "sha256": "sha256:c16304bbfa8354c7a16e869230ced6bc3f05fd2498b7f6e590b912ca1e09ee2c"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/source-edit-payload-v2.schema.json",
+      "sha256": "sha256:fc74c4fc79a701d1a03dec70ff1df65abbc581c7445ae8d337b7482add96650d"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/spec-graph.schema.json",
+      "sha256": "sha256:fafd99ca655c71c4b8036f3632d63520f5b02359f743fc97cb20e154aa1919a4"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/target.schema.json",
+      "sha256": "sha256:613857a82eec0afc91e53d4e090fbce29044d9a24bad41cce2796b9aa53f4c18"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/task.schema.json",
+      "sha256": "sha256:79739267b9e7aa1474cf58a3ec4fa0a4c0283cd48f6c969eeb13479d2f01fc41"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-application-receipt-v2.schema.json",
+      "sha256": "sha256:cd5b09046d0c92ac584b1e72a5077ea26ffbe84991432e109151157d7ff9cb20"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-application-receipt.schema.json",
+      "sha256": "sha256:246bb8733337960b311962ed90f46f7ecf2e8c9a2bb95fb3ef2fa838a794d571"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-approval-grant-v2.schema.json",
+      "sha256": "sha256:6135145f38edafbdfd80605cc58c9c679f633259dfd3ebc762cfacdaadf2aa45"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-approval-grant.schema.json",
+      "sha256": "sha256:a251aff5f886d56c5bd6e8afbc8e02bcb4925eb5d7c686e17480a3d046eca071"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-proposal-v2.schema.json",
+      "sha256": "sha256:3d3f9397e2190deb8b65b5806d8ca0af99f6eeeb3132f5b961d585e58fcd3de2"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-proposal-v3.schema.json",
+      "sha256": "sha256:7530f44fae1eb489c66d1ce2e53f8244f273904c76f062921ff8b395ad102b88"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-proposal.schema.json",
+      "sha256": "sha256:c8b16c49c23b60c20f81ff7b471c550ae0b5aed5f27ce6f5235d0d14625449bd"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-validation-receipt-v2.schema.json",
+      "sha256": "sha256:0d4956a7f581093bbef1d4af0af26d1633b27e04e82f34cfbb179202a243b347"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/transaction-validation-receipt.schema.json",
+      "sha256": "sha256:5d4019426b19517f3151dfc8c2de91f7e8a2110783045b7255f2eacf0c881b6e"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/tree-conformance-case.schema.json",
+      "sha256": "sha256:ab4d2f86305d8ffa87e27a72e3bd1dbc099b6540738f8938e13f2938a8e10645"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/type-conformance-case.schema.json",
+      "sha256": "sha256:f60d3409ec67510fecc57197d2290dd0edfc43cfdab1b4d69b03653ba5d3709b"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/semantic-config.json",
+      "sha256": "sha256:3869ce6de040d38791cc1bd44bff8471adfc30a186a625f8cdfe6af8f52efed3"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/semantic-transaction-model.json",
+      "sha256": "sha256:bf6c763ad33bf3abfc2bfaf2ae183f923b32d2fa3f154a41ff368eb19444b909"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/syntax-kinds.json",
+      "sha256": "sha256:9bd4f4ebfc43416e1b72837e4ac56755897b67e18487477eb0152d584d5a728b"
+    },
+    {
+      "kind": "data",
+      "path": "spec/unicode/confusables-17.0.0.txt",
+      "sha256": "sha256:091c7f82fc39ef208faf8f94d29c244de99254675e09de163160c810d13ef22a"
+    },
+    {
+      "kind": "data",
+      "path": "spec/unicode/DerivedCoreProperties-17.0.0.txt",
+      "sha256": "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
+    }
+  ],
+  "obligation_count": 311,
+  "release_date": "2026-07-27",
+  "rule_count": 311,
+  "rule_set_hash": "sha256:6b4a5ba152950fd98cae701388d9ac8ab4625eb5369da94f666f1c39bc6d8a7b",
+  "schema": "anvl-spec-graph/0.4.1",
+  "schema_ids": [
+    "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-delta-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-delta/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-grant/0.1",
+    "https://anvl.dev/schemas/anvl-capability-grant/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-lineage/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-requirement/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability-revocation/0.4.1",
+    "https://anvl.dev/schemas/anvl-capability/0.4.1",
+    "https://anvl.dev/schemas/anvl-command-result/0.4.1",
+    "https://anvl.dev/schemas/anvl-conformance-case-index/0.4.1",
+    "https://anvl.dev/schemas/anvl-conformance-implementation/0.4.1",
+    "https://anvl.dev/schemas/anvl-conversation-traceability/0.4.1",
+    "https://anvl.dev/schemas/anvl-design-review-ledger/0.4.1",
+    "https://anvl.dev/schemas/anvl-diagnostic-report/1",
+    "https://anvl.dev/schemas/anvl-diagnostic/1",
+    "https://anvl.dev/schemas/anvl-evidence/0.4.1",
+    "https://anvl.dev/schemas/anvl-executable-manifest/0.4.1",
+    "https://anvl.dev/schemas/anvl-executable-semantic-graph/0.4.1",
+    "https://anvl.dev/schemas/anvl-experiment/0.4.1",
+    "https://anvl.dev/schemas/anvl-formatter-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-host-control/0.1",
+    "https://anvl.dev/schemas/anvl-host-preflight/0.1",
+    "https://anvl.dev/schemas/anvl-host-request/0.1",
+    "https://anvl.dev/schemas/anvl-host-worker/0.1",
+    "https://anvl.dev/schemas/anvl-incremental-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-lexer-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-m2-artifact/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-adapter/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-artifact/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-profile/0.1",
+    "https://anvl.dev/schemas/anvl-m2-component-target/0.1",
+    "https://anvl.dev/schemas/anvl-m2-profile/0.1",
+    "https://anvl.dev/schemas/anvl-m2-target/0.1",
+    "https://anvl.dev/schemas/anvl-oracle-corpus/0.4.1",
+    "https://anvl.dev/schemas/anvl-oracle-dossier/0.4.1",
+    "https://anvl.dev/schemas/anvl-oracle-result/0.4.1",
+    "https://anvl.dev/schemas/anvl-package/0.4.1",
+    "https://anvl.dev/schemas/anvl-parser-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
+    "https://anvl.dev/schemas/anvl-profile/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-context/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-context/0.4.2",
+    "https://anvl.dev/schemas/anvl-protocol-error/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-limits/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-limits/2",
+    "https://anvl.dev/schemas/anvl-protocol-method-availability/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-methods/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-methods/0.4.2",
+    "https://anvl.dev/schemas/anvl-protocol-payloads/1",
+    "https://anvl.dev/schemas/anvl-protocol-payloads/2",
+    "https://anvl.dev/schemas/anvl-protocol-snapshot/0.4.1",
+    "https://anvl.dev/schemas/anvl-repair-claim/1",
+    "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-restricted-host-profile/0.1",
+    "https://anvl.dev/schemas/anvl-restricted-host-result/0.1",
+    "https://anvl.dev/schemas/anvl-rule-coverage/0.4.1",
+    "https://anvl.dev/schemas/anvl-rule-obligations/0.4.1",
+    "https://anvl.dev/schemas/anvl-rules/0.4.1",
+    "https://anvl.dev/schemas/anvl-runtime-model/0.4.1",
+    "https://anvl.dev/schemas/anvl-runtime-observation/0.4.1",
+    "https://anvl.dev/schemas/anvl-runtime-value/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-completeness/2",
+    "https://anvl.dev/schemas/anvl-semantic-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-digest/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-graph/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-interface/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-node/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-provenance/0.4.1",
+    "https://anvl.dev/schemas/anvl-semantic-transaction-model/0.4.1",
+    "https://anvl.dev/schemas/anvl-slice-completeness/0.4.1",
+    "https://anvl.dev/schemas/anvl-source-anchor-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-source-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-source-edit-payload-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-spec-graph/0.4.1",
+    "https://anvl.dev/schemas/anvl-target/0.4.1",
+    "https://anvl.dev/schemas/anvl-task/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-application-receipt-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-application-receipt/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-approval-grant-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-approval-grant/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-proposal-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-proposal/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-proposal/3",
+    "https://anvl.dev/schemas/anvl-transaction-validation-receipt-v2/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-validation-receipt/0.4.1",
+    "https://anvl.dev/schemas/anvl-tree-conformance-case/0.4.1",
+    "https://anvl.dev/schemas/anvl-type-conformance-case/0.4.1"
+  ],
+  "semantic_configuration_hash": "sha256:3869ce6de040d38791cc1bd44bff8471adfc30a186a625f8cdfe6af8f52efed3",
+  "specification_version": "0.4.1",
+  "status": "development_candidate_authority_bootstrap"
+}

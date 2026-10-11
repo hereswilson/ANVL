@@ -1,0 +1,30 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.26s
+     Running tests\scalar_emit.rs (target\debug\deps\scalar_emit-5a3c3344c27a6bb6.exe)
+
+running 3 tests
+test source_constant_emits_full_u64_word_and_binds_exact_admitted_input ... FAILED
+test source_boolean_loop_and_branch_emit_real_phi_and_edge_transport ... FAILED
+test source_body_and_signature_outside_subset_fail_explicitly ... ok
+
+failures:
+
+---- source_constant_emits_full_u64_word_and_binds_exact_admitted_input stdout ----
+
+thread 'source_constant_emits_full_u64_word_and_binds_exact_admitted_input' (320684) panicked at crates\anvl-native\tests\scalar_emit.rs:15:41:
+called `Result::unwrap()` on an `Err` value: UnsupportedOperation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- source_boolean_loop_and_branch_emit_real_phi_and_edge_transport stdout ----
+
+thread 'source_boolean_loop_and_branch_emit_real_phi_and_edge_transport' (257396) panicked at crates\anvl-native\tests\scalar_emit.rs:26:41:
+called `Result::unwrap()` on an `Err` value: UnsupportedOperation
+
+
+failures:
+    source_boolean_loop_and_branch_emit_real_phi_and_edge_transport
+    source_constant_emits_full_u64_word_and_binds_exact_admitted_input
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p anvl-native --test scalar_emit`

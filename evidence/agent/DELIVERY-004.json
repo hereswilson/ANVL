@@ -1,0 +1,299 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "DELIVERY-004",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Existing-contract recovery fixes plus owner-approved Decision 0045 limits and protocol migration; no expanded mutation authority."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "TST-006",
+      "REPRO-001",
+      "AGENT-006",
+      "STAB-001",
+      "STAB-002",
+      "STAB-003",
+      "STAB-004"
+    ],
+    "context_hash": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c"
+  },
+  "changes": {
+    "files": [
+      "spec/decisions/0045-bounded-service-session-state.md",
+      "tools/specgen.ps1",
+      "crates/anvl-spec/src/generated.rs",
+      "spec/schemas/protocol-limits-v2.schema.json",
+      "spec/schemas/protocol-context-0.4.2.schema.json",
+      "spec/schemas/protocol-payloads-v2.schema.json",
+      "spec/schemas/transaction-proposal-v3.schema.json",
+      "spec/schemas/protocol-methods-v2.schema.json",
+      "spec/protocol-methods-v2.json",
+      "experiments/recovery-closure-001/acceptance-audit.md",
+      "experiments/recovery-closure-001/protocol-042-checkpoint.json",
+      "experiments/recovery-closure-001/owner-approval.json",
+      "experiments/recovery-closure-001/adapter-current-tests.ps1",
+      "experiments/recovery-closure-001/schema-migration-check.ps1",
+      "experiments/m1-closure-001/reconciliation.json",
+      "conformance/cases/index.json",
+      "conformance/implementations/stage0.json",
+      "tasks/DELIVERY-004.json",
+      "evidence/agent/DELIVERY-004.json",
+      "experiments/recovery-closure-001/README.md",
+      "experiments/recovery-closure-001/results.json",
+      "crates/anvl-service/tests/protocol_service.rs",
+      "experiments/design-coverage-001/delivery-plan.md",
+      "crates/anvl-service/src/lib.rs",
+      "experiments/recovery-closure-001/decision-0045.md",
+      "experiments/recovery-closure-001/retention-policy-model.py",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {"argv":["cargo","test","--locked","--offline","-p","anvl-service","--test","protocol_service","--","--nocapture"],"exit_code":0,"output_hash":"sha256:4366e148593a976db6783029bbb834abf6ee6a86780183ad443274d736dbcfa2"},
+    {"argv":["wsl","-d","Ubuntu","--cd","/mnt/c/Users/Wilson/dev/repos/AILang","--","bash","-lc","CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service -- --nocapture"],"exit_code":0,"output_hash":"sha256:06905ff13f67b83e5924d7b8159b9a8cb063864a1d3fbae8853eea6520f47f35"},
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c3f67c794de1abdb423cc82fe0e15fddedc1c5136960e7a5e10a675e4444e07d"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:159da342a88e2c7b695248eed15346393c62ad0e34aa3e41cbbb5bc31d20ee4a"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_unmatched_cancellation_retention_probe",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3b75444ffbbf82d9b096aab336331eeeede96fede7993a8984260d5795fd6d61"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service recovery_unmatched_cancellation_retention_probe -- --ignored --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e963e6e86f1d54ee12048cae430904d1306d8039fab294d5b9105f877b1be37a"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:52872928872377a5b79596cc6d59bfaa1b5777bf4dc914522a0edec588bec257"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ce69c215149f2e7a0ec0120feaf2da16f169a71903c8e21db22250e4c144544e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_used_grants_survive_document_close_and_reopen",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:363c96b161cfed819a283291edd14eb017a7b0d75a3997c4b1e5b8b521c56868"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_used_grants_survive_document_close_and_reopen",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:49c6f07f01c23b3f1e88a7acec8aaeba43924cdf45f3c123260b2c02d585f1b0"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:501a5da6d32854e9d43f638a3cc099d999dd5f72517154c18f13a3a1a494cc1d"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service -- --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bdcbe2a7f8c8238f4e7408d94bc3ba82d80a9aa5e47d9378b6549755c84a138e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d9e7fa6a32526635be6ece605204d68c840f6bc83265a632dcfe202d2fa632a0"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:52872928872377a5b79596cc6d59bfaa1b5777bf4dc914522a0edec588bec257",
+      "expected_failure": "Two real wire regressions fail: malformed change and malformed open do not quarantine the identified document."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ce69c215149f2e7a0ec0120feaf2da16f169a71903c8e21db22250e4c144544e"
+    }
+  },
+  "results": {
+    "tests_passed": 35,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Decision 0045 is accepted and qualified. acceptance-audit.md maps current requirements; DELIVERY-005/results.json consolidates full gate, final service runs, adapter and measured costs. The first two commands are final requalification; later commands and governing TDD cycle preserve original capture-time scope and context hash.",
+    "Two real TDD fixes: malformed notifications now quarantine identifiable existing documents and consumed-proposal approval preflight now rejects. Both red/green cycles are retained in experiment results; this evidence's governing development cycle is notification recovery.",
+    "Current suite: 35 normal tests per environment, three ignored; platform repetitions and tuples are not added. Earlier 28-test captures precede the seven approved limit/identity controls. The old retention diagnostic is historical characterization, not evidence that the current bound is absent.",
+    "Ten composed fault classes each replay in two fresh instances; five identifiable and three missing/unidentifiable notification controls; four partial-write failures, two transport truncations; 65 real commits and 65 each consumed approval/apply rejections; two old-epoch grant rejections. All are bounded on Windows and Ubuntu on the same hardware.",
+    "The approved caps are provisional, not a measured optimum. The capacity-two/three-ID/six-step policy model gives counterexamples, not production soundness or denial-of-service immunity.",
+    "Semantic caches and persistent diagnostic bookkeeping remain absent. Cancellation is observed only between synchronous messages. A trusted host must preserve epoch freshness or stay read-only after restart; no automatic reapproval, cryptographic identity or durable replay protection.",
+    "Full gate passed; final test-only additions separately replayed on Windows/Ubuntu. Final record validation is recorded by DELIVERY-005. No commit or push."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "bounded_recovery_acceptance_reviewed"
+  },
+  "external_validations": []
+}

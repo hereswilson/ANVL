@@ -30,7 +30,7 @@ fn byte(value: u8) -> RuntimeValue {
 fn owner(byte: char) -> DigestDescriptor {
     DigestDescriptor::parse(
         "anvl-digest/1",
-        "definition-v1",
+        "definition-v2",
         "sha256",
         &byte.to_string().repeat(64),
     )

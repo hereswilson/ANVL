@@ -236,6 +236,26 @@ fn rejects_malformed_events_and_each_declared_limit_without_partial_roots() {
         depth_limited.start_node(NodeKind::Syntax(SyntaxKind::FunctionDecl)),
         Err(TreeError::LimitExceeded(TreeLimit::OpenNodeDepth))
     );
+
+    let green = build_nested("old");
+    let exact = TreeLimits::new(8, 9, 3);
+    GreenNode::new(green.kind(), green.children(), exact).unwrap();
+    for (limits, expected) in [
+        (TreeLimits::new(7, 9, 3), TreeLimit::TextBytes),
+        (TreeLimits::new(8, 8, 3), TreeLimit::Elements),
+        (TreeLimits::new(8, 9, 2), TreeLimit::OpenNodeDepth),
+    ] {
+        assert_eq!(
+            GreenNode::new(green.kind(), green.children(), limits),
+            Err(TreeError::LimitExceeded(expected))
+        );
+        let root = SyntaxNode::new_root(green.clone());
+        assert_eq!(
+            root.replace_with(green.clone(), limits),
+            Err(TreeError::LimitExceeded(expected))
+        );
+        assert_eq!(root.text(), "fn old()");
+    }
 }
 
 #[test]

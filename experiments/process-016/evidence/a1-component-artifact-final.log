@@ -1,0 +1,20 @@
+validated experimental Component: 1293 bytes; metadata and resources valid; execution not authorized
+{"execution_authorized": false, "export": "anvl:artifact-he88bdcea45363386315a68f6a48c20af159d64c1fc5c144e5bc05f2b7dc89b31/entry@0.1.0", "imports": [], "status": "component-and-wit-equivalent"}
+validated experimental Component: 1293 bytes; metadata and resources valid; execution not authorized
+{"execution_authorized": false, "export": "anvl:artifact-he88bdcea45363386315a68f6a48c20af159d64c1fc5c144e5bc05f2b7dc89b31/entry@0.1.0", "imports": [], "status": "component-and-wit-equivalent"}
+anvl-wasm: output directory must be new: Cannot create a file when that file already exists. (os error 183)
+
+anvl-wasm: declared resources do not equal independently recomputed resources
+
+anvl-wasm: nested Core binding mismatch
+
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\component-projection-001\check-artifact.py", line 53, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\component-projection-001\check-artifact.py", line 38, in main
+    assert actual == expected, 'bound WIT does not describe the actual Component'
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: bound WIT does not describe the actual Component
+
+PASS: deterministic actual 17-role Component artifacts; metadata, nested resources, WIT and execution authority remain separate; 4 mutation controls detected.

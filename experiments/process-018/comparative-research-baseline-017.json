@@ -1,0 +1,1443 @@
+{
+  "owners": {
+    "research/language-matrix/details/rust.json": {
+      "before_sha256": "cb34c11b20aaf10dcde440eb2f73c2a0cfcbd744736ffc9d2c6d33b46e354d27",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "exact_question_ids": [
+        "F10.classes",
+        "F10.composition",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F10.object_identity",
+        "F10.opaque_types",
+        "F10.value_semantics",
+        "F11.extension_methods",
+        "F11.indexer",
+        "F11.methods",
+        "F11.multiple_dispatch",
+        "F11.operator_overloading",
+        "F11.overload_resolution",
+        "F11.properties",
+        "F12.behavioral_laws",
+        "F12.coherence",
+        "F12.default_methods",
+        "F12.interfaces",
+        "F12.retroactive_conformance",
+        "F12.structural_conformance",
+        "F12.type_classes",
+        "F13.checked_downcast",
+        "F13.dynamic_dispatch",
+        "F13.dynamic_loading",
+        "F13.hot_reload",
+        "F13.plugin_abi",
+        "F13.type_erasure",
+        "F14.delegation",
+        "F14.mixins",
+        "F14.multiple_inheritance",
+        "F14.overriding",
+        "F14.sealed_hierarchy",
+        "F14.single_inheritance"
+      ],
+      "question_count": 33,
+      "scoped_before": {
+        "F11.methods": {
+          "support": "language",
+          "note": "Traits declare methods and associated types; defaults may be overridden.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Traits declare methods and associated types; defaults may be overridden.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F12.default_methods": {
+          "support": "language",
+          "note": "Traits declare methods and associated types; defaults may be overridden.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F12.behavioral_laws": {
+          "support": "unknown",
+          "note": "Trait signatures alone do not establish an enforced behavioral-law mechanism; none was qualified in this review.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "dyn dispatch requires a dyn-compatible trait; not every generic trait qualifies.",
+          "sources": [
+            "S2"
+          ]
+        }
+      },
+      "outside_cell_count": 165,
+      "outside_cells_sha256": "2006e9ad065ea91586877a043aa1b0cbbe9a66a334941d401282013030873b5d",
+      "source_ids_before": [
+        "D7",
+        "D4",
+        "D5",
+        "D6",
+        "D1",
+        "D2",
+        "D3",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73"
+      ],
+      "sources_before_sha256": "008e8d24ffb4d022e828599ed8d212fe2f3551a879e415dd1c4c391d305cae9a",
+      "metadata_before": {
+        "id": "rust",
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Rolling stable Rust Reference and std 1.99.0 (b940084d7 2026-09-28), inspected 2026-10-03; edition 2024 differences, named external providers and nightly exceptions stated separately. No new execution.",
+        "coverage_note": "F01-F04: all 68 frozen questions source-reviewed in checkpoint 002; 66 classified, 2 investigated unknowns. Source scope is not whole-language completion. Other families retain inherited evidence, not revalidation; receipt: experiments/process-018/rust-basics-review-002.json. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 8 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004."
+      },
+      "metadata_sha256": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355"
+    },
+    "research/language-matrix/details/go.json": {
+      "before_sha256": "4882f3fe8059dde1438939bd456db1a204426477a9936b89fffb5de87cc3d519",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "exact_question_ids": [
+        "F10.classes",
+        "F10.composition",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F10.object_identity",
+        "F10.opaque_types",
+        "F10.value_semantics",
+        "F11.extension_methods",
+        "F11.indexer",
+        "F11.methods",
+        "F11.multiple_dispatch",
+        "F11.operator_overloading",
+        "F11.overload_resolution",
+        "F11.properties",
+        "F12.behavioral_laws",
+        "F12.coherence",
+        "F12.default_methods",
+        "F12.interfaces",
+        "F12.retroactive_conformance",
+        "F12.structural_conformance",
+        "F12.type_classes",
+        "F13.checked_downcast",
+        "F13.dynamic_dispatch",
+        "F13.dynamic_loading",
+        "F13.hot_reload",
+        "F13.plugin_abi",
+        "F13.type_erasure",
+        "F14.delegation",
+        "F14.mixins",
+        "F14.multiple_inheritance",
+        "F14.overriding",
+        "F14.sealed_hierarchy",
+        "F14.single_inheritance"
+      ],
+      "question_count": 33,
+      "scoped_before": {
+        "F11.methods": {
+          "support": "language",
+          "note": "Method sets satisfy interfaces implicitly; receiver type restrictions apply.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Method sets satisfy interfaces implicitly; receiver type restrictions apply.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F12.structural_conformance": {
+          "support": "language",
+          "note": "Method sets satisfy interfaces implicitly; receiver type restrictions apply.",
+          "sources": [
+            "S1"
+          ]
+        }
+      },
+      "outside_cell_count": 160,
+      "outside_cells_sha256": "3860d1b541e61159a8e945c7f62f69e469f1724d647fa91c71239a0d5630971a",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46"
+      ],
+      "sources_before_sha256": "252b5d9f508fde806ca774ab32b6cbddd71fb625b34978eec76e38e19dae748f",
+      "metadata_before": {
+        "id": "go",
+        "reviewed_on": "2026-10-03",
+        "version_scope": "F01-F04: go1.27 specification (May 26, 2026 heading), official package pages displaying go1.27.1, independently scoped historical implementation accounts and named external providers; reviewed 2026-10-03 UTC, no new execution. Outside-packet claims retain their previous source scope. F05-F06 checkpoint 004 uses the same go1.27/go1.27.1 baseline; separately versioned providers and GOEXPERIMENT=simd are explicitly scoped in sources.",
+        "coverage_note": "Checkpoint003 revisits all 68 exact F01-F04 questions: 66 classified and 2 investigated unknowns, with language, library, tooling and documented construction boundaries. This is not a compiler audit, whole-language completion or ANVL adoption; 53 outside-packet child claims are preserved. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 3 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004."
+      },
+      "metadata_sha256": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664"
+    },
+    "research/language-matrix/details/swift.json": {
+      "before_sha256": "cc689723f6437c3b740cdc203a33094834f4ce830efedf00eeffd2a4ad90c2e4",
+      "scoped_families": [
+        "F19.",
+        "F20.",
+        "F21.",
+        "F22."
+      ],
+      "exact_question_ids": [
+        "F19.affine_ownership",
+        "F19.alias_control",
+        "F19.copy_semantics",
+        "F19.exclusive_borrow",
+        "F19.inout",
+        "F19.lifetimes",
+        "F19.moves",
+        "F19.regions",
+        "F19.shared_borrow",
+        "F20.async_cleanup",
+        "F20.cancellation_cleanup",
+        "F20.defer",
+        "F20.destructors",
+        "F20.failure_cleanup",
+        "F20.finally",
+        "F20.resource_scope",
+        "F21.cycle_collection",
+        "F21.finalizers",
+        "F21.gc_controls",
+        "F21.pinning",
+        "F21.reference_counting",
+        "F21.tracing_gc",
+        "F21.weak_references",
+        "F22.atomics",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.freestanding",
+        "F22.inline_assembly",
+        "F22.raw_pointers",
+        "F22.unsafe_boundary",
+        "F22.volatile"
+      ],
+      "question_count": 32,
+      "scoped_before": {
+        "F19.inout": {
+          "support": "partial",
+          "note": "inout accesses obey exclusivity rules; this is not universal affine ownership of every reference.",
+          "sources": [
+            "S6",
+            "S15"
+          ]
+        },
+        "F19.exclusive_borrow": {
+          "support": "partial",
+          "note": "inout accesses obey exclusivity rules; this is not universal affine ownership of every reference.",
+          "sources": [
+            "S6",
+            "S15"
+          ]
+        },
+        "F19.alias_control": {
+          "support": "partial",
+          "note": "inout accesses obey exclusivity rules; this is not universal affine ownership of every reference.",
+          "sources": [
+            "S6",
+            "S15"
+          ]
+        },
+        "F20.defer": {
+          "support": "language",
+          "note": "defer registers scope-exit cleanup, including throwing exits; it does not guarantee execution after process termination.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F21.reference_counting": {
+          "support": "language",
+          "note": "ARC reclaims reference-counted objects; weak/unowned references require explicit cycle/lifetime reasoning.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F21.weak_references": {
+          "support": "language",
+          "note": "ARC reclaims reference-counted objects; weak/unowned references require explicit cycle/lifetime reasoning.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F21.cycle_collection": {
+          "support": "absent",
+          "note": "ARC alone cannot reclaim strong reference cycles; they must be broken or weakened.",
+          "sources": [
+            "S4"
+          ]
+        },
+        "F22.ffi": {
+          "support": "partial",
+          "note": "C/C++ bridging exposes foreign contracts; dependent views/lifetimes need explicit safe-mode annotations.",
+          "sources": [
+            "S13"
+          ]
+        }
+      },
+      "outside_cell_count": 204,
+      "outside_cells_sha256": "afd922e83326596ff6181898d526e79ac851edc2e02c08060b4669ab008ed457",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102"
+      ],
+      "sources_before_sha256": "580660233aa133a61db18faf98c726e835e811419bf187f779e865e9ded4b2c9",
+      "metadata_before": {
+        "id": "swift",
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Rolling Swift language book and evolution sources; platform/interop profile must be pinned before execution. F01/F02 checkpoint005 uses book-main declared Swift 6.4, implemented evolution version markers, and explicitly non-adopted proposal/ABI evidence. F03/F04 checkpoint006 separately identifies book-main declared 6.4, fixed Swift 6.2 sources, rolling stdlib-main implementations, and Swift Collections/Algorithms 1.2.1 external first-party packages. F05/F06 checkpoint007 uses fixed Swift 6.2 implementation sections, book-main declared 6.4, implemented-version evolution records and separately rolling Foundation/Numerics/attaswift provider snapshots. F07/F08/F09 checkpoint008 distinguishes rolling book-main, fixed Swift 6.2 iteration implementations, implemented evolution version markers, and unqualified once-callable/yielding-accessor proposals. F10-F14 checkpoint009 separates rolling book/compiler documentation, implemented Swift 6.0 conformance warnings and the documented Swift 5.x library-evolution model from current provider evidence.",
+        "coverage_note": "Core protocols, standard collections and concurrency are itemized; linked lists, allocator profiles and advanced ownership additions remain unqualified. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only."
+      },
+      "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2"
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "before_sha256": "1eb89c87d0f1f49f726821aad60acad06ce4ed7936f13111461b919e5a1f225c",
+      "scoped_families": [
+        "F19.",
+        "F20.",
+        "F21.",
+        "F22."
+      ],
+      "exact_question_ids": [
+        "F19.affine_ownership",
+        "F19.alias_control",
+        "F19.copy_semantics",
+        "F19.exclusive_borrow",
+        "F19.inout",
+        "F19.lifetimes",
+        "F19.moves",
+        "F19.regions",
+        "F19.shared_borrow",
+        "F20.async_cleanup",
+        "F20.cancellation_cleanup",
+        "F20.defer",
+        "F20.destructors",
+        "F20.failure_cleanup",
+        "F20.finally",
+        "F20.resource_scope",
+        "F21.cycle_collection",
+        "F21.finalizers",
+        "F21.gc_controls",
+        "F21.pinning",
+        "F21.reference_counting",
+        "F21.tracing_gc",
+        "F21.weak_references",
+        "F22.atomics",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.freestanding",
+        "F22.inline_assembly",
+        "F22.raw_pointers",
+        "F22.unsafe_boundary",
+        "F22.volatile"
+      ],
+      "question_count": 32,
+      "scoped_before": {
+        "F20.resource_scope": {
+          "support": "standard_library",
+          "note": "Native memScoped and usePinned scope allocation/pinning; releasing or unpinning invalidates the corresponding access assumption.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F21.pinning": {
+          "support": "standard_library",
+          "note": "Native memScoped and usePinned scope allocation/pinning; releasing or unpinning invalidates the corresponding access assumption.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F21.tracing_gc": {
+          "support": "partial",
+          "note": "Kotlin/Native uses its documented concurrent collector; JVM/JS collectors differ.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F21.cycle_collection": {
+          "support": "partial",
+          "note": "Kotlin/Native uses its documented concurrent collector; JVM/JS collectors differ.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F21.gc_controls": {
+          "support": "partial",
+          "note": "Kotlin/Native uses its documented concurrent collector; JVM/JS collectors differ.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F22.ffi": {
+          "support": "partial",
+          "note": "Native C interop uses pointers and StableRef callbacks; retaining a disposed reference is invalid.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F22.ffi_callbacks": {
+          "support": "partial",
+          "note": "Native C interop uses pointers and StableRef callbacks; retaining a disposed reference is invalid.",
+          "sources": [
+            "S9"
+          ]
+        },
+        "F22.raw_pointers": {
+          "support": "partial",
+          "note": "Native C interop uses pointers and StableRef callbacks; retaining a disposed reference is invalid.",
+          "sources": [
+            "S9"
+          ]
+        }
+      },
+      "outside_cell_count": 200,
+      "outside_cells_sha256": "abc492fb226808c713e8faf9dde1bb27b5e1485a15ff56f43c1d36e1fae2a1db",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103",
+        "D104",
+        "D105",
+        "D106",
+        "D107",
+        "D108",
+        "D109",
+        "D110",
+        "D111",
+        "D112",
+        "D113",
+        "D114",
+        "D115",
+        "D116",
+        "D117"
+      ],
+      "sources_before_sha256": "3e6660ea4bdcc445115a77bc783eaae0594edd6fe904b954054f674a020c9209",
+      "metadata_before": {
+        "id": "kotlin",
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Rolling Kotlin 2.4-era documentation; Kotlin/Native, JVM and JS plus kotlinx.coroutines are distinct profiles. F01/F02 checkpoint005 separates formal specification 1.9-rfc+0.1, rolling handbook, core API 2.4 and kotlinx.coroutines 1.11.0 JVM. F03/F04 checkpoint006 separately identifies formal 1.9, stable 2.2 guard syntax, rolling handbook, API pages labeled 2.4, rolling master implementations, kotlinx.collections.immutable 0.4.0, and Java 21 JVM-only APIs. F05/F06 checkpoint007 distinguishes rolling handbook, API 2.4/common contracts, JDK 21 JVM-only providers, Commons Numbers Fraction API 1.3 and Complex master. F07/F08/F09 checkpoint008 separates rolling handbook, formal specification 1.9-rfc+0.1, core API labeled 2.4, rolling common implementations and separately supplied kotlinx.coroutines 1.11.0. F10-F14 checkpoint009 separates formal Kotlin 1.9-rfc+0.1 rules, rolling handbook/API 2.4 pages, Kotest 6.2 and JVM21 platform contracts.",
+        "coverage_note": "Common-library collections do not establish every target representation. JVM Java LinkedList availability is not silently promoted to common Kotlin. Checkpoint005 freshly reviews all 28 F01/F02 questions, including inherited entries; unresolved proof/tail-call or compile-time contracts stay bounded. Documentary evidence only. Checkpoint006 freshly reviews all 40 F03/F04 questions per language, including inherited cells; source-backed availability is separate from cost, failure, lifetime and backend qualification. Open questions are investigated unknowns, not absence. Checkpoint007 freshly reviews all 30 F05/F06 questions; documentary classifications and investigated unknowns do not qualify runtime behavior or adopt providers. Checkpoint008 freshly reviews all 25 F07/F08/F09 questions including inherited cells; callable effects, lazy evaluation, early-exit cleanup and call construction are scoped separately. No runtime qualification or provider adoption. Checkpoint009 freshly reviews all 33 F10-F14 exact questions, including inherited claims; conformance, laws, extension dispatch, binary compatibility and live replacement remain separate obligations. Documentary proposal only."
+      },
+      "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc"
+    },
+    "research/language-matrix/details/racket.json": {
+      "before_sha256": "f2b0e651474e64876cc8f16704e54d1b2811b6829ea51e17400801b0b8fcafe8",
+      "scoped_families": [
+        "F15.",
+        "F16.",
+        "F17.",
+        "F18."
+      ],
+      "exact_question_ids": [
+        "F15.generic_constraints",
+        "F15.generic_functions",
+        "F15.generic_types",
+        "F15.global_inference",
+        "F15.specialization",
+        "F15.type_inference",
+        "F15.value_parameters",
+        "F15.variance",
+        "F16.flow_narrowing",
+        "F16.gradual_typing",
+        "F16.intersection_types",
+        "F16.nominal_typing",
+        "F16.nullability",
+        "F16.row_polymorphism",
+        "F16.structural_typing",
+        "F16.union_types",
+        "F17.associated_types",
+        "F17.dependent_types",
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.linear_types",
+        "F17.proof_terms",
+        "F17.rank_polymorphism",
+        "F17.refinement_types",
+        "F17.session_types",
+        "F17.termination_checking",
+        "F17.type_level_functions",
+        "F18.cyclic_modules",
+        "F18.functors",
+        "F18.modules",
+        "F18.namespaces",
+        "F18.separate_compilation",
+        "F18.signature_files",
+        "F18.visibility"
+      ],
+      "question_count": 34,
+      "scoped_before": {
+        "F15.generic_types": {
+          "support": "partial",
+          "note": "Selected Typed Racket facilities are a typed dialect, not checks on arbitrary base Racket.",
+          "sources": [
+            "S12",
+            "S18"
+          ]
+        },
+        "F15.type_inference": {
+          "support": "partial",
+          "note": "Selected Typed Racket facilities are a typed dialect, not checks on arbitrary base Racket.",
+          "sources": [
+            "S12",
+            "S18"
+          ]
+        },
+        "F16.union_types": {
+          "support": "partial",
+          "note": "Typed Racket occurrence typing refines predicates; mutation and Deep/Shallow/Optional modes change guarantees.",
+          "sources": [
+            "S12",
+            "S18"
+          ]
+        },
+        "F16.flow_narrowing": {
+          "support": "partial",
+          "note": "Typed Racket occurrence typing refines predicates; mutation and Deep/Shallow/Optional modes change guarantees.",
+          "sources": [
+            "S12",
+            "S18"
+          ]
+        },
+        "F16.gradual_typing": {
+          "support": "partial",
+          "note": "Typed Racket occurrence typing refines predicates; mutation and Deep/Shallow/Optional modes change guarantees.",
+          "sources": [
+            "S12",
+            "S18"
+          ]
+        },
+        "F18.modules": {
+          "support": "language",
+          "note": "Modules and phase-specific imports distinguish expansion-time/runtime bindings.",
+          "sources": [
+            "S1",
+            "S3"
+          ]
+        },
+        "F18.visibility": {
+          "support": "language",
+          "note": "Modules and phase-specific imports distinguish expansion-time/runtime bindings.",
+          "sources": [
+            "S1",
+            "S3"
+          ]
+        },
+        "F18.namespaces": {
+          "support": "language",
+          "note": "Modules and phase-specific imports distinguish expansion-time/runtime bindings.",
+          "sources": [
+            "S1",
+            "S3"
+          ]
+        }
+      },
+      "outside_cell_count": 187,
+      "outside_cells_sha256": "70f91b7f2293aa73df507c86d72265a8dccfad8773c6d152b816df6c28f1f6ba",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74"
+      ],
+      "sources_before_sha256": "1e40307b931410756c28bd270063f3600a03fd78199aad0e2ccd9b6bb70dd219",
+      "metadata_before": {
+        "id": "racket",
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Racket 9.3-labelled rolling Guide/Reference; Typed Racket dialect and CS/BC differences identified.",
+        "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct."
+      },
+      "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231"
+    },
+    "research/language-matrix/details/clojure.json": {
+      "before_sha256": "273b59fee83274902ef74c324d133c408fe3bef755e38199cca204f0196102ee",
+      "scoped_families": [
+        "F15.",
+        "F16.",
+        "F17.",
+        "F18."
+      ],
+      "exact_question_ids": [
+        "F15.generic_constraints",
+        "F15.generic_functions",
+        "F15.generic_types",
+        "F15.global_inference",
+        "F15.specialization",
+        "F15.type_inference",
+        "F15.value_parameters",
+        "F15.variance",
+        "F16.flow_narrowing",
+        "F16.gradual_typing",
+        "F16.intersection_types",
+        "F16.nominal_typing",
+        "F16.nullability",
+        "F16.row_polymorphism",
+        "F16.structural_typing",
+        "F16.union_types",
+        "F17.associated_types",
+        "F17.dependent_types",
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.linear_types",
+        "F17.proof_terms",
+        "F17.rank_polymorphism",
+        "F17.refinement_types",
+        "F17.session_types",
+        "F17.termination_checking",
+        "F17.type_level_functions",
+        "F18.cyclic_modules",
+        "F18.functors",
+        "F18.modules",
+        "F18.namespaces",
+        "F18.separate_compilation",
+        "F18.signature_files",
+        "F18.visibility"
+      ],
+      "question_count": 34,
+      "scoped_before": {
+        "F18.namespaces": {
+          "support": "language",
+          "note": "Namespace Vars carry public/private metadata; dependency coordinates are independent.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F18.visibility": {
+          "support": "language",
+          "note": "Namespace Vars carry public/private metadata; dependency coordinates are independent.",
+          "sources": [
+            "S3"
+          ]
+        }
+      },
+      "outside_cell_count": 167,
+      "outside_cells_sha256": "4f0ba7c3c01579e51f4364347de052bcad76f98e3bffd11532bf0fa090e8eecf",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64"
+      ],
+      "sources_before_sha256": "a9cd10eb728553f0895fa35a49cfbdd48dbcd934170696a8fffbeb5ebb91ad47",
+      "metadata_before": {
+        "id": "clojure",
+        "reviewed_on": "2026-10-03",
+        "version_scope": "Clojure 1.12 rolling reference and 1.12.4 PersistentList implementation; JVM host facilities retain separate contracts.",
+        "coverage_note": "Core special forms, core-library macros and Java interop are distinguished. Lists are qualified from representation code, not the name List."
+      },
+      "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e"
+    },
+    "research/recovered-ideas-portfolio-2026.json": {
+      "before_sha256": "1db9c4d420d04f68cf88f7e45043ceb8c02351e74439bb2bb2964ac1d60db736",
+      "scoped_ids": [
+        "RI-DATA-INDEPENDENCE",
+        "RI-INCREMENTAL-VIEWS",
+        "RI-TEMPORAL-DATA",
+        "RI-QUERY-BY-EXAMPLE"
+      ],
+      "scoped_before": [
+        {
+          "id": "RI-DATA-INDEPENDENCE",
+          "discipline": "data_persistence",
+          "lineage": "Relational data independence",
+          "why_limited_then": "Early hardware and optimizers made high-level declarative access look too slow.",
+          "conditions_changed": [
+            "mature optimization",
+            "incremental views",
+            "typed schemas",
+            "agent query generation"
+          ],
+          "enduring_kernel": "Separate logical facts and derivations from physical representation and access path.",
+          "anvl_fit": "Keep semantic facts, package metadata, and proof-application data behind typed declarative views where justified.",
+          "conflicts": [
+            "cost opacity",
+            "SQL semantic compromises"
+          ],
+          "disposition": "embodied",
+          "owners": [
+            "M1E-003",
+            "M7",
+            "proof-applications"
+          ],
+          "falsifiable_trial": "Every declarative view must expose plan/cost attribution and survive physical-layout substitution without semantic change.",
+          "source_ids": [
+            "RI-S38"
+          ]
+        },
+        {
+          "id": "RI-INCREMENTAL-VIEWS",
+          "discipline": "data_persistence",
+          "lineage": "Incremental view maintenance",
+          "why_limited_then": "Correct general delta maintenance and optimizer integration were difficult.",
+          "conditions_changed": [
+            "streaming engines",
+            "differential dataflow",
+            "semantic dependency graphs"
+          ],
+          "enduring_kernel": "Update derived facts from relevant deltas instead of recomputing everything.",
+          "anvl_fit": "Unify semantic invalidation, diagnostic updates, package indexes, and runtime projections only if one explicit dependency model wins.",
+          "conflicts": [
+            "recursive and nonmonotone queries",
+            "duplicate caches"
+          ],
+          "disposition": "experiment_near",
+          "owners": [
+            "M1E-003",
+            "M7"
+          ],
+          "falsifiable_trial": "Compare full recompute, hand invalidation, attributes, and incremental views on correctness, p95 latency, memory, provenance, and fault injection.",
+          "source_ids": [
+            "RI-S40"
+          ]
+        },
+        {
+          "id": "RI-TEMPORAL-DATA",
+          "discipline": "data_persistence",
+          "lineage": "Temporal databases",
+          "why_limited_then": "Time semantics and temporal query syntax increased user and storage complexity.",
+          "conditions_changed": [
+            "audit requirements",
+            "event logs",
+            "bitemporal business data",
+            "agent replay"
+          ],
+          "enduring_kernel": "Distinguish when a fact was true from when the system learned it.",
+          "anvl_fit": "Apply explicit valid/transaction time to authority, dependency, package, vulnerability, and deployment evidence where both matter.",
+          "conflicts": [
+            "retention and privacy",
+            "interval ambiguity"
+          ],
+          "disposition": "experiment_later",
+          "owners": [
+            "M7",
+            "regulated-pilots"
+          ],
+          "falsifiable_trial": "Use bitemporal and current-state schemas on vulnerability and deployment questions; compare correctness, query complexity, storage, deletion, and comprehension.",
+          "source_ids": [
+            "RI-S41"
+          ]
+        },
+        {
+          "id": "RI-QUERY-BY-EXAMPLE",
+          "discipline": "data_persistence",
+          "lineage": "Query by example",
+          "why_limited_then": "Examples were ambiguous and SQL accumulated broader tooling and adoption.",
+          "conditions_changed": [
+            "interactive disambiguation",
+            "typed schemas",
+            "agents",
+            "version spaces"
+          ],
+          "enduring_kernel": "Let concrete desired rows or shapes express part of a query while keeping its generalization inspectable.",
+          "anvl_fit": "Use examples as one query and policy authoring view that always emits an ordinary inspectable representation.",
+          "conflicts": [
+            "underspecified negatives",
+            "security filters omitted"
+          ],
+          "disposition": "experiment_later",
+          "owners": [
+            "M7",
+            "ADOPT0"
+          ],
+          "falsifiable_trial": "Compare example, text, and form authoring on accuracy, distinguishing questions, access-control omissions, learnability, and expert expressiveness.",
+          "source_ids": [
+            "RI-S42"
+          ]
+        }
+      ],
+      "outside_ideas_count": 47,
+      "outside_ideas_sha256": "820d2afe12f7fc83e27a10c57af2a195459dcebe80b3b3e3d4189339ee7627ce",
+      "clarifiable_source_ids": [
+        "RI-S38",
+        "RI-S40",
+        "RI-S41",
+        "RI-S42"
+      ],
+      "scoped_sources_before": [
+        {
+          "id": "RI-S38",
+          "title": "A Relational Model of Data for Large Shared Data Banks",
+          "authors": [
+            "E. F. Codd"
+          ],
+          "year": 1970,
+          "kind": "IBM publication record",
+          "url": "https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks",
+          "accessed_on": "2026-08-20",
+          "enduring_result": "Logical data independence shields programs from physical layout and supports declarative derivation and consistency reasoning.",
+          "original_limit": "Early hardware and optimizers made declarative execution seem impractical, and commercial SQL later weakened some relational ideals."
+        },
+        {
+          "id": "RI-S40",
+          "title": "Efficiently Updating Materialized Views",
+          "authors": [
+            "Jose Blakeley",
+            "Per-Ake Larson",
+            "Frank Tompa"
+          ],
+          "year": 1986,
+          "kind": "publisher archive",
+          "url": "https://sigmodrecord.org/1986/06/13/efficiently-updating-materialized-views/",
+          "accessed_on": "2026-08-20",
+          "enduring_result": "Derived results can be updated from deltas while excluding changes proven irrelevant.",
+          "original_limit": "General queries, recursion, transactions, provenance, and optimizer integration complicate correct incremental maintenance."
+        },
+        {
+          "id": "RI-S41",
+          "title": "The Temporal Query Language TQuel",
+          "authors": [
+            "Richard Snodgrass"
+          ],
+          "year": 1984,
+          "kind": "publisher record",
+          "url": "https://doi.org/10.1145/588011.588041",
+          "accessed_on": "2026-08-20",
+          "enduring_result": "Valid time and database time can be explicit query semantics rather than ad hoc timestamp columns.",
+          "original_limit": "Standards, storage, interval semantics, update behavior, and user comprehension hindered widespread temporal databases."
+        },
+        {
+          "id": "RI-S42",
+          "title": "Query-by-Example: The Invocation and Definition of Tables and Forms",
+          "authors": [
+            "Moshe Zloof"
+          ],
+          "year": 1975,
+          "kind": "publication record and abstract",
+          "url": "https://www.sigmod.org/publications/dblp/db/conf/vldb/Zloof75.html",
+          "accessed_on": "2026-08-20",
+          "enduring_result": "A structured relational query language also expresses table definitions, forms and integrity constraints; its abstract does not describe general program induction.",
+          "original_limit": "This publication abstract does not establish ambiguity-driven failure or SQL-driven adoption causes; those inherited historical explanations need independent evidence.",
+          "campaign_review": {
+            "reviewed_on": "2026-10-03",
+            "checkpoint": "015",
+            "review_url": "https://research.ibm.com/publications/query-by-example-the-invocation-and-definition-of-tables-and-forms",
+            "scope": "IBM1975 VLDB metadata/abstract cross-checked with SIGMOD record. Full24-page paper not obtained in bounded routes.",
+            "limit": "Supports only the narrow query/definition distinction. Full semantic and human-benefit comparison remains with RI-QUERY-BY-EXAMPLE's later review; that idea is not newly counted."
+          }
+        }
+      ],
+      "unchanged_source_ids": [
+        "RI-S01",
+        "RI-S02",
+        "RI-S03",
+        "RI-S04",
+        "RI-S05",
+        "RI-S06",
+        "RI-S07",
+        "RI-S08",
+        "RI-S09",
+        "RI-S10",
+        "RI-S11",
+        "RI-S12",
+        "RI-S13",
+        "RI-S14",
+        "RI-S15",
+        "RI-S16",
+        "RI-S17",
+        "RI-S18",
+        "RI-S19",
+        "RI-S20",
+        "RI-S21",
+        "RI-S22",
+        "RI-S23",
+        "RI-S24",
+        "RI-S25",
+        "RI-S26",
+        "RI-S27",
+        "RI-S28",
+        "RI-S29",
+        "RI-S30",
+        "RI-S31",
+        "RI-S32",
+        "RI-S33",
+        "RI-S34",
+        "RI-S35",
+        "RI-S36",
+        "RI-S37",
+        "RI-S39",
+        "RI-S43",
+        "RI-S44",
+        "RI-S45",
+        "RI-S46",
+        "RI-S47",
+        "RI-S48",
+        "RI-S49",
+        "RI-S50",
+        "RI-S51",
+        "RI-S52",
+        "RI-S53"
+      ],
+      "unchanged_sources_sha256": "070cf98af982173b2fdbe23b49a675067aae0602104514622a74226e4800f1dc",
+      "source_ids_before": [
+        "RI-S01",
+        "RI-S02",
+        "RI-S03",
+        "RI-S04",
+        "RI-S05",
+        "RI-S06",
+        "RI-S07",
+        "RI-S08",
+        "RI-S09",
+        "RI-S10",
+        "RI-S11",
+        "RI-S12",
+        "RI-S13",
+        "RI-S14",
+        "RI-S15",
+        "RI-S16",
+        "RI-S17",
+        "RI-S18",
+        "RI-S19",
+        "RI-S20",
+        "RI-S21",
+        "RI-S22",
+        "RI-S23",
+        "RI-S24",
+        "RI-S25",
+        "RI-S26",
+        "RI-S27",
+        "RI-S28",
+        "RI-S29",
+        "RI-S30",
+        "RI-S31",
+        "RI-S32",
+        "RI-S33",
+        "RI-S34",
+        "RI-S35",
+        "RI-S36",
+        "RI-S37",
+        "RI-S38",
+        "RI-S39",
+        "RI-S40",
+        "RI-S41",
+        "RI-S42",
+        "RI-S43",
+        "RI-S44",
+        "RI-S45",
+        "RI-S46",
+        "RI-S47",
+        "RI-S48",
+        "RI-S49",
+        "RI-S50",
+        "RI-S51",
+        "RI-S52",
+        "RI-S53"
+      ],
+      "all_dispositions": {
+        "RI-ADT": "embodied",
+        "RI-TYPESTATE": "experiment_near",
+        "RI-EFFECT-POLYMORPHISM": "experiment_later",
+        "RI-LINEAR-RESOURCES": "embodied",
+        "RI-REGIONS": "experiment_later",
+        "RI-REFINEMENTS": "experiment_later",
+        "RI-SESSION-PROTOCOLS": "experiment_near",
+        "RI-INCREMENTAL-ATTRIBUTES": "experiment_near",
+        "RI-SUPERCOMPILATION": "defer",
+        "RI-TYPED-STAGING": "experiment_later",
+        "RI-CERTIFIED-LOWERING": "experiment_near",
+        "RI-DATAFLOW-IR": "experiment_later",
+        "RI-TEMPORAL-SPECS": "experiment_near",
+        "RI-FINITE-MODEL-CHECKING": "experiment_near",
+        "RI-MUTATION-ADEQUACY": "adopt_process",
+        "RI-METAMORPHIC-ORACLES": "adopt_process",
+        "RI-CONSTRAINT-DIRECT-MANIPULATION": "experiment_near",
+        "RI-AUGMENTATION-SYSTEM": "adopt_process",
+        "RI-PROGRAMMING-BY-DEMONSTRATION": "experiment_near",
+        "RI-STRUCTURE-EDITOR": "experiment_near",
+        "RI-LIVE-ENVIRONMENT": "experiment_later",
+        "RI-HYPERTEXT-PROVENANCE": "experiment_later",
+        "RI-ASSISTIVE-ENVIRONMENT": "embodied",
+        "RI-ACTORS": "experiment_later",
+        "RI-CSP": "experiment_later",
+        "RI-SYNCHRONOUS-DATAFLOW": "experiment_later",
+        "RI-TUPLE-SPACES": "decline_as_core",
+        "RI-DISTRIBUTED-SNAPSHOTS": "experiment_later",
+        "RI-LEASED-AUTHORITY": "experiment_later",
+        "RI-REALTIME-GC": "experiment_later",
+        "RI-PERSISTENT-STRUCTURES": "experiment_near",
+        "RI-ORTHOGONAL-PERSISTENCE": "decline_as_core",
+        "RI-MICROKERNEL": "adopt_process",
+        "RI-EXOKERNEL": "experiment_later",
+        "RI-SAFE-EXTENSIONS": "experiment_later",
+        "RI-DATA-INDEPENDENCE": "embodied",
+        "RI-MVCC": "experiment_near",
+        "RI-INCREMENTAL-VIEWS": "experiment_near",
+        "RI-TEMPORAL-DATA": "experiment_later",
+        "RI-QUERY-BY-EXAMPLE": "experiment_later",
+        "RI-ARIES-RECOVERY": "experiment_later",
+        "RI-DECLARATIVE-ADVICE": "embodied",
+        "RI-FRAMES": "experiment_near",
+        "RI-EXPLANATION-LEARNING": "experiment_near",
+        "RI-LAYERED-COMPETENCE": "adopt_process",
+        "RI-REQUISITE-VARIETY": "adopt_process",
+        "RI-BOUNDED-SELFPLAY": "experiment_later",
+        "RI-VERSION-SPACES": "experiment_near",
+        "RI-PROGRAM-FAMILIES": "adopt_process",
+        "RI-OPEN-IMPLEMENTATION": "experiment_later",
+        "RI-REVERSIBLE-INFORMATION": "defer"
+      },
+      "synthesized_experiments_sha256": "d8e5463af31db8f0670323dbc7ba220011237ac1199cb363ea4d46a78685fcc8",
+      "disciplines_sha256": "cd1be956c6fa7855970e609d57edcf410ae181ea397e228bb967ac204cf3712d",
+      "disposition_summary_sha256": "94f100d357d3747a4842b33be93f0fdadc91fef4f101ae5e1a50ae45a677778f"
+    }
+  },
+  "canonicalization": "SHA256 UTF-8 sorted-key compact JSON, ensure_ascii=False; expanded claims omit ids; arrays preserve order.",
+  "checkpoint": "017",
+  "captured_on": "2026-10-03 22:39:35 UTC",
+  "schema": "anvl-comparative-research-baseline/1",
+  "purpose": "Immutable pre-edit scope and preservation witness. Exact question IDs derived before assignment; no authority change."
+}

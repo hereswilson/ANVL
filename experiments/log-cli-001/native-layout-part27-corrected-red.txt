@@ -1,0 +1,44 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.77s
+     Running tests\layout.rs (target\debug\deps\layout-4124f29ac76f3bb5.exe)
+
+running 4 tests
+test scalar_zero_size_nested_padding_and_closed_subset_are_explicit ... FAILED
+test full_capacity_arrays_keep_one_element_shape_not_expanded_leaves ... FAILED
+test layout_preserves_caller_fuel_and_rejects_unknown_or_oversized_types ... FAILED
+test actual_kernel_record_shapes_have_independent_literal_offsets ... FAILED
+
+failures:
+
+---- scalar_zero_size_nested_padding_and_closed_subset_are_explicit stdout ----
+
+thread 'scalar_zero_size_nested_padding_and_closed_subset_are_explicit' (548484) panicked at crates\anvl-native\tests\layout.rs:67:91:
+called `Result::unwrap()` on an `Err` value: UnsupportedType
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- full_capacity_arrays_keep_one_element_shape_not_expanded_leaves stdout ----
+
+thread 'full_capacity_arrays_keep_one_element_shape_not_expanded_leaves' (834992) panicked at crates\anvl-native\tests\layout.rs:54:73:
+called `Result::unwrap()` on an `Err` value: UnsupportedType
+
+---- layout_preserves_caller_fuel_and_rejects_unknown_or_oversized_types stdout ----
+
+thread 'layout_preserves_caller_fuel_and_rejects_unknown_or_oversized_types' (775568) panicked at crates\anvl-native\tests\layout.rs:87:5:
+assertion failed: matches!(layout_for(&native,parameter(&native),&mut
+    exhausted),Err(LayoutError::Admission(_)))
+
+---- actual_kernel_record_shapes_have_independent_literal_offsets stdout ----
+
+thread 'actual_kernel_record_shapes_have_independent_literal_offsets' (809120) panicked at crates\anvl-native\tests\layout.rs:36:73:
+called `Result::unwrap()` on an `Err` value: UnsupportedType
+
+
+failures:
+    actual_kernel_record_shapes_have_independent_literal_offsets
+    full_capacity_arrays_keep_one_element_shape_not_expanded_leaves
+    layout_preserves_caller_fuel_and_rejects_unknown_or_oversized_types
+    scalar_zero_size_nested_padding_and_closed_subset_are_explicit
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p anvl-native --test layout`

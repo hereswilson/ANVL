@@ -1,0 +1,26 @@
+{
+  "status": "in_progress",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-004 allocation attribution before LOG-005 live qualification",
+  "plan": "experiments/log-cli-001/compilation-limits-evidence/plan.md#october-4-terminal-render-allocation-discriminator",
+  "authority": "Active replacement LOG-005 goal, created_at1791122280; unchanged contracts/defaults/grants. No stable profile or new semantic approval.",
+  "method": "Validation-first paired source experiment using unchanged literal two-record acceptance and existing diagnostic allowances, both logical widths and interpreters, serial Windows/Ubuntu.",
+  "reviewer": { "agent": "allocation_probe_review", "model": "gpt-6.1-sol", "reasoning_effort": "high", "scope": "Read-only discriminator, confounder and fault-control review; no builds or edits", "status": "no_blocking_design_defect", "findings": "Terminal branch rewrites cursor unchanged but does not format/read group rows. Compare fresh baseline/variant in same binary; compile-request subtraction is approximate, not exact runtime attribution; never subtract independent peaks. Flat peak does not refute transient copies. Fault: require extra.used1, producing panic before flush against unchanged acceptance. Reference-only excess supports an engine-specific call contributor, not a particular argument or all baseline cost.", "usage": "Per-worker tokens/cost not available; no invented efficiency claim", "independence": "Separate-context agent challenger, not external certification" },
+  "starting_thread_findings": {
+    "source": "October4 investigation immediately before replacement goal; tool commands/results are retained in this thread, not reconstructed original repository receipts",
+    "windows": "Five distinct disposable probes: 64MiB job rejects128MiB commit while4MiB succeeds; 256MiB control allows128MiB; blocked read/write terminate; closing job kills blocked worker. Follow-up returned1455 for denied commit. Peak job counter exceeded64MiB despite allocation denial: unresolved accounting observation, not RSS or proof of cap failure. Close-killed worker returned0, so application success needs validated completion/flush and containment status. Initial probe used an unavailable Python _winapi.ResumeThread helper; corrected to documented kernel32.ResumeThread; suspended process cleaned up.",
+    "ubuntu": "WSL Ubuntu, uid1000; systemd255, cgroup2, delegated cpu/memory/pids already available. Small allocation passes with worker-observed memory.max67108864/swap.max0;128MiB bytearray is oom-killed; blocked read/write ignoringTERM are KILLed after runtime/stop deadlines. Post-exit systemd accounting can lose or under-report peaks. Four transient units stopped/reset and absence checked; no installation/configuration change.",
+    "limits": "Standalone mechanism feasibility only, not ANVL live integration, resource-profile qualification, complete process-tree adversarial testing or sandbox certification. Probe numbers are diagnostic only. Tool access escalation for WSL was not sudo inside Ubuntu.",
+    "sources": [
+      "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information",
+      "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject",
+      "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
+      "https://www.man7.org/linux/man-pages/man2/getrlimit.2.html",
+      "https://doc.rust-lang.org/stable/std/rc/struct.Rc.html"
+    ],
+    "reuse": "Existing Windows process-job helper lacks configured memory caps; existing Linux restricted-host helper provides prior art but is not the live-log adapter. Rust Rc sharing is an alternative, not proof that a particular change preserves ANVL accounting or removes SSA update copies. No new dependency is selected."
+  },
+  "runs": [],
+  "claims": { "live_cli": false, "stable_profile": false, "log005_complete": false, "production_optimization": false, "commit": false, "push": false }
+}

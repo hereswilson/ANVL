@@ -1,0 +1,21 @@
+   Compiling anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.99s
+     Running tests\diagnostic_report.rs (target\debug\deps\diagnostic_report-23cc4b7255d8897d.exe)
+
+running 1 test
+
+thread 'sarif_projection_exports_only_verified_safe_fixes_and_never_authority' (34792) panicked at crates\anvl-diagnostic\tests\diagnostic_report.rs:812:5:
+assertion `left == right` failed
+  left: [SarifFix { repair_id: "sha256:53eaf9fb540e97a2d622eee3cb7fa9cf4ce63fb1b10546755ba8529b1a9abb01", operations: [Replacement { document: DocumentSnapshot { identity: SafeToken("test"), version: 7, content_hash: HashValue([202, 149, 32, 218, 227, 195, 70, 55, 131, 249, 129, 139, 8, 110, 234, 35, 134, 199, 118, 225, 157, 231, 29, 111, 48, 173, 135, 213, 210, 125, 194, 36]), byte_length: 21 }, span: ByteSpan { start: 12, end: 12 }, original_hash: HashValue([227, 176, 196, 66, 152, 252, 28, 20, 154, 251, 244, 200, 153, 111, 185, 36, 39, 174, 65, 228, 100, 155, 147, 76, 164, 149, 153, 27, 120, 82, 184, 85]), replacement: [116, 97, 107, 101, 32] }] }, SarifFix { repair_id: "sha256:89b6e996c4d6f4768371e46ab0f3a1ead185489d1c99fe1e0b1cb25c51429f33", operations: [Replacement { document: DocumentSnapshot { identity: SafeToken("test"), version: 7, content_hash: HashValue([202, 149, 32, 218, 227, 195, 70, 55, 131, 249, 129, 139, 8, 110, 234, 35, 134, 199, 118, 225, 157, 231, 29, 111, 48, 173, 135, 213, 210, 125, 194, 36]), byte_length: 21 }, span: ByteSpan { start: 12, end: 12 }, original_hash: HashValue([227, 176, 196, 66, 152, 252, 28, 20, 154, 251, 244, 200, 153, 111, 185, 36, 39, 174, 65, 228, 100, 155, 147, 76, 164, 149, 153, 27, 120, 82, 184, 85]), replacement: [116, 97, 107, 101, 32] }] }]
+test sarif_projection_exports_only_verified_safe_fixes_and_never_authority ... FAILED
+
+failures:
+
+failures:
+    sarif_projection_exports_only_verified_safe_fixes_and_never_authority
+
+ right: [SarifFix { repair_id: "sha256:53eaf9fb540e97a2d622eee3cb7fa9cf4ce63fb1b10546755ba8529b1a9abb01", operations: [Replacement { document: DocumentSnapshot { identity: SafeToken("test"), version: 7, content_hash: HashValue([202, 149, 32, 218, 227, 195, 70, 55, 131, 249, 129, 139, 8, 110, 234, 35, 134, 199, 118, 225, 157, 231, 29, 111, 48, 173, 135, 213, 210, 125, 194, 36]), byte_length: 21 }, span: ByteSpan { start: 12, end: 12 }, original_hash: HashValue([227, 176, 196, 66, 152, 252, 28, 20, 154, 251, 244, 200, 153, 111, 185, 36, 39, 174, 65, 228, 100, 155, 147, 76, 164, 149, 153, 27, 120, 82, 184, 85]), replacement: [116, 97, 107, 101, 32] }] }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-diagnostic --test diagnostic_report`

@@ -1,0 +1,320 @@
+{
+  "id": "interlisp",
+  "name": "Interlisp / Medley",
+  "version_scope": "Historical Medley/Interlisp-D semantics from the 1993 reference, LOOPS v1.2 documentation July 2024, and current restoration/VM guidance. Historical guarantees are not silently attributed to today's VM.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Medley reference",
+      "url": "https://interlisp.org/documentation/IRM.pdf",
+      "inspected": "Core/data and spaghetti-stack sections; records/DATATYPE/XPOINTER/BLOCKRECORD (pp87-100); RESETLST/RESETSAVE (pp226-228); RC/cycles (pp434-436); process/restart/monitor rules (pp463-471).",
+      "limits": "Historical manual with duplicated/version-dependent chapters; targeted relevant sections read, not all 787 pages. Web PDF visual rendering failed (cache miss); text evidence sufficient for these prose contracts. No image execution."
+    },
+    {
+      "id": "S2",
+      "title": "Common Lisp users guide",
+      "url": "https://interlisp.org/software/using-medley/cl-using/",
+      "inspected": "Dynamic/compiled bindings, optional arguments, DWIM, macro/function duality and incomplete CL.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Project timeline",
+      "url": "https://interlisp.org/history/timeline/",
+      "inspected": "DWIM, history and File Package development accounts.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Online image management",
+      "url": "https://interlisp.org/software/using-medley/online-using/",
+      "inspected": "Bytecode VM, current memory versus sysout checkpoints and startup scripts.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Documentation guidance",
+      "url": "https://interlisp.org/software/using-medley/",
+      "inspected": "Missing/duplicated/outdated reference warnings and modern newcomer route.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Medley LOOPS: The Basic System, v1.2 July 2024",
+      "url": "https://interlisp.org/documentation/2024-loops-book-1.pdf",
+      "inspected": "Class/message model; multiple-superclass precedence pp37-38; instance/class variables pp62-63; DefMethod pp139-140; ActiveValue protocol pp208-209; defensive wrappers pp229-231.",
+      "limits": "Project-published maintained restoration manual; selected design chapters, not every LOOPS API or rule engine. PDF screenshot retrieval failed; extracted section text read."
+    },
+    {
+      "id": "S7",
+      "title": "Maiko VM implementation and build guidance",
+      "url": "https://github.com/Interlisp/maiko",
+      "inspected": "README bytecode architecture, display/filesystem/network host connection, native C build and platform configuration; SDL3 declared unimplemented despite selectable option.",
+      "limits": "README and implementation structure, not a collector line-by-line audit or executed build."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lisp bindings/functions/conditions documented.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Iterative forms and stack control; full semantics unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Record package and lists; exhaustive ADTs unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists, arrays and hash arrays.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings/character support; modern Unicode/regex unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer/float arithmetic; numeric limits unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Functional arguments and stack environments; scope depends on compilation.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Spaghetti-stack generators/coroutines.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Missing arguments default NIL; extras ignored.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "LOOPS classes construct instances; 'private' variables mean instance-specific values, not an access-security proof.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F11": {
+      "support": "library",
+      "note": "LOOPS messages and DefMethod supply dynamically changeable object methods.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "LOOPS abstract ActiveValue class defines an inherited protocol; not static constrained generics.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F13": {
+      "support": "library",
+      "note": "LOOPS selects behavior through classes/messages at runtime.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F14": {
+      "support": "library",
+      "note": "LOOPS multiple inheritance resolves conflicting names by superclass-list precedence.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Dynamic functions accept general Lisp values; no static generic inference established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Runtime datatype predicates and tagged records discriminate values; not static union narrowing.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No inspected associated-type/GADT/dependent-static-type mechanism; not a claim of absence across all extensions.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "File Package and distinct namespaces.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Shared structures, destructive updates and dynamically scoped monitor ownership; no general static alias restriction.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "RESETLST restores registered state after normal/error/reset exits, but not arbitrary RETEVAL/RETFROM/RESUME transfers.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Historical RC leaves cycles; current VM needs inspection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "DATATYPE bit fields and unsafe BLOCKRECORD/XPOINTER access; Maiko connects native host facilities. General FFI ABI unqualified.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Break/error facilities and DWIM before ordinary handling.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "LOOPS active-value wrappers validate/transform data at runtime; no capability-secure boundary implied.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Historical processes yield cooperatively with no preemption or guaranteed service; deletion/restart are explicit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Shared address space and monitors; WITH.FAST.MONITOR omits unwind protection and must not error.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Process restart properties and image checkpoints; neither undoes external effects.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F28": {
+      "support": "language",
+      "note": "Compiler macros can differ from interpreted function bodies.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Symbol/stack introspection plus mutable LOOPS classes, properties and active-value hooks.",
+      "sources": [
+        "S1",
+        "S2",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Files/streams/time plus VM display/network connection; modern crypto/database completeness not established.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "File Package records definitions; modern solver unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Integrated editing, history, DWIM and debugging.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Bytecode VM implemented in C with host display/files/network adapters; platform list is documented, not requalified here.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Assistive repairs/history; not permission-safe AI transactions.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Interlisp combines a dynamic Lisp with an integrated editing/history environment [S2,S3]. LOOPS adds class/message and data-oriented hooks without turning it into a statically typed language; subclass-list order matters [S6].",
+    "implementation": "Maiko implements the bytecode VM and native host adapters; saved images are a separate state artifact [S4,S7]. Historical Medley shares memory across cooperative processes and uses reference counting with a documented cycle limitation [S1]. Restoration documentation must be versioned rather than treated as one timeless specification [S5].",
+    "strengths": "Editing and runtime context are connected [S3]. LOOPS active values make observation/validation of data changes reusable [S6]. Explicit cold reconstruction offers a check on hidden image state [S4].",
+    "tradeoffs": "DWIM can hide meaningful spelling differences, and compiled macros can diverge from interpreted functions [S2]. LOOPS variable reads may invoke code [S6]. Historical cleanup excludes some nonlocal transfers; fast monitors sacrifice error cleanup, and cooperative execution cannot promise fairness [S1].",
+    "boundary": "Falsifier: two similar function names have compatible arguments but different external effects; a DWIM correction can be valid yet wrong [S2]. Also inject an error inside a fast monitor: its lock need not be released [S1]. A source/image undo cannot reverse a sent request [S4]; ANVL inference.",
+    "alternatives": "Compare diagnostics plus source-bound repair proposals against automatic correction [S2]. Compare explicit accessor functions against LOOPS active-value interception [S6], and cold source reconstruction against image-only recovery [S4].",
+    "anvl_action": "B8/F32-F34: retain explainable edits, source identities and external authorization rather than guessing intent [S2,S3]. B5/F20/F26: specify supported unwinding paths and reject unproved fast-cleanup shortcuts [S1]. B9 requires cold reconstruction [S4].",
+    "experiment": "Freeze ambiguous-name repairs, stale images, retained closures and external writes; independent effect logs and cold replay judge correctness [S2,S4]. B5 adds error/nonlocal-exit injection at every acquisition boundary and a competing waiter to detect leaked locks [S1]. These are proposed discriminating trials, not Medley execution.",
+    "ai_native": "History and live context can improve agent diagnosis [S3], but implicit repair and read-triggered code require visible authority and provenance [S2,S6]. Machine-readable snapshots need version identity; successful image restoration does not prove a reproducible source build [S4].",
+    "open_questions": "Documented review is bounded to the explicitly dated core, LOOPS mechanisms and restoration architecture. Current collector equivalence, complete C ABI guarantees, every LOOPS rule/knowledge-base facility, static type extensions and modern ecosystem security remain unqualified; historical RC limits are not asserted as current defects. No runtime installation, execution or performance result is claimed [S1,S5,S7]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

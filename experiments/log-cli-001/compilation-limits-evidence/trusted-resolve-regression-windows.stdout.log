@@ -1,0 +1,18 @@
+
+running 12 tests
+test a_grounded_reexport_cycle_converges_and_preserves_identity ... ok
+test assigns_exact_stable_symbol_ids_for_all_declaration_kinds ... ok
+test diagnoses_missing_names_ungrounded_cycles_and_module_mismatch ... ok
+test enforces_private_access_and_normalized_binding_conflicts ... ok
+test graph_and_source_order_do_not_change_canonical_output ... ok
+test measure_stage0_resolver_baseline ... ignored, measurement baseline; run explicitly in release mode
+test normalized_duplicates_are_errors_but_confusables_only_warn ... ok
+test package_instance_and_local_path_form_the_module_key ... ok
+test records_stable_declared_variant_facts ... ok
+test rejects_each_graph_boundary_before_exposing_a_partial_result ... ok
+test rejects_invalid_graph_metadata_and_limits_without_partial_output ... ok
+test resolves_explicit_imports_aliases_and_grounded_reexports ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

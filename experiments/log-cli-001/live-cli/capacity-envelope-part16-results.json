@@ -1,0 +1,54 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part16",
+  "status": "capacity_envelope_incompatibilities_established_no_profile_change",
+  "requirement": "Select a useful next action after part15's4096-group failure, without repeating profiling or silently narrowing LOG005 acceptance.",
+  "method": "Read current source/accounting, reuse historical grouping/charge/part12 measurements, independent read-only review, and run the existing Python oracle on two generated full-ceiling fixtures. No ANVL execution, build, timing campaign, production edit or new behavioral TDD claim. Python outputs are model evidence, not language capacity qualification.",
+  "reference_work_lower_bound": {
+    "fixture": "target/qualification-part15/linux-groups-4096/distinct-groups-4096.input",
+    "fixture_sha256": "1b2687e0d25722f904213cafa107f6414ac36b34994324084a3ffe323fbc0f44",
+    "bytes": 207896,
+    "lf_terminators_and_records": 4096,
+    "ascii_content_bytes": 203800,
+    "full_passes": 3,
+    "charged_elements_per_indexed_base": 65537,
+    "successful_completion_floor": 40069321800,
+    "diagnostic_allowance": 32000000000,
+    "premises": "These valid shallow ASCII records have no CR. frame_chunk excludes their LF; process_line always calls preflight. Its valid_utf8, raw-CR scan and lexical-depth scan each read every content byte once via input[cursor]. checked_shape counts the array root and65536 byte children; read_local charges that full cached shape before the scalar index. No semantic-error short circuit applies to these records.",
+    "scope": "Source-level necessary-work argument for successful execution under current W64 reference accounting, not a machine-checked proof or an observed completed-run counter. The resource-stopped prefix does not complete all these passes. Scalar charges, call arguments, parsing, framing, grouping and output add further nonnegative work. No claim about SSA/native profile accounting or elapsed-time lower bounds.",
+    "consequence": "With current preflight/accounting unchanged, even eliminating all grouping/sorting work cannot fit32B. Do not run the proposed ascending-order4096 comparison: the lower bound already discriminates that question. Physical caching/copy removal that preserves accounting cannot change it. Source restructuring can change evaluated work; new accounting or stable limits require approval.",
+    "review": "Read-only reviewer verified saved fixture and source premises/current input bindings. Corrected the integrator's initial hand multiplication to40,069,321,800 (difference6000); main independent arithmetic agrees. Reviewer withdrew the redundant ascending-input execution. No new runtime evidence."
+  },
+  "reused_counterevidence": "Binary lookup and extracted index-shift helper are already live; the previously successful source optimization is not new work to adopt again. Historical group-cost comparison measures one fold on prebuilt4096 rows, excluding startup/stream growth/rendering. No-shift one-service128 records still charge4,993,563,708 elements; earlier shape attribution is89.2% line-shaped charges. Part12 current physical scans/COW costs and part15 failure remain distinct evidence dimensions. Neither old single-fold success nor a sorting-only tweak qualifies the whole CLI.",
+  "output_envelope": {
+    "existing_combined_accepted_output_cap": 1048576,
+    "independent_simple_lower_bound": "4096 permitted service names times256 unescaped ASCII bytes equals1MiB before quotes, separators, counters and report framing. Therefore the present cap cannot cover the combined allowed ceilings, irrespective of engine speed.",
+    "fixtures": [
+      {"name":"ascii","construction":"For i=0..4095, service='x'*252+four-digit decimal i, level info, duration_ms1; compact JSON Lines.","input_bytes":1236992,"input_sha256":"f240aea5650a1cfd4795c234f1a77af1a756532d6cacdfe2c0722d1a2d44e3eb","json_bytes":1314829,"json_sha256":"990213018f961f1cf2f390cf1e4dce337282da746fa49c4f27ef794b4348afe7","table_bytes":1085486,"table_sha256":"b38317b14523420d2af2af4502579c225e90913fc68f7df79ba5123722752726"},
+      {"name":"escaped_controls","construction":"Control alphabet codepoints[0,1,2,3,4,5,6,7,14,15,16,17,18,19,20,21]. service=253 NULs plus the three base16 digits of i mapped through that alphabet, i=0..4095; all256 decoded bytes require six-byte escapes. Same level/duration and compact JSON Lines.","input_bytes":6479872,"input_sha256":"c672c1fadf66e62f65f82c93ba8d5a461c43c6be8ff971d3ce9abcd42ed7052b","json_bytes":6557709,"json_sha256":"0ca65786b19f72bb90244965eff25396ee10b0321965c88ec91fa27ccbef83f9","table_bytes":6328366,"table_sha256":"e192274a08b4e5f33fd9f97d4bdb5e396fbe3cf4dc8d89271ba101f565d577c8"}
+    ],
+    "checks": "Both existing-oracle analyze calls accept4096 unique256-byte services with count/sum/max1. Each JSON/table render length agrees with a separate closed-form byte count, exceeds the current cap and has the recorded hash. Data remained in memory; hashes/construction are reproducible, not archived raw fixtures or actual ANVL passes. Current adapter clips cumulative accepted stdout+stderr at its ceiling and rejects rather than forging completion.",
+    "conservative_maximum": {"quoted_service_bytes":1538,"numeric_digits":50,"json_bytes":6750221,"table_bytes":6520878,"additional_redacted_diagnostic_bytes":50,"combined_json_and_diagnostic_bytes":6750271},
+    "formula": "At most6 output bytes per decoded UTF8 byte plus two quotes; integer widths20+20+10. JSON:13+4096*(1538+50+60), accounting for11-byte header/3-byte footer and4095 commas. Table:46+4096*(1538+50+4). These are conservative successful-report upper bounds, not proof that every simultaneous counter extreme is reachable within any finite workload budget.",
+    "candidate_not_approved": "8MiB (8,388,608) combined accepted output is the next power-of-two above the larger6,750,221-byte bound, leaving space for a bounded late I/O diagnostic. It changes neither selected handles nor per-chunk4096/OS1GiB/60s limits. More permitted output is a real policy expansion; this is a qualification proposal, not a stable profile or silent constant update.",
+    "qualification_required": "Use the existing adapter/launcher tests: exact cap and one byte over, stdout+stderr shared counting, clipped and short-write prefixes without replay, invalid accepted counts, flush/error preservation, receipt acceptance and reaping; exercise representative maximum rendering through ANVL and actual commands on both hosts once execution capacity permits. Keep worker/launcher constants synchronized. Check bounds after formatting/ceiling changes. Never replace the cap with unlimited output or treat oracle rendering as ANVL qualification.",
+    "independent_review": "Read-only reviewer confirmed formatting/arithmetic and adapter semantics, adding the separately counted50-byte conservative late redacted diagnostic. Combined upper bound6,750,271 still fits8MiB. Maximum row1648 fits existing4096-byte chunk. Receipt files retain their separate16KiB bound; small fixed startup diagnostics are separate stdout-free paths. No execution or new runtime evidence.",
+    "approval_request": "Separate asynchronous question requests bounded8MiB candidate qualification, not stable adoption. No approval received/recorded at this checkpoint; no constant, default or authority changed."
+  },
+  "delivery_options": {
+    "current_authority": "Source/reference improvements remain authorized if narrowly scoped against material work/time reductions and full semantic/error-order regressions. There is no demonstrated small sorting/cache change that closes this gap; a broader parser/buffer restructuring would need its own bounded hypothesis/check, not a promised fix. Current accounting remains authoritative.",
+    "requested_owner_direction": "An asynchronous question asks whether to extend the goal to the concrete part13 native prerequisites (loops, compact aggregates, u64, aggregate calls/normal-panic copyback) or keep pursuing source/reference improvements. No reply/approval recorded here. Native work follows Decision0044 but exceeds the completed bounded investigation, and still requires separate contract/profile approvals and measurements; native code alone cannot make the1MiB output envelope sufficient.",
+    "not_authorized": "No full M3 implementation, stable/output-profile change, grant/API/semantic/accounting change, commit/push or release is inferred. Original LOG005 acceptance and remaining A1/P03/routes/clean/full gates stay open."
+  },
+  "source_hashes": {
+    "examples/log-analysis/kernel.anvl":"8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+    "examples/log-analysis/application.anvl":"42a453d69d33daa026574e2734d49f74a4e6d0c40d64a58928ada317f9bae593",
+    "crates/anvl-runtime/src/lib.rs":"68966724fb055b2e7c874f88dcf6ed7e3fe660666c2db6ccbeb1eab909c14a31",
+    "crates/anvl-runtime/src/environment.rs":"af94501dbd6c72c7d97996f20fbddcd8318ad818b1cb5c4b7b126917522a77e7",
+    "crates/anvl-host/examples/anvl-log-worker.rs":"178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "experiments/log-cli-001/live-cli/anvl_log.py":"41b94e157319d6b75a58533c46f084a2a1da7f2ad7ab1103ef6f45f1b5107289",
+    "experiments/log-cli-001/oracle.py":"f94dee49a567a32f2ed5c99f8af23b3d1e35949b9dbe4ae6ae9ebb6dbdbe8cb7"
+  },
+  "reproduction": "Work floor: validate the saved fixture hash/ASCII/LF/content lengths, inspect the named preflight loops and indexed-base charging, then multiply203800*3*65537. Output models: build the two service sequences above; json.dumps each {service,level:'info',duration_ms:1} with separators(',',':') and LF; existing oracle.analyze(data) then oracle.render(groups,human=False/True). Compare sizes/hashes and independent formulas using digits3 for the count/sum/max1 fixtures. No timed run or new standalone framework is needed.",
+  "documentation": "Main plan/generated views still have the earlier unreconciled write/mapping condition; no condition release has been confirmed and no unchanged generation was retried. Existing results/LOG004 evidence/research coordination carry this latest checkpoint. No research/support/task counters changed; goal remains active, not complete or paused."
+}

@@ -1,0 +1,851 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-semantic-graph/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "completeness": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "level": {
+          "enum": [
+            "surface",
+            "elaborated"
+          ]
+        },
+        "schema": {
+          "const": "anvl-semantic-completeness/1"
+        }
+      },
+      "required": [
+        "schema",
+        "level",
+        "complete"
+      ],
+      "type": "object"
+    },
+    "definitions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "component": {
+            "allOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "domain": {
+                    "const": "recursive-component-v2"
+                  }
+                }
+              }
+            ]
+          },
+          "ordinal": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "subject": {
+            "allOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "domain": {
+                    "const": "definition-v2"
+                  }
+                }
+              }
+            ]
+          },
+          "symbol": {
+            "pattern": "^s:sha256:[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "subject",
+          "component",
+          "ordinal"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "edition": {
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "surface",
+        "elaborated"
+      ]
+    },
+    "nodes": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "access": {
+                "enum": [
+                  "none",
+                  "read",
+                  "inout",
+                  "take",
+                  "initialize",
+                  "assign",
+                  "release"
+                ]
+              },
+              "children": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "content_hash": {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              "effects": {
+                "items": {
+                  "enum": [
+                    "alloc",
+                    "io",
+                    "panic"
+                  ]
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "kind": {
+                "enum": [
+                  "reference",
+                  "operator",
+                  "call",
+                  "copy",
+                  "move",
+                  "drop",
+                  "replacement_drop",
+                  "checked_arithmetic",
+                  "allocation_boundary"
+                ]
+              },
+              "properties": {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "text"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "provenance": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resolved_symbol": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^s:sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": {
+                "type": "array"
+              },
+              "value_category": {
+                "enum": [
+                  "value",
+                  "place",
+                  "never"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "type",
+              "effects",
+              "value_category",
+              "access",
+              "resolved_symbol",
+              "properties",
+              "children",
+              "provenance",
+              "content_hash"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "access": {
+                "enum": [
+                  "none",
+                  "read",
+                  "inout",
+                  "take",
+                  "initialize",
+                  "assign",
+                  "release"
+                ]
+              },
+              "children": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "content_hash": {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              "effects": {
+                "items": {
+                  "enum": [
+                    "alloc",
+                    "io",
+                    "panic"
+                  ]
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "kind": {
+                "enum": [
+                  "literal"
+                ]
+              },
+              "properties": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "none"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "text"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "boolean"
+                      },
+                      "value": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "integer"
+                      },
+                      "signed": {
+                        "type": "boolean"
+                      },
+                      "target_width": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "enum": [
+                              32,
+                              64
+                            ]
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pattern": "^(?:[0-9a-f]{2}|[0-9a-f]{4}|[0-9a-f]{8}|[0-9a-f]{16}|[0-9a-f]{32})$",
+                        "type": "string"
+                      },
+                      "width": {
+                        "enum": [
+                          8,
+                          16,
+                          32,
+                          64,
+                          128
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "signed",
+                      "width",
+                      "target_width",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bits": {
+                        "pattern": "^(?:[0-9a-f]{8}|[0-9a-f]{16})$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "float"
+                      },
+                      "width": {
+                        "enum": [
+                          32,
+                          64
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "width",
+                      "bits"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "character"
+                      },
+                      "scalar": {
+                        "maximum": 1114111,
+                        "minimum": 0,
+                        "not": {
+                          "maximum": 57343,
+                          "minimum": 55296
+                        },
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "scalar"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "provenance": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resolved_symbol": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^s:sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": {
+                "type": "array"
+              },
+              "value_category": {
+                "enum": [
+                  "value",
+                  "place",
+                  "never"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "type",
+              "effects",
+              "value_category",
+              "access",
+              "resolved_symbol",
+              "properties",
+              "children",
+              "provenance",
+              "content_hash"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "access": {
+                "enum": [
+                  "none",
+                  "read",
+                  "inout",
+                  "take",
+                  "initialize",
+                  "assign",
+                  "release"
+                ]
+              },
+              "children": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "content_hash": {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              "effects": {
+                "items": {
+                  "enum": [
+                    "alloc",
+                    "io",
+                    "panic"
+                  ]
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "kind": {
+                "enum": [
+                  "tuple",
+                  "array",
+                  "array_repeat",
+                  "record",
+                  "variant",
+                  "field",
+                  "index",
+                  "if",
+                  "match",
+                  "loop",
+                  "while",
+                  "block",
+                  "binding",
+                  "assignment",
+                  "return",
+                  "break",
+                  "continue",
+                  "checked_index",
+                  "propagate",
+                  "contract_check",
+                  "hole",
+                  "error"
+                ]
+              },
+              "properties": {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              "provenance": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "resolved_symbol": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "pattern": "^s:sha256:[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": {
+                "type": "array"
+              },
+              "value_category": {
+                "enum": [
+                  "value",
+                  "place",
+                  "never"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "type",
+              "effects",
+              "value_category",
+              "access",
+              "resolved_symbol",
+              "properties",
+              "children",
+              "provenance",
+              "content_hash"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "provenance": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "byte_end": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "byte_start": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "document": {
+                "type": "string"
+              },
+              "document_version": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "source"
+              }
+            },
+            "required": [
+              "kind",
+              "document",
+              "document_version",
+              "byte_start",
+              "byte_end"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "inputs": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              "kind": {
+                "const": "derived"
+              },
+              "operation": {
+                "type": "string"
+              },
+              "rule_id": {
+                "pattern": "^[A-Z]+(?:-[A-Z]+)*-[0-9]{3}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "rule_id",
+              "operation",
+              "inputs"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "rule_set": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "domain": {
+          "enum": [
+            "node-v1",
+            "definition-v1",
+            "recursive-component-v1",
+            "definition-v2",
+            "recursive-component-v2",
+            "core0-source-interface-v1",
+            "anvl-rule-set-v1",
+            "anvl-semantic-configuration-v1",
+            "agent-projection-v1"
+          ]
+        },
+        "schema": {
+          "const": "anvl-digest/1"
+        }
+      },
+      "required": [
+        "schema",
+        "domain",
+        "algorithm",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "anvl-semantic-graph/1"
+    },
+    "semantic_configuration": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "domain": {
+          "enum": [
+            "node-v1",
+            "definition-v1",
+            "recursive-component-v1",
+            "definition-v2",
+            "recursive-component-v2",
+            "core0-source-interface-v1",
+            "anvl-rule-set-v1",
+            "anvl-semantic-configuration-v1",
+            "agent-projection-v1"
+          ]
+        },
+        "schema": {
+          "const": "anvl-digest/1"
+        }
+      },
+      "required": [
+        "schema",
+        "domain",
+        "algorithm",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "semantic_schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "edition",
+    "semantic_schema",
+    "level",
+    "completeness",
+    "rule_set",
+    "semantic_configuration",
+    "provenance",
+    "nodes",
+    "definitions"
+  ],
+  "title": "anvl-semantic-graph",
+  "type": "object"
+}

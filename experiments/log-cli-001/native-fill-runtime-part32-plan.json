@@ -1,0 +1,86 @@
+{
+  "checkpoint": "part32",
+  "date_utc": "2026-10-06",
+  "last_reconciled_utc": "2026-10-08",
+  "state": "frozen_before_private_fill_implementation",
+  "need": "Part31 full_groups/O2 statically fails at a real memset reference. Finish the required existing-source mutation vertical by qualifying only the missing compiler-private fill leaf, then relink unchanged23 objects in a new receipt.",
+  "authority": "October8 owner authorized the researched helper implementation, original update requalification and bounded three-candidate tests/measurements. No live goal or reviewer assignment is inferred. No source semantics, public/stable ABI/schema, accounting/default/profile/grant/SDK/library installation, paid work, release, commit or push change. Unit-array source restriction remains a recorded current implementation gap, not a log-delivery blocker or new language promise.",
+  "owner": "Main implementation; no concurrent build/guest/benchmark or delegated reviewer.",
+  "reuse": {
+    "results_status": "No native-update-part31-results.json was written; predecessor execution failed and is not qualified.",
+    "failure_transcript": "experiments/log-cli-001/native-update-part31-execute.txt",
+    "plan": "experiments/log-cli-001/native-update-part31-plan.json",
+    "plan_sha256": "2ec058127fabf1052489f2771dc9ee3f34226c110cf561329af6065088881318",
+    "fixture": "target/native-toolchain-tests/part31-source-01/fixture.json",
+    "fixture_sha256": "13e171ecde558021daba8ccbd0c517c22ae87337b167e1a7a402fa75ad5ee47f",
+    "storage": "target/native-toolchain-tests/part31-source-01/storage.json",
+    "storage_sha256": "66c94d994d787cd722d785834236cde8066b02c218b5334b6d1a69103f511e9d",
+    "failed_execution": "target/native-toolchain-tests/part31-source-01/execution-update-part31.json",
+    "failed_execution_sha256": "9483b223e6a4b64382d73ec38c11ebfc92e350108d1a64c0c19378081edde8cc",
+    "copy_primitive": "target/native-toolchain-tests/part30-primitive-__m911k0/primitive.json",
+    "copy_primitive_sha256": "bb86791063e46b137381bec0fe170dbebc2204b5bda17cda4c325e82af699684",
+    "objects": "All23 current bound objects compiled successfully. Revalidate exact source/IR/object/literal/PanicInfo/storage identities and tool pins. Do not repeat Rust production or the copy primitive merely for adding a static fill object. Preserve failed execution-update-part31.json; use only execution-update-runtime-part32.json for new qualification.",
+    "harness": "Part30 independent ABI observer pattern, fixed actual ELF guard mechanism and closed pinned as/ld/readobj/C compiler/native guest bounds. Reuse source/reference/SSA expectations and current ten-positive update corpus, not new or weakened source cases."
+  },
+  "private_fill_contract": {
+    "version": "anvl-private-native-fill-runtime/1",
+    "symbol": "Hidden static memset, separate source/object/qualification from unchanged qualified memcpy. Only explicit owned static objects linked; no ambient/full libc.",
+    "target": "Existing x86-64 baseline/Linux SysV. RDI destination, ESI int byte value, RDX full-u64 length; fill with low8 bits and return original destination in RAX. Valid writable extent for nonzero length; no arbitrary-pointer/host/evaluation permit.",
+    "candidate": "Minimum conventional leaf: save original destination in a caller-clobbered register, full count to RCX, value to EAX, CLD/REP STOSB, restore original destination to RAX, RET. No preserved register or stack storage changed, allocation, syscall, retry or exception. Qualify behavior/instructions before supplying it. Not a fastest-fill claim.",
+    "closure": "Closed combined runtime binds separately qualified copy/fill objects and receipts. Old copy source/object/ABI unchanged; defaults retain old single-copy behavior. Reject stale/missing/unknown helper and mismatched plan/receipt before native execution and rebind immediately before each static link. Unknown future symbols remain fail-closed; no speculative memmove/bzero support."
+  },
+  "probe": {
+    "capacity": 1179648,
+    "lengths": [0,1,2,3,7,8,9,15,16,17,31,32,33,63,64,65,255,256,257,264,288,4095,4096,4097,1179648],
+    "values": [0,7,128,255,256,4294967295,4294967423],
+    "observations": "Freeze a bounded explicit row list before implementing the leaf; this length list is coverage to assign, not a required Cartesian product. Include actual observed16/264/256 lengths/0 and7 bytes, nonzero high value bits, offsets crossing word/cache-line boundaries, full extent, zero-null private assembly case and invalid probe inputs. Zero-null is only a private assembly observation, not a portable C/public-language guarantee. Reject out-of-capacity/high-u64 probe inputs before calling the leaf; finite valid extents cannot demonstrate a writable2^64-byte region. Independent C expected_byte=(unsigned char)value; inspect every byte in each selected range and outside-region sentinels without helper calls. Actual returned pointer, six preserved registers, stack and clear DF checked by independent assembly observer with ABI-valid incoming DF. Inspect linked ELF/no interpreter/nonexecutable stack and exact hidden symbol/instructions/closed references.",
+    "guard": "Put a page-aligned destination extent at the last mapped ELF page. Verify actual normal AND over-write mutant linked headers/symbols; guard-fault control must demonstrate a one-byte over-write access fault before any output frame. No new mmap/mprotect grant. Sentinels alone are not out-of-extent access proof.",
+    "tdd": "Same frozen primitive command fails on a deliberately non-filling leaf before implementation, then passes on real fill. Separate setup/compiler/controller errors from behavioral red. Retain original failure/partial receipts.",
+    "faults": "At least clean wrong extent/byte, wrong returned pointer, preserved-register and DF faults with frozen independent discriminators; destination guard length-plus-one must access-fault without successful framing. Purely structural/opcode checks supplement actual behavior, never define the output oracle."
+  },
+  "observed_counterevidence": "Actual pinned optimized IR introduces ordinary llvm.memset.p0.i64 at lengths16/264/256, bytes0/7; failed ELF object has memset relocation. Inline input intrinsics are not a whole-optimizer-pipeline no-libcall guarantee. Exact introducing pass remains unattributed; .sroa names are not proof.",
+  "probe_rows": [
+    [0,7,0],[1,0,1],[2,7,7],[3,128,15],[7,255,31],[8,256,63],[9,4294967295,1],
+    [15,4294967423,7],[16,0,0],[17,7,63],[31,128,31],[32,255,15],[33,256,7],
+    [63,4294967295,63],[64,4294967423,1],[65,0,31],[255,7,7],[256,0,0],
+    [257,128,63],[264,7,7],[288,255,31],[4095,256,15],[4096,4294967295,63],
+    [4097,4294967423,1],[1179648,7,0],
+    [0,0,64],[1,255,64],[2,128,64],[3,7,64],[7,255,64],[8,7,64],[9,128,64],
+    [15,255,64],[16,0,64],[17,7,64],[31,128,64],[32,255,64],[33,7,64],
+    [63,255,64],[64,7,64],[65,128,64],[255,7,64],[256,0,64],[257,128,64],
+    [264,7,64],[4095,255,64],[4096,7,64],[4097,128,64],[1179648,0,64],[0,7,65]
+  ],
+  "probe_invalid_rows": [[1179649,0,0],[18446744073709551615,7,64],[1,0,66],[1,0,65],[1179648,7,1]],
+  "probe_modes": "Third word0..63 is byte offset into ordinary destination;64 ends exactly at the unmapped destination guard;65 is zero-length null-pointer assembly observation. Fifty valid rows emit[0,0,0], five invalid rows emit[2,0,0]. All bytes/outside sentinels are independently checked; ABI faults have distinct output bits.",
+  "research": {
+    "checked": "2026-10-08",
+    "question": "Which explicit private fill implementation safely unblocks the retained objects, and what evidence would justify replacing it with a faster implementation? No universal fastest-memset claim.",
+    "reused": "October6 LLVM intrinsic/SysV/Intel contract research, qualified part30 copy observer/ELF guard, actual part31 optimized IR and link failure. ABI/Intel material is dated reused evidence, not freshly requalified hardware performance. Actual required lengths16/256/264 and bytes0/7 are static observations, not a measured dynamic call-frequency distribution.",
+    "sources": [
+      {"url": "https://clang.llvm.org/docs/UsersManual.html#freestanding-builds", "finding": "Clang documents generated memcpy/memmove/memset calls even for freestanding builds. Supplying the observed dependency is normal; disabling builtins alone is not a no-runtime proof."},
+      {"url": "https://clang.llvm.org/docs/LanguageExtensions.html#guaranteed-inlined-memset", "finding": "The guaranteed-inline fill builtin requires a compile-time size. It is not a direct implementation of the arbitrary-length leaf, nor a guarantee that later ordinary optimizer-created intrinsics never need libcalls. Our installed C probe compiler is GCC13, not Clang; do not assume this extension is available there."},
+      {"url": "https://git.musl-libc.org/cgit/musl/tree/src/string/memset.c", "finding": "Musl bounds head/tail stores before aligned word filling; portable fallback uses byte stores. This motivates safe size-specific stores, not copying the source or its tuning. Observed source blob5613a1486e6a6fc3988be6561f41b07b2647d80f."},
+      {"url": "https://github.com/bminor/glibc/blob/master/sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S", "finding": "Glibc combines short integer/vector stores, aligned loops, REP STOSB thresholds and large non-temporal stores. Counterevidence to REP STOSB always winning; its multiarch machinery/thresholds are not justified for our one baseline target."},
+      {"url": "https://github.com/llvm/llvm-project/blob/main/libc/src/string/memory_utils/x86_64/inline_memset.h", "finding": "LLVM libc uses size-dispatched head/tail stores and aligned loops with ISA-dependent store types. Counterevidence to one strategy winning at every length; keep alternative safety and target compatibility explicit."},
+      {"url": "https://google.github.io/benchmark/user_guide.html", "finding": "Repeated runs, interleaving, warmup, observable memory operations and dispersion matter. Reuse these measurement principles, not this library/dependency; a tight hot loop or one result alone does not establish application speed."}
+    ],
+    "decision_changed": "Retain REP STOSB as the minimal correctness-first baseline; allow at most two baseline-ISA alternatives behind the same private contract. Separate mandatory fill/update qualification from optional tuning, and require workload/overhead/noise evidence before promotion. No runtime CPU dispatch, SIMD-only ISA expansion, full libc import or speculative helper roster.",
+    "limits": "Live upstream sources describe designs, not pinned build inputs or results on this CPU. No implementation copied, candidate executed or fastest implementation established. Freeze our exact candidate/probe/measurement identities before execution. Primary documented rules and prior observer success do not establish fill execution, arbitrary-pointer safety, production admission, containment or accounting."
+  },
+  "bounded_experiment": {
+    "state": "planned_not_executed",
+    "order": "First freeze independent correctness rows, observe the non-filling-stub behavioral red, qualify baseline A and relink the original update corpus. Optional tuning must not postpone that fix or expand the delivery finish line. Do not build a general benchmark/runtime-selection framework.",
+    "candidates": [
+      {"id": "A", "implementation": "Existing proposed CLD/REP STOSB leaf with original destination returned.", "hypothesis": "Smallest complete baseline; works on baseline x86-64 without an ERMS feature requirement, but does not promise enhanced REP speed on every CPU."},
+      {"id": "B", "implementation": "Independent assembly leaf: replicate low8 bits into a64-bit word, REP STOSQ for floor(length/8), then REP STOSB for length%8; preserve original destination and full-u64 count.", "hypothesis": "Wider repeated stores may improve bulk filling on some CPUs; pattern setup, unaligned stores and two phases may lose to enhanced REP STOSB."},
+      {"id": "C", "implementation": "Independent assembly leaf: bounded scalar head/tail stores for lengths<=32, otherwise baseline A. Freeze the size dispatch before timing; no threshold sweep.", "hypothesis": "Avoid REP setup for tiny fills, particularly actual16-byte calls; extra branches/code may lose on mixed sizes and leave256/264-byte calls unchanged."}
+    ],
+    "correctness": "Each attempted candidate runs the same frozen byte/extent/return/register/stack/DF rows and fault controls, including its own verified page-end over-write mutant. Add boundaries for every store width/dispatch branch, including unaligned and page-end placements. Inspect its actual machine code and unresolved references for self-calls, unknown helpers, hidden dependencies or unsupported instructions. Existing part30 exact copy-byte checks stay unchanged; fill-specific byte bindings supplement independent behavioral tests rather than making implementation bytes the oracle. Any fault/control or binding failure disqualifies the candidate before timing.",
+    "measurement": "Use the existing pinned tool/guest harness and a separate helper object called by a non-inlined benchmark driver; no LTO/builtin substitution. Verify actual helper calls/stores survive. Freeze a sparse workload covering16/256/264 bytes with0/7, representative unaligned/cache-line offsets, zero/tiny controls,4096 bytes and1179648 bytes. Report each size and a labelled mixed-size schedule separately; do not invent app-frequency weights. Compare reuse of a warmed buffer with bounded rotating destinations, without calling rotation a cold-DRAM measurement. Keep initialization, correctness scans, launch and output separate from the fill loop. Batch enough calls to resolve timer/launch overhead, record an empty-loop/call control and raw overhead, and do not blindly subtract it or report unsupported per-call precision. Sequential interleaved repetitions; no simultaneous compiler/benchmark work or machine-wide tuning. Retain raw wall/CPU samples, iterations, bytes filled, code size, scratch/allocations, CPU/features, WSL/OS and tool/source/object identities. Record a robust summary and spread, not only the minimum.",
+    "stop_reopen": "One bounded screening and at most one confirmation session for a promising alternative, using pre-frozen iteration/time limits within existing guest resource/authority bounds. Stop and keep A if the gain is within noise, correctness fails, measurement overhead cannot be controlled or fill cost is immaterial to the runnable workload. Do not extend caps or keep searching until a winner appears. Reopen only for measured material fill cost, a changed target/toolchain or contrary correctness evidence. Prefer A on an inconclusive/tied comparison; an alternative needs repeatable relevant gains without material regressions or added memory/authority requirements. Final app-speed claims still require the real CLI/original LOG005 measurements, not primitive timings."
+  },
+  "implementation_touchpoints": "When authorized: add only fill leaf/probe/observer and a bounded controller reusing part30 guard/publication/tool patterns; extend native-aggregate-part28 checked_runtime/receipt admission/linking for explicit separately bound copy+fill objects, reuse native-update-part31 fixture/storage validation, and extend existing focused receipt/binding checks. New part32 receipt must be admitted without weakening old single-copy validation. Preserve copy plan/source/object/qualification and all predecessor objects/failure receipts. Optional candidate timing records remain separate from correctness/update receipts.",
+  "alternatives": ["Keep link fail-closed: correct control, not delivery solution.","Disable optimization or rewrite ordinary intrinsics: sacrifices optimization and demands a new no-libcall pipeline proof; not selected.","Install/full/ambient libc: unnecessary dependency/authority expansion for one named routine.","Standalone explicit static fill leaf plus unchanged qualified copy: minimum provisional implementation; later measured native app cost can reopen it."],
+  "promotion_stop_reopen": "Only promote complete update vertical after fill primitive/all faults/bindings pass, then ten unchanged ANVL-source O0/O2 fixtures and all three controls pass. No23-object recompile, cap/workload/oracle change or failed-receipt overwrite. Preserve and resolve any named new prerequisite. Resume requires relevant owner authorization; changed public policy/authority needs a proposal while unaffected authorized work continues.",
+  "next": "Reachable private function calls and caller-owned scalar/aggregate result/inout destinations, exact leaf PanicInfo, captured arguments/snapshots/parallel normal and panic copyback. Reject unqualified recursion; share admission fuel and assess active-path scratch rather than treating per-function scratch as a whole-stack proof. Then restricted hosts/real ANVL CLI, frozen timing/allocation/physical memory and original LOG005 gates. No replacement finish line or broader M3/platform/selfhost/alpha/FORGE/PerformanceLab scope."
+}

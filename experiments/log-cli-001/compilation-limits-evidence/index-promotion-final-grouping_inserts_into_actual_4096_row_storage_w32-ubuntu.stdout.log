@@ -1,0 +1,7 @@
+
+running 1 test
+test grouping_inserts_into_actual_4096_row_storage_w32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 1.77s
+
+

@@ -1,0 +1,67 @@
+{
+  "status": "scoped_trusted_source_live_boundary_validated_containment_next",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-004 source-owned live dispatch before OS containment and LOG-005 qualification",
+  "authority": "Existing Decisions0046/0047 and LOG005 goal. Exact experimental log-stream-0.1 grant and authenticated checked source bindings; private bootstrap APIs only. No new language semantics, ABI, grants, dependencies, defaults or stable profile. No OS effects.",
+  "baseline": "Reuse live-dispatch.json and existing replay/output validators. Exact pre-edit and stub sources plus original preregistration are preserved in controller-archive/source-live-1. Allocation and broad research campaigns were not repeated.",
+  "implementation": {
+    "summary": "execute_log_stream_source freshly compiles/admit-binds source, validates entry values, rejects an inexact grant before effects, then uses one reference engine. Replay and live share entry/request validators with original replay charge order. Requests validate before callback; responses validate against the checked nominal result and dependent extent/padding before ANVL resumes.",
+    "failure_boundary": "SourceLiveOutput distinguishes runtime attempts, actual dispatched calls and validated responses. Request/Host/Response failures retain original phase, ordinal and reason. Pre-execution errors remain Result::Err; post-execution failures retain a live output, never imply rollback/retry.",
+    "output": "LiveObservation::validate_structure privately reuses existing structural admission and moves typed output parts. Complete, Stopped and Rejected retain bounded summary and numeric metrics; rejected raw return/inout are preserved. No payload clone or public empty-history replay conversion.",
+    "source_sha256": {
+      "crates/anvl-runtime/src/lib.rs": "35ffadbcdcc392de27c362278d82180ffe27013b2462b45687a377cf59aed892",
+      "crates/anvl-runtime/src/live.rs": "255f30c3cbd724c71fca0f0740a4b322c2463905b6f37b3ef2590549260dd556",
+      "crates/anvl-elaborate/src/lib.rs": "8d5ed15e47f0754500ba355bb0e35107925a72cd36a463467a992c3caa2f22d0",
+      "crates/anvl-elaborate/src/log_stream.rs": "d05b6a1538b8b5cb65fe7596f229e44939d3cda0287ebf0bf0d806246303532f",
+      "crates/anvl-elaborate/tests/log_stream_live.rs": "923280f99081a6af686e84caab23eea84acc4018bbbc9671904057ed4b65b64b"
+    }
+  },
+  "validation": {
+    "regular_unique_tests_per_host": 64,
+    "suite_counts": {
+      "log_stream_live": 14,
+      "log_stream_execution": 18,
+      "log_stream_source_boundary": 3,
+      "output_boundary": 7,
+      "output_identity": 3,
+      "output_abort": 1,
+      "runtime_lib": 12,
+      "live_dispatch": 6
+    },
+    "red": "Windows compiled stub: three behavioral failures and one negative grant pass, exit101. No Ubuntu baseline red claimed.",
+    "green": "All eight affected suites pass on Windows and Ubuntu. All14 new source tests exercise both logical widths except the inexact-grant loop, which uses W64. One preexisting runtime microexperiment remains ignored. Windows candidate2 receipts cover unchanged replay/output suites; candidate3 changes only the live harness and includes final14 live tests. Repeated runs are not extra unique tests.",
+    "oracles": "Literal outcomes, argument values/order, callback counts/ordinals and failure categories; short Data/End and all three closed I/O errors; impossible counts, padding, shape/type/identity; invalid requests never dispatch; accepted prefixes survive later errors. ANVL source selects suffix writes and flush; committed bytes independently equal ABC. Cumulative admission stops a proper prefix. Two no-effect admission-prefix calibrations discriminate request-phase versus response-phase Nodes exhaustion without a duplicated charge formula or repeated search.",
+    "output_cases": "Scalar return, output-budget exhaustion, complete inout values7/9, late output failure preserving raw return11 and both inout values, and complete panic. Runtime counters and metrics remain present in success/stopped/rejected states.",
+    "faults": [
+      "Isolated source copy skips both live response checks: both hosts catch two callbacks instead of one in discarded_malformed_response_stops_before_a_second_effect, exit101.",
+      "Isolated copy discards Rejected inout: both hosts catch [] instead of literal[7,9] in live_output_preserves_inout_on_success_late_validation_failure_and_panic, exit101."
+    ],
+    "restoration": "Production remains unchanged during executed faults. All352 scratch source files restored byte-identically to production. Reused already-archived correct candidate3 binaries (no unnecessary rebuild); final14-test suite passes again on both hosts.",
+    "strict_checks": "cargo fmt --all -- --check passes. cargo clippy -p anvl-runtime -p anvl-elaborate --lib --test log_stream_live --release --offline --locked -- -D warnings passes on Windows/Ubuntu.",
+    "setup": "Initial implementation emitted unused_mut warning, removed before candidate2. Removed one irrelevant constant assertion before any expanded-suite execution. No failed setup is represented as behavioral red."
+  },
+  "receipts": {
+    "prefix": "experiments/log-cli-001/compilation-limits-evidence/source-live-",
+    "count": 25,
+    "entries_per_regular_run_including_binary_runner": 362,
+    "entries_per_isolated_run": 714,
+    "isolated_sources": 352,
+    "source_archive_files_including_preregistration": 19,
+    "distinct_source_archive_hashes": 18,
+    "binary_archive_prefix": "target/log-application-evidence/source-live-1-",
+    "reconciliation": "All25 envelopes exited without truncated streams; exit101 only original red and four fault runs. Decoded stdout/stderr agree with saved logs. Every source/tool binding matches current content or an exact archived variant; every executed binary remains archived and hashes match, including restored runs reusing candidate3. Runner hashes match. 737 distinct bound paths checked with cached hashing.",
+    "reproduce": "Build anvl-elaborate --release --offline --locked --no-run for log_stream_live/log_stream_execution/log_stream_source_boundary/output_boundary/output_identity/output_abort, then anvl-runtime --lib --test live_dispatch. Run printed binaries through compilation-limits-evidence/run.ps1 with platform and unique label. Isolated faults use --manifest-path target/source-live-fault-1/Cargo.toml --target-dir target/source-live-fault-build, plus all352 scratch files as AdditionalInputs. Archived fault snapshots are not production code."
+  },
+  "review": {
+    "agent": "/root/live_boundary_review",
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "scope": "Retained read-only assignment; no edits, builds or literature search. Root implements/integrates and runs serial qualification.",
+    "outcome": "No concrete implementation defect. Reviewer requested distinct request/response fuel failures and nonempty inout/late rejection/panic coverage; added and inspected, judged meaningful rather than tautological. No remaining material blocker for this scoped in-memory slice. Reviewer did not execute tests; root supplies cross-platform/fault evidence. Per-worker usage unavailable.",
+    "limits": "Model review is not owner approval, external-person review, formal proof or full-profile qualification."
+  },
+  "requirement": "Fresh source/context and per-operation admission before resumption, with truthful bounded evidence across post-execution failures.",
+  "stop_reopen": "Reopen for a discriminating failure or changed bound inputs; stop for unapproved public contract/accounting/authority/dependency changes. No new literature work without a named decision.",
+  "limits": "In-memory callbacks only. Trusted callback construction/OS effects still require containment; structural admission does not contain arbitrary callback allocation/blocking or stack/allocator failure. Full controller live composition, selected file/stdin handles, physical memory/deadlines, complete workloads, stable-profile approval, current A1/P03/build-from-empty/full-repository and LOG005 acceptance are not claimed.",
+  "next": "Wire the approved transport to source-owned dispatch and establish fail-closed selected-handle memory/work/output/deadline containment before exposing real file/stdin execution. Qualify blocked-I/O termination/reaping, complete workloads and owner-approved profile before final LOG005 gates."
+}

@@ -1,0 +1,55 @@
+{
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "checkpoint": "002",
+  "status": "validated_research_audit_and_probe_goal_active",
+  "validated_on": "2026-10-03",
+  "scope": "Rust F01-F04 (68 questions), JavaScript/TypeScript F01-F02 (56), ANVL F01-F04 audit (68), incidental unsigned-width witness correction and six-case loop-transfer experiment. Not campaign completion.",
+  "checks": [
+    {"command": "python -B tools/test_language_matrix.py", "host": "Windows bundled Python", "result": "pass", "tests": 17},
+    {"command": "python -B experiments/process-018/control_flow_probe_002.py; separate --observe", "host": "Windows bundled Python 3.12.14 and existing Node v24.19.0", "result": "pass", "evidence": "experiments/process-018/control-flow-results-002.json", "observed": "Three methods, eighteen variant-case executions, six literal traces and two counterexamples rejected by unchanged equivalence assertions. Separate agent reran suite and observe, deriving expected traces independently."},
+    {"command": "pwsh -NoProfile -File tools/schema-check.ps1", "result": "pass", "observed": "22 schemas, 110 checks, 3 registries, 22 experiment manifests, 49 decision reviews, 34 frontier triggers."},
+    {"command": "pwsh -NoProfile -File tools/development-check.ps1", "result": "pass", "observed": "71 enforced tasks, 13 method checks, 43 completion-classified tasks, 8 dependency checks."},
+    {"command": "pwsh -NoProfile -File experiments/process-018/check-coverage.ps1", "result": "pass", "observed": "F34/P9/B10, 14 dimensions, HC19/RI51/RX13/AI11/frontier34 and task metadata; missing/duplicate F04 negative controls rejected."},
+    {"command": "Read-only exact packet/owner/hash reconciliation", "result": "pass", "observed": "Rust68, JS28, TS28 and ANVL audit68 match frozen question IDs exactly without duplicates. Accepted packet hashes match. Both matrix scope hashes, frozen broader JSON unit IDs and eleven Markdown scope owners reconcile; one scope-preserving comparison-owner update is explicitly recorded."},
+    {"command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand <existing bundled Python>", "result": "pass", "observed": "Matrix, progress, traceability, snapshot and assertion passed: 200 local references, 438 Markdown files, 49 decisions, 83 task states."},
+    {"command": "python3 -B tools/language_matrix.py --check", "host": "existing Ubuntu WSL", "result": "pass", "limits": "Generated-view structure/freshness only; no target-language execution or compiler qualification."},
+    {"command": "git diff --check before and after cascade", "result": "pass", "limits": "Tracked whitespace only, not a review of every unrelated dirty/untracked file."},
+    {"command": "Assert-DesignReview and receipt input SHA256 verification after writing checkpoint002", "result": "pass", "observed": "Current snapshot still matches 200 references and 438 Markdown files; every recorded checkpoint input hash matches."}
+  ],
+  "cascade_elapsed_seconds": 75.969,
+  "timing_boundary": "One full cascade for this frozen integration. Small read-only scope/hash checks overlapped, no competing benchmark. Checkpoint001 was72.059s with different inputs; this is observed cost, not a matched performance comparison or regression claim.",
+  "current_counts": {
+    "comparators": {"subjects": 62, "questions": 365, "cells": 22630, "classified": 3972, "explicit_unknown": 128, "unreviewed": 18530, "total_unknown": 18658},
+    "accepted_this_checkpoint": {"comparator_questions_reviewed": 124, "new_classifications": 42, "new_investigated_unknowns": 4, "inherited_classifications_revalidated": 78, "inherited_classification_labels_corrected": 1},
+    "campaign_totals": {"comparator_cells_reviewed": 136, "new_classifications": 53, "new_investigated_unknowns": 5, "inherited_classifications_revalidated": 78, "anvl_questions_reviewed": 68, "broader_units_substantively_reconciled": 0},
+    "anvl": {"explicit_dispositions": 157, "without_individual_disposition": 208, "current": {"bounded": 36, "specified": 40, "unassessed": 51, "deferred": 28, "excluded": 2}, "new_runtime_qualifications": 0},
+    "traceability": {"research_files": 381, "routes": 10, "code_files": 238, "stale_watchpoints": 8},
+    "meaning": "Recorded states differ from fresh campaign review. Classified cells are not all source-native features; unknown and untouched remain distinct. The probe is one scoped experiment, not eighteen language features. ANVL's audited unresolved questions are detailed in its receipt even where owner defaults remain implicit."
+  },
+  "independent_agent_reviews": [
+    {"packet": "rust-basics-review-002", "reviewer": "campaign_anvl_basics_audit", "result": "accepted", "scope": "All68 claim/question pairs; sampled15 primary sources; no required corrections.", "elapsed_observed_seconds": 68},
+    {"packet": "js-ts-basics-review-002", "reviewer": "campaign_rust_basics", "result": "accepted", "scope": "All56 claim/question pairs, counts and hashes; sampled13 primary pages; no required corrections.", "elapsed_observed_seconds": 111},
+    {"packet": "anvl-basics-audit-002 applied owner changes", "reviewer": "campaign_js_ts_basics", "result": "accepted", "scope": "Compared root integration with frozen proposals, exact questions and targeted implementation/test/spec witnesses; verified three added entries, two narrow specified-to-bounded promotions and incidental F06 wording correction. F03 family row and owner hashes match. No execution."},
+    {"packet": "control-flow-probe-002", "reviewer": "campaign_js_ts_basics", "result": "accepted", "scope": "Independent literal-trace derivation and fresh replay; no oracle leakage or unfair scope found. Historical red/pre-registration chronology is author-reported, not independently reproduced."}
+  ],
+  "input_sha256": {
+    "experiments/process-018/comparative-research-campaign.md": "fcae369fccb7222a18195bc9427b8fcc5f1fbebe9add3e512a3b4688e174e0a4",
+    "experiments/process-018/comparative-research-progress.json": "3bc642292123d0dcd92f3e3183265c68d0280f4740bb1cf973269373fb4352b1",
+    "research/language-matrix/anvl-details.json": "9a7a86821d923098d143add753f98313dcf52c085c05f4f01181ed5a3748347a",
+    "research/language-feature-inventory-2026.md": "6a73b52f2313ae3a72962ec8444c48779d72306a4966ceafe05d0062344ffa05",
+    "research/feature-comparison-and-prospects-2026.md": "e8d516b93399f441d08b156d88d36298150e8d5e58c77df096d2f426b0f0ccd3",
+    "experiments/process-018/control-flow-probe-002.json": "fbb01178243f7a2430c1c5c5795d0f2aea4cfc4413e7696476636824b675dd3a",
+    "experiments/process-018/control_flow_probe_002.py": "b619ade7cf180b4de1c42e5cd8ff3eb47016663b21a66664e034eb581a89041f",
+    "experiments/process-018/control-flow-results-002.json": "607d3422605afced1858461a084b2540f7bf411dedcfe91091fa4c98fb7e1882",
+    "tasks/PROCESS-018.json": "1073f4cf0062b9b25bd60a7a228cf5149f256e0adfa14bbc88fc1598c8276adb",
+    "design-review.json": "7712797979d55cce4a7be3bea8f2caf7acd82d92373068d4e5faefc262877b10"
+  },
+  "monitoring_checkpoint": {
+    "manual_review": "Accepted progress in three disjoint research/audit lanes plus one small probe; independent review caught no further blocking defects after root/author corrections. Shared JS/TS semantics reused with distinct configuration notes, immutable packets retained, no parallel benchmarks, no unnecessary compiler installs.",
+    "automation": "anvl-research-progress-review",
+    "scheduled_run": "No run observed yet; existing four-hour read-only monitor unchanged.",
+    "efficiency": "Author-observed Rust660s/68questions and JS-TS472s/56questions have different sources/setup boundaries; no normalized speedup or ETA claimed. Full validation amortized across all packets; no repeated full cascade. One hash command had a PowerShell argument-binding error, corrected read-only; no failed check was counted as passing.",
+    "next_adjustment": "Continue coherent collections/library packets, without redoing accepted basics. Pair with substantive broader-lane reconciliation so matrix coverage does not crowd out historical/AI/application ideas. Do not equate record count with research depth or make administrative work a delivery prerequisite."
+  },
+  "limits": "Goal remains active. Most frozen scope is untouched; inherited classifications and broader-register rows are not automatically reviewed. Eight stale execution-evidence watchpoints and external/current platform qualifications remain. No new ANVL semantics, compiler implementation, dependencies, commit, push or cross-project mutation. Skills kept prose in existing owners and the probe dependency-free. This receipt is recorded after the snapshot and is not a direct snapshot input; linked owner/code hashes bind the checkpoint without a recursive refresh. Historical checkpoint001 remains unchanged."
+}

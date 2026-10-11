@@ -1,0 +1,11 @@
+
+thread 'admitted_source_dispatches_each_current_request_once' (17464) panicked at crates\anvl-elaborate\tests\log_stream_live.rs:69:10:
+called `Result::unwrap()` on an `Err` value: Binding(ContextMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'discarded_malformed_response_stops_before_a_second_effect' (238356) panicked at crates\anvl-elaborate\tests\log_stream_live.rs:123:10:
+called `Result::unwrap()` on an `Err` value: Binding(ContextMismatch)
+
+thread 'exhausted_output_budget_preserves_effects_and_original_return_without_retry' (304352) panicked at crates\anvl-elaborate\tests\log_stream_live.rs:158:10:
+called `Result::unwrap()` on an `Err` value: Binding(ContextMismatch)
+

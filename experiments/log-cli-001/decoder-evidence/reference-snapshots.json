@@ -1,0 +1,1653 @@
+{
+  "status": "scoped_private_optimization_validated_live_dispatch_next",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-004 reference read-argument cost before LOG-005 actual file/stdin qualification",
+  "authority": "Existing Decisions0046-0049 and active LOG-005 goal; private implementation only. No public RuntimeValue/schema, defaults, accounting, host grant, dependency or stable profile change.",
+  "preregistration": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot",
+  "predecessor": "experiments/log-cli-001/decoder-evidence/controller-allocation.json",
+  "implementation": {
+    "files": [
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-runtime/src/environment.rs"
+    ],
+    "test": "crates/anvl-elaborate/tests/reference_call_snapshots.rs",
+    "method": "Reuse std::rc::Rc for private Environment Owned/Shared snapshots and call-argument staging. Eligible only when the original argument node is this direct LocalRead, argument mode Read and root is a non-affine array/tuple/record. Other reads/Copy wrappers/complex/take/inout/affine paths retain ordinary behavior. No broad Signal::Value rewrite.",
+    "invariants": "Validate target and shape, charge the entire logical value at the old boundary, retain the same control transitions/continuation checks. Save stored versions through scopes; get_mut invalidates metadata then Rc::make_mut; move consumes the binder and materializes an independent owned value if still shared. Public values remain owned.",
+    "source_sha256": {
+      "crates/anvl-runtime/src/lib.rs": "4e63c6209690c866334d6052290c264a4adea40c7844ad4b2c38834a0d1a0040",
+      "crates/anvl-runtime/src/environment.rs": "7cf5d8e38181e32527115f0659a8239081e01a673ceed34501a8a22594fa5a32",
+      "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "a04cb02fdb94bdaf70246891ff975b8e28b57887bb9bf25939e02bcd601a531b",
+      "crates/anvl-elaborate/tests/log_application.rs": "56a280541372e1dab5a00ce4f6087f8dafa4b8b42718195f3699558d68faff85",
+      "crates/anvl-elaborate/src/pipeline.rs": "1ff1ef67811f69131d14daf471244ae7ac4b747feda5a06ea351517d7ef12509",
+      "examples/log-analysis/application.anvl": "42a453d69d33daa026574e2734d49f74a4e6d0c40d64a58928ada317f9bae593"
+    }
+  },
+  "tdd": {
+    "baseline": "Two semantic/accounting tests passed on unchanged production; this optimization does not invent a semantic failure. Frozen independent expected values and exact counters precede implementation.",
+    "real_red": "reference-snapshots-cost-red-1-windows: seven extra calls with a 4096-byte array requested3456628 bytes, exceeding the frozen2000000-byte diagnostic ceiling. A full-payload-copy lower bound alone exceeds that ceiling. Exit101 at W32 before W64; not a two-host baseline red claim.",
+    "green": "Candidate2 and restored/final positives on Windows/Ubuntu both widths: calls1 requests562924, calls8 requests808176; additional245252 bytes. Compile and input clone excluded, Interpreter construction/execution included. One warm-up/one measured sample, not a timing or RSS promise.",
+    "regressions": "Literal17 for captured1/caller7 (indexed mutation and replacement), literal18 for recursive shared-parameter restoration, raw later Move preserves captured value while removing binder; nested Text affine raw behavior retained without claiming source Copy support. Exact counter derivation:18 elements/12 bytes/5 transitions/3 continuations/3 locals/2 internal frames, with exact pass and each one-below failure. Held snapshot mutation invalidates cache and preserves target-width rejection.",
+    "after_implementation": "Shared-recursion/raw-Move/private-cache cases are review-driven regression hardening, not falsely claimed separate fail-first implementation cycles.",
+    "setup_failures": "Initial candidate needed Clone on StoredValue to satisfy existing Continuation Clone. First strict lint rejected a constant assert in the ignored diagnostic. Corrected to the existing if cfg!(debug_assertions) panic pattern; this guard-only change does not alter measurements. These are setup/lint failures, not behavioral reds."
+  },
+  "validation": {
+    "regular_unique_tests_per_host": 70,
+    "suite_counts": {
+      "runtime_lib": 8,
+      "elaborate_lib": 0,
+      "inout": 21,
+      "index_read_optimization": 3,
+      "reference_interpreter": 5,
+      "limits_and_metamorphics": 9,
+      "core0_machine": 16,
+      "reference_call_snapshots": 4,
+      "selected_controller_cases": 4
+    },
+    "selected_controller_cases": [
+      "short_report_writes_are_not_repeated_and_flush_failure_is_not_success",
+      "invalid_second_line_stops_before_more_reads_or_any_summary",
+      "failed_report_suffix_and_failed_diagnostic_do_not_retry_or_recurse",
+      "group_limit_on_second_line_wins_over_later_invalid_bytes_in_the_same_chunk"
+    ],
+    "selection": "Risk-selected partial-I/O/error/late-input/capacity interactions plus complete two-record baseline/terminal measurements. Not a fresh pass of all16 controller tests or the historical62-test campaign; full current gates remain later. Repeated restoration/final positives are not extra unique tests.",
+    "faults": [
+      {
+        "change": "Omit only the new fast-path charge_shape.",
+        "result": "Both hosts exit101: W32 exact element assertion sees12, expected18; byte charge8 versus12. Test/oracle unchanged."
+      },
+      {
+        "change": "Replace only shared get_mut Rc::make_mut with Rc::get_mut.",
+        "result": "Both hosts exit101: W32 indexed mutation returns incomplete TypeMismatch instead of captured/caller literal17. Test/oracle unchanged."
+      }
+    ],
+    "restoration": "Runtime and environment byte-identical to archived candidate2 before rebuilding restored binaries. Four focused and8 runtime-lib tests plus allocation probe pass again on both hosts. Final guard-only test correction is separately snapshotted, rebuilt and normal/cost tests pass on both hosts.",
+    "strict_checks": [
+      "cargo fmt --all -- --check: pass",
+      "cargo clippy -p anvl-runtime -p anvl-elaborate --lib --test reference_call_snapshots --test log_application --release --offline --locked -- -D warnings: pass on Windows and Ubuntu"
+    ],
+    "not_run": "Full repository, all controller cases, A1/P03, build-from-empty, live I/O, larger/hostile complete workload and physical memory/deadline qualification."
+  },
+  "measurements": {
+    "method": "Unchanged log_application harness SHA56a280541372e1dab5a00ce4f6087f8dafa4b8b42718195f3699558d68faff85, same diagnostic allowances and independent literal transcript/output/exit. Separate compilation and compile/admit/replay/structural-validation intervals. Serial Windows/Ubuntu; one warm-up/one sample per route. Both hosts reproduce all allocation counts.",
+    "W64": {
+      "before_reference_requests": 4226403977,
+      "after_reference_requests": 2207582105,
+      "reference_requests_reduction": 2018821872,
+      "reference_requests_reduction_percent": 47.76689315518312,
+      "before_reference_peak": 440692120,
+      "after_reference_peak": 434326920,
+      "peak_reduction": 6365200,
+      "compile_requests": 349035154,
+      "ssa_requests": 1176049275,
+      "ssa_peak": 427861580,
+      "extra_terminal_reference_requests_before": 106442410,
+      "extra_terminal_reference_requests_after": 2764666,
+      "extra_terminal_compile_requests": 1321724
+    },
+    "W32": {
+      "reference_requests": 2207707861,
+      "reference_peak": 434328420,
+      "compile_requests": 349014366,
+      "ssa_requests": 1176028487,
+      "ssa_peak": 427863080,
+      "extra_terminal_reference_requests": 2783238
+    },
+    "conclusion": "Retain candidate: substantially less requested allocation in the real two-record controller and sharply lower extra-terminal-call cost, with preserved selected behavior/accounting. Peak falls only about1.44%; large memory footprint and SSA update copies remain. It does not establish practical throughput or complete-workload safety.",
+    "limits": "Requested heap is not RSS, working set, job commit/cgroup memory or a hard cap. Totals include compilation/admission/transcript cloning/output validation, exclude already-live harness storage. Do not subtract independent peaks or equate requested allocation with process memory. Timing samples are not a qualified speedup."
+  },
+  "review": {
+    "agent": "/root/allocation_probe_review",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "scope": "Read-only candidate design/code/test and next live-seam review; no edits/builds/measurements.",
+    "outcome": "No concrete remaining correctness defect or essential additional gap found after original-node eligibility, held COW/cache, shared recursion and raw later-Move cases. Root reviewed the actual diff against archived before sources.",
+    "limitation": "Nested affine raw case preserves outcome/audit, not independent proof of fallback routing. Model review is not owner approval, formal proof or external-person review. Per-worker tokens/cost unavailable."
+  },
+  "evidence": {
+    "run_count": 49,
+    "source_input_files": 357,
+    "input_entries_per_run": 359,
+    "archived_source_hashes": 14,
+    "distinct_archived_binary_hashes": 30,
+    "reconciliation": "All49 envelopes have expected exits and untruncated output. Decoded streams match saved logs (runner-added trailing newlines ignored). All357 source/tool inputs per run match current bytes or exact archived source variants; both runner hashes verified. Every executed binary has an exact archive. Preregistration bytes are archived before appended closeout prose.",
+    "archives": {
+      "971f9341a2ce0667468ff1f1138f4b88e06bf3ecae3a618e3eb3a0e35842d448": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-before.snapshot",
+      "14c1ecbde81a7da7930c2b975abc5c5da7386443e3caa327993785be69df5e3e": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-before.snapshot",
+      "acf7d4fbc3b103ae0500aefb181d067a1b0a25b8c37037fe964537c1d8c63a54": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/inout-before.snapshot",
+      "3ef7a2f78cc940ebdba6d8aefa920803f05824f9e3289e09eb624e6bfe28f3cd": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-fault-charge.snapshot",
+      "9476620a9f16c7ab9dd7fc736ae381fb006943ef44f04188d78da18b937f9a71": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate1.snapshot",
+      "a04cb02fdb94bdaf70246891ff975b8e28b57887bb9bf25939e02bcd601a531b": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-final.snapshot",
+      "65b764c444df5c424a2bc0ff3747c48d61d45e09c7f745abc9522fd30c8df4d2": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-accounting.snapshot",
+      "4e63c6209690c866334d6052290c264a4adea40c7844ad4b2c38834a0d1a0040": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+      "1d52a4b58a3f59fb4fa7beaa912d69daf052fc066b1cfd62528ee6d8738428d1": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot",
+      "2da98541e8e2c69f5aa91c633fea1c48cbfca06177f39ea12f0004edc0a97c06": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-before.snapshot",
+      "7cf5d8e38181e32527115f0659a8239081e01a673ceed34501a8a22594fa5a32": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+      "690788d0bbc39b7e1197bb24ef4ed98dc2fe9081eb27e3ce2fec30e7427ad090": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-fault-cow.snapshot",
+      "30327e7b3dddf084a370fc4f33c91efa0d89c878240eccb993cdd969af71d4d5": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate1.snapshot",
+      "140fe78d93d5e3ea676c836e23c37a1f976ef6b4dad08f086d6195e9e48a7252": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot"
+    },
+    "runs": [
+      {
+        "label": "reference-snapshots-accounting-before-1-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-accounting-before-1-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-accounting-before-1-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "b8c17713529354da0b5d4d67eba9c27a7f50e133abb2f5d1562065b6b61977e0",
+        "envelope_sha256": "c567837f80da86a0e9ca1d21fb189e423ed9b09cb78bfc851923ecd4fdc3ba8a",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-accounting-windows.exe",
+        "binary_sha256": "9c8358c26ab3557b1fb589d62297f2a87b1144c5f3531b10f1e3908473c00fda",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-accounting.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-before.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-before.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-controller-baseline-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-baseline-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-baseline-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 24.52s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "measure_complete_two_record_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9808a0fdf04b8c1f8fb64468a76eb00a6b6540caeff062c3b6fb74ec105fdb5d",
+        "envelope_sha256": "be56e6614dbaaf7fdc0394c040872f6b565ffb18336d3df3d18502cf0a998483",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-ubuntu",
+        "binary_sha256": "752ac31298ba05a0365c9fa65711ad788b90d44892f81507dc9e26ffc5d0dbc4",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "MEASURE,W32,compile,1380593493,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,2171982172,2207707861,434328420,live_delta=2413797",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,2546931995,1176028487,427863080,live_delta=2413797",
+          "MEASURE,W64,compile,1535677785,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,2191708886,2207582105,434326920,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,2152866366,1176049275,427861580,live_delta=2410949"
+        ]
+      },
+      {
+        "label": "reference-snapshots-controller-baseline-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-baseline-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-baseline-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 29.41s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "measure_complete_two_record_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "a61014fe24ae67a56b6011377a81df058ef46e89710d0fc160634600c68bda28",
+        "envelope_sha256": "deb4473b8baf8061922992625f4528c5862482ff49355378af69644e301ebe8d",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-windows.exe",
+        "binary_sha256": "967a64cdda9cac0eaab470986688121997f3a5dd22b2f93e0a0be872b22909f5",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "MEASURE,W32,compile,1681084700,349014366,15467114,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,3039679900,2207707861,434328420,live_delta=2413797",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,2606135200,1176028487,427863080,live_delta=2413797",
+          "MEASURE,W64,compile,1641894500,349035154,15465614,source_bytes=68366,semantic_nodes=4777,executable_nodes=6750,ssa_instructions=3873",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,3123950200,2207582105,434326920,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,2748263500,1176049275,427861580,live_delta=2410949"
+        ]
+      },
+      {
+        "label": "reference-snapshots-controller-extra-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-extra-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-extra-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 24.53s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "measure_extra_terminal_render_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9808a0fdf04b8c1f8fb64468a76eb00a6b6540caeff062c3b6fb74ec105fdb5d",
+        "envelope_sha256": "75ce42f7f1d14217f3f06eb300828ecdff9482775d646f6e1e4c193b7748ba70",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-ubuntu",
+        "binary_sha256": "752ac31298ba05a0365c9fa65711ad788b90d44892f81507dc9e26ffc5d0dbc4",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "MEASURE,W32,compile,1626627755,350335318,15528540,source_bytes=68551,semantic_nodes=4797,executable_nodes=6775,ssa_instructions=3891",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,2302912262,2210491099,434361557,live_delta=2412373",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,2180603907,1177798977,427896217,live_delta=2412373",
+          "MEASURE,W64,compile,1472035404,350356878,15528468,source_bytes=68551,semantic_nodes=4797,executable_nodes=6775,ssa_instructions=3891",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,2174180628,2210346771,434361485,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,2423447905,1177820537,427896145,live_delta=2410949"
+        ]
+      },
+      {
+        "label": "reference-snapshots-controller-extra-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-extra-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-controller-extra-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 29.83s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "measure_extra_terminal_render_controller_replay",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "a61014fe24ae67a56b6011377a81df058ef46e89710d0fc160634600c68bda28",
+        "envelope_sha256": "ffd02c92275da4d8590f89cde6f6ed7259646b2b6163cb5e311262eaf93acf4c",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-windows.exe",
+        "binary_sha256": "967a64cdda9cac0eaab470986688121997f3a5dd22b2f93e0a0be872b22909f5",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "MEASURE,W32,compile,1740552000,350335318,15528540,source_bytes=68551,semantic_nodes=4797,executable_nodes=6775,ssa_instructions=3891",
+          "MEASURE,W32,Reference_compile_admit_replay_validate,3076801800,2210491099,434361557,live_delta=2412373",
+          "MEASURE,W32,Ssa_compile_admit_replay_validate,2667323500,1177798977,427896217,live_delta=2412373",
+          "MEASURE,W64,compile,1967168300,350356878,15528468,source_bytes=68551,semantic_nodes=4797,executable_nodes=6775,ssa_instructions=3891",
+          "MEASURE,W64,Reference_compile_admit_replay_validate,3031654100,2210346771,434361485,live_delta=2410949",
+          "MEASURE,W64,Ssa_compile_admit_replay_validate,2633904500,1177820537,427896145,live_delta=2410949"
+        ]
+      },
+      {
+        "label": "reference-snapshots-core0-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-core0-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-core0-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/core0_machine-fcf581bbf90d1bc5",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "4a9b80987fc91bbb57ce10cc314e8253039d8d284fe227721c4079dea43de95e",
+        "envelope_sha256": "0bf3cb0e158ca80749667a322b04532bf32e95eaa36129759ec914fa84ce7050",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-core0-ubuntu",
+        "binary_sha256": "d7e6afc6c92cda59852610185367291da2b733ce39175842e3482d0b98231bc8",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-core0-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-core0-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-core0-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\core0_machine-f856b26ccdc7a42c.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "f4bbdbba6db2a3d0b03c5af2cb8d83b4670b02511233f3d31196fba34d13edde",
+        "envelope_sha256": "cf751662dc61621bf6ef663b335ce7e4c9d3e1c67380903c7376dc40dae023e5",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-core0-windows.exe",
+        "binary_sha256": "c8dc6eed036fba2c999fe33b4c155f25f2406b1d6dbfeeb04cbd7420cbc3f1c1",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-cost-candidate1-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-candidate1-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-candidate1-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "a12a5507e3853590ab37c05ee93fab77574bbee8a06240d6ccd5a7835500382b",
+        "envelope_sha256": "96463d120ea8e9a54bf66da2c9f6ecad14858651b9374eac0772bc5010cb0f63",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate1-windows.exe",
+        "binary_sha256": "255ae680e3000b6bef1a6684f4526db74c2e2000f0e8258d2ef570c83bf5f6a0",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-accounting.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate1.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate1.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-cost-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.07s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "65468101c12782de84ddcdc7d0e934c01ab867ac429fd45a885e54ebae1d55f1",
+        "envelope_sha256": "83cc83fffbce7ed32bf58519c05b944b8b3f6881400357864e2858eb648fe726",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-preservation-ubuntu",
+        "binary_sha256": "868cf45fb2dd9c40868ea9a1594a0204bb8b1904b9c5c2e6ada069b115d38d8b",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-cost-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "5b12b3e34e3fb4b528e6ee5ce89f4deaf99248f5ed70e3aed0e5e2e1ca1e501e",
+        "envelope_sha256": "cc823b4628f2086feb63486ff3ef3afa6f4e657d338937ebb08189861aa8e51a",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-windows.exe",
+        "binary_sha256": "0625c2e80ebf5723f3ecdfa324eb78cdd42266deca58bcd4677657271d0a68fe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-cost-red-1-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-red-1-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-cost-red-1-windows.inputs.json",
+        "exit_code": 101,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "40e7718165c2d062901cdadfbc9e221d41e820f24eb0135e4bb17b0b586b8649",
+        "envelope_sha256": "e851e6b8ae46e54d2fb3378402ed66c596f98b0a5d11e1de278b352b793ac12d",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-before-windows.exe",
+        "binary_sha256": "162a81a8cce6cde976d63859f621a07f4b1594b7a265d46eeef8531e341d7b49",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-before.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-before.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-before.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=923156,peak=462052,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=4379784,peak=462052,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-elaborate-lib-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-elaborate-lib-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-elaborate-lib-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/anvl_elaborate-93576b7ae39776df",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "7eb92fa464c2f23e9ac3f6c40339c632a09dc7ff044ac65f2d1cfcfca513e570",
+        "envelope_sha256": "046718bcab09cc1efbbb5321fe03ec9697b2d314ad11ee827de075655cac58b8",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-elaborate-lib-ubuntu",
+        "binary_sha256": "92087cadcddc03bc89e5eb33962361454257b7ccf2fca4adf3fe6ffc63ca2515",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-elaborate-lib-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-elaborate-lib-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-elaborate-lib-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\anvl_elaborate-5020364658ecd186.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "81a43544fee22c32efae0e6b8e020cfc75f0de289a548f71d2746c00b4569678",
+        "envelope_sha256": "165daee6c3c351ae44ff02592bc31a3ed76390620f34812b362dd7c0a87d749e",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-elaborate-lib-windows.exe",
+        "binary_sha256": "b9e5636db4a4000884438b0bd4629f52a0c8c38eca9a5a3b0a9394fefa19c3db",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-fault-charge-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-charge-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-charge-ubuntu.inputs.json",
+        "exit_code": 101,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.05s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "read_call_charges_are_cumulative_not_deduplicated",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "b2890bad63ad43170cb7a0e80410e61fd2a9628138b71a85a80c07a6bb2c0be1",
+        "envelope_sha256": "3f1552fcdf2d673f39a02159f189bf3116b6bb9d1448f27652ddb6b8a42c7d83",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-fault-charge-ubuntu",
+        "binary_sha256": "d9257f5afc2930e30d85f73e14a840861d2412b9e81eb11dfb3ca80bdccb1995",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-fault-charge.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-fault-charge-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-charge-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-charge-windows.inputs.json",
+        "exit_code": 101,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "read_call_charges_are_cumulative_not_deduplicated",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "a4b3219d9eae4c9d0585629e0fc98cd8f50f735f02566663c93e4c5d225a6932",
+        "envelope_sha256": "2fdfeb9720a5106e4bb0f4dbda23dd85483aaaaa43fde4629ba82f234de4b1d4",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-fault-charge-windows.exe",
+        "binary_sha256": "f10784b227635dbf493655e83df54dda26cc06112c5877d20825083ca4f8bcdb",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-fault-charge.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-fault-cow-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-cow-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-cow-ubuntu.inputs.json",
+        "exit_code": 101,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.06s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "earlier_argument_captures_a_value_not_a_live_binding",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "6cf82554bb83e5e15e5b06e9fe5beb9cd7ba3e05cae4a72e8173221b201e6e74",
+        "envelope_sha256": "60a4f87e6d249c426353fdd4221b18646fe22f3ff9b0a9216517c248fbba36bd",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-fault-cow-ubuntu",
+        "binary_sha256": "1003cc4a3a9b8011b43ff165d16802bf813b342164b3b8580dd47c125ed39b00",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-fault-cow.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-fault-cow-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-cow-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-fault-cow-windows.inputs.json",
+        "exit_code": 101,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "earlier_argument_captures_a_value_not_a_live_binding",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "f471f9edb9f8730fb6ab31a948c50c7239289d3019fdbd3f053d1cfd9a65bfaa",
+        "envelope_sha256": "22a2e496082b9f5f85cba303c31074a362f1e744a3320a22abcbc8dd40564ae4",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-fault-cow-windows.exe",
+        "binary_sha256": "cdc1786d5c65d3d342095644671c7376ceb64dd0317f7f3c25cf0302e26fbe84",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-fault-cow.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-final-cost-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-cost-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-cost-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.05s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "c08f1ea32a6fb4de406beda7d8b2046c43d9159c2a08b4d0cc7a5d792b330515",
+        "envelope_sha256": "47a4573908911e2306af7dbd4926b28ef9f80642dc75ffd4dd5bf6b7fcb33055",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-final-ubuntu",
+        "binary_sha256": "c09fba355b06a2524f4eee5f9b2c2778cb27789e478c13ee64adf00ebde6cb04",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-final.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-final-cost-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-cost-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-cost-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "ba1bc7c7d6302ad5b163697a1200385dee0ea40a44e9cca12b8e74537d8afe95",
+        "envelope_sha256": "f30a4aef4bdb94977f6dfa004b34cf1050f0aabc926d34b8de4b4e0b29ce3e3b",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-final-windows.exe",
+        "binary_sha256": "88fca2a875ad7b4e04eec71df22a44e9d929c9137bcc0afb5aa363e8cade733e",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-final.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-final-preservation-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-preservation-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-preservation-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "c08f1ea32a6fb4de406beda7d8b2046c43d9159c2a08b4d0cc7a5d792b330515",
+        "envelope_sha256": "0c0d9dcce71c73605f521348545e86b8aa7c37c0cdb02d4aa2bb7a147399aee8",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-final-ubuntu",
+        "binary_sha256": "c09fba355b06a2524f4eee5f9b2c2778cb27789e478c13ee64adf00ebde6cb04",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-final.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-final-preservation-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-preservation-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-final-preservation-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "ba1bc7c7d6302ad5b163697a1200385dee0ea40a44e9cca12b8e74537d8afe95",
+        "envelope_sha256": "af6d2922c4b5a7d21e494c9d914302acf5cdd7aa470f3b324308f16c2f4254b1",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-final-windows.exe",
+        "binary_sha256": "88fca2a875ad7b4e04eec71df22a44e9d929c9137bcc0afb5aa363e8cade733e",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-final.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-index-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-index-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-index-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/index_read_optimization-7ee8178c0f68b9f5",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "82ce10b22ed50e2115a9ceec70ad56aa4adb224cd53b1c2284bfbafb057e841c",
+        "envelope_sha256": "b661dc8a5df6b319d8a4a6ae0b411c8599bec51e7d128952bcc72a44abcf2f43",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-index-ubuntu",
+        "binary_sha256": "89220ba8558fc37389bfba6a4037f899a3f6330d8bdba7132d265883914686c3",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-index-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-index-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-index-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\index_read_optimization-35e28f61281c2a37.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "2174cb0b2835873f048a2f519b58046eb6fbc17406523d8b684bf9f2bd9b6167",
+        "envelope_sha256": "fd750f1936810d0805ab0e5432b42829abd2b93082acf0f48629b37970242d67",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-index-windows.exe",
+        "binary_sha256": "ad9d082f96648e04d821d73d549cc1bad698f4e927555c371426e1b251f88200",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-inout-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-inout-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-inout-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/inout-683597ede5753999",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "390ee1b0ad52803b5c28f58b090ff6266280296c596deb373cde22fac2c7cd48",
+        "envelope_sha256": "b1d995916728016422081e306501e02a14450901f09d6d9eed0cfda3270bc27b",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-inout-ubuntu",
+        "binary_sha256": "3dae49242cf1f91419f4a39eb428cb5bf7e8410c6d8930f4b37d4b8e55ba37e2",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-inout-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-inout-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-inout-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\inout-e7fe8f4cea386036.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "e3ffb0ad1b616ba298d55c86ff2ef9db270eb444d6576111d2852156cb848578",
+        "envelope_sha256": "2ca39ee10af57208c71ddefb9cb41fd2eea6e34fd390672a0e19dade186b403f",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-inout-windows.exe",
+        "binary_sha256": "f891d1ea7663dfb0a93748fe0aca86a7d3f086797b8c8c0d5a7becb906ac4d2b",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-limits-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-limits-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-limits-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/limits_and_metamorphics-0a306e322714c535",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "23cc280ef526e15eddcfb0180db0d90d4aec8cdc8399bd253ca91cfed8812d7c",
+        "envelope_sha256": "71a3e97408db7f43a9d17d93fa12b2daf8f8c6f3ceea2bb7e40ae582c7cd3a8b",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-limits-ubuntu",
+        "binary_sha256": "0f796433de8a6c67345568d6dc2827998d545974f3461da34851a826089d32e2",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-limits-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-limits-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-limits-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\limits_and_metamorphics-23ed1e460cab7851.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "c0d2e55dea998097f3035a50b60db816862fe3ee47b5185a4f9a4956b6e2100e",
+        "envelope_sha256": "5d660d1b1cdb245bea382dd296722391c7ec388e1a37c1b1f05a59a227702c51",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-limits-windows.exe",
+        "binary_sha256": "7c418867b564cdb2a3d5858f9cb51f88fda79b2525018a2e5ad5fdf8d18915f3",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-preservation-before-1-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-before-1-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-before-1-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "40e7718165c2d062901cdadfbc9e221d41e820f24eb0135e4bb17b0b586b8649",
+        "envelope_sha256": "c567837f80da86a0e9ca1d21fb189e423ed9b09cb78bfc851923ecd4fdc3ba8a",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-before-windows.exe",
+        "binary_sha256": "162a81a8cce6cde976d63859f621a07f4b1594b7a265d46eeef8531e341d7b49",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-before.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-before.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-before.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-preservation-candidate1-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-candidate1-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-candidate1-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "a12a5507e3853590ab37c05ee93fab77574bbee8a06240d6ccd5a7835500382b",
+        "envelope_sha256": "c567837f80da86a0e9ca1d21fb189e423ed9b09cb78bfc851923ecd4fdc3ba8a",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate1-windows.exe",
+        "binary_sha256": "255ae680e3000b6bef1a6684f4526db74c2e2000f0e8258d2ef570c83bf5f6a0",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-accounting.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate1.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate1.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-preservation-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "65468101c12782de84ddcdc7d0e934c01ab867ac429fd45a885e54ebae1d55f1",
+        "envelope_sha256": "5fa3a21a4c58d15f34d8803d9d552f9772f0bd68c20cb9d1162905339fa07e19",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-preservation-ubuntu",
+        "binary_sha256": "868cf45fb2dd9c40868ea9a1594a0204bb8b1904b9c5c2e6ada069b115d38d8b",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-preservation-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-preservation-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "5b12b3e34e3fb4b528e6ee5ce89f4deaf99248f5ed70e3aed0e5e2e1ca1e501e",
+        "envelope_sha256": "f40f80d39f581123da279d8b2b3e0ce7bee3b0af86fad4c517dfe8ccc878eee2",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-windows.exe",
+        "binary_sha256": "0625c2e80ebf5723f3ecdfa324eb78cdd42266deca58bcd4677657271d0a68fe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-reference-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-reference-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-reference-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_interpreter-f925be2d97f54eb2",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9ffaafc8b1877022f94a50a1eeff54cd6983fbdaab5f3a10db188514434ca55d",
+        "envelope_sha256": "e33940449bfe0e994d182358f6ff95f4ee514a8dc2dee19942b6e8f478cb098c",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-reference-ubuntu",
+        "binary_sha256": "96e55212cda887190b88e4a38ad129f3b0e81823c4acde73fd706429a7c01d4c",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-reference-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-reference-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-reference-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_interpreter-6293afeb829146bb.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "e1d8b5693ba3ad3832d359e2525e25c6f2c1e4b25e20bba4bbfc26bf0e560386",
+        "envelope_sha256": "76522a26542cffce1464c62983332606da99e01e7f555aa8f5e612573278cb4c",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-reference-windows.exe",
+        "binary_sha256": "387b74fb95e030459dcbdd07cb9546c26c5232d4adfd13a29cbaca8f75ebaf5f",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-0-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-0-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-0-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 10.05s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "short_report_writes_are_not_repeated_and_flush_failure_is_not_success",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9808a0fdf04b8c1f8fb64468a76eb00a6b6540caeff062c3b6fb74ec105fdb5d",
+        "envelope_sha256": "e0f081044799290abb4bb436165a01b5d97b76e6e2b02a645792fa468dcdd0cc",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-ubuntu",
+        "binary_sha256": "752ac31298ba05a0365c9fa65711ad788b90d44892f81507dc9e26ffc5d0dbc4",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-0-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-0-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-0-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 15.94s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "short_report_writes_are_not_repeated_and_flush_failure_is_not_success",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "154d6b9187ff04973d0e515039caa5f1a36392ee10968a34fad382cbc2ac6668",
+        "envelope_sha256": "60e28c9f692df512bfd07411b53e0433a54100a0144228b92c7b1c1c16733166",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-controller-windows.exe",
+        "binary_sha256": "057a7508e301e84c657d227d6123bd1cfa3256748304ae0e966dd188fa0f8d5b",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-1-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-1-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-1-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 11.12s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "invalid_second_line_stops_before_more_reads_or_any_summary",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9808a0fdf04b8c1f8fb64468a76eb00a6b6540caeff062c3b6fb74ec105fdb5d",
+        "envelope_sha256": "29549690d0d9604b48400d45db6fdd17c68e3e380f6971233476559c6a8b2dc9",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-ubuntu",
+        "binary_sha256": "752ac31298ba05a0365c9fa65711ad788b90d44892f81507dc9e26ffc5d0dbc4",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-1-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-1-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-1-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 19.80s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "invalid_second_line_stops_before_more_reads_or_any_summary",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "154d6b9187ff04973d0e515039caa5f1a36392ee10968a34fad382cbc2ac6668",
+        "envelope_sha256": "05f1d65a87812df409f6c5918f70d383f13bbba791aba454c53542a94af26335",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-controller-windows.exe",
+        "binary_sha256": "057a7508e301e84c657d227d6123bd1cfa3256748304ae0e966dd188fa0f8d5b",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 19.53s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "failed_report_suffix_and_failed_diagnostic_do_not_retry_or_recurse",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9808a0fdf04b8c1f8fb64468a76eb00a6b6540caeff062c3b6fb74ec105fdb5d",
+        "envelope_sha256": "83f50984870f2269c747334394affc8d301d52be06886d3f4764e4355eecfb45",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-ubuntu",
+        "binary_sha256": "752ac31298ba05a0365c9fa65711ad788b90d44892f81507dc9e26ffc5d0dbc4",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 25.58s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "failed_report_suffix_and_failed_diagnostic_do_not_retry_or_recurse",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "154d6b9187ff04973d0e515039caa5f1a36392ee10968a34fad382cbc2ac6668",
+        "envelope_sha256": "2ae74c47401627a5250a284fa84c7ccf6073b253faab4bd29b077624174cc018",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-controller-windows.exe",
+        "binary_sha256": "057a7508e301e84c657d227d6123bd1cfa3256748304ae0e966dd188fa0f8d5b",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-3-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-3-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-3-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 12.03s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_application-c2048dd194f535a8",
+          "group_limit_on_second_line_wins_over_later_invalid_bytes_in_the_same_chunk",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "9808a0fdf04b8c1f8fb64468a76eb00a6b6540caeff062c3b6fb74ec105fdb5d",
+        "envelope_sha256": "ae8a63bd5c0efede0c4491cedacfb77c35cbe3a7da8e2b866585d3a261a26f17",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-controller-candidate2-ubuntu",
+        "binary_sha256": "752ac31298ba05a0365c9fa65711ad788b90d44892f81507dc9e26ffc5d0dbc4",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-controller-3-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-3-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-controller-3-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 14.20s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_application-83a8d897ac3e2b43.exe",
+          "group_limit_on_second_line_wins_over_later_invalid_bytes_in_the_same_chunk",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "154d6b9187ff04973d0e515039caa5f1a36392ee10968a34fad382cbc2ac6668",
+        "envelope_sha256": "19096835125c7e229d3de615b4c1944ffa8e789dcbba6cc6ecde55323a05fdca",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-controller-windows.exe",
+        "binary_sha256": "057a7508e301e84c657d227d6123bd1cfa3256748304ae0e966dd188fa0f8d5b",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-cost-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-cost-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-cost-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.05s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "65468101c12782de84ddcdc7d0e934c01ab867ac429fd45a885e54ebae1d55f1",
+        "envelope_sha256": "47a4573908911e2306af7dbd4926b28ef9f80642dc75ffd4dd5bf6b7fcb33055",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-preservation-ubuntu",
+        "binary_sha256": "868cf45fb2dd9c40868ea9a1594a0204bb8b1904b9c5c2e6ada069b115d38d8b",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-restored-cost-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-cost-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-cost-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "repeated_read_calls_do_not_recopy_large_payloads",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "3283a0dfa78328fadcf477aadba7205814bdf7bd6461f3b5958f1b1f3a70f94b",
+        "envelope_sha256": "cc823b4628f2086feb63486ff3ef3afa6f4e657d338937ebb08189861aa8e51a",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-preservation-windows.exe",
+        "binary_sha256": "b0b06acf31eb35255440a97f122fa330272d932313dad2a3cd02a916d6ed5725",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": [
+          "REFERENCE_CALL_COST,W32,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W32,calls=8,requests=808176,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=1,requests=562924,peak=395184,live_delta=-393312",
+          "REFERENCE_CALL_COST,W64,calls=8,requests=808176,peak=395184,live_delta=-393312"
+        ]
+      },
+      {
+        "label": "reference-snapshots-restored-preservation-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-preservation-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-preservation-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/reference_call_snapshots-4d9b1102688ac7e1",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "65468101c12782de84ddcdc7d0e934c01ab867ac429fd45a885e54ebae1d55f1",
+        "envelope_sha256": "632117ed9d622b137187443617593a3e3d285be5ed2dda7333550b964dc9ad92",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-preservation-ubuntu",
+        "binary_sha256": "868cf45fb2dd9c40868ea9a1594a0204bb8b1904b9c5c2e6ada069b115d38d8b",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-preservation-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-preservation-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-preservation-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\reference_call_snapshots-aa0d7f0d8369eb1b.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "3283a0dfa78328fadcf477aadba7205814bdf7bd6461f3b5958f1b1f3a70f94b",
+        "envelope_sha256": "1387e2edb44a328cad191992451ae4292bf68b1c4065f79247cb98efa8e1517e",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-preservation-windows.exe",
+        "binary_sha256": "b0b06acf31eb35255440a97f122fa330272d932313dad2a3cd02a916d6ed5725",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-runtime-lib-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-runtime-lib-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-runtime-lib-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/anvl_runtime-b1f35b5fd3d6fbdf",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "061c919807dd55d091024bb99ee79f2848c9ceb8ef732c7f68ca69e308831744",
+        "envelope_sha256": "7d1eebb40be5c07a718d6b1f7a8a6389c513811add413346a730e4c5833b1683",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-runtime-lib-ubuntu",
+        "binary_sha256": "8826bc8455abf468ff8d2eef07ce991e9804863487eab3cb0907f927a392ba69",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-restored-runtime-lib-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-runtime-lib-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-restored-runtime-lib-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\anvl_runtime-97853e0e4b81f6c3.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "c4f0f6b8c4cd32b2804f9b4d81256c52dfeabc65bf909203e0aff1e9752bbe87",
+        "envelope_sha256": "9081b95d84667dc02b58d56b389cc26f7ed176a0b8578f9867d8b46447ba733e",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-restored-runtime-lib-windows.exe",
+        "binary_sha256": "715728886aaf8ca7b1a1bdd80699edab5621e08551172113c1b8c985c13f6f48",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-runtime-lib-candidate2-ubuntu",
+        "platform": "ubuntu",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-runtime-lib-candidate2-ubuntu.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-runtime-lib-candidate2-ubuntu.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/anvl_runtime-b1f35b5fd3d6fbdf",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "061c919807dd55d091024bb99ee79f2848c9ceb8ef732c7f68ca69e308831744",
+        "envelope_sha256": "7d1eebb40be5c07a718d6b1f7a8a6389c513811add413346a730e4c5833b1683",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-runtime-lib-ubuntu",
+        "binary_sha256": "8826bc8455abf468ff8d2eef07ce991e9804863487eab3cb0907f927a392ba69",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      },
+      {
+        "label": "reference-snapshots-runtime-lib-candidate2-windows",
+        "platform": "windows",
+        "receipt": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-runtime-lib-candidate2-windows.envelope.json",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/reference-snapshots-runtime-lib-candidate2-windows.inputs.json",
+        "exit_code": 0,
+        "status": "exited",
+        "output_truncated": false,
+        "input_entries": 359,
+        "summary": "test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\anvl_runtime-97853e0e4b81f6c3.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "inputs_sha256": "f8b3131de017bb727cecc4ec8673546295d2b7dcb8809582f3843603202cd8d0",
+        "envelope_sha256": "9081b95d84667dc02b58d56b389cc26f7ed176a0b8578f9867d8b46447ba733e",
+        "binary_archive": "target/log-application-evidence/reference-snapshots-1-candidate2-runtime-lib-windows.exe",
+        "binary_sha256": "22e8a68141a5b65e1acf021246128e4221d831512b6e1d48cf42489b712f44c7",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "source_variants": {
+          "crates/anvl-elaborate/tests/reference_call_snapshots.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/tests-candidate2.snapshot",
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/runtime-candidate2.snapshot",
+          "crates/anvl-runtime/src/environment.rs": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/environment-candidate2.snapshot",
+          "experiments/log-cli-001/compilation-limits-evidence/plan.md": "experiments/log-cli-001/decoder-evidence/controller-archive/reference-snapshots-1/plan-before.snapshot"
+        },
+        "measurements": []
+      }
+    ]
+  },
+  "workflow": {
+    "previous_turn": "No progress: goal-state confirmation only. This turn completes the private optimization's scoped preservation, fault, measurement and reconciliation work.",
+    "avoided": "No broad literature restart, matrix research, full unchanged frontend campaign or new abstraction/dependency. Four controller risk cases selected; two-record and terminal observations reused instead of another whole16-case campaign. Existing stdlib and existing bounded runner retained.",
+    "checks_limits": "Test elapsed samples are not end-to-end agent-efficiency measurements. Do not infer total cost savings from these receipts.",
+    "docs_review": "Plan/results/quality/agent evidence updated. DESIGN.md and README reviewed: existing navigation/unsupported-live statements remain correct; no additional language feature or runnable CLI command to announce. Generated navigation is a freshness check, not runtime qualification.",
+    "record_checks": "Development methods pass:71 enforced tasks,13 method checks,43 completion-classified tasks,8 dependency checks. Language matrix read-only freshness check passes without rewriting unchanged research. Changed JSON parses and git diff --check passes. Protected PROCESS018, research-ledger and checkpoint021 hashes remain unchanged.",
+    "navigation_refresh": "Used existing progress generator with exact-content/original-hash guards and atomic replacement, preserving prior dashboard at target/log-application-evidence/PROGRESS.before-reference-snapshots.md (SHA2564d2c934ae38f56f3252d89f1a5ab59e4bbf5bc442ebed4788bca4856bc91c967). Avoided retrying known mapped-file writes or unchanged matrix generation. Initial combined old/new dashboard capture exceeded output budget and made no edit; retried only generated output. Trace refresh has241 code files,168 exact mentions,73 scope-only,8 stale watchpoints and12 unverified host artifacts, all retained as open evidence limits. Design snapshot freshness is checked separately, not a new qualification claim."
+  },
+  "next": {
+    "batch": "LOG-004 admitted bounded live dispatch, then selected-handle launcher and OS containment before real file/stdin use.",
+    "reuse": "Use reference Machine::consume_host as the first single-engine seam; retain transcript mode unchanged. Reuse trusted compilation/typed entry admission, request_extent/validate_response_extent, contextual value validation and existing raw Transport. Keep read/process/report/suffix/flush logic in ANVL.",
+    "first_checks": "Red tests for missing/forged grant before callback, request/response validation at each boundary, invalid response stops further effects, bounded counters/digest without full event/input retention, no rerun on output-validation failure. In-memory host fixtures are not live OS qualification.",
+    "boundaries": "Distinct live execution origin and bounded observation summary, never empty full-replay events relabeled as evidence. Authenticate effects/bindings/grants and containment before OS effects. One selected engine per invocation. Existing semantics/accounting/profile defaults remain; new public semantic/profile/dependency/grant choices require owner approval.",
+    "remaining_goal": "Actual file/stdin CLI, containment and blocked-I/O kill/reap on both hosts, increasing-input/hostile workloads, measured stable-profile proposal with owner approval, current A1/P03/build-empty/full-repository LOG-005 gates and explicit native/portable exclusions."
+  },
+  "claims": {
+    "production_private_optimization": true,
+    "live_cli": false,
+    "stable_profile": false,
+    "log005_complete": false,
+    "commit": false,
+    "push": false
+  }
+}

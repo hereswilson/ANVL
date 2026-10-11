@@ -1,0 +1,15 @@
+
+running 9 tests
+test const_eval::tests::source_aggregate_constants_preserve_exact_payloads_and_tags ... ok
+test effects::tests::generated_prelude_rows_have_private_bindings ... ok
+test effects::tests::shift_effect_proofs_use_fixed_width_results_and_count_bounds ... ok
+test effects::tests::three_bits_round_trip_in_canonical_order ... ok
+test internal_tests::non_recursive_inference_binding_succeeds ... ok
+test internal_tests::recursive_inference_emits_a_causal_poison ... ok
+test internal_tests::type_diagnostics_normalize_typed_causal_facts ... ok
+test ownership::tests::cleanup_is_reverse_declaration_order_and_omits_copy_and_moved_roots ... ok
+test ownership::tests::must_join_and_copy_take_are_minimal ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

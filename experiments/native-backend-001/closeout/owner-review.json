@@ -1,0 +1,41 @@
+{
+  "schema": "anvl-owner-review/1",
+  "task_id": "M3-GATE",
+  "decision": "approved",
+  "candidate": "N02",
+  "proposal_sha256": "05c8281fa57c3e1318d4625b1b7e9b98b13ab16b24d513d21d6b677d732df9d1",
+  "reviewer": "hereswilson",
+  "reviewed_at": "2026-09-05",
+  "statement": "Okay I agree with the recommendation for decision 44",
+  "accepted_decision": "spec/decisions/0044-reversible-direct-llvm-native-baseline.md",
+  "reviewed_package_sha256": "746cb25efbc45db71508ee34fdd3623240b32dea707f098047a568040125c1b4",
+  "reviewed_package": {
+    "bindings": {
+      "experiments/native-backend-001/batch-development.json": "1e05e438132135059e6f3e32b9e21de148a716f051a3c4d0a17ca54d214ae9f4",
+      "experiments/native-backend-001/batch-results.json": "023f9e7e33a8c99fa4c2f1c379ece13434d86f87c1c06b6f76a6d6cd6eb454f5",
+      "experiments/native-backend-001/batch-review.md": "52ea5ac5f58bffdc6576de076896f563f3f295cdfe6ebd7b2fbb9b34189fe89b",
+      "experiments/native-backend-001/calls-results.json": "3616265a541ad6a8110b48b03882159d818cb23572f5a73dcfe8c4187dba5294",
+      "experiments/native-backend-001/check.ps1": "9eb302ff956a6cc100dcd60cad0a6eedfc510d02889a29923d1e78cd94af5fe9",
+      "experiments/native-backend-001/closeout/check.py": "8d09167f8218eec1ec594a6a92ae38c39873386c012bc7a17dce70dcb0c32dbf",
+      "experiments/native-backend-001/closeout/comparison-results.json": "3cf047137369e22ab3f82b31b713227e517046ac21f6e9f47113d61f57d5e09e",
+      "experiments/native-backend-001/closeout/comparison.json": "a5e030bf28c07c1cdbe266c8e9acde7141f9a5fde486dae831318ebf949714fa",
+      "experiments/native-backend-001/closeout/decision-0044.md": "205db42e7e52ddfedf62d9c211080b638a05cc4d84cbe21c9ec85c6acdc717ff",
+      "experiments/native-backend-001/closeout/evidence.json": "9529e76456e3fb04daa8792546fa088c8ae351b7096a95c8ee850364f1654267",
+      "experiments/native-backend-001/closeout/plan.md": "b6b3f65418324cdf18f2b00f96e944997f5db73c0bd948ff3f162beaaf9cea18",
+      "experiments/native-backend-001/closeout/research.md": "669efd037cfcca11bdbc517764befc0476160005b2de943d88053414ba59f95b",
+      "experiments/native-backend-001/closeout/test_check.py": "c99dab1ac3f057218963e1c3f51f23ad6c62298428647c376b087e09f8fec861",
+      "experiments/native-backend-001/host-native-results.json": "b95b173c114acb676a27052e6bd8d12149851d3a5d313e1014668bc65ec5c042",
+      "experiments/native-backend-001/layout-native-results.json": "4ac23b97ba19e92b696a7d2bf173d6ad55aa0174168de059130cef5f131b3b70",
+      "experiments/native-backend-001/preregistration.json": "066b9f3b44ca747e5de129a624800b98310ac690edae00428f6fac92ae747ed1",
+      "experiments/native-backend-001/proposal.md": "05c8281fa57c3e1318d4625b1b7e9b98b13ab16b24d513d21d6b677d732df9d1",
+      "experiments/native-backend-001/research-review.md": "cad7e286bfbaa2a7a7fe4dd4bdcfeff2c8023f80a63c1e79892e71fade90ce23",
+      "experiments/native-backend-001/research.json": "20a766b365b59e5f7460d61c21f4f55dd8fe0e0cc0ce4f847c804c7ecf4e71dc",
+      "experiments/native-backend-001/scalar-results.json": "840ea212c8be8597e8af159ea82b0a978ea2f984fafbb8afa6afc6417d6b72ed",
+      "experiments/native-backend-001/seam-audit.md": "3f2591da48176099db5c3c7c3bd2f18955cf59390caefd8deb632e1e5c0d06ca"
+    },
+    "schema": "anvl-native-closeout-package/1",
+    "status": "preapproval_package"
+  },
+  "scope": "Approve the unchanged N02 proposal, its explicit departure from mandatory initial MLIR, and the first native contract/TDD slice. No production implementation, stable/public ABI or schema detail, new SDK/host acquisition, native target tier, superiority, certification or public release is pre-approved.",
+  "provenance": "Recorded from the explicit repository-owner message after the Decision 0044 tradeoff review. The superseded Decision 43 message is not used as this approval. This is a repository review record, not a cryptographic identity attestation."
+}

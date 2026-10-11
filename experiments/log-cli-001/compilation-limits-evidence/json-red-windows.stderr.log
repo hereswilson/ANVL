@@ -1,0 +1,7 @@
+
+thread 'json_values_validate_nested_grammar_and_complete_input' (40840) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:56:5:
+assertion `left == right` failed: W32 [123, 125] at [0, 2]
+  left: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 0 }, Bool(true), Unsigned { width: W8, value: 0 }]
+ right: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 2 }, Bool(true), Unsigned { width: W8, value: 0 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

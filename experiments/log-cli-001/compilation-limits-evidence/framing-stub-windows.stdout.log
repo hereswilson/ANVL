@@ -1,0 +1,12 @@
+
+running 1 test
+test framing::first_line_stops_before_later_bytes ... FAILED
+
+failures:
+
+failures:
+    framing::first_line_stops_before_later_bytes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 166 filtered out; finished in 1.89s
+
+

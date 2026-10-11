@@ -1,0 +1,2 @@
+Design handbook tests passed: valid review, deterministic snapshot, 18 rejected stale/invalid states.
+

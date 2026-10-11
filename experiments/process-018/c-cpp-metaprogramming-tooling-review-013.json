@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "checkpoint": 13,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F28",
+      "F29",
+      "F31",
+      "F32"
+    ],
+    "exact_ids_each": [
+      "F28.build_authority",
+      "F28.compile_time_limits",
+      "F28.conditional_compilation",
+      "F28.const_evaluation",
+      "F28.derivation",
+      "F28.hygienic_macros",
+      "F28.procedural_macros",
+      "F28.staging",
+      "F28.text_macros",
+      "F29.annotations",
+      "F29.dynamic_eval",
+      "F29.dynamic_members",
+      "F29.runtime_reflection",
+      "F29.serialization_metadata",
+      "F29.stack_inspection",
+      "F29.typed_holes",
+      "F31.artifact_integrity",
+      "F31.build_sandbox",
+      "F31.lockfile",
+      "F31.offline_build",
+      "F31.package_manager",
+      "F31.reproducible_build",
+      "F31.vulnerability_audit",
+      "F31.workspace",
+      "F32.debugger",
+      "F32.formatter",
+      "F32.fuzzing",
+      "F32.incremental_compilation",
+      "F32.language_server",
+      "F32.linter",
+      "F32.profiler",
+      "F32.property_testing",
+      "F32.repl",
+      "F32.structured_diagnostics",
+      "F32.test_runner"
+    ],
+    "pairs": 70,
+    "write_owners": [
+      "research/language-matrix/details/c.json",
+      "research/language-matrix/details/cpp.json",
+      "experiments/process-018/c-cpp-metaprogramming-tooling-review-013.json"
+    ],
+    "boundary": "Documentary research only; no feature adoption, authority change, installed-provider qualification or performance claim."
+  },
+  "counts": {
+    "pairs": 70,
+    "new_explicit_classifications": 60,
+    "prior_unknown_resolutions": 1,
+    "new_classifications_including_resolutions": 61,
+    "new_investigated_unknowns": 4,
+    "inherited_classified_reviewed": 5,
+    "inherited_label_corrections": 2,
+    "per_language": {
+      "c": {
+        "pairs": 35,
+        "new_explicit_classifications": 30,
+        "prior_unknown_resolutions": [],
+        "new_investigated_unknowns": [
+          "F28.hygienic_macros",
+          "F29.typed_holes"
+        ],
+        "inherited_classified_reviewed": [
+          "F28.text_macros",
+          "F31.workspace",
+          "F32.linter"
+        ],
+        "classification_partition": "New explicit IDs are exact scope minus the listed inherited, prior-unknown-resolution and new-unknown IDs.",
+        "support_counts": {
+          "partial": 3,
+          "tooling": 20,
+          "language": 4,
+          "unknown": 2,
+          "third_party": 5,
+          "platform_api": 1
+        }
+      },
+      "cpp": {
+        "pairs": 35,
+        "new_explicit_classifications": 30,
+        "prior_unknown_resolutions": [
+          "F31.package_manager"
+        ],
+        "new_investigated_unknowns": [
+          "F28.hygienic_macros",
+          "F29.typed_holes"
+        ],
+        "inherited_classified_reviewed": [
+          "F28.const_evaluation",
+          "F29.runtime_reflection"
+        ],
+        "classification_partition": "New explicit IDs are exact scope minus the listed inherited, prior-unknown-resolution and new-unknown IDs.",
+        "support_counts": {
+          "partial": 3,
+          "tooling": 20,
+          "language": 5,
+          "unknown": 2,
+          "third_party": 4,
+          "standard_library": 1
+        }
+      }
+    }
+  },
+  "inherited_review": [
+    {
+      "language": "c",
+      "ids": [
+        "F28.text_macros",
+        "F32.linter"
+      ],
+      "outcome": "Language/tooling labels retained; fresh C23 macro clauses and fixed GCC 15.2 static lint scope replace older/general witnesses."
+    },
+    {
+      "language": "c",
+      "ids": [
+        "F31.workspace"
+      ],
+      "before": "third_party",
+      "after": "tooling",
+      "reason": "CMake shared build organization is external build tooling, not a linked runtime library."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "outcome": "Language label retained; fixed N4950 semantics separated from implementation evaluator limits."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "before": "partial",
+      "after": "third_party",
+      "reason": "type_info alone remains limited; inspected full Protobuf generated-message descriptors concretely establish opt-in field/type reflection. Arbitrary object reflection and lite runtime remain excluded."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F31.package_manager"
+      ],
+      "before": "unknown",
+      "after": "tooling",
+      "reason": "Conan's concrete recipe/profile graph resolution and installation resolves the question; CMake alone was not a resolver witness."
+    }
+  ],
+  "versions": {
+    "language_scope": "C23 via April 2023 N3096 and C++23 via May 2023 N4950 working drafts, not final ISO 9899:2024/14882:2024 text. Rolling WG21 clauses are restricted to mechanisms cross-checked in those versions.",
+    "fixed_tools": [
+      "Clang/LLVM 20.1.0",
+      "GCC 15.2.0 diagnostics",
+      "ccache 4.11.3",
+      "Nix 2.28.8",
+      "OASIS SARIF 2.1.0"
+    ],
+    "rolling_or_historical": "Conan /2 pages identify 2.33.0; CMake latest pages 4.4.4; Qt 6 page 6.12.0; GObject API pages 2.90.0. libgccjit manual identifies 17.0.0 experimental. protobuf-c generated-code docs identify 1.3.3; PicoC README contains v2.1 examples. Protobuf C++, GDB, glibc, Valgrind, clangd, theft and RapidCheck are rolling/unpinned documents. ZL 2011 and P3294R0 2024 are alternative research/proposal evidence only."
+  },
+  "source_accounting": {
+    "bindings": 78,
+    "distinct_urls": 51,
+    "per_language": {
+      "c": 36,
+      "cpp": 42
+    },
+    "appended_owner_objects": 72,
+    "new_c": 34,
+    "new_cpp": 38,
+    "reused_owner_or_record_bindings": 6,
+    "new_ranges": {
+      "c": "D153-D186",
+      "cpp": "D209-D246"
+    },
+    "reused": {
+      "c": [
+        "S6",
+        "D5"
+      ],
+      "cpp": [
+        "D6",
+        "D128",
+        "D131",
+        "S16"
+      ]
+    },
+    "count_rule": "Distinct exact cited URLs across both scoped claim sets, not web calls or whole manuals. All 78 cited source bindings received relevant fresh section inspection. The 72 appended source objects contain the full URL/section/version manifest; existing objects were not refreshed.",
+    "reused_inspected_sections": {
+      "c": "S6: 6.6, 6.7.12, 6.10.1 and 6.10.4; D5: warning selection and diagnostic coverage.",
+      "cpp": "D6: [expr.const], [class.compare.default], [dcl.attr], preprocessing and 19.6 stacktrace approximation/failure; D128: Controlling implementation limits; D131: established constant-evaluation exclusions only, later reflection/erroneous-behavior changes excluded; S16: runtime type identity interface."
+    }
+  },
+  "inspection_groups": [
+    {
+      "ids": "F28.*",
+      "sources": "C S6/D153-D159/D180; C++ D6/D128/D131/D209-D215/D236-D239",
+      "finding": "Token substitution and native AST plugins do not entail hygiene. C constant objects differ from C++ function evaluation. libgccjit supplies an inspected typed square-function construction; schema-driven C generation and C++ defaulted comparisons are distinct derivation mechanisms.",
+      "contrary_case": "ZL's prototype lacks C bitfields and C++ templates/multiple inheritance/exceptions; P3294 is post-C++23 proposal material. A plugin loaded by the compiler inherits its host process boundary, and a diagnostic backtrace limit is not an expansion-work quota."
+    },
+    {
+      "ids": "F29.*",
+      "sources": "C D160-D161/D180-D184; C++ S16/D216-D217/D240-D244",
+      "finding": "GObject and Protobuf expose registered/generated metadata; Qt dynamic properties do not change native class layout. TinyCC/Clang-Repl execute native code with embedding authority. Stack capture is bounded/approximate and may allocate; source recovery is not a typed-hole witness.",
+      "contrary_case": "Protobuf lite omits descriptors; unknown native fields stay unreflected. Optimized-away frames/locals and signal-unsafe symbolization defeat a full-stack-inspection assumption."
+    },
+    {
+      "ids": "F31.*",
+      "sources": "C D153/D162-D168; C++ D209/D218-D224",
+      "finding": "Nix isolation/signature trust, Conan dependency locks/audits and CMake shared builds answer different questions. Version/revision resolution is not output reproducibility.",
+      "contrary_case": "Nix fixed-output builders have networking and configured paths widen access; sandbox fallback can disable isolation. Conan --no-remote is cache-only resolution, not a network capability boundary. Audit list omits transitive traversal and known-advisory coverage cannot prove safety."
+    },
+    {
+      "ids": "F32.*",
+      "sources": "C D5/D160/D169-D179/D185-D186; C++ D216/D225-D235/D240/D245-D246",
+      "finding": "Named formatter/debugger/linter/server/fuzzer/property-test/profiler/cache/test-runner mechanisms were checked. CTest discovers registered tests, ccache keys tracked inputs, and SARIF provides structured locations/identifiers.",
+      "contrary_case": "ccache direct mode cannot detect a newly appearing previously unused header; depend mode with -MMD ignores system-header changes. Sloppiness can omit additional dependencies. Profiling changes execution; shrinking is strategy-relative; optimized debugging loses values. Stable interchange format does not establish stable unique GCC codes for every error across releases."
+    }
+  ],
+  "unknowns": [
+    {
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "id": "F28.hygienic_macros",
+      "attempted_routes": [
+        "Inspected GNU statement-expression macro capture counterexample and searched C/C++ hygienic implementation routes.",
+        "Read Atkinson/Flatt ZL 2011 introduction and implementation status; for C++ also read primary WG21 P3294R0 hygiene/proposal sections."
+      ],
+      "gap": "No inspected current C23/C++23-compatible provider with a binding-preservation contract. This is not a universal ecosystem-absence claim.",
+      "consequence": "B6/B9 compiler staging cannot assume hygienic expansion or qualification from a paper title.",
+      "next_check": "A maintained provider release, compatibility scope and capture/shadowing/nested-expansion witness can reopen this cell."
+    },
+    {
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "id": "F29.typed_holes",
+      "attempted_routes": [
+        "Searched current C/C++ typed-hole providers and read clangd contextual completion/signature help.",
+        "Read Clang RecoveryExpr implementation contract: malformed subtrees and known return types may survive, but no C++ semantic meaning is assigned."
+      ],
+      "gap": "Neither route establishes missing-expression expected-type/context semantics. Search hits for another language emitting C were not promoted to C support.",
+      "consequence": "B8/B10 editor feedback cannot promise typed-hole evaluation or completion completeness.",
+      "next_check": "Inspect a concrete hole syntax/provider and its expected-type, local-context, error and feedback behavior for the target language."
+    }
+  ],
+  "bounded_routes_and_remaining_limits": {
+    "failed_fetches": "Initial Nix .html versioned route failed; extensionless 2.28 route succeeded. GObject method.ObjectClass.list_properties failed; class_method.Object.list_properties succeeded. GNU-hosted GDB/glibc routes failed and sourceware succeeded. ZL PDF retried successfully. Guessed clangd design/ast and GCC Diagnostic-Output-Format routes failed; primary RecoveryExpr and fixed diagnostic-formatting/SARIF docs supplied narrower evidence. GCC SARIF implementation fetch routes remained unavailable; no emitted-error code-stability claim was inferred.",
+    "bounds": "Stopped hygiene/hole qualification after materially different primary routes; no unbounded ecosystem crawl. Only relevant sections, not full manuals or standards, were reviewed. PDF skill used for semantic draft/paper reads, not visual-layout claims. No runtime, compiler, property/fuzz workload, install, benchmark or generator was executed.",
+    "open_limits": "Provider release compatibility, source-generation behavior on a specific C23 toolchain, authority enforcement on Windows, complete macro/plugin quotas, every GCC diagnostic identifier, runtime profiling accuracy and all source-level hole semantics remain unqualified."
+  },
+  "consumer_routes": [
+    {
+      "owners": "Existing B6/B9/B10 compiler/build/security owners",
+      "alternatives": "Token macros or external generation versus AST plugins or typed IR staging; sandboxed builds versus capability-bearing plugins; dependency lock versus complete reproducible build inputs.",
+      "falsifier": "At a later authorized gate, a denied file/network/process access succeeding, a fixed-output exception treated as ordinary isolation, stale cache reuse after an input change, or differing artifacts under claimed fixed inputs refutes the corresponding stronger contract. No such probe was run."
+    },
+    {
+      "owners": "Existing B4/B8/B9 metadata/diagnostic consumers and LOG delivery",
+      "alternatives": "Explicit schemas/registered descriptors versus unrestricted reflection; structured SARIF locations versus parsed text; bounded stack metadata versus frame/local inspection.",
+      "falsifier": "An unregistered/lite message claimed reflectable, optimized frame claimed mandatory, mismatched column unit, or unstable/missing code treated as stable invalidates the proposed consumer assumption."
+    },
+    {
+      "owners": "Existing B7/B10 native/quality owners and LOG validation",
+      "alternatives": "Named test discovery, fuzz coverage and shrink witnesses versus static proof; instrumented heap profiles versus native measurements.",
+      "falsifier": "A generator/shrinker omitting the failure domain, unregistered test omitted from discovery, or instrumentation numbers represented as native performance requires retraction. This packet supplies review inputs, not permission to run or adopt tools."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-013.json",
+    "baseline_sha256": "f58b235362cc2f27671f451be106585528715dd3cb0689c02d89635a3566bf9b",
+    "canonicalization": "Baseline method: expanded per-ID claims without ids; ordinal sorted object keys, compact UTF-8 JSON, unchanged array order, unescaped Unicode/HTML, no final newline; SHA256.",
+    "outside_cells": 531,
+    "original_source_objects": 360,
+    "owners": [
+      {
+        "old_sources": "d1d6f992a4f291026dc4a0a76f47c04a2635ef015dd9df9da489d17528b6529a",
+        "outside": "273e6d1a536038d1f93ba3f4b41603feb5f5ea9e7676f6442234e26a748bbc59",
+        "language": "c",
+        "old_source_count": 152,
+        "outside_count": 266
+      },
+      {
+        "old_sources": "c032b3faf8de2bba391cde461212447df079b232fe6dff26ac929a479d9af687",
+        "outside": "8d0413633a90c3955bd259352cdcbae0787b7d92ac50b765cc4d7d5292e0a7ec",
+        "language": "cpp",
+        "old_source_count": 208,
+        "outside_count": 265
+      }
+    ],
+    "original_source_order": "Original prefix/order retained; only new objects appended.",
+    "owner_sha256": {
+      "c": "db2e226e507305caa85d76ba6728a43c1abdca4ceb51ea2f28dfb5ac0f1aa9f0",
+      "cpp": "bde28b68ef5a2ba269311ccda7042d30e9e650405a6750ae63b3b2790c1065fc"
+    }
+  },
+  "inputs": {
+    "questions_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme_sha256": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "campaign_sha256_at_author_read": "a05f65d1b2207dfa8ca692c979d2ac3cc0eecbca15d313c3a8e8d2003906d472",
+    "record_sha256": {
+      "c": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+      "cpp": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501"
+    }
+  },
+  "validation": {
+    "json": "Both owners parse.",
+    "exact_ids": "35 each exactly match scoped question IDs; no duplicate owner claims or unresolved source references.",
+    "preservation": "All 531 outside expanded claims and 360 old source objects/order replay-match baseline013.",
+    "diff_check": "Scoped git diff --check passed.",
+    "summary": "Read-only language_matrix.py --summary passed using bundled Python. Bare python was not on PATH; no install/change needed. No concurrent-owner parse error observed. Global counts are transient until coordinator integration.",
+    "not_run": "No --write or other generated output, language execution, benchmark, dependency install, semantic tests or shared-file edits."
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 20:34:17 UTC",
+    "research_owner_validation_end_utc": "2026-10-03 20:43:36 UTC",
+    "research_author_seconds": 559,
+    "receipt_start_utc": "2026-10-03 20:43:36 UTC",
+    "receipt_content_freeze_utc": "2026-10-03 20:45:13 UTC",
+    "receipt_content_seconds": 97,
+    "serialization_and_final_hash_note": "Final write/readback/hash overhead measured separately in handoff, not hidden in research interval."
+  },
+  "peer_requested_repair": {
+    "started_at_utc": "2026-10-03 20:51:19 UTC",
+    "source_and_owner_edit_end_utc": "2026-10-03 20:51:45 UTC",
+    "source_and_owner_edit_seconds": 26,
+    "scope": "Only both F32.incremental_compilation notes and this receipt's cache finding/counterexample, owner hashes and repair record. Labels, references, all source objects and other claims are unchanged.",
+    "evidence": "Freshly inspected fixed ccache4.11.3 How ccache works: direct-mode unused/new-header limitation and depend-mode -MMD system-header omission. These are separate from optional sloppiness settings.",
+    "finalization": "Receipt apply, preservation/reverse-delta validation and final hash overhead reported separately at handoff; Java/C# peer work paused for this author correction."
+  },
+  "handoff": {
+    "independent_reviewer": "campaign_js_ts_text_numeric",
+    "self_acceptance": false,
+    "acceptance": "Pending independent all-pair review and consequence-sampled primary evidence. Root owns integration and shared ledgers.",
+    "receipt_hash": "Reported externally after serialization to avoid a self-referential file hash."
+  }
+}

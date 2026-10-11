@@ -1,0 +1,80 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-015",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail-guided reuse; local process audit, no semantic approval."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "AGENT-006",
+      "TST-003"
+    ],
+    "context_hash": "sha256:3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c"
+  },
+  "changes": {
+    "files": [
+      "CONTRIBUTING.md",
+      "DESIGN.md",
+      "design-review.json",
+      "scripts/check.ps1",
+      "experiments/log-cli-001/check_index_budget.py",
+      "experiments/log-cli-001/test_index_budget.py",
+      "experiments/log-cli-001/check-live-budget.ps1",
+      "experiments/process-audit-015.md",
+      "experiments/process-015-red.txt",
+      "tasks/PROCESS-015.json",
+      "evidence/agent/PROCESS-015.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {"argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"], "exit_code": 0, "output_hash": "sha256:1930ede206b729f9d9dd45c200cf11aa6ec4b1ad36e9a99f35be8456170df4da"},
+    {"argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"], "exit_code": 1, "output_hash": "sha256:48e5b988e73e7640dd680d112b1d69a008fb07973c5f0108e9a5ea8fc3e9d1c3"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/log-cli-001/test_index_budget.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:be79f1e48aacf3229d101c2e22dbf4acd802523a5d6b4e1de603dc2c8d347379",
+      "expected_failure": "New regression mode could not accept unchanged compact baseline before implementation. Hash refers to explicitly labeled tool-output transcript experiments/process-015-red.txt, not an original redirected log."
+    },
+    "green": {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/log-cli-001/test_index_budget.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5feeec46e8931f78bb08962dca830709d8317da51edc543a79290092f9fb52d6"
+    }
+  },
+  "results": {
+    "tests_passed": 2,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Subsequent completion audit: all four acceptance criteria and ten required outputs verified. Fresh Windows aggregate passed after the latest code change; current Ubuntu live allocation gate also passed. Exact logs/hashes are in PROCESS-016 results. The allocation-policy receipt binds 297 inputs and retained red/green output. The older failure and limitations below describe the original stage and remain historical, not current completion status. PROCESS-016, nominal repair and the overall goal remain open.",
+    "Windows and Ubuntu WSL live builds and all allocation cells passed (168 samples each). Full Windows aggregate failed on the stale Core SSA production implementation hash for crates/anvl-ssa/src/lib.rs. Later stages were not reached; task remains in_progress. Reconciliation must preserve historical campaigns and link current feature qualification rather than blindly updating hashes.",
+    "Budget tests comprise two unittest methods, including four corrupt-input subcases, executed under optimized Python; green log target/process-015/budget-green.log.",
+    "Initial Windows wrapper tried a Store python3 alias; corrected to existing platform convention (python on Windows, python3 on Linux).",
+    "No runtime speed or RSS guarantee. Requested heap allocation ceilings only. No new external research or remote CI verification.",
+    "Per-slice checkpoint is currently a review requirement, not automated freshness validation. Generic outputs/dependencies/receipt validation remains documented follow-up."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "PROCESS-015 completion audited against its four unchanged acceptance criteria, current receipt, required outputs, completed PROCESS-014 dependency, passing Windows aggregate and Ubuntu live allocation gate. Historical initial failure preserved; no hosted CI or overall-goal completion claimed."
+  }
+}

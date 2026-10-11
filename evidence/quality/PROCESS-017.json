@@ -1,0 +1,5 @@
+{
+  "task_id": "PROCESS-017",
+  "status": "pending",
+  "reason": "2026-09-26 Rust-suite follow-through passes on Windows and Ubuntu (595 passed, 10 ignored each), with 14 detected/restored Windows fault controls and clean formatting/Clippy. Full aggregate exits 1 at the previously known core-SSA hash mismatch for crates/anvl-ssa/src/lib.rs, before later stages. M1F exact test-line evidence is also stale but remains within its budget; earlier P03 qualification remains open. No frozen pins were refreshed. See experiments/process-017/follow-through.md; earlier audit evidence remains historical."
+}

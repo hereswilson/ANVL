@@ -1,0 +1,103 @@
+PROCESS-018 assurance replay, Windows, 2026-09-29
+Preregistered before execution in assurance-screening.md.
+Initial preregistration document SHA256: db835361b6bff9fbabfd1bd79af085b258a28f57fc2200950fd2fc12c65d0331
+One replay; no behavior/model/proof/test source edits.
+
+Environment:
+Lean 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release
+cargo 1.96.0 (30a34c682 2026-05-25)
+rustc 1.96.0, commit ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+Rust host x86_64-pc-windows-msvc, LLVM 22.1.2
+Direct installed Lean toolchain; zero external Lake packages.
+Rust locked/offline, debug test profile.
+
+Exact command:
+$ErrorActionPreference = 'Stop'
+$assuranceClock = [Diagnostics.Stopwatch]::StartNew()
+$assuranceLake = 'C:\Users\Wilson\.elan\toolchains\leanprover--lean4---v4.33.1\bin\lake.exe'
+$assuranceLean = 'C:\Users\Wilson\.elan\toolchains\leanprover--lean4---v4.33.1\bin\lean.exe'
+& $assuranceLean --version
+Push-Location experiments/mechanized-assurance-001/lean
+try {
+  & $assuranceLake build Anvl
+  if ($LASTEXITCODE -ne 0) { throw 'Existing Lean model build failed' }
+  $assuranceAxioms = @(& $assuranceLake env lean AxiomCheck.lean 2>&1)
+  $assuranceAxiomExit = $LASTEXITCODE
+  $assuranceAxioms
+  if ($assuranceAxiomExit -ne 0 -or @($assuranceAxioms | Where-Object { "$_" -match 'does not depend on any axioms' }).Count -ne 7 -or ($assuranceAxioms -join "`n") -match 'depends on axioms:') { throw 'Axiom report failed' }
+  $assuranceRows = @(& $assuranceLake env lean --run Crosscheck.lean 2>&1 | ForEach-Object { "$_" })
+  if ($LASTEXITCODE -ne 0) { throw 'Crosscheck execution failed' }
+  function Assert-AssuranceRows([string[]]$Rows) {
+    $canonical = ($Rows -join "`n") + "`n"
+    $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($canonical))).ToLowerInvariant()
+    if ($Rows.Count -ne 79 -or @($Rows | Where-Object { $_.StartsWith('A|') }).Count -ne 72 -or @($Rows | Where-Object { $_.StartsWith('S|') }).Count -ne 7 -or $digest -cne '2c05165a92f96502c90deca899674d9fcfbd59c259b8057d6ca972ff45066792') { throw 'Canonical row mismatch' }
+    return $digest
+  }
+  $assuranceDigest = Assert-AssuranceRows $assuranceRows
+  $assuranceRows
+  "PASS: 79 canonical rows; 72 abstract + 7 selected; SHA256=$assuranceDigest"
+  $assuranceRejected = 0
+  try { Assert-AssuranceRows $assuranceRows[1..78] | Out-Null } catch { $assuranceRejected++ }
+  $assuranceAltered = [string[]]$assuranceRows.Clone()
+  $assuranceAltered[0] += 'corrupt'
+  try { Assert-AssuranceRows $assuranceAltered | Out-Null } catch { $assuranceRejected++ }
+  if ($assuranceRejected -ne 2) { throw 'Row integrity controls survived' }
+  'PASS: omitted-row and altered-row integrity controls rejected.'
+} finally { Pop-Location }
+& cargo test --locked --offline -p anvl-ssa --test independent_semantics -- --exact --test-threads=1 --nocapture source_and_ssa_match_the_frozen_production_corpus
+if ($LASTEXITCODE -ne 0) { throw 'Frozen production-corpus replay failed' }
+$assuranceClock.Stop()
+"ReplayElapsedSeconds=$($assuranceClock.Elapsed.TotalSeconds.ToString('F3',[Globalization.CultureInfo]::InvariantCulture)); single replay, not a benchmark."
+
+Captured output excerpt (79 data rows omitted here; the command checked their full hash):
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build completed successfully (4 jobs).
+'Anvl.MechanizedAssurance.terminal_partition_and_step_determinism' does not depend on any axioms
+'Anvl.MechanizedAssurance.ensures_iff_normal_result' does not depend on any axioms
+'Anvl.MechanizedAssurance.complete_outcomes_commit_active_inout' does not depend on any axioms
+'Anvl.MechanizedAssurance.panic_cleanup_reverse_exactly_once' does not depend on any axioms
+'Anvl.MechanizedAssurance.host_mismatch_preserves_cursor' does not depend on any axioms
+'Anvl.MechanizedAssurance.capacity_overflow_precedes_allocation' does not depend on any axioms
+'Anvl.MechanizedAssurance.fuel_exhaustion_is_incomplete' does not depend on any axioms
+PASS: 79 canonical rows; 72 abstract + 7 selected; SHA256=2c05165a92f96502c90deca899674d9fcfbd59c259b8057d6ca972ff45066792
+PASS: omitted-row and altered-row integrity controls rejected.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.36s
+     Running tests\independent_semantics.rs (target\debug\deps\independent_semantics-640ae6ae44fb9ec6.exe)
+
+running 1 test
+test source_and_ssa_match_the_frozen_production_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+
+ReplayElapsedSeconds=33.913; single replay, not a benchmark.
+Exit code: 0
+
+Read-only source audit:
+The selected Rust test invokes actual source and SSA observations through run_case
+and compares both with each corpus expected value. Current corpus: fixed=48,
+holdouts=8, generated=256, metamorphic pairs=8 (328 case evaluations per engine).
+This is inherited expected-data correspondence, not new independent oracle construction.
+Current Rust test source SHA256: a58ec8f88b194368a28c7846f580b49b8c8e5891291a1bb2d8f65f434d66f793
+Current production corpus SHA256: 0b7bde533213f98578b074be7e6f7f2519a442d5774dcabfa61ffc29a444c810
+These two digests were captured after replay, not preregistered target hashes.
+
+The six pre-read existing Lean/mapping/result inputs retain their hashes:
+Model 98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245
+Crosscheck c59ad5cdb7d81bb049977925886fb58d2fb9d7a62ad3685ee6f2bfd452c4406d
+Tests 2d152ed0eced08d6e40f33c17f13333d9f03268b6cfea0ff81ffb87afd6ca1d0
+Original preregistration e56088083d34453da609bedb785c257a8b16b9bc051317bd8cca4faab156523d
+Correspondence a63fb3eae86285a524213d9a6b0709bbb5ab0443058d3454214bef69547a8d8a
+Historical results 7bebafc9cf0632083a0502ba6e70e67521b2e79f3d746ad3e1ff9c9789281081
+Documentation correction: the initial preregistration table omitted one 'f' from
+the correspondence digest. Its shell-read digest above was correct before and
+after execution; the table was corrected after replay. No expected output changed.
+
+Limits:
+No new eight-mutation replay/semantic kill score, Python execution, WSL replay,
+peak-memory measurement, proof productivity or whole-compiler correctness claim.
+The row controls test evidence integrity, not new language semantic faults.
+The combined elapsed time is not a benchmark or current two-host qualification.
+The existing aggregate check-mechanization.ps1 was inspected, not executed as a whole.
+A workspace-dependency lookup was cancelled without a result; a Python-directory
+read was denied. Neither was counted as a behavioral failure or validation pass.
+The replay instead used the already installed, verified direct Lean toolchain.

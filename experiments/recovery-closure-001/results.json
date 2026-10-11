@@ -1,0 +1,404 @@
+{
+  "schema": "anvl-recovery-closure-results/1",
+  "task_id": "DELIVERY-004",
+  "status": "complete_at_bounded_recovery_scope",
+  "current_acceptance_audit": "acceptance-audit.md",
+  "capture_scope": "Older retention, coverage, intermediate validation and TDD blocks below retain their capture-time scope. Their uncapped or migration-pending descriptions are historical, superseded by the current acceptance audit and DELIVERY-005 final service runs; they are not current defect claims.",
+  "owner_approval": "owner-approval.json",
+  "current_implementation_checkpoint": "protocol-042-checkpoint.json",
+  "retained_limits_tdd": {
+    "status": "initial_guards_green_versioning_and_full_acceptance_pending",
+    "green_outputs": {
+      "cancellation": "sha256:340a07117af0d07a39862eb62d4b1a6d88f8bd64ba31886ae679afe30918c66d",
+      "negotiation": "sha256:455830aa962d987407fc6e09974f1f9d65ce67ea7d00eb538e2aa1a68656dd62",
+      "applied": "sha256:ddaa868ff4ac40b63820d87a48ac463db05cfb94888fd26b8bb3ccb7725e8072"
+    },
+    "applied_cycle": {
+      "test": "recovery_applied_limit_preserves_used_ids_and_read_only_access",
+      "red_log": "target/recovery-closure-001/limits-applied-red.log",
+      "red_exit_code": 101,
+      "red_sha256": "9537138d082c8dd1bcd5bda42e4fe428b4369d48d3baa9138625075801a9662c",
+      "failure": "Third proposal incorrectly remains applicable at a two-commit ceiling.",
+      "green_exit_code": 0
+    },
+    "intermediate_validation": {
+      "passed_per_environment": 31,
+      "ignored": 3,
+      "windows_log": "target/recovery-closure-001/limits-service-windows-1.log",
+      "windows_sha256": "025f1a705b966e9f52499ea5d843868f7ef7e846e8602cba632b6c5b058d95dd",
+      "ubuntu_log": "target/recovery-closure-001/limits-service-ubuntu-1.log",
+      "ubuntu_sha256": "291df58287b242891a80b3a8dbe315b2a8e4f40dc7f75055228b7ef3edb07d2f",
+      "clippy_log": "target/recovery-closure-001/limits-clippy-2.log",
+      "clippy_sha256": "ebc0d0d3fd4ccf76aa9bbeccde4280acfecad7d710d442207e7721ecc443fe44",
+      "scope": "Guard implementation only; full suites precede two equivalent lint-driven conditional collapses. Public versioning and new-field identity binding are not yet implemented; this intermediate state is not a qualified protocol."
+    },
+    "cancellation_overflow": {
+      "test": "recovery_cancellation_overflow_latches_before_initialization",
+      "log": "target/recovery-closure-001/limits-cancellation-red.log",
+      "exit_code": 101,
+      "sha256": "cef43b9ecfdae406167b69d7e7afa7b5fe80b20f51d7c7f6cec955335cc9c951",
+      "failure": "Initialization still succeeds after cap+1 retained cancellations."
+    },
+    "negotiation": {
+      "test": "recovery_retained_limits_negotiate_without_forgetting_cancellations",
+      "log": "target/recovery-closure-001/limits-negotiation-red.log",
+      "exit_code": 101,
+      "sha256": "405bbb009d658c0c65ba95eeaf3eb573c257b2ca41b44e928b5de1fd4bb89581",
+      "failure": "New reduced limits are not yet accepted and returned by initialization."
+    }
+  },
+  "date": "2026-09-05",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "property_matrix": "README.md",
+  "input_hashes": {
+    "crates/anvl-service/src/lib.rs": "sha256:191c43cad288852030bbc81ef684b90ae13e66edab4626d7db5392b55fbd8c4c",
+    "crates/anvl-service/tests/protocol_service.rs": "sha256:6cb3748a306f93268bad8bee76c5285901f6a8b0402228db7f9131b5dc5104e0",
+    "retention-policy-model.py": "sha256:0f3a9d13c11f6d214a2133af9e30e3a0002594093a6b0a18ba76fb8065ff7536",
+    "decision-0045.md": "sha256:b429b02eaf252d871920cf3dc23f61c9359132499a9888c06dc0fbb18ae82ea0"
+  },
+  "final_assertion_control": {
+    "test_source_sha256": "798a906713a04871264b48a308974417bf68c5f41b5573d8f82ad93cc2c11f36",
+    "log": "target/recovery-closure-001/complete-frame-control.log",
+    "output_hash": "sha256:cccb9bfc4cb3d6f203d8f738c849eede7987ad1fe5f1c40fa5c59d21bd829c4d",
+    "exit_code": 0,
+    "scope": "Windows focused transport test after adding an explicit incomplete-frame assertion. input_hashes preserves the source used by the earlier full focused suites; those suites do not attest to this final assertion."
+  },
+  "retention": {
+    "status": "historical_violation_initial_guards_now_implemented_migration_pending",
+    "unmatched_ids": [
+      1024,
+      2048,
+      4096
+    ],
+    "environments": [
+      "Windows",
+      "Ubuntu/WSL"
+    ],
+    "initialization": false,
+    "limits": {
+      "max_json_items": 32,
+      "max_operations": 16,
+      "max_nodes": 16,
+      "max_documents": 1,
+      "max_edits": 1
+    },
+    "controls": [
+      "Every corresponding request cancelled, no success.",
+      "Duplicate cancellation retained; after one-shot consumption repeated ID reaches server_not_initialized."
+    ],
+    "inference": "Finite wire observations plus uncapped insertion establish retained-state design gap; no exact heap or infinite empirical test.",
+    "applied_ids": "Real trusted-test-host campaign: 65 distinct commits, at most one open document, 65 used approval checks and 65 reapplications rejected after close/reopen. The set still lacks a lifetime cap."
+  },
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:52872928872377a5b79596cc6d59bfaa1b5777bf4dc914522a0edec588bec257",
+      "expected_failure": "Two real wire regressions fail: malformed change and malformed open do not quarantine the identified document."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ce69c215149f2e7a0ec0120feaf2da16f169a71903c8e21db22250e4c144544e"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_unmatched_cancellation_retention_probe",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3b75444ffbbf82d9b096aab336331eeeede96fede7993a8984260d5795fd6d61"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service recovery_unmatched_cancellation_retention_probe -- --ignored --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e963e6e86f1d54ee12048cae430904d1306d8039fab294d5b9105f877b1be37a"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:52872928872377a5b79596cc6d59bfaa1b5777bf4dc914522a0edec588bec257"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ce69c215149f2e7a0ec0120feaf2da16f169a71903c8e21db22250e4c144544e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_used_grants_survive_document_close_and_reopen",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:363c96b161cfed819a283291edd14eb017a7b0d75a3997c4b1e5b8b521c56868"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_used_grants_survive_document_close_and_reopen",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:49c6f07f01c23b3f1e88a7acec8aaeba43924cdf45f3c123260b2c02d585f1b0"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:501a5da6d32854e9d43f638a3cc099d999dd5f72517154c18f13a3a1a494cc1d"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-service --test protocol_service -- --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bdcbe2a7f8c8238f4e7408d94bc3ba82d80a9aa5e47d9378b6549755c84a138e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d9e7fa6a32526635be6ece605204d68c840f6bc83265a632dcfe202d2fa632a0"
+    }
+  ],
+  "production_changes": true,
+  "regression_revalidation": {
+    "tests_passed_per_environment": 28,
+    "ignored": "Two pre-existing measurements plus the separate retention diagnostic; the diagnostic was explicitly run above.",
+    "windows_output_hash": "sha256:501a5da6d32854e9d43f638a3cc099d999dd5f72517154c18f13a3a1a494cc1d",
+    "ubuntu_output_hash": "sha256:bdcbe2a7f8c8238f4e7408d94bc3ba82d80a9aa5e47d9378b6549755c84a138e",
+    "clippy": "sha256:d9e7fa6a32526635be6ece605204d68c840f6bc83265a632dcfe202d2fa632a0",
+    "record_validation": "Task/evidence development tail passed 2026-09-06 before owner-approval updates: 62 enforced tasks, 13 method checks, 34 completion-classified tasks, 8 dependency checks. Revalidate after implementation.",
+    "aggregate_gate": "Required under DELIVERY-005 after approved retained-limit implementation; not rerun for these changes."
+  },
+  "public_contract_changes": true,
+  "remaining": [],
+  "initial_retention_input_hashes": {
+    "crates/anvl-service/src/lib.rs": "sha256:1fa88c761f13f5fb62233eacbdab00779f9bd76bd33b6f53e138a923ba626e27",
+    "crates/anvl-service/tests/protocol_service.rs": "sha256:9ce12144670bf17693273bf5b71151dd1e42c4124e39f24bd5ed367ccf9f1e59"
+  },
+  "initial_characterization_development": {
+    "strategy": "validation_first",
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-service",
+        "--test",
+        "protocol_service",
+        "recovery_unmatched_cancellation_retention_probe",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3b75444ffbbf82d9b096aab336331eeeede96fede7993a8984260d5795fd6d61"
+    }
+  },
+  "additional_tdd_cycles": [
+    {
+      "red": {
+        "argv": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "anvl-service",
+          "--test",
+          "protocol_service",
+          "recovery_used_grants_survive_document_close_and_reopen",
+          "--",
+          "--nocapture"
+        ],
+        "exit_code": 101,
+        "output_hash": "sha256:363c96b161cfed819a283291edd14eb017a7b0d75a3997c4b1e5b8b521c56868",
+        "expected_failure": "Approval preflight fails to reject consumed proposals after document close/reopen, although apply rejects them."
+      },
+      "green": {
+        "argv": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "anvl-service",
+          "--test",
+          "protocol_service",
+          "recovery_used_grants_survive_document_close_and_reopen",
+          "--",
+          "--nocapture"
+        ],
+        "exit_code": 0,
+        "output_hash": "sha256:49c6f07f01c23b3f1e88a7acec8aaeba43924cdf45f3c123260b2c02d585f1b0"
+      }
+    }
+  ],
+  "fixes": [
+    "Malformed document notification recovery used a strict URI-only close-message type, so normal version metadata prevented quarantine. The recovery-only locator now extracts a URI without accepting malformed payloads; wrong-method untagged parameter shapes also quarantine only the identified existing document.",
+    "Approval preflight now rejects already-applied proposal IDs, matching apply after document close/reopen. Existing typed code and scope are reused; no additional grant can become valid."
+  ],
+  "coverage": {
+    "service_tests_per_environment": 28,
+    "new_normal_tests": 5,
+    "ignored": "2 old measurement tests plus 1 separately executed retention diagnostic.",
+    "fault_sequences": {
+      "classes": 10,
+      "fresh_runs_each": 2,
+      "responses_per_run": 10,
+      "other_document_unchanged": true
+    },
+    "malformed_notification_controls": {
+      "identifiable_cases": 5,
+      "unidentifiable_or_missing_cases": 3
+    },
+    "transport": {
+      "write_failure_offsets": [
+        0,
+        1,
+        32,
+        128
+      ],
+      "truncations": 2,
+      "clean_restarts": 2
+    },
+    "epoch_controls": 2,
+    "limits": "Not all nine properties are closed: retained-state bound and exhaustion transitions await approval/TDD. No semantic caches, concurrent cancellation, autonomous restart, durable mutation or full recovery model proof."
+  },
+  "policy_comparison": {
+    "script": "retention-policy-model.py",
+    "capacity": 2,
+    "identities": 3,
+    "maximum_steps": 6,
+    "candidates": [
+      "unbounded",
+      "evict",
+      "drop_overflow",
+      "fail_closed"
+    ],
+    "windows_hash": "sha256:c6a7fd44848c2c5d4103aa19375d6c5b4fff7edf8c7e9b2ba451579a1107d405",
+    "ubuntu_hash": "sha256:98e4524cdd3bd424a4024f4f48e93b327292118acf6a7cb09d75ec4f1b42e42f",
+    "semantic_outputs_equal": true,
+    "result": "Counterexamples for unbounded/eviction/dropped overflow; no enumerated safety violation for fail-closed at a cost of denied work. Toy model, not a proof or benchmark."
+  }
+}

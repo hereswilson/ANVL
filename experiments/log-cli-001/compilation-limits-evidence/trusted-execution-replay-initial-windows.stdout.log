@@ -1,0 +1,10 @@
+
+running 4 tests
+test aliased_flush_done_and_all_failures_have_literal_results_and_one_exact_event ... ok
+test discarded_malformed_first_response_rejects_before_replay_not_just_at_return ... ok
+test ordinary_same_name_function_stays_an_ordinary_call ... ok
+test pure_route_and_pure_caller_do_not_gain_io ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+

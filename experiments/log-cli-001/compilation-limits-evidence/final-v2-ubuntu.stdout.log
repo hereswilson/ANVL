@@ -1,0 +1,14 @@
+
+running 4 tests
+test default_wrappers_still_reject_whole_kernel_and_explicit_profile_compiles_it ... kernel W32: nodes=663, provenance=663
+kernel W64: nodes=663, provenance=663
+ok
+test exact_semantic_boundaries_and_one_below_are_distinct ... small W32: nodes=2, provenance=2
+small W64: nodes=2, provenance=2
+ok
+test explicit_defaults_preserve_identity_output_and_failure_phases ... ok
+test explicit_semantic_limits_are_enforced_before_admission_or_execution ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+

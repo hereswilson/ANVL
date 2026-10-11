@@ -1,0 +1,85 @@
+{
+  "id": "vx",
+  "reviewed_on": "2026-10-05",
+  "version_scope": "Rolling official website and GitHub main read 2026-10-05; README labels v0.0.2. Pages are not pinned to one compiler revision and the roadmap and README disagree in places.",
+  "coverage_note": "Focused documentary screening only. Omitted questions remain unreviewed unknowns. Author-reported implementation or experiments are not locally executed or independently qualified; no ANVL support changes.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "partial",
+      "note": "README lists while as unfinished; exact current parser/semantics unverified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "partial",
+      "note": "Range-loop examples exist; complete endpoint/overflow contract unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "partial",
+      "note": "Tensor rank/shape and indexed matrix examples documented.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves"
+      ],
+      "support": "partial",
+      "note": "Use-after-move rejection of consumed buffers described, not executed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.formal_verification"
+      ],
+      "support": "partial",
+      "note": "Selected transfer obligations use Z3; model/trusted lowering and hardware limits remain.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "partial",
+      "note": "JSON admission/routing and derived traffic records documented; full schema compatibility unreviewed.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.jit",
+        "F33.cross_compile",
+        "F33.gpu"
+      ],
+      "support": "partial",
+      "note": "Described MLIR/LLVM and target-specific accelerator paths; no local execution or portability qualification.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    }
+  ]
+}

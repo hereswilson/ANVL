@@ -1,0 +1,3 @@
+PASS: quickstart check -> checked: main
+PASS: quickstart run -> 42
+Design handbook tests passed: valid review, deterministic snapshot, 18 rejected stale/invalid states.

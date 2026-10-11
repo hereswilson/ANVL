@@ -1,0 +1,264 @@
+{
+  "id": "zig",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Pinned Zig 0.15.2 language and standard library; not a claim about subsequent releases.",
+  "coverage_note": "Targeted granular documentary review. Omitted cells remain unknown, not inherited from broad features. No new execution; ecosystem APIs do not become core-language guarantees.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "DoublyLinkedList source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/DoublyLinkedList.zig",
+      "inspected": "Embedded prev/next Node, first/last pointers, splice/removal, parent recovery tests.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "SinglyLinkedList source",
+      "url": "https://github.com/ziglang/zig/blob/0.15.2/lib/std/SinglyLinkedList.zig",
+      "inspected": "Embedded next Node, insertion/removal and caller-owned elements.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "return exits a function early, including conditional branches before the final expression.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "var permits rebinding; const prohibits it, not mutation through every pointer. comptime controls evaluation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "absent",
+      "note": "Local declarations may not shadow existing names.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "Explicit undefined values are permitted; safety does not imply every uninitialized read is statically rejected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "if, short-circuit booleans and recursive functions are specified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.loop_value",
+        "F02.nested_loops",
+        "F02.loop_else"
+      ],
+      "support": "language",
+      "note": "while/for support labels, break values and normal-completion else; ranges and sequence operands define iteration.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Structs, tuples, enums and tagged unions support checked switch selection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.slice",
+        "F04.multidimensional_array",
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "Arrays, nested arrays, slices and repetition have explicit extents; slices do not own backing storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "Runtime safety checks depend on build mode and explicit safety settings.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "standard_library",
+      "note": "Both lists embed linkage in user elements. Caller owns allocation/lifetime; fieldParentPtr recovers the containing value.",
+      "sources": [
+        "D1",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "DoublyLinkedList supports both-end insertion/removal; it is intrusive, not an owning resizable array.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "std exports ArrayList and hash-map families; allocators and mutation invalidation require API-specific handling.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.simd"
+      ],
+      "support": "language",
+      "note": "Overflow-checking, wrapping/saturating operators and vector types are explicit; checks vary by safety mode.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions",
+        "F15.value_parameters",
+        "F17.type_level_functions",
+        "F28.const_evaluation"
+      ],
+      "support": "language",
+      "note": "comptime parameters and first-class types express specialization and type computation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.defer",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "defer runs on scope exit; errdefer only on error exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.inline_assembly",
+        "F22.atomics",
+        "F22.volatile"
+      ],
+      "support": "language",
+      "note": "Low-level operations have explicit pointer/layout/ordering constraints, not automatic ownership verification.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result",
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "Optional and error-union types use explicit checking and try/catch propagation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "absent",
+      "note": "The old async/await language implementation was removed; proposed std.Io work is not its delivery.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits"
+      ],
+      "support": "language",
+      "note": "Evaluation branch quota bounds selected compile-time work, not all build resources.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "The build graph coordinates artifacts and dependencies; not a sandbox guarantee.",
+      "sources": [
+        "S3"
+      ]
+    }
+  ]
+}

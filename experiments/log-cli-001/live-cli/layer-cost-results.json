@@ -1,0 +1,36 @@
+{
+  "date_utc":"2026-10-05",
+  "status":"part1_gate_complete_scaling_probe_compilation_stopped",
+  "plan":"experiments/log-cli-001/live-cli/layer-cost-pass.json",
+  "delivered":"The existing repository/Windows+Ubuntu CI path now explicitly runs the two reference-inout allocation regressions in optimized, single-threaded isolation. The ordinary debug/parallel tests still ignore these global-counter measurements. No runtime, algorithm, semantic/accounting, dependency or limit change.",
+  "gate_tdd":{
+    "red":"layer-gate-red.log: actual previous gate never invokes the isolated allocation suite; new wiring test fails specifically for the missing invocation.",
+    "green":"Gate-wiring controls pass in Windows and Ubuntu PowerShell, exercising the selected release/offline/test-thread arguments and both successful continuation and exit101 rejection. Cargo/Python doubles stop before unchanged index workloads; they prove orchestration only, not runtime correctness. Actual native Cargo commands then pass both allocation assertions at logicalW32/W64 on both hosts.",
+    "commands":["pwsh -NoProfile -File experiments/log-cli-001/check-live-budget.tests.ps1","cargo test --release --locked --offline -p anvl-elaborate --test reference_inout_return -- --ignored --nocapture --test-threads=1"],
+    "actual_tests_per_host":2,
+    "rust_test_execution_seconds":{"ubuntu":0.16,"windows":0.08},
+    "timing_scope":"Single cached local executions; excludes Cargo startup/build overhead. Not a statistically established CI time bound or application speedup.",
+    "cost_regressions":"Both hosts retain958068/1899232 requested bytes for1/8 no-op calls and1587560/6916352 for1/8 wrapped mutating calls. Correct complete-array outputs and exact logical counters remain asserted; no relaxed threshold.",
+    "reused_behavioral_control":"performance-pass-results.json and its archived refined red already demonstrate the unchanged allocation test rejects the old runtime. Runtime SHA32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5 and test SHA fed8edac6a20d61e08e64012d2d8f2186c2466e2bd96e4e0569b93181cbce5a8 are unchanged. No new runtime mutation campaign.",
+    "fixture_correction":"The first wiring green attempt exposed PowerShell consuming standalone-- when invoking a function double. The expected double arguments were corrected; production native invocation retains-- and was separately executed on both hosts. This was a harness mismatch, not a language defect or killed performance mutant.",
+    "evidence_scope":"layer-gate-green.log retains the Windows orchestration result and actual Ubuntu Cargo output. Windows actual Cargo and Ubuntu orchestration output are retained in this thread's tool transcript, not misrepresented as native bounded runner receipts. The previous pass's detailed two-host allocation receipts remain linked historical evidence. Full repository/remote CI was not rerun."
+  },
+  "scaling_probe":{
+    "command":"cargo test --release --locked --offline -p anvl-elaborate --test json_costs --no-run, then existing compilation-limits-evidence/run.ps1 selects json_cost_w64_wide with-Ignored on Ubuntu",
+    "scope":"One unchanged existing1/4/16-key probe with reference/SSA and original diagnostic budgets. No replacement implementation or timing-threshold change.",
+    "outcome":"Rust executable builds; source compilation rejects the current full kernel with T3007 before the first structure/measurement row. Bounded process exits101 without truncation; no runtime/allocation/scaling measurements produced. This is a stale measurement-path/profile readiness issue, not proof of incorrect JSON or newly measured quadratic behavior.",
+    "diagnosis":"spec/diagnostics.json defines T3007 as type-checking resource exhaustion with no accepted partial result. json_costs uses the default checking profile; the working private CLI explicitly uses a larger response-byte allowance and other compilation limits. The generic type checker exhaust(_limit) path does not expose which specific budget was exhausted in this output. Do not claim the response-byte difference is proven to be this run's cause.",
+    "envelope":"experiments/log-cli-001/compilation-limits-evidence/layer-cost-wide-ubuntu.envelope.json",
+    "inputs":"experiments/log-cli-001/compilation-limits-evidence/layer-cost-wide-ubuntu.inputs.json",
+    "envelope_sha256":"9164edf3229e9c3cbecd83f929ff2f50070b7716303666d0c8cb2f20fd964e07",
+    "inputs_sha256":"2dafe1c9a16b7379fb332b032a7e538ce835e8e8986c71d7b2fddabe4401800f",
+    "binary_sha256":"a4239a652bd88b9b32b428f1f09789069944b66524d76c8b490be57fd6cc3d2a",
+    "archive":"target/layer-cost-part1/scaling-archive plus json_costs/anvl-runner siblings",
+    "verified_bindings":375,
+    "missing_bindings":0,
+    "stop":"Preregistered stop honored: no retry with larger limits, no partial rows promoted to performance evidence. September30 json-scaling-summary.json remains dated; its16-key reference row stopped and must not be used as a completed-cost ratio."
+  },
+  "research_application":"CONTRIBUTING.md now makes the value/tradeoff checkpoint explicit: named workload and cost model; Big-O versus measured growth; worst-case/expected/amortized costs; memory traffic versus peak; locality/constant factors; small-input losses and maintenance/security costs; stop/reopen and automated regression protection. Primary Princeton/Rust/Google benchmark sources are linked in the plan and policy. Existing profiler and fixtures reused under Ponytail; no new framework or broad research campaign.",
+  "next":"Part2: reconcile the existing probe with the already approved current application compilation settings and identify its exhausted budget before collecting scaling data. Add a cheap readiness regression so whole-kernel changes cannot silently strand the probe again. Attribute compiler subphase costs when measurements can change an implementation choice. Then choose one measured algorithm/data-layout candidate; larger-stream/cross-host stable-profile and final LOG005 gates stay open.",
+  "limits":"This completes the gate-wiring slice, not all-layer review, successful current JSON scaling, full CI qualification or LOG005. No commit/push/release; existing live goal state untouched."
+}

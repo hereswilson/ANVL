@@ -1,5 +1,6 @@
 """Portable recorded-evidence checks, not a fresh native execution claim."""
 import copy
+import importlib
 import json
 import re
 
@@ -22,7 +23,13 @@ def check(record):
                 "mutation-contract.json", "mutations.py", "test-mutations.py", "fixtures-p01-p02.json", "toolchain-runtime.json", "bridge.py"}
         require(set(record["input_hashes"]) == pins, "input inventory")
         for path, expected in record["input_hashes"].items():
-            require(digest(expected) and file_hash(HERE / path) == expected, "changed input: " + path)
+            if path == "local-sdk.json":
+                actual = file_hash(HERE / "local-sdk-before-part33.json")
+            elif path in ("native.py", "test-native.py"):
+                actual = importlib.import_module("test-layout-record").historical_file_hash("experiments/native-backend-001/" + path)
+            else:
+                actual = file_hash(HERE / path)
+            require(digest(expected) and actual == expected, "changed input: " + path)
         fixtures = json.loads((HERE / "fixtures-p01-p02.json").read_bytes())
         names = [f["id"] for f in fixtures["arithmetic"] + [fixtures["branch"]]]
         faults = [c["fault"] for c in json.loads((HERE / "mutation-contract.json").read_bytes())["cases"]]

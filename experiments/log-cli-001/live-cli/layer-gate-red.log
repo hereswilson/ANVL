@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\log-cli-001\check-live-budget.tests.ps1:24
+Line |
+  24 |          throw "Missing or incorrect isolated allocation invocation: $ …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Missing or incorrect isolated allocation invocation:

@@ -2,6 +2,26 @@
   "schema": "anvl-core-ssa-results/1",
   "experiment_id": "core-ssa-001",
   "status": "approved_implemented_platform_reproduced",
+  "ssa_requalification_2026_09_30": {
+    "task_id": "PROCESS-016",
+    "previous_implementation_hash": "sha256:980567dd3b86885c8f34a526db8976146aa1b3b7ed564b29a50b326cf10463ad",
+    "evidence": "experiments/process-016/results.json",
+    "windows_receipt": "experiments/process-016/ssa-requalification-20260930/receipt-windows.json",
+    "windows_receipt_sha256": "5380e627dae283d358f52bd393ece668996f91da3d4a4f7fb9a280b321c79941",
+    "ubuntu_receipt": "experiments/process-016/ssa-requalification-20260930/receipt-ubuntu.json",
+    "ubuntu_receipt_sha256": "8d4b8ca3a8eff68efc40ba13f9c54b7dca56c492d8740d59811c7f80919a91c6",
+    "diagnostic_replay": "experiments/process-016/ssa-requalification-20260930/incident-replay.json",
+    "diagnostic_replay_sha256": "0879bd875600c6949c76d1152b239117087ce12c0ff91d55875f7c588abdceed",
+    "core_experiment_check": {
+      "command": "PowerShell: & ./experiments/core-ssa-001/check.ps1 *> experiments/process-016/ssa-requalification-20260930/core-check.log",
+      "exit_code": 0,
+      "log": "experiments/process-016/ssa-requalification-20260930/core-check.log",
+      "sha256": "531ea858f9b36be13cb61dc99d5b8094ac020374b470431081463da4e34270e1"
+    },
+    "scope": "Fresh locked/offline Windows and Ubuntu replay: 34 Core SSA tests, seven approved Decision 0048 shift tests and one changed diagnostic unit test per host; the actual canonical executable exactly matches the unchanged frozen independent-dominance fixture on both hosts. Each replay binds 242 unchanged SSA dependency/authority inputs, not the entire concurrently edited worktree. Review covers checked integer operands and unchanged left result type, pure-shift rejection, malformed/mixed arithmetic rejection and the strengthened incident diagnostic assertion. Prior change evidence is in PROCESS-018 shift-implementation.md and PROCESS-017 follow-through.md; no exact old-source preimage or complete reconstructed historical diff is claimed.",
+    "historical_limits": "Only the live implementation hash is refreshed. The other eight production bindings and original 28-test TDD, 28-mutation and measurement campaign remain unchanged and historical. This is not a new performance/mutation campaign, full repository qualification, native-backend qualification or approval. Later P03, M1F and broad A1 receipts remain separate consumers."
+  },
+  "a1_final_qualification_2026_09_12": "Final current aggregate and Windows/Ubuntu affected checks pass after approved identity/admission/output and allocation-cleanup changes. Current input-bound PROCESS-016 receipt and results supply the transitive input scope. Earlier a1_revalidation and original campaign measurements remain historical, including intermediate host-test failure; no historical mutation/measurement campaign is relabeled.",
   "input_hashes": {
     "manifest.json": "sha256:1d10f1dddefa0e625307153674587696d7d27c247c2c7605891d71d1b52a03e1",
     "audit.json": "sha256:0855eb23532a8c90c0c70779c096e3f7d704604fd52c48603b93c5b6619e496b",
@@ -67,10 +87,10 @@
     "Publish serialization only when two external consumers require persistence and migration fixtures pass old-reader/new-writer compatibility policy."
   ],
   "production": {
-    "implementation_hash": "sha256:c2ad44bd6caa96a1504c8907534fba8bc9908e7daa41045468178367a5a671b9",
-    "test_hash": "sha256:c31270b5eb1166da8f013c810a3eb0e8e00772480aa5cc764cb866244198813b",
-    "conformance_binary_hash": "sha256:874375cc12fd2f434e964d23ef01a7207dcbbea9014abe79821aaf2aafa8ae69",
-    "measurement_binary_hash": "sha256:d974bdfe7472db09d51b48aee42af78bbd6388fcd6ed751c53e6d60d9ad9eff5",
+    "implementation_hash": "sha256:d7ec79a25203e773ff32b180451e7b80023d8be9ab33eb25a82564ff1f50761a",
+    "test_hash": "sha256:2e405c1c1c5bbca7fd2ac986a62fbca2fb7d49c4b502409ba37e9bf488272bae",
+    "conformance_binary_hash": "sha256:7cc9cda99c14b20fcaa3b3ab2bcf05d0a8499ebb3d32f65aa3e0406273653ad6",
+    "measurement_binary_hash": "sha256:e75bd7c43b89e2175b8869b4210ad18384b4098dbadb9fa7e4ead3f00ea3949b",
     "conformance_tool_hash": "sha256:52cbe86378b90cbe5e1b89ff77f7a88a8995aa951cfd234f6f947dc88b74d24c",
     "conformance_fixture_hash": "sha256:7ced0beb7df528945f1262d1fc2cfdb5fd363195ad487457b6713e91ba8ab301",
     "tdd_hash": "sha256:b6101671ad79701f485f5d2e85059929573602e5f6147f8f24b0bb315deb73aa",
@@ -80,6 +100,47 @@
     "reviewed_production_mutations": 28,
     "windows_and_locked_offline_wsl_equal": true,
     "third_party_dependencies_added": 0
+  },
+  "production_revalidation": {
+    "task_id": "DELIVERY-002",
+    "date": "2026-09-05",
+    "previous_implementation_hash": "sha256:c2ad44bd6caa96a1504c8907534fba8bc9908e7daa41045468178367a5a671b9",
+    "evidence": "experiments/delivery-vertical-001/results.json",
+    "scope": "The live production implementation hash is refreshed after the fail-first modern zero-argument checked-call fix and Windows/Ubuntu regression execution. The original TDD, mutation campaign, measurements and counts above remain historical; they are not relabeled as a new campaign. Current focused, malformed-call and actual-engine observations are in DELIVERY-002. Candidate inputs, models, owner approval and authority are unchanged.",
+    "windows_regressions_hash": "sha256:f59e92ec74dcf297e01edba9509bf740ba95f39593895ed237ff27a93387bbed",
+    "ubuntu_regressions_hash": "sha256:51404f6ca2028f9a4b6679a96a2dc7436ddd3a33bbb3010fdd5cd26f7b216e66"
+  },
+  "a1_revalidation_2026_09_12": {
+    "evidence": "experiments/process-016/results.json",
+    "scope": "Current SSA live bindings after reviewed v2 subjects, bounded nominal admission, typed outputs and the fail-first text-allocation temporary cleanup. Windows SSA conformance passes 34 tests and the unchanged canonical independent-dominance artifact; actual output allocation success/denial passes both widths. Current Ubuntu full workspace passes after the fix. The Windows workspace stopped at an unrelated cancellation test race, retained and under correction; full integration and final A1 qualification are NOT claimed here.",
+    "conformance_log": "target/process-016/a1-ssa-conformance-windows.log",
+    "abort_log": "target/process-016/output-abort-success-concat.log",
+    "ubuntu_workspace_log": "target/process-016/a1-final-workspace-ubuntu.log",
+    "historical_limits": "Original 28-test TDD, 28-mutation campaign and measurement records/counts remain historical, not rerun or relabeled. Conformance/measurement binary source changes only migrate their fixed subject from definition-v1 to definition-v2; no historical result bytes or expectation changes.",
+    "previous_bindings": {
+      "implementation_hash": "sha256:6c48bb556bbcd8b1236f3f464575fed81638215c2ddd1e7a24f18cdce239f16f",
+      "test_hash": "sha256:c31270b5eb1166da8f013c810a3eb0e8e00772480aa5cc764cb866244198813b",
+      "conformance_binary_hash": "sha256:874375cc12fd2f434e964d23ef01a7207dcbbea9014abe79821aaf2aafa8ae69",
+      "measurement_binary_hash": "sha256:d974bdfe7472db09d51b48aee42af78bbd6388fcd6ed751c53e6d60d9ad9eff5"
+    }
+  },
+  "log_002_revalidation": {
+    "date": "2026-09-06",
+    "previous_implementation_hash": "sha256:ce664bdcecb226e757ac2a17670e2e5aa9c1f40c97cb4858eea20152eecb6150",
+    "evidence": "experiments/process-016/results.json",
+    "feature_evidence": "experiments/log-cli-001/results.json",
+    "scope": "Current anvl-ssa, anvl-type and anvl-elaborate suites pass 223 tests on each of Windows and Ubuntu, including source array writes, bounds/effects, records/text and cross-engine checks. Live binding reconciled after reviewing ArrayUpdate lowering, checked signature constraints, constant bounds proof and prior modern-call repair. Original 28-test, mutation and measurement campaigns remain historical; this is not a repeat of those campaigns, full integration, nominal-boundary qualification or universal performance approval. Further adversarial qualification is tracked by PROCESS-016.",
+    "windows_output_sha256": "54746c5923f0b1abe13d2fd31b46f5b9d9ca8b1afe8d822580d83a5ae4c327ec",
+    "ubuntu_output_sha256": "ad51a8fef3bfc2d0808e50e456b2f3a2c0c2d5ce2d5161a1cc5c58a501c5b062"
+  },
+  "process_016_revalidation": {
+    "previous_implementation_hash": "sha256:69e1ad49a38f2aa7f93af7f470edf49b067e4a15b0aad3fda34081ad40610b8e",
+    "evidence": "experiments/process-016/results.json",
+    "scope": "Fresh 231-test affected-crate suites pass on Windows/Ubuntu after branch and match affine transfer fixes, nominal catalog preparation and borrowed instruction execution. Full historical campaigns remain unchanged; this updates the live binding only, not historical mutation, timing or conformance counts. Nominal admission and final aggregate remain open.",
+    "windows_log": "target/process-016/current-reconcile-windows.log",
+    "windows_output_sha256": "b2db36f7ca12378de6b65acc2a627e6bf3fcaacfb21ae99ef24c77499bb4aa5d",
+    "ubuntu_log": "target/process-016/current-reconcile-ubuntu.log",
+    "ubuntu_output_sha256": "73bb26ea49de29aaea80142682ec8601a7a89b18e57cc94366f568e9639ca5ee"
   },
   "not_promoted": [
     "Decision 0030 or production code before repository-owner approval",

@@ -1,0 +1,13 @@
+
+running 7 tests
+test admission_fuel_is_shared_across_calls_and_graph_repeat_nodes ... ok
+test forged_copy_facts_cannot_repeat_an_affine_payload_even_at_zero ... ok
+test legacy_finish_rejects_repeat_while_explicit_budget_admits_it ... ok
+test shape_and_target_rejections_distinguish_mismatch_from_valid_large_lengths ... ok
+test structural_admission_has_literal_node_and_depth_boundaries ... ok
+test structural_copy_proof_accepts_primitives_and_nested_values_at_every_length ... ok
+test zero_or_one_length_does_not_bypass_affine_or_unproved_nominal_types ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

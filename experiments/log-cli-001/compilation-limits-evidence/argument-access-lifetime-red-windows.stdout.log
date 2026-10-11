@@ -1,0 +1,12 @@
+
+running 1 test
+test reservations_precede_later_arithmetic_and_release_in_reverse_order ... FAILED
+
+failures:
+
+failures:
+    reservations_precede_later_arithmetic_and_release_in_reverse_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.01s
+
+

@@ -1,0 +1,240 @@
+{
+  "id": "vx",
+  "name": "Vx",
+  "version_scope": "Rolling official website and GitHub main read 2026-10-05; README labels v0.0.2. Pages are not pinned to one compiler revision and the roadmap and README disagree in places.",
+  "reviewed_on": "2026-10-05",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Vx official overview",
+      "url": "https://vxlang.org/",
+      "inspected": "Placement types, explicit transfers, declared machines, flat parallel frontend and MLIR determinism claims.",
+      "limits": "Read through the browser after web retrieval failed. Author descriptions only; no source audit, timing or hardware execution."
+    },
+    {
+      "id": "S2",
+      "title": "Vx repository overview and limitations",
+      "url": "https://github.com/vx-lang/Vx",
+      "inspected": "README architecture, diagnostics, backend table and current limitations.",
+      "limits": "README says spawn-on is sequential and RAII/while are unfinished. These dated claims need a pinned implementation before use as an oracle."
+    },
+    {
+      "id": "S3",
+      "title": "Vx memory algebra analysis",
+      "url": "https://github.com/vx-lang/Vx/blob/main/docs/memory_algebra.md",
+      "inspected": "Sections 1-6: placement/cost separation, capability versus emitted mechanism, missing latency/contention terms, selected transfer-lowering status.",
+      "limits": "Selected sections only. Reported hardware measurements were not reproduced. Model admission does not establish actual allocation success, overall performance or complete backend correctness."
+    },
+    {
+      "id": "S4",
+      "title": "Vx roadmap",
+      "url": "https://github.com/vx-lang/Vx/blob/main/ROADMAP.md",
+      "inspected": "Roadmap checklists for topology, checking, compilation, memory, interop and autodiff.",
+      "limits": "Some unchecked items overlap functionality advertised in the README. No latest-status resolution or inferred absence; compare exact versions/code before promotion."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F02": {
+      "support": "partial",
+      "note": "README describes range loops and recursion but while remains in development; complete control-flow semantics unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Tensor shape and memory parameters appear in examples; not a complete collection or indexing contract.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F06": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F07": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F09": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F10": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F11": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F12": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F15": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F18": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Linear buffers and use-after-move rejection are described; full borrow/lifetime soundness unreviewed.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F21": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F22": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Documented Z3-backed transfer obligations and model admission; not a whole-program safety or resource theorem.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Device dispatch exists in the description, but spawn-on is sequential; do not classify it as general asynchronous concurrency.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Structured placement/traffic diagnostics and inspectable MLIR are documented; incremental-build correctness is not established.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "CPU AOT/JIT and accelerator routes documented, with target-specific restrictions and unverified local execution.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Treat residency and execution location as checked program properties, with explicit movement and external machine descriptions [S1,S3].",
+    "implementation": "Describes a Rust frontend and MLIR/LLVM path. Flat identifiers/arrays and parallel phases are candidates, not measured ANVL speedups [S1,S2].",
+    "strengths": "The memory analysis records failed assumptions and separates machine capability, chosen lowering and derived traffic/cost. This is useful counterevidence, not just a feature list [S3].",
+    "tradeoffs": "Static placement adds model maintenance and annotation/checking cost. Missing startup latency and contention can invalidate performance estimates; source-level guarantees still depend on lowering and hardware [S3].",
+    "boundary": "Proposed falsifiers: inaccessible-device read, absent transfer path, capacity exceeded, stale machine declaration and a lowering that omits synchronization. Independent transfer/event traces and real hardware obligations must remain separate [S1,S3].",
+    "alternatives": "Compare ordinary CPU storage and explicit host APIs before topology types; compare the current compiler layout with a flat arena/index representation only after profiling. No backend or memory-family replacement selected [S1,S3].",
+    "anvl_action": "research/languages/vx.md routes compiler layout to B8/B10 and placement/resource checks to B2/B5/B6/B7. Reuse existing consumers; LOG005 remains next, with no new prerequisite [S1,S2,S3].",
+    "experiment": "Unrun proposals: unchanged-semantics frontend comparison with compile time/RSS and deterministic outputs; small transfer/capacity model with independent traces, hostile metadata and runtime checks. Include serial control and amortization costs; stop on safety failure or no useful total benefit [S1,S3].",
+    "ai_native": "Structured diagnostics and visible costs may aid repair, but no comparative AI-authoring study was inspected. Hardware for AI workloads is distinct from evidence of better AI-assisted programming [S1,S2].",
+    "open_questions": "Partial source review only; broad soundness, lifecycle, target execution and performance remain unqualified. Resolve README/roadmap disagreements at the next affected decision rather than choosing convenient wording [S2,S4]."
+  },
+  "review_status": "partial_review",
+  "executed": false
+}

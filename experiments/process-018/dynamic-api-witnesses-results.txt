@@ -1,0 +1,72 @@
+Dynamic API witness execution, 2026-09-29
+
+Preregistration SHA256: 34106a0d36ea3be86edc80296cef2ff8a95b59b30c07a8fba19749104129f6a9
+Source SHA256: 586fdc2e80d14e2bf83f77b8839a85a985d6bdb66e99a28609a6bb732bcd3086
+Node SHA256: 3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237
+Node v24.19.0; V8 13.6.233.17-node.51; win32/x64.
+Plan was hashed before execution; results appended to plan afterward.
+
+Exact PowerShell command:
+$ErrorActionPreference = 'Stop'
+$nodePath = 'C:\Users\Wilson\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe'
+$witness = (Resolve-Path experiments/process-018/dynamic-api-witnesses.cjs).Path
+if ((Get-FileHash $nodePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne '3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237') { throw 'Node identity changed' }
+if ((Get-FileHash $witness -Algorithm SHA256).Hash.ToLowerInvariant() -ne '586fdc2e80d14e2bf83f77b8839a85a985d6bdb66e99a28609a6bb732bcd3086') { throw 'Witness changed' }
+if ((Get-FileHash experiments/process-018/dynamic-api-screening.md -Algorithm SHA256).Hash.ToLowerInvariant() -ne '34106a0d36ea3be86edc80296cef2ff8a95b59b30c07a8fba19749104129f6a9') { throw 'Preregistration changed' }
+foreach ($fault in @($false,$true)) {
+  $info = [Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $nodePath
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  $info.ArgumentList.Add('--max-old-space-size=64')
+  $info.ArgumentList.Add($witness)
+  if ($fault) { $info.ArgumentList.Add('--fault-copy') }
+  $proc = [Diagnostics.Process]::new()
+  $proc.StartInfo = $info
+  try {
+    if (-not $proc.Start()) { throw 'Process start failed' }
+    $stdout = $proc.StandardOutput.ReadToEndAsync()
+    $stderr = $proc.StandardError.ReadToEndAsync()
+    if (-not $proc.WaitForExit(10000)) { $proc.Kill($true); $proc.WaitForExit(); throw '10-second deadline exceeded' }
+    $out = $stdout.GetAwaiter().GetResult()
+    $err = $stderr.GetAwaiter().GetResult()
+    "Mode fault=$fault; exit=$($proc.ExitCode)"
+    $out
+    $err
+    if ([Text.Encoding]::UTF8.GetByteCount($out + $err) -gt 16384) { throw '16-KiB output acceptance limit exceeded' }
+    $passes = [regex]::Matches($out, '(?m)^PASS ').Count
+    if (-not $fault -and ($proc.ExitCode -ne 0 -or $passes -ne 4 -or $err.Length -ne 0)) { throw 'Normal witness failed; stop' }
+    if ($fault -and ($proc.ExitCode -ne 1 -or $passes -ne 3 -or $err -notmatch '^FAIL copy-effects-and-alias:')) { throw 'Fault not rejected as specified' }
+  } finally { $proc.Dispose() }
+}
+'PASS: four observations and intended descriptor-copy fault rejection; no retry.'
+
+Observed stdout/stderr and exit validation:
+Mode fault=False; exit=0
+PASS break-closes: {"events":["next","body","close"],"outcome":"normal"}
+PASS break-close-error: {"events":["next","body","close"],"outcome":"Eclose"}
+PASS body-error-precedence: {"events":["next","body","close"],"outcome":"Ebody"}
+PASS copy-effects-and-alias: {"eagerEvents":["get:item"],"events":["get:item"],"plain":true,"alias":true,"originalValue":9}
+
+
+Mode fault=True; exit=1
+PASS break-closes: {"events":["next","body","close"],"outcome":"normal"}
+PASS break-close-error: {"events":["next","body","close"],"outcome":"Eclose"}
+PASS body-error-precedence: {"events":["next","body","close"],"outcome":"Ebody"}
+
+FAIL copy-effects-and-alias: {"eagerEvents":[],"events":["get:item"],"plain":false,"alias":true,"originalValue":9}
+
+PASS: four observations and intended descriptor-copy fault rejection; no retry.
+
+Outer command exit: 0
+
+Interpretation and limits:
+Four distinct literal-oracle observations passed; the descriptor-copy fault was rejected.
+One normal process and one fault process, one attempt each; no repair/retry.
+This is real installed-Node execution, not a host model or ANVL feature qualification.
+The fault repeats three iterator cases; it does not add three distinct cases.
+64 MiB is V8 old-space setting, not RSS limit; 10 seconds is external per-process deadline.
+16 KiB combined output acceptance limit was checked after capture, not enforced as a stream cap.
+No throughput/RSS measurement, TS type-checking, new language semantics, dependencies or commit.

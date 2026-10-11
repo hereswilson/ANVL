@@ -1,0 +1,400 @@
+{
+  "schema": "comparative-research-review-v1",
+  "checkpoint": "017",
+  "status": "frozen_author_proposal_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "rust",
+      "go"
+    ],
+    "families": [
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "exact_ids": [
+      "F10.classes",
+      "F10.composition",
+      "F10.constructors",
+      "F10.field_visibility",
+      "F10.object_identity",
+      "F10.opaque_types",
+      "F10.value_semantics",
+      "F11.extension_methods",
+      "F11.indexer",
+      "F11.methods",
+      "F11.multiple_dispatch",
+      "F11.operator_overloading",
+      "F11.overload_resolution",
+      "F11.properties",
+      "F12.behavioral_laws",
+      "F12.coherence",
+      "F12.default_methods",
+      "F12.interfaces",
+      "F12.retroactive_conformance",
+      "F12.structural_conformance",
+      "F12.type_classes",
+      "F13.checked_downcast",
+      "F13.dynamic_dispatch",
+      "F13.dynamic_loading",
+      "F13.hot_reload",
+      "F13.plugin_abi",
+      "F13.type_erasure",
+      "F14.delegation",
+      "F14.mixins",
+      "F14.multiple_inheritance",
+      "F14.overriding",
+      "F14.sealed_hierarchy",
+      "F14.single_inheritance"
+    ],
+    "questions_per_language": 33,
+    "pairs": 66,
+    "partitions": {
+      "rust": {
+        "total": 33,
+        "scoped_before": [
+          "F11.methods",
+          "F12.interfaces",
+          "F12.default_methods",
+          "F12.behavioral_laws",
+          "F13.dynamic_dispatch"
+        ],
+        "inherited_reviewed": [
+          "F11.methods",
+          "F12.interfaces",
+          "F12.default_methods",
+          "F13.dynamic_dispatch"
+        ],
+        "prior_unknown_resolutions": [
+          "F12.behavioral_laws"
+        ],
+        "new_explicit_classifications": [
+          "F10.classes",
+          "F10.composition",
+          "F10.constructors",
+          "F10.field_visibility",
+          "F10.object_identity",
+          "F10.opaque_types",
+          "F10.value_semantics",
+          "F11.extension_methods",
+          "F11.operator_overloading",
+          "F11.overload_resolution",
+          "F11.multiple_dispatch",
+          "F11.indexer",
+          "F11.properties",
+          "F12.structural_conformance",
+          "F12.retroactive_conformance",
+          "F12.type_classes",
+          "F12.coherence",
+          "F13.type_erasure",
+          "F13.dynamic_loading",
+          "F13.plugin_abi",
+          "F13.checked_downcast",
+          "F13.hot_reload",
+          "F14.single_inheritance",
+          "F14.multiple_inheritance",
+          "F14.overriding",
+          "F14.mixins",
+          "F14.delegation",
+          "F14.sealed_hierarchy"
+        ],
+        "new_investigated_unknowns": []
+      },
+      "go": {
+        "total": 33,
+        "scoped_before": [
+          "F11.methods",
+          "F12.interfaces",
+          "F12.structural_conformance"
+        ],
+        "inherited_reviewed": [
+          "F11.methods",
+          "F12.interfaces",
+          "F12.structural_conformance"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F10.classes",
+          "F10.composition",
+          "F10.constructors",
+          "F10.field_visibility",
+          "F10.object_identity",
+          "F10.opaque_types",
+          "F10.value_semantics",
+          "F11.extension_methods",
+          "F11.operator_overloading",
+          "F11.overload_resolution",
+          "F11.indexer",
+          "F11.properties",
+          "F12.default_methods",
+          "F12.retroactive_conformance",
+          "F12.type_classes",
+          "F12.coherence",
+          "F12.behavioral_laws",
+          "F13.dynamic_dispatch",
+          "F13.type_erasure",
+          "F13.dynamic_loading",
+          "F13.plugin_abi",
+          "F13.checked_downcast",
+          "F13.hot_reload",
+          "F14.single_inheritance",
+          "F14.multiple_inheritance",
+          "F14.overriding",
+          "F14.mixins",
+          "F14.delegation",
+          "F14.sealed_hierarchy"
+        ],
+        "new_investigated_unknowns": [
+          "F11.multiple_dispatch"
+        ]
+      }
+    },
+    "totals": {
+      "new_explicit_classifications": 57,
+      "prior_unknown_resolutions": 1,
+      "new_investigated_unknowns": 1,
+      "inherited_reviewed_excluding_resolutions": 7,
+      "classified_after": 65,
+      "unknown_after": 1
+    },
+    "prior_scope_disjointness": "All exact baseline IDs equal current F10-F14 question IDs. This packet is disjoint from prior F01-F09 scopes; Rust F17.associated_types was split from an inherited group without changing its expanded claim."
+  },
+  "method": "All exact question/claim pairs were individually researched, including inherited entries. Read primary language/API/provider clauses in coherent batches; no per-cell search quota. Source-level conformance, explicit constructions, tooling proofs and provider boundaries are kept separate. No runtime, installation, benchmark, compiler probe, generator, authority change or feature adoption.",
+  "versions": {
+    "rust": "Rolling stable Reference/Book; std pages display 1.99.0. Existing owner metadata is preserved. Providers: double-dyn 0.1.1, libloading 0.9.0, abi_stable 0.11.3, hot-lib-reloader 0.8.2; API Guidelines and Verus guide rolling/unpinned.",
+    "go": "Specification headed go1.27 and package plugin docs display go1.27.1; Effective Go/FAQ/tutorial are rolling. Gobra prototype tutorial, HashiCorp go-plugin and edwingeng/hotswap README revisions are unpinned. No installed compatibility or latest-release claim."
+  },
+  "source_accounting": {
+    "new_definitions": 25,
+    "reused_definitions_freshly_inspected": 5,
+    "cited_definition_bindings": 30,
+    "distinct_cited_primary_urls": 30,
+    "rust": {
+      "new_ids": "D74-D93",
+      "new_count": 20,
+      "reused": [
+        "S2",
+        "S8"
+      ],
+      "final_detail_source_count": 93
+    },
+    "go": {
+      "new_ids": "D47-D51",
+      "new_count": 5,
+      "reused": [
+        "S1",
+        "D4",
+        "D7"
+      ],
+      "final_detail_source_count": 51
+    },
+    "inspection_limit": "Selected clauses, API descriptions and concrete examples, not whole documents. double-dyn's indexed primary API and abi_stable's indexed crate overview are distinguished from directly readable API pages. No claim that URLs were downloaded, pinned as source snapshots or executed."
+  },
+  "source_groups": [
+    {
+      "scope": "F10 value/object/representation/initialization",
+      "rust": [
+        "D74",
+        "D80",
+        "D81",
+        "D83",
+        "D84",
+        "D92",
+        "D93",
+        "S8"
+      ],
+      "go": [
+        "S1",
+        "D4",
+        "D47"
+      ],
+      "sections": "Rust encapsulated AveragedCollection, private newtype forwarding, Copy/move/Clone, ptr::eq metadata caveat, TryFrom and initialized-field destruction. Go representation of values, comparison/exported identifiers, zero values, NewFile and interface-return constructors.",
+      "counterevidence": "Reference-bearing fields remain aliased after copies; pointer identity is not relocation-stable and Go zero-size addresses can compare equal. Fallible construction is not rollback of external effects."
+    },
+    {
+      "scope": "F11 receiver/property/operator/overload/index/multiple dispatch",
+      "rust": [
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D85"
+      ],
+      "go": [
+        "S1",
+        "D4",
+        "D47"
+      ],
+      "sections": "Rust impl locality/coherence, field autoderef, receiver candidate ordering, std::ops and IndexMut places, double-dyn macro limits. Go method declarations/sets/selectors/index legality, FAQ overloading and explicit getter methods.",
+      "counterevidence": "Rust Deref-assisted fields are only partial properties; method ambiguity can survive trait coherence. Go built-in indexing on a defined container is not custom index callbacks. Generated double dispatch is restricted to the inspected macro's whole invocation."
+    },
+    {
+      "scope": "F12 abstractions/conformance/laws",
+      "rust": [
+        "S2",
+        "D75",
+        "D77",
+        "D86"
+      ],
+      "go": [
+        "S1",
+        "D4",
+        "D7",
+        "D47",
+        "D51"
+      ],
+      "sections": "Rust explicit trait impls/orphan/overlap rules, defaults/supertraits, Verus trait contract inheritance and Distance proofs. Go implicit method sets, generic type sets, unique signatures, Gobra interface behavioral-subtyping example.",
+      "counterevidence": "Signatures do not imply semantic laws. Rust's inherited behavioral-laws unknown is resolved only by separately scoped Verus tooling. Gobra is a prototype verifier, not a verified Go 1.27 implementation or a runtime assertion guarantee. Neither source-level bound determines backend dictionary layout."
+    },
+    {
+      "scope": "F13 dynamic abstraction/loading/version boundary/reload",
+      "rust": [
+        "S2",
+        "D82",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91"
+      ],
+      "go": [
+        "S1",
+        "D4",
+        "D48",
+        "D49",
+        "D50"
+      ],
+      "sections": "Rust trait-object pointers and dyn compatibility, Any checks, unsafe libloading, abi_stable layout/version admission and no unloading, hot-lib-reloader state events and limitations. Go basic interfaces/assertions, plugin exact-build warnings, HashiCorp versioned RPC process boundary, hotswap lifecycle/live data.",
+      "counterevidence": "Loadable code is not stable native ABI or a sandbox. Any is 'static-only; Go failed one-result assertions panic. abi_stable does not unload. Go plugin cannot close and HashiCorp's wire protocol is not a native layout contract. Neither reload witness establishes arbitrary live-frame migration."
+    },
+    {
+      "scope": "F14 implementation reuse/delegation/sealing",
+      "rust": [
+        "D74",
+        "S2",
+        "D75",
+        "D77",
+        "D84"
+      ],
+      "go": [
+        "S1",
+        "D4",
+        "D47",
+        "D51"
+      ],
+      "sections": "Rust defaults/supertraits, explicit Iterator forwarding and private sealing witness; Go embedded ReadWriter/Logger, shallow-member selection, explicit forwarding and constraint unions.",
+      "counterevidence": "Partial labels credit documented reuse while retaining the absence of base-class storage/type inheritance. Go outer shadowing does not rebind calls made by the inner receiver; equal-depth selection conflicts are not automatic linearization. Go finite generic admission is not a sealed runtime interface."
+    }
+  ],
+  "gaps": [
+    {
+      "language": "go",
+      "id": "F11.multiple_dispatch",
+      "status": "new_investigated_unknown",
+      "routes": [
+        "Core specification method sets/selectors/type assertions plus FAQ dispatch/overload boundaries: primitives do not demonstrate the requested multi-runtime-argument protocol.",
+        "Targeted pkg.go.dev search for Go multimethod/multiple dispatch and GitHub-oriented Go multimethod/multiple-dispatch search: results were HTTP routing or a Clojure interpreter, not a qualified ordinary-Go provider."
+      ],
+      "consequence": "B3 cannot count ordinary Go multimethod dispatch as established or absent. No theoretical nested-switch construction was promoted without an inspected protocol witness.",
+      "next_check": "A named Go provider or documented visitor/double-dispatch construction with two argument-type cases, missing-pair behavior and ambiguity/conflict resolution; inspect implementation and pin version before any execution request."
+    },
+    {
+      "language": "rust",
+      "id": "F12.behavioral_laws",
+      "status": "prior_unknown_resolved_to_tooling",
+      "evidence": "D86 Verus Distance trait proofs and contract-inheritance rules supply a concrete checked-law mechanism.",
+      "consequence": "Available in the verifier's documented subset and assumption model only. Ordinary rustc trait conformance does not become a proof of behavioral substitutability."
+    }
+  ],
+  "retrieval_and_remaining_limits": [
+    "double-dyn direct latest and 0.1.1 API routes failed; primary indexed Usage/Limitations supplied the selected witness. Its old statement about unavailable stable trait upcasting was explicitly excluded from current Rust claims.",
+    "Go Tour methods route returned only an application shell; core specification, FAQ and Effective Go were used instead. Provider searches for Go multiple dispatch were bounded after distinct language/provider avenues, with an explicit gap rather than ecosystem absence.",
+    "Hot-lib-reloader API state/reload documentation plus a targeted active-lock search did not establish existing-frame quiescence or migration; partial qualification retains that limit. Go hotswap retains old loaded code and requires explicit state conversion.",
+    "Rust delegate macro and Nomicon coercion alternatives were inspected but are not final cited sources; manual forwarding and explicit implementation rules already suffice. No source-count credit for repeated requests.",
+    "No installed provider compatibility, threat isolation, costs, race freedom, behavioral ABI compatibility, complete verifier soundness or plugin security review was performed."
+  ],
+  "consumer_handoff": [
+    {
+      "route": "Existing B3 type/dispatch consumers and RX typed abstraction boundaries",
+      "alternatives": "Explicit tagged data and match/switch, monomorphic direct calls, generic trait/constraint functions, dyn/basic interfaces, or narrowly scoped double dispatch. Retain composition as an alternative to class inheritance.",
+      "oracle_and_faults": "Future authorized fixtures distinguish value-copy versus aliased-field mutation, private-field rejection, trait/default method ambiguity, pointer/value receiver mismatch, foreign impl/receiver rejection and equal-depth embedding conflicts. For double dispatch enumerate both argument-type axes plus missing pairs; do not accept one-receiver dispatch as two-argument evidence.",
+      "metrics": "Consumer-owned checks should record accept/reject accuracy, dispatch count, wrapper complexity, diagnostics, allocations and retained references. None measured or adopted here."
+    },
+    {
+      "route": "Existing B6 behavioral-contract consumers and LOG state invariants",
+      "alternatives": "Documented unchecked trait/interface law, runtime assertion wrapper, Verus trait proof or Gobra behavioral-subtyping proof.",
+      "oracle_and_faults": "Attempt an implementation violating symmetry, strengthening a precondition or weakening a postcondition; distinguish tool rejection from assumptions/external declarations. A verified subset law must not be advertised as rustc/Go-wide enforcement, termination or resource-authority proof.",
+      "metrics": "Later authorized qualification records assumptions, proof obligations discharged, unsupported constructs, counterexamples and maintenance cost; no new proof-policy authority is created."
+    },
+    {
+      "route": "Existing B7/B9 native/plugin consumers and LOG callback/reload lifecycle",
+      "alternatives": "Static linking, pinned in-process FFI, abi_stable layout-checked boundary, or HashiCorp versioned subprocess RPC. Prefer explicit state handoff and process restart when live migration is unqualified.",
+      "oracle_and_faults": "Before any runtime work, freeze version/layout mismatch oracles, symbol/signature checks, load initialization failure, callback retention, typed-nil assertions, reload while an old call/state is live, and state-conversion failure. A changed layout accepted as safe or a claim that Go/abi_stable unloads old code falsifies the proposed lesson. Do not execute deliberate unsafe-ABI mismatches in-process as harmless tests.",
+      "metrics": "Separately authorized probes record load/handshake diagnostics, callback quiescence, bytes retained per reload, call-boundary latency and authority. Baseline action remains no adoption until consumer gate review."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-017.json",
+    "baseline_sha256": "373564e65a4014bbfd479b691dd007d829cac7c5191e4b1ddd50cc14867b95f3",
+    "canonicalization": "Existing PowerShell ordinal-key canonical serializer with System.Text.Json UnsafeRelaxedJsonEscaping, ordered arrays and UTF-8 SHA256. Expanded claims omit only ids. Read files explicitly as UTF-8; baseline was not refreshed.",
+    "rust": {
+      "outside_count": 165,
+      "outside_sha256": "2006e9ad065ea91586877a043aa1b0cbbe9a66a334941d401282013030873b5d",
+      "old_sources": 73,
+      "old_sources_sha256": "008e8d24ffb4d022e828599ed8d212fe2f3551a879e415dd1c4c391d305cae9a",
+      "metadata_sha256": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355"
+    },
+    "go": {
+      "outside_count": 160,
+      "outside_sha256": "3860d1b541e61159a8e945c7f62f69e469f1724d647fa91c71239a0d5630971a",
+      "old_sources": 46,
+      "old_sources_sha256": "252b5d9f508fde806ca774ab32b6cbddd71fb625b34978eec76e38e19dae748f",
+      "metadata_sha256": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664"
+    },
+    "checks": "All 325 outside expanded claims, 119 old source objects and exact prefix order, and metadata replay-match. JSON parse, all 33 exact IDs per owner, references, duplicate-source and git diff --check checks pass. Existing read-only bundled Python --summary exited 0; no generator/runtime used.",
+    "patch_note": "Initial patch verification failed on a missing trailing-comma context before mutation. Corrected full-object comma contexts and reapplied only authorized owners; preservation replay then passed."
+  },
+  "input_hashes": {
+    "experiments/process-018/comparative-research-campaign.md": "9c858e11c107ae27fc3477d3ba3e8527a65f115b5f8aa2e8ea250266ef400409",
+    "experiments/process-018/comparative-research-baseline-017.json": "373564e65a4014bbfd479b691dd007d829cac7c5191e4b1ddd50cc14867b95f3",
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/records/rust.json": "fec769a68aad5029fee7556611000e5196dd4e6f4acc8232841a56cdc7f801cd",
+    "research/language-matrix/records/go.json": "72fe1dfae64e75af09911a9f11cd273ea3babfcf54f3bf4048403cf0ceb29f2f"
+  },
+  "final_owner_sha256": {
+    "research/language-matrix/details/rust.json": "89a9efa18e3cae1fc86216b0f877ca2a87bff348b93b53a8b44bab5f08de62bb",
+    "research/language-matrix/details/go.json": "47715cdfcf1973ddf12b74b5523335119860a5849684a9fd0e7c306ac05c8edf"
+  },
+  "independent_review_repair": {
+    "finding": "Rust constructor opening generalized struct initialization to unions.",
+    "source_check": "Re-read existing D83 Nomicon struct/selected-variant examples and primary Reference items.union.init at https://doc.rust-lang.org/reference/items/unions.html: union construction specifies exactly one field.",
+    "delta": "Only F10.constructors note now scopes all-field initialization to ordinary structs. Support, citations, every other claim, source objects/order and metadata unchanged; no new source definition. Go unchanged.",
+    "started_at_utc": "2026-10-03 22:57:36 UTC",
+    "owner_and_source_recheck_end_utc": "2026-10-03 22:57:47 UTC",
+    "owner_and_source_recheck_seconds": 11,
+    "before_rust_sha256": "de9799a499b11b9168fe287aff61d500d36de9ee3e1aaf59e8f4f52b9d891d8e",
+    "after_rust_sha256": "89a9efa18e3cae1fc86216b0f877ca2a87bff348b93b53a8b44bab5f08de62bb",
+    "before_receipt_sha256": "5076b8713f9a78b6b3007106323386b190aa861552d917d63088f0e6d5325258",
+    "status": "author repaired; independent narrow readback required",
+    "finalization": "Receipt patch, reverse-delta/hash check and handoff measured separately outside this self-hashed file."
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 22:40:45 UTC",
+    "research_owner_and_admission_end_utc": "2026-10-03 22:52:11 UTC",
+    "research_owner_and_admission_seconds": 686,
+    "receipt_start_utc": "2026-10-03 22:52:11 UTC",
+    "receipt_prepared_utc": "2026-10-03 22:53:23 UTC",
+    "receipt_preparation_seconds": 72,
+    "serialization_and_final_hash_handoff": "Measured separately in the freeze message; receipt byte hash is not self-embedded."
+  },
+  "independent_review": {
+    "reviewer": "campaign_js_ts_text_numeric",
+    "status": "required; author does not accept own packet",
+    "scope": "All 66 exact pairs and receipt, consequence-sampled primary sources, baseline replay and current frozen byte hashes."
+  }
+}

@@ -1,0 +1,7 @@
+
+thread 'raw_nominal_payload_cannot_smuggle_affine_fields_into_repeat' (947) panicked at crates/anvl-elaborate/tests/array_repeat.rs:331:17:
+assertion `left == right` failed: SemanticObservation { complete: true, outcome: Some(Return(Array([]))), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+  left: None
+ right: Some(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

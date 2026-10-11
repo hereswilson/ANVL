@@ -570,6 +570,7 @@ impl Origin {
         span: ByteSpan,
         anchor: Option<SemanticAnchor>,
     ) -> Result<Self, DiagnosticError> {
+        ByteSpan::new(span.start, span.end)?;
         Ok(Self(OriginKind::Primary {
             document: SafeToken::new(document)?,
             span,
@@ -1110,7 +1111,8 @@ impl Replacement {
     ) -> Result<Self, DiagnosticError> {
         let original = original.as_ref();
         let replacement = replacement.as_ref();
-        if span.end > document.byte_length
+        if span.start > span.end
+            || span.end > document.byte_length
             || span.end - span.start
                 != u64::try_from(original.len())
                     .map_err(|_| DiagnosticError::new("operation_too_large"))?
@@ -1995,6 +1997,16 @@ fn calculate_work(
     }
     work.maximum_nesting_depth = depths.into_iter().max().unwrap_or(0);
     for diagnostic in diagnostics {
+        for value in diagnostic
+            .facts
+            .iter()
+            .map(|fact| &fact.value)
+            .chain(diagnostic.message.arguments.iter())
+        {
+            work.maximum_nesting_depth = work
+                .maximum_nesting_depth
+                .max(checked_count(fact_depth(value, 0)?)?);
+        }
         work.edges = work
             .edges
             .checked_add(checked_count(diagnostic.causes.len())?)
@@ -2070,6 +2082,9 @@ fn canonical_size(
         }
         for repair in &diagnostic.repair_ids {
             add(repair.len())?;
+        }
+        for fact in &diagnostic.facts {
+            add(render_fact_value(&fact.value).len())?;
         }
         for argument in &diagnostic.message.arguments {
             add(render_fact_value(argument).len())?;
@@ -2485,6 +2500,10 @@ where
         if !documents
             .iter()
             .any(|document| document.snapshot == *expected)
+            || documents.iter().any(|document| {
+                document.snapshot.identity() == expected.identity()
+                    && document.snapshot != *expected
+            })
         {
             return Err(DiagnosticError::new("stale_snapshot"));
         }
@@ -2587,9 +2606,21 @@ fn offset_position(
     offset: usize,
     encoding: PositionEncoding,
 ) -> Result<Position, DiagnosticError> {
+    let bytes = text.as_bytes();
+    if offset > 0 && bytes[offset - 1] == b'\r' && bytes.get(offset) == Some(&b'\n') {
+        return Err(DiagnosticError::new("invalid_text_boundary"));
+    }
     let prefix = &text[..offset];
-    let line = checked_count(prefix.bytes().filter(|byte| *byte == b'\n').count())?;
-    let line_start = prefix.rfind('\n').map_or(0, |index| index + 1);
+    let mut line = 0_usize;
+    let mut line_start = 0;
+    for (index, byte) in prefix.bytes().enumerate() {
+        if byte == b'\r' || byte == b'\n' {
+            if byte == b'\r' || index == 0 || bytes[index - 1] != b'\r' {
+                line += 1;
+            }
+            line_start = index + 1;
+        }
+    }
     let line_text = &prefix[line_start..];
     let character = match encoding {
         PositionEncoding::Utf8 => checked_count(line_text.len())?,

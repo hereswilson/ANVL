@@ -1,0 +1,21 @@
+   Compiling anvl-diagnostic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-diagnostic)
+   Compiling anvl-syntax v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-syntax)
+   Compiling anvl-resolve v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-resolve)
+   Compiling anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+   Compiling anvl-semantic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.62s
+     Running tests/output_boundary.rs (target/debug/deps/output_boundary-fd0296b84bb69fbf)
+
+running 7 tests
+test output_text_ownership_and_resource_abort_recovery ... ok
+test last_handoff_charge_failure_retains_entire_typed_vector ... ok
+test output_structure_preserves_success_stops_and_late_errors ... ok
+test ssa_origin_requires_admitted_execution_and_keeps_late_error_phase ... ok
+test output_header_matrix_target_precedence_and_exact_shared_budget ... ok
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... ok
+test actual_engine_returns_and_panics_survive_structural_typing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s

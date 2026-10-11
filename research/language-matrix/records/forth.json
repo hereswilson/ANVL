@@ -1,0 +1,377 @@
+{
+  "id": "forth",
+  "name": "Forth",
+  "version_scope": "Online Forth standard core/optional word sets; rolling Gforth implementation manual. Vendor extensions not treated as portable core.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Forth usage requirements",
+      "url": "https://forth-standard.org/standard/usage",
+      "inspected": "Data types, interpretation/compilation/execution, stacks and environmental dependencies.",
+      "limits": "No required static type checking; optional word sets separate."
+    },
+    {
+      "id": "S2",
+      "title": "CATCH",
+      "url": "https://forth-standard.org/standard/exception/CATCH",
+      "inspected": "Execution-token invocation and exception frame.",
+      "limits": "Optional word set."
+    },
+    {
+      "id": "S3",
+      "title": "THROW",
+      "url": "https://forth-standard.org/standard/exception/THROW",
+      "inspected": "Stack restoration and caveat on restored slot contents.",
+      "limits": "Not memory/resource/effect rollback."
+    },
+    {
+      "id": "S4",
+      "title": "Stack-effect comments",
+      "url": "https://gforth.org/manual/Stack_002dEffect-Comments-Tutorial.html",
+      "inspected": "Input/output stack notation and factoring guidance.",
+      "limits": "Comments do not enforce types."
+    },
+    {
+      "id": "S5",
+      "title": "Gforth engine",
+      "url": "https://gforth.org/manual/Engine.html",
+      "inspected": "Implementation organization and threaded-engine references.",
+      "limits": "Overview only; no complete engine audit."
+    },
+    {
+      "id": "S6",
+      "title": "Documentation requirements",
+      "url": "https://forth-standard.org/standard/doc",
+      "inspected": "Implementation-defined behavior and environmental documentation.",
+      "limits": "Portability depends on recorded environment."
+    },
+    {
+      "id": "S7",
+      "title": "Inherited Forth review",
+      "url": "../../languages/forth.md",
+      "inspected": "Composition/density/recovery comparisons and gates.",
+      "limits": "No execution or footprint measurement."
+    },
+    {
+      "id": "S8",
+      "title": "Gforth threading engine",
+      "url": "https://gforth.org/manual/Threading.html",
+      "inspected": "Direct/indirect interpreter dispatch and GNU C labels-as-values.",
+      "limits": "Threaded-code dispatch is distinct from concurrent tasks."
+    },
+    {
+      "id": "S9",
+      "title": "Gforth portability",
+      "url": "https://gforth.org/manual/Portability.html",
+      "inspected": "Historical GNU C tradeoffs and compiler-sensitive register optimization.",
+      "limits": "Historical implementation rationale, not modern cross-target benchmark."
+    },
+    {
+      "id": "S10",
+      "title": "Object-oriented Forth",
+      "url": "https://gforth.org/manual/Object_002doriented-Forth.html",
+      "inspected": "Three optional object packages and inclusion model.",
+      "limits": "Libraries, not universally preloaded core language."
+    },
+    {
+      "id": "S11",
+      "title": "Objects glossary",
+      "url": "https://gforth.org/manual/Objects-Glossary.html",
+      "inspected": "Classes, interfaces, selectors, construction and override words.",
+      "limits": "No static object-type checking inferred."
+    },
+    {
+      "id": "S12",
+      "title": "Structure usage",
+      "url": "https://gforth.org/manual/Structure-Usage.html",
+      "inspected": "Fields, nested records, extension, alignment and allocation.",
+      "limits": "Alignment requirements are explicit and environment-dependent."
+    },
+    {
+      "id": "S13",
+      "title": "Heap allocation",
+      "url": "https://gforth.org/manual/Heap-Allocation.html",
+      "inspected": "Allocate/free/resize and standard-versus-Gforth behavior.",
+      "limits": "Manual lifetime, no ownership checker."
+    },
+    {
+      "id": "S14",
+      "title": "Gforth multitaskers",
+      "url": "https://gforth.org/manual/Multitasker.html",
+      "inspected": "Cooperative and pthread-based execution options.",
+      "limits": "Implementation extension, not Standard Forth concurrency."
+    },
+    {
+      "id": "S15",
+      "title": "Pthreads",
+      "url": "https://gforth.org/manual/Pthreads.html",
+      "inspected": "Tasks, semaphores, exception-safe critical sections and message queues.",
+      "limits": "Shared messages contain addresses; atomics marked experimental."
+    },
+    {
+      "id": "S16",
+      "title": "Memory tutorial",
+      "url": "https://gforth.org/manual/Memory-Tutorial.html",
+      "inspected": "Dictionary stack allocation, manual heap and optional GC mention.",
+      "limits": "GC availability only; collector behavior not investigated."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Words, constants, arithmetic and conditional execution.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Core looping and execution control.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Library structures/fields; checked variants unestablished.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Memory-address sequences; container libraries unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character/string word sets; Unicode/regex optional/unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Cells/double numbers/optional floats; representation-dependent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Execution tokens; typed captures not established.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before relying on this capability.",
+      "sources": []
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Stack effects determine inputs; named/default APIs unestablished.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F10": {
+      "support": "library",
+      "note": "Optional object construction and composition.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    "F11": {
+      "support": "library",
+      "note": "Selectors and methods via object packages.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Library interfaces, not static trait proofs.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Execution-token dispatch; plugin lifecycle unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "library",
+      "note": "Class extension and method override.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Stack-polymorphic words, not enforced generic types.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Manual address/tag representations; no core static narrowing.",
+      "sources": [
+        "S1",
+        "S12"
+      ]
+    },
+    "F17": {
+      "support": "absent",
+      "note": "Standard cell/word model supplies no associated-type/GADT checker.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Dictionaries/search order; checked module visibility unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Explicit addresses; ownership checking not required.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Explicit free; library critical-section unlock on exception.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Shared/manual heap and optional GC; cycle policy unreviewed.",
+      "sources": [
+        "S13",
+        "S16"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Addresses/cells; ABI and target properties environmental.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Optional CATCH/THROW and error-result conventions.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Stack-effect descriptions, not checked effects/authority.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Optional multitaskers, not structured cancellation.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Gforth pthreads, locks and event queues.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before relying on this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Distinct compilation/interpretation/execution and defining words.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Dictionary introspection varies; typed reflection unestablished.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Optional file/facility words; broad service libraries unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Modern package/version workflow unreviewed.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Interactive execution and programming tools; debugger scope varies.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Portable engine design; actual target assumptions required.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Token density/repair advantage unmeasured.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Stack composition and extensible compilation make a compact core, with explicit environmental dependencies rather than one universal runtime [S1,S6].",
+    "implementation": "Gforth explains direct/indirect threaded dispatch using GNU C; this is interpreter dispatch, not OS threading. Object packages add method maps/selectors atop extensible words. Optional pthread facilities are a separate layer [S8,S9,S11,S14].",
+    "strengths": "Stack-effect notation can summarize compositional interfaces and encourage small factored words [S4].",
+    "tradeoffs": "The standard does not require checking operand types. Compact source shifts reasoning into stack state; comments or AI summaries may be stale [S1,S4].",
+    "boundary": "Worked case: CATCH saves a stack depth, a word overwrites stack slots and THROW restores depth. Restored slots need not hold original values; a file write remains committed despite control recovery [S2,S3]. A queued string sends its address, not an isolated copy; the sender must keep it valid and read-only. The cooperative no-switch interval is not an exclusion guarantee under pthreads [S15].",
+    "alternatives": "Compare typed named-value calls, library composition and generated semantic summaries. Keep the typed baseline if fewer tokens increase diagnosis effort [S7].",
+    "anvl_action": "F07/F20/F23/F28/F34/P09 route B3/B5/B6/B8; B7/B10 own actual embedded ABI/footprint study. Do not adopt an unchecked public stack [S7]. Optional objects show why matrix cells must distinguish library expressiveness from core syntax; B4/B8 should compare total API/diagnostic cost [S10,S11].",
+    "experiment": "B8 equal-budget transformation/repair with mismatched stack types and stale summaries; B6 compile-time host-effect/throw controls; B10 measures actual target footprint only after matching behavior [S7].",
+    "ai_native": "Machine-checked stack/effect summaries could improve compact composition, but generated comments are not semantic authority or an independent oracle [S4,S7].",
+    "open_questions": "Core and scoped Gforth object/memory/concurrency extensions are documented. Lazy-sequence libraries, ecosystem package resolution, durable recovery and AI outcomes remain unknown; standard portability does not imply a safe sandbox or uniform object/task implementation [S6,S9,S10,S15]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

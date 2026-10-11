@@ -38,7 +38,7 @@ impl Adapter {
         let mut indexes = BTreeMap::new();
         for (index, definition) in definitions.iter().enumerate() {
             let name = text(definition, "id")?.to_owned();
-            let subject = descriptor("definition-v1", index + 1)?;
+            let subject = descriptor("definition-v2", index + 1)?;
             if subjects.insert(name.clone(), subject.clone()).is_some() {
                 return Err("duplicate definition".into());
             }
@@ -73,7 +73,7 @@ impl Adapter {
             });
         }
         for (index, name) in nominal_names.into_iter().enumerate() {
-            let subject = descriptor("definition-v1", 10_000 + index)?;
+            let subject = descriptor("definition-v2", 10_000 + index)?;
             names.insert(subject.clone(), name.clone());
             subjects.entry(name).or_insert(subject);
         }
@@ -409,7 +409,8 @@ pub fn run_case(case: &Value) -> Result<CaseObservations, String> {
 }
 
 pub fn detects_u24(case: &Value) -> bool {
-    run_case_inner(case, true).is_err()
+    // Setup/schema/projection errors are not evidence of detecting a mode change.
+    run_case_inner(case, true).err().as_deref() == Some("SSA lowering: Signature")
 }
 
 fn run_case_inner(case: &Value, mutate_read_to_take: bool) -> Result<CaseObservations, String> {
@@ -942,6 +943,17 @@ fn project(
     observation: &SemanticObservation,
     adapter: &Adapter,
 ) -> Result<Value, String> {
+    match (
+        observation.complete(),
+        observation.outcome(),
+        observation.limit(),
+        observation.invalid(),
+    ) {
+        (true, Some(_), None, None)
+        | (false, None, Some(_), None)
+        | (false, None, None, Some(_)) => {}
+        _ => return Err("inconsistent semantic observation header".into()),
+    }
     let (status, limit, invalid) = if let Some(limit) = observation.limit() {
         ("incomplete", Some(limit_name(limit)), None)
     } else if let Some(invalid) = observation.invalid() {
@@ -1109,4 +1121,40 @@ fn limit_name(limit: EvaluationLimit) -> String {
 
 fn invalid_name(invalid: &InvalidInput) -> String {
     format!("{invalid:?}")
+}
+
+#[cfg(test)]
+mod projection_tests {
+    use super::*;
+
+    #[test]
+    fn projection_rejects_inconsistent_headers_without_rejecting_valid_stops() {
+        let adapter = Adapter::new(&[]).unwrap();
+        let returned = Some(Outcome::Return(RuntimeValue::Bool(true)));
+        let limit = Some(EvaluationLimit::Transitions);
+        let invalid = Some(InvalidInput::TypeMismatch);
+        let cases = [
+            (true, returned.clone(), None, None, Some("complete")),
+            (false, None, limit, None, Some("incomplete")),
+            (false, None, None, invalid.clone(), Some("invalid")),
+            (false, returned.clone(), None, None, None),
+            (true, None, None, None, None),
+            (false, None, None, None, None),
+            (false, returned.clone(), limit, None, None),
+            (true, returned, limit, None, None),
+            (false, None, limit, invalid, None),
+        ];
+        for (complete, outcome, limit, invalid, expected_status) in cases {
+            let observation =
+                SemanticObservation::new(complete, outcome, limit, invalid, [], [], []);
+            let result = project("header-control", &observation, &adapter);
+            match expected_status {
+                Some(status) => assert_eq!(result.unwrap()["status"], status),
+                None => assert!(
+                    result.is_err(),
+                    "inconsistent observation was projected: {observation:?}"
+                ),
+            }
+        }
+    }
 }

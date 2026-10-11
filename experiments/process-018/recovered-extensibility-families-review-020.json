@@ -1,0 +1,329 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "020",
+  "date": "2026-10-04",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-EXOKERNEL",
+      "RI-SAFE-EXTENSIONS",
+      "RI-PROGRAM-FAMILIES",
+      "RI-OPEN-IMPLEMENTATION"
+    ],
+    "clarified_source_ids": [
+      "RI-S35",
+      "RI-S36",
+      "RI-S37",
+      "RI-S51",
+      "RI-S52"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only. Preserve original fields, source identities, owners and dispositions. No runtime, dependency, semantic or qualification change.",
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-020.json",
+    "sha256": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347",
+    "owner_before_sha256": "08df9d69660722d9f748dee6f6d06970ac899962cea12f9fa2c3520754b4d0ae"
+  },
+  "sources": [
+    {
+      "id": "RI-S35",
+      "url": "https://pdos.csail.mit.edu/6.828/2008/readings/engler95exokernel.pdf",
+      "version": "1995 SOSP original; MIT CSAIL copy",
+      "read_scope": "1995 original, selected introduction and sections 3-5.1; physical pages 1,4,6,7 visually inspected. Legacy lcs host failed; CSAIL copy accessible.",
+      "pages": 16,
+      "visual_pages": [
+        1,
+        4,
+        6,
+        7
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-020/engler-1995.pdf",
+      "sha256": "1f7d1ab466e0c7041b25083628637b61a65400a1b9834c82ab38d28ccbc8a0e9"
+    },
+    {
+      "id": "RI-S36",
+      "url": "https://course.ece.cmu.edu/~ece732/s19/readings/wahbe-sfi.pdf",
+      "version": "1993 SOSP original; CMU course mirror",
+      "read_scope": "1993 original, selected sections 2 and 3.1-3.6; physical pages 3-6 visually inspected. Existing bibliography retained.",
+      "pages": 14,
+      "visual_pages": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-020/wahbe-1993.pdf",
+      "sha256": "0a90c74469b5f9d91df78c526be289979caafe94be3f8594e54980a340cb367b"
+    },
+    {
+      "id": "RI-S37",
+      "url": "https://cseweb.ucsd.edu/~savage/papers/Sosp95.pdf",
+      "version": "1995 SOSP original; author copy",
+      "read_scope": "1995 original, selected section 3 protection and extensibility; physical pages 4-6 visually inspected. Legacy DOI access failed; original fields preserved.",
+      "pages": 17,
+      "visual_pages": [
+        4,
+        5,
+        6
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-020/spin-1995.pdf",
+      "sha256": "9e1dbd98482c67aef6213349db7838878169b1cad604e40879fb4217703923c6"
+    },
+    {
+      "id": "RI-S51",
+      "url": "https://cse.msu.edu/~cse870/Materials/Parnas/program-families-TSE-March-1976.pdf",
+      "version": "1976 TSE original; MSU course mirror",
+      "read_scope": "1976 original, selected introduction, intermediate-design discussion and KWIC/allocation examples; physical pages 1,2,4,6 visually inspected.",
+      "pages": 9,
+      "visual_pages": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-020/parnas-1976.pdf",
+      "sha256": "dfb7b59cc7a9eabc63a3952f12f095e13646be2c3ee11b6f9f078c714ad887ef"
+    },
+    {
+      "id": "RI-S52",
+      "url": "https://embeddedartistry.com/wp-content/uploads/2022/01/Towards-a-New-Model-of-Abstraction-in-Software-Engineering.pdf",
+      "version": "1992 IMSA abridged follow-up, not the inaccessible 1991 original; public mirror",
+      "read_scope": "1991 DOI/IEEE text inaccessible. Technical evidence is the distinct 1992 IMSA abridged author paper, selected physical pages 1-3,5-8 in text and pages 1,3,5,6,8 visually inspected. PARC/web routes failed; public mirror downloaded successfully. Cover establishes 1992; PDF creation metadata is not publication date.",
+      "pages": 11,
+      "visual_pages": [
+        1,
+        3,
+        5,
+        8,
+        6
+      ],
+      "temporary_pdf": "tmp/pdfs/campaign-020/kiczales-1992.pdf",
+      "sha256": "82e319615deca2ee8157b104fc49b5bdd938ad5b44c463f0e80c832786a59168"
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 5,
+    "new_source_ids": 0,
+    "visual_pages": 20,
+    "scope": "Selected original mechanisms, assumptions and counterexamples; not full paper/proof or implementation audits.",
+    "supplements": [
+      {
+        "url": "https://docs.wasmtime.dev/security.html",
+        "scope": "Current security overview, read 2026-10-04; not installed qualification.",
+        "finding": "Wasm memory/control-flow isolation still depends on approved imports and host implementation."
+      },
+      {
+        "url": "https://docs.wasmtime.dev/api/wasmtime/struct.Config.html",
+        "scope": "Rolling 50.0.0-dev API, selected fuel/epochs/stack sections, read 2026-10-04.",
+        "finding": "Fuel and epochs bound running guest code, not blocked host calls. Epoch timing also depends on ticks, bulk-operation size and resource limits; guest stack knobs cannot reserve host thread stack."
+      }
+    ],
+    "failed_or_limited": [
+      "Legacy Exokernel host and SPIN DOI failed; public institutional/author copies substituted without access bypass.",
+      "1991 Kiczales DOI/IEEE text inaccessible; 1992 follow-up is explicitly separate. PARC and web mirror opens failed; ordinary public mirror download succeeded. Original bibliography preserved.",
+      "pdftotext executable absent; existing pypdf used read-only. No installation. Long mixed extracted output was narrowed to exact passages.",
+      "Poppler emitted missing-font/Type3 warnings. All 20 selected rendered pages were inspected and legible; no whole-proof claim."
+    ]
+  },
+  "consumer_inspection": [
+    {
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "scope": "Retained checkpoint-019 inspection, unchanged hash verified; not a new full reread or execution audit. Full decision reread; optional Graph and Critical gate retained."
+    },
+    {
+      "path": "experiments/process-018/security-composition.md",
+      "scope": "Retained checkpoint-019 inspection, unchanged hash verified; not a new full reread or execution audit. Full document read across initial and remainder reads; named B7/B8/B10 trials and proof limits."
+    },
+    {
+      "path": "experiments/process-018/agent-engineering.md",
+      "scope": "Retained checkpoint-019 inspection, unchanged hash verified; not a new full reread or execution audit. Full document read; durable-job, approval and single-process baseline reuse."
+    },
+    {
+      "path": "experiments/memory-model-001/concurrency-comparison-plan.md",
+      "scope": "Retained checkpoint-019 inspection, unchanged hash verified; not a new full reread or execution audit. First110lines fresh; full plan read in018 and same hash retained. Portfolio, history oracle and storage gates, not a new execution audit."
+    },
+    {
+      "path": "crates/anvl-service/src/lib.rs",
+      "scope": "Retained checkpoint-019 inspection, unchanged hash verified; not a new full reread or execution audit. Generation/epoch search plus lines1786-1860, ApprovalGrantV2 fields and query entry only. Not an enforcement or full-code audit."
+    }
+  ],
+  "concrete_lessons": "Keep memory confinement, read confidentiality, authority and availability as separate properties. Prefer measured, consumer-specific variation to universal policy hooks. Each owner annotation now specifies existing consumers, cheaper baselines, independent oracles, seeded failures, costs and rejection conditions.",
+  "preservation": {
+    "unchanged_sources": 48,
+    "experiments": 13,
+    "status": "pass",
+    "finished_utc": "2026-10-04 00:12:42 UTC",
+    "source_order": 53,
+    "hashes": {
+      "research/recovered-ideas-portfolio-2026.json": "2851c203307868ebab71238af581cfdc86915351386e4587a5b30cd753789cbf",
+      "experiments/process-018/comparative-research-baseline-020.json": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347",
+      "spec/decisions/0023-profile-explicit-memory-architecture.md": "40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca",
+      "experiments/process-018/security-composition.md": "eace0404eed4a3cf5a576d69e4f54812c1a5192c9b37f4fc1702a9f1e6bd97c2",
+      "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "experiments/process-018/agent-engineering.md": "9e6f79d2bb3a8f836b86e08b1999775d3c3675b3c412557e8b24294db1506818",
+      "experiments/memory-model-001/concurrency-comparison-plan.md": "4a33fda210ce3a8c40d6c86c85c88ffbd675db1b0444cc87db7ec29470be9bdd"
+    },
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "original_scoped_fields": true,
+      "dispositions": true,
+      "original_scoped_sources": true
+    },
+    "outside_ideas": 47,
+    "disciplines": 10,
+    "dispositions": 51
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary candidate review. Four proposed comparisons remain explicitly unrun and consumer-gated."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-04 00:03:34 UTC",
+    "author_finished_utc": "2026-10-04 00:12:42 UTC",
+    "author_elapsed_seconds": 548,
+    "limitation": "Wall interval includes source/visual review, drafting and preservation; receipt finalization and peer review excluded. No token/dollar attribution."
+  },
+  "workflow_repairs": [
+    "One strict-eval helper scope error occurred before any write; existing helper loaded via explicit Function return.",
+    "One mistaken previous-receipt filename was corrected from actual required_outputs; no mutation or repeat research."
+  ],
+  "scratch_policy": "Retain exactly five PDFs and 20 selected PNGs through independent review, then delete only hash-verified task-created scratch files. URLs and hashes permit recovery.",
+  "scratch_manifest": [
+    {
+      "path": "tmp/pdfs/campaign-020/engler-1995-p1.png",
+      "bytes": 372881,
+      "sha256": "b8ce5a31798f9f39d9c7958121bfad9d39f8d885983684ee2f57b04f01568493"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/engler-1995-p4.png",
+      "bytes": 411860,
+      "sha256": "74c5eef05ba647b608cdbc50ef6e539b262c31df3aad21766ccb92b8842c6ebe"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/engler-1995-p6.png",
+      "bytes": 384990,
+      "sha256": "5e62bdaa2a91a01ddf9913543d398222a1170c6b776cfccca560b3e53eaa4154"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/engler-1995-p7.png",
+      "bytes": 369878,
+      "sha256": "4fa177706fc81d9f47e91d4c14e6b662c1ffab6e0f34efedd2c86e03f9570c3b"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/engler-1995.pdf",
+      "bytes": 188342,
+      "sha256": "1f7d1ab466e0c7041b25083628637b61a65400a1b9834c82ab38d28ccbc8a0e9"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/kiczales-1992-p1.png",
+      "bytes": 28013,
+      "sha256": "3e41cc3835115b9f07e9b3252d4c1b0d60d2d394f70817dc4bf69f149a36499a"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/kiczales-1992-p3.png",
+      "bytes": 324519,
+      "sha256": "15256f8d1a76e9116f5f40ffd07a692a5d67945509b75635ba93dcbb7ae05460"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/kiczales-1992-p5.png",
+      "bytes": 293719,
+      "sha256": "97898c29c51c8bedd3fca7c0792ad929da5a4e72fe85ac462f5fc286cb9777a0"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/kiczales-1992-p6.png",
+      "bytes": 380594,
+      "sha256": "75fd92b44b159eab4670426fa1b5956ef5dbee045576ce80c6e416a2af699120"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/kiczales-1992-p8.png",
+      "bytes": 390902,
+      "sha256": "79abdc9a7fb5a4f11736810eb3f1fd3847aed1d977972ce7e2703bc08f9a9b69"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/kiczales-1992.pdf",
+      "bytes": 107651,
+      "sha256": "82e319615deca2ee8157b104fc49b5bdd938ad5b44c463f0e80c832786a59168"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/parnas-1976-p1.png",
+      "bytes": 342426,
+      "sha256": "d2d34a75ee8ca305ebe5f6b9a76bbeda995a4afffdad2db8b72326895282d8ad"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/parnas-1976-p2.png",
+      "bytes": 343786,
+      "sha256": "ec4bb8dbd423fac11d6b5431bf1c0b101e74cb7062058167667fd9d5e2cce933"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/parnas-1976-p4.png",
+      "bytes": 365834,
+      "sha256": "6c6835a63744c9c046ba0a9344312099a1fda82d488b45ff55be719f92af99de"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/parnas-1976-p6.png",
+      "bytes": 344742,
+      "sha256": "d29b8fd4c57185b12194a1e42925988170ddeb1366ffbf9c637db0028862fa8c"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/parnas-1976.pdf",
+      "bytes": 3291136,
+      "sha256": "dfb7b59cc7a9eabc63a3952f12f095e13646be2c3ee11b6f9f078c714ad887ef"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/spin-1995-p4.png",
+      "bytes": 321032,
+      "sha256": "bf41ac788904558c0bd0c6ef0e612944f531235231b0476498beb3a4165d8ad1"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/spin-1995-p5.png",
+      "bytes": 341926,
+      "sha256": "f835cd711b46ff28e7b76ed7d2569137be91b731469b1b4826841be7e37e543c"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/spin-1995-p6.png",
+      "bytes": 370905,
+      "sha256": "627e2016d62066317d4cf26db7831e878b0c90445d5a97471a4c256a9103945b"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/spin-1995.pdf",
+      "bytes": 182918,
+      "sha256": "9e1dbd98482c67aef6213349db7838878169b1cad604e40879fb4217703923c6"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/wahbe-1993-p3.png",
+      "bytes": 183132,
+      "sha256": "18269a248e3a98e7ebcff407c31723e7bf2c108b96d2cfed6d930fa7a6c6dce4"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/wahbe-1993-p4.png",
+      "bytes": 177626,
+      "sha256": "c1904d55ce8d5bf6d35de7de75383c1914e7f32dd1a786d425ee14b49c8d7d58"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/wahbe-1993-p5.png",
+      "bytes": 166048,
+      "sha256": "411b24449fd111ba8c9ea1807136b575e6ef8bc2a5f73445a52af8a72f2ebdd9"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/wahbe-1993-p6.png",
+      "bytes": 187677,
+      "sha256": "6831eb836b3f7282195d8bf0fb72ca32e9bbeab5b98a904ba5b4a0d72096d645"
+    },
+    {
+      "path": "tmp/pdfs/campaign-020/wahbe-1993.pdf",
+      "bytes": 1486885,
+      "sha256": "0a90c74469b5f9d91df78c526be289979caafe94be3f8594e54980a340cb367b"
+    }
+  ]
+}

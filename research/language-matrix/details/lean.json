@@ -1,0 +1,435 @@
+{
+  "id": "lean",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Lean 4 reference and library documentation; not a pinned proof/runtime qualification.",
+  "coverage_note": "Granular source review only. Omitted cells remain unknown. Proofs retain explicit assumptions and implementation boundaries; no new comparator or proof execution.",
+  "sources": [
+    {
+      "id": "D2",
+      "title": "Lean reference: arrays",
+      "url": "https://lean-lang.org/doc/reference/latest/Basic-Types/Arrays/",
+      "inspected": "Contiguous runtime arrays, capacity growth and reference-counted copy-on-write updates.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D3",
+      "title": "Lean core library: Vector",
+      "url": "https://lean-lang.org/doc/api/Init/Data/Vector/Basic.html",
+      "inspected": "Vector as Array plus proof that its length equals the type index.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D1",
+      "title": "Linked lists",
+      "url": "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+      "inspected": "List nil/cons nodes, shared tails, prefix-copying updates and uniqueness-based compiled reuse.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Array uses contiguous runtime storage and capacity growth; unique updates may be in-place, shared updates copy while preserving logical value semantics.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "Vector alpha n wraps an Array with a proof of length n; fixed length is type-indexed, not a separate inline-layout guarantee.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "do-notation for consumes ranges such as [0:10], whose upper endpoint is excluded.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Functional definitions bind values lexically; recursive definitions must meet termination requirements or explicit alternative modes.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.conditionals",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "do/Id syntax supports local mutable variables, branches and early returns translated into functional control.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "do notation supplies local iterative control; effects are represented by the selected monad.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data",
+        "F03.pattern_matching",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Structures and inductives define products, alternatives and recursive families with constructor matching.",
+      "sources": [
+        "S16",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "standard_library",
+      "note": "List is nil/cons linked data; updates preserve old shared versions by copying prefixes, with unique-reference reuse as an optimization.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "List access APIs distinguish proved-valid indices, optional results and failure variants; access is linear in position.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "unknown",
+      "note": "Selected List functions have tail-recursive compiled replacements; a general guaranteed bounded-stack contract was not established.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Functions are curried values with lexical parameters; polymorphic and dependent signatures are supported.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol",
+        "F08.lazy_sequence",
+        "F08.stream_fusion"
+      ],
+      "support": "standard_library",
+      "note": "Iterator combinators represent state as values and document fusion/reuse; actual allocation still depends on uniqueness and compilation.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Named/implicit arguments and declared defaults participate in elaboration.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "unknown",
+      "note": "The reviewed class construct declares dictionaries, not an established OO object-state/construction contract.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.type_classes",
+        "F12.default_methods",
+        "F12.behavioral_laws"
+      ],
+      "support": "language",
+      "note": "Classes can contain operations and proof fields; only declared/proved laws are enforced, not every intended property.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "partial",
+      "note": "Instance synthesis uses local scope, priorities and newest-instance tie rules; overlapping alternatives do not imply global uniqueness.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F14.multiple_inheritance"
+      ],
+      "support": "partial",
+      "note": "Structures inherit fields from multiple parents via projections, not OO subtyping or virtual dispatch.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.type_inference",
+        "F17.higher_kinded",
+        "F17.dependent_types"
+      ],
+      "support": "language",
+      "note": "Universe-polymorphic/dependent declarations and class constraints abstract over values and type constructors.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F17.proof_terms",
+        "F17.termination_checking",
+        "F24.formal_verification"
+      ],
+      "support": "language",
+      "note": "Kernel-checked terms establish statements under their axioms; unsafe/partial computation and untrusted statement meaning remain separate.",
+      "sources": [
+        "S1",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Module headers and public/private/expose rules control names and definition visibility; opt-in/version rules matter.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "language",
+      "note": "Pure persistent values preserve logical independence; RC uniqueness can reuse storage without exposing mutation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "tooling",
+      "note": "The runtime uses reference counting and uniqueness reuse; proof-level and compiled allocation behavior differ.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F21.cycle_collection"
+      ],
+      "support": "absent",
+      "note": "The described RC runtime has no general cycle collector; safe pure construction restrictions limit cycles.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.failure_cleanup",
+        "F23.result",
+        "F23.error_propagation"
+      ],
+      "support": "standard_library",
+      "note": "ExceptT and MonadFinally model typed error/cleanup flows; semantics depend on the monad instance.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "withFile is a scoped convenience, but escaping handles can prevent immediate close.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F33.c_abi"
+      ],
+      "support": "tooling",
+      "note": "C interfaces use owned/borrowed RC tokens and initialization rules; ABI stability is explicitly limited.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types",
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "IO separates effectful execution from pure terms; opaque primitives and unsafe code remain trusted boundaries.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures",
+        "F25.cancellation",
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Tasks/promises/channels/locks have explicit pure versus impure cancellation semantics; blocking Task.get affects pool behavior.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await",
+        "F25.coroutines"
+      ],
+      "support": "standard_library",
+      "note": "Std.Async provides suspended async computations and task handles; not automatic structured shutdown.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks"
+      ],
+      "support": "unknown",
+      "note": "race/raceAll do not cancel losers; this source does not establish parent-bounded lifetime guarantees.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros",
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Quoted syntax carries hygiene; manual syntax construction can bypass automatic capture protection.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits"
+      ],
+      "support": "tooling",
+      "note": "Instance synthesis has heartbeat/size controls; these do not bound every build action.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "IO file/stream APIs expose host resources with explicit handle modes and lifetime caveats.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile",
+        "F32.incremental_compilation"
+      ],
+      "support": "tooling",
+      "note": "Lake manifests and traced build DAGs manage dependencies/reuse; full reproducibility needs controlled external inputs.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F31.build_sandbox"
+      ],
+      "support": "partial",
+      "note": "Documented proof-checking sandbox scope must not be generalized to arbitrary Lake build scripts.",
+      "sources": [
+        "S5"
+      ]
+    }
+  ]
+}

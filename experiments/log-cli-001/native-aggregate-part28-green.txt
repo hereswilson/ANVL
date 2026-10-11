@@ -1,0 +1,16 @@
+Command: cargo test --offline --locked -p anvl-native --test aggregate_read
+Observed command exit_code: 0
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.82s
+     Running tests\aggregate_read.rs (target\debug\deps\aggregate_read-563446fb6aa13968.exe)
+
+running 7 tests
+test caller_layout_fuel_is_not_reset_or_hidden ... ok
+test zero_length_array ... ok
+test dynamic_array ... ok
+test branch_carried_array ... ok
+test aggregate_entry_and_mutation_stay_explicitly_unsupported ... ok
+test nested_record ... ok
+test full_group_array ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

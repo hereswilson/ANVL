@@ -1,0 +1,11 @@
+Command: wsl -d Ubuntu --cd /mnt/c/Users/Wilson/dev/repos/AILang python3 -B experiments/log-cli-001/native-memory-part30-receipt-check.py
+Exit: 1 (before receipt guard correction).
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-memory-part30-receipt-check.py", line 20, in <module>
+    aggregate.checked_fixture(fixture, receipt_name=name)
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-aggregate-part28.py", line 35, in checked_fixture
+    manifest = read_json(directory / "fixture.json")
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-arithmetic-part26.py", line 42, in read_json
+    if path.stat().st_size > 512 * 1024:
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-receipt-check-6huyyb6y/execution/fixture.json'
+Meaning: the dangling receipt symlink was not rejected before artifact admission. This is a path-guard regression, not guest execution.

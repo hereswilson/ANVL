@@ -1,0 +1,1 @@
+PASS: both receipt dependency scopes and log/input fingerprints remain current; three canonical-result fault controls rejected per host; edited JSON parses and agent evidence schema passes; historical counts preserved.

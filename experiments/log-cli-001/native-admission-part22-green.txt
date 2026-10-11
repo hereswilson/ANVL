@@ -1,0 +1,12 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+     Running tests\admission.rs (target\debug\deps\admission-cb361061c15b20e0.exe)
+
+running 4 tests
+test source_pointer_width_must_match_the_selected_native_target ... ok
+test native_admission_cannot_reset_an_exhausted_caller_budget ... ok
+test checked_source_is_admitted_without_changing_entry_or_program ... ok
+test verified_legacy_link_does_not_acquire_checked_source_authority ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

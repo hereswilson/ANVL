@@ -1,0 +1,392 @@
+{
+  "id": "csharp",
+  "name": "C#",
+  "version_scope": "Rolling C# specification and tour; .NET Native AOT and CLR documentation inspected 2026-10-03. Baseline is not a claim about every historical compiler.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "C# overview",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/overview",
+      "inspected": "Control flow, namespaces, records/tuples, properties/events, managed-platform and async overview.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "C# statements",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/statements",
+      "inspected": "Statement grammar, definite assignment, iterator blocks and scoped disposal.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Nullable reference types",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/null-safety/nullable-reference-types",
+      "inspected": "Analysis versus runtime enforcement and known initialization pitfalls.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "CLR garbage collection",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals",
+      "inspected": "Managed heap, generations, collection and unmanaged resource distinction.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Native AOT",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/",
+      "inspected": "Dynamic loading/code-generation restrictions, trimming, runtime closure, generic code size and debugging limits.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": ".NET CLI",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/",
+      "inspected": "Build, restore, test, publish, pack, format and watch command surface.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "C# design introduction",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/introduction",
+      "inspected": "Historical goals: component engineering, source portability and managed robustness.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "Named and optional arguments",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments",
+      "inspected": "Named/default syntax and source-order argument evaluation.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Method parameters",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters",
+      "inspected": "Ref/in parameter distinctions and C#13 params collection types.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Static interface members",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interface-implementation/static-virtual-interface-members",
+      "inspected": "Static abstract/virtual members, self-constrained generic math and overflow caveat.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Nullable contract annotations",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/attributes/nullable-analysis",
+      "inspected": "Pre/post null-state annotations and explicit lack of extra implementation checks.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "NuGet source mapping",
+      "url": "https://learn.microsoft.com/en-us/nuget/consume-packages/package-source-mapping",
+      "inspected": "Mapping restore identities to trusted feeds; older tool versions ignore mapping.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "Orleans distributed runtime",
+      "url": "https://learn.microsoft.com/en-us/dotnet/orleans/overview",
+      "inspected": "Virtual actors, cluster/persistence ecosystem and framework scope.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S14",
+      "title": "Class identity and initialization",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes",
+      "inspected": "Reference assignment, access modifiers, constructors/required initializers and single-base/multiple-interface relationships.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "Generics and constraints",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics",
+      "inspected": "Runtime generic type identity, inferred method arguments, checked constraints and collection/interface variance.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S16",
+      "title": "Virtual dispatch versus member hiding",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/polymorphism",
+      "inspected": "Virtual/override dispatch, new member hiding by declared type and sealed overrides.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S17",
+      "title": "String semantics",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/strings/",
+      "inspected": "Immutable string operations, escaping and interpolation/formatting syntax.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed variable bindings, arithmetic and method calls form the imperative core.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "For/while/foreach loops and jump statements have definite-assignment and control-flow rules.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records synthesize equality; tuples group individually typed fields and patterns inspect values. This is not unrestricted algebraic variants.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays and range/collection expressions coexist with generic List, Dictionary, HashSet and Queue libraries; representation costs differ.",
+      "sources": [
+        "S1",
+        "S15"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Immutable strings support escape/interpolation/formatting syntax; byte decoding, regex and grapheme policy are separate library contracts.",
+      "sources": [
+        "S17"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Core int/double and related value types coexist with generic arithmetic interfaces; wider decimal/big-number/vector APIs require library-specific semantics.",
+      "sources": [
+        "S1",
+        "S10"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Delegates and lambda-oriented programming are part of the language surface.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Iterator blocks provide yield; library/query semantics need consumer-specific checks.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Named/optional/params arguments; evaluation follows source argument order, not parameter order.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes have shared reference identity, access-controlled members, constructors and required/init properties; structs offer value semantics.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods allow overloads; properties have accessors and events notify subscribers. These are distinct member contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces define implemented member contracts; where constraints bound generic operations, including static abstract operators.",
+      "sources": [
+        "S1",
+        "S15",
+        "S10"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Virtual calls choose the runtime receiver's override; member hiding with new instead follows the declared reference type.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "A class has one base class and may implement several interfaces; virtual overrides and sealed control specialization.",
+      "sources": [
+        "S14",
+        "S16"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic types/methods retain runtime type identity; method arguments can be inferred and constraints/variance govern permitted reuse.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nullable flow analysis is not external-value validation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Self-constrained static interface members express generic operators; not full associated/GADT/dependent-type machinery.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Namespaces organize declarations; package identities are separate.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Scoped/ref rules constrain selected escapes, not general ownership of every object.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "using/finally establishes scoped disposal on ordinary and exceptional exits; it is distinct from GC.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Managed object graphs use CLR GC; retained references still consume memory.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Unsafe and fixed statements exist; freestanding/ABI safety is not implied.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "throw/try/catch propagates or handles exceptions; finally participates in completion and may change the pending outcome.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Nullable pre/postcondition attributes inform static warnings; they do not prove implementations or restrict all effects/authority.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Async support is available; cancellation and structured lifetime need library contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Lock statements provide synchronization; actor/distributed semantics are separate.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Orleans supplies distributed activation/fault-tolerance services as a framework; not automatic language-wide durability or upgrade safety.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Constant evaluation is compile-time work; general hygienic macros are not established by the reviewed language surface.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Runtime reflection/code generation can support dynamic adapters, but NativeAOT restricts loading/generation and requires retained metadata.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Framework namespaces provide application facilities; complete database/crypto behavior not audited.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "NuGet restore/package workflow and source mapping; tool version and feed policy are security-relevant.",
+      "sources": [
+        "S12",
+        "S6"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Unified CLI exposes restore/build/test/publish/pack/format; supply-chain qualification is separate.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Managed and Native AOT profiles have different compatibility and artifact costs.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "API semantic/null-state annotations expose machine-checkable intent; agent-safe edits and repair success require measurements.",
+      "sources": [
+        "S11",
+        "S6"
+      ]
+    }
+  },
+  "review": {
+    "design": "C# combines component-oriented objects, generic/functional conveniences and managed robustness. Historical design goals emphasize familiar syntax and portability, not a promise to replace C for every size-sensitive target [S7]. [S7]",
+    "implementation": "CLR collection reclaims managed memory [S4]; Native AOT changes the deployment contract rather than removing all runtime machinery [S5]. The CLI gives ordinary build/test/package entry points [S6]. This pass did not run Roslyn or audit collector code. [S4,S5,S6]",
+    "strengths": "Typed APIs, familiar control flow and integrated lifecycle tools offer a coherent application-development baseline. Scoped disposal and nullable diagnostics make important obligations visible. [S1,S2,S3,S6]",
+    "tradeoffs": "Nullability warnings have analysis gaps; GC does not release arbitrary external resources at a chosen time. Dynamic reflection/loading and generic specialization can complicate AOT compatibility or size. [S3,S4,S5]",
+    "boundary": "An array of non-nullable references can initially contain null without the expected warning [S3]. A trim/AOT-incompatible plugin cannot be treated as equivalent to a dynamic managed build [S5]. [S3,S5]",
+    "alternatives": "Compare explicit Option plus checked decoders with nullable flow; compare Result plus a completion record with finally-based disposal; compare library-generated binding with runtime reflection.",
+    "anvl_action": "B2/B4/B6/B7 retain explicit boundary validation and compare disposal diagnostics; B8/B9 reuse unified workflow lessons; B10 measures deployment profiles. Do not import classes, GC or reflection merely for parity.",
+    "experiment": "Unrun: use malformed/null inputs, two resources and simultaneous body/cleanup failures, then a reflection-dependent plugin under two deployment profiles. Freeze literal value/error/release histories; any accepted malformed value, lost primary failure or missing functionality falsifies equivalence before size/startup measurements.",
+    "ai_native": "Hypothesis: typed symbols, version-bound diagnostics and a consistent CLI reduce repair effort. F34 is partial for these semantic hooks; an AI advantage remains unestablished until independently scored change tasks demonstrate safe outcomes. Annotations and generated code never confer authority. [S11,S6]",
+    "open_questions": "Pinned compiler/framework and workload choices remain necessary for native/GC/cancellation performance; NuGet source mapping can be ignored by older tools. No AI productivity or runtime benchmark is claimed."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

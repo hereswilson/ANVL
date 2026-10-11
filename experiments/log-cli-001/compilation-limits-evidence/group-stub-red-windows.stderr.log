@@ -1,0 +1,7 @@
+
+thread 'grouping_inserts_into_actual_4096_row_storage_w32' (34508) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:99:5:
+assertion `left == right` failed
+  left: [Unsigned { width: W8, value: 9 }, Unsigned { width: Pointer32, value: 0 }]
+ right: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 1 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

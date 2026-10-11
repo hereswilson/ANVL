@@ -1,0 +1,200 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "017",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-DATA-INDEPENDENCE",
+      "RI-INCREMENTAL-VIEWS",
+      "RI-TEMPORAL-DATA",
+      "RI-QUERY-BY-EXAMPLE"
+    ],
+    "clarified_source_ids": [
+      "RI-S38",
+      "RI-S40",
+      "RI-S41",
+      "RI-S42"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only. Existing owners, original scoped idea fields and dispositions retained. No compiler, schema, dependency or authority changes; no new execution claim.",
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-017.json",
+    "sha256": "373564e65a4014bbfd479b691dd007d829cac7c5191e4b1ddd50cc14867b95f3",
+    "owner_before_sha256": "1db9c4d420d04f68cf88f7e45043ceb8c02351e74439bb2bb2964ac1d60db736"
+  },
+  "sources": [
+    {
+      "id": "RI-S38",
+      "url": "https://people.csail.mit.edu/tdanford/6830papers/codd-relational-model.pdf",
+      "local_temporary": "tmp/pdfs/campaign-017/codd-1970.pdf",
+      "sha256": "8ec387f1502301e3ee68570c97380602c3048e956bce89a582223c46fcff16d4",
+      "pages": 11,
+      "visual_pages": [
+        1,
+        2,
+        3
+      ],
+      "inspected": "Selected original1970 sections1.1-1.3; IBM publication metadata/abstract cross-check, not complete paper."
+    },
+    {
+      "id": "RI-S40",
+      "url": "https://sigmodrecord.org/?download_id=11261&smd_process_download=1",
+      "local_temporary": "tmp/pdfs/campaign-017/blakeley-1986.pdf",
+      "sha256": "a4c1fddd9082111ca7835d4834bfd388af96b4971dc7141413b17984d92722fa",
+      "pages": 11,
+      "visual_pages": [
+        6,
+        7,
+        10
+      ],
+      "inspected": "Selected original1986 introduction,scope/notation,irrelevance,delta prerequisites,projection deletion and conclusion; publisher archive. Not full algorithm/proof review."
+    },
+    {
+      "id": "RI-S41",
+      "url": "https://www2.cs.arizona.edu/~rts/pubs/PODS84.pdf",
+      "local_temporary": "tmp/pdfs/campaign-017/snodgrass-1984.pdf",
+      "sha256": "89b7629339cbcda163f05057dbae152eccaa0cc1b68eb56bccf0064b51a40c1d",
+      "pages": 10,
+      "visual_pages": [
+        3,
+        7
+      ],
+      "inspected": "Selected original1984 introduction,historical model,query/default and status sections; author bibliography confirms PODS1984 pp204-213."
+    },
+    {
+      "id": "RI-S41-related-extension",
+      "url": "https://www2.cs.arizona.edu/~rts/pubs/TODS87.pdf",
+      "local_temporary": "tmp/pdfs/campaign-017/snodgrass-1987.pdf",
+      "sha256": "3d34eb376a6025e3bb89b16dc811435485d0e3344ac4b1f332fcccfb0e957d23",
+      "pages": 52,
+      "visual_pages": [
+        4,
+        5,
+        6,
+        8
+      ],
+      "inspected": "Separately named1987 TODS extension: sections2.2-2.4 and selected3,printed250-252,254. No full52-page semantics/proof audit."
+    },
+    {
+      "id": "RI-S42",
+      "url": "https://www.sigmod.org/publications/dblp/db/conf/vldb/Zloof75.html",
+      "inspected": "Original1975 publisher bibliography and abstract; prior015 IBM abstract review preserved in source history. Full24-page original remains inaccessible through inspected routes.",
+      "visual_pages": []
+    },
+    {
+      "id": "contemporary-grid-criteria",
+      "url": "https://support.microsoft.com/en-us/access/examples-of-query-criteria",
+      "inspected": "Current official Access365/2024/2021/2019/2016 page,criteria introduction and field-type examples; selected sections only.",
+      "visual_pages": []
+    },
+    {
+      "id": "contemporary-grid-filter",
+      "url": "https://support.microsoft.com/en-us/access/apply-a-filter-to-view-select-records-in-an-access-database",
+      "inspected": "Current official Access page advanced-filter instructions,shared criteria across alternative rows; selected sections only.",
+      "visual_pages": []
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 4,
+    "new_source_ids": 0,
+    "related_or_challenge_documents": 3,
+    "metadata_crosschecks": [
+      "https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks",
+      "https://sigmodrecord.org/1986/06/13/efficiently-updating-materialized-views/",
+      "https://www2.cs.arizona.edu/~rts/publications.html",
+      "https://experts.arizona.edu/en/publications/the-temporal-query-language-tquel/"
+    ],
+    "failed_or_limited": [
+      "Codd DOI and TQuel1984 DOI route failures were replaced with public original-paper mirrors/author copies.",
+      "QBE1975 title/PDF searches found publisher/IBM records,bibliographies and later papers,not full original. SIGMOD's CD instructions do not expose a downloadable original; no auth/paywall workaround.",
+      "1987 web screenshot result did not expose usable images; fourth public PDF downloaded and four selected pages visually verified locally."
+    ],
+    "followup": "For exact1975 QBE grammar or superiority claims obtain the full original and inspect a bounded runnable authoring candidate at the existing later gate; no unsupported absence or usability claim."
+  },
+  "concrete_lessons": "Four campaign_review fields contain scoped findings,contrary cases,alternatives,independent oracles and falsifiers. Key corrections distinguish abstraction from DBMS implementation,incremental maintenance from an unconditional speedup,1984 from1987 temporal semantics,and query grids from program induction.",
+  "consumer_inspection": [
+    {
+      "path": "tasks/M1E-003.json",
+      "scope": "Read full task: current snapshot queries,complete validation and explicit non-goals exclude persistent incremental DB/multi-document crash transactions."
+    },
+    {
+      "path": "experiments/semantic-transaction-001/controlled-comparisons.json",
+      "scope": "Read all five comparison objects; invalidation,persistent_snapshots,example_and_structure,explicit_ambiguity supply existing receiving gates."
+    },
+    {
+      "path": "experiments/semantic-transaction-001/results.json",
+      "scope": "Read selected architecture,controlled_results and not_promoted; full bounded recomputation retained. Stored results are not fresh runs."
+    },
+    {
+      "path": "spec/decisions/0010-staged-proof-application-portfolio.md",
+      "scope": "Read full decision; M7 proof database waits for prerequisites and correctness/security/resources before performance."
+    },
+    {
+      "path": "crates/anvl-semantic/src/lib.rs",
+      "scope": "Selected NodeSpec builders and SemanticNode accessors,not a full library audit: encapsulated typed observations do not establish arbitrary-layout equivalence."
+    },
+    {
+      "path": "crates/anvl-service/src/lib.rs",
+      "scope": "Selected complete query dispatch body: bounded parse/analyze/slice/explain/hole/cost requests over snapshots. No relational optimizer claim."
+    },
+    {
+      "path": "crates/anvl-service/tests/protocol_service.rs",
+      "scope": "Read m1e_003_queries_are_bounded_deterministic_and_read_only body,including snapshot unchanged checks; not rerun or proof of full layout independence."
+    }
+  ],
+  "handoff": "Reuse M1E-003 controlled comparisons and RX-INCREMENTAL-SEMANTIC-TRUTH when triggered; M7/RX-VERSIONED-DATA-RUNTIME and ADOPT0 later. Do not create another query language,cache,history store or harness by research-only adoption.",
+  "preservation": {
+    "dispositions": 51,
+    "experiments": 13,
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "original_scoped_fields": true,
+      "dispositions": true
+    },
+    "hashes": {
+      "experiments/process-018/comparative-research-baseline-017.json": "373564e65a4014bbfd479b691dd007d829cac7c5191e4b1ddd50cc14867b95f3",
+      "crates/anvl-service/tests/protocol_service.rs": "afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a",
+      "tasks/M1E-003.json": "441cc6da5014e9f631326aa70db66b7fe42bcf644e083aa3f24303cb4e0d47de",
+      "spec/decisions/0010-staged-proof-application-portfolio.md": "9ae6c13a39c1083cabac6a3cc6685c714a64686b46ea23a567618b9585ddc0e1",
+      "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "crates/anvl-semantic/src/lib.rs": "a594d6b1441ffb2c49a4fb061f81fe42687018d982f00a8532b0bbaeaef202b9",
+      "research/recovered-ideas-portfolio-2026.json": "1825c4aba69419a9df1d889302c256a2470dbca58a0eff44f225f1c6633f16a7",
+      "experiments/semantic-transaction-001/results.json": "04d5f5dfc0f4c3fabdce1dd92ef27cf49130fd9883a343cc7ab2a7f7b3eb1e79",
+      "experiments/semantic-transaction-001/controlled-comparisons.json": "e66c504f55e943bb678b1a84f0b8688d5746fdfb73389656e4189f0a91f4ac03"
+    },
+    "unchanged_sources": 49,
+    "status": "pass",
+    "source_order": 53,
+    "outside_ideas": 47,
+    "disciplines": 10,
+    "finished_utc": "2026-10-03 22:48:54 UTC"
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary/source-to-consumer review only; four candidate comparison protocols are proposals,not executions."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 22:41:13 UTC",
+    "author_finished_utc": "2026-10-03 22:48:54 UTC",
+    "author_elapsed_seconds": 461,
+    "limitation": "Includes source latency,visual inspection,consumer reading,writing and preservation; excludes receipt finalization and peer review. No model-token or dollar attribution available."
+  },
+  "workflow_repairs": [
+    "Two pre-write patch attempts failed without mutation because existing JSON mixes compact/multiline objects; third used exact original object text. No source or review credit from retries.",
+    "One diagnostic printing call assumed baseline owners was an array; corrected read-only display,baseline unchanged."
+  ],
+  "scratch_policy": "After independent review remove exactly four downloaded PDFs and12 selected-page PNGs from tmp/pdfs/campaign-017; retain URLs/hashes,not full copyrighted texts.",
+  "claim_boundary": "Four documentary idea reviews and four source clarifications; original1975 access gap visible. No new ANVL feature or runtime test result."
+}

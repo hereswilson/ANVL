@@ -1,0 +1,381 @@
+{
+  "id": "rust",
+  "name": "Rust",
+  "version_scope": "Rolling stable Reference and std page identified 1.99.0; earlier executed Rust 1.96.0 probes inherited, not conflated.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Closure types",
+      "url": "https://doc.rust-lang.org/reference/types/closure.html",
+      "inspected": "Capture precision, call traits, async capture and drop interactions.",
+      "limits": "Selected language rules."
+    },
+    {
+      "id": "S2",
+      "title": "Traits",
+      "url": "https://doc.rust-lang.org/reference/items/traits.html",
+      "inspected": "Associated items, supertraits and dyn-compatibility restrictions.",
+      "limits": "Not behavioral-law verification."
+    },
+    {
+      "id": "S3",
+      "title": "Generics",
+      "url": "https://doc.rust-lang.org/reference/items/generics.html",
+      "inspected": "Type/lifetime/const parameters and restrictions.",
+      "limits": "No compile-size benchmark."
+    },
+    {
+      "id": "S4",
+      "title": "Standard library tour",
+      "url": "https://doc.rust-lang.org/std/index.html",
+      "inspected": "Collections, text, I/O, threads, synchronization and initialization limits.",
+      "limits": "Library availability not all application packages."
+    },
+    {
+      "id": "S5",
+      "title": "FFI",
+      "url": "https://doc.rust-lang.org/nomicon/ffi.html",
+      "inspected": "Callbacks, retained pointers, layout and unwinding obligations.",
+      "limits": "Unsafe boundary remains trusted."
+    },
+    {
+      "id": "S6",
+      "title": "Reference cycles",
+      "url": "https://doc.rust-lang.org/book/ch15-06-reference-cycles.html",
+      "inspected": "Strong-cycle leak and Weak alternative.",
+      "limits": "Memory safety not leak freedom."
+    },
+    {
+      "id": "S7",
+      "title": "Incremental compiler queries",
+      "url": "https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html",
+      "inspected": "Red-green invalidation and stable identity design.",
+      "limits": "Not a complete rustc audit."
+    },
+    {
+      "id": "S8",
+      "title": "Destructors",
+      "url": "https://doc.rust-lang.org/reference/destructors.html",
+      "inspected": "Drop scopes, partial initialization and non-guaranteed destruction.",
+      "limits": "Not resource rollback."
+    },
+    {
+      "id": "S9",
+      "title": "Modules",
+      "url": "https://doc.rust-lang.org/reference/items/modules.html",
+      "inspected": "Module declarations and source organization.",
+      "limits": "Package management separate."
+    },
+    {
+      "id": "S10",
+      "title": "Loop expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/loop-expr.html",
+      "inspected": "Loop/while/for and break semantics.",
+      "limits": "Not general generator implementation."
+    },
+    {
+      "id": "S11",
+      "title": "Cargo guide",
+      "url": "https://doc.rust-lang.org/cargo/guide/index.html",
+      "inspected": "Dependency/publishing/workspace guide routes.",
+      "limits": "No dependency-security audit."
+    },
+    {
+      "id": "S12",
+      "title": "Inherited Rust screening",
+      "url": "../../languages/rust.md",
+      "inspected": "Earlier callable, abstraction, memory, boundary and tooling probes.",
+      "limits": "Dated scoped executions, not rerun."
+    },
+    {
+      "id": "S13",
+      "title": "Procedural macros",
+      "url": "https://doc.rust-lang.org/reference/procedural-macros.html",
+      "inspected": "Token-stream interfaces, hygiene and compiler-equivalent file/resource authority.",
+      "limits": "Not a sandbox; compile-time termination not guaranteed."
+    },
+    {
+      "id": "S14",
+      "title": "Cargo build scripts",
+      "url": "https://doc.rust-lang.org/cargo/reference/build-scripts.html",
+      "inspected": "Generated outputs, rerun-if-changed/env, mtime invalidation and native links.",
+      "limits": "A declared dependency set is not automatically complete."
+    },
+    {
+      "id": "S15",
+      "title": "Patterns",
+      "url": "https://doc.rust-lang.org/reference/patterns.html",
+      "inspected": "Destructuring, refutability, binding modes and move/reference interactions.",
+      "limits": "Targeted rules, not an exhaustiveness algorithm proof."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, arithmetic, branching and functions illustrated.",
+      "sources": [
+        "S1",
+        "S10"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "loop/while/for, break and continue.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Structs/enums/tuples and binding-aware patterns.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Arrays/slices, Vec, maps and sets.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "UTF-8 text/bytes/formatting; regex requires separate library.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed scalars and architecture intrinsics; big/decimal external.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Closures with explicit call-trait and capture rules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "library",
+      "note": "Lazy iterator abstraction; generator syntax not inferred.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Foreign C variadics; named/default ordinary calls unestablished.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Module/type encapsulation and composition.",
+      "sources": [
+        "S9",
+        "S12"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Trait/inherent methods; no general property syntax established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Traits and constrained generic APIs.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "dyn-compatible traits; plugins need ABI/lifetime contract.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Supertraits/default methods, not class inheritance.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Type/lifetime/const generics and bounded inference.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Option and enum patterns; structural subtyping unestablished.",
+      "sources": [
+        "S4",
+        "S12"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Associated types/const generics; full dependent types unestablished.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules and source abstraction boundaries.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Ownership/borrows govern captures and scoped views.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Drop scopes; abort/forget prevent universal cleanup guarantee.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Rc/Arc/Weak shared ownership; strong cycles can leak.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Unsafe FFI/layout/atomics; freestanding target requires qualification.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F23": {
+      "support": "library",
+      "note": "Option/Result and error APIs; panic differs from recovery.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Safety/trait obligations; general effects/authority not established.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Async capture/Future; executor and cancellation policies separate.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Threads, channels, locks and atomics.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before using this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Declarative/procedural macros; compile-time host authority remains.",
+      "sources": [
+        "S13",
+        "S14"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Any/metadata facilities, not complete runtime reflection.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Files/network/process/time; database/crypto not full std suite.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Cargo dependency/publishing/workspace workflows.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Compiler queries and Cargo workflow; full debugger/REPL unreviewed.",
+      "sources": [
+        "S7",
+        "S11"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/host boundaries; target support remains platform-scoped.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Structured compiler facts can support tools; secure AI workflow unproved.",
+      "sources": [
+        "S7",
+        "S12"
+      ]
+    }
+  },
+  "review": {
+    "design": "Ownership, trait-constrained abstraction and explicit error values divide correctness obligations between language and libraries [S1,S2,S4]. ANVL bootstrap choice does not transfer Rust guarantees to ANVL.",
+    "implementation": "Red-green queries reuse unchanged compiler facts with stable identities [S7]. Rustc's dependency DAG is not automatically a solution to ANVL recursive analysis; prior experiments remain inherited [S12].",
+    "strengths": "Capture/call traits, generic boundaries and library containers expose useful semantic structure with controlled access [S1,S2,S3,S4].",
+    "tradeoffs": "Dyn compatibility and capture precision add API constraints; specialized code/build costs, unsafe dependencies and retained cycles remain separate concerns [S2,S3,S5,S6].",
+    "boundary": "Worked case: a move closure can still implement Fn when its body only reads captures; FnOnce is permission to consume, not an exactly-once invocation guarantee [S1]. A two-Rc strong cycle can retain memory while remaining memory-safe [S6]. A procedural macro can read files with compiler authority; memory-safe Rust source does not make its build hermetic. Missing build-script input declarations can leave stale generated output [S13,S14].",
+    "alternatives": "Compare ANVL scoped explicit-state callbacks with escaping captures; compare worklist analysis with demand queries and copied codecs with foreign borrowed views [S12].",
+    "anvl_action": "B3/B4/B5/B6 own callable/type/resource lessons; B7 owns native boundaries; B8/B9 own semantic identity and reproducibility. F07/F12/F19/F20/F22/F34 changes require their existing consumer gates [S12].",
+    "experiment": "Reuse dated Rust 1.96 witnesses without recounting them. Next B3/B5 consumer compares semantic equivalence, rejected misuse, retained bytes, repair effort and runtime; B8 uses fresh-snapshot and stale-query negatives [S12].",
+    "ai_native": "Precise machine-accessible obligations and invalidation are promising inputs, not evidence of model productivity. P02/P09 must measure secure verified task outcomes with independent review [S7,S12]. B8 must distinguish compiler-checked edits from build-script/macro execution, and include declared build inputs in context identity [S13,S14].",
+    "open_questions": "Documentation covers the scoped type, memory, library, staging and build boundaries. Cross-model repair success, complete debugger support and durable recovery remain consumer-specific questions; no additional Rust execution occurred [S12,S13,S14,S15]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,0 +1,212 @@
+Independent operator model verified: 18 fixed cases and 5886 primitive combinations.
+{
+  "schema": "anvl-independent-operator-results/1",
+  "operator_registry_hash": "sha256:6ded788114185201967c75e11324bf48dbefadc3a82212e2b41309c8110723cc",
+  "primitive_matrix": {
+    "combinations": 5886,
+    "accepted": 449,
+    "rejected": 5437
+  },
+  "results": [
+    {
+      "id": "logical-and",
+      "outcome": "ok",
+      "result": "bool",
+      "diagnostic": null,
+      "evaluation": "left_to_right_short_circuit",
+      "failures": [],
+      "const_eligible": true
+    },
+    {
+      "id": "checked-add",
+      "outcome": "ok",
+      "result": "i8",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "integer_result_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "shift",
+      "outcome": "ok",
+      "result": "i16",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "unary-negation",
+      "outcome": "ok",
+      "result": "f32",
+      "diagnostic": null,
+      "evaluation": "strict",
+      "failures": [],
+      "const_eligible": true
+    },
+    {
+      "id": "nested-equality",
+      "outcome": "ok",
+      "result": "bool",
+      "diagnostic": null,
+      "evaluation": "left_to_right_structural_early_exit",
+      "failures": [],
+      "const_eligible": true
+    },
+    {
+      "id": "function-equality",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "numeric-conversion",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3003",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "unsupported-family",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "unknown-symbol",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "box-equality",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-signed-count",
+      "outcome": "ok",
+      "result": "i16",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "shift-wide-unsigned-count",
+      "outcome": "ok",
+      "result": "u8",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "right-shift-mixed-signedness",
+      "outcome": "ok",
+      "result": "i8",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "right-shift-wide-signed-count",
+      "outcome": "ok",
+      "result": "usize",
+      "diagnostic": null,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "const_eligible": true
+    },
+    {
+      "id": "shift-float-count",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-bool-count",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-text-count",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    },
+    {
+      "id": "shift-float-left",
+      "outcome": "error",
+      "result": null,
+      "diagnostic": "T3040",
+      "evaluation": null,
+      "failures": [],
+      "const_eligible": null
+    }
+  ]
+}
+PASS valid exit=0
+PASS stale-fixture exit=1
+PASS stale-expected exit=1
+PASS old-matrix exit=1
+PASS wrong-left-result exit=1
+PASS wrong-diagnostic exit=1
+PASS missing-failure exit=1
+Operator controls passed: one valid current run and six isolated freshness/output corruptions rejected.
+
+running 9 tests
+test direct_operator_metadata_matches_each_semantic_class ... ok
+test structural_equality_is_recursive_and_nominally_governed ... ok
+test every_generated_primitive_row_has_exact_result_and_metadata ... ok
+test deep_equality_and_long_chains_fail_closed_under_type_limits ... ok
+test source_operator_failures_are_primary_and_cascade_suppressed ... ok
+test source_nominal_equality_uses_all_stored_fields ... ok
+test operator_results_are_permutation_and_parentheses_stable ... ok
+test source_operators_fold_with_context_suffixes_and_precedence ... ok
+test generated_primitive_rejections_have_stable_diagnostic_precedence ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Compiling anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.90s
+     Running tests/operator_typing.rs (target/debug/deps/operator_typing-385228a933dcd48c)
+Operator replay passed on ubuntu_wsl; 141 scoped inputs unchanged.

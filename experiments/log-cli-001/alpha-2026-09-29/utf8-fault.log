@@ -1,0 +1,24 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+test utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes ... FAILED
+
+failures:
+
+---- utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes stdout ----
+
+thread 'utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes' (3064) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:165:17:
+assertion `left == right` failed: W32: [237, 160, 128] at 0
+  left: Some(Return(Bool(true)))
+ right: Some(Return(Bool(false)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 7.53s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test log003_kernel`

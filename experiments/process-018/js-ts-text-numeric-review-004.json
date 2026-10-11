@@ -1,0 +1,457 @@
+{
+  "checkpoint": "004",
+  "packet": "javascript-typescript-F05-F06",
+  "status": "frozen_for_cross_review",
+  "author": "campaign_js_ts_text_numeric",
+  "reviewer": "campaign_rust_go_text_numeric; four note corrections applied, final independent readback pending",
+  "scope": {
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "question_owner_sha256": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+    "families": [
+      "F05",
+      "F06"
+    ],
+    "questions_per_language": 30,
+    "total_cells": 60,
+    "review_includes_inherited": true,
+    "fresh_question_ids_per_language": [
+      "F05.byte_string",
+      "F05.unicode_text",
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.saturating_arithmetic",
+      "F06.big_integer",
+      "F06.binary_float",
+      "F06.decimal",
+      "F06.rational",
+      "F06.complex",
+      "F06.simd",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "method": "Read matrix README/method, taxonomy, current owner files, comparative-research campaign and relevant checkpoint-003 packet. Shared runtime chapters were researched once; TS-specific checker, target, library and host distinctions were adjudicated separately. Availability is not adoption, runtime qualification or whole-language completion.",
+    "write_owners": [
+      "research/language-matrix/details/javascript.json",
+      "research/language-matrix/details/typescript.json",
+      "experiments/process-018/js-ts-text-numeric-review-004.json"
+    ],
+    "outside_scope": "No broad records, generated views, shared prose/ledgers, prior receipts, code, tests, authority or current decisions changed."
+  },
+  "timing": {
+    "started_utc": "2026-10-03 15:40:35 UTC",
+    "frozen_utc": "2026-10-03 15:52:52 UTC",
+    "elapsed_seconds": 737,
+    "elapsed_definition": "Actual wall-clock documentary research, authoring and bounded structural checks to the author freeze decision; excludes subsequent receipt serialization/hash handoff and independent review. Not CPU time, per-question effort or a forecast.",
+    "validation_time_seconds": null,
+    "tokens": null,
+    "monetary_cost": null,
+    "cost_limit": "No installation, language/runtime/probe execution, benchmark, full generator/check suite, commit or push. Tool billing and token cost unavailable; source bodies/sections, not invented page counts, are recorded."
+  },
+  "totals": {
+    "reviewed_cells": 60,
+    "inherited_reviewed": 11,
+    "inherited_support_unchanged": 9,
+    "inherited_support_corrected": 2,
+    "new_classifications": 47,
+    "new_investigated_unknowns": 2,
+    "classified_after": 58,
+    "unknown_after": 2,
+    "absent_claims_added": 0,
+    "support_counts_both_languages": {
+      "standard_library": 26,
+      "language": 10,
+      "partial": 10,
+      "platform_api": 4,
+      "third_party": 8,
+      "unknown": 2
+    },
+    "source_additions": {
+      "logical_source_scopes": 25,
+      "javascript_entries": 23,
+      "typescript_entries": 25
+    },
+    "note": "Partial is classified with its stated unresolved contract, not full satisfaction. Counts are evidence accounting, not feature scores."
+  },
+  "adjudication": {
+    "inherited_ids": {
+      "javascript": [
+        "F05.unicode_text",
+        "F05.text_slicing",
+        "F05.scalar_iteration",
+        "F05.regex",
+        "F06.big_integer",
+        "F06.binary_float"
+      ],
+      "typescript": [
+        "F05.unicode_text",
+        "F05.text_slicing",
+        "F05.regex",
+        "F06.big_integer",
+        "F06.binary_float"
+      ]
+    },
+    "inherited_corrections": [
+      {
+        "languages": [
+          "javascript",
+          "typescript"
+        ],
+        "id": "F05.text_slicing",
+        "before": "language",
+        "after": "standard_library",
+        "reason": "UTF-16 storage is a language representation, but slice/substring are standard-library methods with distinct clamping/endpoint rules."
+      }
+    ],
+    "inherited_unchanged": "All other inherited availability labels retained after fresh inspection; their notes now separate lone surrogates, UTF-16 offsets, regex engine complexity and Number/BigInt runtime behavior.",
+    "new_by_language": {
+      "javascript": {
+        "new_cells": 24,
+        "new_classified": 23,
+        "new_unknown": 1
+      },
+      "typescript": {
+        "new_cells": 25,
+        "new_classified": 24,
+        "new_unknown": 1
+      }
+    },
+    "unknown_ids_both_languages": [
+      "F06.checked_arithmetic"
+    ],
+    "partial_ids_both_languages": [
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.locale_collation",
+      "F06.saturating_arithmetic",
+      "F06.simd"
+    ],
+    "layer_rule": "No spec-internal mathematical type, erased annotation, lib declaration, manifest name, import or unchecked example was counted as a new source-language runtime capability. Provider behavior rests on actual maintainer API documentation/source, with manifests used only for package/version/declaration boundaries."
+  },
+  "source_walk": [
+    {
+      "scope": "Fixed ECMAScript 2025 core",
+      "javascript": [
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47"
+      ],
+      "typescript": [
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59"
+      ],
+      "sections": "Language values/String/Number/BigInt operations; string normalize/slicing/search/split/iterator and RegExpExec/BuiltinExec; Number parsing/formatting/safe-integer predicates; numeric conversions/ToUint8Clamp; typed-array element table and Array.join; DataView bounds/coercion/endian operations; template substitution order. Detailed section scopes are retained in each appended owner source object.",
+      "limits": "2025 normative edition, not the inherited rolling draft displayed 2027. Mathematical/internal specification values are not extra language primitives; no runtime or allocation bound inferred."
+    },
+    {
+      "scope": "Fixed ECMA-402 2025",
+      "javascript": [
+        "D48"
+      ],
+      "typescript": [
+        "D60"
+      ],
+      "sections": "Collator comparison/locale data; Segmenter constructor/granularity/locales and FindBoundary.",
+      "limits": "Implementation-dependent locale and segmentation data; no host Unicode/ICU version pinned."
+    },
+    {
+      "scope": "Node host codecs",
+      "javascript": [
+        "D49",
+        "D50"
+      ],
+      "typescript": [
+        "D61",
+        "D62"
+      ],
+      "sections": "Versioned v24.10.0 util TextDecoder supported-encoding/ICU tables, fatal/BOM/stream policy and TextEncoder UTF-8; v24 Buffer character encodings, malformed/truncation and base64/base64url/hex rules.",
+      "limits": "Pinned v24.10.0 Buffer URL could not be retrieved; fallback latest-v24.x page displayed v24.21.0. These two source scopes are not merged into a fictitious installed release."
+    },
+    {
+      "scope": "Decimal provider",
+      "javascript": [
+        "D51",
+        "D52"
+      ],
+      "typescript": [
+        "D63",
+        "D64"
+      ],
+      "sections": "decimal.js constructor/arithmetic, precision/rounding/exponent limits, validated set and clone; upstream manifest 10.6.0/exports/bundled typings.",
+      "limits": "Moving maintainer docs and manifest snapshot, not pinned registry artifact or tested compiler/runtime."
+    },
+    {
+      "scope": "Rational provider",
+      "javascript": [
+        "D53",
+        "D54"
+      ],
+      "typescript": [
+        "D65",
+        "D66"
+      ],
+      "sections": "Fraction.js README BigInt rational representation, parsing, operations/errors and non-rational operation restrictions; upstream manifest 5.3.4/declarations.",
+      "limits": "Exact representation does not repair Number input rounding; intermediate growth unbounded by this review."
+    },
+    {
+      "scope": "Complex provider",
+      "javascript": [
+        "D55",
+        "D56"
+      ],
+      "typescript": [
+        "D67",
+        "D68"
+      ],
+      "sections": "Complex.js README Number components and arithmetic/transcendental methods; upstream manifest 2.4.3/declarations.",
+      "limits": "Availability only; comprehensive error/branch-cut guarantee unqualified."
+    },
+    {
+      "scope": "Statistics provider",
+      "javascript": [
+        "D57",
+        "D58"
+      ],
+      "typescript": [
+        "D69",
+        "D70"
+      ],
+      "sections": "Official D3 mean/variance/deviation/quantile conventions and complete v3.2.4 mean function; existing JS D31 / TS D43 manifest scope reused.",
+      "limits": "Mean implementation demonstrates ordinary Number accumulation and callback effects. Attempts to retrieve tagged and main variance source failed; Welford/sample claims remain documented, not implementation-verified. No precision bound or installed dependency lock."
+    },
+    {
+      "scope": "Regex implementation counterexample",
+      "javascript": [
+        "D59"
+      ],
+      "typescript": [
+        "D71"
+      ],
+      "sections": "V8 2021-01-11 non-backtracking-engine article: backtracking counterexample, v8.8 experimental flags, excluded constructs.",
+      "limits": "Historical evidence of mechanism/risk, not today's selected engine, default or linear-time guarantee. No stress execution."
+    },
+    {
+      "scope": "SIMD boundary and host route",
+      "javascript": [
+        "D60",
+        "D61",
+        "D62"
+      ],
+      "typescript": [
+        "D72",
+        "D73",
+        "D74"
+      ],
+      "sections": "Archived JS SIMD proposal withdrawal; WebAssembly TAG explainer on 128-bit values and JS scalar/memory boundary; V8 feature article updated 2022-11-06 with feature detection/fallback binaries/toolchain.",
+      "limits": "Failed initial proposal URL/raw retrieval was replaced by the repository page. Historical host support not current engine/CPU coverage; no speed inferred."
+    },
+    {
+      "scope": "TypeScript-specific checker and emission",
+      "javascript": [],
+      "typescript": [
+        "D75",
+        "D76"
+      ],
+      "sections": "Official Everyday Types primitive/any/bigint sections; TS 3.2 BigInt introduction and downlevel caveat. Existing D12 downlevelIteration and D39 lib pages re-read; D15 target scope reused from the inherited source record.",
+      "limits": "Historical ESNext requirement is not a current compiler target claim. No compiler version/declaration-package installation or host support tested."
+    }
+  ],
+  "unresolved": [
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes_checked": [
+        "2025 Number/BigInt operator and error algorithms",
+        "Number.isSafeInteger and safe-integer range",
+        "Fixed-width integer conversion/typed storage and Math.imul"
+      ],
+      "finding": "General checked arithmetic with a specified overflow failure remains unknown. Predicates, exact resource-limited BigInt and wrapping storage do not by themselves establish this API.",
+      "consequence": "Do not treat Number or a TS annotation as a checked fixed-width arithmetic oracle for LOG/B2 fields.",
+      "next_check": "Only for a concrete required width/failure contract, inspect a named checked-arithmetic provider or documented guarded construction, then separately qualify the target/compiler and failure history. Do not search indefinitely for generic absence."
+    },
+    {
+      "ids": [
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.locale_collation"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes_checked": [
+        "ECMAScript String storage/iterator algorithms",
+        "ECMA-402 Segmenter/Collator data rules",
+        "TS downlevelIteration configuration"
+      ],
+      "finding": "Lone surrogates remain possible; segmentation/collation data version unpinned; downlevel iteration may change pair handling.",
+      "consequence": "Raw decoded text, scalar validation, normalization, segmentation and locale ordering cannot silently share one contract.",
+      "next_check": "Pin only the consuming host/build/data version and emitted iteration route if the consumer requires them; freeze malformed/pair/combining-mark/locale cases before execution."
+    },
+    {
+      "ids": [
+        "F06.saturating_arithmetic",
+        "F06.simd"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes_checked": [
+        "ToUint8Clamp and typed-array table",
+        "Withdrawn JS SIMD proposal",
+        "WebAssembly v128 JS-boundary explainer and historical V8 deployment guidance"
+      ],
+      "finding": "Clamping is qualified only for unsigned-byte storage; SIMD only as a conditional WebAssembly platform route, not a JS vector primitive or current target guarantee.",
+      "consequence": "Neither label justifies a new ANVL numeric primitive or speed claim.",
+      "next_check": "Require an actual operation/width consumer before a saturation provider review; require exact WASM artifact/host detection/fallback and lane contract before SIMD qualification."
+    },
+    {
+      "ids": [
+        "F05.regex",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.statistics"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes_checked": [
+        "Normative regex protocol and historical implementation risk",
+        "Version-scoped Node codec documentation",
+        "Named maintainer API documentation, provider manifests and tagged D3 mean source"
+      ],
+      "finding": "Documented availability does not pin deployed regex engine/ICU/package/declarations, strict decoder acceptance, numerical error or resource budgets.",
+      "consequence": "Use as scoped library alternatives, not plug-compatible qualified replacements.",
+      "next_check": "For an existing consumer only, pin its package/host/compiler resolution and exact input/output/error/resource contract; test that bounded contract later under separately authorized execution."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "consumer": "B2 / LOG-003 owned library decoder",
+      "frozen_alternatives": "Keep explicit byte-oriented input plus the existing replaceable decoder/grouping seam. Compare strict UTF-8 rejection with replacement decoding only when each preserves the declared consumer policy; do not add normalization, graphemes or locale sorting by default.",
+      "falsifiers": "Malformed/truncated UTF-8 across chunks; lone surrogate after host/string conversion; valid surrogate pair; combining versus precomposed spelling; embedded zero; output expansion and byte/code-unit/index disagreement. Reject a substitute that changes accepted input, output bytes, failure stage or budget accounting.",
+      "boundary": "No new adoption queue, parser execution, implementation change or decision change."
+    },
+    {
+      "consumer": "B2 / LOG numeric fields",
+      "frozen_alternatives": "Compare the existing explicit ASCII-decimal/range contract against Number only within its proven exact domain, or BigInt plus explicit range rejection if arbitrary integers are actually required. Prefix parseInt/parseFloat is not a strict-validator baseline. Decimal/rational providers remain optional named mechanisms, not replacements for the existing LOG numeric decision.",
+      "falsifiers": "Trailing junk/empty text/radix prefixes, signed zero, non-finite conversion, adjacent values around 2^53, multiplication precision lost before wrap, int32 shifts at negative/32/33 counts, and mismatched overflow failure versus wrapping/clamping.",
+      "boundary": "Preserve existing shift and LOG numeric authority; documentary cases are prospective falsifiers, not executed results."
+    },
+    {
+      "consumer": "B6 failure/effect and resource contract",
+      "frozen_alternatives": "Keep closed effect/failure histories and explicit resource profiles. Treat ToPrimitive/ToString, getters, regex exec/Symbol.split and statistics accessors as possible user-code boundaries; plain data/pure callbacks are a different contract.",
+      "falsifiers": "Coercion or getter throws before bounds checking; accessor mutation/exception after partial traversal; regex backtracking; repeated split/join output expansion; BigInt/rational intermediate growth; codec/package initialization. A result-only comparison cannot establish failure-prefix equivalence or physical live/cumulative cost.",
+      "boundary": "No unmeasured constant-factor, allocation-count, speed or no-failure claim."
+    },
+    {
+      "consumer": "LOG reporting/group ordering if later required",
+      "frozen_alternatives": "Keep stable ordinal/byte ordering when that is the declared contract. Use locale collation only as an explicitly different presentation contract with pinned locale/data; preserve input spelling unless normalization is required.",
+      "falsifiers": "Changed sort order across data versions, canonical-equivalence handling different from literal lookup, or conflating display graphemes with byte/code-unit offsets.",
+      "boundary": "No locale/Unicode feature is proposed merely because a provider exists."
+    }
+  ],
+  "preservation": {
+    "javascript": {
+      "outside_claim_objects": 86,
+      "old_source_objects": 39,
+      "all_preserved": true
+    },
+    "typescript": {
+      "outside_claim_objects": 90,
+      "old_source_objects": 51,
+      "all_preserved": true
+    },
+    "comparison": "Read-back parsed objects compared against pre-edit owners: all outside-F05/F06 claim objects and every prior source object retain exact JSON value/order. Existing source IDs were not repurposed; only D40-D62 (JS) and D52-D76 (TS) appended."
+  },
+  "verification": {
+    "author_checks": [
+      "Both owner files parse as JSON and exactly match the authored in-memory objects.",
+      "Exactly 30 unique F05/F06 IDs per owner match all selected subfeatures questions.",
+      "Every fresh claim source ID resolves in its owner source array.",
+      "All outside claim objects and all inherited source objects preserved by parsed comparison.",
+      "No runtime/probe/benchmark or full repository generator/check suite run."
+    ],
+    "independent_review": "Pending; root assigns a separate reviewer. Source agreement and cross-review are not implied by these author checks.",
+    "sha256": {
+      "question_owner": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+      "javascript_before": "5EA1DED86820E2913E557574E1E5E6CD3D62860A10DF18D77AC85CA21B3898B0",
+      "typescript_before": "8CA05FA98B1799A63DCDD125DE205F37D5CF1D2E581F8F102E4604ED8424996B",
+      "javascript_final": "26266A3576DDC421336454B43AF1EA3BF2BA9CC9351FF679B3FE8BC8A41A66E6",
+      "typescript_final": "D005F96CAC487DAE670528668AF4246C951511F00B0231CF1AF95CEDDF3A0D5D"
+    },
+    "receipt_hash": "Self-hash excluded; final serialized receipt hash is reported separately to the integrating parent."
+  },
+  "post_review_corrections": {
+    "reviewer": "campaign_rust_go_text_numeric",
+    "status": "corrected_and_refrozen_pending_final_independent_readback",
+    "claim_note_edits": 4,
+    "questions": 2,
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "changes": [
+      {
+        "id": "F06.signed_integer",
+        "correction": "Separate safe consecutive integer representation from representability: all safe integers are exact/distinguishable; some outside, including 2^53, are exact but unsafe because adjacent integers can round together."
+      },
+      {
+        "id": "F06.simd",
+        "correction": "v128 has a fixed 128-bit vector width, with lane-wise operations; individual lanes are not asserted to be 128 bits."
+      }
+    ],
+    "unchanged": "All availability labels, source objects/references and other claim objects unchanged. Reviewed/classified/unknown/source counts remain as frozen above.",
+    "verification": "Read-back matches intended owner objects; comparison to the pre-correction frozen objects finds exactly these two note-only changes per owner and unchanged source arrays.",
+    "started_utc": "2026-10-03 15:56:59 UTC",
+    "refrozen_utc": "2026-10-03 15:57:42 UTC",
+    "elapsed_seconds": 43,
+    "elapsed_definition": "Observed correction/author-readback interval, separate from the original author interval; excludes receipt serialization/hash handoff and final independent readback.",
+    "pre_correction_owner_hashes": {
+      "javascript": "9663349AC6DE483C128A02398F47633E895769E07622973B71A268B4FA07FA40",
+      "typescript": "405EBE5270AD140432AE74D34B8AC754534F930A2C656D15C3343F5A0F629276"
+    },
+    "pre_correction_receipt_sha256": "86007599D59D8118BDA10D1C081DB528AA1430DC2BF05E93DDEC8A159C4A3532"
+  }
+}

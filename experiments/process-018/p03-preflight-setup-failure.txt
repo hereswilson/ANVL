@@ -1,0 +1,13 @@
+Probe setup failure only; not evidence of a P03 input defect. Corrected by exposing the existing experiment directory to Python imports.
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03-current.py", line 13, in <module>
+    spec.loader.exec_module(old)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03.py", line 9, in <module>
+    from bridge import canonical, sha256
+ModuleNotFoundError: No module named 'bridge'

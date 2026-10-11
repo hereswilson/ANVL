@@ -1,0 +1,9 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.44s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-56a9199d70d0f809.exe)
+
+running 1 test
+test emit::tests::distinct_edges_from_same_predecessor_to_same_target_keep_exact_values ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+

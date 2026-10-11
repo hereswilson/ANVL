@@ -1,0 +1,197 @@
+{
+  "schema": "anvl-local-stage-configuration-evidence/1",
+  "date": "2026-09-30",
+  "status": "focused_two_host_pass",
+  "shared_input_count": 320,
+  "timeout_ms": 60000,
+  "max_output_bytes": 1048576,
+  "hosts": {
+    "windows": {
+      "tests": 19,
+      "records": [
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-windows.envelope.json",
+          "envelope_sha256": "8246c77c00b67fd5cdc630828356931341904097734ec387c635343ee010150b",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-windows.inputs.json",
+          "inputs_sha256": "3b2a92e4448ca72612510198f79ffc3e6f25797e12ae5b94f07172038d10d677",
+          "tests": 5,
+          "test_seconds": 0.51
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-output-final-windows.envelope.json",
+          "envelope_sha256": "a236c650c77a3dce50ae69aafa51acd2be725cf107904fe2988e77da54d6ea69",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-output-final-windows.inputs.json",
+          "inputs_sha256": "91304ee85141f3c509a5b951f55df3fdeb8b302fcbfadb55609edc664d7360fa",
+          "tests": 2,
+          "test_seconds": 0.01
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-target-final-windows.envelope.json",
+          "envelope_sha256": "d9aa49a3c79c9bff3c3f16a0b145a5c1196bc8aa243aee59da05759518cbc40c",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-target-final-windows.inputs.json",
+          "inputs_sha256": "fb881effc4b6eea4388b43563d0fe83d9bde12e7dbc0c694463bb911280301d6",
+          "tests": 4,
+          "test_seconds": 0.01
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.envelope.json",
+          "envelope_sha256": "7f5e1f35ce33bf25deb3b39da108165b50f9150a85a71590786ced1c2529aa9a",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 4.75
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-windows.envelope.json",
+          "envelope_sha256": "692ac2c24e3657ae9b9ff53ffa9d33504fa87c1cf1beeab3c426e64fabd040cb",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 23.57
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_preserves_error_precedence_and_lexical_depth-windows.envelope.json",
+          "envelope_sha256": "deaaa3c621b02f22efa291eca525ecfc3d199e639a15dfb501a0d3860501e39d",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_preserves_error_precedence_and_lexical_depth-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 25.27
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.envelope.json",
+          "envelope_sha256": "e9c17d8ee56ac967881eeb26544cb341158a3bdcb20c5923403dc172cf89509d",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 0.34
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-windows.envelope.json",
+          "envelope_sha256": "f03eb6d6a88ff0fe2766ce7e2aa311692ff60d195ee2cba12d8b06168a224190",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 34.47
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-string_scan_fault_controls_require_specific_wrong_results-windows.envelope.json",
+          "envelope_sha256": "b09fd70aa72f4f57eaea62e0833f7ffc7d118501e92b207c87ef7ef3c9769163",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-string_scan_fault_controls_require_specific_wrong_results-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 1.77
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-windows.envelope.json",
+          "envelope_sha256": "6e42bb6ea67f4354a04c25f447538a131e92e9134b2266c9d7b01d7ff326a14b",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 36.01
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_unit_fault_controls_require_specific_wrong_results-windows.envelope.json",
+          "envelope_sha256": "f9c1836fdfd12ff173f29849a9bd0c918147503e72fe0fb785a045e018f8f381",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_unit_fault_controls_require_specific_wrong_results-windows.inputs.json",
+          "inputs_sha256": "fd44d509b8ad3f28f0e32e56da9e021382a69f040cfa137ee9133f992b553984",
+          "tests": 1,
+          "test_seconds": 2.69
+        }
+      ]
+    },
+    "ubuntu": {
+      "tests": 19,
+      "records": [
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-ubuntu.envelope.json",
+          "envelope_sha256": "09f207075fabb347a46b3ab438cbd1cfe7a664a63a922ebf5ff264952815eddb",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-ubuntu.inputs.json",
+          "inputs_sha256": "59407571b729667476eb95d4ca55e6abbef6fc05b6b4d35692c00243dbea10a0",
+          "tests": 5,
+          "test_seconds": 0.48
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-output-final-ubuntu.envelope.json",
+          "envelope_sha256": "bc3d102b2128ee859721eeab8c4de754ee4fa6cd85ed07484e1a93fc461683b4",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-output-final-ubuntu.inputs.json",
+          "inputs_sha256": "c177ab49743e4b2a78b0247eb3cc342608180b7a967bb8d75bebaddc48136ef0",
+          "tests": 2,
+          "test_seconds": 0.04
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-target-final-ubuntu.envelope.json",
+          "envelope_sha256": "b19bdaa9b338522b87a01338b4ec1635a9bfb1c9e748afecfc942ecf27669e09",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-target-final-ubuntu.inputs.json",
+          "inputs_sha256": "1c7bd991dbe4d0e28b25c38c6132d403cf60d836b831e7d7fd86ef5f637a12f9",
+          "tests": 4,
+          "test_seconds": 0.04
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.envelope.json",
+          "envelope_sha256": "636241a9d0eb6d92aff34622aeb1027f3bf0031fe706fd48c2ec2028ca50b5f2",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 3.62
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-ubuntu.envelope.json",
+          "envelope_sha256": "194ae25707ddac6bda66ddd05d37dbe47fd25df767246703e5a87a24bd44c42c",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 18.03
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.envelope.json",
+          "envelope_sha256": "503adf6fdfe75e4a7aa13588b057a08d7d1431e141f49e6d00907ec02a54cf52",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 19.75
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.envelope.json",
+          "envelope_sha256": "b8a885bebe4e117c3f5694a23b2303fe16f86c7ee834c50b06587f13ad15902c",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 0.33
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-ubuntu.envelope.json",
+          "envelope_sha256": "fcbedf0f3bf37a68b60c4dae45b28683aaab60d519b01342ad4fe8d3ca5be333",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 26.49
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-string_scan_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+          "envelope_sha256": "7662fef17d0f5b61cc49f36564321605caf28709cfe58e4d32f6cd99579eec48",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-string_scan_fault_controls_require_specific_wrong_results-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 1.41
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-ubuntu.envelope.json",
+          "envelope_sha256": "184512d3b49cc5a01788c38c02daa55c56fe47f66a6320f2702e8f11f5965d51",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 28.18
+        },
+        {
+          "envelope": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+          "envelope_sha256": "ab6d3c2aadbac3b21aee6a9eb5ac74d3d46bbf2815d640d36bd8b767d31f65a6",
+          "inputs": "experiments/log-cli-001/compilation-limits-evidence/stage-final-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.inputs.json",
+          "inputs_sha256": "c61b77285df3402c68a83b89b829b17ff58051439358eeb1ca4f63fcf7386cc1",
+          "tests": 1,
+          "test_seconds": 2.1
+        }
+      ]
+    }
+  },
+  "limits": "Focused local checks, not complete JSON/CLI, performance or physical-memory qualification, stable production profile, full aggregate or certification."
+}

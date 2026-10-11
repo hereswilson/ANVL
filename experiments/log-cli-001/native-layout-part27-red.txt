@@ -1,0 +1,68 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+error: format argument must be a string literal
+  --> crates\anvl-native\tests\layout.rs:38:46
+   |
+38 |         assert_eq!(layout.root().size(),size,name);
+   |                                              ^^^^
+   |
+help: you might be missing a string literal to format with
+   |
+38 |         assert_eq!(layout.root().size(),size,"{}", name);
+   |                                              +++++
+
+error: format argument must be a string literal
+  --> crates\anvl-native\tests\layout.rs:39:48
+   |
+39 |         assert_eq!(layout.root().alignment(),8,name);
+   |                                                ^^^^
+   |
+help: you might be missing a string literal to format with
+   |
+39 |         assert_eq!(layout.root().alignment(),8,"{}", name);
+   |                                                +++++
+
+error: format argument must be a string literal
+  --> crates\anvl-native\tests\layout.rs:40:106
+   |
+40 |         assert_eq!(layout.root().fields().iter().map(|field| field.offset()).collect::<Vec<_>>(),offsets,name);
+   |                                                                                                          ^^^^
+   |
+help: you might be missing a string literal to format with
+   |
+40 |         assert_eq!(layout.root().fields().iter().map(|field| field.offset()).collect::<Vec<_>>(),offsets,"{}", name);
+   |                                                                                                          +++++
+
+error: format argument must be a string literal
+  --> crates\anvl-native\tests\layout.rs:55:46
+   |
+55 |         assert_eq!(layout.root().size(),size,ty);
+   |                                              ^^
+   |
+help: you might be missing a string literal to format with
+   |
+55 |         assert_eq!(layout.root().size(),size,"{}", ty);
+   |                                              +++++
+
+error: format argument must be a string literal
+  --> crates\anvl-native\tests\layout.rs:56:56
+   |
+56 |         assert_eq!(layout.root().alignment(),alignment,ty);
+   |                                                        ^^
+   |
+help: you might be missing a string literal to format with
+   |
+56 |         assert_eq!(layout.root().alignment(),alignment,"{}", ty);
+   |                                                        +++++
+
+error: format argument must be a string literal
+  --> crates\anvl-native\tests\layout.rs:57:53
+   |
+57 |         assert_eq!(layout.root().node_count(),nodes,ty);
+   |                                                     ^^
+   |
+help: you might be missing a string literal to format with
+   |
+57 |         assert_eq!(layout.root().node_count(),nodes,"{}", ty);
+   |                                                     +++++
+
+error: could not compile `anvl-native` (test "layout") due to 6 previous errors

@@ -1,0 +1,7 @@
+
+running 1 test
+test read_failure_before_input_reports_zero_and_after_a_prefix_emits_no_summary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 17.32s
+
+

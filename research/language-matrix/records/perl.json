@@ -1,0 +1,358 @@
+{
+  "id": "perl",
+  "name": "Perl",
+  "version_scope": "Rolling Perl 5 manuals inspected 2026-10-03; feature flags/signature evolution are version-sensitive and no installed interpreter was qualified.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Syntax",
+      "url": "https://perldoc.perl.org/perlsyn",
+      "inspected": "Declarations/control and foreach alias behavior.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Data",
+      "url": "https://perldoc.perl.org/perldata",
+      "inspected": "Scalar/list context, arrays/hashes and context-driven input consumption.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Subroutines",
+      "url": "https://perldoc.perl.org/perlsub",
+      "inspected": "Closure/function surface, signatures, prototypes and alias/copy distinction.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Objects",
+      "url": "https://perldoc.perl.org/perlobj",
+      "inspected": "Package/object methods, DESTROY error treatment and global destruction ordering.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Packing",
+      "url": "https://perldoc.perl.org/perlpacktut",
+      "inspected": "Field templates and portable binary layout; inherited 2026-09-29 length/greedy-field reading.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Threads",
+      "url": "https://perldoc.perl.org/perlthrtut",
+      "inspected": "Interpreter-local thread model and explicit sharing.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Security",
+      "url": "https://perldoc.perl.org/perlsec",
+      "inspected": "Taint mechanism and build/configuration scope.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "References",
+      "url": "https://perldoc.perl.org/perlref",
+      "inspected": "Reference counts, unreclaimed strong cycles and weak-reference invalidation.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Debugger",
+      "url": "https://perldoc.perl.org/perldebug",
+      "inspected": "strict/warnings and source debugger, breakpoint/backtrace capabilities and compile-before-debug boundary.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Embedding",
+      "url": "https://perldoc.perl.org/perlembed",
+      "inspected": "Interpreter initialization/destruction, C host lifecycle, multiple contexts and untrusted code hazards.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "CPAN client",
+      "url": "https://perldoc.perl.org/CPAN",
+      "inspected": "Fetch/build/install, bundles, checksum/signature configuration and explicit security warnings.",
+      "limits": "CPAN.pm2.38 manual contains historical operational advice; not proof of modern hermetic lock resolution."
+    },
+    {
+      "id": "S12",
+      "title": "Experimental native classes",
+      "url": "https://perldoc.perl.org/perlclass",
+      "inspected": "Lexical fields, generated constructors, named param defaults, accessors, single inheritance and explicit experimental/incomplete status.",
+      "limits": "Rolling Perl 5.44-era documentation; not a stability promise or executed reproduction of its known issues."
+    },
+    {
+      "id": "S13",
+      "title": "Carton deployment",
+      "url": "https://metacpan.org/pod/Carton",
+      "inspected": "Author-maintained POD: cpanfile snapshot, deployment mode, cached bundle, interpreter/core-module compatibility boundaries.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lexical bindings and context-sensitive scalar/list operations support direct imperative functions.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops support explicit exits; foreach aliases the selected element, so writing its loop variable can mutate the source.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Lists/hashes and object representations; no static exhaustive variants established.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Arrays/hashes and reference-based structures.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "library",
+      "note": "Pack/unpack describes binary fields; text operations remain context/encoding sensitive.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Scalar numeric behavior; full decimal/vector precision requires library-specific review.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Subroutine references and closures.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "List operations/stream reads exist; context can eagerly consume all input.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Signatures provide defaults/slurpy parameters; prototypes are different compile-time rules. Experimental class param fields offer named constructor arguments.",
+      "sources": [
+        "S3",
+        "S12"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Traditional blessed references coexist with experimental native classes whose lexical fields are private and initialized per instance.",
+      "sources": [
+        "S4",
+        "S12"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Package methods use conventional receivers; experimental native methods have implicit self and generated reader/writer facilities.",
+      "sources": [
+        "S4",
+        "S12"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Objects dispatch through packages and method conventions; dynamic protocol reuse is not checked interface/trait constraints.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Method lookup dispatches on the blessed object's package; dynamic collections can hold different receiver implementations.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Traditional package inheritance and experimental single-base native classes coexist; inherited methods do not grant direct access to base lexical fields.",
+      "sources": [
+        "S4",
+        "S12"
+      ]
+    },
+    "F15": {
+      "support": "unknown",
+      "note": "Static interfaces/generic relations require separate ecosystem/tool review; dynamic reuse is not equivalent.",
+      "sources": []
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "Static interfaces/generic relations require separate ecosystem/tool review; dynamic reuse is not equivalent.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Static interfaces/generic relations require separate ecosystem/tool review; dynamic reuse is not equivalent.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Packages provide namespaces; dependency resolution is external.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "References/argument aliases are observable, not general checked borrowing.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "DESTROY exists; global destruction ordering and cleanup error policy limit guarantees.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Reference counting reclaims zero-count objects; strong cycles need explicit weakening/breaking and weak references can become undef.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C embedding exposes interpreter allocation, initialization and teardown; multiple interpreters require correct current context and trusted native integration.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "die/eval and destruction failure treatment; complete typed recovery absent from this review.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Taint tracks selected untrusted flows; not a complete authority/effect system.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Ithreads create independently scheduled interpreters; they do not imply structured cancellation/lifetime.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Interpreter threads isolate ordinary state and require explicit sharing/synchronization for shared values.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Prototypes and compile-time attributes can influence call compilation; arbitrary compile-time behavior is not safe staging by default.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Package symbol/method lookup supports dynamic adaptation; reflection does not establish static callable constraints.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Filehandle/input/process-security mechanisms; full standard service library not audited.",
+      "sources": [
+        "S2",
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "CPAN distributes packages; Carton snapshots dependencies and deployment mode forbids resolver fallback. Cached bundles still require a compatible complete Perl installation.",
+      "sources": [
+        "S11",
+        "S13"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "strict/warnings and the source debugger expose errors, breakpoints and backtraces; source must compile before debugging.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "A C host can embed the Perl interpreter; runtime and extension ABI/lifecycle remain part of deployment, not freestanding generated native code.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Source diagnostics, explicit taint provenance and debugger state aid repair; context-sensitive aliases and trusted install/build code remain hazards.",
+      "sources": [
+        "S9",
+        "S7",
+        "S11"
+      ]
+    }
+  },
+  "review": {
+    "design": "Perl deliberately uses context and compact operations for practical data processing. Signatures and prototypes serve different runtime-binding versus compile-time-call roles, so syntactic similarity is not semantic identity. [S2,S3]",
+    "implementation": "Ithreads isolate interpreter state and make sharing explicit. Object destruction has its own failure policy and global shutdown order; do not infer Rust-like deterministic resource safety from reference counts. Native class syntax is explicitly experimental and lexically enabled, not a stable replacement for all blessed-reference code. [S4,S6,S8,S12]",
+    "strengths": "Dense text/binary transformations, flexible callable conventions and an early explicit treatment of untrusted data through taint mechanisms. [S3,S5,S7]",
+    "tradeoffs": "Caller context can change consumption and retained memory. Argument aliasing and implicit foreach aliases can hide mutation; compact packing templates conceal boundary/encoding assumptions. [S1,S2,S3,S5]",
+    "boundary": "A scalar read requests one line while list context can read the rest of the stream. Updating a foreach alias updates its source element. A DESTROY exception warns instead of replacing the pending control flow. Carton's snapshot does not equal a self-contained interpreter: changing Perl/core-module versions can change the dependency closure. [S1,S2,S4,S13]",
+    "alternatives": "Compare explicit pull iteration and typed binary combinators with context-sensitive operations; explicit security grants and validators with taint-style provenance; scoped resource records with destructors.",
+    "anvl_action": "B2/B3/B7 preserve consumed-input, byte-order and alias facts; B6 compares cleanup-failure contracts; B8 inspects whether explicit context lowers human/agent repair cost without needless verbosity.",
+    "experiment": "Unrun: request one record from a long stream, mutate an iterated element, decode independently authored truncated bytes, and fail during cleanup. Literal consumption/byte/error histories must reject greedy reads, native-endian substitution and missing provenance before timing. For B9, replay a cached deployment under changed Perl/core-module versions and reject an unexplained closure change.",
+    "ai_native": "Hypothesis: high information density helps only when context is explicit to the agent. Measure total correct-task cost and review accuracy; taint information must not be interpreted as permission. [S2,S7,S9]",
+    "open_questions": "Advanced optional static type tooling and a durable-supervision framework are not qualified. Native class semantics are inspected but explicitly experimental; Carton reproducibility is conditional on interpreter/core modules and trusted build code. No runtime/native/AI performance measurements in this pass."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,0 +1,45 @@
+{
+  "status": "scoped_linux_worker_validated_capacity_blocker_open",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-004/005 real source-written file/stdin composition; no host log parser or aggregation.",
+  "capability": "Private Rust example anvl-log-worker compiles fixed parameterized ANVL source, admits typed options and executes existing reference live dispatch/transport. Linux verifies actual cgroup memory/swap/tasks/OOM policy before args, receipt, selected opening or compilation. Selected file opens once; stdin is distinct. Bounded private receipt records validated completion, boundary/adapter state, stdout flush, counters and work. External systemd supervision supplies deadline/reaping; cap readback is not launcher identity or OS-user sandboxing.",
+  "authority": {
+    "internal_edges": "Exact three owner-approved internal dev edges remain applied. No new dependency, default, semantic or accounting change in this batch.",
+    "windows_query": "Pending explicit owner approval, requested asynchronously: one private Windows-only unsafe wrapper for read-only QueryInformationJobObject(NULL, ExtendedLimitInformation). Require exact memory/process flags/caps, active-process1, kill-on-close and no breakaway. No ANVL FFI feature/new dependency; preserve safe libraries. Windows worker currently fails closed. Earlier three-dependency approval does not resolve this separate request.",
+    "stable_profile": "Unapproved. Frozen diagnostic bounds:1GiB OS memory,60s deadline, one task/process,1MiB accepted output, existing controller compiler/admission/runtime budgets; see worker-batch.json."
+  },
+  "tests": {
+    "invocation": "Windows no-effect stub:2 passed/6 failed for expected successful parsing/assembly. Final8 tests pass per host; both logical widths, platform-specific malformed Unicode. Literal options/defaults/ranges/duplicates/NUL/separators and typed argument order. Assembly assertions alone are not execution proof.",
+    "worker_red": "Compiled no-effect worker returns125; contained empty-input success test fails. Initial FIFO fixture failed on WSL Windows-backed filesystem; native temporary scratch correction passes against stub, separately preserved.",
+    "worker_final": "8 scoped Linux cases pass, including nonempty file with different inherited stdin, nonempty table/filter stdin,256-byte-prefix long-filter nonmatch and invalid-record validation, invocation-before-open, redacted missing input, bare/forged bypass, wrong cap and blocked selected opening. Cases may contain multiple scenarios; not8 newly implemented language features.",
+    "fault_controls": "Two isolated faults caught: min256 filter length incorrectly matches a256-byte service for a257-byte filter; ignored containment admission reaches blocked FIFO opening, killed/reaped by test's3s timeout. Correct source restored byte-identically and8-case positive replay passes.",
+    "review_correction": "Unknown --case silently passed zero tests. Captured0-exit red; exact nonempty selector coverage now rejects it. Review also strengthened distinct file/stdin and full256-byte-prefix filter oracles.",
+    "lint": "Strict scoped clippy passes on Windows and Ubuntu; rustfmt check passes. No full-repository gate claimed."
+  },
+  "measurements": {
+    "scope": "Single release samples on current Ubuntu/WSL, W64/reference. No statistical throughput or comparative-backend claim. cgroup peak includes existing stop-post scope; not process-only RSS or requested-heap accounting.",
+    "empty_candidate": {"worker_ms":1882,"supervisor_ms":2084,"cgroup_peak_bytes":142802944,"transitions":1925,"value_elements":4526700,"output_bytes":14},
+    "two_record_file_candidate": {"worker_ms":2787,"supervisor_ms":3002,"cgroup_peak_bytes":443531264,"transitions":77666,"value_elements":80825664,"output_bytes":145},
+    "blocked_selected_open": "750ms native diagnostic deadline terminated main by SIGTERM; empty cgroup/reaped client confirmed, no completed report/output;887ms including setup/stop overhead. Earlier synthetic blocked read/write is dated separately, not actual-controller qualification.",
+    "sixteen_record_failure": {"expected_exit":0,"actual_exit":125,"limit":"ValueElements","value_elements":255969583,"transitions":234647,"value_bytes":259462515,"worker_ms":2857,"supervisor_ms":3015,"cgroup_peak_bytes":443564032,"stdout_bytes":0,"dispatched_calls":1},
+    "interpretation": "One-group16-record workload fails unchanged cumulative logical element budget, not OOM/deadline. Similar two-record/failing-workload peaks do not prove full-stream constant memory. Reuse earlier copy-charge/allocation evidence, but exact current hot-charge attribution and an adequate whole-workload profile remain open. No silent limit increase or usable-stream qualification."
+  },
+  "evidence": {
+    "manifest": "experiments/log-cli-001/live-cli/worker-receipts.json",
+    "reconciliation": "14 receipts reconciled;505 archived bindings verified, final worker361 local inputs match current sources/executable. Initial candidate Rust sources match restored versions byte-for-byte. Unknown-selector red is0 cases/false success, not a worker pass; corrected rejection is in ubuntu-lint-1. Plan needed a backed-up atomic replacement after in-place editor failure; generated views refreshed once after batch review.",
+    "final_worker": "target/log-live-worker/ubuntu-worker-restored-1/results.json",
+    "capacity_failure": "target/log-live-worker/ubuntu-worker-growth-1/results.json",
+    "bindings_scope": "Each worker run archives direct worker/program/adapter/ANVL/supervisor inputs and executable. Final restored run additionally snapshots all local Rust crate/spec files and Cargo/root toolchain inputs. Earlier direct-input manifests are not retroactively full compiler-source snapshots. Prior component evidence remains dated.",
+    "commands": [
+      "cargo test --locked --offline -p anvl-host --test log_cli_program -- --test-threads=1",
+      "cargo test --locked --offline --release -p anvl-host --test log_cli_program -- --test-threads=1",
+      "cargo build --locked --offline --release -p anvl-host --example anvl-log-worker",
+      "python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence target/UNIQUE-DIRECTORY --case direct-and-forged-bypass --case wrong-memory-cap --case empty-stdin --case file-two-records --case stdin-table-filter --case long-filter-validates --case invocation-and-open-errors --case blocked-selected-open",
+      "python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence target/ANOTHER-UNIQUE-DIRECTORY --case fixed-capacity-sixteen-records"
+    ],
+    "last_command": "Expected current capacity failure for diagnosis, not a passing qualification command. Windows worker cannot yet run successfully."
+  },
+  "collaboration": "Root serial builds/executions and integration; disjoint log_cli_invocation parser/assembly helper; live_boundary_review read-only review. Requested routing Sol6.1/high and Astra/high; actual worker runtime identity/usage not independently available. No broad research restart or unchanged full-repository run. Ponytail influenced reuse of existing ANVL/controller/transport/native supervision instead of a new application implementation.",
+  "next": "Diagnose cumulative element work at fixed capacities with reused evidence and a discriminating measurement, then test justified optimization/profile variants without changing defaults. Complete launcher/user-command and Windows integration after native-query approval. Larger/hostile workloads, measured stable-profile approval, current A1/P03/build-from-empty/full-repository LOG005 gates remain. No release, commit or push.",
+  "claims": {"private_linux_source_worker":true,"qualified_public_cli":false,"windows_worker":false,"ssa_live":false,"native_backend":false,"stable_profile":false,"log005_complete":false}
+}

@@ -1,0 +1,64 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.17s
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 4 tests
+test source_input_is_bounded_before_parsing ... ok
+test typed_input_cannot_substitute_for_program_admission ... ok
+test target_width_flows_through_the_checked_source_pipeline ... ok
+test source_admission_enforces_exact_and_shared_caller_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.53s
+     Running tests\emitter.rs (target\debug\deps\emitter-fdfe3212736a3315.exe)
+
+running 3 tests
+test malformed_or_out_of_profile_wasm_is_rejected ... ok
+test wrong_target_and_general_calls_are_rejected ... ok
+test deterministic_validated_modules_preserve_success_and_full_panics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\rejections.rs (target\debug\deps\rejections-4699c719a92af969.exe)
+
+running 3 tests
+test valid_wasm_can_still_violate_the_emitter_profile ... ok
+test verified_does_not_mean_supported_by_this_backend ... ok
+test indexed_array_update_is_rejected_by_the_scalar_backend ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
+     Running tests\engine.rs (target\debug\deps\engine-71e9649407b1f328.exe)
+
+running 1 test
+102 source cases: reference = SSA = Wasm; deterministic + metamorphic replay
+test full_observations_match_in_a_real_engine ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.07s
+
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.37s
+     Running unittests src\lib.rs (target\debug\deps\anvl_wasm-e4af9c6ff976fa9a.exe)
+
+running 1 test
+test probes::write_arithmetic_probe_modules ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+327680 exact u8 comparisons and 2 lossy-alternative controls passed; Node v22.20.0; V8 12.4.254.21-node.33
+Portable contract verified: 49 cases; metadata integrity only; execution unauthorized.
+Producer-only budget extension: 4 controls passed; original corpus unchanged.
+    Finished `release` profile [optimized] target(s) in 0.11s
+validated experimental Core Wasm: 288 bytes; execution not authorized
+validated experimental Core Wasm: 288 bytes; execution not authorized
+anvl-wasm: output directory must be new: Cannot create a file when that file already exists. (os error 183)
+
+complete observation agrees
+anvl-wasm: reference/SSA/Wasm observations disagree
+
+M2-002 passed: target/emitter tests, 102 source engine cases, 327680 V8 arithmetic comparisons, deterministic actual bindings, overwrite/forgery controls. Linux runtime: False
+Retained local artifacts: C:\Users\Wilson\dev\repos\AILang\target\m2-emitter-dbb6cb23a6da41d7befe81adc5ba7a4f

@@ -1,0 +1,7 @@
+Changed current P03 inputs: ['crates/anvl-runtime/src/lib.rs']
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03-current.py", line 33, in validate_current
+    raise ValueError("missing or changed current input inventory")
+ValueError: missing or changed current input inventory
+

@@ -1,0 +1,237 @@
+{
+  "id": "cobol",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "GnuCOBOL 3.2 scope, with separately labeled historical RM/COBOL and Micro Focus/Visual COBOL dialects.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL recursive subprograms require RECURSIVE; user-defined functions are automatically recursive. Other COBOL dialects require separate qualification.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "GOBACK exits a subprogram/function early; in a main program it instead terminates the run unit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.constants",
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL data items/constants, IF/EVALUATE and CALL/function forms are documented.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "PERFORM UNTIL defaults TEST BEFORE; TEST AFTER guarantees an initial body; VARYING/AFTER supplies counted nested iteration.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "EXIT PERFORM exits the active inline perform under its scoped rules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Hierarchical group items provide record-like named fields with explicit layout conventions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants"
+      ],
+      "support": "partial",
+      "note": "REDEFINES overlays storage without automatically enforcing a tagged alternative.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "OCCURS defines table extents and nesting; indexes/subscripts follow declared bounds.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "OCCURS DEPENDING ON describes varying logical extent, not a general growable contiguous container with automatic allocation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.text_slicing"
+      ],
+      "support": "language",
+      "note": "Alphanumeric fields and reference modification operate under field length/encoding conventions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.decimal",
+        "F06.checked_arithmetic"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL PICTURE/USAGE, ROUNDED and ON SIZE ERROR control decimal destinations; intermediate arithmetic remains dialect-scoped.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.rational"
+      ],
+      "support": "absent",
+      "note": "The reviewed decimal arithmetic preserves declared precision, not arbitrary exact fractions.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "language",
+      "note": "GnuCOBOL program/function pointers enable indirect calls under calling-convention rules.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods",
+        "F12.interfaces",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "partial",
+      "note": "Historical Micro Focus ISO2002-style OO supports these forms; this does not establish GnuCOBOL implementation.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators"
+      ],
+      "support": "partial",
+      "note": "Historical Visual COBOL JVM iterator lowering is vendor-specific, not GnuCOBOL core.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Visual COBOL's managed JVM path uses GC/metadata; native GnuCOBOL does not thereby inherit them.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "GnuCOBOL file organizations support sequential/relative/indexed operations with declared records/status handling.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F30.json"
+      ],
+      "support": "partial",
+      "note": "GnuCOBOL 3.2 guide covers JSON GENERATE/PARSE and implementation-status caveats; tentative later additions are excluded.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "GnuCOBOL compiler tracing/debug options expose scoped execution diagnostics, not a universal IDE contract.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "GnuCOBOL generates C and supports static/dynamic call deployment; host C/runtime requirements remain.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm"
+      ],
+      "support": "partial",
+      "note": "Visual COBOL 4.0 JVM compilation is a separate vendor/version pathway.",
+      "sources": [
+        "S8"
+      ]
+    }
+  ]
+}

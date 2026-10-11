@@ -1,0 +1,8 @@
+
+running 2 tests
+test source_compile_input_and_output_failures_keep_phase_distinct ... ok
+test source_owned_reference_output_preserves_return_and_panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+

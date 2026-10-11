@@ -3,7 +3,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $manifest = Join-Path $repoRoot "Cargo.toml"
 $graph = Join-Path $repoRoot "spec/spec-graph.json"
 
-$null = & cargo metadata --manifest-path $manifest --no-deps --format-version 1
+$null = & cargo metadata --manifest-path $manifest --locked --no-deps --format-version 1
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -19,6 +19,27 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 & (Join-Path $repoRoot "tools/schema-check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+# Isolate expected-failure subprocess exit codes from this aggregate's status.
+& pwsh -NoProfile -File (Join-Path $repoRoot "tools/traceability.tests.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/progress.tests.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/design-check.tests.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+& (Join-Path $repoRoot "tools/design-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -198,7 +219,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-& cargo test --workspace --all-targets
+& cargo test --workspace --all-targets --locked
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -213,7 +234,9 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-& (Join-Path $repoRoot "tools/runner-check.ps1")
+# Includes the original real runner checks plus cleanup/record regressions;
+# isolate expected failures from the aggregate's environment and exit status.
+& pwsh -NoProfile -File (Join-Path $repoRoot "tools/runner-check.tests.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -383,12 +406,17 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+& (Join-Path $repoRoot "experiments/native-backend-001/check.ps1")
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
 & (Join-Path $repoRoot "tools/status-check.ps1")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-& cargo clippy --workspace --all-targets -- -D warnings
+& cargo clippy --workspace --all-targets --locked -- -D warnings
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
@@ -413,6 +441,11 @@ foreach ($taskFile in Get-ChildItem -File -LiteralPath $taskRoot -Filter "*.json
     $taskStatuses[$task.id] = $task.status
 
     $evidencePath = Join-Path $evidenceRoot "$($task.id).json"
+    # Planned work claims no execution. Development classification is checked below;
+    # supplied evidence, and every active/completed task, still use the full gate.
+    if ($task.status -ceq "planned" -and -not (Test-Path -LiteralPath $evidencePath -PathType Leaf)) {
+        continue
+    }
     if (-not (Test-Path -LiteralPath $evidencePath -PathType Leaf) -or
         -not (Test-Json -LiteralPath $evidencePath -SchemaFile $evidenceSchema)) {
         [Console]::Error.WriteLine("Missing or invalid evidence: evidence/agent/$($task.id).json")
@@ -444,6 +477,29 @@ foreach ($taskId in $requiredM0Tasks) {
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
+
+& (Join-Path $repoRoot "experiments/log-cli-001/check-live-budget.tests.ps1")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& (Join-Path $repoRoot "experiments/log-cli-001/check-live-budget.ps1")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+# Deterministic production reservation-failure controls, not a timing threshold.
+& cargo run --release --locked --offline -p anvl-elaborate --example measure_output_boundary -- --fault-only
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$closurePython = if ($IsWindows) { 'python' } else { 'python3' }
+& $closurePython -B (Join-Path $repoRoot 'tools/test_language_matrix.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $closurePython -B (Join-Path $repoRoot 'tools/language_matrix.py') --check
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $closurePython -B (Join-Path $repoRoot 'tools/test_task_closure.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $closurePython -B (Join-Path $repoRoot 'tools/task_closure.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $closurePython -B (Join-Path $repoRoot 'tools/test_slice_receipt.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $closurePython -B (Join-Path $repoRoot 'tools/slice_receipt.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "Task and evidence records verified; M0-000 through M0-006 are complete."
 exit 0

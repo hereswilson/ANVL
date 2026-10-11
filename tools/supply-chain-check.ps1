@@ -40,7 +40,7 @@ foreach ($required in @("SECURITY.md", ".github/dependabot.yml")) {
 
 $dependabot = Get-Content -Raw -LiteralPath (Join-Path $repoRoot ".github/dependabot.yml")
 if ($dependabot -notmatch 'package-ecosystem:\s*"cargo"' -or $dependabot -notmatch 'interval:\s*"weekly"') {
-    throw "Dependabot must perform weekly Cargo advisory/update checks."
+    throw "Dependabot must configure weekly Cargo version updates."
 }
 
 foreach ($workflow in Get-ChildItem -File -LiteralPath (Join-Path $repoRoot ".github/workflows") -Filter "*.yml") {
@@ -130,4 +130,4 @@ if ((& $normalize $actual) -cne (& $normalize $generated)) {
     throw "SPDX SBOM is stale; run tools/supply-chain-check.ps1 -PrintSbom and apply the generated file."
 }
 
-Write-Host "Supply chain verified: Apache-2.0 workspace, $($external.Count) checksum-locked external packages, pinned workflow actions, weekly advisory updates, deterministic SPDX SBOM."
+Write-Host "Supply-chain metadata verified: Apache-2.0 workspace, $($external.Count) checksum-locked external packages, pinned workflow actions, configured weekly version updates, deterministic SPDX SBOM; no advisory scan performed."

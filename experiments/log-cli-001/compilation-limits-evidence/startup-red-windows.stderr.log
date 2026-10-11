@@ -1,0 +1,8 @@
+
+thread 'actual_anvl_workspace_initializes_without_host_arguments' (138716) panicked at crates\anvl-elaborate\tests\log_startup.rs:48:6:
+the real source-owned workspace must compile: Source("InvalidCanonicalType")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'default_element_budget_still_rejects_the_full_workspace' (77144) panicked at crates\anvl-elaborate\tests\log_startup.rs:48:6:
+the real source-owned workspace must compile: Source("InvalidCanonicalType")
+

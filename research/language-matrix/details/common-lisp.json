@@ -1,0 +1,827 @@
+{
+  "id": "common-lisp",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "ANSI Common Lisp HyperSpec with SBCL 2.6.9 extensions explicitly identified.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Common Lisp lists",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/t_list.htm",
+      "inspected": "Cons chains, proper/dotted/circular lists and representation.",
+      "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    },
+    {
+      "id": "D2",
+      "title": "Common Lisp DEFUN",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_defun.htm",
+      "inspected": "Global named functions, parameter/result forms and recursive example.",
+      "limits": "Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim."
+    },
+    {
+      "id": "D3",
+      "title": "Common Lisp FLET and LABELS",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_flet_.htm",
+      "inspected": "FLET excludes own definition scope; LABELS includes definitions and supports mutual recursion.",
+      "limits": "Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim."
+    },
+    {
+      "id": "D4",
+      "title": "Common Lisp DOLIST",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_dolist.htm",
+      "inspected": "Ordered list traversal, result and RETURN behavior, implementation-dependent iteration bindings.",
+      "limits": "Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim."
+    },
+    {
+      "id": "D5",
+      "title": "Common Lisp DEFCONSTANT",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_defcon.htm",
+      "inspected": "Global constant variable assignment/rebinding restrictions and undefined-consequence boundaries.",
+      "limits": "Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim."
+    },
+    {
+      "id": "D6",
+      "title": "ANSI CL SETQ",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_setq.htm",
+      "inspected": "Assignment to lexical/dynamic variables, sequential pairs, primary value of last form; symbol-macro exception.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D7",
+      "title": "ANSI CL SPECIAL declaration",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/d_specia.htm",
+      "inspected": "Dynamic binding and references, local shadowing versus global proclamation, cross-function examples.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D8",
+      "title": "ANSI CL SYMBOL-VALUE",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/f_symb_5.htm",
+      "inspected": "Value-cell access, cannot see lexical variables; unbound-variable read diagnostic wording.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D9",
+      "title": "ANSI CL constant variables",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/03_abaac.htm",
+      "inspected": "Section 3.1.2.1.1.3: named constants, keywords, and undefined assignment/rebinding.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D10",
+      "title": "ANSI CL AND",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_and.htm",
+      "inspected": "Left-to-right short circuit, skipped ELT example, final multiple values and empty identity.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D11",
+      "title": "ANSI CL OR",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_or.htm",
+      "inspected": "First true primary value, skipped forms, final multiple values and empty NIL.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D12",
+      "title": "ANSI CL function forms",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/03_ababc.htm",
+      "inspected": "Section 3.1.2.1.2.3: left-to-right argument evaluation versus unspecified operator-definition lookup timing.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D13",
+      "title": "ANSI CL BLOCK",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_block.htm",
+      "inspected": "Lexical named exits, shadowing, dynamic extent and one exit; nested-block examples.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D14",
+      "title": "ANSI CL RETURN-FROM",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_ret_fr.htm",
+      "inspected": "Control and multiple values; expired-block invalid example; UNWIND-PROTECT can replace pending return.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D15",
+      "title": "ANSI CL TAGBODY",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_tagbod.htm",
+      "inspected": "Labels, sequential statements, lexical scope/dynamic extent, outer target shadowing, implicit loop tagbodies.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D16",
+      "title": "ANSI CL GO",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/s_go.htm",
+      "inspected": "Innermost visible tag target, invalid missing or expired target, transfer through enclosing tagbodies.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D17",
+      "title": "ANSI CL DOTIMES",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_dotime.htm",
+      "inspected": "Count evaluated once, integers 0 through count-1, nonpositive zero trips, result form, GO tags and per-iteration binding uncertainty.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D18",
+      "title": "ANSI CL LOOP syntax",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_loop.htm",
+      "inspected": "Simple unconditional and extended forms; named, arithmetic, collection, termination and conditional clauses; examples.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D19",
+      "title": "ANSI CL LOOP termination clauses",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/06_ad.htm",
+      "inspected": "Section 6.1.4: WHILE/UNTIL source position, epilogue, early predicates, LOOP-FINISH and distinction from RETURN.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D20",
+      "title": "ANSI CL pre/post-positioned loop tests",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/06_adc.htm",
+      "inspected": "Section 6.1.4.3: WHILE before body and after collection, including final qualifying iteration.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D21",
+      "title": "ANSI CL LOOP control transfer",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/06_aga.htm",
+      "inspected": "Section 6.1.7.1: NAMED first clause, implicit named block, RETURN values and skipped FINALLY.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D22",
+      "title": "ANSI CL LOOP initial/final execution",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/06_agb.htm",
+      "inspected": "Section 6.1.7.2: normal epilogue versus RETURN/GO/THROW and predicate exits; FINALLY is not unconditional cleanup.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    },
+    {
+      "id": "D23",
+      "title": "ANSI CL ASSERT",
+      "url": "https://www.lispworks.com/documentation/HyperSpec/Body/m_assert.htm",
+      "inspected": "Runtime test, correctable error, CONTINUE restart and repeated evaluation of test/places; not a loop proof system.",
+      "limits": "ANSI Common Lisp semantics through the HyperSpec; documentary review only, not execution or implementation qualification."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "SETQ reassigns a lexical LET variable or a dynamic variable; it changes the variable's value, not the identity or contents of the old referent. Constant variables are excluded. Assignment through a symbol macro instead follows SETF.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "DEFCONSTANT reserves a global constant variable: assignment by other operators or lexical/dynamic rebinding has undefined consequences, not a mandatory rejection. This is not an immutable-local LET mode or a deep-freeze operation on the referenced object.",
+      "sources": [
+        "D5",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "LET bindings are lexical unless declared SPECIAL. LET initializers use the surrounding environment; LET* exposes earlier bindings to later initializers. Function names have their own lexical bindings under FLET/LABELS.",
+      "sources": [
+        "S23",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "language",
+      "note": "SPECIAL makes affected bindings dynamic and affected references use the current dynamic binding, including called functions that reference it as special. A local declaration is shadowed by an inner ordinary binding; a global proclamation affects all bindings/references of that variable.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Nested LET bindings can reuse ordinary variable names; LET* later initializers see prior bindings. FLET locally shadows function names but its definitions see the outer function environment. Constant-variable rebinding is undefined; SPECIAL proclamations change the binding kind.",
+      "sources": [
+        "S23",
+        "D3",
+        "D5",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "LET/LET* without an initializer bind NIL, so a branch that omits later assignment leaves NIL rather than an uninitialized lexical slot. A conflicting type declaration is already violated at entry. SYMBOL-VALUE should signal UNBOUND-VARIABLE on an unbound dynamic/global read; this is not branch-sensitive definite-assignment analysis.",
+      "sources": [
+        "S23",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "DEFCONSTANT and reserved constant variables provide named constants distinct from ordinary runtime LET bindings. A top-level definition must be recognized by the compiler; its initializer may run at compile time, load time, or both and must yield a compatible value. This does not promise general constant evaluation of arbitrary code.",
+      "sources": [
+        "D5",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "IF evaluates its test and only the selected branch, returning that branch's values. NIL is false; other objects are true. An omitted else branch yields NIL. COND is the documented multi-branch equivalent; effects in an unselected branch do not run.",
+      "sources": [
+        "S22"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "AND and OR evaluate forms left-to-right and stop at the first false or true primary value respectively. Skipped forms do not execute. Only the final form can pass through multiple values; empty AND is T and empty OR is NIL.",
+      "sources": [
+        "D10",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "DEFUN creates a named global function with a lambda list; direct function forms evaluate arguments then invoke it. Body forms run sequentially and the last supplies returned values. The operator-definition lookup can occur before, during, or after argument evaluation.",
+      "sources": [
+        "D2",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "RETURN-FROM exits the implicit block named for a DEFUN (or a lexical explicit BLOCK), carrying multiple values. The target must still have dynamic extent; invoking an escaped closure after the block ended is invalid. Cleanup can itself transfer control and supersede a pending return.",
+      "sources": [
+        "D2",
+        "D13",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "DEFUN documents self recursion; LABELS places local function definitions in their own and each other's scope, enabling mutual recursion. FLET does not provide recursive reference to its own new definitions. Ordinary recursion alone gives no implementation-independent stack bound.",
+      "sources": [
+        "D2",
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "SETQ is a value-producing form: it returns the primary value of its last right-hand form, or NIL for no pairs, and can be nested in another form. Pairs assign sequentially; this is not a tuple of all assigned results.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "language",
+      "note": "Ordinary function argument forms evaluate left-to-right, but lookup of the named function's definition is unspecified relative to those evaluations. LET initializers run left-to-right before parallel binding; LET* interleaves evaluation/binding. Special operators and macros follow their own documented rules, not universal eager evaluation.",
+      "sources": [
+        "D12",
+        "S23"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "DO/DO* check the termination test before every body, including before the first, so zero iterations are possible. Extended LOOP WHILE placed before DO is the documented pre-test form; a true termination test or false WHILE condition ends iteration.",
+      "sources": [
+        "S21",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "language",
+      "note": "Extended LOOP evaluates WHILE/UNTIL at their source position; placing the test after DO or accumulation executes that earlier work before testing. The inspected example collects the terminal value before WHILE stops. Independent iteration clauses can still exhaust before that body; this is not a separate DO-WHILE keyword.",
+      "sources": [
+        "D19",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "DOTIMES evaluates an integer count once and visits 0 through count-1; a nonpositive count gives zero iterations. Its result form sees the number of body executions. Whether each iteration establishes a fresh variable binding is implementation-dependent, affecting captured variables.",
+      "sources": [
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "DOLIST evaluates its list source and visits elements in order, with NIL bound for its normal result form. RETURN exits early with values. Fresh versus reused iteration bindings are implementation-dependent; this list-specific macro is not a universal iterator protocol.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "Simple LOOP repeats its compound forms without a termination test. DO with NIL as its end test is also explicitly documented as the forever idiom. RETURN, an outer GO, THROW or failure can terminate execution; no progress or resource bound follows.",
+      "sources": [
+        "D18",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "RETURN exits the implicit NIL block of DO/DOTIMES/DOLIST. An extended LOOP RETURN clause also exits immediately and skips FINALLY. Target naming matters: a named LOOP is exited by its named block or its RETURN clause, not an assumed inner NIL block.",
+      "sources": [
+        "S21",
+        "D17",
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F02.continue"
+      ],
+      "support": "partial",
+      "note": "DO-family bodies are implicit TAGBODY forms. GO to a programmer-placed trailing body tag skips the remaining statements, then normal body completion performs stepping and the next end test. This uses the documented GO/body-end semantics, not a dedicated CONTINUE loop keyword; CONTINUE as a restart is a different facility.",
+      "sources": [
+        "S21",
+        "D15",
+        "D16",
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F02.labeled_exit"
+      ],
+      "support": "language",
+      "note": "LOOP NAMED establishes an enclosing named BLOCK; RETURN-FROM can target that specific outer loop. It must be the first LOOP clause, with one name. Equal inner block names shadow outer ones, and the target's dynamic extent must remain active.",
+      "sources": [
+        "D21",
+        "D13",
+        "D14"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "language",
+      "note": "RETURN/RETURN-FROM or a LOOP RETURN clause can deliver zero or more values from an early exit. DO's normal result forms supply its normal values instead. A cleanup transfer can replace the pending exit; epilogue values are not automatically combined with an early return.",
+      "sources": [
+        "S21",
+        "D14",
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "partial",
+      "note": "The SBCL 2.6.9 manual documents deallocation of the caller frame for tail-position calls, but DEBUG greater than 2 disables this optimization. This is a named compiler-policy contract, not a guarantee for arbitrary ANSI Common Lisp implementations or all recursion, cleanup contexts, heap usage or debugging modes.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "DO documents nested iterations with distinct local bindings and RETURN-FROM escaping a surrounding function. BLOCK and TAGBODY targets are lexical: an inner same-name target shadows the outer one, while differently named outer targets remain addressable during their dynamic extent.",
+      "sources": [
+        "S21",
+        "D13",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "language",
+      "note": "LOOP FINALLY is an explicit normal-completion epilogue. RETURN/RETURN-FROM, GO, THROW and certain value-test exits bypass it. WHILE/UNTIL exhaustion and LOOP-FINISH reach it, so FINALLY distinguishes normal from those abrupt exits but is neither universal cleanup nor exclusively natural exhaustion.",
+      "sources": [
+        "D19",
+        "D21",
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "unknown",
+      "note": "Inspected LOOP's complete clause grammar/termination rules and ASSERT's runtime correction/retest mechanism. They establish tests and assertions, not a documented checker for both invariant preservation and progress obligations. A provider/subset proof route remains unqualified; B1/B4 must retain explicit obligations until a pinned checker documents loop translation, decrease checks and escape coverage.",
+      "sources": [
+        "D18",
+        "D19",
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F02.goto"
+      ],
+      "support": "language",
+      "note": "GO jumps to an EQL tag in a lexically enclosing TAGBODY; the innermost matching tag wins. Tags have dynamic extent: an absent or already-exited target is invalid. It cannot jump into an arbitrary lexical binding scope; DO permits body tags but excludes GO there from its variable specifiers, end test and result forms.",
+      "sources": [
+        "D15",
+        "D16",
+        "S21"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "language",
+      "note": "Lists are cons chains; dotted and circular chains are also represented.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.dynamic_array",
+        "F04.multidimensional_array",
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "MAKE-ARRAY supports dimensions, adjustment and displaced shared storage; eligibility restrictions apply.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Initial-element repeats one value; initial-contents instead supplies matching dimensions.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "standard_library",
+      "note": "Hash-table equality tests and growth hints are specified separately.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "partial",
+      "note": "Binary stream READ-BYTE uses declared stream element types; text remains distinct.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "partial",
+      "note": "Strings are character vectors; this alone does not specify Unicode grapheme slicing.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.signed_integer"
+      ],
+      "support": "partial",
+      "note": "Integer includes unbounded bignums and implementation-dependent fixnums, not one universal machine width.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F06.rational",
+        "F06.binary_float",
+        "F06.complex"
+      ],
+      "support": "language",
+      "note": "Numeric tower distinguishes exact ratios, floats and complex values.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lambda/function values and lexical callbacks are supported.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "partial",
+      "note": "MAP traverses sequences in order to the shortest input; not a resumable generator protocol.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "language",
+      "note": "Ordinary lambda lists offer optional, rest and keyword arguments with defaults.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "CLOS provides instance slots and generic initialization protocols.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.multiple_dispatch",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Generic methods dispatch on specialized arguments; method combination orders applicable methods.",
+      "sources": [
+        "S7",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "partial",
+      "note": "Generic method protocols supply reusable behavior; no static interface conformance claim.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F14.multiple_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Class precedence and next-method ordering govern inherited specialized behavior.",
+      "sources": [
+        "S7",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference",
+        "F15.specialization"
+      ],
+      "support": "partial",
+      "note": "SBCL compiler inference/optimization depends on policies, not static parametric generics.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F16.union_types",
+        "F17.type_level_functions"
+      ],
+      "support": "partial",
+      "note": "DEFTYPE computes derived type specifiers; not dependent proof checking.",
+      "sources": [
+        "S24"
+      ]
+    },
+    {
+      "ids": [
+        "F18.namespaces",
+        "F18.visibility"
+      ],
+      "support": "partial",
+      "note": "Packages import/export/shadow symbols; package visibility is not an access-security boundary.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "UNWIND-PROTECT runs cleanup on nonlocal exit; acquisition must be protected correctly.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F20.cancellation_cleanup"
+      ],
+      "support": "partial",
+      "note": "SBCL asynchronous termination and interruptible cleanup need extra discipline.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.gc_controls"
+      ],
+      "support": "tooling",
+      "note": "SBCL provides managed collection and implementation-specific allocation/collection controls.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.raw_pointers"
+      ],
+      "support": "tooling",
+      "note": "SBCL foreign interfaces expose implementation-specific unsafe lifetime boundaries.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.conditions_restarts"
+      ],
+      "support": "language",
+      "note": "Condition handlers may decline or choose dynamically available recovery restarts.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "Runtime type declarations and conditions are not mechanically proved application contracts.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "SBCL thread/synchronization extensions are implementation facilities, not ANSI-wide guarantees.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "DEFMACRO expands forms at compile time; expansion must terminate.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros"
+      ],
+      "support": "partial",
+      "note": "GENSYM supplies fresh symbols; ordinary macros are not automatically hygienic.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.stack_inspection"
+      ],
+      "support": "tooling",
+      "note": "Selected SBCL introspection/debugger facilities inspect runtime state.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "partial",
+      "note": "ASDF builds/loads systems; dependency installation belongs to separate tools.",
+      "sources": [
+        "S19",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "ASDF test operations execute system-declared tests, not implicit coverage guarantees.",
+      "sources": [
+        "S19",
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "SBCL native compilation and runtime foreign integration are implementation-specific.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `release` profile [optimized] target(s) in 9.15s
+     Running tests/reference_inout_return.rs (target/release/deps/reference_inout_return-c8881c02d106e6f8)
+
+running 1 test
+test nested_inout_calls_copy_at_mutation_not_each_entry ... INOUT_ENTRY_COST,W32,calls=1,requests=1914808,peak=860416,audit=AuditCounters { transitions: 15, maximum_continuations: 8, maximum_locals: 3, maximum_call_frames: 2, heap_objects: 0, value_bytes: 12304, value_elements: 12302, drops: [], temporary_drops: [] }
+INOUT_ENTRY_COST,W32,calls=8,requests=9535120,peak=860416,audit=AuditCounters { transitions: 113, maximum_continuations: 8, maximum_locals: 3, maximum_call_frames: 2, heap_objects: 0, value_bytes: 98418, value_elements: 98402, drops: [], temporary_drops: [] }
+
+thread 'nested_inout_calls_copy_at_mutation_not_each_entry' (938) panicked at crates/anvl-elaborate/tests/reference_inout_return.rs:246:9:
+W32: seven nested calls request7620312, ceiling3801088
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    nested_inout_calls_copy_at_mutation_not_each_entry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test reference_inout_return`

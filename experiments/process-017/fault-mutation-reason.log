@@ -1,0 +1,19 @@
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.90s
+     Running tests\independent_semantics.rs (target\debug\deps\independent_semantics-640ae6ae44fb9ec6.exe)
+
+running 1 test
+
+thread 'source_to_ssa_read_to_take_mutation_is_rejected' (33372) panicked at crates\anvl-ssa\tests\independent_semantics.rs:74:5:
+assertion failed: !detects_u24(&malformed)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test source_to_ssa_read_to_take_mutation_is_rejected ... FAILED
+
+failures:
+
+failures:
+    source_to_ssa_read_to_take_mutation_is_rejected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p anvl-ssa --test independent_semantics`

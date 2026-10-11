@@ -1,0 +1,8 @@
+
+thread 'source_match_payload_binders_are_arm_local_and_mutation_reaches_the_join' (274584) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:685:90:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"block\")"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'source_match_projects_data_payload_and_distinguishes_end_and_each_failure' (236992) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:646:88:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Signature"))
+

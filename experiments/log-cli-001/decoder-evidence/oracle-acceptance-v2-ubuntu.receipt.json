@@ -1,0 +1,24 @@
+{
+  "host_id": "ubuntu",
+  "python_version": "Python 3.12.3",
+  "runner": "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/anvl-runner",
+  "argv": [
+    "--cwd",
+    "/mnt/c/Users/Wilson/dev/repos/AILang",
+    "--timeout-ms",
+    "60000",
+    "--max-output-bytes",
+    "1048576",
+    "--",
+    "/usr/bin/python3",
+    "-B",
+    "experiments/log-cli-001/test_oracle.py"
+  ],
+  "status": "exited",
+  "exit_code": 0,
+  "source_inputs_unchanged": true,
+  "inputs_sha256": "f6c399f972af055f506225ff1f9055f63a20f2217733d92a23ad88c9ab76ac18",
+  "envelope_sha256": "6b413a5fd537802796b7f9e172a51606cf04f0b6cccf65ef08e79fe0d0140c15",
+  "bound_ms": 60000,
+  "bound_output_bytes": 1048576
+}

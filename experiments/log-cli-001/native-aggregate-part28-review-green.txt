@@ -1,0 +1,10 @@
+Command: cargo test --offline --locked -p anvl-native --test aggregate_read aggregate_equality_rejects
+Observed command exit_code: 0
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.33s
+     Running tests\aggregate_read.rs (target\debug\deps\aggregate_read-563446fb6aa13968.exe)
+
+running 1 test
+test aggregate_equality_rejects_instead_of_emitting_scalar_ir_for_an_aggregate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.04s

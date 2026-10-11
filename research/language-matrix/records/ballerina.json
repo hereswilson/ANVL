@@ -1,0 +1,372 @@
+{
+  "id": "ballerina",
+  "name": "Ballerina",
+  "version_scope": "Rolling Swan Lake guides; old master spec identifies itself as 2022R4 preview; LLM natural expressions tutorial requires experimental 2201.13.0-m3+.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language specification",
+      "url": "https://ballerina.io/spec/lang/master/",
+      "inspected": "Version header and type/expression/module/concurrency structure.",
+      "limits": "2022R4 preview, not proof of current implementation conformance."
+    },
+    {
+      "id": "S2",
+      "title": "Language basics",
+      "url": "https://ballerina.io/learn/language-basics/",
+      "inspected": "Loops, records/classes, nil/unions, error/check and start/wait/cancel.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Data",
+      "url": "https://ballerina.io/learn/data/",
+      "inspected": "Tables, readonly keys, query expressions, streams and error termination.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Advanced features",
+      "url": "https://ballerina.io/learn/advanced-general-purpose-language-features/",
+      "inspected": "Named/default/rest calls, record inclusion, structural object typing, distinct types and limited dependent returns.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Concurrency",
+      "url": "https://ballerina.io/learn/concurrency/",
+      "inspected": "readonly, isolated functions/objects, lock and safe transfer constraints.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Network interaction",
+      "url": "https://ballerina.io/learn/network-interaction/",
+      "inspected": "Remote methods, services/listeners and response lifetime limitations.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Dependencies",
+      "url": "https://ballerina.io/learn/manage-dependencies/",
+      "inspected": "Default patch/minor updates, locked minimums and sticky resolution.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "Observability",
+      "url": "https://ballerina.io/learn/overview-of-ballerina-observability/",
+      "inspected": "Enabling metrics/logs/traces and provider setup.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S9",
+      "title": "CLI",
+      "url": "https://ballerina.io/learn/cli-commands/",
+      "inspected": "build/test/format, dependency graph, semver, schema binding generation and experimental shell/profiler.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S10",
+      "title": "Natural expressions",
+      "url": "https://ballerina.io/learn/work-with-llms-using-natural-expressions/",
+      "inspected": "Experimental prerequisite and typed LLM result/error example.",
+      "limits": "Tutorial, not a semantic correctness or security proof for model output."
+    },
+    {
+      "id": "S11",
+      "title": "GraalVM executable profile",
+      "url": "https://ballerina.io/learn/graalvm-executable-overview/",
+      "inspected": "JAR versus AOT/native-image pipeline, retained runtime/dependencies and compatibility warnings.",
+      "limits": "Author performance/attack-surface praise not treated as measured advantage."
+    },
+    {
+      "id": "S12",
+      "title": "Foreign Java interface",
+      "url": "https://ballerina.io/learn/ballerina-ffi/",
+      "inspected": "Java handle receivers, overload selection, checked/unchecked failures and foreign null handling.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "2023R1 specification",
+      "url": "https://ballerina.io/spec/lang/2023R1/",
+      "inspected": "Selected lexical, numeric and string sections: signed64 int, binary64 float, decimal and Unicode scalar strings.",
+      "limits": "Selected historical release spec; rolling guide/extensions may be newer."
+    },
+    {
+      "id": "S14",
+      "title": "JVM collection",
+      "url": "https://docs.oracle.com/en/java/javase/25/gctuning/introduction-garbage-collection-tuning.html",
+      "inspected": "Inherited JVM dynamic allocation/reachability/reclamation model.",
+      "limits": "Host-runtime evidence only; no Ballerina-specific collector audit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed bindings/functions and expression evaluation form ordinary computation.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "While/foreach plus break/continue/return provide conventional repetition and exits.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Records, tuples and binding-pattern matching.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Arrays/maps and keyed tables with structural keys.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "The 2023R1 spec defines immutable Unicode-scalar strings and Unicode-mode regex semantics; binary/host conversions retain explicit boundary rules.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "2023R1 defines signed64 int, binary64 float and decimal values; not a general SIMD/arbitrary-precision promise.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Function values/closures and object methods.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "Query expressions transform collections; stream generators may terminate with errors.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Named/default/rest arguments, spread and included-record parameters.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes construct objects with explicit initializer failure.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Object methods and member access; extension/property bundle only partly reviewed.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Structural object contracts can be constrained by distinct nominal identity.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Object values dispatch methods through their structural API; distinct identity is an additional compatibility boundary.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Interface/type inclusion is supported; implementation inheritance is explicitly unsupported.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Typed collections and contextual type inference; general user-defined generic abstraction not qualified.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Union/optional types and is-based narrowing.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "typedesc-dependent return support is restricted; documented ensureType implementation is external.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Packages/modules organize imports and public interfaces.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "readonly/isolation restrict shared mutation; not a general borrow/lifetime system.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Service listener lifecycle is defined; general deterministic destruction not established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "JVM profile inherits managed reachability/GC; native-image embeds a runtime too. Isolation restrictions are not deterministic destruction.",
+      "sources": [
+        "S11",
+        "S14"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Java FFI handle values identify foreign receivers and can contain Java null; overload and checked-exception declarations must match Java APIs.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Native errors/check propagation coexist with panic; Java unchecked exceptions become panic, checked exceptions require an error return alternative.",
+      "sources": [
+        "S2",
+        "S12"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Isolation and visible remote operations encode some effects, not complete authority enforcement.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "start/future/wait/cancel exist; repeated wait errors and cancellation semantics need workload qualification.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Workers, isolated state and constrained lock operations support concurrent code.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Full supervision/durable recovery/upgrade contracts not reviewed.",
+      "sources": []
+    },
+    "F28": {
+      "support": "tooling",
+      "note": "Schema/API binding generators are integrated; general macro system unestablished.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Type descriptors expose runtime type information; reflective authority requires separate review.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "library",
+      "note": "Network clients/listeners and observability integrations are documented library facilities.",
+      "sources": [
+        "S6",
+        "S8"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Central package tooling and dependency graph/semver commands; default lock policy allows upgrades.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Integrated build/test/format/doc; shell/profiler marked experimental in CLI listing.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Default build emits an uber JAR; --graalvm makes a host-local AOT executable containing runtime/dependencies and warns for incompatible packages.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Experimental natural expressions return typed data or error; correctness, prompt safety and repair gains unproven.",
+      "sources": [
+        "S10"
+      ]
+    }
+  },
+  "review": {
+    "design": "Network-oriented typed programming combines structural data, explicit errors, service objects and concurrency isolation in one source model. [S1,S3,S5,S6]",
+    "implementation": "Remote calls have distinct syntax and service lifecycle hooks. Isolation is checked under conditions on receivers and arguments; a function modifier alone does not prove arbitrary shared data safe. [S5,S6]",
+    "strengths": "Visible network boundaries, integrated API schemas and typed failure results are strong candidates for consistent human/agent tooling. [S3,S6,S8]",
+    "tradeoffs": "A service-oriented core can burden non-network domains. Isolation constraints and limited dependent-return mechanisms complicate generalization; integrated tooling still needs explicit update policy. [S1,S4,S5,S9]",
+    "boundary": "Dependencies.toml is not exact reproducibility by default: patch/minor resolution can advance without sticky mode. An isolated function cannot safely consume arbitrary shared mutable arguments. A non-optional handle can hold Java null; checked and unchecked Java exceptions map to different Ballerina failure paths. [S5,S7,S12]",
+    "alternatives": "Compare ordinary typed libraries with language-level remote syntax; compare exact lock/update commands with convenience auto-updates; keep nominal and structural schemas as competing candidates.",
+    "anvl_action": "B4/B5/B6/B7/B9: pressure-test structural contracts, visible remote effects and exact resolution under existing F16/F24/F26/F31. Treat experimental model-call syntax as research, not an ANVL commitment.",
+    "experiment": "Unrun proposal: freeze two repository snapshots with a newer compatible package, an aliased mutable service receiver, invalid network payloads and semantically false but well-shaped LLM data. Unexpected dependency drift or accepted unsafe aliasing falsifies transfer claims.",
+    "ai_native": "Natural expressions demonstrate typed model integration, not proof that models are truthful. ANVL should distinguish structured output acceptance, factual validation, permissions and reproducibility. [S10]",
+    "open_questions": "Exact compiler/spec/experimental-LLM version alignment must be pinned before trials. F27 durable supervision remains unselected; native-image compatibility and collector/resource costs are unrun workload questions, not undocumented existence."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

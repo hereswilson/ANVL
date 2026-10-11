@@ -1,0 +1,320 @@
+{
+  "id": "cobol",
+  "name": "COBOL",
+  "version_scope": "GnuCOBOL 3.2-Final guide revised 2026-09-08 (3.3/4.0 material explicitly tentative), older 3.1 guide and compiler manual; separate RM/COBOL 12.17 May2020 arithmetic, historical Micro Focus ISO2002 OO, and Visual COBOL 4.0 JVM examples in a 2021 vendor book. Dialects are not one composite implementation; IBM arithmetic is not qualified.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "GnuCOBOL programmer guide",
+      "url": "https://gnucobol.sourceforge.io/HTML/gnucobpg.html",
+      "inspected": "Data records, PERFORM/CALL, file organizations, REDEFINES, SIGN, ROUNDED and SIZE ERROR.",
+      "limits": "Older guide; selected clauses, not all dialects."
+    },
+    {
+      "id": "S2",
+      "title": "GnuCOBOL compiler manual",
+      "url": "https://gnucobol.sourceforge.io/doc/gnucobol.html",
+      "inspected": "C generation, static/dynamic calls, tracing and dialect flags.",
+      "limits": "No current compiler binary or cross-vendor equivalence run."
+    },
+    {
+      "id": "S3",
+      "title": "IBM SIZE ERROR page",
+      "url": "https://www.ibm.com/docs/en/cobol-zos/6.4.0?topic=operations-size-error-phrases",
+      "inspected": "Fetch attempted, no usable body.",
+      "limits": "Blocked; cannot support feature facts."
+    },
+    {
+      "id": "S4",
+      "title": "Inherited COBOL screening",
+      "url": "../../languages/cobol.md",
+      "inspected": "Decimal/layout/migration counterexamples and unresolved vendor precision.",
+      "limits": "Inherited source findings, no runtime execution."
+    },
+    {
+      "id": "S5",
+      "title": "RM/COBOL 12.17 reference",
+      "url": "https://www.microfocus.com/documentation/rm-cobol/1217/RMC-LRM.pdf",
+      "inspected": "2020 manual: arithmetic modes/composite size, rounding, SIZE ERROR, overlap and DIVIDE remainder rules.",
+      "limits": "Distinct vendor/version; cannot substitute for IBM arithmetic mode."
+    },
+    {
+      "id": "S6",
+      "title": "Micro Focus OO COBOL concepts",
+      "url": "https://www.microfocus.com/documentation/reuze/60d/opconc.htm",
+      "inspected": "ISO2002-style classes/factories/instances, methods/interfaces, inheritance and polymorphism.",
+      "limits": "Historical vendor dialect; not GnuCOBOL support or current Visual COBOL qualification."
+    },
+    {
+      "id": "S7",
+      "title": "GnuCOBOL 3.2-Final Programmer's Guide, revised 8 September 2026",
+      "url": "https://sourceforge.net/p/gnucobol/code/HEAD/tree/external-doc/guide/PDFs/gnucobpg-letter.pdf?format=raw",
+      "inspected": "Title/version caveats, program/function declarations and pointers, intrinsic catalog, JSON GENERATE/PARSE and implementation-status appendix.",
+      "limits": "Selected sections of 852 pages; 3.3/4.0 additions tentative, not a runtime execution or an ISO-wide conformance claim."
+    },
+    {
+      "id": "S8",
+      "title": "Visual COBOL: New Application Modernization Tools for the Java Developer",
+      "url": "https://www.microfocus.com/media/documentation/visual-cobol-new-application-modernization-tools-for-the-java-developer-documentation.pdf",
+      "inspected": "2021 book: Visual COBOL 4.0 scope, JVM compilation, managed metadata/GC, iterator lowering, Java interoperation and Maven packaging.",
+      "limits": "Selected chapters; historical vendor/version, not current product qualification or GnuCOBOL facilities."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings/arithmetic/conditions/procedures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "PERFORM repetition and explicit exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records/REDEFINES; overlays not checked variants.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "OCCURS tables; map/set suite unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings, packed/display data and encoding-sensitive records; current guide documents JSON generation but says JSON PARSE is not implemented in the runtime. Unicode/regex breadth unqualified.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Decimal/rounding/size errors; precision vendor-specific.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "PROGRAM-POINTER can target program/function/entry; this is not the unsupported FUNCTION-POINTER spelling, nor evidence of lexical closures.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Separate Visual COBOL JVM iterator syntax lowers to Java Iterable/Iterator; GnuCOBOL lazy-generator support not established.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "USING parameters/optional forms; ergonomic bundle partial.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Programs plus OO class/factory construction in separate dialect.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Methods in Micro Focus OO dialect.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "OO interfaces; generic constraints not established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Dynamic CALL plus dialect-specific object polymorphism.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "OO dialect inheritance; not GnuCOBOL claim.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Visual COBOL JVM typed generic iterator interoperation is documented; generic inference/specialization breadth unqualified.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Storage overlays/condition tests; checked unions unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before relying on this capability.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Programs/copybooks; full module semantics differ by dialect.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Explicit pointers/storage; checked ownership unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Explicit file/storage release; automatic scoped cleanup unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Managed Visual COBOL uses host GC; not a guarantee for native storage or deterministic external-resource release.",
+      "sources": [
+        "S6",
+        "S8"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Foreign CALL/layout; atomics/freestanding unreviewed.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Status/exception/size-error clauses.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Checked arithmetic clauses; general effects unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before relying on this capability.",
+      "sources": []
+    },
+    "F26": {
+      "support": "partial",
+      "note": "File/record locking; source actor model unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before relying on this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "COPY/REPLACE and conditional compilation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Managed class/method/field metadata in Visual COBOL; general reflection policy not qualified.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Files/time/environment plus JSON generation; databases/network require integrations. GnuCOBOL JSON parser grammar does not establish runtime support.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "GnuCOBOL dialect/build controls; vendor book demonstrates Maven-consumable JVM artifacts, not a universal COBOL registry.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Compiler diagnostics, source mapping and runtime tracing.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "GnuCOBOL generates C/native modules; separate Visual COBOL targets JVM bytecode. Runtime/interop contracts remain product-specific.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "AI migration accuracy not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Explicit business records and decimal policies serve data-processing workloads; compatibility is dialect- and encoding-sensitive [S1,S2].",
+    "implementation": "GnuCOBOL lowers to C; source and flags select static versus dynamic calls [S2]. The revised guide separates released and tentative facilities [S7]. Managed Visual COBOL is a distinct JVM implementation with host metadata/GC, not a feature extension automatically available to GnuCOBOL [S8].",
+    "strengths": "Record/file organization and explicit rounding expose business concerns directly [S1]. The lesson is precise policy, not copying verbosity.",
+    "tradeoffs": "Overlaid storage and dialect options complicate migration; numeric equality need not mean byte equivalence [S1,S4]. Managed interoperation changes runtime/GC dependencies, while native code retains different storage obligations [S8].",
+    "boundary": "Worked arithmetic case: RM12.17 SIZE ERROR can preserve an overflowing receiver while updating another, not roll back the statement [S5]. Worked serialization case: reusing an oversized JSON output buffer can retain old trailing bytes; send only the generated length or initialize it. Documented JSON PARSE syntax presently raises an exception rather than parsing [S7].",
+    "alternatives": "Compare scaled integers, an established decimal library and generated checked record adapters with explicit rounding, range and encoding [S4].",
+    "anvl_action": "F03/F05/F06/F22/P05/P07 route B2/B6/B7/B9. Prefer library/interop and versioned migrations; new native decimal semantics remain gated [S4]. B2/B6 compare checked decimal transactions against per-receiver partial update; B4 records OO as a dialect facility instead of reimplementing another object family [S5,S6].",
+    "experiment": "B2/B9 freeze decimal strings and record versions, then inject overflow, encoding errors and partial updates [S4,S5]. B7 tests short JSON output into a formerly longer buffer and rejects an unavailable parser before cost measurements [S7].",
+    "ai_native": "Agent-generated copybook adapters cannot infer business rounding or encoding from names. P05 requires version-specific mapping and independent value/byte oracles [S4].",
+    "open_questions": "Documented within the named dialect/version scope, not all COBOL products. IBM precision remains unqualified because its page body was inaccessible; RM12.17 is an explicit alternate, not a substitute [S3,S5]. Advanced type computation, structured concurrency, distributed recovery and agent advantage remain unestablished. Current vendor releases require refreshed sources before selection [S8]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

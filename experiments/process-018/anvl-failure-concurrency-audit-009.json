@@ -1,0 +1,150 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "009",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "families": [
+      "F23",
+      "F24",
+      "F25",
+      "F26",
+      "F27"
+    ],
+    "reviewed_count": 42,
+    "reviewed_ids": [
+      "F23.option",
+      "F23.result",
+      "F23.exceptions",
+      "F23.checked_exceptions",
+      "F23.error_propagation",
+      "F23.panic_abort",
+      "F23.conditions_restarts",
+      "F23.error_causes",
+      "F24.contracts",
+      "F24.invariants",
+      "F24.effect_types",
+      "F24.effect_polymorphism",
+      "F24.effect_handlers",
+      "F24.capabilities",
+      "F24.purity",
+      "F24.information_flow",
+      "F24.formal_verification",
+      "F25.async_await",
+      "F25.futures",
+      "F25.structured_tasks",
+      "F25.cancellation",
+      "F25.deadlines",
+      "F25.async_context",
+      "F25.coroutines",
+      "F25.backpressure",
+      "F26.threads",
+      "F26.channels",
+      "F26.actors",
+      "F26.isolation",
+      "F26.mutex",
+      "F26.data_race_checking",
+      "F26.stm",
+      "F26.parallel_collections",
+      "F26.distributed_execution",
+      "F27.supervision",
+      "F27.restart_policy",
+      "F27.durable_workflow",
+      "F27.deterministic_replay",
+      "F27.idempotency",
+      "F27.state_migration",
+      "F27.self_stabilization",
+      "F27.reconciliation"
+    ],
+    "baseline_explicit": 19,
+    "baseline_implicit": 23,
+    "coverage": "Exact evidence/intent audit, not new implementation."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/anvl-details.json": "dbabb016bc0cda8108072c26f3d026ae3e418ba10f8cbdfed4d2ec111bc35544",
+    "anvl_unified_development_guide_v0_4.md": "933237d71c0650cde987d3406900b19b28751abdabbfd56d6369c6f6dedb53fb",
+    "crates/anvl-type/src/effects.rs": "e4fe661d4d10e7b20f07292088b9ff3e40fe3168199b800f40654d1609ce85dd",
+    "crates/anvl-type/tests/effect_contract_resource.rs": "6f98e6312a34a02c10bccd4788326881cd1f7b474be1b4fc5ced077a7ad9eb9d",
+    "crates/anvl-type/tests/affine_flow.rs": "c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed",
+    "crates/anvl-runtime/src/lib.rs": "971f9341a2ce0667468ff1f1138f4b88e06bf3ecae3a618e3eb3a0e35842d448",
+    "crates/anvl-runtime/tests/core0_machine.rs": "2a162e44aff32290135af9215f9320353f0fabebae1e775bfadb112951371d61",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-service/src/lib.rs": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+    "crates/anvl-service/tests/protocol_service.rs": "afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a",
+    "spec/decisions/0045-bounded-service-session-state.md": "550e35517e5e9b7c4138f95abfea9d760acb2af36df59730b6a373893edde851",
+    "experiments/recovery-closure-001/README.md": "3931394e36500e41b85ad658a9e4d87852172e62755a36610f8736d96b3308d8",
+    "experiments/mechanized-assurance-001/lean/Anvl/MechanizedAssurance.lean": "98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245",
+    "experiments/mechanized-assurance-001/test_mechanization.py": "2d152ed0eced08d6e40f33c17f13333d9f03268b6cfea0ff81ffb87afd6ca1d0",
+    "experiments/mechanized-assurance-001/mechanization-results.json": "7bebafc9cf0632083a0502ba6e70e67521b2e79f3d746ad3e1ff9c9789281081",
+    "experiments/process-018/security-composition.md": "eace0404eed4a3cf5a576d69e4f54812c1a5192c9b37f4fc1702a9f1e6bd97c2",
+    "experiments/process-018/agent-engineering.md": "9e6f79d2bb3a8f836b86e08b1999775d3c3675b3c412557e8b24294db1506818"
+  },
+  "findings": [
+    "Closed effects, restricted contracts, Option/Result and IR propagation are specified/checkable foundations; source preflight still rejects contract-bearing functions. No general source execution promotion.",
+    "Two newly explicit bounded tooling facts: external grant checks and in-session applied-ID duplicate rejection. Neither is a general source capability system or durable exactly-once execution.",
+    "Existing service reconciliation remains client/host-assisted. Concurrency/restart facilities are deferred; durable workflow, broad replay/migration, secrecy and source verification remain unassessed.",
+    "Narrow Lean model evidence is dated and separate from arbitrary ANVL source proofs. The inspected propagation test's name mentions success, but its body only asserts Err preservation; no extra coverage counted."
+  ],
+  "source_review": {
+    "new_source_ids": [
+      "A66",
+      "A67",
+      "A68",
+      "A69",
+      "A70",
+      "A71",
+      "A72",
+      "A73",
+      "A74",
+      "A75"
+    ],
+    "reused_scope": "Fresh selected ERR/EFF/CON/ALC/concurrency guide sections, effects checker and literal diagnostics, affine propagation, runtime contract/propagation IR, source preflight; service grant/duplicate/quarantine implementations and literal no-mutation/epoch/resync tests. Existing B5/B6/storage/source declarations retain prior008 dated limits.",
+    "fresh_execution": 0
+  },
+  "current_scoped": {
+    "specified": 7,
+    "deferred": 24,
+    "unassessed": 8,
+    "bounded": 3
+  },
+  "counts": {
+    "new_explicit_dispositions": 23,
+    "inherited_status_corrections": 0,
+    "inherited_intents_preserved": 19
+  },
+  "preservation": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "scoped": 42,
+    "outside": 223,
+    "original_sources": 65,
+    "old_intents_preserved": 19,
+    "status_changes": []
+  },
+  "handoff": {
+    "owners": [
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9",
+      "M1F",
+      "M6",
+      "M7"
+    ],
+    "next": "Consumer-gated source contract/error qualification, lifecycle/memory model before concurrency, and existing durable-job/security comparisons. Preserve independent oracles, exact externally committed effects, and explicit authority."
+  },
+  "author_interval": {
+    "started_utc": "2026-10-03 18:09:12 UTC",
+    "content_frozen_utc": "2026-10-03 18:22:43 UTC",
+    "elapsed_seconds": 811,
+    "scope": "Combined ANVL/history author work; count once across both receipts. Includes research, source inspection, drafting, permission diagnosis/scoped patch and preservation. Receipt serialization follows freeze; no throughput/runtime inference."
+  },
+  "workflow_observations": [
+    "Several broad reads exceeded output limits; missing relevant sections were re-read in smaller windows. No completeness inferred from truncated output.",
+    "Ordinary patch to anvl-details failed without mutation; SHA verified unchanged. Authorized scoped escalation used the existing patch executable; no ACL changes or alternate direct-write mechanism.",
+    "No compiler/runtime/tool code, dependency, semantic authority, commit or push change; no fresh runtime tests or benchmark."
+  ]
+}

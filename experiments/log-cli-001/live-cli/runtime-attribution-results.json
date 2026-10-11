@@ -1,0 +1,56 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part10",
+  "status": "actual_runtime_attribution_complete_no_production_optimization",
+  "plan": "experiments/log-cli-001/live-cli/runtime-attribution-plan.json",
+  "decision": "Prioritize reuse of successful value-version metadata across indexed reads and shared call snapshots, including the repeated non-affine defense. Do not yet adopt packed public storage or remove validation. A scratch-free flat check remains a simpler comparison candidate; it removes allocation but not repeated O(n) scanning. The next actual-runtime experiment must show worthwhile complete-workload improvement before retention.",
+  "method": {
+    "platform": "Ubuntu WSL x64, W64 reference interpreter; two and128 identical49-byte api/info/duration1 records. One baseline and one instrumented run per input, not a statistical timing comparison or cross-host performance qualification.",
+    "interval": "Interpreter run_with_host only, including synchronous request/response handling. Compilation and typed entry/output admission excluded. Three walkers count actual visited nodes locally, then update fixed thread-local rows. Aggregate operations are timed once per call; scalar timings deliberately omitted. Cache lookup/hit/miss/invalidation/snapshot counts have no per-event history.",
+    "copies": "Selected explicit RuntimeValue clones plus Rc::make_mut and Rc::unwrap_or_clone when sharing requires an actual clone. Direct copied child-slot counts are lower bounds for nested payloads, not allocated bytes. Derived clones from array repetition, projection .cloned calls, graph/data-structure cloning and all other layers are not exhaustively attributed. Zero recorded copies means zero at that measured site in this workload, not no copying anywhere.",
+    "limits": "Temporary32B value-elements/64B value-bytes/32M transitions as in part6; other budgets unchanged. Existing1GiB memory/60s deadline/one-task/output1MiB native containment precedes compilation/input opening. No limit raised in response to a failure; normal source and binary profiles unchanged after restoration.",
+    "perturbation": "The128-record worker takes27.977s baseline and33.944s instrumented; supervisor28.174s/34.208s. Instrumentation plus run-to-run variability is material. Percentages below describe the instrumented interval, not uninstrumented CPU shares, a promised speedup or portable timing. Two-record baseline1.558s/probed1.712s."
+  },
+  "observations_128": {
+    "runtime_ms": 33041.79293,
+    "shape": {"visited_nodes":2417064786,"aggregate_ms":12316.739262},
+    "target": {"visited_nodes":2417056572,"aggregate_ms":9542.655986},
+    "affine": {"visited_nodes":1354888786,"aggregate_ms":5268.411229},
+    "three_walkers_total_nodes": 6189010144,
+    "three_walkers_aggregate_ms": 27127.806477,
+    "interpretation": "These checks occupy about82.1% of the instrumented runtime. This is now observed physical traversal, not an inference from logical accounting. The65536-element line buffer alone has28290 shape scans,28290 target scans and16386 affinity scans. Array4096 includes nested group tables as well as flat chunk/order/output buffers; it must not be treated as4096 bytes or assumed uniformly flat.",
+    "cache": {"lookups":80181,"hits":45055,"misses":35126,"hit_fraction":0.5619161646774173,"line_hits":38912,"line_misses":28290},
+    "cache_limit": "Counters establish misses, not their individual causes. Code review shows a one-entry binder/target cache with mutation/rebinding invalidation; shared snapshots do not carry metadata. Alternation, call rebinding and actual mutation need discrimination in any followup. A low hit rate is not permission to reuse stale facts.",
+    "selected_explicit_aggregate_copy_ms": 32.894177,
+    "copy_on_write_ms": 2383.630897,
+    "copy_on_write": {"line_array_calls":129,"line_array_ms_approx":111.28,"array4096_calls":139,"array4096_ms_approx":2272.35},
+    "copy_interpretation": "Measured ordinary aggregate clones total about0.1% and measured copy-on-write about7.2% of instrumented runtime. Nested4096-root copies dominate COW time, so copying is not solved. Metadata reuse is the first discriminating followup, not a claim that byte packing or copy improvements can never help.",
+    "logical_work_unchanged": {"transitions":4631826,"value_elements":4993563708,"value_bytes":5066915981,"host_attempts":7,"host_responses":7,"dispatched_calls":7},
+    "native_memory": {"baseline_cgroup_peak_bytes":234520576,"instrumented_cgroup_peak_bytes":234790912,"limit":"Linux cgroup.memory.peak observed before teardown, not allocator traffic or Windows commit; one pair does not prove a memory improvement."}
+  },
+  "small_control": {
+    "records":2,"runtime_ms":665.897024,"cache_hits":704,"cache_misses":598,
+    "walker_nodes":[41176594,41172480,25561232],
+    "walker_aggregate_ms":[191.927739,150.147935,92.98449],
+    "cow_ms":105.667439,
+    "logical_work_unchanged":{"transitions":80991,"value_elements":82575809,"value_bytes":84330353,"dispatched_calls":6}
+  },
+  "validation": {
+    "tdd": "Two intended missing-instrumentation reds (literal nested/early-exit visit counts; cache hit/miss/invalidation/COW counts), one positive copy-independence control. All3 pass with instrumentation on Windows and Linux. Linux runtime suite64 passed/1 preexisting ignored microprobe; strict runtime lint passes. Ordinary test counts include the3 new instrumentation checks.",
+    "worker": "All4 contained worker observations match independent literals/Python oracle and exact baseline observed metrics, completion, typed return0, accepted stdout, flush, host counters and error fields. Native success/deadline/reaping pass; bare and forged containment bypass rejected before opening a FIFO. No changed application logic or skipped validation.",
+    "checker_faults": "Saved-data replay rejects missing profiler, omitted cache hit and wrong visit count for both workloads. These are checker controls, not additional compiler mutation coverage. Unit tests directly detect missing hooks and exercise early exits and snapshot mutation.",
+    "setup_corrections": "First runner attempt used an unsupported synthetic case selector and stopped before any workload. Its archive/log is preserved; corrected runner uses the existing direct-and-forged-bypass case. Exact rewrite guard later found an ambiguous clone-site substring and stopped before writes; the selector was narrowed to its actual line. Neither is a production-language failure; no expected output or resource threshold weakened.",
+    "restoration": "Four temporary production files restored byte-for-byte; both normal workers never overwritten and match part8 hashes. The instrumented artifact lives only under the separate target/runtime-attribution-part10 build/archive. No production optimization, public API, dependency, unsafe implementation or stable-profile change retained."
+  },
+  "evidence": {
+    "root":"target/runtime-attribution-part10",
+    "verified_archived_bindings":806,
+    "baseline_receipt_sha256":"a926cf0d7fdecf8db38cce82656b19cba070116dcd5e2e3c4cdad7508fa012ac",
+    "probed_receipt_sha256":"0e74cbd8d35c58a10561b1bd1e63723ba2159832dff26ca4671aed668511fa05",
+    "comparison_sha256":"788802d78dc27e7f9244ca6125b7df77d1792769feee1d18ba2189b903b3d641",
+    "verification":"target/runtime-attribution-part10/verified.json binds restored sources, normal binaries, receipts, logs and806 archived inputs. Baseline/probed runner snapshots differ only through documented driver corrections/addition of verification; executed source variants are preserved independently. Local ignored target artifacts are not a remote archival guarantee.",
+    "reproduce":"Use runtime_attribution.py prepare with a NEW target root, build the separate-target baseline, run --variant baseline, apply instrument, run focused runtime tests/lint, build and run --variant probed, compare, and always restore. The script requires exact current-source matches before rewrite/restore; verify binds this checkpoint's normal binaries. Do not replay completed measurements merely to repair documentation."
+  },
+  "next_contract": "One bounded metadata-lifetime experiment: compare current cache with metadata attached to the exact immutable shared value version, reusing only successfully established facts. Preserve distinct target widths, nominal/input/output admission, fresh logical charges/budgets, mutation/COW/rebinding invalidation and earlier argument snapshots. Cover alternating buffers, nested aggregates, malformed raw values, early errors and later mutation. Measure saved scans, extra retained metadata, affected tests and complete worker time on both hosts before keeping. A simpler scratch-free special case is counterevidence, not a default escalation to packed storage. Group/hostile/profile/backend/A1/P03/build-empty/fullLOG005 gates remain open.",
+  "documentation":"experiments/log-cli-001/live-cli/runtime-attribution-documentation.json"
+}

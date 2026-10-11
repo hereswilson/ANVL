@@ -1,0 +1,8 @@
+
+thread 'source_match_payload_binders_are_arm_local_and_mutation_reaches_the_join' (239112) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:685:90:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"match_expression\")"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'source_match_projects_data_payload_and_distinguishes_end_and_each_failure' (152844) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:646:88:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("program rejected: [TypeDiagnostic { code: \"T3001\", expression: \"main:00000000000000000215:00000000000000000220\", suggested_name: None, expected: Some(Primitive(Bool)), actual: Some(Primitive(U32)), complete: true, declaration: Some(\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }]"))
+

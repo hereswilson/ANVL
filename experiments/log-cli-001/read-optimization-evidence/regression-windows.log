@@ -1,0 +1,587 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.87s
+     Running unittests src\lib.rs (target\debug\deps\anvl_elaborate-59a81d40c34def67.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl.rs (target\debug\deps\anvl-9feedf47fe3cc77e.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\cli.rs (target\debug\deps\cli-547c0a263469c678.exe)
+
+running 6 tests
+test scalar_cli_does_not_hide_inout_updates ... ok
+test check_and_run_cross_the_complete_pre_backend_pipeline ... ok
+test checking_a_panicking_program_does_not_execute_it ... ok
+test cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors ... ok
+test run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner ... ok
+test cli_compilation_input_and_output_share_one_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.89s
+
+     Running tests\delivery_comparison.rs (target\debug\deps\delivery_comparison-9affcd22df90ffd3.exe)
+
+running 1 test
+test equivalent_telemetry_sources_preserve_full_observations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests\index_read_optimization.rs (target\debug\deps\index_read_optimization-0fa2fb3ecd319d58.exe)
+
+running 2 tests
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+running 12 tests
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\log002_batch.rs (target\debug\deps\log002_batch-e78e2736af3c6530.exe)
+
+running 4 tests
+test copy_record_signature_support_does_not_admit_affine_generic_or_public_records ... ok
+test combined_scan_rejects_malformed_and_read_only_mutations ... ok
+test short_circuit_preserves_affine_environment_on_both_edges_and_rhs_panic ... ok
+test combined_byte_scan_record_calls_and_failure_controls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests\log002_remaining.rs (target\debug\deps\log002_remaining-db0b7ccf39d643db.exe)
+
+running 3 tests
+test direct_record_field_mutation_remains_explicitly_unsupported ... ok
+test bounded_byte_keys_and_whole_record_replacement_support_group_storage ... ok
+test bounded_byte_numeric_conversion_and_decimal_digit_storage_need_no_cast ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.69s
+
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 44 tests
+test checked_internal_admission_rejects_copy_marked_text ... ok
+test cfg_edges_cannot_revive_consumed_affine_values ... ok
+test checked_ssa_signatures_require_exact_types_and_explicit_shared_fuel ... ok
+test instructions_cannot_read_stale_affine_ids_after_transfer ... ok
+test allocation_and_aggregate_operands_follow_take_and_read_contracts ... ok
+test affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers ... ok
+test function_argument_admission_uses_the_checked_signature ... ok
+test consuming_text_match_is_explicitly_unsupported_in_source_lowering ... ok
+test generic_record_operations_use_checked_substitution_and_shared_fuel ... ok
+test checked_signature_admission_rejects_forged_parameter_ownership ... ok
+test aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits ... ok
+test checked_context_handle_survives_executable_and_ssa_lowering ... ok
+test returning_a_dropped_affine_value_is_rejected ... ok
+test checked_array_reads_require_exact_element_and_usize_index_types ... ok
+test pattern_trees_validate_aggregates_generics_literals_and_shared_limits ... ok
+test raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context ... ok
+test returning_an_affine_result_cannot_duplicate_its_inout_value ... ok
+test nominal_identity_ignores_comments_and_whitespace ... ok
+test closed_copy_classification_uses_stored_fields_and_shared_limits ... ok
+test source_text_lowering_has_checked_affine_ownership ... ok
+test call_operation_admission_uses_trusted_types_modes_effects_and_fuel ... ok
+test allocation_admission_checks_all_six_operation_type_relationships ... ok
+test nominal_identity_ignores_declaration_order ... ok
+test typed_argument_admission_shares_fuel_and_checks_the_complete_vector ... ok
+test ssa_internal_admission_rejects_unregistered_nominal_types ... ok
+test checked_inout_call_admission_accepts_source_and_rejects_wrong_callee_type ... ok
+test signature_admitting_link_shares_fuel_across_functions ... ok
+test nominal_identity_propagates_leaf_shape_changes_transitively ... ok
+test record_operation_admission_checks_identity_ordinals_and_field_types ... ok
+test usize_constant_admission_requires_the_checked_target_width ... ok
+test runtime_allocation_subjects_require_exact_checked_builtins_before_linking ... ok
+test validated_nested_generic_fields_use_one_budget_and_exact_context ... ok
+test standalone_variant_tests_require_checked_metadata_even_without_projection ... ok
+test recursive_nominal_admission_visits_every_finite_payload ... ok
+test validated_records_preserve_generic_identity_and_reject_malformed_fields ... ok
+test validated_variants_check_identity_ordinal_payload_and_generic_type ... ok
+test validated_boxes_use_checked_builtin_identity_and_validate_the_contents ... ok
+test variant_payload_projection_requires_the_matching_true_edge ... ok
+test typed_machine_input_is_shared_by_both_interpreters_and_rejects_before_transcripts ... ok
+test typed_machine_input_validates_aggregate_arguments_across_execution ... ok
+test relinking_checked_functions_cannot_strip_or_replace_their_context ... ok
+test source_array_read_and_update_run_through_explicit_checked_admission ... ok
+test nominal_identity_changes_with_declared_shape ... ok
+test source_text_control_flow_runs_through_checked_linking_and_input ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\output_abort.rs (target\debug\deps\output_abort-496566e02f05795b.exe)
+
+running 1 test
+test denied_text_allocation_executes_abort_then_preserves_output_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 7 tests
+test output_text_ownership_and_resource_abort_recovery ... ok
+test last_handoff_charge_failure_retains_entire_typed_vector ... ok
+test ssa_origin_requires_admitted_execution_and_keeps_late_error_phase ... ok
+test output_structure_preserves_success_stops_and_late_errors ... ok
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... ok
+test output_header_matrix_target_precedence_and_exact_shared_budget ... ok
+test actual_engine_returns_and_panics_survive_structural_typing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\output_identity.rs (target\debug\deps\output_identity-772feb987005073a.exe)
+
+running 3 tests
+test variant_result_requires_exact_ordinal_and_generic_payload ... ok
+test malformed_nominal_outputs_and_late_limits_preserve_original_events ... ok
+test phantom_output_witness_survives_consuming_handoff_and_rejects_retyping ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_arrays.rs (target\debug\deps\source_arrays-63093edd8d79d8a9.exe)
+
+running 11 tests
+test source_array_read_parameters_remain_read_only ... ok
+test invalid_array_elements_and_non_usize_indices_are_rejected ... ok
+test source_usize_literal_range_follows_target_not_host ... ok
+test malformed_array_updates_and_immutable_targets_are_rejected ... ok
+test pure_array_reads_require_an_independently_valid_bounds_proof ... ok
+test source_array_parameters_returns_and_whole_value_writes ... ok
+test source_indexed_writes_preserve_other_elements_and_evaluate_rhs_first ... ok
+test array_write_failure_preserves_prior_mutation_and_nested_copyback ... ok
+test nested_copy_arrays_preserve_value_independence ... ok
+test source_fixed_arrays_index_with_target_sized_loop_counters ... ok
+test chained_indices_evaluate_once_and_stop_at_first_bounds_failure ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\source_elaboration.rs (target\debug\deps\source_elaboration-c3818d140e1ccce4.exe)
+
+running 7 tests
+test source_elaboration_rejects_a_target_different_from_checked_facts ... ok
+test source_elaboration_assurance_exact_graph_and_result ... ok
+test source_elaboration_assurance_runtime_and_checked_ssa_agree ... ok
+test source_elaboration_assurance_alpha_and_trivia_are_structural ... ok
+test source_elaboration_rejects_a_semantic_graph_from_another_snapshot ... ok
+test source_elaboration_assurance_distinct_scopes_branches_and_forward_calls ... ok
+test source_elaboration_assurance_excluded_forms_and_limits_fail_closed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_output.rs (target\debug\deps\source_output-40b59896e52de19e.exe)
+
+running 2 tests
+test source_owned_reference_output_preserves_return_and_panic ... ok
+test source_compile_input_and_output_failures_keep_phase_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_records_text.rs (target\debug\deps\source_records_text-65f790502f591b1f.exe)
+
+running 14 tests
+test shorthand_does_not_silently_copy_affine_fields ... ok
+test unknown_fields_and_scalar_field_access_are_rejected ... ok
+test malformed_record_initializers_are_rejected_by_the_checker ... ok
+test text_literals_keep_decoded_utf8_and_escapes ... ok
+test public_record_exports_wait_for_complete_interface_shape_metadata ... ok
+test inner_text_local_does_not_consume_outer_text ... ok
+test conditional_and_loop_moves_cannot_reuse_affine_text ... ok
+test text_locals_move_explicitly_and_can_be_compared_without_consuming ... ok
+test text_moves_are_explicit_and_unsupported_aggregate_ownership_stays_closed ... ok
+test records_construct_in_source_order_and_project_by_declared_field ... ok
+test record_and_text_loop_locals_are_reinitialized_each_iteration ... ok
+test record_failure_stops_later_fields_and_preserves_prior_side_effects ... ok
+test affine_text_moves_on_exclusive_branches ... ok
+test literal_records_and_shorthand_fields_execute ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_unsigned.rs (target\debug\deps\source_unsigned-0a08bedbccf3e8d5.exe)
+
+running 4 tests
+test source_wide_mismatch_and_literal_overflow_remain_frontend_errors ... ok
+test newly_supported_log_parser_declarations_and_text_locals_execute ... ok
+test source_u64_calls_preserve_inout_updates_and_arithmetic ... ok
+test source_log_counter_widths_keep_all_bits_and_checked_overflow ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_while.rs (target\debug\deps\source_while-c99091516c4adb96.exe)
+
+running 6 tests
+test loop_local_cannot_escape_checked_pipeline ... ok
+test invalid_while_is_rejected_by_existing_frontend ... ok
+test while_preserves_checked_arithmetic_failure ... ok
+test while_zero_iterations_skips_body_and_accepts_empty_body ... ok
+test nested_while_preserves_outer_state_and_reinitializes_locals ... ok
+test while_rechecks_condition_and_carries_mutation ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 4 tests
+test source_input_is_bounded_before_parsing ... ok
+test typed_input_cannot_substitute_for_program_admission ... ok
+test target_width_flows_through_the_checked_source_pipeline ... ok
+test source_admission_enforces_exact_and_shared_caller_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 8 tests
+test copy_classification_walks_all_variant_payload_forms_under_fuel ... ok
+test packed_variants_reject_wrong_shapes_and_validate_nested_generic_fields ... ok
+test every_approved_variant_form_admits_exact_packing ... ok
+test projection_paths_follow_record_tuple_and_each_nested_variant_guard ... ok
+test ssa_variant_construction_requires_checked_identity_and_payload_types ... ok
+test ssa_patterns_admit_every_approved_variant_payload_form ... ok
+test packed_ssa_patterns_reject_malformed_fields_and_preserve_wildcards ... ok
+test packed_variant_projection_requires_the_matching_guard_and_exact_result ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src\lib.rs (target\debug\deps\anvl_runtime-657303e2bc9e06c1.exe)
+
+running 2 tests
+test tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence ... ok
+test tests::logical_text_extent_respects_the_explicit_target_width ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-runtime-conformance.rs (target\debug\deps\anvl_runtime_conformance-1012d6f484424be4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-runtime-measure.rs (target\debug\deps\anvl_runtime_measure-116bb825741a0b3f.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\core0_machine.rs (target\debug\deps\core0_machine-78bc5403d5b55334.exe)
+
+running 16 tests
+test executable_graph_rejects_unknown_schema_and_expression_cycles ... ok
+test contracts_execute_even_when_statically_discharged ... ok
+test arithmetic_nan_is_positive_canonical ... ok
+test call_arguments_bind_parameters_by_mode ... ok
+test calls_and_returns_use_explicit_frames ... ok
+test checked_integer_overflow_is_structured_panic ... ok
+test definition_contracts_wrap_the_body_and_can_read_the_result ... ok
+test record_fields_and_variant_patterns_use_declaration_ordinals ... ok
+test false_match_guard_releases_bindings_before_the_next_arm ... ok
+test integer_division_remainder_and_shift_rules_are_exact ... ok
+test propagation_returns_failure_and_unwraps_success ... ok
+test exact_transcripts_reject_mismatch_and_extra_entries ... ok
+test checked_index_reports_bounds_without_host_panic ... ok
+test move_prevents_a_second_read_and_avoids_a_second_drop ... ok
+test loops_break_without_using_the_rust_call_stack ... ok
+test short_circuit_does_not_consume_the_unselected_effect ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\limits_and_metamorphics.rs (target\debug\deps\limits_and_metamorphics-46874dca792c326f.exe)
+
+running 9 tests
+test call_modes_are_checked_before_execution ... ok
+test entry_inout_is_returned_as_an_explicit_observation ... ok
+test resource_abort_makes_no_cleanup_promise ... ok
+test each_relevant_limit_has_a_distinct_incomplete_result ... ok
+test compound_float_equality_obeys_nan_and_signed_zero_rules ... ok
+test repeated_execution_and_larger_limits_preserve_the_result ... ok
+test host_trace_and_request_limits_are_distinct ... ok
+test typed_source_facts_are_retained_but_do_not_change_execution ... ok
+test executable_graph_rejects_historical_definition_owners ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\reference_interpreter.rs (target\debug\deps\reference_interpreter-9ee5cea441761cb1.exe)
+
+running 5 tests
+test allocation_failures_preserve_the_semantic_boundary ... ok
+test deterministic_limits_are_incomplete_not_language_results ... ok
+test panic_unwinds_affine_bindings_in_reverse_completion_order ... ok
+test panic_drops_only_completed_affine_aggregate_fields_in_reverse_order ... ok
+test evaluates_strict_order_with_exact_host_transcript ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\anvl_ssa-1be36bad68644e93.exe)
+
+running 5 tests
+test interpreter::tests::compact_bytes_do_not_coerce_other_arrays ... ok
+test interpreter::tests::compact_bytes_preserve_values_shapes_snapshots_and_bounds ... ok
+test interpreter::tests::shared_storage_retains_exact_logical_shape_and_target_checks ... ok
+test diagnostic_tests::verifier_failures_expose_only_a_stable_incident ... ok
+test interpreter::tests::target_extent_is_not_derived_from_the_host ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-ssa-conformance.rs (target\debug\deps\anvl_ssa_conformance-0f80166d3a4d73f6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-ssa-differential.rs (target\debug\deps\anvl_ssa_differential-717633d010cd66c2.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-ssa-measure.rs (target\debug\deps\anvl_ssa_measure-7a7326832a5df201.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\core_ssa.rs (target\debug\deps\core_ssa-a124367bdcf04adc.exe)
+
+running 34 tests
+test inout_call_requires_an_access_token_and_terminal_value ... ok
+test entry_inout_commit_requires_a_valid_ordinal_and_type ... ok
+test direct_verification_rejects_historical_definition_subjects ... ok
+test accepts_typed_block_arguments_and_distinct_same_target_edges ... ok
+test independent_dominator_sets_match_production_idoms ... ok
+test checked_call_transfers_access_tokens_to_both_cleanup_paths ... ok
+test closed_program_rejects_an_unknown_exact_callee ... ok
+test call_modes_must_match_the_exact_callee_signature ... ok
+test checked_arithmetic_has_immediate_success_and_panic_edges ... ok
+test enforces_affine_move_drop_and_copy_rules ... ok
+test accepts_an_infinite_loop_scc_without_inventing_an_unreachable_exit ... ok
+test lowers_loop_break_to_header_and_exit_block_arguments ... ok
+test lowers_non_panicking_binary_operations_without_checked_control ... ok
+test lowers_ordered_match_arms_to_explicit_tests_and_join_edges ... ok
+test inout_call_lowering_has_explicit_balanced_access_operations ... ok
+test lowering_emits_affine_scope_cleanup_on_normal_and_panic_paths ... ok
+test lowers_a_typed_tsg_if_deterministically_with_exact_subjects ... ok
+test panic_terminal_rejects_the_wrong_inout_type ... ok
+test malformed_public_graphs_return_errors_without_panicking ... ok
+test nested_control_is_canonically_renumbered_by_final_block_order ... ok
+test lowers_while_to_a_reachable_header_body_and_exit ... ok
+test access_tokens_must_end_before_control_leaves_the_block ... ok
+test recomputes_effects_and_rejects_underdeclaration ... ok
+test rejects_semantic_subjects_owned_by_another_definition ... ok
+test rejects_successor_arity_and_type_mismatches ... ok
+test rejects_duplicate_affine_transfer_on_one_edge ... ok
+test rejects_affine_to_copy_edge_binding ... ok
+test rejects_unreachable_blocks_and_non_dominating_uses ... ok
+test rejects_unknown_schema_before_graph_work ... ok
+test rejects_same_block_use_before_definition ... ok
+test reports_limit_exhaustion_as_incomplete_not_invalid ... ok
+test validates_closed_sorted_switch_cases ... ok
+test sealed_lowering_creates_join_parameters_only_for_changed_locals ... ok
+test rejects_excessive_recursive_lowering_depth_as_incomplete ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\independent_semantics.rs (target\debug\deps\independent_semantics-640ae6ae44fb9ec6.exe)
+
+running 3 tests
+test source_and_ssa_match_the_independent_smoke_observations ... ok
+test source_to_ssa_read_to_take_mutation_is_rejected ... ok
+test source_and_ssa_match_the_frozen_production_corpus ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\m1f_adapter.rs (target\debug\deps\m1f_adapter-9ddf152e3713bad8.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\ssa_execution.rs (target\debug\deps\ssa_execution-172b5ab7f5df7a0b.exe)
+
+running 22 tests
+test host_request_mismatch_is_invalid_not_agreement ... ok
+test fallible_allocation_success_failure_and_nominal_result_agree ... ok
+test failing_ensure_observes_final_inout_state ... ok
+test target_pointer_width_mismatch_is_rejected_by_both_engines ... ok
+test infallible_allocation_failure_is_an_immediate_resource_abort ... ok
+test explicit_return_runs_ensures_with_the_result_binder ... ok
+test host_request_response_and_event_order_agree ... ok
+test checked_array_index_agrees_on_success_and_bounds_panic ... ok
+test frame_and_value_limits_are_explicit_and_deterministic ... ok
+test host_response_target_mismatch_is_invalid_not_a_value_limit ... ok
+test direct_ssa_switch_executes_cases_and_default ... ok
+test nonpanicking_inout_call_returns_result_and_updated_place ... ok
+test requires_execute_in_declared_ordinal_order ... ok
+test read_and_take_calls_agree_for_affine_text ... ok
+test block_arguments_bind_in_parallel_on_both_diamond_paths ... ok
+test resource_abort_preserves_committed_entry_inout_state_across_active_call ... ok
+test transition_limit_is_explicit_and_deterministic ... ok
+test nested_inout_updates_propagate_through_panic_unwind ... ok
+test alpha_rename_dead_pure_let_and_branch_shape_are_metamorphic ... ok
+test source_and_ssa_agree_when_inout_mutates_before_panic ... ok
+test while_loop_zero_one_and_many_iterations_agree ... ok
+test match_transfers_outer_affine_text_to_exclusive_arms ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src\lib.rs (target\debug\deps\anvl_wasm-e4af9c6ff976fa9a.exe)
+
+running 1 test
+test probes::write_arithmetic_probe_modules ... ignored, test-only parameterized modules for the focused V8 exhaustive comparison
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\anvl_wasm-8dd47945dfb567c1.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\campaign.rs (target\debug\deps\campaign-684d15457e594c6e.exe)
+
+running 1 test
+test generated_checked_programs_and_real_wrong_code_controls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests\cli_admission.rs (target\debug\deps\cli_admission-c9c6378a8705f12f.exe)
+
+running 1 test
+test source_commands_require_admission_before_output_or_execution ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+
+     Running tests\component.rs (target\debug\deps\component-391b9cf4b8509a34.exe)
+
+running 4 tests
+test admission_rejects_deep_aggregate_handle_and_async_component_types ... ok
+test complete_nested_resources_are_recomputed_before_admission ... ok
+test typed_projection_packages_the_exact_shared_semantic_core_deterministically ... ok
+test admission_rejects_nested_binding_feature_and_resource_mutations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\component_core.rs (target\debug\deps\component_core-09491810c4815034.exe)
+
+running 2 tests
+test recursive_calls_wrong_targets_and_incomplete_observations_fail_closed ... ok
+test the_shared_emitter_accepts_bounded_scalar_calls_and_inout_only_in_new_mode ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\component_host.rs (target\debug\deps\component_host-cbe21de3a1ee9620.exe)
+
+running 4 tests
+test unapproved_host_interface_shapes_fail_closed ... ok
+test host_codec_rejects_missing_collection_and_malformed_events ... ok
+test actual_host_calls_preserve_complete_normal_and_panic_observations ... ok
+test host_corpus_covers_byte_domain_nested_panic_and_request_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+     Running tests\component_source.rs (target\debug\deps\component_source-9a113df582e8df56.exe)
+
+running 2 tests
+test canonical_argument_boundary_corpus_preserves_all_ordered_updates ... ok
+test checked_source_inout_corpus_agrees_before_backend_projection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+
+     Running tests\delivery_vertical.rs (target\debug\deps\delivery_vertical-a0b16b9633b30c3a.exe)
+
+running 5 tests
+test zero_argument_call_fix_retains_fail_closed_ssa_metadata_checks ... ok
+test zero_argument_panicking_calls_are_not_misclassified_as_legacy_ssa ... ok
+test source_short_circuit_keeps_lazy_nodes_precedence_and_panic_observations ... ok
+test source_predicates_preserve_typed_operator_meaning ... ok
+test telemetry_source_matches_independent_boundary_product ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\emitter.rs (target\debug\deps\emitter-fdfe3212736a3315.exe)
+
+running 3 tests
+test malformed_or_out_of_profile_wasm_is_rejected ... ok
+test wrong_target_and_general_calls_are_rejected ... ok
+test deterministic_validated_modules_preserve_success_and_full_panics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\engine.rs (target\debug\deps\engine-71e9649407b1f328.exe)
+
+running 1 test
+test full_observations_match_in_a_real_engine ... ignored, run by experiments/wasm-emitter-001/check.ps1 with hash-pinned runtime
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\rejections.rs (target\debug\deps\rejections-4699c719a92af969.exe)
+
+running 3 tests
+test valid_wasm_can_still_violate_the_emitter_profile ... ok
+test verified_does_not_mean_supported_by_this_backend ... ok
+test indexed_array_update_is_rejected_by_the_scalar_backend ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\validation.rs (target\debug\deps\validation-05cc1b69651e80b3.exe)
+
+running 7 tests
+test rejects_non_core_type_tags_before_decoding_their_payloads ... ok
+test exact_empty_import_closure_and_section_allowlist ... ok
+test bounds_control_depth_including_implicit_function_frame ... ok
+test bounds_local_groups_even_when_they_declare_zero_locals ... ok
+test bounds_operand_stack_even_in_unreachable_code ... ok
+test deterministic_hostile_byte_campaign_is_total ... ok
+test retains_exact_operator_budget_and_type_validation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests anvl_elaborate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests anvl_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests anvl_ssa
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests anvl_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

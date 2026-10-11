@@ -18,7 +18,7 @@ fn verified(
     cycle: bool,
 ) -> anvl_ssa::VerifiedProgram {
     let subject =
-        DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"11".repeat(32))
+        DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"11".repeat(32))
             .unwrap();
     let ty = constant.ssa_type();
     let function = Function::new(
@@ -56,6 +56,95 @@ fn verified(
         [verify(function, limits).unwrap()],
     )
     .unwrap()
+}
+
+#[test]
+fn checked_shifts_remain_outside_the_scalar_emitter_profile() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for operator in ["<<", ">>"] {
+            let source =
+                format!("module main; fn main() -> u8 !{{panic}} {{ 128_u8 {operator} 1_u8 }}");
+            let compiled = anvl_elaborate::compile_source(source.as_bytes(), target).unwrap();
+            assert!(
+                compiled
+                    .program
+                    .functions()
+                    .iter()
+                    .flat_map(|f| f.function().blocks_ref())
+                    .flat_map(|b| b.instructions())
+                    .any(|i| matches!(
+                        i.operation(),
+                        Operation::Checked {
+                            operation: anvl_ssa::CheckedOperation::Binary(
+                                anvl_runtime::BinaryOperator::ShiftLeft
+                                    | anvl_runtime::BinaryOperator::ShiftRight
+                            ),
+                            ..
+                        }
+                    ))
+            );
+            assert_eq!(
+                emit(&compiled.program).err().as_deref(),
+                Some(match target {
+                    TargetPointerWidth::W32 => "unsupported checked operator",
+                    TargetPointerWidth::W64 =>
+                        "requires wasm32, one function and no runtime nominals",
+                })
+            );
+        }
+    }
+}
+
+#[test]
+fn indexed_array_update_is_rejected_by_the_scalar_backend() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = anvl_elaborate::compile_source(b"module main; fn main() -> u8 !{} { var bytes = [1_u8, 2_u8]; bytes[0_usize] = 7_u8; 0_u8 }", target).unwrap();
+        assert!(
+            compiled
+                .program
+                .functions()
+                .iter()
+                .flat_map(|f| f.function().blocks_ref())
+                .flat_map(|b| b.instructions())
+                .any(|i| matches!(
+                    i.operation(),
+                    Operation::Checked {
+                        operation: anvl_ssa::CheckedOperation::ArrayUpdate,
+                        ..
+                    }
+                ))
+        );
+        assert!(emit(&compiled.program).is_err());
+    }
+}
+
+#[test]
+fn accepted_repeat_source_is_rejected_by_every_emitter() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let compiled = anvl_elaborate::compile_source(
+            b"module main; fn main() -> u8 !{} { let bytes = [7_u8; 3]; 0_u8 }",
+            target,
+        )
+        .unwrap();
+        assert!(
+            compiled
+                .program
+                .functions()
+                .iter()
+                .flat_map(|f| f.function().blocks_ref())
+                .flat_map(|b| b.instructions())
+                .any(|i| matches!(
+                    i.operation(),
+                    Operation::Pure {
+                        operation: anvl_ssa::PureOperation::ArrayRepeat { .. },
+                        ..
+                    }
+                ))
+        );
+        assert!(emit(&compiled.program).is_err());
+        assert!(anvl_wasm::emit_component_core(&compiled.program).is_err());
+        assert!(anvl_wasm::emit_component(&compiled.program).is_err());
+    }
 }
 
 #[test]

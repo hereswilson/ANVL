@@ -1,0 +1,3 @@
+REFERENCE_CALL_ACCOUNTING,W32,AuditCounters { transitions: 5, maximum_continuations: 3, maximum_locals: 3, maximum_call_frames: 2, heap_objects: 0, value_bytes: 12, value_elements: 18, drops: [], temporary_drops: [] }
+REFERENCE_CALL_ACCOUNTING,W64,AuditCounters { transitions: 5, maximum_continuations: 3, maximum_locals: 3, maximum_call_frames: 2, heap_objects: 0, value_bytes: 12, value_elements: 18, drops: [], temporary_drops: [] }
+

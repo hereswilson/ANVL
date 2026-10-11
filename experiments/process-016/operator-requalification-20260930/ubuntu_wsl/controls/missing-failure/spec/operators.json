@@ -1,0 +1,363 @@
+{
+  "evaluation_modes": [
+    "strict",
+    "left_to_right",
+    "left_to_right_short_circuit",
+    "left_to_right_structural_early_exit"
+  ],
+  "failure_modes": {
+    "integer_divisor_zero": {
+      "condition": "equals_zero",
+      "family": "integer",
+      "operand": 1,
+      "panic": "DivideByZero"
+    },
+    "integer_result_out_of_range": {
+      "condition": "result_not_representable_in_operand_0_type",
+      "family": "integer",
+      "panic": "Overflow"
+    },
+    "shift_count_out_of_range": {
+      "condition": "count_negative_or_not_less_than_left_bit_width_before_narrowing",
+      "count_operand": 1,
+      "left_family": "integer",
+      "panic": "InvalidShift"
+    },
+    "signed_min_div_neg_one": {
+      "family": "signed_integer",
+      "operands": [
+        "type_minimum",
+        "negative_one"
+      ],
+      "panic": "Overflow"
+    },
+    "signed_min_negation": {
+      "condition": "equals_type_minimum",
+      "family": "signed_integer",
+      "operand": 0,
+      "panic": "Overflow"
+    },
+    "signed_min_rem_neg_one": {
+      "family": "signed_integer",
+      "operands": [
+        "type_minimum",
+        "negative_one"
+      ],
+      "panic": "Overflow"
+    }
+  },
+  "implicit_conversions": false,
+  "operators": [
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right_short_circuit",
+      "failures": [],
+      "operands": [
+        {
+          "exact": "bool"
+        },
+        {
+          "exact": "bool"
+        }
+      ],
+      "result": {
+        "exact": "bool"
+      },
+      "symbols": [
+        "&&",
+        "||"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "strict",
+      "failures": [],
+      "operands": [
+        {
+          "exact": "bool"
+        }
+      ],
+      "result": {
+        "exact": "bool"
+      },
+      "symbols": [
+        "!"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right_structural_early_exit",
+      "failures": [],
+      "operands": [
+        {
+          "family": "equality_comparable"
+        },
+        {
+          "same_type_as": 0
+        }
+      ],
+      "result": {
+        "exact": "bool"
+      },
+      "symbols": [
+        "==",
+        "!="
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right",
+      "failures": [],
+      "operands": [
+        {
+          "family": "ordered_scalar"
+        },
+        {
+          "same_type_as": 0
+        }
+      ],
+      "result": {
+        "exact": "bool"
+      },
+      "symbols": [
+        "<",
+        "<=",
+        ">",
+        ">="
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right",
+      "failures": [
+        "integer_result_out_of_range"
+      ],
+      "operands": [
+        {
+          "family": "numeric"
+        },
+        {
+          "same_type_as": 0
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "+",
+        "-",
+        "*"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right",
+      "failures": [
+        "integer_divisor_zero",
+        "signed_min_div_neg_one"
+      ],
+      "operands": [
+        {
+          "family": "numeric"
+        },
+        {
+          "same_type_as": 0
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "/"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right",
+      "failures": [
+        "integer_divisor_zero",
+        "signed_min_rem_neg_one"
+      ],
+      "operands": [
+        {
+          "family": "integer"
+        },
+        {
+          "same_type_as": 0
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "%"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right",
+      "failures": [],
+      "operands": [
+        {
+          "family": "integer"
+        },
+        {
+          "same_type_as": 0
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "&",
+        "|",
+        "^"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "strict",
+      "failures": [],
+      "operands": [
+        {
+          "family": "integer"
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "~"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "left_to_right",
+      "failures": [
+        "shift_count_out_of_range"
+      ],
+      "operands": [
+        {
+          "family": "integer"
+        },
+        {
+          "family": "integer"
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "<<",
+        ">>"
+      ]
+    },
+    {
+      "const_eligible": true,
+      "evaluation": "strict",
+      "failures": [
+        "signed_min_negation"
+      ],
+      "operands": [
+        {
+          "family": "signed_numeric"
+        }
+      ],
+      "result": {
+        "same_type_as": 0
+      },
+      "symbols": [
+        "-"
+      ]
+    }
+  ],
+  "schema": "anvl-operators/0.4.1",
+  "type_families": {
+    "bool": {
+      "primitive_members": [
+        "bool"
+      ]
+    },
+    "equality_comparable": {
+      "derived": {
+        "component_selector": "stored_fields",
+        "constructors": [
+          "tuple",
+          "array",
+          "struct",
+          "enum",
+          "Option",
+          "Result"
+        ],
+        "quantifier": "all",
+        "required_family": "equality_comparable"
+      },
+      "excluded": [
+        "Box",
+        "function"
+      ],
+      "primitive_members": [
+        "unit",
+        "bool",
+        "char",
+        "text"
+      ],
+      "union_of": [
+        "integer",
+        "float"
+      ]
+    },
+    "float": {
+      "primitive_members": [
+        "f32",
+        "f64"
+      ]
+    },
+    "integer": {
+      "primitive_members": [
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "i128",
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+        "u128",
+        "usize"
+      ]
+    },
+    "numeric": {
+      "union_of": [
+        "integer",
+        "float"
+      ]
+    },
+    "ordered_scalar": {
+      "primitive_members": [
+        "char"
+      ],
+      "union_of": [
+        "integer",
+        "float"
+      ]
+    },
+    "signed_integer": {
+      "primitive_members": [
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "i128"
+      ]
+    },
+    "signed_numeric": {
+      "union_of": [
+        "signed_integer",
+        "float"
+      ]
+    }
+  },
+  "user_defined_operators": false
+}

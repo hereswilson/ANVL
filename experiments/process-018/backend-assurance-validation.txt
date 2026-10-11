@@ -1,0 +1,83 @@
+B10 documentation checkpoint 2026-09-29. Internal validation, not feature or independent certification.
+
+b10-validation
+{
+  "chunk_id": "f18a80",
+  "wall_time_seconds": 0.6165593,
+  "exit_code": 0,
+  "original_token_count": 293,
+  "output": "PASS: exact 49 language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected.\r\nPASS: exact 29 focused-source and comparison entries.\r\nPASS: 724 local file links, 40 simple pipe tables, balanced fences and no trailing whitespace across 10 changed Markdown documents.\r\nLIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim.\r\nPASS: C++ witness hash unchanged from preregistration/execution.\r\nPASS: exact 49 C1 index records plus Lean C1 companion = 50/50.\r\nPASS: Node source unchanged from preregistration/execution.\r\nPASS: live-tooling replay transcript retains its recorded hash.\r\nPASS: assurance replay record and six existing assurance inputs retain their recorded hashes.\r\nPASS: C2 34/9/14 evidence routes and exact 12 interaction dispositions; missing/duplicate interactions reject; 25 named historical IDs resolve.\r\nPASS: exact11 Lean records/eight attributed proof failures/two excluded setup failures; six current concrete outcomes; red/green/weak-checker controls; retained transport and classification repairs; failed native binding and five-input drift; eight handoffs.\r\n"
+}
+
+b10-schemas
+{
+  "chunk_id": "5bdbc5",
+  "wall_time_seconds": 0.8040693,
+  "exit_code": 0,
+  "original_token_count": 48,
+  "output": "Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.\r\nPASS: PROCESS-018 task/evidence schemas.\r\n"
+}
+
+b10-coverage
+{
+  "chunk_id": "1e1fa7",
+  "wall_time_seconds": 0.4420186,
+  "exit_code": 0,
+  "original_token_count": 113,
+  "output": "PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.\r\nPASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.\r\nPASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.\r\nPASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.\r\n"
+}
+
+b10-upkeep
+{
+  "chunk_id": "da405f",
+  "wall_time_seconds": 0.8405009,
+  "exit_code": 0,
+  "original_token_count": 65,
+  "output": "Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.\r\nRepository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.\r\n"
+}
+
+b10-freshness-invalid
+{
+  "chunk_id": "09fc9f",
+  "wall_time_seconds": 0.5567046,
+  "exit_code": 1,
+  "original_token_count": 84,
+  "output": "Exception: C:\\Users\\Wilson\\dev\\repos\\AILang\\tools\\design-check.ps1:9\r\nLine |\r\n   9 |          throw \"invalid design reference: $Name\"\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | invalid design reference:\r\n     | experiments/process-018/backend-assurance-review.md#native-evidence-one-current-prerequisite-fails\r\n"
+}
+
+b10-freshness-before
+{
+  "chunk_id": "7cdd3d",
+  "wall_time_seconds": 1.4154257000000001,
+  "exit_code": 1,
+  "original_token_count": 98,
+  "output": "Exception: C:\\Users\\Wilson\\dev\\repos\\AILang\\tools\\design-check.ps1:106\r\nLine |\r\n 106 |          throw 'stale design review: review changed documentation, DES …\r\n     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run\r\n     | tools/design-check.ps1 -RecordReview\r\n"
+}
+Link correction: DESIGN freshness validates exact local file references; removed fragment, then stale-review rejection occurred as expected.
+Negative controls: tools/design-check.tests.ps1 exited0; valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+
+Final checkpoint:
+b10-freshness-after
+{
+  "chunk_id": "d47c7c",
+  "wall_time_seconds": 4.2343434,
+  "exit_code": 0,
+  "original_token_count": 95,
+  "output": "Recorded documentation input snapshot; this does not verify prose or grant approval.\r\nDesign handbook verified: 150 local references, 224 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.\r\nDesign handbook verified: 150 local references, 224 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.\r\n"
+}
+b10-final-schemas
+{
+  "chunk_id": "2b023b",
+  "wall_time_seconds": 0.8782403,
+  "exit_code": 0,
+  "original_token_count": 48,
+  "output": "Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.\r\nPASS: PROCESS-018 task/evidence schemas.\r\n"
+}
+b10-final-upkeep
+{
+  "chunk_id": "a81ce2",
+  "wall_time_seconds": 0.9463129,
+  "exit_code": 0,
+  "original_token_count": 65,
+  "output": "Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.\r\nRepository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.\r\n"
+}

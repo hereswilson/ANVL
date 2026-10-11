@@ -1,0 +1,212 @@
+{
+  "schema": "anvl-native-batch-probes/1",
+  "state": "frozen_before_batch_implementation_and_execution",
+  "date": "2026-09-05",
+  "task_id": "M3-GATE",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "fixtures": [
+    {
+      "id": "guarded-divide",
+      "kind": "scalar",
+      "width": 64,
+      "ssa": {
+        "path": "experiments/native-backend-001/batch-fixtures/guarded-divide-ssa.json",
+        "sha256": "9314b08782a0fd8d16d7b06384cafbb5b204bc94ddb34c9aaeb085f216a54b4a",
+        "origin": {
+          "path": "target/native-backend-001/scalar-6ir_7y_m/scalar-guarded-divide-64-N02/ssa.json",
+          "sha256": "ff94eda70211591d3919acc334ca3d1fa083953c1e64d93fa9b2dc5313bc7480"
+        }
+      },
+      "request": {
+        "path": "experiments/native-backend-001/batch-fixtures/guarded-divide-request.json",
+        "sha256": "516c6bfe34fa69623a8fab2a2173dd9e19b88c63df8e1f750b0dc10c5bea6aeb",
+        "origin": {
+          "path": "target/native-backend-001/scalar-6ir_7y_m/scalar-guarded-divide-64-N02/sent.json",
+          "sha256": "8dab881dd3147c2f73c9f1b8384bacccd11e905a820badb83f7933230d0b5c8e"
+        }
+      },
+      "expected": {
+        "path": "experiments/native-backend-001/batch-fixtures/guarded-divide-expected.json",
+        "sha256": "9b75c837a64e5a72de338e0fe746ee394f4f2e55fd81134e6653bf508b0f14b6",
+        "origin": {
+          "path": "target/native-backend-001/scalar-6ir_7y_m/scalar-guarded-divide-64-N02/expected.json",
+          "sha256": "c22d6c01559dbc3c510ab4de44b5740c160019440de81e505ea2ccb08875376f"
+        }
+      }
+    },
+    {
+      "id": "array-index",
+      "kind": "layout",
+      "width": 64,
+      "ssa": {
+        "path": "experiments/native-backend-001/batch-fixtures/array-index-ssa.json",
+        "sha256": "039ec47bc06a33e3e7a5901a4f8bafb01e62c68c3250f349382e7df2626f2eca",
+        "origin": {
+          "path": "target/native-backend-001/scalar-d66zvw_b/layout-array-index-64-N02-O0/ssa.json",
+          "sha256": "eca6d192501911c6852c45c7d719bcb13e38eefd976eee7474918e9562354d54"
+        }
+      },
+      "request": {
+        "path": "experiments/native-backend-001/batch-fixtures/array-index-request.json",
+        "sha256": "a98db7cdc967d32ebe8684cb35e1319d98f6a107867251be2becb3b2ee84789a",
+        "origin": {
+          "path": "target/native-backend-001/scalar-d66zvw_b/layout-array-index-64-N02-O0/request.json",
+          "sha256": "2d070fce2a76543e7e46d96e8af3d92b216f64ff272e50b276c739e5f0f05ae9"
+        }
+      },
+      "expected": {
+        "path": "experiments/native-backend-001/batch-fixtures/array-index-expected.json",
+        "sha256": "10674094869a93fabfcf8a92130516cdbf7df6cd1db268a6d9a6bdfd4c7c2f05",
+        "origin": {
+          "path": "target/native-backend-001/scalar-d66zvw_b/layout-array-index-64-N02-O0/expected.json",
+          "sha256": "0e9e722cd6fd52a629aaa5348282cf3093c0f74d18b8c68825047d1cde482ab4"
+        }
+      }
+    }
+  ],
+  "targets": [
+    {
+      "triple": "x86_64-unknown-linux-gnu",
+      "format": "ELF",
+      "machine": 62
+    },
+    {
+      "triple": "aarch64-unknown-linux-gnu",
+      "format": "ELF",
+      "machine": 183
+    },
+    {
+      "triple": "x86_64-pc-windows-msvc",
+      "format": "COFF",
+      "machine": 34404
+    },
+    {
+      "triple": "aarch64-pc-windows-msvc",
+      "format": "COFF",
+      "machine": 43620
+    },
+    {
+      "triple": "x86_64-apple-macosx11.0.0",
+      "format": "MachO",
+      "machine": 16777223
+    },
+    {
+      "triple": "arm64-apple-macosx11.0.0",
+      "format": "MachO",
+      "machine": 16777228
+    }
+  ],
+  "p05": {
+    "routes": [
+      "N01",
+      "N02",
+      "N03"
+    ],
+    "levels": [
+      0,
+      2
+    ],
+    "repeats": 2,
+    "llvm_target_count": 6,
+    "gcc_target_count": 1,
+    "expected_objects": 104,
+    "debug": "DWARF line/subprogram evidence names the exact verified-ssa.json projection, not invented ANVL source variables. Experimental user-range language code 0x8000 is not a registered DWARF language claim. Carry exact source-subject/projection hashes in a retained private object section. Check presence AND removal controls. C debug refers to emitted C; its separate provenance record links checked SSA.",
+    "identity": "Inspect ELF64 ET_REL, COFF and Mach-O64 MH_OBJECT header type/machine and reject wrong, truncated or unsupported identities; inspect tool output and retained debug separately.",
+    "target_policy": "Replace LLVM triple and remove old data layout before target-specific optimization/object emission. No SDK/link/execute claim beyond x86-64 Linux; the five other LLVM targets are object-only. GCC cross tools are absent, never inferred."
+  },
+  "p06": {
+    "routes": [
+      "N01",
+      "N02",
+      "N03"
+    ],
+    "levels": [
+      0,
+      2
+    ],
+    "warmups": 1,
+    "repetitions": 5,
+    "iterations": 1048576,
+    "seed": 31004,
+    "exclusive": true,
+    "compiler": "Use already pinned GNU time for per-tool wall/CPU/peak RSS, plus monotonic full-pipeline elapsed time. Record emitter/tool/assembler/link/header costs separately. Include all samples, timer floor and wrapper costs. No baseline subtraction or speed ranking below resolution.",
+    "runtime": "A separate freestanding C driver reads iterations, row count, seed and fixed-width rows from stdin; calls actual separately compiled ANVL functions repeatedly; consumes every output word in an unsigned checksum. No LTO. Frozen independent observations define expected checksum. Inputs are runtime-dependent. Record zero-iteration startup and full workload, object/executable size, load average and clock resolution. Whole containment-command peak RSS is not isolated guest RSS; fixed driver storage is separately stated.",
+    "sampling": "One warmup and five samples per fixture/route/level. Seeded route ordering within rounds; no concurrent heavy campaign. Retain failed samples; rerun after changes without deleting attempts."
+  },
+  "p07": {
+    "route": "N02",
+    "fixture": "guarded-divide",
+    "scope": "Evaluate an independent closed-template scalar translation checker over actual SSA, the exact conservative preoptimization LLVM text and a bound receipt. It cannot accept arbitrary LLVM or alternative equivalent schedules. Shared SSA admission and LLVM remain trusted. The checking functions may reuse the closed SSA admission but must not call emitter functions, infer truth from hashes, or trust claimed input ranges. The separate experiment driver uses the normal emitter to obtain a candidate.",
+    "controls": [
+      "wrong-source-binding",
+      "wrong-output-binding",
+      "false-parameter-range",
+      "missing-obligation",
+      "vacuous-receipt",
+      "wrong-entry",
+      "missing-division-guard",
+      "wrong-panic-site",
+      "branch-exchange",
+      "rare-input-miscompile",
+      "equivalent-spelling"
+    ],
+    "rare_input": "Inject a defined entry guard returning 42 only for (flag=false,left=17,right=19), absent from the ordinary five boundary inputs. Show ordinary boundary checks miss it, added independent structure rejects it, and the held-out source-model witness confirms it is actually wrong. This tests unique detection relative to that baseline, not relative to exhaustive checking.",
+    "cost": "Measure receipt bytes and checker wall/peak RSS under warmup plus five repeats; count additional checker source and trusted dependencies. Equivalent LLVM spelling rejection counts as rigidity cost, not a compiler defect. No production promotion follows even if seeded controls are detected."
+  },
+  "p08": {
+    "scope": "Model-free exact source/SSA/target/tool/options/output/debug/provenance binding and replay. Combine actual P05 object markers with deterministic receipt checks; hashes alone never certify semantics.",
+    "controls": [
+      "missing-source-pin",
+      "stale-sdk",
+      "wrong-target",
+      "changed-options",
+      "changed-object",
+      "missing-provenance",
+      "missing-debug",
+      "truncated-record",
+      "boolean-count",
+      "path-escape"
+    ],
+    "proof_limit": "Recorded proxy only; no AI/human productivity, certification or all-toolchain correctness claim."
+  },
+  "batch": {
+    "order": [
+      "P04",
+      "P05",
+      "P07",
+      "P08",
+      "P06"
+    ],
+    "dependencies": {
+      "P04": [],
+      "P05": [],
+      "P07": [],
+      "P08": [
+        "P05"
+      ],
+      "P06": [
+        "P04"
+      ]
+    },
+    "shared_failures_stop": true,
+    "isolated_failures_continue": true,
+    "statuses": [
+      "pending",
+      "running",
+      "passed",
+      "failed",
+      "blocked_by_prerequisite",
+      "interrupted"
+    ],
+    "completion": "Every required group must pass or have an explicitly justified scientific negative finding; no missing group or unsafe failure can be scored as success. Final owner Decision0044 remains required."
+  },
+  "sources": [
+    "https://llvm.org/docs/CommandGuide/llc.html",
+    "https://llvm.org/docs/SourceLevelDebugging.html",
+    "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "https://www.gnu.org/software/time/",
+    "https://github.com/google/benchmark/blob/main/docs/user_guide.md",
+    "https://web.cs.ucdavis.edu/~su/publications/emi.pdf",
+    "https://people.eecs.berkeley.edu/~necula/Papers/pcc_fmcs97.pdf"
+  ]
+}

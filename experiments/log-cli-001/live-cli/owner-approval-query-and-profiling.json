@@ -1,0 +1,13 @@
+{
+  "status": "approved",
+  "date_utc": "2026-10-05",
+  "attestor_kind": "repository_owner",
+  "attested_by": "hereswilson",
+  "statement": "Okay I approve both",
+  "requests": {
+    "windows_query": "Add a private read-only Rust QueryInformationJobObject(NULL, JobObjectExtendedLimitInformation) wrapper with a narrowly scoped unsafe exception to check actual Windows process containment before compilation or selected input opening. No new ANVL FFI feature, third-party dependency, or unrelated unsafe API.",
+    "profiling": "Temporarily reintroduce the archived fixed-six-stage hook and CountedSystem wrapper for the preregistered paired two/16-record comparison of the existing inout-return candidate. Reuse growth-profile-2: 8,000,000,000 cumulative value elements, 16,000,000,000 cumulative value bytes, 16,000,000 transitions. Keep native 1,073,741,824-byte memory, 60-second deadline, one-task and 1,048,576 accepted-output-byte bounds unchanged. Archive variants, then remove instrumentation and restore exact original configuration."
+  },
+  "limits": "This resolves the two requests stated immediately before approval, including the previously rejected temporary profiling scope. It is not approval for permanent profiles, changed logical accounting, broader native APIs, extra I/O grants, commit, push or release. Higher physical limits are not authorized.",
+  "execution": "Resume the existing LOG-005 work in the main plan; app-owned blocked status may remain stale until the app records resumption. Do not clear or replace the goal merely to edit its stale dependency wording. The three internal dev-dependency edges were already approved separately."
+}

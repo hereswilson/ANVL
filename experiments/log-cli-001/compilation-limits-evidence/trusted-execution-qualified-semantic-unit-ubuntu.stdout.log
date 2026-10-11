@@ -1,0 +1,12 @@
+
+running 6 tests
+test diagnostic_tests::admission_counter_overflow_precedes_depth_and_node_limits ... ok
+test diagnostic_tests::nominal_shape_matches_independent_literal_byte_vectors ... ok
+test diagnostic_tests::semantic_failures_expose_only_a_stable_incident ... ok
+test identity_vectors::compiled_authority_matches_current_specification_bytes ... ok
+test identity_vectors::complete_v2_components_match_independent_framing ... ok
+test identity_vectors::source_prelude_identities_match_independent_transcripts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

@@ -1,0 +1,1413 @@
+{
+  "schema": "anvl-comparative-preservation-baseline/1",
+  "checkpoint": "009",
+  "captured_on": "2026-10-03",
+  "purpose": "Immutable pre-edit preservation witness for six comparator F10-F14 packets,ANVL F23-F27 and three historical concepts; not research acceptance.",
+  "canonicalization": "SHA256 of UTF-8 JSON with sorted keys, compact separators, ensure_ascii false, no final newline. Expand claims by exact ID excluding ids. Source arrays retain order.",
+  "owners": {
+    "research/language-matrix/details/c.json": {
+      "before_sha256": "24e4d6feefa00e41ed44530ab6360bb0fadf317a098f7bd9f6e940b96f053270",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {},
+      "outside_cell_count": 134,
+      "outside_cells_sha256": "9725be217f9be24179e5477592e624f24424f5d2959d431247d98e017cfaca95",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78"
+      ],
+      "sources_before_sha256": "26be3a742f7e96a560b13ff0dd3bb963e2acf2936b7be1b147ccf71275a0e718"
+    },
+    "research/language-matrix/details/cpp.json": {
+      "before_sha256": "7cf2c0f62d0d6dd81b030526093ef79a62a55db8bf0ee4fd89ffe8a4ea3e074e",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {
+        "F10.classes": {
+          "support": "language",
+          "note": "Classes combine fields, member functions, constructors and access control.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F10.constructors": {
+          "support": "language",
+          "note": "Classes combine fields, member functions, constructors and access control.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F10.field_visibility": {
+          "support": "language",
+          "note": "Classes combine fields, member functions, constructors and access control.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F10.composition": {
+          "support": "language",
+          "note": "Classes combine fields, member functions, constructors and access control.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F11.methods": {
+          "support": "language",
+          "note": "Members and overloaded operators resolve through language overload rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F11.operator_overloading": {
+          "support": "language",
+          "note": "Members and overloaded operators resolve through language overload rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F11.overload_resolution": {
+          "support": "language",
+          "note": "Members and overloaded operators resolve through language overload rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "Class inheritance and virtual members support runtime overriding, with base/diamond rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F14.single_inheritance": {
+          "support": "language",
+          "note": "Class inheritance and virtual members support runtime overriding, with base/diamond rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F14.multiple_inheritance": {
+          "support": "language",
+          "note": "Class inheritance and virtual members support runtime overriding, with base/diamond rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F14.overriding": {
+          "support": "language",
+          "note": "Class inheritance and virtual members support runtime overriding, with base/diamond rules.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F12.behavioral_laws": {
+          "support": "unknown",
+          "note": "Expression/type constraints do not establish mechanically enforced semantic laws; none was qualified here.",
+          "sources": [
+            "S6"
+          ]
+        }
+      },
+      "outside_cell_count": 139,
+      "outside_cells_sha256": "718abb10bf3ef24317251bf36c607678ada5d782dfe61819e2d3e7f298535846",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D5",
+        "D1",
+        "D2",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80"
+      ],
+      "sources_before_sha256": "9535754a81f54983b660f72f26adcab14027a6d42814609893d65d914edc938c"
+    },
+    "research/language-matrix/details/java.json": {
+      "before_sha256": "6b8505f846928448882127f3eede48ddd5171a011f1e28313b7e388ff7cc5c24",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {
+        "F10.classes": {
+          "support": "language",
+          "note": "Nominal classes define constructors, controlled member access and overloadable methods.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F10.constructors": {
+          "support": "language",
+          "note": "Nominal classes define constructors, controlled member access and overloadable methods.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F10.field_visibility": {
+          "support": "language",
+          "note": "Nominal classes define constructors, controlled member access and overloadable methods.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F11.methods": {
+          "support": "language",
+          "note": "Nominal classes define constructors, controlled member access and overloadable methods.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F11.overload_resolution": {
+          "support": "language",
+          "note": "Nominal classes define constructors, controlled member access and overloadable methods.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Interfaces and bounded type parameters support nominal reuse; wildcard subtyping and erasure have explicit limits.",
+          "sources": [
+            "S1",
+            "S2"
+          ]
+        },
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "Class hierarchy and overriding rules govern receiver dispatch; final/sealed declarations restrict extension.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F14.single_inheritance": {
+          "support": "language",
+          "note": "Class hierarchy and overriding rules govern receiver dispatch; final/sealed declarations restrict extension.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F14.overriding": {
+          "support": "language",
+          "note": "Class hierarchy and overriding rules govern receiver dispatch; final/sealed declarations restrict extension.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F14.sealed_hierarchy": {
+          "support": "language",
+          "note": "Class hierarchy and overriding rules govern receiver dispatch; final/sealed declarations restrict extension.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F13.type_erasure": {
+          "support": "partial",
+          "note": "Generic erasure removes most runtime argument identity; casts cannot fully inspect arbitrary parameterized types.",
+          "sources": [
+            "S1"
+          ]
+        }
+      },
+      "outside_cell_count": 150,
+      "outside_cells_sha256": "d0f343534f329aec9a4fba4c4957ff175f71b3444872cd941ad1dfda2f93f492",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61"
+      ],
+      "sources_before_sha256": "83407225008b71c1bad4def18d29f9f7eec3e9ebfe13f3c0d5b9100a8331f4cb"
+    },
+    "research/language-matrix/details/csharp.json": {
+      "before_sha256": "896d79d9923f8b03726c9e392d4ae17234e44353c66a8c7ab7c89463f5004a2a",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {
+        "F10.classes": {
+          "support": "language",
+          "note": "Classes have reference identity, access modifiers and constructor/initializer protocols.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F10.constructors": {
+          "support": "language",
+          "note": "Classes have reference identity, access modifiers and constructor/initializer protocols.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F10.field_visibility": {
+          "support": "language",
+          "note": "Classes have reference identity, access modifiers and constructor/initializer protocols.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F10.object_identity": {
+          "support": "language",
+          "note": "Classes have reference identity, access modifiers and constructor/initializer protocols.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F11.methods": {
+          "support": "language",
+          "note": "Methods can overload; property accessors may execute behavior.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F11.properties": {
+          "support": "language",
+          "note": "Methods can overload; property accessors may execute behavior.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F11.overload_resolution": {
+          "support": "language",
+          "note": "Methods can overload; property accessors may execute behavior.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Interfaces and where constraints express required members, including static abstract operators.",
+          "sources": [
+            "S10",
+            "S15"
+          ]
+        },
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "virtual/override dispatch follows runtime type; new member hiding follows the declared reference type.",
+          "sources": [
+            "S16"
+          ]
+        },
+        "F14.overriding": {
+          "support": "language",
+          "note": "virtual/override dispatch follows runtime type; new member hiding follows the declared reference type.",
+          "sources": [
+            "S16"
+          ]
+        },
+        "F14.single_inheritance": {
+          "support": "language",
+          "note": "A class selects one base class and may implement several interfaces.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F13.dynamic_loading": {
+          "support": "partial",
+          "note": "Native AOT excludes selected dynamic loading/code-generation mechanisms; non-AOT CLR is a different profile.",
+          "sources": [
+            "S5"
+          ]
+        }
+      },
+      "outside_cell_count": 153,
+      "outside_cells_sha256": "e02908d9ca1e89474f0d1b6980070e9f2bfdb137d9fd7cf98c64e343d8642c8a",
+      "source_ids_before": [
+        "D4",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97"
+      ],
+      "sources_before_sha256": "d16295ce7ece4d427324e2cb550641217b22eb84c32b50b8df0b1db80c6a34fa"
+    },
+    "research/language-matrix/details/swift.json": {
+      "before_sha256": "7b03db174b445e64dee5a3915fe242aafa9f0ef2742b7217c30a1593f78cfb31",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {
+        "F10.field_visibility": {
+          "support": "language",
+          "note": "Module/package/file/private access controls declaration reachability.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F11.methods": {
+          "support": "language",
+          "note": "Protocols require methods/properties; extensions supply shared implementations and discoverable operations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F11.properties": {
+          "support": "language",
+          "note": "Protocols require methods/properties; extensions supply shared implementations and discoverable operations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F11.extension_methods": {
+          "support": "language",
+          "note": "Protocols require methods/properties; extensions supply shared implementations and discoverable operations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Protocols require methods/properties; extensions supply shared implementations and discoverable operations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F12.default_methods": {
+          "support": "language",
+          "note": "Protocols require methods/properties; extensions supply shared implementations and discoverable operations.",
+          "sources": [
+            "S2"
+          ]
+        }
+      },
+      "outside_cell_count": 152,
+      "outside_cells_sha256": "5e08bebfe58f2d074f53b3c1808b53a0e6fd6934333b3f16ad0c4cde64c686a1",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70"
+      ],
+      "sources_before_sha256": "f4a7a6079a0af64c530f609a5c7ff96f85c494e35f070c8bdb4c1b3c25daaa6c"
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "before_sha256": "6c910b74dd34d9204b3608a8e8b5b8af40199d40bcea9d843f5b984cde619653",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {
+        "F10.classes": {
+          "support": "language",
+          "note": "Classes have primary/secondary construction and properties; base initialization is explicit.",
+          "sources": [
+            "S4",
+            "S15"
+          ]
+        },
+        "F10.constructors": {
+          "support": "language",
+          "note": "Classes have primary/secondary construction and properties; base initialization is explicit.",
+          "sources": [
+            "S4",
+            "S15"
+          ]
+        },
+        "F11.methods": {
+          "support": "language",
+          "note": "Classes have primary/secondary construction and properties; base initialization is explicit.",
+          "sources": [
+            "S4",
+            "S15"
+          ]
+        },
+        "F11.properties": {
+          "support": "language",
+          "note": "Classes have primary/secondary construction and properties; base initialization is explicit.",
+          "sources": [
+            "S4",
+            "S15"
+          ]
+        },
+        "F11.extension_methods": {
+          "support": "language",
+          "note": "Extension functions add call syntax outside a class; they are not thereby virtual overrides.",
+          "sources": [
+            "S14"
+          ]
+        },
+        "F12.interfaces": {
+          "support": "language",
+          "note": "Interfaces, declaration/use-site variance and projections constrain generic reuse.",
+          "sources": [
+            "S3",
+            "S4"
+          ]
+        },
+        "F13.dynamic_dispatch": {
+          "support": "language",
+          "note": "Open classes/members permit overriding; final-by-default declarations restrict inheritance.",
+          "sources": [
+            "S15"
+          ]
+        },
+        "F14.single_inheritance": {
+          "support": "language",
+          "note": "Open classes/members permit overriding; final-by-default declarations restrict inheritance.",
+          "sources": [
+            "S15"
+          ]
+        },
+        "F14.overriding": {
+          "support": "language",
+          "note": "Open classes/members permit overriding; final-by-default declarations restrict inheritance.",
+          "sources": [
+            "S15"
+          ]
+        },
+        "F13.type_erasure": {
+          "support": "partial",
+          "note": "Runtime generic arguments are generally erased; inline reification has narrower rules.",
+          "sources": [
+            "S3"
+          ]
+        }
+      },
+      "outside_cell_count": 148,
+      "outside_cells_sha256": "1809c90e48c55d5eda6a535abb666efeafa0f64d31ce015c3e750da559a29015",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86"
+      ],
+      "sources_before_sha256": "b2335319f963416d74c9cdcf9bd5f66b14e4979dab91698c42df3c09e53adfe1"
+    },
+    "research/language-matrix/anvl-details.json": {
+      "before_sha256": "e6e108e197107e547f82eaa406a8725858cccc6064cf8c770a49ccc13966e9e0",
+      "scoped_families": [
+        "F23.",
+        "F24.",
+        "F25.",
+        "F26.",
+        "F27."
+      ],
+      "scoped_before": {
+        "F23.option": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Typed absence/failure, propagation and distinct panic/resource outcomes are in accepted layered foundations; blanket source/backend coverage is not asserted.",
+          "sources": [
+            "A1",
+            "A11",
+            "A13",
+            "A16"
+          ],
+          "remaining": "Qualify each multi-step source recovery/propagation path and preserve distinct abort semantics."
+        },
+        "F23.result": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Typed absence/failure, propagation and distinct panic/resource outcomes are in accepted layered foundations; blanket source/backend coverage is not asserted.",
+          "sources": [
+            "A1",
+            "A11",
+            "A13",
+            "A16"
+          ],
+          "remaining": "Qualify each multi-step source recovery/propagation path and preserve distinct abort semantics."
+        },
+        "F23.error_propagation": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Typed absence/failure, propagation and distinct panic/resource outcomes are in accepted layered foundations; blanket source/backend coverage is not asserted.",
+          "sources": [
+            "A1",
+            "A11",
+            "A13",
+            "A16"
+          ],
+          "remaining": "Qualify each multi-step source recovery/propagation path and preserve distinct abort semantics."
+        },
+        "F23.panic_abort": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Typed absence/failure, propagation and distinct panic/resource outcomes are in accepted layered foundations; blanket source/backend coverage is not asserted.",
+          "sources": [
+            "A1",
+            "A11",
+            "A13",
+            "A16"
+          ],
+          "remaining": "Qualify each multi-step source recovery/propagation path and preserve distinct abort semantics."
+        },
+        "F23.exceptions": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F25.async_await": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F25.structured_tasks": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F25.cancellation": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F26.threads": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F26.channels": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F26.actors": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F27.supervision": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Application exceptions, async/concurrency and supervisors remain existing deferred choices. Compiler-service cancellation/recovery is not source-language support.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Research, decide and test at the respective failure/concurrency/service consumer gates."
+        },
+        "F24.contracts": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "requires/ensures and closed io/alloc/panic summaries have bounded checker foundations; inferred effects do not mint host grants or prove arbitrary program properties.",
+          "sources": [
+            "A1",
+            "A16",
+            "A17"
+          ],
+          "remaining": "Qualify broader source effect/contract interactions without confusing specification, runtime checks and proof."
+        },
+        "F24.effect_types": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "requires/ensures and closed io/alloc/panic summaries have bounded checker foundations; inferred effects do not mint host grants or prove arbitrary program properties.",
+          "sources": [
+            "A1",
+            "A16",
+            "A17"
+          ],
+          "remaining": "Qualify broader source effect/contract interactions without confusing specification, runtime checks and proof."
+        },
+        "F24.purity": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "requires/ensures and closed io/alloc/panic summaries have bounded checker foundations; inferred effects do not mint host grants or prove arbitrary program properties.",
+          "sources": [
+            "A1",
+            "A16",
+            "A17"
+          ],
+          "remaining": "Qualify broader source effect/contract interactions without confusing specification, runtime checks and proof."
+        },
+        "F24.effect_handlers": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Richer effect mechanisms, general macros and reflection are separately gated; closed summaries and constant evaluation are not substitutes for them.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the smallest relevant consumer alternative before accepting wider semantics or compile-time authority."
+        },
+        "F24.effect_polymorphism": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Richer effect mechanisms, general macros and reflection are separately gated; closed summaries and constant evaluation are not substitutes for them.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Compare the smallest relevant consumer alternative before accepting wider semantics or compile-time authority."
+        },
+        "F27.self_stabilization": {
+          "current": "unassessed",
+          "intent": "unselected",
+          "note": "There are bounded compiler-service recovery tests, not a proof of closure and convergence from arbitrary program/system faults.",
+          "sources": [
+            "A18"
+          ],
+          "remaining": "State the legal/fault sets and assumptions, then prove or test only the claimed recovery property; do not relabel retries as self-stabilization."
+        },
+        "F27.reconciliation": {
+          "current": "bounded",
+          "intent": "retain",
+          "note": "Compiler-service quarantine/full-source-resync and retained-state exhaustion have bounded histories/tests. Client resupply and fresh host epochs are explicit dependencies, not autonomous arbitrary-state healing.",
+          "sources": [
+            "A22",
+            "A23",
+            "A18"
+          ],
+          "remaining": "Preserve current safety boundaries; qualify any new caches, persistence, distributed state or recovery assumptions separately."
+        }
+      },
+      "outside_cell_count": 223,
+      "outside_cells_sha256": "5aa7c26bd76fe202aebd9fa4b2de5d797ea9920d5ae887938527136034803718",
+      "source_ids_before": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A43",
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49",
+        "A50",
+        "A51",
+        "A52",
+        "A53",
+        "A54",
+        "A55",
+        "A56",
+        "A57",
+        "A58",
+        "A59",
+        "A60",
+        "A61",
+        "A62",
+        "A63",
+        "A64",
+        "A65"
+      ],
+      "sources_before_sha256": "6c34c8c67b9f138c782ef92182575e8ee2dbcf624d94e33e3339a01c53033f79"
+    },
+    "research/historical-concepts-2026.json": {
+      "before_sha256": "213e4838382eb09246b18281bd7f9202b3bb1ca5907be6e470325c3f5c30f914",
+      "scoped_ids": [
+        "HC-SAGAS",
+        "HC-RECOVERY-BLOCKS",
+        "HC-BLACKBOARD-COORDINATION"
+      ],
+      "scoped_before": [
+        {
+          "id": "HC-SAGAS",
+          "era": "1980s",
+          "original_problem": "Coordinate long-lived work that cannot hold one atomic database transaction.",
+          "assumptions": [
+            "Each step has idempotency and an explicit compensation or declared irreversibility",
+            "Intermediate visibility is acceptable and audited"
+          ],
+          "anvl_fit": "Model package publication, migrations, deployment, and other authority-bearing external workflows as small receipts plus tested compensations, not fictional global rollback.",
+          "failure_modes": [
+            "Compensation cannot undo disclosure or an external consumer",
+            "Compensation itself fails",
+            "Concurrent observers act on intermediate state"
+          ],
+          "decision": "experiment",
+          "owners": [
+            "M7",
+            "proof-applications"
+          ],
+          "evidence_test": "Inject failure after every step and verify the documented compensated, quarantined, or manual-recovery state and its immutable receipts.",
+          "sources": [
+            "HC-S07"
+          ]
+        },
+        {
+          "id": "HC-RECOVERY-BLOCKS",
+          "era": "1970s",
+          "original_problem": "Recover from a failed implementation by checking its result and trying an alternate from a checkpoint.",
+          "assumptions": [
+            "Acceptance test is independent and strong",
+            "Checkpoint restores all relevant state",
+            "Alternates are meaningfully diverse"
+          ],
+          "anvl_fit": "Use independent deterministic acceptance checks and bounded fallbacks for agent candidates, compiler transformations, and migrations.",
+          "failure_modes": [
+            "Shared-specification error fools every alternate",
+            "Acceptance oracle is weaker than production correctness",
+            "External side effects escape checkpoint"
+          ],
+          "decision": "embodied",
+          "owners": [
+            "M1F",
+            "M2",
+            "M3",
+            "MIG"
+          ],
+          "evidence_test": "Seed correlated and independent faults and show disagreement causes rejection or escalation rather than majority acceptance.",
+          "sources": [
+            "HC-S08",
+            "HC-S19",
+            "HC-S20"
+          ]
+        },
+        {
+          "id": "HC-BLACKBOARD-COORDINATION",
+          "era": "1970s-1980s",
+          "original_problem": "Let heterogeneous problem solvers opportunistically cooperate on a shared evolving problem state.",
+          "assumptions": [
+            "Shared state has disciplined schemas",
+            "Scheduling and conflict behavior are controlled",
+            "Contributors are not confused with authorities"
+          ],
+          "anvl_fit": "A non-authoritative scratch space may help multiple agents generate candidates, but immutable proposals and deterministic validation must remain the promotion path.",
+          "failure_modes": [
+            "Hidden mutable global state",
+            "Last-writer or scheduler-dependent truth",
+            "Prompt or model output silently becomes authority",
+            "Unbounded coordination cost"
+          ],
+          "decision": "decline",
+          "owners": [
+            "agent-integration"
+          ],
+          "evidence_test": "Do not use as an authority substrate; any exploratory prototype must prove that deleting the blackboard leaves accepted receipts replayable from ordinary inputs.",
+          "sources": [
+            "HC-S22"
+          ]
+        }
+      ],
+      "outside_concepts_sha256": "9ccfc50cfe9a9f63a43c264782e94d73cf21fa9006b3cce6aad5d7ab34c6a86a",
+      "all_dispositions": {
+        "HC-SELF-STABILIZATION": "adopt_now",
+        "HC-END-TO-END": "embodied",
+        "HC-LCF-KERNEL": "embodied",
+        "HC-ASSUMPTION-MAINTENANCE": "experiment",
+        "HC-SAGAS": "experiment",
+        "HC-RECOVERY-BLOCKS": "embodied",
+        "HC-ABSTRACT-INTERPRETATION": "adopt_now",
+        "HC-VIEW-UPDATE": "experiment",
+        "HC-SUPERVISION-MICROREBOOT": "experiment",
+        "HC-ATTRIBUTE-GRAMMARS": "experiment",
+        "HC-DECLARATIVE-FIXPOINTS": "experiment",
+        "HC-PER-PROCESS-NAMESPACES": "experiment",
+        "HC-INFORMATION-HIDING": "embodied",
+        "HC-SOFTWARE-REJUVENATION": "adopt_now",
+        "HC-LITERATE-ARTIFACTS": "experiment",
+        "HC-N-VERSION-DIVERSITY": "embodied",
+        "HC-CAPABILITY-SEMANTICS": "embodied",
+        "HC-BLACKBOARD-COORDINATION": "decline",
+        "HC-PARTIAL-EVALUATION": "defer"
+      },
+      "source_ids_before": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30",
+        "HC-S31",
+        "HC-S32",
+        "HC-S33",
+        "HC-S34",
+        "HC-S35",
+        "HC-S36"
+      ],
+      "unchanged_source_ids": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30",
+        "HC-S31",
+        "HC-S32",
+        "HC-S33",
+        "HC-S34",
+        "HC-S35",
+        "HC-S36"
+      ],
+      "unchanged_sources_sha256": "bfc2e35a7aa35ae67ceeda279acd078117460fde9e11160ef31fed5310f8f660"
+    }
+  }
+}

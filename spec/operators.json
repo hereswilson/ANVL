@@ -18,7 +18,7 @@
       "panic": "Overflow"
     },
     "shift_count_out_of_range": {
-      "condition": "count_not_less_than_left_bit_width",
+      "condition": "count_negative_or_not_less_than_left_bit_width_before_narrowing",
       "count_operand": 1,
       "left_family": "integer",
       "panic": "InvalidShift"
@@ -241,7 +241,7 @@
           "family": "integer"
         },
         {
-          "exact": "usize"
+          "family": "integer"
         }
       ],
       "result": {

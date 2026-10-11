@@ -1,0 +1,18 @@
+
+running 4 tests
+test alias_preserves_bodyless_signature_content_and_transitive_dependencies ... FAILED
+test bodyless_declarations_charge_exact_existing_graph_budgets ... FAILED
+test rejects_ambiguous_module_paths_and_duplicate_supplied_inputs ... FAILED
+test rejects_both_profile_mismatches_on_identical_pure_inputs ... FAILED
+
+failures:
+
+failures:
+    alias_preserves_bodyless_signature_content_and_transitive_dependencies
+    bodyless_declarations_charge_exact_existing_graph_budgets
+    rejects_ambiguous_module_paths_and_duplicate_supplied_inputs
+    rejects_both_profile_mismatches_on_identical_pure_inputs
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

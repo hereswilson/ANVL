@@ -39,6 +39,24 @@ fn codes(source: &str) -> Vec<&'static str> {
 }
 
 #[test]
+fn grouping_a_read_only_conditional_does_not_create_an_owning_tuple() {
+    for expression in [
+        "if flag { value } else { Pair { value: \"fallback\", count: 1_u8, } }",
+        "(if flag { value } else { Pair { value: \"fallback\", count: 1_u8, } })",
+    ] {
+        let source = format!(
+            "module test; struct Pair {{ value: text, count: u8, }} fn inspect(value: Pair) -> unit !{{}} {{ () }} fn reader(value: Pair, flag: bool) -> unit !{{}} {{ inspect({expression}); }}"
+        );
+        let checked = check(&source, 100_000);
+        assert!(
+            checked.is_build_accepted(),
+            "{expression}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
 fn affine_named_owning_positions_require_take_and_reject_reuse() {
     assert_eq!(
         codes("module test; fn missing(take value: text) -> text !{} { value }"),

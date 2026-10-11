@@ -1,0 +1,9 @@
+source reference W32
+checked SSA W32
+
+thread 'group_indexed::indexed_middle_insertion_w32' (65808) panicked at crates\anvl-elaborate\tests\support\group_indexed.rs:59:5:
+assertion `left == right` failed
+  left: [Unsigned { width: W8, value: 9 }, Unsigned { width: Pointer32, value: 2 }]
+ right: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 3 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

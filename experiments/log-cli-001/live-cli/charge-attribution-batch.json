@@ -1,0 +1,13 @@
+{
+  "status": "preregistered",
+  "date_utc": "2026-10-04",
+  "requirement": "Resolve the real16-record ValueElements failure before proposing diagnostic or stable profile changes for LOG005.",
+  "previous_turn": "Progress: actual private Linux worker, two-host invocation tests, fault controls, capacity failure and tracking updates; LOG005 remains open.",
+  "owner": "Root instrumentation and serial runs; existing live_boundary_review read-only authority/measurement review, requested Astra/high. No implementation helper or overlapping measurements.",
+  "hypothesis": "Existing logical accounting charges whole fixed-array evaluation even when private optimization shares/caches physical data.65,537-element line bases and pure local indexing dominate cumulative charges; cap exhaustion is not1GiB physical OOM.",
+  "reuse": ["live-cli/worker-results.json", "decoder-evidence/reference-snapshots.json", "crates/anvl-elaborate/tests/index_read_optimization.rs", "crates/anvl-runtime/src/lib.rs::charge_shape/read_local"],
+  "discriminator": "Temporarily instrument only private MachineCounters with fixed-size successful-charge buckets (line65537,groups1073153,chunk/order4097,service257,other) and pure-index/shared-call subtotals. Emit one bounded diagnostic line from live finish, not ANVL output. Require bucket sum equals existing value_elements, subtotals fit total, and the exact preexisting16-record stopped counters/outputs remain unchanged. Preserve missing-probe red and instrumented snapshots. No per-event history.",
+  "counterevidence": "Other value shapes, calls or construction may dominate; profile by actual buckets rather than assume. Diagnostic stderr is not normal CLI output, instrumentation samples are not throughput qualification, and logical counts differ from physical allocations/cgroup peaks.",
+  "followup_condition": "If intended cumulative accounting explains the failure, restore runtime exactly and preregister finite larger diagnostic element/byte/transition budgets to complete16 and64 fixed-capacity records under unchanged OS memory/output/deadline/admission limits. Diagnose any next limiting stage instead of silently retrying higher. This is measurement authority only; stable profiles/accounting/defaults still require owner approval.",
+  "stop_reopen": "One attribution pass and a bounded complete-workload discriminator; preserve all failures/variants, stop or reassess when evidence no longer changes the next action. No new dependencies, language semantics, publicAPI, Windows unsafe shim, release, commit/push or blanket research."
+}

@@ -1,0 +1,7 @@
+
+thread 'actual_anvl_workspace_initializes_without_host_arguments' (520) panicked at crates/anvl-elaborate/tests/log_startup.rs:144:13:
+assertion `left == right` failed
+  left: Unsigned { width: W64, value: 1 }
+ right: Unsigned { width: W64, value: 0 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

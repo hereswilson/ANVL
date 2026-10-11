@@ -1,0 +1,334 @@
+{
+  "id": "pony",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Pony tutorial and standard library; no current compiler execution.",
+  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.",
+  "sources": [
+    {
+      "id": "D3",
+      "title": "Pony standard library: Array",
+      "url": "https://stdlib.ponylang.io/builtin-Array/",
+      "inspected": "Contiguous resizable storage; size, capacity, reserve, push and pop.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D4",
+      "title": "Pony standard library: Range",
+      "url": "https://stdlib.ponylang.io/collections-Range/",
+      "inspected": "Half-open numeric range iterator with configurable increment and for usage.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D5",
+      "title": "Pony tutorial: methods",
+      "url": "https://tutorial.ponylang.io/expressions/methods.html",
+      "inspected": "Explicit early return from functions and initialized-constructor restrictions.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D6",
+      "title": "Pony tutorial: recursion",
+      "url": "https://tutorial.ponylang.io/gotchas/recursion.html",
+      "inspected": "Recursive factorial, stack exhaustion and release-only tail-recursion optimization.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D1",
+      "title": "collections.List",
+      "url": "https://stdlib.ponylang.io/collections-List/",
+      "inspected": "Explicit doubly linked ListNode representation and end/traversal APIs.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "Collections index",
+      "url": "https://stdlib.ponylang.io/collections--index/",
+      "inspected": "Map/MapIs, Set/SetIs, BinaryHeap and collection distinctions.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": ["F02.loop_else"],
+      "support": "unknown",
+      "note": "Pony else supplies a missing loop result: zero iterations, a final continue, or break without a value. This differs from Python-style normal-exhaustion versus break; that exact completion distinction is not established here.",
+      "sources": ["S10"]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Array stores elements contiguously and can grow or shrink; reserved capacity is not fixed logical length.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "standard_library",
+      "note": "Range supplies a half-open [min,max) numeric iterator consumed by for; increment controls direction and progression.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "return exits a function early. Constructor early return carries no value and requires initialized state.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Recursive functions are supported but can overflow the stack; documented tail-recursion optimization is release-only, not a general guarantee.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "var/let bindings and expression-oriented control flow coexist with reference capabilities; let alone is not deep immutability.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Named methods and constructors operate through typed receivers.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.loop_value",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "while/repeat/for are expressions with break values and else results; nested loop semantics are explicit.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "List uses doubly linked ListNodes and both-end operations; capabilities control access.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Map/Set compare values; MapIs/SetIs use identity-based equality.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "BinaryHeap supplies priority-ordered removal with comparator rules.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F16.union_types",
+        "F16.intersection_types"
+      ],
+      "support": "language",
+      "note": "Tuple, union and intersection types combine values/constraints with capability-sensitive subtyping.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "Lambdas/object literals capture into fields; receiver capabilities constrain calls and sharing.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "partial",
+      "note": "A captured mutable field can change, but rebinding it is not rebinding the original outer local.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Classes declare fields, constructors and receiver-qualified methods.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.structural_conformance",
+        "F12.default_methods"
+      ],
+      "support": "language",
+      "note": "Interfaces conform structurally; traits are nominal and may supply implementations.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Type parameters have capability-aware constraints and bounded inference.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.alias_control"
+      ],
+      "support": "language",
+      "note": "iso/consume enable isolated transfer; val/box/tag and other capabilities restrict alias permissions rather than tracing ownership dynamically.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection"
+      ],
+      "support": "tooling",
+      "note": "Actor-local GC and ORCA coordinate object/actor reclamation; no universal leak-freedom claim follows.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary",
+        "F24.capabilities"
+      ],
+      "support": "language",
+      "note": "FFI crosses trusted native boundaries; authority objects restrict selected operations, not hostile native code.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation",
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Partial methods use ? and try; failures do not automatically propagate across asynchronous actor messages.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F26.isolation",
+        "F26.data_race_checking"
+      ],
+      "support": "language",
+      "note": "Actor isolation plus reference capabilities exclude races in the safe model; FFI and blocking native work are outside that blanket guarantee.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F25.backpressure"
+      ],
+      "support": "tooling",
+      "note": "Runtime actor muting limits message-production pressure; not a hard byte cap or durable delivery protocol.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation"
+      ],
+      "support": "unknown",
+      "note": "Nonpreemptive actor scheduling is not a general cancellation guarantee; blocking FFI can stall a scheduler thread.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "standard_library",
+      "note": "PonyTest includes asynchronous test completion/timeouts; coverage is not established here.",
+      "sources": [
+        "S13"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "started_at": "2026-09-30T05:41:51.2080182-05:00",
+  "finished_at": "2026-09-30T05:42:00.8886580-05:00",
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 320,
+  "inputs_file": "inputs-before.json",
+  "inputs_sha256": "f39a9b6e451b95d63df450af02a1a5fe9392265ee4571342e268f17488fbda58",
+  "after_inputs_sha256": "f39a9b6e451b95d63df450af02a1a5fe9392265ee4571342e268f17488fbda58",
+  "stdout_sha256": "a0f18389e7ac12bc2c0bbcfa0be1cb4de2489a53afc25c93a3978a144300a523",
+  "stderr_sha256": "7e7f3ae03063b9ccd53be414b132edee43758a2e2459628894ef7148f4533965",
+  "windows_python": "Python 3.12.14",
+  "cargo": "cargo 1.96.0 (30a34c682 2026-05-25)",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "environment_note": "Bundled Windows Python prepended to PATH for this process only; unchanged existing tool executes Windows and Ubuntu locked/offline checks. No whole-worktree immutability claim."
+}

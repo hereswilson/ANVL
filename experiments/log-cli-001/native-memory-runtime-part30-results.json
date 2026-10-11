@@ -1,0 +1,73 @@
+{
+  "checkpoint": "part30",
+  "date_utc": "2026-10-06",
+  "status": "private_copy_and_seven_source_aggregate_read_vertical_qualified_in_experimental_linux_harness",
+  "goal_status": "active",
+  "plan": "experiments/log-cli-001/native-memory-runtime-part30-plan.json",
+  "plan_sha256": "aa33ccdd5577b877b9594d5788bbc8ce8168dbea54a1b383e94a0bcc344245d6",
+  "implementation": "Explicit compiler-private hidden static x86-64 SysV memcpy leaf: original destination in RAX, full64-bit count in RCX, CLD/REP MOVSB/RET. No allocation, syscall, ambient library, partial-overlap promise or public FFI. Closed controller binds this qualified object immediately before static links. Existing read lowering, frozen18 ANVL objects, source meanings, PanicInfo, workloads and ceilings are unchanged.",
+  "tdd": {
+    "governing_argv": ["python3", "experiments/log-cli-001/native-memory-runtime-part30.py", "--primitive-only"],
+    "red": "experiments/log-cli-001/native-memory-runtime-part30-red.txt",
+    "red_sha256": "55b9e801eea299abc447b42a3a923a9cea96c2d60ceabb94fec33c2efee80af9",
+    "red_exit": 1,
+    "red_primitive": "target/native-toolchain-tests/part30-primitive-lf2jlioi/primitive.json",
+    "red_primitive_sha256": "449a25b4174005f9f9d8294e30ee46a8d37a1ecf98d4c44ff7c5f072e5522ad6",
+    "meaning": "Same auto-directory governing check observes clean native completion but independent byte-error bit1 on the deliberately non-copying leaf. This is the behavioral red; earlier Python bytes serialization setup failure is not counted as TDD red.",
+    "green": "experiments/log-cli-001/native-memory-runtime-part30-green.txt",
+    "green_sha256": "0e6adc5c4ca9be2ed9754f3e71e3470ddc64afb0fc806a32d90ec35b332059f8",
+    "green_exit": 0,
+    "first_green_limits": "First green primitive at part30-primitive-1s66kggg passed26 rows/five controls, but only normal ELF map was inspected. Retained as dated observations, not final guard qualification. Review adds the over-read mutant's own actual headers/map before a fresh final green.",
+    "receipt_review": "Separate same-command receipt-path regression fails before symlink guard and passes after, for both default/private names. Exclusive xb output also rejects a receipt introduced later. No guest rerun is needed for this output-only correction; the successful native receipt retains its pre-correction controller identity."
+  },
+  "primitive": {
+    "receipt": "target/native-toolchain-tests/part30-primitive-__m911k0/primitive.json",
+    "receipt_sha256": "bb86791063e46b137381bec0fe170dbebc2204b5bda17cda4c325e82af699684",
+    "object": "target/native-toolchain-tests/part30-primitive-__m911k0/helper.o",
+    "object_sha256": "c5322d5055a4390b814112c23aa7234e3f423344c3d597f1c3a840e6e06c78ca",
+    "journal": "target/native-backend-001/scalar-vmmq81vk/commands.json",
+    "journal_sha256": "61611e74c6853bf8d1d39c17e92993c320fa4d1f64f7d05033efcea04d9ab7af",
+    "rows": 26,
+    "valid_rows": 21,
+    "invalid_probe_rows": 5,
+    "killed_controls": ["extent-fault", "return-fault", "register-fault", "df-fault", "overread-fault"],
+    "observations": "Independent C pattern(index*37+11) modulo256, outside-destination0xA7, unchanged source, actual returned pointer and independent assembly ABI observer. Zero/1/255/256/257/288/4096/full1179648-byte, offset/disjoint/identical/null-zero instruction cases pass. Six preserved registers, stack and DF observed. Four wrong-result controls complete cleanly with discriminating bits; over-read control exits139 before a result frame. Both linked ELF maps prove source end6574080 has no next-page LOAD mapping. No new guard syscall/grant. Exact10-byte text inspection supplements behavior, not the oracle.",
+    "limits": "Valid admitted extents and conventional ABI only. Source sentinel is not a general read-bound proof; the specific actual guard/fault is. Null-zero is private assembly evidence, not a general C/ANVL pointer API. Same Linux/WSL physical machine; no native Windows, partial overlap, arbitrary-pointer safety, hidden-spill/physical peak/accounting or fastest-copy claim. Primitive qualification records its dated controller hash; unchanged probe/observer/helper/plan/caller/start/object identities are rebound for reuse."
+  },
+  "native": {
+    "fixture": "target/native-toolchain-tests/part29-source-02/fixture.json",
+    "fixture_sha256": "feed56abadde1dfd2014cee69a2e4a14fa55a2f3084f2838f4eaf2d638032143",
+    "execution": "target/native-toolchain-tests/part29-source-02/execution-memory-part30.json",
+    "execution_sha256": "1488b9c3bc34f783f418c33e62ee58bf924a8ab5604a4296c8d488aefe25eace",
+    "journal": "target/native-backend-001/scalar-h6cugsbi/commands.json",
+    "journal_sha256": "3a43945bcb8aff51ddbf95bef21c27fe87222dc0bee5b296a3b8b40426d9ad8f",
+    "objects_reused": 18,
+    "normal_objects": 14,
+    "normal_rows": 80,
+    "control_rows": 25,
+    "killed_controls": 4,
+    "binding_controls_rejected": 7,
+    "result": "Seven frozen ANVL sources match at O0/O2, including full Group[4096], cyclic checked aggregate snapshots/swaps, malformed/full-u64/zero/bounds rows and original source PanicInfo. Four original wrong bounds/element/narrow/snapshot artifacts are caught at independent discriminators.29 source/reference/SSA/literal valid rows are reused dated assertions, not re-produced this batch. All80 normal rows include both valid and invalid invocations;105 total guest result rows are not105 unique language features or unit tests.",
+    "preserved_failure": "target/native-toolchain-tests/part29-source-02/execution.json",
+    "preserved_failure_sha256": "922dd4ed8346f16c6d6a506a7a3223774d9f240a050283bba1b3524461a4f300",
+    "limits": "Scalar entry words plus aggregate construction/projection/read/edge storage only. No aggregate arguments/calls/update/inout copyback/hosts or real log execution. Original producer-owned source tables/debug bindings are not independent canonical provenance. Static guest restrictions reused, not production containment/admission/accounting proof. Group fixture's1181312-byte explicit scratch summary is not measured physical peak/stack safety or4096-record application capacity; optimizer can eliminate broadcast work. No speed claim."
+  },
+  "failures_preserved": [
+    {"kind": "primitive_harness_setup", "receipt": "experiments/log-cli-001/native-memory-runtime-part30-setup-failure.txt", "meaning": "JSON comparison on bytes before governing observations; corrected direct comparison, not intended TDD red."},
+    {"kind": "relink_harness_setup", "receipt": "experiments/log-cli-001/native-memory-runtime-part30-relink-setup-failure.txt", "meaning": "JSON comparison on pathlib.Path before linking; corrected direct comparison. No new execution receipt or guest."},
+    {"kind": "review_regression", "receipt": "experiments/log-cli-001/native-memory-part30-receipt-red.txt", "meaning": "Dangling receipt symlink bypasses exists() and reaches artifact admission; fixed before final tracking. Green in native-memory-part30-receipt-green.txt."}
+  ],
+  "research": "Reuse part30 frozen primary LLVM/Clang/SysV/Intel sources and actual O2 libcall counterevidence; no repeated literature search. Minimal static leaf is provisional correctness baseline, not a comparative speed winner. Reopen implementation only when native real-app measured copying materially contributes or named new runtime requirements appear.",
+  "review": "Main implements/readbacks controllers; one existing read-only same-model reviewer checks ABI/oracles/extents/closed dependencies/evidence. Two material review gaps corrected: mutant actual guard map; dangling receipt symlink/exclusive creation. Narrow correction rereview reports no remaining material finding. Agent agreement is not independent-person proof.",
+  "selected_sources": {
+    "experiments/log-cli-001/native-memory-runtime-part30.py": "1937e87b422f3db4a934a5e91be53651890725433ab2755b1a375d2f1b18ec3b",
+    "experiments/log-cli-001/native-memory-part30.s": "0dc9c26e548b62cfce0e647233e6350df743803710da6d876d720b8857ecc192",
+    "experiments/log-cli-001/native-memory-part30-probe.c": "8fddad032455e50e6902d54a23d0423cacb23f2a1b04e470ec19bf40a1819c4d",
+    "experiments/log-cli-001/native-memory-part30-probe.s": "82633b8212c24e7c6be91d3d5bb754ca294a938437627ed937ec2cf19b8ffe3e",
+    "experiments/log-cli-001/native-aggregate-part28.py": "59b0879e3384d3a76e93386c9f8425eb95b47bd376202fcc80ff222a227638f7",
+    "experiments/log-cli-001/native-memory-part29.py": "46a071894ffb6436285d548770eaff2c33c239697434333156d1c12530f74503",
+    "experiments/log-cli-001/native-memory-part30-receipt-check.py": "b4c9d3d265b2cebe401b81ba5271a17ac0d63ad02a9f009e41d4bf54248b1025"
+  },
+  "validation": "Native runs serialize and await terminal handles. Scoped M3-001 task/evidence schemas and18 part30 source/plan/red/green/primitive/object/journal/fixture/execution/preserved-failure bindings verify. Development policy passes72 enforced tasks,13 method checks,44 completion-classified tasks and8 dependency checks. One structural traceability refresh succeeds:397 research files,10 routes,277 code files,8 inherited stale watchpoints; linkage only, not behavioral qualification or complete generated-view freshness. Scoped part29 Rust checks remain dated46 Windows/48 Ubuntu; unchanged Rust code/objects were not rebuilt. Fresh primitive, aggregate relink, binding controls and receipt regression are distinct evidence. Prior PROGRESS/matrix write limits not retried. No repeated full SDK/repository/dashboard pass, support/research counters, default/semantic/accounting/profile/grant/SDK change or commit/push. Goal active; M3-001 quality pending.",
+  "next": "Needed private aggregate arguments/calls/update and alias-safe normal/panic copyback, restricted hosts, actual source log CLI and original LOG005 acceptance. Freeze each next executable slice before implementation; preserve reference/SSA/literal observations and failures. No full M3/platform/selfhost/alpha/PerformanceLab/FORGE/matrix/release expansion, semantic/accounting/default/profile/grant/SDK change, commit or push."
+}

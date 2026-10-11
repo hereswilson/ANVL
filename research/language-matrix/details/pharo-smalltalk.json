@@ -1,0 +1,440 @@
+{
+  "id": "pharo-smalltalk",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Pharo 9 book/source chapters, 2020 uFFI, 2021 concurrency, 2023 deep reference; pharo-12 VM and 2026 study are separate scopes.",
+  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.",
+  "sources": [],
+  "claims": [
+    {"ids":["F01.direct_functions"],"support":"partial","note":"Named methods accept parameters and return values through message sends; this is receiver-based dispatch, not a separate free-function declaration/call form.","sources":["S10"]},
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "Temporaries/slots use assignment; lexical blocks retain surrounding bindings.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit",
+        "F01.early_return"
+      ],
+      "support": "standard_library",
+      "note": "Boolean/block messages branch lazily; caret returns nonlocally from the enclosing method.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "standard_library",
+      "note": "Block whileTrue:/whileFalse: and collection/range protocols supply iteration without special loop grammar.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.nested_loops"
+      ],
+      "support": "standard_library",
+      "note": "Nested block traversal composes lexical callback invocations.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.recursive_data"
+      ],
+      "support": "partial",
+      "note": "Objects hold named instance fields/references; not static algebraic exhaustiveness.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "Array has fixed extent and one-based indexing.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "OrderedCollection replaces its backing array when growing.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "standard_library",
+      "note": "LinkedList is explicitly singly linked and sequenceable but not indexable.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "support": "partial",
+      "note": "LinkedList elements conform to Link accessing; wrappers/ownership details require separate API review.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Dictionary/Set use subsidiary hash storage; equality/hash consistency matters.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "standard_library",
+      "note": "Do not mutate collection structure during DO traversal; stream access has different rules.",
+      "sources": [
+        "S9",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "String/Character and ByteArray differ; full encoding/malformed-input guarantees unqualified.",
+      "sources": [
+        "S9",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.rational",
+        "F06.binary_float"
+      ],
+      "support": "standard_library",
+      "note": "Small/LargeInteger, Fraction and Float are separate numeric classes.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Block closures retain lexical state; nonlocal-return validity still depends on context.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "standard_library",
+      "note": "DO/COLLECT/SELECT/INJECT and positionable streams provide traversal protocols.",
+      "sources": [
+        "S9",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "partial",
+      "note": "Keyword selectors name positional message arguments; not named-call reordering/default checking.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.object_identity",
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "Classes/instances compose reference state; identity differs from equality/copy.",
+      "sources": [
+        "S8",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "partial",
+      "note": "Instance-state conventions do not make a method protocol named private an access barrier.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.properties",
+        "F11.operator_overloading",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Dynamic message lookup handles accessor/operator selectors.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F14.mixins"
+      ],
+      "support": "partial",
+      "note": "Traits/message protocols enable reuse without static interface checking.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.overriding",
+        "F14.delegation"
+      ],
+      "support": "language",
+      "note": "Superclass lookup and doesNotUnderstand: enable override/delegation behavior.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference",
+        "F16.nullability",
+        "F17.dependent_types"
+      ],
+      "support": "absent",
+      "note": "Documented dynamic core has no static nullability/dependent-type checker; external extensions remain possible.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "partial",
+      "note": "Packages/classes organize code; public methods are not module-private by naming convention.",
+      "sources": [
+        "S11",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "standard_library",
+      "note": "shallowCopy/postCopy/deepCopy differ; shallow copies retain nested aliases.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope",
+        "F20.failure_cleanup"
+      ],
+      "support": "standard_library",
+      "note": "ENSURE and IFCURTAILED distinguish normal/abnormal unwinds; handler timing affects cleanup.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection"
+      ],
+      "support": "tooling",
+      "note": "Selected VM uses generational young collection and old-space mark/compact.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F21.pinning",
+        "F21.finalizers"
+      ],
+      "support": "standard_library",
+      "note": "uFFI pinning prevents movement, not collection; foreign finalization has separate lifetime rules.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.explicit_layout",
+        "F22.raw_pointers"
+      ],
+      "support": "standard_library",
+      "note": "uFFI marshals C buffers/structures; external storage may lose bounds guarantees.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.conditions_restarts"
+      ],
+      "support": "language",
+      "note": "Handlers may resume/pass/return before eventual unwind; not only unwind-and-catch behavior.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures",
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Process/Promise/SharedQueue and Semaphore/Mutex operate over shared memory.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F27.state_migration"
+      ],
+      "support": "partial",
+      "note": "Images/live methods preserve state; arbitrary version migrations are not thereby guaranteed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros",
+        "F29.runtime_reflection",
+        "F29.dynamic_members"
+      ],
+      "support": "partial",
+      "note": "Compiler/AST/metaclass customization is reflective; hygiene/authority are separate obligations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.sockets",
+        "F30.http",
+        "F30.json"
+      ],
+      "support": "standard_library",
+      "note": "Distribution lists filesystem/network/JSON components; full security/decoder behavior not audited.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "Metacello/Iceberg manage versioned projects and Git; metadata is executable code.",
+      "sources": [
+        "S14",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner",
+        "F32.debugger",
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "SUnit, live debugger and inspectors support development.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm",
+        "F33.jit"
+      ],
+      "support": "tooling",
+      "note": "Selected VM executes bytecode with baseline JIT; no current target qualification.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "partial",
+      "note": "2026 completion study separates executable method tests from repository similarity metrics.",
+      "sources": [
+        "S15"
+      ]
+    }
+  ]
+}

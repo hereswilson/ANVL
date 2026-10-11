@@ -1,0 +1,353 @@
+{
+  "id": "elixir",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Elixir 1.20.4 docs; comprehension page retrieved as 1.20.1; BEAM/OTP separately versioned.",
+  "coverage_note": "Rebinding is distinguished from mutable cells; comprehension traversal is not a C-style loop. No unsupported linked-list variants inferred.",
+  "sources": [
+    {
+      "id": "D5",
+      "title": "Elixir case, cond and if",
+      "url": "https://elixir.hexdocs.pm/case-cond-and-if.html",
+      "inspected": "Expression-valued branches, false/nil tests and block-local rebinding.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D1",
+      "title": "Lists and tuples",
+      "url": "https://elixir.hexdocs.pm/lists-and-tuples.html",
+      "inspected": "Immutable next-linked representation, head/tail and tuple copy/update distinctions.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Pattern matching",
+      "url": "https://elixir.hexdocs.pm/pattern-matching.html",
+      "inspected": "Rebinding, pin operator and structural matching.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D3",
+      "title": "Comprehensions",
+      "url": "https://elixir.hexdocs.pm/comprehensions.html",
+      "inspected": "for generators/filters/Collectable, nested generators and local bindings.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D4",
+      "title": "Recursion",
+      "url": "https://elixir.hexdocs.pm/recursion.html",
+      "inspected": "Explicit lack of imperative loop constructs and recursive clauses.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "Bindings introduced or rebound inside an if/case block do not change the binding in the enclosing block.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "case selects patterns and guards; Kernel if/cond macros select expression values. Only false and nil are falsey.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "Names can rebind by matching; existing immutable values and captured bindings are not mutable cells.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing",
+        "F03.destructuring",
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "Matches bind names; pin ^ requests the previously bound value instead of rebinding.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion",
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "Function clauses select on patterns/guards; recursion performs repetition.",
+      "sources": [
+        "S14",
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "absent",
+      "note": "The core omits imperative loop constructs; recursion/Enum supply iteration and early reduction instead.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.nested_loops"
+      ],
+      "support": "partial",
+      "note": "for comprehensions traverse enumerables/ranges with nested generators; inner assignments do not update outer bindings.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Tuples are fixed-size heterogeneous values; put_elem returns a new tuple.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "Lists retain each value and next link; updates create new lists and preserve old data.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "unknown",
+      "note": "Lists are not contiguous vectors; no chosen growable-array implementation inspected.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.unicode_text",
+        "F05.graphemes"
+      ],
+      "support": "standard_library",
+      "note": "Strings use UTF-8 binaries; byte_size counts bytes while String.length counts graphemes.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Float uses 64-bit representation; slash division differs from div/rem integer operations.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Callable values are supplied to stream/process APIs; consumer contract determines when they run.",
+      "sources": [
+        "S9",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "for combines generators, filters and a selected Collectable destination.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence",
+        "F08.iterator_cleanup"
+      ],
+      "support": "standard_library",
+      "note": "Stream is lazy; resource start/next/after callbacks scope traversal cleanup, distinct from eager Enum.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Defaults evaluate on calls that need them; multi-clause defaults require a separate function head.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.retroactive_conformance",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Protocols dispatch implementations by data type; remote process destinations are a different abstraction.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "tooling",
+      "note": "Parameterized typespecs describe relationships for analysis; not runtime validation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F16.union_types",
+        "F16.intersection_types",
+        "F16.gradual_typing",
+        "F16.flow_narrowing"
+      ],
+      "support": "partial",
+      "note": "Emerging set-theoretic analysis refines clauses, but dynamic compatibility and best-effort inference retain limits.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Modules distinguish public def and private defp functions.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "standard_library",
+      "note": "Stream.resource after_fun follows enumeration success/failure, not arbitrary process/crash cleanup.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "BEAM per-process collector is inherited runtime machinery, not an Elixir-wide latency promise.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F26.channels"
+      ],
+      "support": "language",
+      "note": "spawn/send/receive use process mailboxes; sends do not await processing and receive selects matching messages.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F27.supervision",
+        "F27.restart_policy"
+      ],
+      "support": "standard_library",
+      "note": "Supervisor strategies set child restart/shutdown ordering and restart intensity.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros",
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Quoted AST expands at compile time with contextual hygiene and explicit hygiene escapes.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "Mix/Hex version resolution records mix.lock; updates and repository selection remain explicit.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "tooling",
+      "note": "Hex repository verification keys/fingerprints establish a configurable registry trust boundary.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F33.static_binary"
+      ],
+      "support": "partial",
+      "note": "Mix release carries a runtime but requires compatible target ABI and system dependencies; not universally static.",
+      "sources": [
+        "S7"
+      ]
+    }
+  ]
+}

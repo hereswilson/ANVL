@@ -1,0 +1,383 @@
+{
+  "id": "prolog",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "SWI-Prolog 10.1.16 rolling manual; optional XPCE objects are not ISO Prolog core.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "sources": [
+    {"id":"D3","title":"SWI-Prolog between/3","url":"https://www.swi-prolog.org/pldoc/man?predicate=between/3","inspected":"Built-in inclusive integer range enumeration and optional infinite upper bound.","limits":"Reference specification only; community extension code is not treated as built-in support."},
+    {
+      "id": "D1",
+      "title": "SWI control predicates",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=control",
+      "inspected": "Conjunction/disjunction, cut, conditionals and repeat.",
+      "limits": "Selected documentary contract only; no implementation execution or security/performance qualification."
+    },
+    {
+      "id": "D2",
+      "title": "SWI list library",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=lists",
+      "inspected": "List traversal, proper/partial lists and predicate-specific mode/termination requirements.",
+      "limits": "Selected documentary contract only; no implementation execution or security/performance qualification."
+    }
+  ],
+  "claims": [
+    {"ids":["F02.for_counted"],"support":"partial","note":"between/3 enumerates inclusive integer bounds through backtracking, not a FOR statement; an infinite upper bound deliberately makes enumeration unbounded.","sources":["D3"]},
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "partial",
+      "note": "Logical variables unify and may unbind on backtracking; this is not imperative reassignment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion",
+        "F01.direct_functions"
+      ],
+      "support": "partial",
+      "note": "Predicates recurse and have declared arity; they relate terms instead of returning ordinary function values.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "Conjunction/disjunction and if-then-else obey Prolog search/control semantics.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.infinite_loop",
+        "F02.break"
+      ],
+      "support": "partial",
+      "note": "REPEAT creates repeated choice points; CUT prunes choices, not an arbitrary named loop.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "standard_library",
+      "note": "List predicates enumerate/check terms with mode-dependent behavior.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Unification decomposes compound/list terms; no static exhaustive-match obligation.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "language",
+      "note": "SWI lists use dedicated head/tail cells with special [] representation.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "partial",
+      "note": "Ordinary list construction shares terms; destructive/nonlogical operations require separate treatment.",
+      "sources": [
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "List predicates have mode/type/domain failure contracts, not a universal indexed-array contract.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "Character/encoding options and text representations differ; no universal grapheme-index contract.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.rational",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "SWI arithmetic supports integer/rational/float domains with implementation options.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "partial",
+      "note": "Meta-predicates accept callable goals with module context; escaping lexical closures unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators"
+      ],
+      "support": "partial",
+      "note": "Backtracking/tabled suspension produce answers; not a conventional YIELD iterator.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_cleanup",
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "setup_call_cleanup cleans on completion, failure, cut or exception.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "partial",
+      "note": "Optional XPCE methods/slots support names/defaults; ordinary predicates retain fixed arity.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F11.methods",
+        "F11.properties"
+      ],
+      "support": "standard_library",
+      "note": "Optional XPCE classes define slots/access modes and send/get methods.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "XPCE class protocols/typed slots are not static core trait conformance.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.delegation"
+      ],
+      "support": "standard_library",
+      "note": "XPCE runtime message resolution uses superclass/delegated variables.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_loading"
+      ],
+      "support": "tooling",
+      "note": "Packs may install native plugins; security/lifecycle qualification is separate.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Modules expose predicate/operator interfaces and meta-call context.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection"
+      ],
+      "support": "tooling",
+      "note": "Stack/atom/clause collection differs; supported cyclic terms are predicate-specific.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.raw_pointers"
+      ],
+      "support": "tooling",
+      "note": "C FFI supports nested/nondeterministic queries under runtime handle rules.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Thrown exceptions differ from logical failure and exhausted search.",
+      "sources": [
+        "S4",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities",
+        "F24.information_flow"
+      ],
+      "support": "partial",
+      "note": "Sandbox safe-call analysis depends on trusted declarations; read-only access can still disclose secrets.",
+      "sources": [
+        "S15",
+        "S16",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "SWI threads share globals but have private stacks; queues/locks coordinate access.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F27.reconciliation"
+      ],
+      "support": "language",
+      "note": "Incremental tabling invalidates dependencies and recomputes derived answers after updates.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Term expansion runs at load time; hooks can execute directives and interact badly.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.dynamic_members"
+      ],
+      "support": "partial",
+      "note": "Modules/meta-predicates and XPCE metaclasses inspect/change program behavior.",
+      "sources": [
+        "S7",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "Packs distribute source/native libraries and applications.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "Interactive query/debug and tabling tripwires reveal limited/undefined results.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F33.embedding",
+        "F33.c_abi"
+      ],
+      "support": "tooling",
+      "note": "Native engine embeds through the C foreign interface.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F34.freshness_checks"
+      ],
+      "support": "partial",
+      "note": "Incremental table freshness concerns facts; not generalized agent-edit/evidence freshness.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  ]
+}

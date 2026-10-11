@@ -1185,7 +1185,7 @@ Core-0 has no user-defined operators. The machine registry `spec/operators.json`
 | `/` | Identical integer or float types | Same type. Integer zero and signed MIN/-1 are checked failures. Float division follows IEEE behavior. |
 | `%` | Identical integer types only | Same integer type with the specified remainder relation. Float remainder is a named library operation if later admitted. |
 | &, \|, ^, ~ | Integer types only; binary operands identical | Fixed-width bitwise operation. Booleans are not accepted. |
-| `<<`, `>>` | Left operand any integer; right operand exactly `usize` | Result has the left type. Count at least the width panics `InvalidShift`; signed right shift is arithmetic. An unsuffixed literal on the right is contextually checked as `usize`. |
+| `<<`, `>>` | Any integer left and count types, independently | Result has the left type. Negative counts or counts at least the left width panic `InvalidShift`, checked before narrowing. Valid left shifts discard outgoing bits at the left width; signed right shift is arithmetic, unsigned right shift zero-fills. Unsuffixed count literals use `usize` context; already typed counts are not converted. Decision 0048. |
 | unary `-` | Signed integer or float | Same type. Integer minimum negation panics `Overflow`; floats use IEEE negation. |
 
 | Rule | Requirement |
@@ -1287,7 +1287,7 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | Representation | Signed integers use two’s-complement mathematical ranges; unsigned integers use 0 through 2^N−1. The language meaning is independent of host overflow behavior. |
 | + − × | Exact mathematical result followed by range check; out of range panics Overflow. |
 | / % | Division truncates toward zero. Division by zero panics DivideByZero. MIN / −1 panics Overflow. Remainder follows a = (a / b) × b + a % b. |
-| Shifts | Right operand is interpreted as usize; a count greater than or equal to the bit width panics InvalidShift. Signed right shift is arithmetic. |
+| Shifts | Preserve the integer count's type and value; negative counts or counts at least the left width panic InvalidShift before narrowing. Valid shifts operate on the left operand's fixed-width bits, without overflow for discarded bits. |
 | Bitwise | & \| ^ ~ operate on the fixed-width two’s-complement bit pattern. |
 | Explicit alternatives | The prelude supplies checked_*, wrapping_*, and saturating_* operations. Only wrapping_* intentionally discards overflow information. |
 
@@ -1300,7 +1300,7 @@ fn checked_identity(x: u32) -> u32 !{panic}
 | --- | --- |
 
 
-| INT-003 | Shift counts. A shift count is checked by converting an already-typed non-negative integer operand to usize without widening. A negative signed count or a count at least the left operand width panics InvalidShift. Signed right shift is arithmetic; unsigned right shift shifts in zeroes. |
+| INT-003 | Fixed-width shifts. Both operands are integer primitives, independently typed; the result has the left type. Preserve the count's mathematical value and reject negative counts or counts at least the left bit width with InvalidShift before any execution narrowing. Unsuffixed count literals use usize context under ordinary left-to-right expression typing, without coercing already typed operands. For a valid count k and width w, left shift retains (bits(left) * 2^k) modulo 2^w and reinterprets signed results as two's complement; discarded bits do not cause Overflow. Signed right shift is arithmetic; unsigned right shift shifts in zeroes. Evaluate left then right exactly once. Constant evaluation uses the same numeric rules, reporting K6103 on a checked failure. Decision 0048. |
 | --- | --- |
 
 
@@ -1328,6 +1328,9 @@ fn checked_identity(x: u32) -> u32 !{panic}
 
 
 | ARR-001 | Fixed arrays. [T; N] stores exactly N values. An index is contextually checked as `usize` with no implicit numeric conversion. Indexing designates the array/place without reading its stored contents, then evaluates the index, performs a bounds check, and yields a Copy value or a nonescaping read/inout projection according to context. Out-of-range indexing panics Bounds. A generic non-panicking get operation is deferred until Core-1 can represent optional access without making references first-class. |
+| --- | --- |
+
+| ARR-002 | Compact Copy repetition (source semantics 0.3.4). `[seed; N]` constructs `[T; N]` using existing contextual typing; N is a nonnegative integer literal, normalized as an array-type length and representable in target usize. T must be Copy even at N0/N1. Evaluate seed exactly once, including N0; preserve its ordered effects/failure and independent value semantics. Use one compact construction, checked fully expanded logical accounting for nested and zero-byte values, and preflight before proportional allocation. Keep default limits unchanged. Decision0049 specifies per-engine charge/failure ordering; constants retain existing eligibility and diagnostics. |
 | --- | --- |
 
 
@@ -1417,7 +1420,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 | --- | --- |
 
 
-| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.2` projection is executable. Core-SSA remains reserved and rejected until M1D. |
+| TSG-003 | Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.3` projection is executable. Core-SSA remains reserved and rejected until M1D. |
 | --- | --- |
 
 
@@ -1426,7 +1429,7 @@ The typed semantic graph (TSG) is the canonical AI/compiler view. It resolves sy
 
 
 | TSG-005 | Symbol identifiers. symbol_id is `s:sha256:` followed by lowercase hexadecimal SHA-256 of the UTF-8 fields package_id, canonical module_path, declaration_kind, NFC-normalized_name, and decimal generic_arity, in that order, joined by exactly four U+0000 bytes with no leading or trailing separator. declaration_kind is exactly `struct`, `enum`, `type`, `const`, or `fn`; generic_arity is canonical unsigned ASCII decimal with no leading zero except `0`. A rename, move, kind change, package change, or arity change creates a new symbol_id. An import alias or public re-export retains the target declaration's identifier. |
-| TSG-006 | Closed executable projection. `anvl-tsg-exec/0.2` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order. |
+| TSG-006 | Closed executable projection. `anvl-tsg-exec/0.3` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order. |
 | --- | --- |
 
 
@@ -1609,9 +1612,9 @@ MACHINE DIAGNOSTIC
 
 ## 17. AI agent protocol
 
-The protocol is a self-describing, transport-neutral compiler-service kernel with an LSP 3.18 standard-input/standard-output facade. Every initialization pins protocol version 0.4.1, Core-0 source semantics 0.3.2, specification-graph hash, rule-set hash, supported schema versions, authority policy, position encoding, and dimensional limits. The generated `spec/protocol-methods.json` registry fixes method identity and version, purpose, availability, exact request and result schema references, document-version behavior, authority class, semantic-transaction role, and transport mapping. M1E-002 supplies local in-memory document synchronization and read-only parse, analyze, and cost queries. Decision 0034 and M1E-003 add bounded slice, explanation, typed-hole completion, and verified propose/validate/approval-check/apply/replay stages without granting the service authority to authenticate or mint owner approval. [R22]
+The protocol is a self-describing, transport-neutral compiler-service kernel with an LSP 3.18 standard-input/standard-output facade. Every initialization pins protocol version 0.4.1, Core-0 source semantics 0.3.4, specification-graph hash, rule-set hash, supported schema versions, authority policy, position encoding, and dimensional limits. The generated `spec/protocol-methods.json` registry fixes method identity and version, purpose, availability, exact request and result schema references, document-version behavior, authority class, semantic-transaction role, and transport mapping. M1E-002 supplies local in-memory document synchronization and read-only parse, analyze, and cost queries. Decision 0034 and M1E-003 add bounded slice, explanation, typed-hole completion, and verified propose/validate/approval-check/apply/replay stages without granting the service authority to authenticate or mint owner approval. [R22]
 
-| PRO-001 | Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.2 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority. |
+| PRO-001 | Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.4 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority. |
 | --- | --- |
 
 
@@ -1797,7 +1800,7 @@ RECOMMENDED REPOSITORY
 | IMP-002 | Interpreter independence. The primary reference interpreter executes typed semantic nodes directly and must not reuse optimizing code generation. |
 | IMP-003 | No optimizer before verifier. The SSA verifier and SSA interpreter must pass semantic conformance before any optimization is enabled by default. |
 | IMP-004 | Second oracle. Before M2 output may claim Core-0 conformance, an independently implemented executable model or mechanized semantics must agree with the primary interpreter on the supported conformance corpus. Shared parser/front-end data may be consumed, but execution rules and result computation may not share the primary interpreter implementation. |
-| IMP-005 | Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.2` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle. |
+| IMP-005 | Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.3` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle. |
 | ORACLE-001 | Correlated agreement is insufficient. Source, SSA, and backend implementations that share one erroneous semantic helper do not count as independent evidence. Oracle provenance, implementation language/tool, assumptions, and overlap are recorded. |
 | FORMAL-001 | Formalization gate. Stable unsafe code, raw FFI, atomics, or concurrent shared mutation cannot be admitted until the relevant Core statics/dynamics, provenance/alias model, and data-race obligations have a mechanized or equivalently rigorous model with executable cross-checks. |
 
@@ -1982,7 +1985,7 @@ The v0.3.1 kit expands the seed corpus for operator semantics, constants, patter
 The companion `grammar/core0.ebnf` is normative. Lexical terminals are resolved by Section 3 and `spec/lexical.json`.
 
 ```text
-(* ANVL Core-0 normative grammar, version 0.3.2, 2026-08-15. *)
+(* ANVL Core-0 normative grammar, version 0.3.4, 2026-10-01. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
@@ -2050,7 +2053,8 @@ record-initializer = "{", [field-init, {",", field-init}, [","]], "}" ;
 field-init       = identifier, [":", expression] ;
 tuple-or-group   = "(", ")" | "(", expression, ")" |
                    "(", expression, ",", [expression, {",", expression}, [","]], ")" ;
-array-expression = "[", [expression, {",", expression}, [","]], "]" ;
+array-expression = "[", [expression, {",", expression}, [","]], "]" | array-repeat-expression ;
+array-repeat-expression = "[", expression, ";", integer-literal, "]" ;
 typed-hole       = "?", [identifier] ;
 
 pattern          = "_" | identifier | literal | tuple-pattern | variant-pattern | record-pattern ;

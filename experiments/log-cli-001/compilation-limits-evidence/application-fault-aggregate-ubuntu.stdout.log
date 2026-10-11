@@ -1,0 +1,12 @@
+
+running 1 test
+test trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations ... FAILED
+
+failures:
+
+failures:
+    trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+

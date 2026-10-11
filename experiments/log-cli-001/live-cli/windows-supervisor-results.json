@@ -1,0 +1,117 @@
+{
+  "status": "scoped_windows_synthetic_supervisor_validated",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-004/005 resource containment and selected handles before actual live CLI execution",
+  "implementation": "Private WindowsSupervisor reuses existing native creation-time Job/handle-list patterns. Installs and verifies explicit process/job commit caps, active-process=1 and kill-on-close; duplicates only selected positive real stdio handles; creates suspended, verifies membership, then resumes. Direct distinct byte streams, cleared environment, bounded wait, forced termination and confirmed process/job reaping. Post-creation setup failures also reap. Raw process report cannot attest ANVL completion.",
+  "source_sha256": {
+    "experiments/log-cli-001/live-cli/windows-supervisor.cs": "086bd18a33133f37b38723b80ba1287ca11f837f32edf443901e7656ede6256f",
+    "experiments/log-cli-001/live-cli/windows-supervisor.tests.ps1": "c47cc1a9da2078a4c67f5ad7c0986313213fd6ff9860acab7e14eead2f4962f3",
+    "experiments/log-cli-001/live-cli/supervisor_probe.py": "683f03be0410d4536be1f803f557df875ceb4bcecdc24a890abe460530ef32d7"
+  },
+  "validation": {
+    "final_regular_checks": 8,
+    "injected_setup_failure_checks": 1,
+    "initial_red": "Compiled supervisor stub fails all six original behavioral checks. Preserved sources/assembly; not a compile failure.",
+    "regression": "Astra review found -1 could DuplicateHandle the parent process instead of rejecting invalid stdio. New regression fails on candidate2; positive-real-handle guard fixes it. Test covers -1,-2,-4,-5,-6 before duplication.",
+    "green": "All eight final checks pass; source is unchanged during isolated faults and restored positive control. Literal binary stdout/stderr, argv quoting with empty/Unicode/quotes/trailing slashes, actual event sentinel, two memory budgets and real blocked pipes.",
+    "memory": "128MiB VirtualAlloc fails under64MiB cap with error1455 and succeeds under256MiB control. Final low peak job/process=8077312/6868992 bytes; high=142520320/141312000 bytes. Job commit counters are not RSS, full compiler memory or stable limits. Low-level allocation failure followed by zero exit is intentionally not ANVL success.",
+    "deadline": "Final blocked read/write stop at1013/1007ms with explicit1000ms deadline, exit124, prefix-only stderr and absent worker after return. No parent stream-pumping thread can block supervision.",
+    "fault_controls": [
+      "First isolated memory-flag omission is caught by configured-limit readback before any worker. This did not exercise the allocation oracle.",
+      "Omit memory flags AND their readback assertions: only the allocation comparison fails because128MiB succeeds at64MiB; unchanged functional oracles.",
+      "Omit handle allowlist: only the parent's unrelated inheritable event sentinel fails, proving actual handle leakage."
+    ],
+    "failure_cleanup": "Omit creation-time Job assignment in an isolated copy. Actual membership verification rejects while child is suspended; exception records PID, parent independently confirms it is gone and both outputs empty. This checks cleanup, not a passing production configuration."
+  },
+  "receipts": [
+    {
+      "path": "target/log-live-supervisor/windows-candidate-1/results.json",
+      "sha256": "42ff8a2c07a32ad4e60e5658eaf06b4fbe07e0fc93a1497b8390ab29f69c6c91",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/windows-candidate-2/results.json",
+      "sha256": "c2bc17ace0d1abc9e0599eeee260a6a30e39f6c21f2b8148985c3467e11009e1",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/windows-candidate-3/results.json",
+      "sha256": "b95da674cf0ca7bb30e85354fbf38b4727e00a5b293572321e675df02e7f62ae",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/windows-fault-handles-1/results.json",
+      "sha256": "d3e3ba98d005504a3c3cb1567dd067c242915cafdca546a25073d452d24eac0f",
+      "passed": 7,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/windows-fault-memory-1/results.json",
+      "sha256": "2199f4170c4fd8bd2a04965096461a77f72cfb1acd5f9e11d387833edb4d6c60",
+      "passed": 1,
+      "failed": 5
+    },
+    {
+      "path": "target/log-live-supervisor/windows-fault-memory-2/results.json",
+      "sha256": "4fb52df649228c1d8c65e54ff1b4b6e27fef674ec49afbac796f24b14b6efbea",
+      "passed": 7,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/windows-handle-red-1/results.json",
+      "sha256": "80a2478f93ce98b1f66f2d403dd1f5698f2b46879abb604f54c7f9b35824163a",
+      "passed": 6,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/windows-red-1/results.json",
+      "sha256": "993bb8fbfb0d3b3578a8b48a7ee3423e2b48e8c3c07f207ee6c2cec0312b33f9",
+      "passed": 0,
+      "failed": 6
+    },
+    {
+      "path": "target/log-live-supervisor/windows-restored-1/results.json",
+      "sha256": "d36f025c8c9a2ef51e41cd48d6f4da820750aa19afb7d48953259241a600ee08",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/windows-setup-failure-1/results.json",
+      "sha256": "1a7b34692fedf076d46804d9b0d6e0a031555a28ad52a6910cacdae439138b20",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "reconciliation": "Ten receipts and55 archived/current input bindings checked. Each compiled DLL and executed source/test/probe snapshot is preserved in its unique target run directory. Fault variants do not edit production. Root performed all runs serially; no Cargo build or full validation campaign.",
+  "reproduction": "pwsh -NoProfile -File experiments/log-cli-001/live-cli/windows-supervisor.tests.ps1 -Python <existing python.exe> -EvidenceDirectory <new target directory>. Optional SupervisorPath selects an isolated archived variant; InjectedSetupFailure checks the missing-Job cleanup variant. Require64-bit Windows and existing PowerShell/Python; no new package install.",
+  "review": {
+    "agent": "/root/live_boundary_review",
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "usage": "Per-worker usage unavailable",
+    "scope": "Read-only native layouts, quoting/handles/cleanup and oracle review; root executes tests.",
+    "outcome": "Found pseudo-handle defect and requested independent inheritable-event sentinel plus clean argv completion check. Final additions inspected; no concrete scoped blocker remains.",
+    "limits": "Not independent-person review, proof, full CLI qualification or owner approval."
+  },
+  "efficiency": "Reused existing platform implementation and four focused primary API references from containment-batch.json. No repeated allocation, compiler, language-matrix or literature campaign. Failed readback fault was followed by a sharper allocation discriminator, not rerun unchanged.",
+  "pending": "Owner has been asked for three anvl-host dev-dependency edges to existing semantic/resolve/type crates; not approved or added. Linux supervisor, worker composition, containment bypass prevention, selected file opening inside trusted contained startup, logical work/output limits, validated ANVL completion/final flush and full workloads/profile/final gates remain open.",
+  "record_checks": {
+    "documentation": "Plan/results/pending quality updated; task statuses unchanged. Existing progress/traceability views refreshed. Design snapshot compares unchanged schema/scope/handbook/decision/task/key sets and only six reviewed hash deltas;200 inputs,438 Markdown files,49 decisions,83 task states. Eight stale traceability watchpoints remain, not relabeled as current behavioral evidence.",
+    "recovery": "Ordinary progress generator failed because PROGRESS.md had a user-mapped section open. Its exact generated output was atomically replaced, preserving previous bytes at target/windows-supervisor-doc-sync-1/PROGRESS.before. Design prior bytes are at design-review.before in that directory. No app/process was stopped; no repeated blanket RecordReview or literature generation.",
+    "research": "comparative-research-progress.json remains f7f54555b5adc03d47790d419492cd41a834691f4252e2b5daf3031dddb3d017; checkpoint021 remains4dc1ae7ac97063bfe591b9232891c08c034454e563a2c15271e2fb1f1ede575c.",
+    "checks": "Changed JSON parses; git diff --check passes. No new full repository, compiler or two-host gate claim.",
+    "linux_preparation": "Read-only WSL invocation was initially denied in sandbox; narrow escalated read succeeded. Installed systemd255.4-1ubuntu8.16, unified hierarchy. Local man systemd-run confirms --pipe passes original stdio descriptors as-is. This is environment/documentation evidence, not a new Linux containment test."
+  },
+  "claims": {
+    "anvl_cli": false,
+    "ubuntu_qualification": false,
+    "stable_profile": false,
+    "appcontainer_or_os_sandbox_certification": false,
+    "log005_complete": false,
+    "commit": false,
+    "push": false
+  }
+}
