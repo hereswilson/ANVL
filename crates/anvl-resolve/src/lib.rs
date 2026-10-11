@@ -483,25 +483,31 @@ impl ResolvedModule {
             .find(|variant| variant.normalized_name() == normalized)
     }
 
+    // Symbols, bindings and exports come from maps keyed by normalized name,
+    // so each list is strictly sorted by it (checked where the module is
+    // built) and a binary search finds the same entry as a linear scan.
     pub fn symbol(&self, name: &str) -> Option<&Symbol> {
         let normalized = nfc(name);
         self.symbols
-            .iter()
-            .find(|symbol| symbol.normalized_name() == normalized)
+            .binary_search_by(|symbol| symbol.normalized_name().cmp(normalized.as_str()))
+            .ok()
+            .map(|index| &self.symbols[index])
     }
 
     pub fn binding(&self, name: &str) -> Option<&Binding> {
         let normalized = nfc(name);
         self.bindings
-            .iter()
-            .find(|binding| binding.normalized_name() == normalized)
+            .binary_search_by(|binding| binding.normalized_name().cmp(normalized.as_str()))
+            .ok()
+            .map(|index| &self.bindings[index])
     }
 
     pub fn export(&self, name: &str) -> Option<&Binding> {
         let normalized = nfc(name);
         self.exports
-            .iter()
-            .find(|binding| binding.normalized_name() == normalized)
+            .binary_search_by(|binding| binding.normalized_name().cmp(normalized.as_str()))
+            .ok()
+            .map(|index| &self.exports[index])
     }
 
     pub fn symbol_ids(&self) -> Vec<(&str, &str)> {
@@ -749,14 +755,30 @@ fn resolve_graph_internal(
                 (left.parent_id.as_ref(), left.ordinal)
                     .cmp(&(right.parent_id.as_ref(), right.ordinal))
             });
-            ResolvedModule {
+            let module = ResolvedModule {
                 package_id: module.package_id,
                 module_path: module.module_path,
                 symbols: module.symbols.into_values().collect(),
                 bindings: module.bindings.into_values().collect(),
                 exports: module.exports.into_values().collect(),
                 variants: module.variants.into_boxed_slice(),
-            }
+            };
+            debug_assert!(
+                module
+                    .symbols
+                    .windows(2)
+                    .all(|pair| pair[0].normalized_name() < pair[1].normalized_name())
+                    && module
+                        .bindings
+                        .windows(2)
+                        .all(|pair| pair[0].normalized_name() < pair[1].normalized_name())
+                    && module
+                        .exports
+                        .windows(2)
+                        .all(|pair| pair[0].normalized_name() < pair[1].normalized_name()),
+                "resolved names are keyed by their normalized form"
+            );
+            module
         })
         .collect::<Vec<_>>()
         .into_boxed_slice();
