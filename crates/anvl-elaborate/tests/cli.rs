@@ -3,6 +3,26 @@ use std::{path::PathBuf, process::Command};
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
 #[test]
+fn cli_nested_records_fit_the_default_process_stack() {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/basics/08_nested_struct.anvl");
+    for (command, expected) in [("check", "checked: main\n"), ("run", "5\n")] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg(command)
+            .arg(&source)
+            .args(BUDGET)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{command}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
+    }
+}
+
+#[test]
 fn cli_reports_readable_source_errors_with_locations() {
     use std::io::Write;
     for (name, source, code, position, message) in [
