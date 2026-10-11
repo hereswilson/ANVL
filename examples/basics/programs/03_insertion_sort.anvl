@@ -1,0 +1,37 @@
+module main;
+
+// Fill 500 pseudo-random values, insertion-sort them, verify order and
+// return a position-weighted checksum.
+fn main() -> u64 !{panic} {
+    var xs = [0_u64; 500];
+    var seed = 42_u64;
+    var i = 0_usize;
+    while i < 500_usize {
+        seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
+        xs[i] = seed % 100000_u64;
+        i = i + 1_usize;
+    };
+    var k = 1_usize;
+    while k < 500_usize {
+        let item = xs[k];
+        var j = k;
+        loop {
+            if j == 0_usize { break; };
+            if xs[j - 1_usize] <= item { break; };
+            xs[j] = xs[j - 1_usize];
+            j = j - 1_usize;
+        };
+        xs[j] = item;
+        k = k + 1_usize;
+    };
+    var checksum = 0_u64;
+    var weight = 1_u64;
+    var p = 0_usize;
+    while p < 500_usize {
+        if p > 0_usize && xs[p - 1_usize] > xs[p] { return 0_u64; };
+        checksum = checksum + xs[p] * weight;
+        weight = weight + 1_u64;
+        p = p + 1_usize;
+    };
+    checksum
+}

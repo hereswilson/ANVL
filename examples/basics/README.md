@@ -1,6 +1,17 @@
 # ANVL basics corpus
 
-Forty-five small ANVL programs, each with the answer it should produce once the
+Three tiers live here:
+
+- this folder: one small probe per feature (the scoreboard)
+- `programs/`: small real programs that combine features (`python run.py --dir programs`)
+- `bench/`: benchmarks in ANVL, C, Rust, Zig, Go and Python, plus a compile-time benchmark
+
+Targets and build modes are in [PERFORMANCE-GOALS.md](PERFORMANCE-GOALS.md).
+The Windows baseline is in [bench/TOOLCHAINS.md](bench/TOOLCHAINS.md).
+
+## Feature probes
+
+Forty-seven small ANVL programs, each with the answer it should produce once the
 feature works. Written October 10, 2026 against the working tree at that time.
 
 - `expected.json`: per program, the arguments, the expected result
@@ -8,18 +19,27 @@ feature works. Written October 10, 2026 against the working tree at that time.
 - `run.py`: runs every program and compares it with the expected answer.
 
 ```
-cargo build -p anvl-elaborate --bin anvl      # in the AILang repo
-python examples/basics/run.py                 # or pass the binary path
+cargo build --release --locked -p anvl-elaborate --bin anvl  # in the repo
+python examples/basics/run.py target/release/anvl.exe
+python examples/basics/run.py target/release/anvl.exe --dir programs
+# On Unix, use target/release/anvl.
 ```
 
 Starting baseline on October 10: 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
 2 cases are provisional. Programs 01–12 cover what already runs; 13–45 are
 feature probes or design questions that did not run at the baseline.
 
-Current batch result: **21 of 43 settled cases pass** (19 values, 1 panic,
+Feature-delivery batch result (original 45 probes): **21 of 43 settled cases pass** (19 values, 1 panic,
 1 rejection); 22 fail, with 2 provisional reported separately. Original cases
 01–16, 31–34 and 36 pass. This is a bounded feature-delivery score, not an overall
 language-completeness percentage.
+
+With probes 46 and 47 added, the expanded October 10 corpus started at 12 of
+45 settled cases (18:00). At commit 7056dd8 (20:10), **22 of 45 settled cases
+pass** (20 values, 1 panic, 1 rejection); 23 fail, with 2 provisional.
+`expected.json` retains the initial observations and adds `observed_at_7056dd8`
+for each case. The older 43-case scores above and in the delivery notes describe
+the original corpus.
 
 The runner requires a nonzero exit code for expected panics and rejections,
 reports per-case timeouts (`--timeout`, default 120 s) and keeps going, and
@@ -32,6 +52,9 @@ Notes:
 - 45 pairs with 22: `Item::Some(7_u8)` resolves inside a `const` (it fails later,
   at the `module_shape` check). The batch repairs function-body lookup too;
   runnable enums/Option/Result remain outside this batch.
+- 46 and 47 are type-checker bugs found while writing the benchmarks: assignment
+  after a `loop` (fixed by 7056dd8), and a `break` arm listed first in a `match`
+  (still T3001 at 7056dd8).
 - 44 is provisional: there is no conversion API yet, so its syntax should be
   replaced once one is designed. The expected answer stays the same.
 - 17 is provisional: the float display format (`3`) is unsettled.

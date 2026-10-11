@@ -1,0 +1,211 @@
+[
+  {
+    "file": "01_gcd_lcm.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "232792560"
+    },
+    "provisional": false,
+    "description": "Least common multiple of 1..20",
+    "needs": [
+      "recursion",
+      "u64",
+      "while"
+    ],
+    "note": "",
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
+  },
+  {
+    "file": "02_prime_sieve.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1229"
+    },
+    "provisional": false,
+    "description": "Count primes below 10,000",
+    "needs": [
+      "large arrays updated in place",
+      "unary !",
+      "nested while"
+    ],
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(operator)",
+    "observed_at_7056dd8": "fail: anvl: reference and checked SSA execution disagree"
+  },
+  {
+    "file": "03_insertion_sort.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8348416023"
+    },
+    "provisional": false,
+    "description": "Sort 500 values, position-weighted checksum",
+    "needs": [
+      "loop/break",
+      "early return",
+      "arrays updated in place"
+    ],
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(loop_expression)",
+    "observed_at_7056dd8": "fail: anvl: reference and checked SSA execution disagree"
+  },
+  {
+    "file": "04_collatz_longest.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "6171"
+    },
+    "provisional": false,
+    "description": "Longest Collatz chain below 10,000",
+    "needs": [
+      "~1M interpreter steps (no step cap)",
+      "function calls in loops"
+    ],
+    "note": "",
+    "observed_2026_10_10": "fail: anvl: execution did not produce a complete outcome",
+    "observed_at_7056dd8": "fail: anvl: execution did not produce a complete outcome"
+  },
+  {
+    "file": "05_matrix_multiply.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "32272"
+    },
+    "provisional": false,
+    "description": "12x12 matrix product, sum of entries",
+    "needs": [
+      "arrays",
+      "nested loops"
+    ],
+    "note": "",
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
+  },
+  {
+    "file": "06_signed_stats.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5034024"
+    },
+    "provisional": false,
+    "description": "Range, sum, negative count of signed readings",
+    "needs": [
+      "signed integers",
+      "arrays of i32"
+    ],
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "pass"
+  },
+  {
+    "file": "07_word_count.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "905"
+    },
+    "provisional": false,
+    "description": "Words and longest word in a text value",
+    "needs": [
+      "char",
+      "text::scalar_at",
+      "Option",
+      "loop/break",
+      "char parameters"
+    ],
+    "note": "Arm order matters today: with the `break` arm first, the checker rejects later unit arms (T3001).",
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
+  },
+  {
+    "file": "08_bank_state_machine.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5430002"
+    },
+    "provisional": false,
+    "description": "Account command processing with rejections",
+    "needs": [
+      "enums with payloads",
+      "Result",
+      "inout records",
+      "field assignment",
+      "early return",
+      "arrays of enums"
+    ],
+    "note": "Could only be parsed, not type-checked, on Oct 10 because of the constructor lookup bug; re-check with `anvl check` after that fix and correct the program if needed, keeping its intent.",
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
+  },
+  {
+    "file": "09_calculator.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1711"
+    },
+    "provisional": false,
+    "description": "Recursive-descent arithmetic evaluator over text",
+    "needs": [
+      "enums",
+      "Option",
+      "Result and ?",
+      "char",
+      "text",
+      "inout",
+      "recursion",
+      "loop/break",
+      "early return",
+      "signed integers"
+    ],
+    "note": "Could only be parsed, not type-checked, on Oct 10 because of the constructor lookup bug; re-check with `anvl check` after that fix and correct the program if needed, keeping its intent.",
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
+  },
+  {
+    "file": "10_binary_tree.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2600113"
+    },
+    "provisional": false,
+    "description": "Boxed binary search tree: sum and height",
+    "needs": [
+      "Box",
+      "recursive enums",
+      "take/moves",
+      "tuples",
+      "alloc effect"
+    ],
+    "note": "Could only be parsed, not type-checked, on Oct 10 because of the constructor lookup bug; re-check with `anvl check` after that fix and correct the program if needed, keeping its intent.",
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
+  },
+  {
+    "file": "11_generic_helpers.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "42"
+    },
+    "provisional": false,
+    "description": "Generic Pair swap and unwrap_or at two types",
+    "needs": [
+      "generic structs",
+      "generic functions",
+      "Option"
+    ],
+    "note": "Could only be parsed, not type-checked, on Oct 10 because of the constructor lookup bug; re-check with `anvl check` after that fix and correct the program if needed, keeping its intent.",
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 25:23 T3004: A declared generic parameter has no consistent argument or expected-result evidence."
+  }
+]

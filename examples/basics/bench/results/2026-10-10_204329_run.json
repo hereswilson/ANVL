@@ -1,0 +1,72 @@
+{
+  "size": "small",
+  "repeat": 1,
+  "results": [
+    {
+      "build_s": 4.256332400022075,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\fib-small\\main.zig:11:20: error: root source file struct 'fs' has no member named 'Fi",
+      "kernel": "fib",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 0.47296579999965616,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\sieve-small\\main.zig:11:20: error: root source file struct 'fs' has no member named '",
+      "kernel": "sieve",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 0.48908440000377595,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\collatz-small\\main.zig:11:20: error: root source file struct 'fs' has no member named",
+      "kernel": "collatz",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 0.4909021999919787,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\matmul-small\\main.zig:12:20: error: root source file struct 'fs' has no member named ",
+      "kernel": "matmul",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 0.4658976999926381,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\heapsort-small\\main.zig:12:20: error: root source file struct 'fs' has no member name",
+      "kernel": "heapsort",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 0.48184419999597594,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\particles-small\\main.zig:12:20: error: root source file struct 'fs' has no member nam",
+      "kernel": "particles",
+      "toolchain": "zig-debug",
+      "size": "small"
+    }
+  ]
+}

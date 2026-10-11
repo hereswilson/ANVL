@@ -1,0 +1,77 @@
+module main;
+
+// Apply a sequence of account commands; rejected commands are counted and
+// insufficient-funds shortfalls are summed.
+enum Command {
+    Deposit(u64),
+    Withdraw(u64),
+    Freeze,
+    Unfreeze,
+}
+
+enum Rejection {
+    Frozen,
+    Insufficient(u64),
+}
+
+struct Account {
+    balance: u64,
+    frozen: bool,
+    rejected: u64,
+}
+
+fn apply(inout account: Account, command: Command) -> Result<u64, Rejection> !{panic} {
+    match command {
+        Command::Deposit(amount) => {
+            if account.frozen { return Result::Err(Rejection::Frozen); };
+            account.balance = account.balance + amount;
+            Result::Ok(account.balance)
+        },
+        Command::Withdraw(amount) => {
+            if account.frozen { return Result::Err(Rejection::Frozen); };
+            if amount > account.balance {
+                return Result::Err(Rejection::Insufficient(amount - account.balance));
+            };
+            account.balance = account.balance - amount;
+            Result::Ok(account.balance)
+        },
+        Command::Freeze => {
+            account.frozen = true;
+            Result::Ok(account.balance)
+        },
+        Command::Unfreeze => {
+            account.frozen = false;
+            Result::Ok(account.balance)
+        },
+    }
+}
+
+fn main() -> u64 !{panic} {
+    let commands = [
+        Command::Deposit(100_u64),
+        Command::Withdraw(30_u64),
+        Command::Withdraw(500_u64),
+        Command::Freeze,
+        Command::Deposit(50_u64),
+        Command::Unfreeze,
+        Command::Deposit(25_u64),
+        Command::Withdraw(90_u64),
+    ];
+    var account = Account { balance: 0_u64, frozen: false, rejected: 0_u64 };
+    var shortfall = 0_u64;
+    var i = 0_usize;
+    while i < 8_usize {
+        match apply(inout account, commands[i]) {
+            Result::Ok(_) => {},
+            Result::Err(Rejection::Insufficient(missing)) => {
+                account.rejected = account.rejected + 1_u64;
+                shortfall = shortfall + missing;
+            },
+            Result::Err(Rejection::Frozen) => {
+                account.rejected = account.rejected + 1_u64;
+            },
+        };
+        i = i + 1_usize;
+    };
+    account.balance * 1000000_u64 + shortfall * 1000_u64 + account.rejected
+}

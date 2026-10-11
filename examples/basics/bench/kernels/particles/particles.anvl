@@ -1,0 +1,55 @@
+module main;
+
+// P particles with signed positions and velocities bouncing inside a
+// 10,000 x 10,000 box for S steps: records in arrays, signed arithmetic.
+struct Particle {
+    x: i64,
+    y: i64,
+    vx: i64,
+    vy: i64,
+}
+
+fn next(seed: i64) -> i64 !{panic} {
+    (seed * 1103515245_i64 + 12345_i64) % 2147483648_i64
+}
+
+fn main() -> i64 !{panic} {
+    var ps = [Particle { x: 0_i64, y: 0_i64, vx: 0_i64, vy: 0_i64 }; {{P}}];
+    var seed = 5_i64;
+    var i = 0_usize;
+    while i < {{P}}_usize {
+        seed = next(seed);
+        let x = seed % 10000_i64;
+        seed = next(seed);
+        let y = seed % 10000_i64;
+        seed = next(seed);
+        let vx = seed % 41_i64 - 20_i64;
+        seed = next(seed);
+        let vy = seed % 41_i64 - 20_i64;
+        ps[i] = Particle { x, y, vx, vy };
+        i = i + 1_usize;
+    };
+    var step = 0_u64;
+    while step < {{S}}_u64 {
+        var k = 0_usize;
+        while k < {{P}}_usize {
+            var p = ps[k];
+            p.x = p.x + p.vx;
+            p.y = p.y + p.vy;
+            if p.x < 0_i64 { p.x = -p.x; p.vx = -p.vx; };
+            if p.x > 10000_i64 { p.x = 20000_i64 - p.x; p.vx = -p.vx; };
+            if p.y < 0_i64 { p.y = -p.y; p.vy = -p.vy; };
+            if p.y > 10000_i64 { p.y = 20000_i64 - p.y; p.vy = -p.vy; };
+            ps[k] = p;
+            k = k + 1_usize;
+        };
+        step = step + 1_u64;
+    };
+    var checksum = 0_i64;
+    var m = 0_usize;
+    while m < {{P}}_usize {
+        checksum = checksum + ps[m].x * 3_i64 + ps[m].y;
+        m = m + 1_usize;
+    };
+    checksum
+}

@@ -1,0 +1,56 @@
+module main;
+
+// In-place heapsort of N pseudo-random values; verifies order and returns a
+// position-weighted checksum (weights cycle 1..1000).
+fn sift_down(inout xs: [u64; {{N}}], start: usize, end: usize) -> unit !{panic} {
+    var root = start;
+    loop {
+        let child = root * 2_usize + 1_usize;
+        if child > end { break; };
+        var largest = root;
+        if xs[largest] < xs[child] { largest = child; };
+        if child + 1_usize <= end && xs[largest] < xs[child + 1_usize] {
+            largest = child + 1_usize;
+        };
+        if largest == root { break; };
+        let t = xs[root];
+        xs[root] = xs[largest];
+        xs[largest] = t;
+        root = largest;
+    };
+}
+
+fn main() -> u64 !{panic} {
+    var xs = [0_u64; {{N}}];
+    var seed = 42_u64;
+    var i = 0_usize;
+    while i < {{N}}_usize {
+        seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
+        xs[i] = seed;
+        i = i + 1_usize;
+    };
+    var start = ({{N}}_usize - 2_usize) / 2_usize;
+    loop {
+        sift_down(inout xs, start, {{N}}_usize - 1_usize);
+        if start == 0_usize { break; };
+        start = start - 1_usize;
+    };
+    var end = {{N}}_usize - 1_usize;
+    while end > 0_usize {
+        let t = xs[end];
+        xs[end] = xs[0_usize];
+        xs[0_usize] = t;
+        end = end - 1_usize;
+        sift_down(inout xs, 0_usize, end);
+    };
+    var checksum = 0_u64;
+    var weight = 1_u64;
+    var p = 0_usize;
+    while p < {{N}}_usize {
+        if p > 0_usize && xs[p - 1_usize] > xs[p] { return 0_u64; };
+        checksum = checksum + xs[p] * weight;
+        weight = if weight == 1000_u64 { 1_u64 } else { weight + 1_u64 };
+        p = p + 1_usize;
+    };
+    checksum
+}

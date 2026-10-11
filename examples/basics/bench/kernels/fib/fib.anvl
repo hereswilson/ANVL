@@ -1,0 +1,10 @@
+module main;
+
+// Recursive Fibonacci: function-call overhead.
+fn fib(n: u64) -> u64 !{panic} {
+    if n < 2_u64 { n } else { fib(n - 1_u64) + fib(n - 2_u64) }
+}
+
+fn main() -> u64 !{panic} {
+    fib({{N}}_u64)
+}

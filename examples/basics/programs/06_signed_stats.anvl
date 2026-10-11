@@ -1,0 +1,20 @@
+module main;
+
+// Range, sum and count of negative readings in a signed series.
+fn main() -> i32 !{panic} {
+    let readings = [-5_i32, 3_i32, -12_i32, 8_i32, 0_i32, 15_i32, -7_i32, 22_i32, -1_i32, 4_i32, -9_i32, 6_i32];
+    var low = readings[0_usize];
+    var high = readings[0_usize];
+    var sum = 0_i32;
+    var negatives = 0_i32;
+    var i = 0_usize;
+    while i < 12_usize {
+        let r = readings[i];
+        if r < low { low = r; };
+        if r > high { high = r; };
+        if r < 0_i32 { negatives = negatives + 1_i32; };
+        sum = sum + r;
+        i = i + 1_usize;
+    };
+    negatives * 1000000_i32 + (high - low) * 1000_i32 + sum
+}
