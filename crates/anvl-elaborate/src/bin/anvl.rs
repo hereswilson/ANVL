@@ -2,7 +2,7 @@
 
 use std::{env, fs, path::Path, process::ExitCode};
 
-use anvl_elaborate::compile_source_with_admission_and_diagnostics;
+use anvl_elaborate::{CompilationLimits, compile_source_with_admission_and_diagnostics};
 use anvl_runtime::{
     IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode, RuntimeValue,
     TargetPointerWidth, ValidatedValue,
@@ -91,7 +91,10 @@ fn run() -> Result<(), String> {
     }
     let mut bytes = Vec::new();
     fs::File::open(Path::new(&path))
-        .and_then(|file| file.take(65_537).read_to_end(&mut bytes))
+        .and_then(|file| {
+            file.take(CompilationLimits::ordinary_programs().max_source_bytes as u64 + 1)
+                .read_to_end(&mut bytes)
+        })
         .map_err(|error| format!("cannot read source: {error}"))?;
     let mut diagnostic = None;
     let compiled = compile_source_with_admission_and_diagnostics(
