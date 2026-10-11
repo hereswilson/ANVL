@@ -275,10 +275,9 @@ fn scalar_cli_does_not_hide_inout_updates() {
 }
 
 #[test]
-fn cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors() {
+fn cli_requires_positive_admission_overrides_and_preserves_limit_errors() {
     for command in ["check", "run"] {
         for invalid in [
-            None,
             Some("0,1,1"),
             Some("1,0,1"),
             Some("1,1,0"),
@@ -309,6 +308,86 @@ fn cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors() 
         assert!(error.contains("Limit"), "{error}");
         assert!(!error.contains("TypeMismatch"), "{error}");
     }
+}
+
+#[test]
+fn cli_defaults_run_without_flags_and_machine_limits_are_configurable() {
+    for command in ["check", "run"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg(command)
+            .arg(example())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            output.stdout,
+            if command == "check" {
+                &b"checked: main\n"[..]
+            } else {
+                &b"42\n"[..]
+            }
+        );
+    }
+    for flag in [
+        "--transitions",
+        "--frames",
+        "--continuations",
+        "--locals",
+        "--heap-objects",
+        "--value-bytes",
+        "--value-elements",
+        "--value-depth",
+        "--trace-events",
+        "--allocator-requests",
+        "--host-requests",
+        "--report-frames",
+    ] {
+        for value in ["0", "-1", "no", "18446744073709551616"] {
+            let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+                .arg("run")
+                .arg(example())
+                .args([flag, value])
+                .output()
+                .unwrap();
+            assert!(!output.status.success(), "{flag} {value}");
+            assert!(output.stdout.is_empty());
+            assert!(String::from_utf8_lossy(&output.stderr).contains(flag));
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(example())
+            .args([flag, "1000000"])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{flag}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"42\n");
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(example())
+        .args(["--transitions", "1"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert_eq!(
+        Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(example())
+            .args(["--transitions", "1000000"])
+            .output()
+            .unwrap()
+            .stdout,
+        b"42\n"
+    );
 }
 
 #[test]

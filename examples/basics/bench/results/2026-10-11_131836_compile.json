@@ -1,0 +1,13 @@
+{
+  "functions": 1000,
+  "results": [
+    {
+      "toolchain": "anvl-interp",
+      "lines": 11006,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: anvl: source admission failed: Source(\"source exceeds 65536 bytes\")"
+    }
+  ]
+}
