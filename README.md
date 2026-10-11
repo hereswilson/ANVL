@@ -1,5 +1,10 @@
 # ANVL
 
+Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in
+[CONTRIBUTING.md](CONTRIBUTING.md) applies in **assure mode**
+(`pwsh -NoProfile -File scripts/check.ps1 -Assure`); the default check runs
+formatting, Clippy, tests and both basics scoreboards.
+
 ANVL (pronounced "anvil") is the AI-Native Versatile Language. “AI-Native”
 is the project identity and a governed design target, not a present claim of
 competitive parity, productivity, or superiority; implemented and measured
@@ -13,7 +18,7 @@ It is a checked navigation layer, not a competing specification.
 
 - **See overall progress:** [PROGRESS.md](PROGRESS.md), the generated compiler/task,
   feature, application and future-program dashboard. Owning records cascade into
-  it during documentation refresh; normal checks reject a stale view.
+  it during documentation refresh; assure checks reject a stale view.
 - **Understand the design:** [DESIGN.md](DESIGN.md), starting with its document map.
 - **Make a change or pressure-test an idea:** [CONTRIBUTING.md](CONTRIBUTING.md).
 - **See feature coverage and remaining comparisons:** [feature inventory](research/language-feature-inventory-2026.md)
