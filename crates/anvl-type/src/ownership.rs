@@ -1102,6 +1102,16 @@ impl Walker<'_> {
         let mut paths = Vec::new();
         descendants(node, SyntaxKind::Path, &mut paths);
         let function = paths.first().and_then(|path| {
+            // Constructors own their payloads; a same-named function is not their signature.
+            if pattern::variant_constructor(
+                self.module,
+                self.environment,
+                &pattern::path_segments(path),
+            )
+            .is_some()
+            {
+                return None;
+            }
             let name = path.text().replace(char::is_whitespace, "");
             self.environment.functions.get(name.as_str()).or_else(|| {
                 name.rsplit("::")

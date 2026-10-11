@@ -4414,6 +4414,20 @@ fn check_source_expression_inner(
                 checker.emit("T3011", &id, None, None, true);
                 return None;
             }
+            if let Some(constructor) =
+                pattern::variant_constructor(module, environment, &pattern::path_segments(&path))
+            {
+                return pattern::check_variant_constructor(
+                    constructor,
+                    None,
+                    expected,
+                    module,
+                    generics,
+                    environment,
+                    checker,
+                    &id,
+                );
+            }
             if let Some(function) = environment
                 .functions
                 .get(name.as_str())
@@ -4858,7 +4872,20 @@ fn check_source_postfix(
                     .map(|list| children(&list, SyntaxKind::Argument))
                     .unwrap_or_default();
                 let expected = (index + 1 == suffixes.len()).then_some(expected).flatten();
-                if let Some(function) = environment
+                if let Some(constructor) =
+                    pattern::variant_constructor(module, environment, &pattern::path_segments(path))
+                {
+                    pattern::check_variant_constructor(
+                        constructor,
+                        Some(&arguments),
+                        expected,
+                        module,
+                        generics,
+                        environment,
+                        checker,
+                        &expression_id(module.module_path(), node),
+                    )
+                } else if let Some(function) = environment
                     .functions
                     .get(name.as_str())
                     .or_else(|| environment.functions.get(local_name))

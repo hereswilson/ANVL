@@ -239,6 +239,22 @@ fn aliases_and_imported_variant_metadata_preserve_constructor_identity() {
         core0(),
     );
     assert!(imported.is_build_accepted(), "{:?}", imported.diagnostics());
+
+    let constructed = check_many(
+        &[
+            ("defs", "module defs; pub enum Choice { First, Value(u8), }"),
+            (
+                "main",
+                "module main; use defs::Choice as Local; fn unit()->Local { Local::First } fn tuple()->Local { Local::Value(7_u8) }",
+            ),
+        ],
+        core0(),
+    );
+    assert!(
+        constructed.is_build_accepted(),
+        "{:?}",
+        constructed.diagnostics()
+    );
 }
 
 fn assert_limit(source: &str, config: PatternConfig, resource: PatternLimit) {

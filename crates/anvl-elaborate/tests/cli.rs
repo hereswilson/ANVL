@@ -47,6 +47,13 @@ fn cli_reports_readable_source_errors_with_locations() {
             ":3:13:",
             "not yet supported",
         ),
+        (
+            "constructor",
+            "module main;\nfn main() -> u32 !{} {\n    let value = Option::Some(3_u32);\n    0_u32\n}\n",
+            "CLI0001",
+            ":3:17:",
+            "not yet supported",
+        ),
     ] {
         let path = std::env::temp_dir().join(format!(
             "anvl-cli-readable-{name}-{}.anvl",

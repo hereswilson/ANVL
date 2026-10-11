@@ -297,6 +297,134 @@ pub(super) fn record_fields(
         .collect()
 }
 
+pub(super) struct VariantConstructor {
+    symbol: Box<str>,
+    generic_arity: usize,
+    tuple_payload: bool,
+    parameters: Box<[TypeTemplate]>,
+}
+
+pub(super) fn variant_constructor(
+    module: &ResolvedModule,
+    environment: &SourceEnvironment,
+    segments: &[Box<str>],
+) -> Option<Result<VariantConstructor, &'static str>> {
+    if segments.len() != 2 {
+        return None;
+    }
+    let symbol = resolve_nominal(module, &segments[0])?;
+    let definition = definition(environment, symbol)?;
+    let DefinitionKind::Enum(variants) = &definition.kind else {
+        return None;
+    };
+    let name = normalize_identifier(&segments[1]);
+    let Some(variant) = variants
+        .iter()
+        .find(|variant| variant.normalized_name.as_ref() == name)
+    else {
+        return Some(Err("N2001"));
+    };
+    let (tuple_payload, parameters) = match &variant.shape {
+        Shape::Unit => (false, Box::default()),
+        Shape::Tuple(parameters) => (true, parameters.clone()),
+        Shape::Record(_) => return Some(Err("T3001")),
+    };
+    Some(Ok(VariantConstructor {
+        symbol: definition.symbol.clone(),
+        generic_arity: definition.generic_arity,
+        tuple_payload,
+        parameters,
+    }))
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn check_variant_constructor(
+    constructor: Result<VariantConstructor, &'static str>,
+    arguments: Option<&[SyntaxNode]>,
+    expected: Option<&CanonicalType>,
+    module: &ResolvedModule,
+    generics: &[Box<str>],
+    environment: &mut SourceEnvironment,
+    checker: &mut TypeChecker,
+    expression: &str,
+) -> Option<CanonicalType> {
+    let constructor = match constructor {
+        Ok(constructor) => constructor,
+        Err(code) => {
+            checker.emit(code, expression, expected.cloned(), None, true);
+            return None;
+        }
+    };
+    if constructor.tuple_payload != arguments.is_some()
+        || arguments.unwrap_or_default().len() != constructor.parameters.len()
+    {
+        checker.emit("T3001", expression, expected.cloned(), None, true);
+        return None;
+    }
+    if !checker.begin_inference(constructor.generic_arity) {
+        return None;
+    }
+    let result = (|| {
+        let template = TypeTemplate::Nominal {
+            symbol: constructor.symbol.clone(),
+            arguments: (0..constructor.generic_arity)
+                .map(|ordinal| TypeTemplate::Parameter(ordinal as u32))
+                .collect(),
+        };
+        let mut substitutions = vec![None; constructor.generic_arity];
+        if let Some(expected) = expected
+            && !checker.collect_evidence(&template, expected, expression, &mut substitutions)
+        {
+            return None;
+        }
+        for (parameter, argument) in constructor
+            .parameters
+            .iter()
+            .zip(arguments.unwrap_or_default())
+        {
+            if argument
+                .tokens()
+                .find(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+                .is_some_and(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwInout))
+            {
+                checker.emit("T3001", expression, None, None, true);
+                return None;
+            }
+            let value = child(argument, SyntaxKind::Expression)?;
+            let contextual = parameter.instantiate(&substitutions);
+            let actual = check_source_expression(
+                &value,
+                contextual.as_ref(),
+                module,
+                generics,
+                environment,
+                checker,
+            )?;
+            if !checker.collect_evidence(parameter, &actual, expression, &mut substitutions) {
+                return None;
+            }
+        }
+        if let Some(ordinal) = substitutions.iter().position(Option::is_none) {
+            checker.emit_for_parameter(
+                ordinal as u32,
+                "T3004",
+                expression,
+                expected.cloned(),
+                None,
+            );
+            return None;
+        }
+        check_synthesized(
+            template.instantiate(&substitutions)?,
+            expected,
+            expression,
+            checker,
+        )
+    })();
+    checker.end_inference(constructor.generic_arity);
+    result
+}
+
 fn fields(
     node: &SyntaxNode,
     module: &ResolvedModule,

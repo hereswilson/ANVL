@@ -614,6 +614,91 @@ fn check_source(source_text: &str, mode: CheckMode) -> anvl_type::CheckedGraph {
 }
 
 #[test]
+fn qualified_variant_constructors_resolve_in_function_bodies_like_constants() {
+    for source in [
+        "module test; enum Item { None, Some(u8), } const X: Item = Item::Some(7_u8); fn value()->Item !{} { Item::Some(7_u8) }",
+        "module test; enum Item { None, Some(u8), } fn value()->Item !{} { Item::None }",
+        "module test; fn value()->Option<u32> !{} { Option::Some(3_u32) }",
+        "module test; fn value()->Option<u32> !{} { Option::None }",
+        "module test; fn value()->Result<u32,u8> !{} { Result::Ok(3_u32) }",
+        "module test; fn value()->Result<u32,u8> !{} { Result::Err(7_u8) }",
+        "module test; fn value()->u32 !{} { let x=Option::Some(3_u32); match x { Option::Some(n)=>n, Option::None=>0_u32, } }",
+        "module test; enum Pair<T> { Both(T,T), } fn value()->Pair<u8> !{} { Pair::Both(1_u8,2_u8) }",
+        "module test; fn value()->Option<Option<u8>> !{} { Option::Some(Option::Some(7_u8)) }",
+        "module test; fn Some(n:u32)->u32 !{} { n } fn value()->Option<u32> !{} { Option::Some(3_u32) }",
+    ] {
+        let checked = check_source(source, CheckMode::Build);
+        assert!(
+            checked.is_build_accepted(),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
+fn variant_constructors_keep_payload_arity_types_and_inference_errors() {
+    for (source, code) in [
+        (
+            "module test; fn value()->Option<u8> !{} { Option::Missing }",
+            "N2001",
+        ),
+        (
+            "module test; fn value()->Option<u8> !{} { Option::Some() }",
+            "T3001",
+        ),
+        (
+            "module test; fn value()->Option<u8> !{} { Option::Some(1_u8,2_u8) }",
+            "T3001",
+        ),
+        (
+            "module test; fn value()->Option<u8> !{} { Option::Some(false) }",
+            "T3001",
+        ),
+        (
+            "module test; fn value()->Option<u8> !{} { Option::None() }",
+            "T3001",
+        ),
+        (
+            "module test; fn value()->Option<u8> !{} { Option::Some }",
+            "T3001",
+        ),
+        (
+            "module test; fn value()->Result<u8,u32> !{} { Result::Err(1_u8) }",
+            "T3003",
+        ),
+        (
+            "module test; fn value()->u8 !{} { let x=Option::None; 1_u8 }",
+            "T3004",
+        ),
+        (
+            "module test; fn value()->u8 !{} { let x=Result::Ok(1_u8); 1_u8 }",
+            "T3004",
+        ),
+        (
+            "module test; fn value()->Option<u8> !{} { var x=1_u8; Option::Some(inout x) }",
+            "T3001",
+        ),
+        (
+            "module test; enum A { V(u8), } enum B { V(u8), } fn value()->B !{} { A::V(1_u8) }",
+            "T3001",
+        ),
+        (
+            "module test; enum A { V(u8), } fn value()->A !{} { A::V(1_u16) }",
+            "T3003",
+        ),
+    ] {
+        let checked = check_source(source, CheckMode::Build);
+        assert!(!checked.is_build_accepted(), "{source}");
+        assert!(
+            checked.diagnostic_codes().contains(&code),
+            "{source}: {:?}",
+            checked.diagnostics()
+        );
+    }
+}
+
+#[test]
 fn analysis_checks_lexical_admission_even_when_source_bytes_match_resolution() {
     let text = r#"module test; fn value() -> text !{} { "\q" }"#;
     let source = SourceText::new(text.as_bytes());
