@@ -2328,6 +2328,7 @@ pub fn materialize_checked_modules(
         let root = input.parsed.root();
         let syntax_nodes = all_syntax_nodes(&root);
         let syntax_index = syntax_span_index(&syntax_nodes);
+        let declarations = DeclarationIndex::new(&syntax_nodes);
         let mut expressions = checked
             .expressions()
             .iter()
@@ -2507,7 +2508,8 @@ pub fn materialize_checked_modules(
                 pending_definitions.push(definition);
                 continue;
             }
-            let declaration = declaration_node(&syntax_nodes, symbol.kind(), symbol.span().start)
+            let declaration = declarations
+                .find(symbol.kind(), symbol.span().start)
                 .ok_or(SemanticError::InvalidDefinition)?;
             let span = declaration.text_range();
             let declaration_type = checked
@@ -3232,27 +3234,66 @@ fn collect_kind(node: &SyntaxNode, expected: SyntaxKind, output: &mut Vec<Syntax
     }
 }
 
-fn declaration_node(
-    nodes: &[SyntaxNode],
-    kind: ResolvedDeclarationKind,
-    name_start: usize,
-) -> Option<SyntaxNode> {
-    let expected = match kind {
-        ResolvedDeclarationKind::Struct => SyntaxKind::StructDecl,
-        ResolvedDeclarationKind::Enum => SyntaxKind::EnumDecl,
-        ResolvedDeclarationKind::Type => SyntaxKind::TypeAlias,
-        ResolvedDeclarationKind::Const => SyntaxKind::ConstDecl,
-        ResolvedDeclarationKind::Fn => SyntaxKind::FunctionDecl,
-    };
-    nodes
-        .iter()
-        .find(|node| {
+fn declaration_slot(kind: ResolvedDeclarationKind) -> usize {
+    match kind {
+        ResolvedDeclarationKind::Struct => 0,
+        ResolvedDeclarationKind::Enum => 1,
+        ResolvedDeclarationKind::Type => 2,
+        ResolvedDeclarationKind::Const => 3,
+        ResolvedDeclarationKind::Fn => 4,
+    }
+}
+
+fn declaration_syntax_slot(kind: SyntaxKind) -> Option<usize> {
+    match kind {
+        SyntaxKind::StructDecl => Some(0),
+        SyntaxKind::EnumDecl => Some(1),
+        SyntaxKind::TypeAlias => Some(2),
+        SyntaxKind::ConstDecl => Some(3),
+        SyntaxKind::FunctionDecl => Some(4),
+        _ => None,
+    }
+}
+
+/// The first declaration node (in preorder) of a kind whose span contains an
+/// offset, found by binary search instead of scanning every syntax node.
+struct DeclarationIndex {
+    /// Per declaration kind, the outermost nodes in preorder. Syntax spans are
+    /// nested or disjoint, so these are disjoint and sorted by start, and the
+    /// outermost containing node is the first containing node in preorder.
+    outermost: [Vec<SyntaxNode>; 5],
+}
+
+impl DeclarationIndex {
+    fn new(nodes: &[SyntaxNode]) -> Self {
+        let mut outermost: [Vec<SyntaxNode>; 5] = Default::default();
+        for node in nodes {
+            let NodeKind::Syntax(kind) = node.kind() else {
+                continue;
+            };
+            let Some(slot) = declaration_syntax_slot(kind) else {
+                continue;
+            };
             let span = node.text_range();
-            node.kind() == NodeKind::Syntax(expected)
-                && span.start <= name_start
-                && name_start < span.end
-        })
-        .cloned()
+            let list = &mut outermost[slot];
+            if list.last().is_some_and(|last| {
+                let outer = last.text_range();
+                outer.start <= span.start && span.end <= outer.end
+            }) {
+                continue;
+            }
+            list.push(node.clone());
+        }
+        Self { outermost }
+    }
+
+    fn find(&self, kind: ResolvedDeclarationKind, name_start: usize) -> Option<SyntaxNode> {
+        let list = &self.outermost[declaration_slot(kind)];
+        let after = list.partition_point(|node| node.text_range().start <= name_start);
+        let node = list.get(after.checked_sub(1)?)?;
+        let span = node.text_range();
+        (span.start <= name_start && name_start < span.end).then(|| node.clone())
+    }
 }
 
 fn declaration_kind(kind: ResolvedDeclarationKind) -> DeclarationKind {
@@ -3960,7 +4001,7 @@ fn valid_symbol(symbol: &str) -> bool {
 }
 
 #[cfg(test)]
-mod direct_children_tests {
+mod span_lookup_tests {
     use super::*;
 
     /// The quadratic definition the indexed version must match exactly.
@@ -3986,6 +4027,70 @@ mod direct_children_tests {
             .collect::<Vec<_>>();
         direct.sort_by_key(|index| index.0);
         direct
+    }
+
+    #[test]
+    fn declaration_index_matches_a_scan_of_every_syntax_node() {
+        let source = SourceText::new(
+            b"module fixture;\n\
+              struct Point { x: u32, y: u32, }\n\
+              enum Shape { Circle(u32), Square(u32), }\n\
+              type Count = u32;\n\
+              const LIMIT: u32 = 3_u32;\n\
+              fn one() -> u32 !{} { 1_u32 }\n\
+              fn two(p: Point) -> u32 !{panic} { p.x + p.y }\n\
+              const OTHER: u32 = 4_u32;\n\
+              fn three() -> u32 !{} { let a = 1_u32; a }\n"
+                .to_vec(),
+        );
+        let lexical = lex(&source, LexLimits::new(4096)).unwrap();
+        let parsed = anvl_syntax::parse(
+            &source,
+            &lexical,
+            anvl_syntax::ParseLimits::new(
+                4096,
+                4096,
+                64,
+                anvl_syntax::TreeLimits::new(16384, 4096, 64),
+            ),
+        )
+        .unwrap();
+        assert!(parsed.is_build_accepted());
+        let nodes = all_syntax_nodes(&parsed.root());
+        let index = DeclarationIndex::new(&nodes);
+        let length = parsed.root().text_range().end;
+        for kind in [
+            ResolvedDeclarationKind::Struct,
+            ResolvedDeclarationKind::Enum,
+            ResolvedDeclarationKind::Type,
+            ResolvedDeclarationKind::Const,
+            ResolvedDeclarationKind::Fn,
+        ] {
+            let mut found = 0;
+            for offset in 0..=length {
+                // The scan the index replaced: first node in preorder.
+                let expected = nodes
+                    .iter()
+                    .find(|node| {
+                        let span = node.text_range();
+                        declaration_syntax_slot_of(node) == Some(declaration_slot(kind))
+                            && span.start <= offset
+                            && offset < span.end
+                    })
+                    .map(|node| node.text_range());
+                let actual = index.find(kind, offset).map(|node| node.text_range());
+                assert_eq!(actual, expected, "{kind:?} at {offset}");
+                found += usize::from(actual.is_some());
+            }
+            assert!(found > 0, "the fixture has a {kind:?} declaration");
+        }
+    }
+
+    fn declaration_syntax_slot_of(node: &SyntaxNode) -> Option<usize> {
+        match node.kind() {
+            NodeKind::Syntax(kind) => declaration_syntax_slot(kind),
+            NodeKind::Error => None,
+        }
     }
 
     #[test]
