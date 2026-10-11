@@ -2307,6 +2307,20 @@ pub fn materialize_checked_modules(
                 .map(|symbol| Box::<str>::from(symbol.id()))
         })
         .collect::<BTreeSet<_>>();
+    // First operator/operation per expression ID, matching the earlier
+    // per-expression `find` without rescanning every list for each expression.
+    let mut operator_by_expression = BTreeMap::<&str, &anvl_type::TypedOperator>::new();
+    for operator in checked.operators() {
+        operator_by_expression
+            .entry(operator.expression())
+            .or_insert(operator);
+    }
+    let mut operation_by_expression = BTreeMap::new();
+    for operation in checked.operations() {
+        operation_by_expression
+            .entry(operation.expression())
+            .or_insert(operation);
+    }
     for input in inputs {
         let module = resolved
             .module(input.package_id, input.module_path)
@@ -2324,20 +2338,24 @@ pub fn materialize_checked_modules(
             .collect::<Vec<_>>();
         expressions.sort_by_key(|(start, end, _)| (end - start, *start, *end));
         let mut materialized = Vec::<MaterializedExpression>::new();
+        let mut materialized_by_start = BTreeSet::<(usize, usize)>::new();
         let mut generated_operations = Vec::<MaterializedExpression>::new();
+        let mut generated_by_start = BTreeSet::<(usize, usize)>::new();
         for (start, end, expression) in expressions {
             let syntax = best_syntax_node(&syntax_index, start, end);
-            let children = direct_contained_expression_indexes(start, end, &materialized);
+            let children = direct_contained_expression_indexes(
+                start,
+                end,
+                &materialized,
+                &materialized_by_start,
+            );
             let provenance = builder.add_source_origin(SourceOrigin::new(
                 &format!("{}:{}", input.package_id, input.module_path),
                 document_version,
                 start,
                 end,
             )?)?;
-            let operator = checked
-                .operators()
-                .iter()
-                .find(|operator| operator.expression() == expression.id());
+            let operator = operator_by_expression.get(expression.id()).copied();
             let (mut kind, mut payload, mut access) = classify_expression(
                 syntax.as_ref(),
                 operator,
@@ -2357,11 +2375,7 @@ pub fn materialize_checked_modules(
                     .into(),
                 ));
             }
-            if let Some(operation) = checked
-                .operations()
-                .iter()
-                .find(|operation| operation.expression() == expression.id())
-            {
+            if let Some(operation) = operation_by_expression.get(expression.id()).copied() {
                 match operation.kind() {
                     CheckedOperationKind::Copy => {
                         kind = SemanticKind::Copy;
@@ -2401,6 +2415,7 @@ pub fn materialize_checked_modules(
                 spec = spec.resolved_symbol(symbol);
             }
             let index = builder.add_node(spec)?;
+            materialized_by_start.insert((start, materialized.len()));
             materialized.push(MaterializedExpression {
                 start,
                 end,
@@ -2438,6 +2453,7 @@ pub fn materialize_checked_modules(
                 )
                 .text(operation.subject()),
             )?;
+            generated_by_start.insert((start, generated_operations.len()));
             generated_operations.push(MaterializedExpression {
                 start,
                 end,
@@ -2498,11 +2514,16 @@ pub fn materialize_checked_modules(
                 .declaration(symbol.id())
                 .and_then(|declaration| declaration.ty())
                 .ok_or(SemanticError::IncompleteBuild)?;
-            let mut children =
-                direct_contained_expression_indexes(span.start, span.end, &materialized);
+            let mut children = direct_contained_expression_indexes(
+                span.start,
+                span.end,
+                &materialized,
+                &materialized_by_start,
+            );
             children.extend(
-                generated_operations
-                    .iter()
+                generated_by_start
+                    .range((span.start, 0)..=(span.end, usize::MAX))
+                    .map(|&(_, position)| &generated_operations[position])
                     .filter(|operation| span.start <= operation.start && operation.end <= span.end)
                     .map(|operation| operation.index),
             );
@@ -2894,30 +2915,41 @@ fn syntax_priority(node: &SyntaxNode) -> u8 {
     }
 }
 
+/// Expressions strictly inside `start..end` that no other such expression
+/// strictly contains, ordered by node index. `by_start` holds
+/// `(start, position)` for every entry of `expressions`.
 fn direct_contained_expression_indexes(
     start: usize,
     end: usize,
     expressions: &[MaterializedExpression],
+    by_start: &BTreeSet<(usize, usize)>,
 ) -> Vec<NodeIndex> {
-    let contained = expressions
-        .iter()
+    let mut contained = by_start
+        .range((start, 0)..=(end, usize::MAX))
+        .map(|&(_, position)| &expressions[position])
         .filter(|expression| {
-            start <= expression.start
-                && expression.end <= end
-                && (start != expression.start || end != expression.end)
+            expression.end <= end && (start != expression.start || end != expression.end)
         })
         .collect::<Vec<_>>();
-    let mut direct = contained
-        .iter()
-        .filter(|candidate| {
-            !contained.iter().any(|parent| {
-                parent.start <= candidate.start
-                    && candidate.end <= parent.end
-                    && (parent.start != candidate.start || parent.end != candidate.end)
-            })
-        })
-        .map(|expression| expression.index)
-        .collect::<Vec<_>>();
+    // With candidates ordered by start, then by end descending, an expression
+    // is strictly contained by another candidate exactly when an earlier
+    // candidate with a different span reaches at least as far.
+    contained.sort_by_key(|expression| (expression.start, std::cmp::Reverse(expression.end)));
+    let mut direct = Vec::new();
+    let mut reach_before_group: Option<usize> = None;
+    let mut group = 0;
+    while group < contained.len() {
+        let span = (contained[group].start, contained[group].end);
+        let mut next = group;
+        while next < contained.len() && (contained[next].start, contained[next].end) == span {
+            if reach_before_group.is_none_or(|reach| reach < span.1) {
+                direct.push(contained[next].index);
+            }
+            next += 1;
+        }
+        reach_before_group = Some(reach_before_group.map_or(span.1, |reach| reach.max(span.1)));
+        group = next;
+    }
     direct.sort_by_key(|index| index.0);
     direct
 }
@@ -3925,4 +3957,75 @@ fn valid_symbol(symbol: &str) -> bool {
         && digest
             .bytes()
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+#[cfg(test)]
+mod direct_children_tests {
+    use super::*;
+
+    /// The quadratic definition the indexed version must match exactly.
+    fn naive(start: usize, end: usize, expressions: &[MaterializedExpression]) -> Vec<NodeIndex> {
+        let contained = expressions
+            .iter()
+            .filter(|expression| {
+                start <= expression.start
+                    && expression.end <= end
+                    && (start != expression.start || end != expression.end)
+            })
+            .collect::<Vec<_>>();
+        let mut direct = contained
+            .iter()
+            .filter(|candidate| {
+                !contained.iter().any(|parent| {
+                    parent.start <= candidate.start
+                        && candidate.end <= parent.end
+                        && (parent.start != candidate.start || parent.end != candidate.end)
+                })
+            })
+            .map(|expression| expression.index)
+            .collect::<Vec<_>>();
+        direct.sort_by_key(|index| index.0);
+        direct
+    }
+
+    #[test]
+    fn indexed_direct_children_match_the_quadratic_definition() {
+        // Small spans over a short range force duplicates, nesting and overlap.
+        let mut state = 0x2545_f491_4f6c_dd1d_u64;
+        let mut next = |bound: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % bound as u64) as usize
+        };
+        for _ in 0..300 {
+            let count = 1 + next(40);
+            let mut expressions = Vec::new();
+            let mut by_start = BTreeSet::new();
+            for position in 0..count {
+                let start = next(30);
+                let end = start + next(12);
+                by_start.insert((start, position));
+                expressions.push(MaterializedExpression {
+                    start,
+                    end,
+                    index: NodeIndex(position),
+                    resolved_symbol: None,
+                });
+            }
+            for _ in 0..20 {
+                let start = next(30);
+                let end = start + next(20);
+                assert_eq!(
+                    direct_contained_expression_indexes(start, end, &expressions, &by_start),
+                    naive(start, end, &expressions),
+                    "span {start}..{end} over {:?}",
+                    expressions
+                        .iter()
+                        .map(|expression| (expression.start, expression.end))
+                        .collect::<Vec<_>>()
+                );
+            }
+        }
+    }
 }
