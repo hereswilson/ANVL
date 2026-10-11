@@ -14,7 +14,12 @@ python examples/basics/run.py                 # or pass the binary path
 
 Starting baseline on October 10: 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
 2 cases are provisional. Programs 01–12 cover what already runs; 13–45 are
-features that are specified but don't yet run from source.
+feature probes or design questions that did not run at the baseline.
+
+Current batch result: **21 of 43 settled cases pass** (19 values, 1 panic,
+1 rejection); 22 fail, with 2 provisional reported separately. Original cases
+01–16, 31–34 and 36 pass. This is a bounded feature-delivery score, not an overall
+language-completeness percentage.
 
 The runner requires a nonzero exit code for expected panics and rejections,
 reports per-case timeouts (`--timeout`, default 120 s) and keeps going, and
@@ -22,10 +27,11 @@ reports provisional cases separately from the score.
 
 Notes:
 - Programs 21–26 use the guide's qualified spellings (`Option::Some`,
-  `Result::Ok`, `Shape::Square`). All fail with N2001 at the constructor inside a
-  function body; `Item::Some(7)` does resolve inside a `const`.
+  `Result::Ok`, `Shape::Square`). At baseline they failed with N2001 at the
+  constructor inside a function body; `Item::Some(7)` resolved inside a `const`.
 - 45 pairs with 22: `Item::Some(7_u8)` resolves inside a `const` (it fails later,
-  at the `module_shape` check), while constructors in function bodies fail N2001.
+  at the `module_shape` check). The batch repairs function-body lookup too;
+  runnable enums/Option/Result remain outside this batch.
 - 44 is provisional: there is no conversion API yet, so its syntax should be
   replaced once one is designed. The expected answer stays the same.
 - 17 is provisional: the float display format (`3`) is unsettled.
@@ -57,3 +63,15 @@ Delivery notes:
   snapshots and siblings, RHS mutation, panic copyback and invalid writes on
   W32/W64. Focused source/type tests and strict changed-path Clippy pass on Windows.
   Large-record update performance has not been measured.
+- Constructor slice: fail-first compiler regression reproduced N2001 in a body
+  alongside an accepted const constructor. Unit/tuple variants now use existing
+  nominal definitions and inference, not synthetic function declarations. Checks
+  cover prelude/user/imported names, payload arity/types, missing variants,
+  underconstrained generics and affine ownership, including same-named functions.
+  Unsupported constructor execution gets a readable CLI0001 location/message.
+  All type tests, affected source/CLI tests and strict changed-path Clippy pass
+  on Windows; the settled corpus remains 21/43.
+- Final Ubuntu check: all type tests and the batch's affected CLI/source/admission
+  tests pass; corpus is also 21/43, with no timeouts and 2 provisional. W32/W64
+  checks are logical interpreter targets, not a claim of native 32-bit coverage.
+  No full-workspace, native-backend or Component qualification was performed.

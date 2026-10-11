@@ -1200,6 +1200,14 @@ impl Lowerer<'_> {
                 Ok(base)
             }
             SyntaxKind::Postfix if child(node, SyntaxKind::CallSuffix).is_some() => {
+                let result = self
+                    .checked
+                    .expression(&id)
+                    .ok_or(ElaborationError::MissingFact("call_result_type"))?
+                    .ty();
+                if matches!(result, CanonicalType::Nominal { .. }) && !self.supports_copy(result) {
+                    return Err(ElaborationError::Unsupported("call_result_type"));
+                }
                 let suffixes = node
                     .children()
                     .filter(|child| syntax_kind(child) == Some(SyntaxKind::CallSuffix))

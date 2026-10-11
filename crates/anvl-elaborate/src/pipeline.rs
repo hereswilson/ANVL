@@ -508,9 +508,22 @@ fn compile_pipeline(
             let mut pending = vec![parsed.root()];
             let mut offset: Option<usize> = None;
             while let Some(node) = pending.pop() {
+                let unsupported_call = *feature == "call_result_type"
+                    && node.kind() == anvl_syntax::NodeKind::Syntax(anvl_spec::SyntaxKind::Postfix)
+                    && checked
+                        .expression(&anvl_type::source_expression_id(input.module_path, &node))
+                        .is_some_and(|expression| {
+                            matches!(expression.ty(), CanonicalType::Nominal { .. })
+                                && !crate::supported_copy_type(
+                                    expression.ty(),
+                                    &semantic,
+                                    limits.elaboration.max_nodes,
+                                    limits.elaboration.max_depth,
+                                )
+                        });
                 if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
                     if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
-                        && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) {
+                        && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) || unsupported_call {
                     let start = node.text_range().start;
                     offset = Some(offset.map_or(start, |previous| previous.min(start)));
                 }

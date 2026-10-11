@@ -93,6 +93,27 @@ fn copy_take_preserves_initialization() {
 }
 
 #[test]
+fn variant_payloads_own_values_even_when_a_function_shares_the_variant_name() {
+    let declarations = "module test; fn Some(value:text)->unit !{} { () }";
+    let valid = format!(
+        "{declarations} fn wrap(take value:text)->Option<text> !{{}} {{ Option::Some(take value) }}"
+    );
+    let checked = check(&valid, 100_000);
+    assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+    for (body, code) in [
+        ("Option::Some(value)", "O4002"),
+        (
+            "let first=Option::Some(take value); Option::Some(take value)",
+            "O4001",
+        ),
+    ] {
+        let source =
+            format!("{declarations} fn wrap(take value:text)->Option<text> !{{}} {{ {body} }}");
+        assert_eq!(codes(&source), [code], "{source}");
+    }
+}
+
+#[test]
 fn copy_derivation_is_structural_and_alias_transparent() {
     let copy = check(
         "module test; type Byte = u8; struct Pair { first: Byte, second: (bool, [u8; 2],), } fn keep(take pair: Pair) -> Pair !{} { let duplicate = take pair; pair }",
