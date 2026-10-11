@@ -40,7 +40,11 @@ Delivery notes:
 - Windows: 24 CLI/source-compilation tests and strict changed-path Clippy pass;
   corpus remains 12/43. The broader run was stopped in unchanged log kernels,
   not counted as a pass. Runner failure-status and timeout-continuation checks pass.
-- Signed/u16 slice: original cases 13–16 now run, bringing the score to 16/43.
+- Signed/u16 slice: original cases 13–16 run, but the corpus initially caught a
+  Windows CLI stack regression in case 08 (actual score 15/43). Its CLI regression
+  was repaired by isolating new literal/unary temporaries from recursive expression
+  frames, without increasing stack limits. Case 08 and all original 12 pass again;
+  the verified current score is 16/43. A CLI test checks both compilation and run.
   Five signed widths have literal boundary, overflow, MIN-negation, division and
   remainder oracles on logical W32/W64 targets; unsigned u16 has boundary checks.
   Focused type/source/CLI tests and strict changed-path Clippy pass on Windows.

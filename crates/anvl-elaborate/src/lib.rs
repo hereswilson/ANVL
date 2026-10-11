@@ -591,52 +591,7 @@ impl Lowerer<'_> {
                     AccessTransition::None,
                     SemanticOp::Literal(RuntimeValue::Unit),
                 ),
-            SyntaxKind::IntegerLiteral => {
-                let literal = self
-                    .checked
-                    .lowering_facts()
-                    .literal(&id)
-                    .ok_or(ElaborationError::MissingFact("integer_literal"))?;
-                let signed = match literal {
-                    CheckedScalarLiteral::I8(value) => Some((IntegerWidth::W8, i128::from(value))),
-                    CheckedScalarLiteral::I16(value) => {
-                        Some((IntegerWidth::W16, i128::from(value)))
-                    }
-                    CheckedScalarLiteral::I32(value) => {
-                        Some((IntegerWidth::W32, i128::from(value)))
-                    }
-                    CheckedScalarLiteral::I64(value) => {
-                        Some((IntegerWidth::W64, i128::from(value)))
-                    }
-                    CheckedScalarLiteral::I128(value) => Some((IntegerWidth::W128, value)),
-                    _ => None,
-                };
-                if let Some((width, value)) = signed {
-                    return self.emit_checked(
-                        node,
-                        AccessTransition::None,
-                        SemanticOp::Literal(RuntimeValue::Signed { width, value }),
-                    );
-                }
-                let (width, value) = match literal {
-                    CheckedScalarLiteral::U8(value) => (IntegerWidth::W8, u128::from(value)),
-                    CheckedScalarLiteral::U16(value) => (IntegerWidth::W16, u128::from(value)),
-                    CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
-                    CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
-                    CheckedScalarLiteral::Usize32(value) => {
-                        (IntegerWidth::Pointer32, u128::from(value))
-                    }
-                    CheckedScalarLiteral::Usize64(value) => {
-                        (IntegerWidth::Pointer64, u128::from(value))
-                    }
-                    _ => return Err(ElaborationError::MissingFact("unsigned_literal")),
-                };
-                self.emit_checked(
-                    node,
-                    AccessTransition::None,
-                    SemanticOp::Literal(RuntimeValue::Unsigned { width, value }),
-                )
-            }
+            SyntaxKind::IntegerLiteral => self.lower_integer_literal(node, &id),
             SyntaxKind::Literal if bool_token(node).is_some() => {
                 let CheckedScalarLiteral::Bool(value) = self
                     .checked
@@ -846,45 +801,18 @@ impl Lowerer<'_> {
                 };
                 self.emit_checked(node, access, operation)
             }
-            SyntaxKind::Unary => {
-                let tokens = node
+            SyntaxKind::Unary
+                if node
                     .children_with_tokens()
                     .filter_map(SyntaxElement::into_token)
-                    .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
-                    .collect::<Vec<_>>();
-                if tokens.is_empty() {
-                    return self.lower_single(node, depth);
-                }
-                let operand = node
-                    .children()
-                    .next()
-                    .ok_or(ElaborationError::InvalidInput)?;
-                let mut value = self.lower_expression(&operand, depth + 1)?;
-                for token in tokens.into_iter().rev() {
-                    let (operator, spelling) = match token.leaf_kind() {
-                        LeafKind::Token(TokenKind::Minus) => (UnaryOperator::Negate, "-"),
-                        LeafKind::Token(TokenKind::Bang) => (UnaryOperator::LogicalNot, "!"),
-                        LeafKind::Token(TokenKind::Tilde) => (UnaryOperator::BitwiseNot, "~"),
-                        _ => return Err(ElaborationError::Unsupported("unary_operator")),
-                    };
-                    if !self
-                        .checked
-                        .operators()
-                        .iter()
-                        .any(|op| op.expression() == id && op.symbol() == spelling)
-                    {
-                        return Err(ElaborationError::MissingFact("typed_operator"));
-                    }
-                    value = self.emit_checked(
-                        node,
-                        AccessTransition::None,
-                        SemanticOp::Unary {
-                            operator,
-                            operand: value.index,
-                        },
-                    )?;
-                }
-                Ok(value)
+                    .any(|token| {
+                        matches!(
+                            token.leaf_kind(),
+                            LeafKind::Token(TokenKind::Minus | TokenKind::Bang | TokenKind::Tilde)
+                        )
+                    }) =>
+            {
+                self.lower_unary(node, &id, depth)
             }
             SyntaxKind::ArrayRepeatExpression => {
                 let ty = self
@@ -1172,6 +1100,7 @@ impl Lowerer<'_> {
             | SyntaxKind::BitOr
             | SyntaxKind::BitXor
             | SyntaxKind::BitAnd
+            | SyntaxKind::Unary
             | SyntaxKind::Postfix
             | SyntaxKind::Primary
             | SyntaxKind::Literal => self.lower_single(node, depth),
@@ -1187,6 +1116,94 @@ impl Lowerer<'_> {
             }
             _ => Err(ElaborationError::Unsupported(kind.as_str())),
         }
+    }
+
+    // Keep literal/operator temporaries off every recursive expression frame.
+    fn lower_integer_literal(
+        &mut self,
+        node: &SyntaxNode,
+        id: &str,
+    ) -> Result<Lowered, ElaborationError> {
+        let literal = self
+            .checked
+            .lowering_facts()
+            .literal(id)
+            .ok_or(ElaborationError::MissingFact("integer_literal"))?;
+        let signed = match literal {
+            CheckedScalarLiteral::I8(value) => Some((IntegerWidth::W8, i128::from(value))),
+            CheckedScalarLiteral::I16(value) => Some((IntegerWidth::W16, i128::from(value))),
+            CheckedScalarLiteral::I32(value) => Some((IntegerWidth::W32, i128::from(value))),
+            CheckedScalarLiteral::I64(value) => Some((IntegerWidth::W64, i128::from(value))),
+            CheckedScalarLiteral::I128(value) => Some((IntegerWidth::W128, value)),
+            _ => None,
+        };
+        if let Some((width, value)) = signed {
+            return self.emit_checked(
+                node,
+                AccessTransition::None,
+                SemanticOp::Literal(RuntimeValue::Signed { width, value }),
+            );
+        }
+        let (width, value) = match literal {
+            CheckedScalarLiteral::U8(value) => (IntegerWidth::W8, u128::from(value)),
+            CheckedScalarLiteral::U16(value) => (IntegerWidth::W16, u128::from(value)),
+            CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
+            CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
+            CheckedScalarLiteral::Usize32(value) => (IntegerWidth::Pointer32, u128::from(value)),
+            CheckedScalarLiteral::Usize64(value) => (IntegerWidth::Pointer64, u128::from(value)),
+            _ => return Err(ElaborationError::MissingFact("unsigned_literal")),
+        };
+        self.emit_checked(
+            node,
+            AccessTransition::None,
+            SemanticOp::Literal(RuntimeValue::Unsigned { width, value }),
+        )
+    }
+
+    fn lower_unary(
+        &mut self,
+        node: &SyntaxNode,
+        id: &str,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let tokens = node
+            .children_with_tokens()
+            .filter_map(SyntaxElement::into_token)
+            .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+            .collect::<Vec<_>>();
+        if tokens.is_empty() {
+            return self.lower_single(node, depth);
+        }
+        let operand = node
+            .children()
+            .next()
+            .ok_or(ElaborationError::InvalidInput)?;
+        let mut value = self.lower_expression(&operand, depth + 1)?;
+        for token in tokens.into_iter().rev() {
+            let (operator, spelling) = match token.leaf_kind() {
+                LeafKind::Token(TokenKind::Minus) => (UnaryOperator::Negate, "-"),
+                LeafKind::Token(TokenKind::Bang) => (UnaryOperator::LogicalNot, "!"),
+                LeafKind::Token(TokenKind::Tilde) => (UnaryOperator::BitwiseNot, "~"),
+                _ => return Err(ElaborationError::Unsupported("unary_operator")),
+            };
+            if !self
+                .checked
+                .operators()
+                .iter()
+                .any(|op| op.expression() == id && op.symbol() == spelling)
+            {
+                return Err(ElaborationError::MissingFact("typed_operator"));
+            }
+            value = self.emit_checked(
+                node,
+                AccessTransition::None,
+                SemanticOp::Unary {
+                    operator,
+                    operand: value.index,
+                },
+            )?;
+        }
+        Ok(value)
     }
 
     fn lower_pattern(
