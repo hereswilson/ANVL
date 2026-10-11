@@ -94,10 +94,9 @@ fn main() -> bool !{panic} {
 }
 
 #[test]
-fn direct_record_field_mutation_remains_explicitly_unsupported() {
-    let error = anvl_elaborate::compile_source(b"module main; struct Group { count: u64, } fn main() -> bool !{panic} { var group = Group { count: 1_u64 }; group.count = group.count + 1_u64; group.count == 2_u64 }", TargetPointerWidth::W64).err().expect("field writes require separate scope");
-    assert!(
-        error.contains("Unsupported(\"assignment_place\")"),
-        "{error}"
+fn direct_record_field_mutation_uses_checked_nominal_context() {
+    check(
+        "module main; struct Group { count: u64, } fn main() -> bool !{panic} { var group = Group { count: 1_u64 }; group.count = group.count + 1_u64; group.count == 2_u64 }",
+        false,
     );
 }

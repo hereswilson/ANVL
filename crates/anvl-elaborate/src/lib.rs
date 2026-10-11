@@ -442,6 +442,20 @@ impl Lowerer<'_> {
                     continue;
                 }
                 if syntax_kind(&binding_node) == Some(SyntaxKind::AssignmentStatement) {
+                    if let Some(place) = self
+                        .checked
+                        .lowering_facts()
+                        .field_assignment_target(&source_expression_id(
+                            self.module_path,
+                            &binding_node,
+                        ))
+                        .cloned()
+                    {
+                        let value =
+                            self.lower_field_assignment(&binding_node, &place, depth + 1)?;
+                        bindings.push((None, value));
+                        continue;
+                    }
                     if let Some((descriptor, bounds_panic)) =
                         self.checked.lowering_facts().index_assignment_target(
                             &source_expression_id(self.module_path, &binding_node),
@@ -588,6 +602,198 @@ impl Lowerer<'_> {
             body = self.emit(ty, effects, access, operation)?;
         }
         Ok(body)
+    }
+
+    fn lower_field_assignment(
+        &mut self,
+        node: &SyntaxNode,
+        place: &anvl_type::CheckedFieldAssignment,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let root = binder(&place.root, self.semantic)?;
+        if root.owner() != &self.owner || !self.supports_copy(&place.root_type) {
+            return Err(ElaborationError::Unsupported("assignment_type"));
+        }
+        let value = self.lower_expression(
+            &child(node, SyntaxKind::Expression).ok_or(ElaborationError::InvalidInput)?,
+            depth + 1,
+        )?;
+        if !self.supports_copy(&value.ty) {
+            return Err(ElaborationError::Unsupported("assignment_type"));
+        }
+        // Reserve a disjoint compiler-only scope; evaluate the RHS exactly once first.
+        let temporary = BinderId::new(self.owner.clone(), u32::MAX, self.ordinal);
+        let replacement = self.emit(
+            value.ty.clone(),
+            Box::new([]),
+            AccessTransition::Read,
+            SemanticOp::LocalRead {
+                binder: temporary.clone(),
+            },
+        )?;
+        let base =
+            if self.field_update_needs_base(&place.root_type, &place.field_ordinals, depth + 1)? {
+                Some(self.emit(
+                    place.root_type.clone(),
+                    Box::new([]),
+                    AccessTransition::Read,
+                    SemanticOp::LocalRead {
+                        binder: root.clone(),
+                    },
+                )?)
+            } else {
+                None
+            };
+        let updated = self.rebuild_record(
+            &place.root_type,
+            base.as_ref(),
+            &place.field_ordinals,
+            &replacement,
+            depth + 1,
+        )?;
+        let assignment = self.emit(
+            CanonicalType::Primitive(PrimitiveType::Unit),
+            updated.effects.clone(),
+            AccessTransition::Assign,
+            SemanticOp::LocalWrite {
+                binder: root,
+                value: updated.index,
+            },
+        )?;
+        self.emit(
+            assignment.ty.clone(),
+            merge_effects(&value.effects, &assignment.effects),
+            AccessTransition::Initialize,
+            SemanticOp::Let {
+                binder: temporary,
+                initializer: value.index,
+                body: assignment.index,
+                affine: false,
+            },
+        )
+    }
+
+    fn rebuild_record(
+        &mut self,
+        root_type: &CanonicalType,
+        base: Option<&Lowered>,
+        path: &[u32],
+        replacement: &Lowered,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let CanonicalType::Nominal { symbol, arguments } = root_type else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        if !arguments.is_empty() {
+            return Err(ElaborationError::Unsupported("generic_record"));
+        }
+        let context = self
+            .semantic
+            .nominal_context()
+            .ok_or(ElaborationError::MissingFact("record_context"))?;
+        let declaration = context
+            .declaration(symbol)
+            .ok_or(ElaborationError::MissingFact("record_type"))?;
+        let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let selected = usize::try_from(*path.first().ok_or(ElaborationError::InvalidInput)?)
+            .map_err(|_| ElaborationError::InvalidInput)?;
+        if selected >= fields.len() {
+            return Err(ElaborationError::InvalidInput);
+        }
+        let definition = self
+            .semantic
+            .subject(symbol)
+            .ok_or(ElaborationError::MissingFact("record_definition"))?
+            .clone();
+        let mut values = Vec::new();
+        for (ordinal, (_, ty)) in fields.iter().enumerate() {
+            let index = if ordinal == selected && path.len() == 1 {
+                if *ty != replacement.ty {
+                    return Err(ElaborationError::InvalidInput);
+                }
+                replacement.index
+            } else {
+                let needs_projection = ordinal != selected
+                    || self.field_update_needs_base(ty, &path[1..], depth + 1)?;
+                let projected = if needs_projection {
+                    Some(
+                        self.emit(
+                            ty.clone(),
+                            Box::new([]),
+                            AccessTransition::None,
+                            SemanticOp::ProjectField {
+                                base: base
+                                    .ok_or(ElaborationError::MissingFact("field_base"))?
+                                    .index,
+                                field_ordinal: ordinal as u32,
+                            },
+                        )?,
+                    )
+                } else {
+                    None
+                };
+                if ordinal == selected {
+                    self.rebuild_record(ty, projected.as_ref(), &path[1..], replacement, depth + 1)?
+                        .index
+                } else {
+                    projected
+                        .ok_or(ElaborationError::MissingFact("field_base"))?
+                        .index
+                }
+            };
+            values.push((ordinal as u32, index));
+        }
+        self.emit(
+            root_type.clone(),
+            Box::new([]),
+            AccessTransition::None,
+            SemanticOp::ConstructRecord {
+                definition,
+                field_count: fields.len() as u32,
+                fields_in_evaluation_order: values.into_boxed_slice(),
+            },
+        )
+    }
+
+    fn field_update_needs_base(
+        &self,
+        ty: &CanonicalType,
+        path: &[u32],
+        depth: usize,
+    ) -> Result<bool, ElaborationError> {
+        if depth > self.max_depth {
+            return Err(ElaborationError::LimitExceeded("depth"));
+        }
+        let CanonicalType::Nominal { symbol, .. } = ty else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let context = self
+            .semantic
+            .nominal_context()
+            .ok_or(ElaborationError::MissingFact("record_context"))?;
+        let declaration = context
+            .declaration(symbol)
+            .ok_or(ElaborationError::MissingFact("record_type"))?;
+        let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+            return Err(ElaborationError::InvalidInput);
+        };
+        let selected = *path.first().ok_or(ElaborationError::InvalidInput)? as usize;
+        let field = fields.get(selected).ok_or(ElaborationError::InvalidInput)?;
+        if fields.len() > 1 {
+            return Ok(true);
+        }
+        if path.len() == 1 {
+            return Ok(false);
+        }
+        self.field_update_needs_base(&field.1, &path[1..], depth + 1)
     }
 
     fn lower_control_statement(
@@ -741,6 +947,9 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::Additive
+            | SyntaxKind::BitOr
+            | SyntaxKind::BitXor
+            | SyntaxKind::BitAnd
             | SyntaxKind::Multiplicative
             | SyntaxKind::Shift
             | SyntaxKind::Equality
@@ -1163,9 +1372,6 @@ impl Lowerer<'_> {
                 )
             }
             SyntaxKind::Expression
-            | SyntaxKind::BitOr
-            | SyntaxKind::BitXor
-            | SyntaxKind::BitAnd
             | SyntaxKind::Unary
             | SyntaxKind::Postfix
             | SyntaxKind::Primary
@@ -1526,6 +1732,9 @@ fn binary_operators(
         .filter_map(|token| match token.leaf_kind() {
             LeafKind::Trivia(_) => None,
             LeafKind::Token(token) => Some(match (kind, token) {
+                (SyntaxKind::BitAnd, TokenKind::Ampersand) => Ok((BinaryOperator::BitAnd, "&")),
+                (SyntaxKind::BitOr, TokenKind::Pipe) => Ok((BinaryOperator::BitOr, "|")),
+                (SyntaxKind::BitXor, TokenKind::Caret) => Ok((BinaryOperator::BitXor, "^")),
                 (SyntaxKind::Additive, TokenKind::Plus) => Ok((BinaryOperator::Add, "+")),
                 (SyntaxKind::Additive, TokenKind::Minus) => Ok((BinaryOperator::Subtract, "-")),
                 (SyntaxKind::Shift, TokenKind::ShiftLeft) => Ok((BinaryOperator::ShiftLeft, "<<")),

@@ -1230,6 +1230,7 @@ pub struct TypeChecker {
     source_local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
+    source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
     effect_state: effects::State,
     in_contract: bool,
@@ -1266,6 +1267,7 @@ impl TypeChecker {
             source_local_reads: BTreeMap::new(),
             source_assignment_targets: BTreeMap::new(),
             source_index_assignment_targets: BTreeMap::new(),
+            source_field_assignment_targets: BTreeMap::new(),
             source_direct_calls: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
@@ -2886,6 +2888,13 @@ pub enum CheckedScalarLiteral {
     Usize64(u64),
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CheckedFieldAssignment {
+    pub root: CheckedBinderDescriptor,
+    pub root_type: CanonicalType,
+    pub field_ordinals: Box<[u32]>,
+}
+
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct CheckedBinderDescriptor {
     owner_symbol: Box<str>,
@@ -2942,6 +2951,7 @@ pub struct CheckedLoweringFacts {
     local_reads: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
+    field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
     direct_calls: BTreeMap<Box<str>, Box<str>>,
 }
 
@@ -2993,6 +3003,10 @@ impl CheckedLoweringFacts {
         statement: &str,
     ) -> Option<&(CheckedBinderDescriptor, bool)> {
         self.index_assignment_targets.get(statement)
+    }
+
+    pub fn field_assignment_target(&self, statement: &str) -> Option<&CheckedFieldAssignment> {
+        self.field_assignment_targets.get(statement)
     }
 
     pub fn direct_call(&self, expression: &str) -> Option<&str> {
@@ -4000,6 +4014,49 @@ fn check_source_assignment(
         environment,
         checker,
     );
+    if expected.is_some()
+        && actual.is_some()
+        && children(&place, SyntaxKind::Identifier).len() > 1
+        && children(&place, SyntaxKind::Expression).is_empty()
+        && let Some((name, true)) = place_root(&place)
+        && let (Some(root), Some(root_type)) = (
+            environment.local_binders.get(&name),
+            environment.values.get(&name),
+        )
+    {
+        let mut ty = root_type.clone();
+        let mut ordinals = Vec::new();
+        for field in children(&place, SyntaxKind::Identifier).into_iter().skip(1) {
+            if !checker.charge_operations(1) {
+                return;
+            }
+            let Some(name) = token_text(&field, TokenKind::Identifier) else {
+                return;
+            };
+            let Some(fields) = pattern::record_fields(&environment.pattern_definitions, &ty) else {
+                return;
+            };
+            let Some(ordinal) = fields
+                .iter()
+                .position(|(field, _)| field.as_ref() == normalize_identifier(&name))
+            else {
+                return;
+            };
+            let Ok(index) = u32::try_from(ordinal) else {
+                return;
+            };
+            ty = fields[ordinal].1.clone();
+            ordinals.push(index);
+        }
+        checker.source_field_assignment_targets.insert(
+            expression_id(module.module_path(), assignment).into(),
+            CheckedFieldAssignment {
+                root: root.clone(),
+                root_type: root_type.clone(),
+                field_ordinals: ordinals.into_boxed_slice(),
+            },
+        );
+    }
     if expected.is_some()
         && actual.is_some()
         && let Some((name, false)) = place_root(&place)
@@ -6023,6 +6080,7 @@ pub fn check_modules(
         local_reads: checker.source_local_reads,
         assignment_targets: checker.source_assignment_targets,
         index_assignment_targets: checker.source_index_assignment_targets,
+        field_assignment_targets: checker.source_field_assignment_targets,
         direct_calls: checker.source_direct_calls,
     };
     let source_snapshots = inputs
