@@ -1,0 +1,30 @@
+    Updating crates.io index
+    Updating cranelift-assembler-x64 v0.135.1 -> v0.135.5
+    Updating cranelift-assembler-x64-meta v0.135.1 -> v0.135.5
+    Updating cranelift-bforest v0.135.1 -> v0.135.5
+    Updating cranelift-bitset v0.135.1 -> v0.135.5
+    Updating cranelift-codegen v0.135.1 -> v0.135.5
+    Updating cranelift-codegen-meta v0.135.1 -> v0.135.5
+    Updating cranelift-codegen-shared v0.135.1 -> v0.135.5
+    Updating cranelift-control v0.135.1 -> v0.135.5
+    Updating cranelift-entity v0.135.1 -> v0.135.5
+    Updating cranelift-frontend v0.135.1 -> v0.135.5
+    Updating cranelift-isle v0.135.1 -> v0.135.5
+    Updating cranelift-native v0.135.1 -> v0.135.5
+    Updating cranelift-srcgen v0.135.1 -> v0.135.5
+    Updating pulley-interpreter v48.0.1 -> v48.0.5
+    Updating pulley-macros v48.0.1 -> v48.0.5
+    Updating wasm-encoder v0.254.0 -> v0.254.2
+    Updating wasmparser v0.254.0 -> v0.254.2
+    Updating wasmprinter v0.254.0 -> v0.254.2
+    Updating wasmtime v48.0.1 -> v48.0.5
+    Updating wasmtime-environ v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-component-util v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-core v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-cranelift v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-fiber v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-jit-debug v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-jit-icache-coherence v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-unwinder v48.0.1 -> v48.0.5
+    Updating wasmtime-internal-versioned-export-macros v48.0.1 -> v48.0.5
+note: pass `--verbose` to see 22 unchanged dependencies behind latest

@@ -1710,7 +1710,7 @@ fn apply_operator(
                 right,
                 state.config.pointer_width,
             )
-            .map_err(&failure)?
+            .map_err(failure)?
         }
         ("-" | "~", [operand]) => numeric_unary(
             operator.symbol(),

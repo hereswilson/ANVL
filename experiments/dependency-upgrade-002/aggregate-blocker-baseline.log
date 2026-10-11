@@ -1,0 +1,7 @@
+{
+  "path": "tools/change-conformance.ps1",
+  "baseline_sha256": "e9c02a70af63b0d59ae6a45c2c27c01e2ed098e5409ca6c8a2efd5ec73f5b359",
+  "current_sha256": "e9c02a70af63b0d59ae6a45c2c27c01e2ed098e5409ca6c8a2efd5ec73f5b359",
+  "retained_expected": "sha256:b9da914987e75adf9b2bdb2700083dc93723cf22370f32afa78973952a185fd7",
+  "unchanged_from_baseline": true
+}

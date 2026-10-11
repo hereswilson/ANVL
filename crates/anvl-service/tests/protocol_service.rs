@@ -2462,7 +2462,7 @@ fn recovery_applied_limit_preserves_used_ids_and_read_only_access() {
     }
     let output = execute(&transcript);
     assert_eq!(output.len(), 22);
-    for (ordinal, responses) in output[1..].chunks_exact(7).enumerate() {
+    for (ordinal, responses) in output[1..].as_chunks::<7>().0.iter().enumerate() {
         assert_eq!(responses[0]["result"]["validation"]["status"], "accepted");
         if ordinal < 2 {
             assert_eq!(responses[1]["result"]["applicable"], true);
@@ -2560,7 +2560,7 @@ fn recovery_used_grants_survive_document_close_and_reopen() {
     for response in &responses[1..66] {
         assert_eq!(response["result"]["application"]["outcome"], "committed");
     }
-    for pair in responses[66..].chunks_exact(3) {
+    for pair in responses[66..].as_chunks::<3>().0.iter() {
         assert_eq!(
             pair[0]["error"]["data"]["code"],
             "transaction_already_applied"

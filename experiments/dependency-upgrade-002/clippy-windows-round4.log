@@ -1,0 +1,10 @@
+    Checking cranelift-codegen v0.135.5
+    Checking anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Checking anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Checking cranelift-native v0.135.5
+    Checking cranelift-frontend v0.135.5
+    Checking wasmtime-internal-unwinder v48.0.5
+    Checking wasmtime-internal-cranelift v48.0.5
+    Checking wasmtime v48.0.5
+    Checking anvl-host v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-host)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.51s

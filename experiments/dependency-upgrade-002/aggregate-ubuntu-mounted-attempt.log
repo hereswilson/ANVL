@@ -1,0 +1,12 @@
+Authority v0.4.1 verified: 312 rules, 312 obligations, 55 diagnostics, graph sha256:7afbb48dadabc1289c8eee36742779a2681d4c0dcb86199db87c369161ec1f64.
+Rust authority bindings verified: sha256:0d2b1280f0020df2c01fa78164a687f763449d8c740abd8feacbd86118a4919d.
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 49 decision reviews, 34 frontier triggers.
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability tests passed: literal hash/inventories, root maps, scoped versus exact ownership, duplicate/missing IDs and test/owner routes, unreachable research, changed code and unverified artifacts, strict/stale read-only CLI checks, new files, determinism and path containment.
+Progress tests passed: literal task/feature/program/native anchors and counts, compound task IDs, dependency and quality propagation, deterministic generation, stale/tampered rejection, new tasks, invalid identity/status, duplicate features/headings, changed execution, malformed tables, preserved inputs/output and link containment. Linux additionally checks symlink write refusal.
+Case-sensitive filesystem: two distinct Markdown names and both drift controls passed.
+Literal backslash filename rejected before binding.
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Matrix: 65 comparators plus ANVL; 34 capabilities; 61 documented, 4 partial, 0 pending. Structure/freshness checks do not verify source interpretation or research adequacy.
+Progress dashboard verified.

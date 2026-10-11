@@ -1,0 +1,315 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "UPGRADE-002",
+  "base_revision": "7056dd8cfcd5d055c54969ee96a40e16aa821c3c",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Owner-requested standalone toolchain maintenance; preserve behavior, expected answers and historical evidence."
+  },
+  "inputs": {
+    "spec_rules": [
+      "AGENT-015",
+      "ENG-002",
+      "PORT-001",
+      "PORT-002",
+      "REPRO-001",
+      "SUPPLY-001",
+      "TST-001",
+      "TST-003",
+      "TST-006"
+    ],
+    "context_hash": "sha256:1c7207055c90a7c73a6f920caa9543b19241c27e6beb6893944230db40314def"
+  },
+  "changes": {
+    "files": [
+      "Cargo.lock",
+      "DESIGN.md",
+      "PROGRESS.md",
+      "README.md",
+      "crates/anvl-diagnostic/src/lib.rs",
+      "crates/anvl-elaborate/tests/log003_kernel.rs",
+      "crates/anvl-host/Cargo.toml",
+      "crates/anvl-host/src/engines.rs",
+      "crates/anvl-resolve/src/bin/anvl-resolve-inspect.rs",
+      "crates/anvl-service/tests/protocol_service.rs",
+      "crates/anvl-syntax/src/bin/anvl-format-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-lex-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-parse-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-reparse-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-source-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-tree-inspect.rs",
+      "crates/anvl-type/src/bin/anvl-type-inspect.rs",
+      "crates/anvl-type/src/const_eval.rs",
+      "design-review.json",
+      "evidence/agent/UPGRADE-002.json",
+      "evidence/quality/UPGRADE-002.json",
+      "experiments/dependency-upgrade-002/README.md",
+      "experiments/dependency-upgrade-002/aggregate-blocker-baseline.log",
+      "experiments/dependency-upgrade-002/aggregate-ubuntu-mounted-attempt.log",
+      "experiments/dependency-upgrade-002/aggregate-ubuntu.log",
+      "experiments/dependency-upgrade-002/aggregate-windows.log",
+      "experiments/dependency-upgrade-002/baseline-audit.json",
+      "experiments/dependency-upgrade-002/baseline-core-ssa-evidence.log",
+      "experiments/dependency-upgrade-002/baseline-scoreboard-features.log",
+      "experiments/dependency-upgrade-002/baseline-scoreboard-programs.log",
+      "experiments/dependency-upgrade-002/baseline-tests-windows.log",
+      "experiments/dependency-upgrade-002/canonical-metadata.log",
+      "experiments/dependency-upgrade-002/clippy-ubuntu.log",
+      "experiments/dependency-upgrade-002/clippy-windows-initial.log",
+      "experiments/dependency-upgrade-002/clippy-windows-round2.log",
+      "experiments/dependency-upgrade-002/clippy-windows-round3.log",
+      "experiments/dependency-upgrade-002/clippy-windows-round4.log",
+      "experiments/dependency-upgrade-002/fmt-ubuntu.log",
+      "experiments/dependency-upgrade-002/fmt-windows.log",
+      "experiments/dependency-upgrade-002/loaded-scoreboard-programs.log",
+      "experiments/dependency-upgrade-002/lock-diff-check.log",
+      "experiments/dependency-upgrade-002/package-changes.json",
+      "experiments/dependency-upgrade-002/required-wasm-patches.log",
+      "experiments/dependency-upgrade-002/results.json",
+      "experiments/dependency-upgrade-002/sbom-update.log",
+      "experiments/dependency-upgrade-002/scoreboard-comparison.log",
+      "experiments/dependency-upgrade-002/ubuntu-copy-setup-error.log",
+      "experiments/dependency-upgrade-002/ubuntu-history-setup-error.log",
+      "experiments/dependency-upgrade-002/ubuntu-snapshot-verification.log",
+      "experiments/dependency-upgrade-002/update-wasmtime.log",
+      "experiments/dependency-upgrade-002/updated-audit.json",
+      "experiments/dependency-upgrade-002/updated-scoreboard-features.log",
+      "experiments/dependency-upgrade-002/updated-scoreboard-programs.log",
+      "experiments/dependency-upgrade-002/updated-tests-ubuntu.log",
+      "experiments/dependency-upgrade-002/updated-tests-windows.log",
+      "experiments/dependency-upgrade-002/versions-ubuntu.log",
+      "experiments/dependency-upgrade-002/workspace-lock-identity.log",
+      "experiments/dependency-upgrade-002/workspace-update-locked.log",
+      "experiments/process-018/traceability.json",
+      "rust-toolchain.toml",
+      "supply-chain/sbom.spdx.json",
+      "tasks/UPGRADE-002.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5c9561ebd6ac9a86de8341918506480d948d35f9aa5879cfb8256435d7d9dd83"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:81be8d39099384008f9f043ae63b26bfac8b8f961bd70481fb11e24d94e1033f"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f51b6e20e3b982be6a72302fa80b445f1b5264f7ebde7a5d9f060a174bde5963"
+    },
+    {
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:213cb6ce56f65bae3d9ad92ef67386ea2ea53ef9948977f8d1a450753b04b9f5"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:00e530e591b0a947b8c9c75353bd485be9885deaa0c2d079e7a88612bc58fd57"
+    },
+    {
+      "argv": [
+        "cargo",
+        "update",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6b4dfd01f670329b72d2bcba2379d526840317e5835ff84700d359228bd18121"
+    },
+    {
+      "argv": [
+        "python",
+        "C:\\Users\\Wilson\\Documents\\Codex\\2026-10-10\\task-install-and-verify-the-benchmark\\toolchain-update\\compare-scoreboards.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3968102bc9d4a5e25f8c80d15416fd660aca8b4b3fb680bce37bbb3b56f918be"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:c9a1c47da2f09c52c78bcb822efbcecd442349213e0b81d77b3a51405b447349"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:fe0c5f2203b9a3528f9c3290f6c729bfcb64e623b29fc0969d10d2b7cdd763f3"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 143,
+      "output_hash": "sha256:9a6cf4876b8c037b1318e1317031d06606888009c8873b0a9fa8c84fbb25deaf"
+    },
+    {
+      "argv": [
+        "python3",
+        "C:\\Users\\Wilson\\Documents\\Codex\\2026-10-10\\task-install-and-verify-the-benchmark\\toolchain-update\\extract-ubuntu.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8622277ba31bc8fdb68214b2b5151e9c56723b42d4b05e36231a3be9f5a702dc"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1c7cda84842311499060777a6b698ced7b75d2d8592cfd2165a1b978879552d0"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:0e17dcf2f8476c1b3b0169c1ee7f4620bc5ee8349f4148898b01bec5ce3970dd"
+    },
+    {
+      "argv": [
+        "python",
+        "C:\\Users\\Wilson\\Documents\\Codex\\2026-10-10\\task-install-and-verify-the-benchmark\\toolchain-update\\canonicalize-metadata.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7a0a182974c956860eee60ac79e2b5b79829b5c4f0ea562409dba69cc251066e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:8c1ac4c45117ebf4eb3a8eaf815eae1c7c7f739b75e33624a49f380bc2dba037"
+    },
+    {
+      "argv": [
+        "cargo",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:df4933076bc0593b61c0397e12e702bdf4643c42129df7b9dea596d716bc2668"
+    }
+  ],
+  "development": {
+    "strategy": "validation_first",
+    "red": null,
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:81be8d39099384008f9f043ae63b26bfac8b8f961bd70481fb11e24d94e1033f"
+    }
+  },
+  "results": {
+    "tests_passed": 2181,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Full Rust suites use the repository's ordinary all-targets command; ignored experiments and doctests are not claimed as run.",
+    "Both aggregate gates stop at verified-change-001's retained conformance_tool hash. tools/change-conformance.ps1 is byte-identical to the clean baseline; later aggregate stages are unreached. The separately probed Core SSA hash mismatch also predates this change.",
+    "Historical source/artifact hashes and external Wasmtime CLI adapter pins remain frozen. This is bounded compiler/dependency maintenance, not current qualification of those campaigns, native ARM, or a security certification.",
+    "Cargo audit covers the Cargo lockfile and known advisories, without feature-specific exploitability analysis or external CLI inventory; no advisory was ignored.",
+    "The required dashboard refresh reconciles pre-existing drift against the already committed assessment plan; no underlying plan, feature inventory, accepted semantics or task completion was changed by this maintenance.",
+    "Retained console transcripts use LF and one final newline for portable committed hashes and Git whitespace checks; raw workspace originals remain. SPDX's fixed creation date is imposed by its existing deterministic generator; its namespace binds the new lockfile.",
+    "Three initial strict Clippy passes reported the newly required lint fixes; those outputs are retained. Auxiliary record/setup probes failed before their intended checks and were corrected. They are not behavioral TDD red evidence.",
+    "Ubuntu's full Rust suite, formatting and Clippy ran on the mounted repository. Its slow mounted-filesystem aggregate attempt was interrupted (143); the same aggregate then completed from 13,274 byte-identical files verified on Ubuntu's native filesystem, with matching isolated local Git history. Copy setup first omitted a linked Git-ignored artifact and then historical Git objects; both setup failures were retained and the unchanged inputs supplied. These are environment retries, not another Rust-suite run.",
+    "The existing memory-model results working file used CRLF although Git stores LF. Its committed LF bytes were restored before binding documentation hashes; JSON values and the committed historical file are unchanged. No frozen hash values were rebound."
+  ],
+  "review": {
+    "reviewer": "Codex implementer",
+    "status": "All compatibility edits reviewed for unchanged validation, chunk order, error construction, byte values and data layout; literal-value Rust suites and exact scoreboards pass on the declared platforms. Not independent human review or broad aggregate qualification."
+  },
+  "external_validations": []
+}

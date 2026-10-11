@@ -60,8 +60,10 @@ fn read_inout(memory: &[u8], offset: u32, count: usize) -> Result<Vec<i64>, Fail
         .ok_or(Failure::ResourceExhausted)?;
     let bytes = memory.get(start..end).ok_or(Failure::GuestTrap)?;
     Ok(bytes
-        .chunks_exact(8)
-        .map(|chunk| i64::from_le_bytes(chunk.try_into().expect("eight bytes")))
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|chunk| i64::from_le_bytes(*chunk))
         .collect())
 }
 

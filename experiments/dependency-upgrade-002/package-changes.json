@@ -1,0 +1,146 @@
+{
+  "package_count": 145,
+  "changed_packages": [
+    {
+      "name": "cranelift-assembler-x64",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-assembler-x64-meta",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-bforest",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-bitset",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-codegen",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-codegen-meta",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-codegen-shared",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-control",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-entity",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-frontend",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-isle",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-native",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "cranelift-srcgen",
+      "before": "0.135.1",
+      "after": "0.135.5"
+    },
+    {
+      "name": "pulley-interpreter",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "pulley-macros",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasm-encoder",
+      "before": "0.254.0",
+      "after": "0.254.2"
+    },
+    {
+      "name": "wasmparser",
+      "before": "0.254.0",
+      "after": "0.254.2"
+    },
+    {
+      "name": "wasmprinter",
+      "before": "0.254.0",
+      "after": "0.254.2"
+    },
+    {
+      "name": "wasmtime",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-environ",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-component-util",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-core",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-cranelift",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-fiber",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-jit-debug",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-jit-icache-coherence",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-unwinder",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    },
+    {
+      "name": "wasmtime-internal-versioned-export-macros",
+      "before": "48.0.1",
+      "after": "48.0.5"
+    }
+  ],
+  "unrelated_records_unchanged": true
+}
