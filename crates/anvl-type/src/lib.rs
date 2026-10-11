@@ -1231,6 +1231,7 @@ pub struct TypeChecker {
     source_assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     source_index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
     source_field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
+    source_indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
     effect_state: effects::State,
     in_contract: bool,
@@ -1268,6 +1269,7 @@ impl TypeChecker {
             source_assignment_targets: BTreeMap::new(),
             source_index_assignment_targets: BTreeMap::new(),
             source_field_assignment_targets: BTreeMap::new(),
+            source_indexed_places: BTreeMap::new(),
             source_direct_calls: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
@@ -2895,6 +2897,20 @@ pub struct CheckedFieldAssignment {
     pub field_ordinals: Box<[u32]>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum CheckedPlaceProjection {
+    Field(u32),
+    Index(Box<str>),
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CheckedIndexedPlace {
+    pub root: CheckedBinderDescriptor,
+    pub root_type: CanonicalType,
+    pub projections: Box<[CheckedPlaceProjection]>,
+    pub bounds_panic: bool,
+}
+
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct CheckedBinderDescriptor {
     owner_symbol: Box<str>,
@@ -2952,6 +2968,7 @@ pub struct CheckedLoweringFacts {
     assignment_targets: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     index_assignment_targets: BTreeMap<Box<str>, (CheckedBinderDescriptor, bool)>,
     field_assignment_targets: BTreeMap<Box<str>, CheckedFieldAssignment>,
+    indexed_places: BTreeMap<Box<str>, CheckedIndexedPlace>,
     direct_calls: BTreeMap<Box<str>, Box<str>>,
 }
 
@@ -3007,6 +3024,10 @@ impl CheckedLoweringFacts {
 
     pub fn field_assignment_target(&self, statement: &str) -> Option<&CheckedFieldAssignment> {
         self.field_assignment_targets.get(statement)
+    }
+
+    pub fn indexed_place(&self, statement: &str) -> Option<&CheckedIndexedPlace> {
+        self.indexed_places.get(statement)
     }
 
     pub fn direct_call(&self, expression: &str) -> Option<&str> {
@@ -4087,6 +4108,71 @@ fn check_source_assignment(
                     .get(expression_id(module.module_path(), &place).as_str())
                     .is_some_and(|effects| effects.contains(&Effect::Panic)),
             ),
+        );
+    }
+    if expected.is_some()
+        && actual.is_some()
+        && (children(&place, SyntaxKind::Expression).len() > 1
+            || (children(&place, SyntaxKind::Expression).len() == 1
+                && children(&place, SyntaxKind::Identifier).len() > 1))
+        && let Some((name, _)) = place_root(&place)
+        && let (Some(root), Some(root_type)) = (
+            environment.local_binders.get(&name),
+            environment.values.get(&name),
+        )
+    {
+        let mut ty = root_type.clone();
+        let mut projections = Vec::new();
+        for element in place.children().skip(1) {
+            if !checker.charge_operations(1) {
+                return;
+            }
+            match syntax_kind(&element) {
+                Some(SyntaxKind::Identifier) => {
+                    let Some(name) = token_text(&element, TokenKind::Identifier) else {
+                        return;
+                    };
+                    let Some(fields) =
+                        pattern::record_fields(&environment.pattern_definitions, &ty)
+                    else {
+                        return;
+                    };
+                    let Some(ordinal) = fields
+                        .iter()
+                        .position(|(field, _)| field.as_ref() == normalize_identifier(&name))
+                    else {
+                        return;
+                    };
+                    ty = fields[ordinal].1.clone();
+                    projections.push(CheckedPlaceProjection::Field(ordinal as u32));
+                }
+                Some(SyntaxKind::Expression) => {
+                    let CanonicalType::Array {
+                        element: element_type,
+                        ..
+                    } = ty
+                    else {
+                        return;
+                    };
+                    ty = *element_type;
+                    projections.push(CheckedPlaceProjection::Index(
+                        expression_id(module.module_path(), &element).into(),
+                    ));
+                }
+                _ => return,
+            }
+        }
+        checker.source_indexed_places.insert(
+            expression_id(module.module_path(), assignment).into(),
+            CheckedIndexedPlace {
+                root: root.clone(),
+                root_type: root_type.clone(),
+                projections: projections.into_boxed_slice(),
+                bounds_panic: checker
+                    .source_effects
+                    .get(expression_id(module.module_path(), &place).as_str())
+                    .is_some_and(|effects| effects.contains(&Effect::Panic)),
+            },
         );
     }
 }
@@ -6108,6 +6194,7 @@ pub fn check_modules(
         assignment_targets: checker.source_assignment_targets,
         index_assignment_targets: checker.source_index_assignment_targets,
         field_assignment_targets: checker.source_field_assignment_targets,
+        indexed_places: checker.source_indexed_places,
         direct_calls: checker.source_direct_calls,
     };
     let source_snapshots = inputs

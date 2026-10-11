@@ -5,7 +5,7 @@
 mod interpreter;
 mod pattern_admission;
 
-pub use interpreter::{AdmittedSsaOutput, SsaInterpreter, TypedExecutionError};
+pub use interpreter::{AdmittedSsaOutput, SsaAuditCounters, SsaInterpreter, TypedExecutionError};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -30,6 +30,72 @@ const MAX_SAFE_LOWERING_DEPTH: usize = 256;
 #[cfg(test)]
 mod verification_tests {
     use super::*;
+
+    #[test]
+    fn projected_updates_reject_wrong_leaf_types_and_invalid_paths() {
+        let u32_type = CanonicalType::Primitive(PrimitiveType::U32);
+        let array = SsaType::Language(CanonicalType::Array {
+            element: Box::new(CanonicalType::Array {
+                element: Box::new(u32_type),
+                length: 2,
+            }),
+            length: 2,
+        });
+        let definitions = [
+            array.clone(),
+            SsaType::Language(CanonicalType::Primitive(PrimitiveType::Usize)),
+            SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool)),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(id, ty)| {
+            (
+                ValueId::new(id as u32),
+                (
+                    ResultDef::new(ValueId::new(id as u32), ty, Ownership::Copy),
+                    DefinitionSite {
+                        block: 0,
+                        instruction: None,
+                    },
+                ),
+            )
+        })
+        .collect();
+        let arguments = [
+            ValueId::new(0),
+            ValueId::new(1),
+            ValueId::new(1),
+            ValueId::new(2),
+        ];
+        assert!(!valid_checked_operation(
+            &CheckedOperation::PlaceUpdate {
+                path: Box::new([ProjectionKind::Index, ProjectionKind::Index])
+            },
+            &arguments,
+            &array,
+            &definitions,
+            true
+        ));
+        assert!(!valid_checked_operation(
+            &CheckedOperation::PlaceUpdate {
+                path: Box::new([
+                    ProjectionKind::Index,
+                    ProjectionKind::Index,
+                    ProjectionKind::Index
+                ])
+            },
+            &[
+                ValueId::new(0),
+                ValueId::new(1),
+                ValueId::new(1),
+                ValueId::new(1),
+                ValueId::new(2)
+            ],
+            &array,
+            &definitions,
+            true
+        ));
+    }
 
     #[test]
     fn verifier_failures_expose_only_a_stable_incident() {
@@ -254,6 +320,12 @@ pub enum CheckedOperation {
     Unary(UnaryOperator),
     Bounds,
     ArrayUpdate,
+    PlaceBounds {
+        path: Box<[ProjectionKind]>,
+    },
+    PlaceUpdate {
+        path: Box<[ProjectionKind]>,
+    },
     Assert,
     Contract {
         phase: ContractPhase,
@@ -265,12 +337,20 @@ pub enum CheckedOperation {
     },
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ProjectionKind {
+    Field(u32),
+    Index,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PureOperation {
     Binary(BinaryOperator),
     Unary(UnaryOperator),
     Tuple,
     Array,
+    /// An indexed base is borrowed while its index expression executes.
+    ArraySnapshot,
     ArrayRepeat {
         length: u64,
     },
@@ -1346,6 +1426,66 @@ impl VerifiedFunction {
                     && *width != u16::from(target.bits())
                 {
                     return Err(AdmissionError::TypeMismatch);
+                }
+                if let Operation::Checked {
+                    operation:
+                        checked @ (CheckedOperation::PlaceBounds { path }
+                        | CheckedOperation::PlaceUpdate { path }),
+                    arguments,
+                    result_type,
+                    ..
+                } = instruction.operation()
+                {
+                    let update = matches!(checked, CheckedOperation::PlaceUpdate { .. });
+                    let count = path
+                        .iter()
+                        .filter(|step| matches!(step, ProjectionKind::Index))
+                        .count();
+                    if path.is_empty() || arguments.len() != 1 + count + usize::from(update) {
+                        return Err(AdmissionError::TypeMismatch);
+                    }
+                    let root = value_type(&arguments[0])?;
+                    context.validate_closed_type(root, u16::from(target.bits()), budget)?;
+                    let leaf = projection_type(root, path, Some(context.as_ref()), budget)?;
+                    for index in &arguments[1..1 + count] {
+                        context.compare_closed_types(
+                            value_type(index)?,
+                            &CanonicalType::Primitive(PrimitiveType::Usize),
+                            u16::from(target.bits()),
+                            budget,
+                        )?;
+                    }
+                    if update {
+                        context.compare_closed_types(
+                            value_type(arguments.last().unwrap())?,
+                            &leaf,
+                            u16::from(target.bits()),
+                            budget,
+                        )?;
+                        if !context.is_copy_type_at_depth(
+                            root,
+                            u16::from(target.bits()),
+                            budget,
+                            1,
+                        )? {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                    }
+                    let expected = if update {
+                        root.clone()
+                    } else {
+                        CanonicalType::Primitive(PrimitiveType::Unit)
+                    };
+                    let SsaType::Language(actual) = result_type else {
+                        return Err(AdmissionError::TypeMismatch);
+                    };
+                    context.compare_closed_types(
+                        actual,
+                        &expected,
+                        u16::from(target.bits()),
+                        budget,
+                    )?;
+                    continue;
                 }
                 if let Operation::Checked {
                     operation: checked @ (CheckedOperation::Bounds | CheckedOperation::ArrayUpdate),
@@ -2596,7 +2736,31 @@ impl<'graph> Lowerer<'graph> {
                 .map(|value| CompileFlow::Open(block, value))
                 .ok_or(LoweringError::Signature),
             SemanticOp::LocalWrite { binder, value } => {
-                let (current, value) = self.compile(*value, block, environment)?.open()?;
+                let source_copy = matches!(
+                    self.graph.nodes()[value.get() as usize].operation(),
+                    SemanticOp::LocalRead { .. }
+                        | SemanticOp::Index { .. }
+                        | SemanticOp::ProjectField { .. }
+                );
+                let (current, mut value) = self.compile(*value, block, environment)?.open()?;
+                if source_copy
+                    && let Some(definition) = self.value_definition(value)
+                    && definition.ownership() == Ownership::Copy
+                    && matches!(
+                        definition.ty(),
+                        SsaType::Language(
+                            CanonicalType::Array { .. } | CanonicalType::Nominal { .. }
+                        )
+                    )
+                {
+                    value = self.emit(
+                        current,
+                        node,
+                        Operation::Copy { value },
+                        definition.ty().clone(),
+                        Ownership::Copy,
+                    )?;
+                }
                 environment.insert(LoweringBinding::Source(binder.clone()), value);
                 self.commit_entry_inout(current, node, binder, value)?;
                 let unit = self.emit(
@@ -2629,6 +2793,77 @@ impl<'graph> Lowerer<'graph> {
                         current,
                         CheckedOperation::ArrayUpdate,
                         [base, index, value],
+                        array_type,
+                        environment,
+                    )?
+                    .open()?;
+                environment.insert(LoweringBinding::Source(binder.clone()), updated);
+                self.commit_entry_inout(current, node, binder, updated)?;
+                let unit = self.emit(
+                    current,
+                    node,
+                    Operation::Constant(Constant::Unit),
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, unit))
+            }
+            SemanticOp::ProjectedWrite {
+                binder,
+                value,
+                projections,
+            } => {
+                let (mut current, value) = self.compile(*value, block, environment)?.open()?;
+                let mut path = Vec::new();
+                let mut indices = Vec::new();
+                for step in projections {
+                    match step {
+                        anvl_runtime::PlaceProjection::Field(ordinal) => {
+                            path.push(ProjectionKind::Field(*ordinal))
+                        }
+                        anvl_runtime::PlaceProjection::Index(index) => {
+                            let (next, index) =
+                                self.compile(*index, current, environment)?.open()?;
+                            current = next;
+                            indices.push(index);
+                            path.push(ProjectionKind::Index);
+                            let base = *environment
+                                .get(&LoweringBinding::Source(binder.clone()))
+                                .ok_or(LoweringError::Signature)?;
+                            let (next, _) = self
+                                .compile_checked(
+                                    node,
+                                    current,
+                                    CheckedOperation::PlaceBounds {
+                                        path: path.clone().into(),
+                                    },
+                                    std::iter::once(base).chain(indices.iter().copied()),
+                                    SsaType::Language(CanonicalType::Primitive(
+                                        PrimitiveType::Unit,
+                                    )),
+                                    environment,
+                                )?
+                                .open()?;
+                            current = next;
+                        }
+                    }
+                }
+                let base = *environment
+                    .get(&LoweringBinding::Source(binder.clone()))
+                    .ok_or(LoweringError::Signature)?;
+                let array_type = self
+                    .value_definition(base)
+                    .ok_or(LoweringError::Signature)?
+                    .ty
+                    .clone();
+                let (current, updated) = self
+                    .compile_checked(
+                        node,
+                        current,
+                        CheckedOperation::PlaceUpdate { path: path.into() },
+                        std::iter::once(base)
+                            .chain(indices)
+                            .chain(std::iter::once(value)),
                         array_type,
                         environment,
                     )?
@@ -2692,8 +2927,32 @@ impl<'graph> Lowerer<'graph> {
                 body,
                 affine,
             } => {
-                let (current, initializer) =
+                let source_copy = matches!(
+                    self.graph.nodes()[initializer.get() as usize].operation(),
+                    SemanticOp::LocalRead { .. }
+                        | SemanticOp::Index { .. }
+                        | SemanticOp::ProjectField { .. }
+                );
+                let (current, mut initializer) =
                     self.compile(*initializer, block, environment)?.open()?;
+                if source_copy
+                    && !*affine
+                    && let Some(definition) = self.value_definition(initializer)
+                    && matches!(
+                        definition.ty(),
+                        SsaType::Language(
+                            CanonicalType::Array { .. } | CanonicalType::Nominal { .. }
+                        )
+                    )
+                {
+                    initializer = self.emit(
+                        current,
+                        node,
+                        Operation::Copy { value: initializer },
+                        definition.ty().clone(),
+                        Ownership::Copy,
+                    )?;
+                }
                 let cleanup_depth = self.cleanup_scopes.len();
                 if *affine {
                     self.set_value_ownership(initializer, Ownership::Affine)?;
@@ -3053,6 +3312,26 @@ impl<'graph> Lowerer<'graph> {
             }
             SemanticOp::Index { base, index } => {
                 let (current, base) = self.compile(*base, block, environment)?.open()?;
+                let base_type = self
+                    .value_definition(base)
+                    .ok_or(LoweringError::Signature)?
+                    .ty()
+                    .clone();
+                let base = if matches!(base_type, SsaType::Language(CanonicalType::Array { .. })) {
+                    self.emit(
+                        current,
+                        node,
+                        Operation::Pure {
+                            operation: PureOperation::ArraySnapshot,
+                            arguments: Box::new([base]),
+                            result_type: base_type.clone(),
+                        },
+                        base_type,
+                        Ownership::Copy,
+                    )?
+                } else {
+                    base
+                };
                 let (current, index) = self.compile(*index, current, environment)?.open()?;
                 self.compile_checked(
                     node,
@@ -3715,6 +3994,15 @@ impl<'graph> Lowerer<'graph> {
                 .ok_or(LoweringError::InvalidNode)?;
             match operation {
                 SemanticOp::Break(_) => return Ok(true),
+                SemanticOp::ProjectedWrite {
+                    value, projections, ..
+                } => {
+                    pending.push(*value);
+                    pending.extend(projections.iter().filter_map(|step| match step {
+                        anvl_runtime::PlaceProjection::Index(index) => Some(*index),
+                        _ => None,
+                    }));
+                }
                 SemanticOp::Loop { .. } | SemanticOp::While { .. } => {}
                 SemanticOp::Block { statements, tail } => {
                     pending.extend(statements.iter().copied());
@@ -5538,6 +5826,67 @@ fn verify_with_context(
                 verify_repeat_copy_structure(element, &mut nominal_work)?;
             }
             let mut checked_copy_update = false;
+            if let Operation::Checked {
+                operation:
+                    checked @ (CheckedOperation::PlaceBounds { path }
+                    | CheckedOperation::PlaceUpdate { path }),
+                arguments,
+                ..
+            } = &instruction.operation
+            {
+                let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
+                else {
+                    return Err(invalid(VerificationCode::Operation));
+                };
+                let SsaType::Language(root) = &base.ty else {
+                    return Err(invalid(VerificationCode::Operation));
+                };
+                let leaf =
+                    projection_type(root, path, context, &mut nominal_work).map_err(|error| {
+                        match error {
+                            anvl_semantic::AdmissionError::Limit(_) => {
+                                VerificationError::Incomplete(SsaLimit::PathWork)
+                            }
+                            _ => invalid(VerificationCode::Operation),
+                        }
+                    })?;
+                if matches!(checked, CheckedOperation::PlaceUpdate { .. })
+                    && arguments
+                        .last()
+                        .and_then(|id| definitions.get(id))
+                        .map(|(value, _)| value.ty())
+                        != Some(&SsaType::Language(leaf))
+                {
+                    return Err(invalid(VerificationCode::Operation));
+                }
+                checked_copy_update = true;
+            }
+            if let Operation::Checked {
+                operation: CheckedOperation::PlaceUpdate { .. },
+                arguments,
+                ..
+            } = &instruction.operation
+                && let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
+                && let SsaType::Language(ty) = &base.ty
+            {
+                checked_copy_update = if let Some(context) = context {
+                    context
+                        .is_copy_type_at_depth(
+                            ty,
+                            context.target_pointer_width(),
+                            &mut nominal_work,
+                            1,
+                        )
+                        .map_err(|error| match error {
+                            anvl_semantic::AdmissionError::Limit(_) => {
+                                VerificationError::Incomplete(SsaLimit::PathWork)
+                            }
+                            _ => invalid(VerificationCode::Operation),
+                        })?
+                } else {
+                    index_update_copy_element(ty)
+                };
+            }
             if let Some(context) = context
                 && let Operation::Checked {
                     operation: CheckedOperation::ArrayUpdate,
@@ -5703,13 +6052,24 @@ fn verify_with_context(
 
     verify_ownership_and_access(&function, &definitions, &mut budget)?;
 
-    let mut inferred_effects = function
+    let mut inferred_effects = Vec::new();
+    for instruction in function
         .blocks
         .iter()
         .flat_map(|block| block.instructions.iter())
-        .filter(|instruction| !proven_in_bounds(&instruction.operation, &function, &definitions))
-        .flat_map(|instruction| instruction.operation.effects())
-        .collect::<Vec<_>>();
+    {
+        if !proven_in_bounds(&instruction.operation, &function, &definitions)
+            && !projected_in_bounds(
+                &instruction.operation,
+                &function,
+                &definitions,
+                context,
+                &mut nominal_work,
+            )?
+        {
+            inferred_effects.extend(instruction.operation.effects());
+        }
+    }
     inferred_effects.sort();
     inferred_effects.dedup();
     if inferred_effects
@@ -5781,6 +6141,57 @@ fn proven_in_bounds(
         &function.blocks[site.block].instructions[position].operation,
         Operation::Constant(Constant::Usize { value, .. }) if *value < u128::from(*length)
     )
+}
+
+fn projected_in_bounds(
+    operation: &Operation,
+    function: &Function,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    context: Option<&anvl_semantic::CheckedNominalContext>,
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<bool, VerificationError> {
+    let Operation::Checked {
+        operation: CheckedOperation::PlaceBounds { path } | CheckedOperation::PlaceUpdate { path },
+        arguments,
+        ..
+    } = operation
+    else {
+        return Ok(false);
+    };
+    let Some((root, _)) = arguments.first().and_then(|id| definitions.get(id)) else {
+        return Ok(false);
+    };
+    let SsaType::Language(mut ty) = root.ty.clone() else {
+        return Ok(false);
+    };
+    let mut indices = arguments[1..].iter();
+    for step in path {
+        if matches!(step, ProjectionKind::Index) {
+            let CanonicalType::Array { length, .. } = &ty else {
+                return Ok(false);
+            };
+            let Some((_, site)) = indices.next().and_then(|id| definitions.get(id)) else {
+                return Ok(false);
+            };
+            let Some(position) = site.instruction else {
+                return Ok(false);
+            };
+            if !matches!(&function.blocks[site.block].instructions[position].operation, Operation::Constant(Constant::Usize { value, .. }) if *value < u128::from(*length))
+            {
+                return Ok(false);
+            }
+        }
+        ty =
+            projection_type(&ty, std::slice::from_ref(step), context, budget).map_err(|error| {
+                match error {
+                    anvl_semantic::AdmissionError::Limit(_) => {
+                        VerificationError::Incomplete(SsaLimit::PathWork)
+                    }
+                    _ => invalid(VerificationCode::Operation),
+                }
+            })?;
+    }
+    Ok(true)
 }
 
 /// Independently recomputes full dominator sets for conformance checks.
@@ -6294,6 +6705,16 @@ fn valid_pure_operation(
             }
             _ => false,
         },
+        PureOperation::ArraySnapshot => {
+            types.len() == 1
+                && types[0] == result_type
+                && matches!(result_type, SsaType::Language(CanonicalType::Array { .. }))
+                && arguments.iter().all(|id| {
+                    definitions
+                        .get(id)
+                        .is_some_and(|(value, _)| value.ownership == Ownership::Copy)
+                })
+        }
         PureOperation::ConstructRecord { field_ordinals, .. } => {
             field_ordinals.len() == arguments.len()
                 && field_ordinals.windows(2).all(|pair| pair[0] != pair[1])
@@ -6367,6 +6788,29 @@ fn valid_checked_operation(
         CheckedOperation::Unary(UnaryOperator::Negate) => {
             types.len() == 1 && is_integer_type(types[0]) && result_type == types[0]
         }
+        CheckedOperation::PlaceBounds { path } | CheckedOperation::PlaceUpdate { path } => {
+            let update = matches!(operation, CheckedOperation::PlaceUpdate { .. });
+            let count = path
+                .iter()
+                .filter(|step| matches!(step, ProjectionKind::Index))
+                .count();
+            !path.is_empty()
+                && types.len() == 1 + count + usize::from(update)
+                && types[0].is_language()
+                && types[1..1 + count].iter().all(|ty| {
+                    **ty == SsaType::Language(CanonicalType::Primitive(PrimitiveType::Usize))
+                })
+                && (path
+                    .iter()
+                    .any(|step| matches!(step, ProjectionKind::Field(_)))
+                    && checked_copy_update
+                    || matches!(types[0], SsaType::Language(root) if array_projection_type(root, path).is_some_and(|leaf| !update || **types.last().unwrap() == SsaType::Language(leaf.clone()))))
+                && if update {
+                    result_type == types[0] && checked_copy_update
+                } else {
+                    result_type == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit))
+                }
+        }
         CheckedOperation::Unary(_) => false,
         CheckedOperation::Assert | CheckedOperation::Contract { .. } => {
             types.as_slice()
@@ -6381,6 +6825,56 @@ fn valid_checked_operation(
                 && effects.windows(2).all(|pair| pair[0] < pair[1])
         }
     }
+}
+
+fn array_projection_type<'a>(
+    mut ty: &'a CanonicalType,
+    path: &[ProjectionKind],
+) -> Option<&'a CanonicalType> {
+    for step in path {
+        let (ProjectionKind::Index, CanonicalType::Array { element, .. }) = (step, ty) else {
+            return None;
+        };
+        ty = element;
+    }
+    Some(ty)
+}
+
+fn projection_type(
+    root: &CanonicalType,
+    path: &[ProjectionKind],
+    context: Option<&anvl_semantic::CheckedNominalContext>,
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<CanonicalType, anvl_semantic::AdmissionError> {
+    use anvl_semantic::AdmissionError;
+    let mut ty = root.clone();
+    for step in path {
+        budget.charge(1, false)?;
+        ty = match (step, ty) {
+            (ProjectionKind::Index, CanonicalType::Array { element, .. }) => *element,
+            (ProjectionKind::Field(ordinal), CanonicalType::Nominal { symbol, arguments }) => {
+                let context = context.ok_or(AdmissionError::TypeMismatch)?;
+                let declaration = context
+                    .declaration(&symbol)
+                    .ok_or(AdmissionError::TypeMismatch)?;
+                let anvl_type::CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+                    return Err(AdmissionError::TypeMismatch);
+                };
+                let template = &fields
+                    .get(usize::try_from(*ordinal).map_err(|_| AdmissionError::TypeMismatch)?)
+                    .ok_or(AdmissionError::TypeMismatch)?
+                    .1;
+                context.instantiate_closed_type(
+                    template,
+                    &arguments,
+                    context.target_pointer_width(),
+                    budget,
+                )?
+            }
+            _ => return Err(AdmissionError::TypeMismatch),
+        };
+    }
+    Ok(ty)
 }
 
 fn verify_local_order(

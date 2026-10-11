@@ -1,17 +1,18 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use anvl_runtime::{
     AllocError, AllocationOperation, AllocationResponse, BinaryOperator, EvaluationLimit,
     HostEvent, HostResponse, IntegerWidth, InvalidInput, MachineInput, Outcome, PanicInfo,
-    PanicPayload, ResourceAbort, RuntimeValue, SemanticObservation, TargetPointerWidth,
-    UnaryOperator,
+    PanicPayload, ReferenceCostPolicy, ResourceAbort, RuntimeValue, SemanticObservation,
+    TargetPointerWidth, UnaryOperator, ValueFacts, ValueProjection,
 };
 use anvl_type::{CanonicalType, PrimitiveType};
 
 use super::{
     Block, CheckedOperation, Constant, Edge, EdgeArgument, Operation, PatternShape, PatternStep,
-    PatternValue, PureOperation, SsaType, Terminator, ValueId, VerifiedFunction, VerifiedProgram,
+    PatternValue, ProjectionKind, PureOperation, SsaType, Terminator, ValueId, VerifiedFunction,
+    VerifiedProgram,
 };
 
 #[derive(Clone, Debug)]
@@ -20,6 +21,12 @@ enum MachineValue {
     Panic(PanicInfo),
     Access,
     Checked(CheckedValue),
+    Accounting {
+        shape: Option<(usize, usize, usize)>,
+        valid32: bool,
+        valid64: bool,
+        borrowed: bool,
+    },
 }
 
 // Interpreter-private immutable storage. Sharing does not change logical limit
@@ -30,18 +37,56 @@ struct StoredValue {
     shape: Option<(usize, usize, usize)>,
     valid32: bool,
     valid64: bool,
+    facts: Option<ValueFacts>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum StoredData {
     Value(RuntimeValue),
     Bytes(Box<[u8]>),
+    View {
+        root: Rc<StoredData>,
+        path: Box<[ValueProjection]>,
+    },
 }
 
 impl StoredData {
+    fn borrowed(&self, path: &[ValueProjection]) -> Option<&RuntimeValue> {
+        match self {
+            Self::Value(value) => value.project(path),
+            Self::View { root, path: prefix } => root.borrowed(prefix)?.project(path),
+            Self::Bytes(_) => None,
+        }
+    }
+    fn has_path(&self, path: &[ValueProjection]) -> bool {
+        match self {
+            Self::Value(value) => value.project(path).is_some(),
+            Self::Bytes(bytes) => {
+                matches!(path, [ValueProjection::Index(index)] if *index < bytes.len())
+            }
+            Self::View { root, path: prefix } => {
+                root.has_path(&prefix.iter().chain(path).copied().collect::<Vec<_>>())
+            }
+        }
+    }
+
+    fn path_value(&self, path: &[ValueProjection]) -> Option<RuntimeValue> {
+        match self {
+            Self::Value(value) => value.project(path).cloned(),
+            Self::Bytes(_) => match path {
+                [] => Some(self.to_runtime()),
+                [ValueProjection::Index(index)] => self.index(*index),
+                _ => None,
+            },
+            Self::View { root, path: prefix } => {
+                root.path_value(&prefix.iter().chain(path).copied().collect::<Vec<_>>())
+            }
+        }
+    }
     fn to_runtime(&self) -> RuntimeValue {
         match self {
             Self::Value(value) => value.clone(),
+            Self::View { root, path } => root.path_value(path).expect("validated view"),
             Self::Bytes(bytes) => RuntimeValue::Array(
                 bytes
                     .iter()
@@ -63,18 +108,109 @@ impl StoredData {
             Self::Value(RuntimeValue::Tuple(values) | RuntimeValue::Array(values)) => {
                 values.get(index).cloned()
             }
+            Self::View { .. } => self.borrowed(&[ValueProjection::Index(index)]).cloned(),
             value => panic!("verified index base was invalid: {value:?}"),
         }
     }
 }
 
 impl MachineValue {
+    fn uncharged_snapshot(&self) -> bool {
+        match self {
+            Self::Language(value) => {
+                value.shape == Some((0, 0, 0))
+                    && matches!(value.value.as_ref(), StoredData::View { .. })
+            }
+            Self::Accounting { borrowed, .. } => *borrowed,
+            _ => false,
+        }
+    }
     fn language(value: RuntimeValue) -> Self {
         Self::Language(StoredValue::new(value))
     }
 }
 
 impl StoredValue {
+    fn snapshot(&self, policy: ReferenceCostPolicy) -> Self {
+        let (root, path) = match self.value.as_ref() {
+            StoredData::View { root, path } => (root.clone(), path.clone()),
+            _ => (self.value.clone(), Box::new([]) as Box<[ValueProjection]>),
+        };
+        Self {
+            value: Rc::new(StoredData::View { root, path }),
+            shape: if policy == ReferenceCostPolicy::ElementChargeV2 {
+                self.shape.map(|shape| (0, 1, shape.2))
+            } else {
+                Some((0, 0, 0))
+            },
+            valid32: self.valid32,
+            valid64: self.valid64,
+            facts: None,
+        }
+    }
+    fn copied(self) -> Self {
+        if matches!(self.value.as_ref(), StoredData::View { .. }) {
+            Self::new(self.value.to_runtime())
+        } else {
+            self
+        }
+    }
+
+    fn project(&self, step: ValueProjection, policy: ReferenceCostPolicy) -> Option<Self> {
+        if policy == ReferenceCostPolicy::ElementChargeV2
+            && self.value.borrowed(&[step]).is_some_and(|value| {
+                matches!(
+                    value,
+                    RuntimeValue::Array(_) | RuntimeValue::Record { .. } | RuntimeValue::Tuple(_)
+                )
+            })
+        {
+            let (root, mut path) = match self.value.as_ref() {
+                StoredData::View { root, path } => (root.clone(), path.to_vec()),
+                _ => (self.value.clone(), Vec::new()),
+            };
+            path.push(step);
+            Some(Self {
+                value: Rc::new(StoredData::View {
+                    root,
+                    path: path.into(),
+                }),
+                shape: self.shape.map(|shape| (0, 1, shape.2)),
+                valid32: self.valid32,
+                valid64: self.valid64,
+                facts: None,
+            })
+        } else {
+            self.value.path_value(&[step]).map(Self::new)
+        }
+    }
+    fn place_update(
+        mut self,
+        path: &[ValueProjection],
+        replacement: RuntimeValue,
+    ) -> Result<Self, PanicPayload> {
+        self = self.copied();
+        if !self.value.has_path(path) {
+            return Err(PanicPayload::Bounds);
+        }
+        if matches!(self.value.as_ref(), StoredData::Bytes(_)) {
+            let [ValueProjection::Index(index)] = path else {
+                unreachable!()
+            };
+            return self.array_update(Some(*index), replacement);
+        }
+        let StoredData::Value(value) = Rc::make_mut(&mut self.value) else {
+            unreachable!()
+        };
+        let slot = value.project_mut(path).expect("verified place");
+        let facts = self.facts.as_mut().expect("place facts");
+        facts.replace(slot, &replacement, path.len() + 1);
+        *slot = replacement;
+        self.shape = facts.shape();
+        self.valid32 = facts.valid(TargetPointerWidth::W32);
+        self.valid64 = facts.valid(TargetPointerWidth::W64);
+        Ok(self)
+    }
     fn new(value: RuntimeValue) -> Self {
         if let RuntimeValue::Array(values) = &value
             && values.iter().all(|value| matches!(value, RuntimeValue::Unsigned { width: IntegerWidth::W8, value } if *value <= u128::from(u8::MAX))) {
@@ -87,6 +223,7 @@ impl StoredValue {
         let valid32 = value_matches_target(&value, TargetPointerWidth::W32);
         let valid64 = value_matches_target(&value, TargetPointerWidth::W64);
         Self {
+            facts: Some(ValueFacts::new(&value)),
             value: Rc::new(StoredData::Value(value)),
             shape,
             valid32,
@@ -103,16 +240,26 @@ impl StoredValue {
                 .map(|elements| (length, elements, if length == 0 { 1 } else { 2 })),
             valid32: true,
             valid64: true,
+            facts: None,
         }
     }
 
     fn array_update(
-        &self,
+        mut self,
         index: Option<usize>,
         replacement: RuntimeValue,
     ) -> Result<Self, PanicPayload> {
+        self = self.copied();
         let index = index.ok_or(PanicPayload::Bounds)?;
-        match self.value.as_ref() {
+        let length = match self.value.as_ref() {
+            StoredData::Bytes(bytes) => bytes.len(),
+            StoredData::Value(RuntimeValue::Array(values)) => values.len(),
+            _ => unreachable!("verified array update type"),
+        };
+        if index >= length {
+            return Err(PanicPayload::Bounds);
+        }
+        match Rc::make_mut(&mut self.value) {
             StoredData::Bytes(bytes) => {
                 if index >= bytes.len() {
                     return Err(PanicPayload::Bounds);
@@ -124,19 +271,20 @@ impl StoredValue {
                 else {
                     unreachable!("verified byte replacement");
                 };
-                // ponytail: immutable byte storage still copies O(length) per update;
-                // consider last-use reuse only if application measurements require it.
-                let mut bytes = bytes.clone();
                 bytes[index] = u8::try_from(value).expect("verified byte range");
-                Ok(Self::bytes(bytes))
+                Ok(self)
             }
             StoredData::Value(RuntimeValue::Array(values)) => {
                 if index >= values.len() {
                     return Err(PanicPayload::Bounds);
                 }
-                let mut values = values.clone();
+                let facts = self.facts.as_mut().expect("array facts");
+                facts.replace(&values[index], &replacement, 2);
                 values[index] = replacement;
-                Ok(Self::new(RuntimeValue::Array(values)))
+                self.shape = facts.shape();
+                self.valid32 = facts.valid(TargetPointerWidth::W32);
+                self.valid64 = facts.valid(TargetPointerWidth::W64);
+                Ok(self)
             }
             _ => unreachable!("verified array update type"),
         }
@@ -154,21 +302,112 @@ struct Frame<'program> {
     block: usize,
     next_instruction: usize,
     values: BTreeMap<ValueId, MachineValue>,
-    entry_inout: Box<[Rc<StoredData>]>,
+    entry_inout: Box<[EntryInout]>,
     entry_inout_ids: Box<[ValueId]>,
+    uses: Rc<UsePlan>,
+    policy: ReferenceCostPolicy,
+}
+
+enum EntryInout {
+    Bound(ValueId),
+    Pending {
+        outcome: ValueId,
+        path: Box<[ValueProjection]>,
+        old: RuntimeValue,
+    },
+    Suspended,
+}
+
+struct UsePlan {
+    after: Vec<Vec<BTreeSet<ValueId>>>,
+    live_in: Vec<BTreeSet<ValueId>>,
+}
+
+impl UsePlan {
+    fn new(function: &VerifiedFunction) -> Self {
+        let blocks = function.function().blocks_ref();
+        let mut live_in = vec![BTreeSet::new(); blocks.len()];
+        loop {
+            let mut changed = false;
+            for (index, block) in blocks.iter().enumerate().rev() {
+                let mut live = block
+                    .terminator()
+                    .direct_operands()
+                    .into_iter()
+                    .collect::<BTreeSet<_>>();
+                for edge in block.terminator().edges() {
+                    live.extend(live_in[edge.target().get() as usize].iter().copied());
+                    live.extend(edge.arguments().iter().map(super::edge_argument_id));
+                }
+                for instruction in block.instructions().iter().rev() {
+                    for result in instruction.results() {
+                        live.remove(&result.id());
+                    }
+                    live.extend(instruction.operation().operands());
+                }
+                for parameter in block.parameters() {
+                    live.remove(&parameter.id());
+                }
+                if live != live_in[index] {
+                    live_in[index] = live;
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        let after = blocks
+            .iter()
+            .map(|block| {
+                let mut live = block
+                    .terminator()
+                    .direct_operands()
+                    .into_iter()
+                    .collect::<BTreeSet<_>>();
+                for edge in block.terminator().edges() {
+                    live.extend(live_in[edge.target().get() as usize].iter().copied());
+                    live.extend(edge.arguments().iter().map(super::edge_argument_id));
+                }
+                let mut sets = vec![BTreeSet::new(); block.instructions().len() + 1];
+                sets[block.instructions().len()] = live.clone();
+                for (index, instruction) in block.instructions().iter().enumerate().rev() {
+                    sets[index] = live.clone();
+                    for result in instruction.results() {
+                        live.remove(&result.id());
+                    }
+                    live.extend(instruction.operation().operands());
+                }
+                sets
+            })
+            .collect();
+        Self { after, live_in }
+    }
 }
 
 impl<'program> Frame<'program> {
+    fn logical_locals(&self) -> usize {
+        if self.policy == ReferenceCostPolicy::ElementChargeV2 {
+            self.values.len()
+        } else {
+            self.values
+                .values()
+                .filter(|value| !value.uncharged_snapshot())
+                .count()
+        }
+    }
     fn new(
         function: &'program VerifiedFunction,
         arguments: impl IntoIterator<Item = StoredValue>,
+        uses: Rc<UsePlan>,
+        policy: ReferenceCostPolicy,
     ) -> Self {
         let arguments = arguments.into_iter().collect::<Box<[_]>>();
         let block = &function.function().blocks_ref()[0];
         let values = block
             .parameters()
             .iter()
-            .zip(arguments.iter().cloned())
+            .zip(arguments)
             .map(|(parameter, value)| (parameter.id(), MachineValue::Language(value)))
             .collect();
         let entry_inout = function
@@ -176,9 +415,9 @@ impl<'program> Frame<'program> {
             .signature()
             .parameter_modes()
             .iter()
-            .zip(arguments)
+            .zip(block.parameters())
             .filter(|(mode, _)| **mode == anvl_runtime::ParameterMode::Inout)
-            .map(|(_, value)| value.value)
+            .map(|(_, value)| EntryInout::Bound(value.id()))
             .collect();
         let entry_inout_ids = function
             .function()
@@ -196,6 +435,8 @@ impl<'program> Frame<'program> {
             values,
             entry_inout,
             entry_inout_ids,
+            uses,
+            policy,
         }
     }
 
@@ -213,6 +454,98 @@ impl<'program> Frame<'program> {
             other => panic!("verified language value {value:?} was unavailable: {other:?}"),
         }
     }
+
+    fn last_use(&self, value: ValueId) -> bool {
+        !self.uses.after[self.block][self.next_instruction.saturating_sub(1)].contains(&value)
+    }
+
+    fn take(&mut self, value: ValueId) -> MachineValue {
+        if !self.last_use(value)
+            || self
+                .entry_inout
+                .iter()
+                .any(|root| matches!(root, EntryInout::Bound(id) if *id == value))
+        {
+            return self.values[&value].clone();
+        }
+        self.move_value(value)
+    }
+
+    fn move_value(&mut self, value: ValueId) -> MachineValue {
+        let value_data = self.values.remove(&value).expect("verified last use");
+        if self.policy != ReferenceCostPolicy::ElementChargeV2 {
+            self.values.insert(value, accounting(&value_data));
+        }
+        value_data
+    }
+
+    fn update_last_use(&self, value: ValueId) -> bool {
+        if self.block().instructions()[self.next_instruction..]
+            .iter()
+            .any(|instruction| instruction.operation().operands().contains(&value))
+        {
+            return false;
+        }
+        let Terminator::CheckedSwitch { success, .. } = self.block().terminator() else {
+            return self.last_use(value);
+        };
+        !self.uses.live_in[success.target().get() as usize].contains(&value)
+            && !success
+                .arguments()
+                .iter()
+                .any(|argument| super::edge_argument_id(argument) == value)
+    }
+
+    fn root_value(&self, ordinal: usize) -> RuntimeValue {
+        match &self.entry_inout[ordinal] {
+            EntryInout::Bound(value) => self.language(*value),
+            EntryInout::Pending { outcome, path, old } => {
+                let MachineValue::Checked(CheckedValue::Success(values)) = &self.values[outcome]
+                else {
+                    panic!("pending successful write");
+                };
+                let MachineValue::Language(value) = &values[0] else {
+                    panic!("pending array value");
+                };
+                let mut value = value.value.to_runtime();
+                *value.project_mut(path).expect("pending place") = old.clone();
+                value
+            }
+            EntryInout::Suspended => panic!("active callee supplies suspended inout"),
+        }
+    }
+
+    fn take_stored(&mut self, value: ValueId) -> StoredValue {
+        match self.take(value) {
+            MachineValue::Language(value) => value,
+            _ => panic!("verified language last use"),
+        }
+    }
+}
+
+fn accounting(value: &MachineValue) -> MachineValue {
+    let mut shape = Some((0_usize, 0_usize, 0_usize));
+    let mut valid32 = true;
+    let mut valid64 = true;
+    visit_language_values(value, &mut |value_shape, value_valid32, value_valid64| {
+        valid32 &= value_valid32;
+        valid64 &= value_valid64;
+        shape = shape.zip(value_shape).and_then(|(left, right)| {
+            Some((
+                left.0.checked_add(right.0)?,
+                left.1.checked_add(right.1)?,
+                left.2.max(right.2),
+            ))
+        });
+        Ok(())
+    })
+    .expect("infallible metadata retention");
+    MachineValue::Accounting {
+        shape,
+        valid32,
+        valid64,
+        borrowed: value.uncharged_snapshot(),
+    }
 }
 
 struct Continuation<'program> {
@@ -223,22 +556,47 @@ struct Continuation<'program> {
 }
 
 fn root_inout(frame: &Frame<'_>, continuations: &[Continuation<'_>]) -> Box<[RuntimeValue]> {
-    let mut current = frame.entry_inout.clone();
+    let mut current = (0..frame.entry_inout.len())
+        .map(|ordinal| Some(frame.root_value(ordinal)))
+        .collect::<Vec<_>>();
     for continuation in continuations.iter().rev() {
-        let mut caller = continuation.caller.entry_inout.clone();
-        for (value, ordinal) in current.iter().zip(continuation.entry_inout_ordinals.iter()) {
+        let mut caller = (0..continuation.caller.entry_inout.len())
+            .map(|ordinal| {
+                if continuation.entry_inout_ordinals.contains(&Some(ordinal)) {
+                    None
+                } else {
+                    Some(continuation.caller.root_value(ordinal))
+                }
+            })
+            .collect::<Vec<_>>();
+        for (value, ordinal) in current
+            .iter_mut()
+            .zip(continuation.entry_inout_ordinals.iter())
+        {
             if let Some(ordinal) = ordinal {
-                caller[*ordinal] = value.clone();
+                caller[*ordinal] = value.take();
             }
         }
         current = caller;
     }
-    current.iter().map(|value| value.to_runtime()).collect()
+    current
+        .into_iter()
+        .map(|value| value.expect("root inout supplied"))
+        .collect()
 }
 
 pub struct SsaInterpreter<'program> {
     program: &'program VerifiedProgram,
     input: MachineInput,
+    policy: ReferenceCostPolicy,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct SsaAuditCounters {
+    pub transitions: u64,
+    pub peak_value_elements: usize,
+    pub peak_value_bytes: usize,
+    pub array_copies: u64,
 }
 
 /// Constructed only by an admitted SSA run, never from caller-built observations.
@@ -265,11 +623,16 @@ impl<'program> SsaInterpreter<'program> {
         self,
         budget: &mut anvl_semantic::AdmissionBudget,
     ) -> Result<AdmittedSsaOutput, TypedExecutionError> {
-        let Self { program, input } = self;
+        let Self {
+            program,
+            input,
+            policy,
+        } = self;
         let admitted = Self::new_with_admitted_input(program, input)
             .map_err(TypedExecutionError::BeforeExecution)?;
         let context = program.nominal_context().expect("admitted context");
         admitted
+            .with_cost_policy(policy)
             .run()
             .validate_structure(
                 context,
@@ -292,14 +655,37 @@ impl<'program> SsaInterpreter<'program> {
             .nominal_context()
             .ok_or(anvl_semantic::AdmissionError::ContextMismatch)?;
         input.check_admission(&context, program.entry(), program.target_pointer_width())?;
-        Ok(Self { program, input })
+        Ok(Self {
+            program,
+            input,
+            policy: ReferenceCostPolicy::Legacy,
+        })
     }
 
     pub const fn new(program: &'program VerifiedProgram, input: MachineInput) -> Self {
-        Self { program, input }
+        Self {
+            program,
+            input,
+            policy: ReferenceCostPolicy::Legacy,
+        }
+    }
+
+    pub const fn with_cost_policy(mut self, policy: ReferenceCostPolicy) -> Self {
+        self.policy = policy;
+        self
     }
 
     pub fn run(self) -> SemanticObservation {
+        self.run_with_audit().0
+    }
+
+    pub fn run_with_audit(self) -> (SemanticObservation, SsaAuditCounters) {
+        let mut audit = SsaAuditCounters::default();
+        let observation = self.execute(&mut audit);
+        (observation, audit)
+    }
+
+    fn execute(self, audit: &mut SsaAuditCounters) -> SemanticObservation {
         let entry = self
             .program
             .function(self.program.entry())
@@ -355,9 +741,22 @@ impl<'program> SsaInterpreter<'program> {
                 initial_inout,
             );
         }
+        let plans = self
+            .program
+            .functions()
+            .iter()
+            .map(|function| {
+                (
+                    function.function().subject().clone(),
+                    Rc::new(UsePlan::new(function)),
+                )
+            })
+            .collect::<BTreeMap<_, _>>();
         let mut frame = Frame::new(
             entry,
             self.input.arguments().iter().cloned().map(StoredValue::new),
+            plans[entry.function().subject()].clone(),
+            self.policy,
         );
         let mut continuations = Vec::<Continuation<'program>>::new();
         let mut host_cursor = 0usize;
@@ -369,6 +768,20 @@ impl<'program> SsaInterpreter<'program> {
 
         loop {
             commit_pending_entry_inout(&mut frame);
+            // Historical policies retain the pre-snapshot SSA counters.
+            if self.policy != ReferenceCostPolicy::ElementChargeV2
+                && let Some(instruction) = frame.block().instructions().get(frame.next_instruction)
+                && let Operation::Pure {
+                    operation: PureOperation::ArraySnapshot,
+                    arguments,
+                    ..
+                } = instruction.operation()
+            {
+                let snapshot = frame.stored(arguments[0]).snapshot(self.policy);
+                insert_single(&mut frame, instruction, MachineValue::Language(snapshot));
+                frame.next_instruction += 1;
+                continue;
+            }
             if transitions >= self.input.limits().transitions() {
                 return halted(
                     Some(EvaluationLimit::Transitions),
@@ -390,12 +803,14 @@ impl<'program> SsaInterpreter<'program> {
                     );
                 }
             };
+            audit.transitions = transitions;
             if let Some(limit) = live_value_limit(
                 &frame,
                 &continuations,
                 self.input.limits(),
                 self.program.target_pointer_width(),
                 None,
+                audit,
             ) {
                 return halted(
                     Some(limit),
@@ -423,14 +838,18 @@ impl<'program> SsaInterpreter<'program> {
                     Operation::EndAccess { .. } | Operation::Drop { .. } => {}
                     Operation::CommitEntryInout { ordinal, value } => {
                         let value_id = *value;
-                        let value = frame.stored(value_id).value.clone();
                         let ordinal =
                             usize::try_from(*ordinal).expect("verified entry inout ordinal");
-                        frame.entry_inout[ordinal] = value;
+                        frame.entry_inout[ordinal] = EntryInout::Bound(value_id);
                         frame.entry_inout_ids[ordinal] = value_id;
                     }
-                    Operation::Copy { value } | Operation::Move { value } => {
-                        let value = frame.values[value].clone();
+                    operation @ (Operation::Copy { value } | Operation::Move { value }) => {
+                        let mut value = frame.take(*value);
+                        if matches!(operation, Operation::Copy { .. })
+                            && let MachineValue::Language(stored) = value
+                        {
+                            value = MachineValue::Language(stored.copied());
+                        }
                         insert_single(&mut frame, instruction, value);
                     }
                     Operation::Checked {
@@ -473,12 +892,19 @@ impl<'program> SsaInterpreter<'program> {
                         arguments,
                         ..
                     } => {
-                        let base = frame.stored(arguments[0]).value.as_ref();
                         let index = runtime_index(frame.language(arguments[1]));
                         let result = index
-                            .and_then(|index| base.index(index))
+                            .and_then(|index| {
+                                frame
+                                    .stored(arguments[0])
+                                    .project(ValueProjection::Index(index), frame.policy)
+                            })
                             .ok_or(PanicPayload::Bounds);
-                        let checked = checked_outcome(result, &frame, instruction);
+                        let checked = checked_machine_outcome(
+                            result.map(MachineValue::Language),
+                            &frame,
+                            instruction,
+                        );
                         insert_single(&mut frame, instruction, MachineValue::Checked(checked));
                     }
                     Operation::Checked {
@@ -488,13 +914,122 @@ impl<'program> SsaInterpreter<'program> {
                     } => {
                         let index = runtime_index(frame.language(arguments[1]));
                         let replacement = frame.language(arguments[2]);
-                        let result = frame.stored(arguments[0]).array_update(index, replacement);
+                        let base_id = arguments[0];
+                        let old = index.and_then(|index| frame.stored(base_id).value.index(index));
+                        let reuse = old.is_some() && frame.update_last_use(base_id);
+                        let roots = if reuse {
+                            frame
+                                .entry_inout
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(ordinal, root)| {
+                                    matches!(root, EntryInout::Bound(value) if *value == base_id)
+                                        .then_some(ordinal)
+                                })
+                                .collect::<Vec<_>>()
+                        } else {
+                            Vec::new()
+                        };
+                        let base = if reuse {
+                            match frame.move_value(base_id) {
+                                MachineValue::Language(value) => value,
+                                _ => unreachable!(),
+                            }
+                        } else {
+                            frame.stored(base_id).clone()
+                        };
+                        if Rc::strong_count(&base.value) > 1
+                            && index.is_some_and(|index| match base.value.as_ref() {
+                                StoredData::Bytes(values) => index < values.len(),
+                                StoredData::Value(RuntimeValue::Array(values)) => {
+                                    index < values.len()
+                                }
+                                _ => false,
+                            })
+                        {
+                            audit.array_copies += 1;
+                        }
+                        let result = base.array_update(index, replacement);
                         let checked = checked_machine_outcome(
                             result.map(MachineValue::Language),
                             &frame,
                             instruction,
                         );
                         insert_single(&mut frame, instruction, MachineValue::Checked(checked));
+                        for ordinal in roots {
+                            frame.entry_inout[ordinal] = EntryInout::Pending {
+                                outcome: instruction.results()[0].id(),
+                                path: vec![ValueProjection::Index(index.unwrap())].into(),
+                                old: old.clone().unwrap(),
+                            };
+                        }
+                    }
+                    Operation::Checked {
+                        operation: CheckedOperation::PlaceBounds { path },
+                        arguments,
+                        ..
+                    } => {
+                        let path = resolved_path(&frame, path, &arguments[1..]);
+                        let result = path
+                            .filter(|path| frame.stored(arguments[0]).value.has_path(path))
+                            .map(|_| RuntimeValue::Unit)
+                            .ok_or(PanicPayload::Bounds);
+                        let checked = checked_outcome(result, &frame, instruction);
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
+                    }
+                    Operation::Checked {
+                        operation: CheckedOperation::PlaceUpdate { path },
+                        arguments,
+                        ..
+                    } => {
+                        let path = resolved_path(&frame, path, &arguments[1..arguments.len() - 1]);
+                        let replacement = frame.language(*arguments.last().unwrap());
+                        let base_id = arguments[0];
+                        let old = path
+                            .as_ref()
+                            .and_then(|path| frame.stored(base_id).value.path_value(path));
+                        let reuse = old.is_some() && frame.update_last_use(base_id);
+                        let roots = if reuse {
+                            frame
+                                .entry_inout
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(ordinal, root)| {
+                                    matches!(root, EntryInout::Bound(value) if *value == base_id)
+                                        .then_some(ordinal)
+                                })
+                                .collect::<Vec<_>>()
+                        } else {
+                            Vec::new()
+                        };
+                        let base = if reuse {
+                            match frame.move_value(base_id) {
+                                MachineValue::Language(value) => value,
+                                _ => unreachable!(),
+                            }
+                        } else {
+                            frame.stored(base_id).clone()
+                        };
+                        if old.is_some() && Rc::strong_count(&base.value) > 1 {
+                            audit.array_copies += 1;
+                        }
+                        let result = path
+                            .as_ref()
+                            .ok_or(PanicPayload::Bounds)
+                            .and_then(|path| base.place_update(path, replacement));
+                        let checked = checked_machine_outcome(
+                            result.map(MachineValue::Language),
+                            &frame,
+                            instruction,
+                        );
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
+                        for ordinal in roots {
+                            frame.entry_inout[ordinal] = EntryInout::Pending {
+                                outcome: instruction.results()[0].id(),
+                                path: path.clone().unwrap().into(),
+                                old: old.clone().unwrap(),
+                            };
+                        }
                     }
                     Operation::Checked {
                         operation:
@@ -535,11 +1070,19 @@ impl<'program> SsaInterpreter<'program> {
                         insert_single(&mut frame, instruction, MachineValue::Checked(checked));
                     }
                     Operation::Pure {
+                        operation: PureOperation::ArraySnapshot,
+                        arguments,
+                        ..
+                    } => {
+                        let snapshot = frame.stored(arguments[0]).snapshot(frame.policy);
+                        insert_single(&mut frame, instruction, MachineValue::Language(snapshot));
+                    }
+                    Operation::Pure {
                         operation: PureOperation::ArrayRepeat { length },
                         arguments,
                         ..
                     } => {
-                        let seed = frame.stored(arguments[0]);
+                        let seed = frame.stored(arguments[0]).clone().copied();
                         if let StoredData::Value(value) = seed.value.as_ref()
                             && anvl_runtime::runtime_value_is_affine(value)
                         {
@@ -556,7 +1099,8 @@ impl<'program> SsaInterpreter<'program> {
                             &continuations,
                             self.input.limits(),
                             self.program.target_pointer_width(),
-                            Some((*length, seed)),
+                            Some((*length, &seed)),
+                            audit,
                         ) {
                             return halted(
                                 Some(limit),
@@ -587,6 +1131,17 @@ impl<'program> SsaInterpreter<'program> {
                             instruction,
                             MachineValue::language(RuntimeValue::Array(values.into_boxed_slice())),
                         );
+                    }
+                    Operation::Pure {
+                        operation: PureOperation::ProjectField { field_ordinal },
+                        arguments,
+                        ..
+                    } => {
+                        let value = frame
+                            .stored(arguments[0])
+                            .project(ValueProjection::Field(*field_ordinal), frame.policy)
+                            .expect("verified field projection");
+                        insert_single(&mut frame, instruction, MachineValue::Language(value));
                     }
                     Operation::Pure {
                         operation,
@@ -906,12 +1461,42 @@ impl<'program> SsaInterpreter<'program> {
                                 frame.entry_inout_ids.iter().position(|root| root == value)
                             })
                             .collect();
+                        let mut remaining = BTreeMap::<ValueId, usize>::new();
+                        for value in arguments {
+                            *remaining.entry(*value).or_default() += 1;
+                        }
                         let arguments = arguments
                             .iter()
+                            .zip(argument_modes)
                             // Internal calls preserve immutable storage. Expanding
                             // packed arrays at this boundary needlessly copies them;
                             // each binding still carries its full logical shape.
-                            .map(|value| frame.stored(*value).clone())
+                            .map(|(value, mode)| {
+                                let count = remaining.get_mut(value).unwrap();
+                                *count -= 1;
+                                if *mode == anvl_runtime::ParameterMode::Inout {
+                                    let can_move = *count == 0
+                                        && (frame.update_last_use(*value)
+                                            || frame.last_use(*value));
+                                    for root in &mut frame.entry_inout {
+                                        if matches!(root, EntryInout::Bound(id) if *id == *value) {
+                                            *root = EntryInout::Suspended;
+                                        }
+                                    }
+                                    if can_move {
+                                        match frame.move_value(*value) {
+                                            MachineValue::Language(value) => value,
+                                            _ => unreachable!(),
+                                        }
+                                    } else {
+                                        frame.stored(*value).clone()
+                                    }
+                                } else if *count == 0 {
+                                    frame.take_stored(*value).copied()
+                                } else {
+                                    frame.stored(*value).clone().copied()
+                                }
+                            })
                             .collect::<Box<[_]>>();
                         let results = instruction
                             .results()
@@ -924,8 +1509,25 @@ impl<'program> SsaInterpreter<'program> {
                             checked,
                             entry_inout_ordinals,
                         });
-                        frame = Frame::new(callee, arguments);
+                        frame = Frame::new(
+                            callee,
+                            arguments,
+                            plans[callee.function().subject()].clone(),
+                            self.policy,
+                        );
                     }
+                }
+                if frame.policy == ReferenceCostPolicy::ElementChargeV2
+                    && frame.next_instruction != 0
+                {
+                    let live = &frame.uses.after[frame.block][frame.next_instruction - 1];
+                    frame.values.retain(|id, _| {
+                        live.contains(id)
+                            || frame
+                                .entry_inout
+                                .iter()
+                                .any(|root| matches!(root, EntryInout::Bound(value) if value == id))
+                    });
                 }
                 continue;
             }
@@ -965,12 +1567,12 @@ impl<'program> SsaInterpreter<'program> {
                     ref value => panic!("verified checked switch had invalid value: {value:?}"),
                 },
                 Terminator::Return(result) => {
-                    let value = frame.language(result);
+                    let value = frame.take_stored(result).copied();
                     if let Some(continuation) = continuations.pop() {
                         frame = resume_return(continuation, value, Box::new([]));
                     } else {
                         return finish_complete(
-                            Outcome::Return(value),
+                            Outcome::Return(value.value.to_runtime()),
                             Box::new([]),
                             &self.input,
                             host_cursor,
@@ -981,17 +1583,17 @@ impl<'program> SsaInterpreter<'program> {
                     }
                 }
                 Terminator::ReturnWithInout { result, inout } => {
-                    let value = frame.language(result);
+                    let value = frame.take_stored(result).copied();
                     let inout = inout
                         .iter()
-                        .map(|value| frame.language(*value))
+                        .map(|value| frame.take_stored(*value))
                         .collect::<Box<[_]>>();
                     if let Some(continuation) = continuations.pop() {
                         frame = resume_return(continuation, value, inout);
                     } else {
                         return finish_complete(
-                            Outcome::Return(value),
-                            inout,
+                            Outcome::Return(value.value.to_runtime()),
+                            inout.iter().map(|value| value.value.to_runtime()).collect(),
                             &self.input,
                             host_cursor,
                             allocation_cursor,
@@ -1020,14 +1622,14 @@ impl<'program> SsaInterpreter<'program> {
                     let info = panic_info(&frame, info);
                     let inout = inout
                         .iter()
-                        .map(|value| frame.language(*value))
+                        .map(|value| frame.take_stored(*value))
                         .collect::<Box<[_]>>();
                     if let Some(continuation) = continuations.pop() {
                         frame = resume_panic(continuation, info, inout);
                     } else {
                         return finish_complete(
                             Outcome::Panic(info),
-                            inout,
+                            inout.iter().map(|value| value.value.to_runtime()).collect(),
                             &self.input,
                             host_cursor,
                             allocation_cursor,
@@ -1052,6 +1654,22 @@ impl<'program> SsaInterpreter<'program> {
     }
 }
 
+fn resolved_path(
+    frame: &Frame<'_>,
+    path: &[ProjectionKind],
+    indices: &[ValueId],
+) -> Option<Vec<ValueProjection>> {
+    let mut indices = indices.iter();
+    path.iter()
+        .map(|step| match step {
+            ProjectionKind::Field(ordinal) => Some(ValueProjection::Field(*ordinal)),
+            ProjectionKind::Index => Some(ValueProjection::Index(runtime_index(
+                frame.language(*indices.next()?),
+            )?)),
+        })
+        .collect()
+}
+
 fn commit_pending_entry_inout(frame: &mut Frame<'_>) {
     loop {
         let Some(instruction) = frame.block().instructions().get(frame.next_instruction) else {
@@ -1062,7 +1680,7 @@ fn commit_pending_entry_inout(frame: &mut Frame<'_>) {
         };
         let ordinal = usize::try_from(*ordinal).expect("verified entry inout ordinal");
         let value_id = *value;
-        frame.entry_inout[ordinal] = frame.stored(value_id).value.clone();
+        frame.entry_inout[ordinal] = EntryInout::Bound(value_id);
         frame.entry_inout_ids[ordinal] = value_id;
         frame.next_instruction += 1;
     }
@@ -1078,13 +1696,13 @@ fn insert_single(frame: &mut Frame<'_>, instruction: &super::Instruction, value:
 
 fn resume_return<'program>(
     continuation: Continuation<'program>,
-    result: RuntimeValue,
-    inout: Box<[RuntimeValue]>,
+    result: StoredValue,
+    inout: Box<[StoredValue]>,
 ) -> Frame<'program> {
     let mut frame = continuation.caller;
     if continuation.checked {
-        let values = std::iter::once(MachineValue::language(result))
-            .chain(inout.into_iter().map(MachineValue::language))
+        let values = std::iter::once(MachineValue::Language(result))
+            .chain(inout.into_iter().map(MachineValue::Language))
             .collect();
         frame.values.insert(
             continuation.results[0],
@@ -1096,7 +1714,7 @@ fn resume_return<'program>(
             .iter()
             .zip(std::iter::once(result).chain(inout))
         {
-            frame.values.insert(*id, MachineValue::language(value));
+            frame.values.insert(*id, MachineValue::Language(value));
         }
     }
     frame
@@ -1105,12 +1723,12 @@ fn resume_return<'program>(
 fn resume_panic<'program>(
     continuation: Continuation<'program>,
     info: PanicInfo,
-    inout: Box<[RuntimeValue]>,
+    inout: Box<[StoredValue]>,
 ) -> Frame<'program> {
     assert!(continuation.checked, "verified non-panicking call panicked");
     let mut frame = continuation.caller;
     let values = std::iter::once(MachineValue::Panic(info))
-        .chain(inout.into_iter().map(MachineValue::language))
+        .chain(inout.into_iter().map(MachineValue::Language))
         .collect();
     frame.values.insert(
         continuation.results[0],
@@ -1120,46 +1738,97 @@ fn resume_panic<'program>(
 }
 
 fn enter_edge(frame: &mut Frame<'_>, edge: &Edge) {
+    let target = usize::try_from(edge.target().get()).expect("verified block index");
+    let live = frame.uses.live_in[target].clone();
+    let mut remaining = BTreeMap::<(ValueId, Option<(bool, u32)>), usize>::new();
+    for argument in edge.arguments() {
+        *remaining.entry(edge_key(argument)).or_default() += 1;
+    }
     let arguments = edge
         .arguments()
         .iter()
-        .map(|argument| edge_value(frame, argument))
+        .map(|argument| {
+            let key = edge_key(argument);
+            let count = remaining.get_mut(&key).unwrap();
+            *count -= 1;
+            edge_value(frame, argument, !live.contains(&key.0) && *count == 0)
+        })
         .collect::<Box<[_]>>();
-    let target = usize::try_from(edge.target().get()).expect("verified block index");
+    if frame.policy == ReferenceCostPolicy::ElementChargeV2 {
+        frame.values.retain(|id, _| {
+            live.contains(id)
+                || frame
+                    .entry_inout
+                    .iter()
+                    .any(|root| matches!(root, EntryInout::Bound(value) if value == id))
+        });
+    }
     let parameters = frame.function.function().blocks_ref()[target].parameters();
-    for (parameter, value) in parameters.iter().zip(arguments) {
+    for ((parameter, value), argument) in parameters.iter().zip(arguments).zip(edge.arguments()) {
+        if let EdgeArgument::Value(old) = argument {
+            for (ordinal, root) in frame.entry_inout.iter_mut().enumerate() {
+                if matches!(root, EntryInout::Bound(value) if value == old) {
+                    *root = EntryInout::Bound(parameter.id());
+                    frame.entry_inout_ids[ordinal] = parameter.id();
+                }
+            }
+        }
         frame.values.insert(parameter.id(), value);
     }
     frame.block = target;
     frame.next_instruction = 0;
 }
 
-fn edge_value(frame: &Frame<'_>, argument: &EdgeArgument) -> MachineValue {
+fn edge_key(argument: &EdgeArgument) -> (ValueId, Option<(bool, u32)>) {
     match argument {
+        EdgeArgument::Value(value) => (*value, None),
+        EdgeArgument::CheckedSuccess(value) => (*value, Some((true, 0))),
+        EdgeArgument::CheckedPanic(value) => (*value, Some((false, 0))),
+        EdgeArgument::CheckedSuccessAt { outcome, index } => (*outcome, Some((true, *index))),
+        EdgeArgument::CheckedPanicAt { outcome, index } => (*outcome, Some((false, *index))),
+    }
+}
+
+fn edge_value(frame: &mut Frame<'_>, argument: &EdgeArgument, last: bool) -> MachineValue {
+    match argument {
+        EdgeArgument::Value(value) if last => {
+            let data = frame.values.remove(value).expect("edge last use");
+            if frame.policy != ReferenceCostPolicy::ElementChargeV2 {
+                frame.values.insert(*value, accounting(&data));
+            }
+            data
+        }
         EdgeArgument::Value(value) => frame.values[value].clone(),
-        EdgeArgument::CheckedSuccess(value) => checked_projection(frame, *value, true, 0),
-        EdgeArgument::CheckedPanic(value) => checked_projection(frame, *value, false, 0),
+        EdgeArgument::CheckedSuccess(value) => checked_projection(frame, *value, true, 0, last),
+        EdgeArgument::CheckedPanic(value) => checked_projection(frame, *value, false, 0, last),
         EdgeArgument::CheckedSuccessAt { outcome, index } => {
-            checked_projection(frame, *outcome, true, *index)
+            checked_projection(frame, *outcome, true, *index, last)
         }
         EdgeArgument::CheckedPanicAt { outcome, index } => {
-            checked_projection(frame, *outcome, false, *index)
+            checked_projection(frame, *outcome, false, *index, last)
         }
     }
 }
 
 fn checked_projection(
-    frame: &Frame<'_>,
+    frame: &mut Frame<'_>,
     outcome: ValueId,
     success: bool,
     index: u32,
+    last: bool,
 ) -> MachineValue {
-    let values = match &frame.values[&outcome] {
+    let values = match frame.values.get_mut(&outcome).unwrap() {
         MachineValue::Checked(CheckedValue::Success(values)) if success => values,
         MachineValue::Checked(CheckedValue::Panic(values)) if !success => values,
         value => panic!("verified checked projection was invalid: {value:?}"),
     };
-    values[usize::try_from(index).expect("verified projection index")].clone()
+    let value = &mut values[usize::try_from(index).expect("verified projection index")];
+    if last {
+        let old = accounting(value);
+        std::mem::replace(value, old)
+    } else {
+        value.clone()
+    }
 }
 
 fn panic_info(frame: &Frame<'_>, value: ValueId) -> PanicInfo {
@@ -1226,11 +1895,12 @@ fn live_value_limit(
     limits: anvl_runtime::MachineLimits,
     target: TargetPointerWidth,
     repeat: Option<(u64, &StoredValue)>,
+    audit: &mut SsaAuditCounters,
 ) -> Option<EvaluationLimit> {
     let local_count = continuations
         .iter()
-        .try_fold(frame.values.len(), |count, continuation| {
-            count.checked_add(continuation.caller.values.len())
+        .try_fold(frame.logical_locals(), |count, continuation| {
+            count.checked_add(continuation.caller.logical_locals())
         })
         .and_then(|count| count.checked_add(usize::from(repeat.is_some())));
     let Some(local_count) = local_count else {
@@ -1263,14 +1933,14 @@ fn live_value_limit(
             .iter()
             .flat_map(|continuation| continuation.caller.values.values()),
     ) {
-        let result = visit_language_values(value, &mut |language| {
+        let result = visit_language_values(value, &mut |shape, valid32, valid64| {
             if !(match target {
-                TargetPointerWidth::W32 => language.valid32,
-                TargetPointerWidth::W64 => language.valid64,
+                TargetPointerWidth::W32 => valid32,
+                TargetPointerWidth::W64 => valid64,
             }) {
                 return Err(EvaluationLimit::ValueBytes);
             }
-            let Some(shape) = language.shape else {
+            let Some(shape) = shape else {
                 return Err(EvaluationLimit::CounterOverflow);
             };
             let Some(next_bytes) = bytes.checked_add(shape.0) else {
@@ -1288,6 +1958,8 @@ fn live_value_limit(
             return Some(limit);
         }
     }
+    audit.peak_value_elements = audit.peak_value_elements.max(elements);
+    audit.peak_value_bytes = audit.peak_value_bytes.max(bytes);
     if maximum_depth > limits.value_depth() {
         Some(EvaluationLimit::ValueDepth)
     } else if elements > limits.value_elements() {
@@ -1301,10 +1973,16 @@ fn live_value_limit(
 
 fn visit_language_values(
     value: &MachineValue,
-    visitor: &mut impl FnMut(&StoredValue) -> Result<(), EvaluationLimit>,
+    visitor: &mut impl FnMut(Option<(usize, usize, usize)>, bool, bool) -> Result<(), EvaluationLimit>,
 ) -> Result<(), EvaluationLimit> {
     match value {
-        MachineValue::Language(value) => visitor(value),
+        MachineValue::Language(value) => visitor(value.shape, value.valid32, value.valid64),
+        MachineValue::Accounting {
+            shape,
+            valid32,
+            valid64,
+            ..
+        } => visitor(*shape, *valid32, *valid64),
         MachineValue::Checked(CheckedValue::Success(values))
         | MachineValue::Checked(CheckedValue::Panic(values)) => {
             for value in values {
@@ -1783,6 +2461,7 @@ fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> 
         PureOperation::ArrayRepeat { .. } => {
             unreachable!("repeat preflight precedes operand unpacking")
         }
+        PureOperation::ArraySnapshot => unreachable!("snapshot keeps interpreter storage"),
         PureOperation::ConstructRecord {
             definition,
             field_ordinals,
@@ -2273,15 +2952,15 @@ mod tests {
         }
         assert_eq!(stored.value.index(256), None);
         let snapshot = stored.clone();
-        let changed = stored.array_update(Some(255), byte(7)).unwrap();
+        let changed = stored.clone().array_update(Some(255), byte(7)).unwrap();
         assert_eq!(changed.value.index(255), Some(byte(7)));
         assert_eq!(snapshot.value.index(255), Some(byte(255)));
         assert_eq!(
-            stored.array_update(Some(256), byte(7)).unwrap_err(),
+            stored.clone().array_update(Some(256), byte(7)).unwrap_err(),
             PanicPayload::Bounds
         );
         assert_eq!(
-            stored.array_update(None, byte(7)).unwrap_err(),
+            stored.clone().array_update(None, byte(7)).unwrap_err(),
             PanicPayload::Bounds
         );
         assert_eq!(stored.value.to_runtime(), original);

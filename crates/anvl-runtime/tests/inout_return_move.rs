@@ -66,6 +66,7 @@ fn consuming_entry_preserves_arity_rejection_and_missing_moved_outputs() {
                     &graph,
                     MachineInput::new(arguments, [], [], MachineLimits::generous()).unwrap(),
                 )
+                .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
                 .run();
                 assert!(!result.complete());
                 assert_eq!(result.outcome(), None);
@@ -80,6 +81,7 @@ fn consuming_entry_preserves_arity_rejection_and_missing_moved_outputs() {
                 &graph,
                 MachineInput::new([byte(3), byte(7)], [], [], MachineLimits::generous()).unwrap(),
             )
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
             .run();
             assert!(result.complete());
             assert_eq!(result.invalid(), None);
@@ -189,6 +191,7 @@ fn duplicate_caller_targets_keep_the_last_available_update() {
                 &graph,
                 MachineInput::new([byte(3)], [], [], MachineLimits::generous()).unwrap(),
             )
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
             .run();
 
             assert!(observed.complete(), "{target:?} {moved:?}: {observed:?}");
@@ -314,6 +317,7 @@ fn explicit_callee_return_commits_inout_and_resumes_the_caller() {
             &graph,
             MachineInput::new([byte(3)], [], [], MachineLimits::generous()).unwrap(),
         )
+        .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
         .run();
 
         assert!(observed.complete(), "{target:?}: {observed:?}");
@@ -486,6 +490,7 @@ fn nested_resource_abort_commits_inout_without_ordinary_unwind() {
             )
             .unwrap(),
         )
+        .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
         .run();
 
         assert!(observed.complete(), "{target:?}: {observed:?}");
@@ -678,6 +683,7 @@ fn inout_aggregate_snapshots_preserve_early_values_and_raw_copyback_places() {
                     )
                     .unwrap(),
                 )
+                .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
                 .run();
 
                 assert!(

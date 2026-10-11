@@ -1,0 +1,138 @@
+{
+  "size": "medium",
+  "repeat": 1,
+  "results": [
+    {
+      "build_s": null,
+      "run_s": 0.12067799997748807,
+      "peak_mb": 11.234375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.02675050002289936,
+      "run_s": 16.4943220000132,
+      "peak_mb": 9.3359375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.3133765999809839,
+      "peak_mb": 18.8828125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.027111399977002293,
+      "run_s": 24.523746900027618,
+      "peak_mb": 55.0703125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.20755779999308288,
+      "peak_mb": 11.25390625,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.03078599995933473,
+      "run_s": 35.43674370000372,
+      "peak_mb": 9.52734375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.24658279999857768,
+      "peak_mb": 11.42578125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.03540169994812459,
+      "run_s": 22.546393600001466,
+      "peak_mb": 10.33203125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.16028989996993914,
+      "peak_mb": 13.34765625,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.041342200012877584,
+      "run_s": 32.34435079997638,
+      "peak_mb": 12.23046875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.09754290001001209,
+      "peak_mb": 11.52734375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.039750800002366304,
+      "run_s": 13.091913099982776,
+      "peak_mb": 10.171875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    }
+  ]
+}

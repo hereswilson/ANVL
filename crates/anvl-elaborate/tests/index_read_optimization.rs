@@ -130,6 +130,7 @@ fn indexed_reads_keep_exact_logical_accounting_and_limits() {
                 &compiled.graph,
                 MachineInput::new([], [], [], limits).unwrap(),
             )
+            .with_cost_policy(ReferenceCostPolicy::Legacy)
             .run()
         };
         let baseline = run(MachineLimits::generous());

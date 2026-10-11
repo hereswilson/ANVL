@@ -4,10 +4,10 @@ use std::{env, fs, path::Path, process::ExitCode};
 
 use anvl_elaborate::{CompilationLimits, compile_source_with_admission_and_diagnostics};
 use anvl_runtime::{
-    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode, RuntimeValue,
-    TargetPointerWidth, ValidatedValue,
+    IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode,
+    ReferenceCostPolicy, RuntimeValue, TargetPointerWidth, ValidatedValue,
 };
-use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimit, AdmissionLimits};
 use anvl_ssa::{SsaInterpreter, SsaType};
 use anvl_type::{CanonicalType, PrimitiveType};
 use std::io::Read;
@@ -104,6 +104,12 @@ fn run() -> Result<(), String> {
         &mut diagnostic,
     )
     .map_err(|error| {
+        let hint = match &error {
+            anvl_elaborate::CheckedCompilationError::Link(anvl_ssa::LoweringError::Admission(
+                reason,
+            )) => admission_hint(reason),
+            _ => String::new(),
+        };
         if let Some(issue) = diagnostic {
             let offset = bytes
                 .get(issue.offset..)
@@ -123,7 +129,7 @@ fn run() -> Result<(), String> {
                 issue.message
             )
         } else {
-            format!("source admission failed: {error:?}")
+            format!("source admission failed: {error:?}{hint}")
         }
     })?;
     let graph = compiled.graph;
@@ -191,7 +197,12 @@ fn run() -> Result<(), String> {
                 TargetPointerWidth::W64,
                 &mut budget,
             )
-            .map_err(|error| format!("argument admission failed: {error:?}"))
+            .map_err(|error| {
+                format!(
+                    "argument admission failed: {error:?}{}",
+                    admission_hint(&error)
+                )
+            })
         })
         .collect::<Result<Vec<_>, _>>()?;
     let input = MachineInput::from_typed(
@@ -204,35 +215,72 @@ fn run() -> Result<(), String> {
         TargetPointerWidth::W64,
         &mut budget,
     )
-    .map_err(|error| format!("invalid execution input: {error:?}"))?;
+    .map_err(|error| {
+        let hint = match &error {
+            anvl_runtime::TypedInputError::Admission(reason) => admission_hint(reason),
+            _ => String::new(),
+        };
+        format!("invalid execution input: {error:?}{hint}")
+    })?;
     let direct = Interpreter::new_with_admitted_input(&graph, input.clone())
-        .map_err(|error| format!("reference input admission failed: {error:?}"))?
+        .map_err(|error| {
+            format!(
+                "reference input admission failed: {error:?}{}",
+                admission_hint(&error)
+            )
+        })?
+        .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
         .run()
         .into_semantic_observation();
     let lowered = SsaInterpreter::new_with_admitted_input(&program, input)
-        .map_err(|error| format!("SSA input admission failed: {error:?}"))?
+        .map_err(|error| {
+            format!(
+                "SSA input admission failed: {error:?}{}",
+                admission_hint(&error)
+            )
+        })?
+        .with_cost_policy(ReferenceCostPolicy::ElementChargeV2)
         .run_with_typed_output(&mut budget)
         .map_err(|error| match error {
             anvl_ssa::TypedExecutionError::BeforeExecution(reason) => {
-                format!("SSA input admission failed: {reason:?}")
+                format!(
+                    "SSA input admission failed: {reason:?}{}",
+                    admission_hint(&reason)
+                )
             }
-            anvl_ssa::TypedExecutionError::AfterExecution(failure) => format!(
-                "SSA post-execution output validation failed: {:?}; execution was not retried",
-                failure.reason
-            ),
+            anvl_ssa::TypedExecutionError::AfterExecution(failure) => {
+                output_failure("SSA", &failure.reason)
+            }
         })?
         .into_output();
     // This source-owned reference graph supports structural checking, not a
     // claim of independently authenticated reference execution provenance.
-    let direct = direct.validate_structure(context, program.entry(), TargetPointerWidth::W64, &mut budget)
-        .map_err(|failure| format!("reference post-execution output validation failed: {:?}; execution was not retried", failure.reason))?;
+    let direct = direct
+        .validate_structure(
+            context,
+            program.entry(),
+            TargetPointerWidth::W64,
+            &mut budget,
+        )
+        .map_err(|failure| output_failure("reference", &failure.reason))?;
     let recover = |output| match output {
         anvl_runtime::StructurallyValidatedOutput::Complete(output) => output.into_observation(),
         anvl_runtime::StructurallyValidatedOutput::Stopped(observation) => observation,
     };
     let direct = recover(direct);
     let lowered = recover(lowered);
-    if direct != lowered {
+    let agree = direct == lowered;
+    let stops = [
+        ("reference", direct.limit()),
+        ("checked SSA", lowered.limit()),
+    ]
+    .into_iter()
+    .filter_map(|(engine, limit)| limit.map(|limit| limit_message(engine, limit)))
+    .collect::<Vec<_>>();
+    if !stops.is_empty() {
+        return Err(stops.join("; "));
+    }
+    if !agree {
         return Err("reference and checked SSA execution disagree".into());
     }
     match direct.outcome() {
@@ -246,6 +294,52 @@ fn run() -> Result<(), String> {
         None => return Err("execution did not produce a complete outcome".into()),
     }
     Ok(())
+}
+
+fn admission_hint(reason: &AdmissionError) -> String {
+    match reason {
+        AdmissionError::Limit(AdmissionLimit::CounterOverflow) => {
+            "; admission engine hit CounterOverflow; finite counters cannot be raised".into()
+        }
+        AdmissionError::Limit(limit) => format!(
+            "; admission engine hit {limit:?}; raise --admission-budget NODES,INSTANTIATIONS,DEPTH"
+        ),
+        _ => String::new(),
+    }
+}
+
+fn output_failure(engine: &str, reason: &anvl_runtime::OutputValidationError) -> String {
+    let hint = match reason {
+        anvl_runtime::OutputValidationError::Admission(reason) => admission_hint(reason),
+        _ => String::new(),
+    };
+    format!(
+        "{engine} post-execution output validation failed: {reason:?}; execution was not retried{hint}"
+    )
+}
+
+fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
+    use anvl_runtime::EvaluationLimit as L;
+    let flag = match limit {
+        L::Transitions => "--transitions",
+        L::Frames => "--frames",
+        L::Continuations => "--continuations",
+        L::Locals => "--locals",
+        L::HeapObjects => "--heap-objects",
+        L::ValueBytes => "--value-bytes",
+        L::ValueElements => "--value-elements",
+        L::ValueDepth => "--value-depth",
+        L::TraceEvents => "--trace-events",
+        L::AllocatorRequests => "--allocator-requests",
+        L::HostRequests => "--host-requests",
+        L::ReportFrames => "--report-frames",
+        L::CounterOverflow => {
+            return format!(
+                "{engine} engine hit CounterOverflow; finite counters cannot be raised"
+            );
+        }
+    };
+    format!("{engine} engine hit {limit:?}; raise {flag}")
 }
 
 fn display_value(value: &RuntimeValue) -> Result<String, String> {

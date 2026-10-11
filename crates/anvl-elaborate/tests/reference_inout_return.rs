@@ -35,7 +35,9 @@ fn measure_owned_handoff(target: TargetPointerWidth, length: usize, inout: bool)
         let input = template.clone();
         let base = allocation::reset();
         let start = std::time::Instant::now();
-        let result = Interpreter::new(&compiled.graph, input).run();
+        let result = Interpreter::new(&compiled.graph, input)
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+            .run();
         let nanos = start.elapsed().as_nanos();
         let [requests, peak] = allocation::requests_and_peak(base);
         assert!(result.complete());
@@ -154,7 +156,9 @@ fn recursive_permuted_copyback_preserves_both_callers_on_all_exits() {
             };
             let input =
                 MachineInput::new([array(&[1, 2]), array(&[7, 8])], [], [], limits).unwrap();
-            let result = Interpreter::new(&compiled.graph, input.clone()).run();
+            let result = Interpreter::new(&compiled.graph, input.clone())
+                .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                .run();
             assert_eq!(result.invalid(), None, "{name} {target:?}");
             assert_eq!(
                 result.inout_outputs(),
@@ -254,7 +258,9 @@ fn completed_inout_calls_do_not_clone_discarded_payloads() {
             for measured in [false, true] {
                 let input = input.clone();
                 let base = allocation::reset();
-                let result = Interpreter::new(&compiled.graph, input).run();
+                let result = Interpreter::new(&compiled.graph, input)
+                    .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                    .run();
                 let [bytes, peak] = allocation::requests_and_peak(base);
                 assert!(result.complete());
                 assert_eq!(result.outcome(), Some(&Outcome::Return(byte(0))));
@@ -331,7 +337,9 @@ fn nested_inout_calls_copy_at_mutation_not_each_entry() {
                 for measured in [false, true] {
                     let input = input.clone();
                     let base = allocation::reset();
-                    let result = Interpreter::new(&compiled.graph, input).run();
+                    let result = Interpreter::new(&compiled.graph, input)
+                        .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                        .run();
                     let [bytes, peak] = allocation::requests_and_peak(base);
                     assert!(result.complete());
                     assert_eq!(result.invalid(), None);
