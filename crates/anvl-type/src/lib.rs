@@ -3283,20 +3283,52 @@ struct SourceFunction {
 
 #[derive(Clone, Default)]
 struct SourceEnvironment {
-    values: BTreeMap<Box<str>, CanonicalType>,
-    constant_values: BTreeMap<Box<str>, Arc<ConstValue>>,
-    functions: BTreeMap<Box<str>, SourceFunction>,
+    // Module-level tables are shared between scopes (cloning a scope must not
+    // copy every module item); `values` layers local names over module values.
+    values: ScopedValues,
+    constant_values: Arc<BTreeMap<Box<str>, Arc<ConstValue>>>,
+    functions: Arc<BTreeMap<Box<str>, SourceFunction>>,
     equality_definitions: Box<[EqualityDefinition]>,
     copy_definitions: Arc<[ownership::CopyDefinition]>,
     aliases: Arc<BTreeMap<Box<str>, AliasDefinition>>,
     pattern_definitions: Arc<[pattern::Definition]>,
-    pattern_names: BTreeMap<Box<str>, Box<str>>,
+    pattern_names: Arc<BTreeMap<Box<str>, Box<str>>>,
     return_type: Option<CanonicalType>,
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     binder_descriptors: BTreeMap<Box<str>, CheckedBinderDescriptor>,
     // Block/branch environments share the enclosing loop's checked exit type.
     loop_results: Vec<std::rc::Rc<std::cell::RefCell<Option<CanonicalType>>>>,
+}
+
+/// Value types visible in a scope: locals shadow shared module-level values.
+#[derive(Clone, Default)]
+struct ScopedValues {
+    module: Arc<BTreeMap<Box<str>, CanonicalType>>,
+    local: BTreeMap<Box<str>, CanonicalType>,
+}
+
+impl ScopedValues {
+    fn get(&self, name: &str) -> Option<&CanonicalType> {
+        self.local.get(name).or_else(|| self.module.get(name))
+    }
+
+    fn contains_key(&self, name: &str) -> bool {
+        self.local.contains_key(name) || self.module.contains_key(name)
+    }
+
+    /// Local names first, then module names; a shadowed name appears twice.
+    fn keys(&self) -> impl Iterator<Item = &Box<str>> {
+        self.local.keys().chain(self.module.keys())
+    }
+
+    fn insert(&mut self, name: Box<str>, ty: CanonicalType) {
+        self.local.insert(name, ty);
+    }
+
+    fn insert_module(&mut self, name: Box<str>, ty: CanonicalType) {
+        Arc::make_mut(&mut self.module).insert(name, ty);
+    }
 }
 
 fn syntax_kind(node: &SyntaxNode) -> Option<SyntaxKind> {
@@ -6109,71 +6141,64 @@ pub fn check_modules(
             pointer_width: const_config.pointer_width(),
             ..SourceEnvironment::default()
         };
-        environment.functions.extend(prelude_functions.clone());
+        Arc::make_mut(&mut environment.functions).extend(prelude_functions.clone());
         for nominal in PRELUDE_NOMINAL_TYPES {
-            environment
-                .pattern_names
+            Arc::make_mut(&mut environment.pattern_names)
                 .insert(nominal.symbol.into(), nominal.name.into());
         }
         for symbol in module.symbols() {
             if let Some(function) = functions_by_id.get(symbol.id()) {
-                environment
-                    .functions
+                Arc::make_mut(&mut environment.functions)
                     .insert(symbol.name().into(), function.clone());
                 environment
                     .values
-                    .insert(symbol.name().into(), function.canonical.clone());
+                    .insert_module(symbol.name().into(), function.canonical.clone());
             }
             if let Some(value) = values_by_id.get(symbol.id()) {
                 environment
                     .values
-                    .insert(symbol.name().into(), value.clone());
+                    .insert_module(symbol.name().into(), value.clone());
             }
             if let Some(constant) = constants
                 .iter()
                 .find(|constant| constant.symbol.as_ref() == symbol.id())
             {
-                environment
-                    .constant_values
+                Arc::make_mut(&mut environment.constant_values)
                     .insert(symbol.name().into(), constant.value.clone());
             }
             if matches!(
                 symbol.kind(),
                 DeclarationKind::Struct | DeclarationKind::Enum
             ) {
-                environment
-                    .pattern_names
+                Arc::make_mut(&mut environment.pattern_names)
                     .insert(symbol.id().into(), symbol.name().into());
             }
         }
         for binding in module.bindings() {
             if let Some(function) = functions_by_id.get(binding.target_id()) {
-                environment
-                    .functions
+                Arc::make_mut(&mut environment.functions)
                     .insert(binding.name().into(), function.clone());
                 environment
                     .values
-                    .insert(binding.name().into(), function.canonical.clone());
+                    .insert_module(binding.name().into(), function.canonical.clone());
             }
             if let Some(value) = values_by_id.get(binding.target_id()) {
                 environment
                     .values
-                    .insert(binding.name().into(), value.clone());
+                    .insert_module(binding.name().into(), value.clone());
             }
             if let Some(constant) = constants
                 .iter()
                 .find(|constant| constant.symbol.as_ref() == binding.target_id())
             {
-                environment
-                    .constant_values
+                Arc::make_mut(&mut environment.constant_values)
                     .insert(binding.name().into(), constant.value.clone());
             }
             if pattern_definitions
                 .iter()
                 .any(|definition| definition.symbol.as_ref() == binding.target_id())
             {
-                environment
-                    .pattern_names
+                Arc::make_mut(&mut environment.pattern_names)
                     .insert(binding.target_id().into(), binding.name().into());
             }
         }
