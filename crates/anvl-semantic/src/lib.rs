@@ -2605,10 +2605,27 @@ pub fn materialize_checked_modules(
                 }
                 definition.checked_nominal = Some((arity, shape));
             }
-            for expression in materialized
+            // Expressions and drops inside the declaration, in creation order.
+            let inside = |by_start: &BTreeSet<(usize, usize)>,
+                          expressions: &[MaterializedExpression]| {
+                let mut positions = by_start
+                    .range((span.start, 0)..=(span.end, usize::MAX))
+                    .map(|&(_, position)| position)
+                    .filter(|&position| expressions[position].end <= span.end)
+                    .collect::<Vec<_>>();
+                positions.sort_unstable();
+                positions
+            };
+            let inside_materialized = inside(&materialized_by_start, &materialized);
+            let inside_generated = inside(&generated_by_start, &generated_operations);
+            for expression in inside_materialized
                 .iter()
-                .chain(&generated_operations)
-                .filter(|expression| span.start <= expression.start && expression.end <= span.end)
+                .map(|&position| &materialized[position])
+                .chain(
+                    inside_generated
+                        .iter()
+                        .map(|&position| &generated_operations[position]),
+                )
             {
                 collect_type_dependencies(
                     builder.nodes[expression.index.0].ty(),
@@ -2616,9 +2633,9 @@ pub fn materialize_checked_modules(
                     &mut dependency_budget,
                 )?;
             }
-            let dependencies = materialized
+            let dependencies = inside_materialized
                 .iter()
-                .filter(|expression| span.start <= expression.start && expression.end <= span.end)
+                .map(|&position| &materialized[position])
                 .filter_map(|expression| expression.resolved_symbol.as_deref())
                 .filter(|dependency| known_definitions.contains(*dependency))
                 .collect::<BTreeSet<_>>();
