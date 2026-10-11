@@ -1,0 +1,326 @@
+{
+  "arguments": [
+    "run",
+    "--size",
+    "medium",
+    "--toolchains",
+    "python,anvl-interp",
+    "--baseline",
+    "python",
+    "--repeat",
+    "3"
+  ],
+  "conditions": {
+    "started": "2026-10-10T20:55:34.848771-05:00",
+    "idle_cpu_percent": 3.8,
+    "ac_power": true
+  },
+  "samples": [
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\fib-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12165690000983886,
+      "peak_bytes": 11059200
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\fib-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.10260179999750108,
+      "peak_bytes": 11014144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\fib-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.10212980001233518,
+      "peak_bytes": 11001856
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "check",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\fib-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02787050002370961,
+      "peak_bytes": 7856128
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "run",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\fib-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 1,
+      "seconds": 0.898461300006602,
+      "peak_bytes": 8871936
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\sieve-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.28128639998612925,
+      "peak_bytes": 19013632
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\sieve-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2613241999933962,
+      "peak_bytes": 19054592
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\sieve-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.238693899998907,
+      "peak_bytes": 19001344
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "check",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\sieve-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 0,
+      "seconds": 0.030245100002503023,
+      "peak_bytes": 6217728
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "run",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\sieve-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 1,
+      "seconds": 0.015080499986652285,
+      "peak_bytes": 5885952
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\collatz-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18548260000534356,
+      "peak_bytes": 11026432
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\collatz-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1752202999778092,
+      "peak_bytes": 11022336
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\collatz-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17396479999297298,
+      "peak_bytes": 11051008
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "check",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\collatz-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03186319998349063,
+      "peak_bytes": 3973120
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "run",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\collatz-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 1,
+      "seconds": 0.4970636999933049,
+      "peak_bytes": 9121792
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\matmul-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.19519080000463873,
+      "peak_bytes": 11169792
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\matmul-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17395190001116134,
+      "peak_bytes": 11214848
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\matmul-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17776069999672472,
+      "peak_bytes": 11161600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "check",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\matmul-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03165449999505654,
+      "peak_bytes": 6250496
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "run",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\matmul-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 1,
+      "seconds": 2.6119045999948867,
+      "peak_bytes": 11251712
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\heapsort-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15001340000890195,
+      "peak_bytes": 13201408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\heapsort-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13613659999100491,
+      "peak_bytes": 13254656
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\heapsort-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13438179998775013,
+      "peak_bytes": 13209600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "check",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\heapsort-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 0,
+      "seconds": 0.04362109999055974,
+      "peak_bytes": 7454720
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "run",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\heapsort-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 1,
+      "seconds": 55.306929399986984,
+      "peak_bytes": 14991360
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\particles-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09253609998268075,
+      "peak_bytes": 11296768
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\particles-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08086009998805821,
+      "peak_bytes": 11300864
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\python\\particles-medium\\main.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07106120002572425,
+      "peak_bytes": 11276288
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "check",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\particles-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 0,
+      "seconds": 0.04249050002545118,
+      "peak_bytes": 7573504
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\anvl.exe",
+        "run",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\anvl-interp\\particles-medium\\main.anvl",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "exit_code": 1,
+      "seconds": 2.371478199987905,
+      "peak_bytes": 10731520
+    }
+  ]
+}

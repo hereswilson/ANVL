@@ -1,9 +1,11 @@
 """Run the ANVL basics corpus and compare each program with its expected answer.
 
 Usage (from anywhere):
-    python run.py [path-to-anvl-binary] [--timeout SECONDS]
+    python run.py [path-to-anvl-binary] [--dir programs] [--timeout SECONDS]
 
-The default binary is ../../target/debug/anvl(.exe), built with:
+--dir picks a corpus folder (default: this folder, the feature probes;
+"programs" holds the small real programs). The default binary is
+../../target/debug/anvl(.exe), built with:
     cargo build -p anvl-elaborate --bin anvl
 
 Rules:
@@ -43,17 +45,21 @@ def check(case: dict, stdout: str, combined: str, code: int) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", nargs="?", type=Path, default=default_binary())
+    parser.add_argument("--dir", type=Path, default=HERE, help="corpus folder containing expected.json")
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
     options = parser.parse_args()
     if not options.binary.exists():
         print(f"anvl binary not found: {options.binary}")
         return 2
 
-    cases = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
+    corpus = options.dir if options.dir.is_absolute() else (Path.cwd() / options.dir)
+    if not (corpus / "expected.json").exists():
+        corpus = HERE / options.dir
+    cases = json.loads((corpus / "expected.json").read_text(encoding="utf-8"))
     passed_by_kind: Counter = Counter()
     failures = timeouts = provisional = 0
     for case in cases:
-        command = [str(options.binary), "run", str(HERE / case["file"]),
+        command = [str(options.binary), "run", str(corpus / case["file"]),
                    "--admission-budget", BUDGET, *case["args"]]
         try:
             result = subprocess.run(command, capture_output=True, text=True, timeout=options.timeout)

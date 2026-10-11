@@ -1,0 +1,69 @@
+{
+  "functions": 1000,
+  "results": [
+    {
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.3171268999867607,
+      "rebuild_s": 0.30326590000186116,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "c-release",
+      "lines": 9008,
+      "clean_build_s": 0.40883000000030734,
+      "rebuild_s": 0.39657979999901727,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "rust-dev",
+      "lines": 11006,
+      "clean_build_s": 0.7174533999932464,
+      "rebuild_s": 0.5429630000144243,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "rust-release",
+      "lines": 11006,
+      "clean_build_s": 6.362316600017948,
+      "rebuild_s": 7.196973299985984,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "zig-debug",
+      "lines": 10008,
+      "clean_build_s": 2.410340400005225,
+      "rebuild_s": 2.3063775999762584,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "zig-release-fast",
+      "lines": 10008,
+      "clean_build_s": 12.240861199999927,
+      "rebuild_s": 12.465397699997993,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 0.8906372000055853,
+      "rebuild_s": 0.848311100009596,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "go-release",
+      "lines": 9008,
+      "clean_build_s": 0.8285980999935418,
+      "rebuild_s": 0.8106633000134025,
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

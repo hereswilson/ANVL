@@ -1,0 +1,48 @@
+module main;
+
+// Build a binary search tree of boxed nodes, then consume it to compute the
+// sum of its values and its height.
+enum Tree {
+    Leaf,
+    Node(Box<Tree>, u64, Box<Tree>),
+}
+
+fn insert(take tree: Tree, value: u64) -> Tree !{alloc} {
+    match take tree {
+        Tree::Leaf => Tree::Node(box(Tree::Leaf), value, box(Tree::Leaf)),
+        Tree::Node(left, v, right) => {
+            if value < v {
+                Tree::Node(box(insert(unbox(take left), value)), v, take right)
+            } else {
+                Tree::Node(take left, v, box(insert(unbox(take right), value)))
+            }
+        },
+    }
+}
+
+fn stats(take tree: Tree) -> (u64, u64) !{panic} {
+    match take tree {
+        Tree::Leaf => (0_u64, 0_u64),
+        Tree::Node(left, v, right) => {
+            let l = stats(unbox(take left));
+            let r = stats(unbox(take right));
+            match (l, r) {
+                ((ls, lh), (rs, rh)) => (ls + v + rs, 1_u64 + (if lh > rh { lh } else { rh })),
+            }
+        },
+    }
+}
+
+fn main() -> u64 !{alloc, panic} {
+    var tree = Tree::Leaf;
+    var seed = 7_u64;
+    var i = 0_u32;
+    while i < 50_u32 {
+        seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
+        tree = insert(take tree, seed % 1000_u64);
+        i = i + 1_u32;
+    };
+    match stats(take tree) {
+        (sum, height) => sum * 100_u64 + height,
+    }
+}

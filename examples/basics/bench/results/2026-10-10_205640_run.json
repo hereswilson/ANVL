@@ -1,0 +1,138 @@
+{
+  "size": "medium",
+  "repeat": 3,
+  "results": [
+    {
+      "build_s": null,
+      "run_s": 0.10260179999750108,
+      "peak_mb": 10.546875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.02787050002370961,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: execution did not produce a complete outcome",
+      "kernel": "fib",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.2613241999933962,
+      "peak_mb": 18.171875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.030245100002503023,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: execution did not produce a complete outcome",
+      "kernel": "sieve",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.1752202999778092,
+      "peak_mb": 10.5390625,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.03186319998349063,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: execution did not produce a complete outcome",
+      "kernel": "collatz",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.17776069999672472,
+      "peak_mb": 10.6953125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.03165449999505654,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: reference and checked SSA execution disagree",
+      "kernel": "matmul",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.13613659999100491,
+      "peak_mb": 12.640625,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.04362109999055974,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: execution did not produce a complete outcome",
+      "kernel": "heapsort",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    },
+    {
+      "build_s": null,
+      "run_s": 0.08086009998805821,
+      "peak_mb": 10.77734375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "python",
+      "size": "medium"
+    },
+    {
+      "build_s": 0.04249050002545118,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: reference and checked SSA execution disagree",
+      "kernel": "particles",
+      "toolchain": "anvl-interp",
+      "size": "medium"
+    }
+  ]
+}

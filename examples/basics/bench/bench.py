@@ -1,0 +1,395 @@
+"""ANVL benchmark runner: the same programs in ANVL, C, Rust, Zig, Go and Python.
+
+Two commands:
+
+  python bench.py run      [--size small|medium|full] [--toolchains a,b] [--kernels x,y] [--repeat 5]
+      Builds each kernel with each toolchain, checks the answer, and reports
+      build time, run time (median of --repeat runs), peak memory and binary
+      size, plus each toolchain's speed relative to --baseline (rust-release).
+
+  python bench.py compile  [--functions 1000] [--toolchains a,b]
+      Generates a program of N small functions (about 10 lines each) in each
+      language, times a clean build, then edits one function and times the
+      rebuild. Both builds are run and checked.
+
+Toolchains are defined in bench.json. ANVL commands use {anvl}, found with
+--anvl or in this checkout's target/{release,debug}/anvl(.exe).
+Results are also written to bench/results/ as JSON so runs can be compared.
+
+Peak memory: read from /proc on Linux; on Windows it needs `pip install psutil`;
+not reported on macOS.
+"""
+import argparse
+import json
+import math
+import os
+import shutil
+import statistics
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+EXE = ".exe" if os.name == "nt" else ""
+EXTENSIONS = {"anvl": ".anvl", "rs": ".rs", "go": ".go", "c": ".c", "zig": ".zig", "py": ".py"}
+COMMENT = {"py": "#"}  # every other language uses //
+COMPILERS = {"rs": "rustc", "go": "go", "c": "clang", "zig": "zig"}
+
+
+# ---------------------------------------------------------------- utilities
+
+def find_anvl(explicit):
+    if explicit:
+        return Path(explicit)
+    for profile in ("release", "debug"):
+        candidate = HERE.parents[2] / "target" / profile / f"anvl{EXE}"
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def stamp_line(language, stamp):
+    return f"{COMMENT.get(language, '//')} build {stamp}\n"
+
+
+def instantiate(template, params, stamp, language):
+    text = template
+    for key, value in params.items():
+        text = text.replace("{{" + key + "}}", str(value))
+    # A unique comment forces a real rebuild (Go and Zig otherwise reuse their caches).
+    return stamp_line(language, stamp) + text
+
+
+def fill(command, **values):
+    return [part.format(**values) for part in command]
+
+
+def measure(command, timeout):
+    """Run a command; return (exit code, stdout, stderr, seconds, peak bytes or None)."""
+    try:
+        return _measure(command, timeout)
+    except OSError as error:
+        return (-1, "", f"could not start {command[0]}: {error}", 0.0, None)
+
+
+def _peak_reader(pid, command):
+    """Return a function reading the process's peak memory so far, or None if unsupported."""
+    if sys.platform.startswith("linux"):
+        status, cmdline = f"/proc/{pid}/status", f"/proc/{pid}/cmdline"
+        expected = list(command)
+
+        def read():
+            # Until exec finishes, the child is still a copy of this Python process;
+            # only count readings once its command line is the one we launched.
+            if open(cmdline, "rb").read().decode(errors="replace").split("\0")[:len(expected)] != expected:
+                return None
+            for line in open(status):
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1]) * 1024
+            return None
+        return read
+    if os.name == "nt":
+        try:
+            import psutil
+            process = psutil.Process(pid)
+            return lambda: process.memory_info().peak_wset
+        except Exception:
+            return None
+    return None
+
+
+def _measure(command, timeout):
+    start = time.perf_counter()
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    streams = {}
+    threads = [threading.Thread(target=lambda name=name: streams.__setitem__(name, getattr(process, name).read()))
+               for name in ("stdout", "stderr")]
+    read_peak, peak, done = _peak_reader(process.pid, command), [0], threading.Event()
+
+    def watch():
+        while not done.is_set():
+            try:
+                value = read_peak()
+                if value:
+                    peak[0] = max(peak[0], value)
+            except Exception:
+                pass
+            done.wait(0.001)
+
+    if read_peak:
+        threads.append(threading.Thread(target=watch))
+    for thread in threads:
+        thread.start()
+    # A blocking wait gives exact timing (wait(timeout=...) polls in up to 50 ms steps).
+    timed_out = threading.Event()
+
+    def stop():
+        timed_out.set()
+        process.kill()
+
+    timer = threading.Timer(timeout, stop)
+    timer.start()
+    process.wait()
+    elapsed = time.perf_counter() - start
+    timer.cancel()
+    if timed_out.is_set():
+        done.set()
+        for thread in threads:
+            thread.join()
+        return (-9, "", f"timed out after {timeout:g}s", elapsed, None)
+    done.set()
+    for thread in threads:
+        thread.join()
+    return (process.returncode, streams["stdout"].decode(errors="replace"),
+            streams["stderr"].decode(errors="replace"), elapsed, peak[0] or None)
+
+
+def first_line(text):
+    lines = text.strip().splitlines()
+    return lines[0][:100] if lines else ""
+
+
+def build_and_check(toolchain, name, source_text, work, anvl, timeout, repeat, expected):
+    """Write the source, build it, run it `repeat` times and check the answer."""
+    work.mkdir(parents=True, exist_ok=True)
+    src = work / f"main{EXTENSIONS[toolchain['language']]}"
+    out = work / f"main{EXE}"
+    src.write_text(source_text, encoding="utf-8")
+    values = {"src": str(src), "out": str(out), "work": str(work), "anvl": str(anvl) if anvl else "anvl",
+              "python": sys.executable}
+    row = {"build_s": None, "run_s": None, "peak_mb": None, "binary_kb": None, "ok": False, "detail": ""}
+    if toolchain["build"]:
+        code, stdout, stderr, seconds, _ = measure(fill(toolchain["build"], **values), timeout)
+        row["build_s"] = seconds
+        if code != 0:
+            row["detail"] = "build failed: " + first_line(stderr or stdout)
+            return row
+        if out.exists():
+            row["binary_kb"] = out.stat().st_size / 1024
+    times, peaks = [], []
+    for _ in range(repeat):
+        code, stdout, stderr, seconds, peak = measure(fill(toolchain["run"], **values), timeout)
+        if code != 0:
+            row["detail"] = f"run failed (exit {code}): " + first_line(stderr or stdout)
+            return row
+        if stdout.strip() != expected:
+            row["detail"] = f"wrong answer: got {first_line(stdout)!r}, expected {expected!r}"
+            return row
+        times.append(seconds)
+        if peak:
+            peaks.append(peak)
+    row["run_s"] = statistics.median(times)
+    row["peak_mb"] = max(peaks) / 1048576 if peaks else None
+    row["ok"] = True
+    return row
+
+
+def fmt(value, digits=3):
+    return "-" if value is None else f"{value:.{digits}f}"
+
+
+def available(toolchain_names, toolchains, anvl):
+    usable = []
+    for name in toolchain_names:
+        toolchain = toolchains.get(name)
+        if toolchain is None:
+            print(f"skip {name}: not defined in bench.json")
+        elif toolchain["language"] == "anvl" and toolchain["build"] is None and name != "anvl-interp":
+            print(f"skip {name}: no build command yet (see bench.json)")
+        elif toolchain["language"] == "anvl" and anvl is None:
+            print(f"skip {name}: anvl binary not found (use --anvl)")
+        elif toolchain["language"] in COMPILERS and shutil.which(COMPILERS[toolchain["language"]]) is None:
+            print(f"skip {name}: {COMPILERS[toolchain['language']]} not on PATH")
+        else:
+            usable.append(name)
+    return usable
+
+
+def save(kind, payload):
+    folder = HERE / "results"
+    folder.mkdir(exist_ok=True)
+    path = folder / f"{datetime.now().strftime('%Y-%m-%d_%H%M%S')}_{kind}.json"
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"\nresults saved to {path}")
+
+
+# ---------------------------------------------------------------- run
+
+def command_run(options, config, anvl):
+    toolchains = config["toolchains"]
+    names = available(options.toolchains.split(","), toolchains, anvl)
+    kernels = [k for k in config["kernels"] if not options.kernels or k["name"] in options.kernels.split(",")]
+    stamp = time.time_ns()
+    results = []
+    header = f"{'kernel':<10} {'toolchain':<21} {'build s':>8} {'run s':>9} {'peak MB':>8} {'bin KB':>8}  result"
+    print(header)
+    print("-" * len(header))
+    for kernel in kernels:
+        params = kernel["sizes"][options.size]
+        expected = kernel["expected"][options.size]
+        for name in names:
+            toolchain = toolchains[name]
+            template = (HERE / "kernels" / kernel["name"] / f"{kernel['name']}{EXTENSIONS[toolchain['language']]}").read_text(encoding="utf-8")
+            work = options.work / name / f"{kernel['name']}-{options.size}"
+            row = build_and_check(toolchain, kernel["name"], instantiate(template, params, stamp, toolchain["language"]), work,
+                                  anvl, options.timeout, options.repeat, expected)
+            row.update(kernel=kernel["name"], toolchain=name, size=options.size)
+            results.append(row)
+            print(f"{kernel['name']:<10} {name:<21} {fmt(row['build_s'], 2):>8} {fmt(row['run_s'], 4):>9} "
+                  f"{fmt(row['peak_mb'], 1):>8} {fmt(row['binary_kb'], 0):>8}  {'ok' if row['ok'] else row['detail']}")
+    # speed relative to the baseline toolchain (geometric mean over kernels both completed)
+    baseline = {r["kernel"]: r["run_s"] for r in results if r["toolchain"] == options.baseline and r["ok"]}
+    if baseline:
+        print(f"\nrun time relative to {options.baseline} (geometric mean; lower is faster):")
+        for name in names:
+            ratios = [r["run_s"] / baseline[r["kernel"]] for r in results
+                      if r["toolchain"] == name and r["ok"] and r["kernel"] in baseline and baseline[r["kernel"]] > 0]
+            if ratios:
+                mean = math.exp(sum(math.log(x) for x in ratios) / len(ratios))
+                print(f"  {name:<21} {mean:6.2f}x  over {len(ratios)} kernel(s), worst {max(ratios):.2f}x")
+    save("run", {"size": options.size, "repeat": options.repeat, "results": results})
+
+
+# ---------------------------------------------------------------- compile
+
+MODULUS = 1000003
+
+
+def function_value(i, multiplier):
+    acc = i
+    for _ in range(3):
+        acc = (acc * multiplier + i) % MODULUS
+    return acc
+
+
+def generate(language, count, edited):
+    """A program with `count` small functions; function `edited` uses a different constant."""
+    lines = []
+    if language == "anvl":
+        lines.append("module main;\n")
+        for i in range(count):
+            m = 37 if i == edited else 31
+            lines += [f"fn f{i}(x: u64) -> u64 !{{panic}} {{", "    var acc = x;", "    var j = 0_u64;",
+                      "    while j < 3_u64 {", f"        acc = (acc * {m}_u64 + {i}_u64) % {MODULUS}_u64;",
+                      "        j = j + 1_u64;", "    };", "    acc", "}", ""]
+        lines += ["fn main() -> u64 !{panic} {", "    var total = 0_u64;"]
+        lines += [f"    total = total + f{i}({i}_u64);" for i in range(count)]
+        lines += ["    total", "}"]
+    elif language == "rs":
+        lines.append("use std::hint::black_box;\n")
+        for i in range(count):
+            m = 37 if i == edited else 31
+            lines += [f"fn f{i}(x: u64) -> u64 {{", "    let mut acc = x;", "    let mut j = 0;", "    while j < 3 {",
+                      f"        acc = (acc * {m} + {i}) % {MODULUS};", "        j += 1;", "    }", "    acc", "}", ""]
+        lines += ["fn main() {", "    let mut total: u64 = 0;"]
+        lines += [f"    total += f{i}(black_box({i}));" for i in range(count)]
+        lines += ['    println!("{}", total);', "}"]
+    elif language == "c":
+        lines.append("#include <stdint.h>\n#include <stdio.h>\n")
+        for i in range(count):
+            m = 37 if i == edited else 31
+            lines += [f"static uint64_t f{i}(uint64_t x) {{", "    uint64_t acc = x;", "    for (int j = 0; j < 3; j++) {",
+                      f"        acc = (acc * {m} + {i}) % {MODULUS};", "    }", "    return acc;", "}", ""]
+        lines += ["int main(void) {", "    uint64_t total = 0;"]
+        lines += [f"    total += f{i}({i});" for i in range(count)]
+        lines += ['    printf("%llu\\n", (unsigned long long)total);', "    return 0;", "}"]
+    elif language == "zig":
+        lines.append("const std = @import(\"std\");\n")
+        for i in range(count):
+            m = 37 if i == edited else 31
+            lines += [f"fn func{i}(x: u64) u64 {{", "    var acc = x;", "    var j: u32 = 0;", "    while (j < 3) : (j += 1) {",
+                      f"        acc = (acc * {m} + {i}) % {MODULUS};", "    }", "    return acc;", "}", ""]
+        lines += ["pub fn main(init: std.process.Init) !void {", "    var total: u64 = 0;"]
+        lines += [f"    total += func{i}({i});" for i in range(count)]
+        lines += ["    var buffer: [32]u8 = undefined;",
+                  "    const text = try std.fmt.bufPrint(&buffer, \"{d}\\n\", .{total});",
+                  "    try std.Io.File.stdout().writeStreamingAll(init.io, text);", "}"]
+    elif language == "py":
+        for i in range(count):
+            m = 37 if i == edited else 31
+            lines += [f"def f{i}(x):", "    acc = x", "    for _ in range(3):",
+                      f"        acc = (acc * {m} + {i}) % {MODULUS}", "    return acc", ""]
+        lines += ["total = 0"] + [f"total += f{i}({i})" for i in range(count)] + ["print(total)"]
+    else:
+        lines.append("package main\n\nimport \"fmt\"\n")
+        for i in range(count):
+            m = 37 if i == edited else 31
+            lines += [f"func f{i}(x uint64) uint64 {{", "\tacc := x", "\tfor j := 0; j < 3; j++ {",
+                      f"\t\tacc = (acc*{m} + {i}) % {MODULUS}", "\t}", "\treturn acc", "}", ""]
+        lines += ["func main() {", "\tvar total uint64"]
+        lines += [f"\ttotal += f{i}({i})" for i in range(count)]
+        lines += ["\tfmt.Println(total)", "}"]
+    return "\n".join(lines) + "\n"
+
+
+def command_compile(options, config, anvl):
+    toolchains = config["toolchains"]
+    names = available(options.toolchains.split(","), toolchains, anvl)
+    count = options.functions
+    edited = count // 2
+    before = str(sum(function_value(i, 31) for i in range(count)))
+    after = str(sum(function_value(i, 37 if i == edited else 31) for i in range(count)))
+    stamp = time.time_ns()
+    results = []
+    header = f"{'toolchain':<21} {'lines':>7} {'clean build s':>14} {'lines/s':>9} {'rebuild s':>10}  result"
+    print(f"{count} functions; the rebuild changes one constant in f{edited}\n")
+    print(header)
+    print("-" * len(header))
+    for name in names:
+        toolchain = toolchains[name]
+        language = toolchain["language"]
+        work = options.work / name / f"compile-{count}"
+        if work.exists():
+            shutil.rmtree(work)  # clean build: no incremental state left over
+        first = generate(language, count, edited=-1)
+        clean = build_and_check(toolchain, "compile", stamp_line(language, stamp) + first, work, anvl,
+                                options.timeout, 1, before)
+        built = clean["build_s"] is not None and not clean["detail"].startswith("build failed")
+        row = {"toolchain": name, "lines": first.count("\n"), "clean_build_s": clean["build_s"] if built else None,
+               "rebuild_s": None, "ok": clean["ok"], "detail": clean["detail"]}
+        if clean["ok"]:
+            # same stamp: only the edited function differs, so incremental state can be reused
+            rebuild = build_and_check(toolchain, "compile", stamp_line(language, stamp) + generate(language, count, edited),
+                                      work, anvl, options.timeout, 1, after)
+            row.update(rebuild_s=rebuild["build_s"], ok=rebuild["ok"], detail=rebuild["detail"])
+        results.append(row)
+        rate = row["lines"] / row["clean_build_s"] if row["clean_build_s"] else None
+        print(f"{name:<21} {row['lines']:>7} {fmt(row['clean_build_s'], 2):>14} {fmt(rate, 0):>9} "
+              f"{fmt(row['rebuild_s'], 2):>10}  {'ok' if row['ok'] else row['detail']}")
+    save("compile", {"functions": count, "results": results})
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--anvl", help="path to the anvl binary")
+    parser.add_argument("--timeout", type=float, default=600.0, help="seconds per build or run")
+    parser.add_argument("--work", type=Path, default=HERE / "work", help="folder for generated sources and binaries")
+    sub = parser.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("run", help="runtime benchmarks")
+    run.add_argument("--size", choices=["small", "medium", "full"], default="full",
+                     help="small: smoke test; medium: interpreters vs CPython; full: compiled languages")
+    run.add_argument("--toolchains", default="c-release,c-release-checked,rust-release,rust-release-checked,"
+                                             "zig-release-fast,zig-release-safe,go-release,anvl-release")
+    run.add_argument("--kernels", default="")
+    run.add_argument("--repeat", type=int, default=5)
+    run.add_argument("--baseline", default="rust-release")
+    compile_ = sub.add_parser("compile", help="build-time benchmark")
+    compile_.add_argument("--functions", type=int, default=1000)
+    compile_.add_argument("--toolchains", default="c-dev,c-release,rust-dev,rust-release,zig-debug,zig-release-fast,"
+                                                 "go-dev,go-release,anvl-dev,anvl-release")
+    options = parser.parse_args()
+    config = json.loads((HERE / "bench.json").read_text(encoding="utf-8"))
+    anvl = find_anvl(options.anvl)
+    if options.command == "run":
+        command_run(options, config, anvl)
+    else:
+        command_compile(options, config, anvl)
+
+
+if __name__ == "__main__":
+    main()

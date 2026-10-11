@@ -1,0 +1,399 @@
+{
+  "notes": [
+    "Each kernel exists in ANVL, C, Rust, Zig, Go and Python with the same algorithm and data layout: no parallelism, no unsafe tricks, no SIMD intrinsics.",
+    "Sources are templates: {{N}}-style placeholders are filled in from the chosen size.",
+    "No kernel overflows, so ANVL's always-checked arithmetic and Rust's unchecked release arithmetic produce the same answers.",
+    "Rust inputs pass through std::hint::black_box so the optimizer cannot precompute the answer; ANVL's native compiler must not either (pass N as a program argument once ANVL supports that).",
+    "Sizes: small is a smoke test; medium is for interpreters (ANVL's and CPython), taking CPython roughly 0.1-1 s; full is for compiled code and takes CPython minutes.",
+    "The Zig versions were written for Zig 0.15 (with a 0.14 fallback for stdout) and have not been compiled yet; check them on first use."
+  ],
+  "kernels": [
+    {
+      "name": "fib",
+      "measures": "function-call overhead",
+      "anvl_needs": [],
+      "sizes": {
+        "small": {
+          "N": 20
+        },
+        "medium": {
+          "N": 30
+        },
+        "full": {
+          "N": 40
+        }
+      },
+      "expected": {
+        "small": "6765",
+        "medium": "832040",
+        "full": "102334155"
+      }
+    },
+    {
+      "name": "sieve",
+      "measures": "large array writes and branches",
+      "anvl_needs": [
+        "unary !",
+        "arrays updated in place",
+        "large arrays"
+      ],
+      "sizes": {
+        "small": {
+          "N": 1000
+        },
+        "medium": {
+          "N": 1000000
+        },
+        "full": {
+          "N": 50000000
+        }
+      },
+      "expected": {
+        "small": "168",
+        "medium": "78498",
+        "full": "3001134"
+      }
+    },
+    {
+      "name": "collatz",
+      "measures": "tight integer loops and calls",
+      "anvl_needs": [
+        "no fixed interpreter step cap"
+      ],
+      "sizes": {
+        "small": {
+          "N": 1000
+        },
+        "medium": {
+          "N": 30000
+        },
+        "full": {
+          "N": 1000000
+        }
+      },
+      "expected": {
+        "small": "871",
+        "medium": "26623",
+        "full": "837799"
+      }
+    },
+    {
+      "name": "matmul",
+      "measures": "nested loops over flat arrays",
+      "anvl_needs": [
+        "arrays updated in place"
+      ],
+      "sizes": {
+        "small": {
+          "N": 12,
+          "NN": 144
+        },
+        "medium": {
+          "N": 100,
+          "NN": 10000
+        },
+        "full": {
+          "N": 600,
+          "NN": 360000
+        }
+      },
+      "expected": {
+        "small": "32272",
+        "medium": "20049332",
+        "full": "4329635588"
+      }
+    },
+    {
+      "name": "heapsort",
+      "measures": "inout array access, swaps, loop/break",
+      "anvl_needs": [
+        "loop/break",
+        "early return",
+        "inout arrays"
+      ],
+      "sizes": {
+        "small": {
+          "N": 500
+        },
+        "medium": {
+          "N": 50000
+        },
+        "full": {
+          "N": 2000000
+        }
+      },
+      "expected": {
+        "small": "183814216638065",
+        "medium": "27079759961792806",
+        "full": "1075380295998932447"
+      }
+    },
+    {
+      "name": "particles",
+      "measures": "records in arrays, signed arithmetic",
+      "anvl_needs": [
+        "signed integers",
+        "unary -",
+        "field assignment",
+        "record array repetition"
+      ],
+      "sizes": {
+        "small": {
+          "P": 10,
+          "S": 100
+        },
+        "medium": {
+          "P": 1000,
+          "S": 300
+        },
+        "full": {
+          "P": 10000,
+          "S": 10000
+        }
+      },
+      "expected": {
+        "small": "142782",
+        "medium": "19930944",
+        "full": "199404978"
+      },
+      "expected_note": "Full answer agreed by the Rust and Go versions; the Python reference was checked against them at S=1000 (199589764), since 100M updates are slow in Python."
+    }
+  ],
+  "deferred_kernels": [
+    {
+      "name": "nbody",
+      "waits_for": "f64 arithmetic and float output"
+    },
+    {
+      "name": "text_scan",
+      "waits_for": "text building and file input"
+    },
+    {
+      "name": "hash_count",
+      "waits_for": "maps"
+    },
+    {
+      "name": "binary_trees",
+      "waits_for": "Box allocation at scale (measures the allocator)"
+    }
+  ],
+  "toolchains": {
+    "c-release": {
+      "language": "c",
+      "build": [
+        "clang",
+        "-O3",
+        "-o",
+        "{out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "c-release-checked": {
+      "language": "c",
+      "note": "clang with integer-overflow traps: the like-for-like comparison for ANVL's checked arithmetic.",
+      "build": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "{out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "c-dev": {
+      "language": "c",
+      "build": [
+        "clang",
+        "-O0",
+        "-g",
+        "-o",
+        "{out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "rust-release": {
+      "language": "rs",
+      "build": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "{src}",
+        "-o",
+        "{out}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "rust-release-checked": {
+      "language": "rs",
+      "note": "Rust release with overflow checks on: the like-for-like comparison for ANVL's checked arithmetic.",
+      "build": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "{src}",
+        "-o",
+        "{out}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "rust-dev": {
+      "language": "rs",
+      "build": [
+        "rustc",
+        "-C",
+        "opt-level=0",
+        "-C",
+        "debuginfo=2",
+        "-C",
+        "incremental={work}/rust-incremental",
+        "{src}",
+        "-o",
+        "{out}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "zig-release-fast": {
+      "language": "zig",
+      "note": "Checks off (overflow is undefined behavior).",
+      "build": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "{work}/zig-cache",
+        "-femit-bin={out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "zig-release-safe": {
+      "language": "zig",
+      "note": "Checks kept: closest existing match to ANVL's proposed release mode.",
+      "build": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "{work}/zig-cache",
+        "-femit-bin={out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "zig-debug": {
+      "language": "zig",
+      "note": "Uses Zig's own fast backend where the platform supports it: the model for ANVL's dev mode.",
+      "build": [
+        "zig",
+        "build-exe",
+        "-O",
+        "Debug",
+        "--cache-dir",
+        "{work}/zig-cache",
+        "-femit-bin={out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "go-release": {
+      "language": "go",
+      "build": [
+        "go",
+        "build",
+        "-o",
+        "{out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "go-dev": {
+      "language": "go",
+      "build": [
+        "go",
+        "build",
+        "-gcflags=all=-N -l",
+        "-o",
+        "{out}",
+        "{src}"
+      ],
+      "run": [
+        "{out}"
+      ]
+    },
+    "python": {
+      "language": "py",
+      "note": "CPython; use --size medium. The yardstick for ANVL's interpreters.",
+      "build": null,
+      "run": [
+        "{python}",
+        "{src}"
+      ]
+    },
+    "anvl-interp": {
+      "language": "anvl",
+      "note": "Today's interpreters. 'build' is `anvl check` (parse, type-check, lower), the closest thing to compile time that exists today.",
+      "build": [
+        "{anvl}",
+        "check",
+        "{src}",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ],
+      "run": [
+        "{anvl}",
+        "run",
+        "{src}",
+        "--admission-budget",
+        "100000000,10000000,1024"
+      ]
+    },
+    "anvl-dev": {
+      "language": "anvl",
+      "note": "Fill in once the dev backend exists, e.g. [\"{anvl}\", \"build\", \"{src}\", \"-o\", \"{out}\"].",
+      "build": null,
+      "run": [
+        "{out}"
+      ]
+    },
+    "anvl-release": {
+      "language": "anvl",
+      "note": "Fill in once the LLVM release backend exists, e.g. [\"{anvl}\", \"build\", \"--release\", \"{src}\", \"-o\", \"{out}\"].",
+      "build": null,
+      "run": [
+        "{out}"
+      ]
+    }
+  }
+}

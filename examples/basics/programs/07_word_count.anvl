@@ -1,0 +1,36 @@
+module main;
+
+// Count words and the longest word in a text value.
+fn is_space(c: char) -> bool {
+    c == ' ' || c == '\t' || c == '\n'
+}
+
+fn main() -> u64 !{panic} {
+    let s = "the quick  brown fox\tjumps over the lazy dog ";
+    var i = 0_usize;
+    var words = 0_u64;
+    var current = 0_u64;
+    var longest = 0_u64;
+    loop {
+        match text::scalar_at(s, i) {
+            Option::Some(c) => {
+                if is_space(c) {
+                    if current > 0_u64 {
+                        words = words + 1_u64;
+                        if current > longest { longest = current; };
+                        current = 0_u64;
+                    };
+                } else {
+                    current = current + 1_u64;
+                };
+            },
+            Option::None => { break; },
+        };
+        i = i + 1_usize;
+    };
+    if current > 0_u64 {
+        words = words + 1_u64;
+        if current > longest { longest = current; };
+    };
+    words * 100_u64 + longest
+}

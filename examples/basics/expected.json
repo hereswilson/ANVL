@@ -8,7 +8,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "02_recursion_fib.anvl",
@@ -19,7 +20,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "03_array_max.anvl",
@@ -30,7 +32,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "04_array_param.anvl",
@@ -41,7 +44,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "05_overflow_panics.anvl",
@@ -52,7 +56,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "06_type_error_rejected.anvl",
@@ -63,7 +68,8 @@
     },
     "provisional": false,
     "note": "Should be rejected; the goal is a readable message, not a debug dump.",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "07_record_u32.anvl",
@@ -74,7 +80,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "08_nested_struct.anvl",
@@ -85,7 +92,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "09_inout_param.anvl",
@@ -96,7 +104,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "10_text_equality.anvl",
@@ -107,7 +116,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "11_text_return.anvl",
@@ -118,7 +128,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "12_u64_max.anvl",
@@ -129,7 +140,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "pass"
+    "observed_2026_10_10": "pass",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "13_signed_local.anvl",
@@ -140,7 +152,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: MissingFact(unsigned_literal)"
+    "observed_2026_10_10": "fail: MissingFact(unsigned_literal)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "14_signed_param.anvl",
@@ -151,7 +164,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "15_record_i32.anvl",
@@ -162,7 +176,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "16_u16_value.anvl",
@@ -173,7 +188,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "17_float_mul.anvl",
@@ -184,7 +200,8 @@
     },
     "provisional": true,
     "note": "Provisional: float display format is unsettled; the expected text '3' is a guess.",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "18_char_equality.anvl",
@@ -195,7 +212,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(char_literal)"
+    "observed_2026_10_10": "fail: Unsupported(char_literal)",
+    "observed_at_7056dd8": "fail: 4:13 CLI0001: char literal is not yet supported by source execution."
   },
   {
     "file": "19_tuple_match.anvl",
@@ -206,7 +224,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(tuple)"
+    "observed_2026_10_10": "fail: Unsupported(tuple)",
+    "observed_at_7056dd8": "fail: 4:13 CLI0001: tuple is not yet supported by source execution."
   },
   {
     "file": "20_tuple_return.anvl",
@@ -217,7 +236,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "21_enum_tuple_variant.anvl",
@@ -228,7 +248,8 @@
     },
     "provisional": false,
     "note": "Today: N2001 on the constructor Shape::Square.",
-    "observed_2026_10_10": "fail: N2001"
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
   },
   {
     "file": "22_enum_unit_variant.anvl",
@@ -239,7 +260,8 @@
     },
     "provisional": false,
     "note": "Today: N2001 on Item::None in a function body (resolves inside a const).",
-    "observed_2026_10_10": "fail: N2001"
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
   },
   {
     "file": "23_option_local.anvl",
@@ -250,7 +272,8 @@
     },
     "provisional": false,
     "note": "Uses the guide's qualified spelling. Today: N2001 on Option::Some.",
-    "observed_2026_10_10": "fail: N2001"
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 4:13 CLI0001: call result type is not yet supported by source execution."
   },
   {
     "file": "24_option_return.anvl",
@@ -261,7 +284,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: N2001"
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "25_result_match.anvl",
@@ -272,7 +296,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: N2001"
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "26_result_try.anvl",
@@ -283,7 +308,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: N2001"
+    "observed_2026_10_10": "fail: N2001",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "27_generic_fn.anvl",
@@ -294,7 +320,8 @@
     },
     "provisional": false,
     "note": "Unused affine `b` may need explicit handling per the ownership rules.",
-    "observed_2026_10_10": "fail: Unsupported(generic_or_contract)"
+    "observed_2026_10_10": "fail: Unsupported(generic_or_contract)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: generic or contract is not yet supported by source execution."
   },
   {
     "file": "28_contract_requires.anvl",
@@ -305,7 +332,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(generic_or_contract)"
+    "observed_2026_10_10": "fail: Unsupported(generic_or_contract)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: generic or contract is not yet supported by source execution."
   },
   {
     "file": "29_const_decl.anvl",
@@ -316,7 +344,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(module_shape)"
+    "observed_2026_10_10": "fail: Unsupported(module_shape)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
   },
   {
     "file": "30_type_alias.anvl",
@@ -327,7 +356,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(module_shape)"
+    "observed_2026_10_10": "fail: Unsupported(module_shape)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
   },
   {
     "file": "31_loop_break.anvl",
@@ -338,7 +368,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(loop_expression)"
+    "observed_2026_10_10": "fail: Unsupported(loop_expression)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "32_early_return.anvl",
@@ -349,7 +380,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(statement)"
+    "observed_2026_10_10": "fail: Unsupported(statement)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "33_continue_odd_sum.anvl",
@@ -360,7 +392,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(statement)"
+    "observed_2026_10_10": "fail: Unsupported(statement)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "34_bitwise_ops.anvl",
@@ -371,7 +404,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(operator)"
+    "observed_2026_10_10": "fail: Unsupported(operator)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "35_match_guard.anvl",
@@ -382,7 +416,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(guarded_match)"
+    "observed_2026_10_10": "fail: Unsupported(guarded_match)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: guarded match is not yet supported by source execution."
   },
   {
     "file": "36_field_assignment.anvl",
@@ -393,7 +428,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(assignment_place)"
+    "observed_2026_10_10": "fail: Unsupported(assignment_place)",
+    "observed_at_7056dd8": "pass"
   },
   {
     "file": "37_pub_struct.anvl",
@@ -404,7 +440,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(public_record_interface)"
+    "observed_2026_10_10": "fail: Unsupported(public_record_interface)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: public record interface is not yet supported by source execution."
   },
   {
     "file": "38_fn_value.anvl",
@@ -415,7 +452,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "39_text_param.anvl",
@@ -426,7 +464,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "40_text_byte_len.anvl",
@@ -437,7 +476,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: MissingFact(direct_call)"
+    "observed_2026_10_10": "fail: MissingFact(direct_call)",
+    "observed_at_7056dd8": "fail: anvl: source admission failed: Source(\"MissingFact(\\\"direct_call\\\")\")"
   },
   {
     "file": "41_text_concat.anvl",
@@ -448,7 +488,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "42_box_roundtrip.anvl",
@@ -459,7 +500,8 @@
     },
     "provisional": false,
     "note": "",
-    "observed_2026_10_10": "fail: Unsupported(signature)"
+    "observed_2026_10_10": "fail: Unsupported(signature)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
   {
     "file": "43_main_u32_args.anvl",
@@ -473,7 +515,8 @@
     },
     "provisional": false,
     "note": "Today the CLI accepts only u8 and bool arguments.",
-    "observed_2026_10_10": "fail: anvl: run supports only decimal u8 and true/false read arguments"
+    "observed_2026_10_10": "fail: anvl: run supports only decimal u8 and true/false read arguments",
+    "observed_at_7056dd8": "fail: anvl: run supports only decimal u8 and true/false read arguments"
   },
   {
     "file": "44_numeric_conversion.anvl",
@@ -484,7 +527,8 @@
     },
     "provisional": true,
     "note": "Provisional: the `as` syntax is invented (no conversion API exists yet). Rewrite with the designed API; the expected value 7 stays.",
-    "observed_2026_10_10": "fail: P1102"
+    "observed_2026_10_10": "fail: P1102",
+    "observed_at_7056dd8": "fail: 5:7 P1102: Token cannot occur at this grammar position."
   },
   {
     "file": "45_enum_constructor_in_const.anvl",
@@ -494,6 +538,32 @@
       "value": "7"
     },
     "provisional": false,
-    "note": "Pairs with 22: here Item::Some resolves (today's failure is the later module_shape rejection of const/enum items), while in a function body the same constructor fails N2001."
+    "note": "Pairs with 22: here Item::Some resolves (today's failure is the later module_shape rejection of const/enum items), while in a function body the same constructor fails N2001.",
+    "observed_2026_10_10": "fail: Unsupported(module_shape) (resolution succeeded)",
+    "observed_at_7056dd8": "fail: 1:1 CLI0001: module shape is not yet supported by source execution."
+  },
+  {
+    "file": "46_assign_after_loop.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "13"
+    },
+    "provisional": false,
+    "note": "Checker bug: after a `loop` containing `break`, assigning to any later variable fails O4007 (not a mutable local). Case 31 only reads after the loop, so it misses this.",
+    "observed_2026_10_10": "fail: O4007",
+    "observed_at_7056dd8": "pass"
+  },
+  {
+    "file": "47_match_break_arm_first.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "Checker bug: a `{ break; }` first arm makes later unit arms fail T3001; with the arms swapped it type-checks. `never` should fit any arm type.",
+    "observed_2026_10_10": "fail: T3001",
+    "observed_at_7056dd8": "fail: 8:18 T3001: Actual type does not equal expected type."
   }
 ]

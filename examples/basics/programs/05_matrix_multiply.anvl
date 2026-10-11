@@ -1,0 +1,34 @@
+module main;
+
+// Multiply two 12x12 matrices stored as flat arrays; return the sum of the
+// product's entries.
+fn main() -> u64 !{panic} {
+    var a = [0_u64; 144];
+    var b = [0_u64; 144];
+    var seed = 9_u64;
+    var i = 0_usize;
+    while i < 144_usize {
+        seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
+        a[i] = seed % 10_u64;
+        seed = (seed * 1103515245_u64 + 12345_u64) % 2147483648_u64;
+        b[i] = seed % 10_u64;
+        i = i + 1_usize;
+    };
+    var total = 0_u64;
+    var row = 0_usize;
+    while row < 12_usize {
+        var col = 0_usize;
+        while col < 12_usize {
+            var cell = 0_u64;
+            var k = 0_usize;
+            while k < 12_usize {
+                cell = cell + a[row * 12_usize + k] * b[k * 12_usize + col];
+                k = k + 1_usize;
+            };
+            total = total + cell;
+            col = col + 1_usize;
+        };
+        row = row + 1_usize;
+    };
+    total
+}

@@ -1,0 +1,204 @@
+{
+  "size": "small",
+  "repeat": 1,
+  "results": [
+    {
+      "build_s": 16.876862999983132,
+      "run_s": 0.06605670001590624,
+      "peak_mb": 3.62890625,
+      "binary_kb": 852.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "zig-release-fast",
+      "size": "small"
+    },
+    {
+      "build_s": 13.714893900003517,
+      "run_s": 0.07482430001255125,
+      "peak_mb": 2.4453125,
+      "binary_kb": 964.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "zig-release-safe",
+      "size": "small"
+    },
+    {
+      "build_s": 2.061140100006014,
+      "run_s": 0.09366620000218973,
+      "peak_mb": 3.09765625,
+      "binary_kb": 2031.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 10.687402900017332,
+      "run_s": 0.08655420001014136,
+      "peak_mb": 2.140625,
+      "binary_kb": 853.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "zig-release-fast",
+      "size": "small"
+    },
+    {
+      "build_s": 13.222079099999974,
+      "run_s": 0.0704181999899447,
+      "peak_mb": 2.1015625,
+      "binary_kb": 964.5,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "zig-release-safe",
+      "size": "small"
+    },
+    {
+      "build_s": 2.0263594000134617,
+      "run_s": 0.09184320000349544,
+      "peak_mb": 3.4375,
+      "binary_kb": 2032.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 11.758572599996114,
+      "run_s": 0.06489639999927022,
+      "peak_mb": 2.3046875,
+      "binary_kb": 852.5,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "zig-release-fast",
+      "size": "small"
+    },
+    {
+      "build_s": 10.23477969999658,
+      "run_s": 0.06924730000901036,
+      "peak_mb": null,
+      "binary_kb": 964.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "zig-release-safe",
+      "size": "small"
+    },
+    {
+      "build_s": 2.1194894000072964,
+      "run_s": 0.10871689999476075,
+      "peak_mb": 2.140625,
+      "binary_kb": 2031.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 9.403034100017976,
+      "run_s": 0.05432199998176657,
+      "peak_mb": 3.90625,
+      "binary_kb": 853.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "zig-release-fast",
+      "size": "small"
+    },
+    {
+      "build_s": 11.552542999997968,
+      "run_s": 0.09004549999372102,
+      "peak_mb": 2.1015625,
+      "binary_kb": 965.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "zig-release-safe",
+      "size": "small"
+    },
+    {
+      "build_s": 1.9842839000048116,
+      "run_s": 0.07181979998131283,
+      "peak_mb": 3.8515625,
+      "binary_kb": 2033.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 9.031050399993546,
+      "run_s": 0.06173810001928359,
+      "peak_mb": 3.33984375,
+      "binary_kb": 852.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "zig-release-fast",
+      "size": "small"
+    },
+    {
+      "build_s": 9.643876599991927,
+      "run_s": 0.05996949999826029,
+      "peak_mb": null,
+      "binary_kb": 965.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "zig-release-safe",
+      "size": "small"
+    },
+    {
+      "build_s": 2.0509517999889795,
+      "run_s": 0.09362930001225322,
+      "peak_mb": 3.875,
+      "binary_kb": 2034.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "zig-debug",
+      "size": "small"
+    },
+    {
+      "build_s": 8.480379700020421,
+      "run_s": 0.06274420002591796,
+      "peak_mb": 2.73828125,
+      "binary_kb": 853.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "zig-release-fast",
+      "size": "small"
+    },
+    {
+      "build_s": 10.098588799999561,
+      "run_s": 0.07020610000472516,
+      "peak_mb": 3.5546875,
+      "binary_kb": 965.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "zig-release-safe",
+      "size": "small"
+    },
+    {
+      "build_s": 2.0399400999885984,
+      "run_s": 0.07714830001350492,
+      "peak_mb": 2.078125,
+      "binary_kb": 2036.0,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "zig-debug",
+      "size": "small"
+    }
+  ]
+}

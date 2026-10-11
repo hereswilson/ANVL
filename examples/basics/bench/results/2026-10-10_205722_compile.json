@@ -1,0 +1,69 @@
+{
+  "functions": 1000,
+  "results": [
+    {
+      "toolchain": "c-dev",
+      "lines": 9008,
+      "clean_build_s": 0.3270005999947898,
+      "rebuild_s": 0.3227253000077326,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "c-release",
+      "lines": 9008,
+      "clean_build_s": 0.4063651000033133,
+      "rebuild_s": 0.4093024999892805,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "rust-dev",
+      "lines": 11006,
+      "clean_build_s": 0.7370955999940634,
+      "rebuild_s": 0.5549023999774363,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "rust-release",
+      "lines": 11006,
+      "clean_build_s": 7.216103999991901,
+      "rebuild_s": 6.877933900017524,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "zig-debug",
+      "lines": 10008,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-debug\\compile-1000\\main.zig:148:4: error: name shadows primitive 'f16'"
+    },
+    {
+      "toolchain": "zig-release-fast",
+      "lines": 10008,
+      "clean_build_s": null,
+      "rebuild_s": null,
+      "ok": false,
+      "detail": "build failed: work\\zig-release-fast\\compile-1000\\main.zig:148:4: error: name shadows primitive 'f16'"
+    },
+    {
+      "toolchain": "go-dev",
+      "lines": 9008,
+      "clean_build_s": 0.974705400003586,
+      "rebuild_s": 0.9159663000027649,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "go-release",
+      "lines": 9008,
+      "clean_build_s": 0.8547882999991998,
+      "rebuild_s": 0.9031937000108883,
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

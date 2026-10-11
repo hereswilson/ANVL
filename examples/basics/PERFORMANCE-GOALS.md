@@ -1,0 +1,142 @@
+# ANVL performance goals and build modes
+
+Proposal, October 10, 2026. Use it once milestones 2–3 are done (basic programs
+run). It adds targets and modes; it is not a new process. The corpus and
+`bench/` are the evidence, and results are compared run to run.
+
+## Owner goals
+
+- Runtime speed like Rust or faster.
+- Compile speed like Go: edit-to-run should feel instant.
+
+## What the existing design already says
+
+- Backends: interpreter, Core SSA, WebAssembly, LLVM, "later fast JIT" (guide §24).
+- Native code: direct LLVM lowering from verified Core SSA (N02 in
+  [native-backend proposal](../../experiments/native-backend-001/proposal.md)). Cranelift is noted as the
+  compile-latency option, with a targeted experiment requested.
+- An incremental, demand-driven query compiler (§45), an optimization
+  architecture and validated autotuning (§46–47).
+- Contracts are "check-and-prove" (D-09). MODE-001/MODE-003 and TUNE-003 forbid
+  modes or optimizations that silently weaken semantics.
+- No numeric targets anywhere, only "measure, budget, make no superiority
+  claims." The targets below fill that gap.
+
+## Build modes
+
+| Mode | For | How it runs |
+|---|---|---|
+| **dev** | Writing code | Fast simple backend, every check on, debug info, incremental rebuilds |
+| **test** | Proving things out | Reference and SSA interpreters plus compiled code compared on the same inputs; contracts checked; fuzzing |
+| **release** | Shipping | LLVM optimized; checks kept unless proven unnecessary; optional profile-guided tuning; size as an objective option |
+| **assure** | Milestones, release candidates, critical code | Translation validation, the independent semantic oracle, reproducible builds, evidence records |
+
+Principles:
+
+1. **One meaning in every mode.** A program that panics on overflow in dev also
+   panics in release (MODE-001, MODE-003).
+2. **Release removes only checks the compiler proves can't fail**, using
+   contracts, value ranges, value semantics (no hidden aliasing) and declared
+   effects. All other checks stay.
+3. **Opt-outs are visible in source:** the named wrapping and saturating
+   operations (INT-001 families) and a scoped, capability-gated `unchecked`
+   block (design open). Never a global flag.
+4. **Check report:** release builds can list the checks that remain, with
+   locations and why each couldn't be proven, so a contract or restructure can
+   remove it.
+5. **The interpreters are the test oracle,** not the dev runtime.
+6. **Heavy qualification lives in assure mode,** run at milestones and releases,
+   not on every edit.
+
+## Targets
+
+Measure on the owner's Windows machine with `bench/bench.py`. The Windows
+baseline, toolchain versions and retained result JSONs are in
+[bench/TOOLCHAINS.md](bench/TOOLCHAINS.md). The reference numbers below come
+from a 2-vCPU Linux cloud VM on October 10 and are for scale only.
+
+**Run time** (`python bench/bench.py run --size full`), relative to `rust-release`.
+The comparisons with checks kept (`*-checked`, `zig-release-safe`) are the
+like-for-like ones, because ANVL always checks arithmetic. Matching the
+unchecked builds means proving most of those checks away.
+
+| Measure | Target | Reference today |
+|---|---|---|
+| Release, geometric mean | ≤ 1.10× `rust-release-checked`; stretch ≤ 1.0× `rust-release` | `c-release` 0.85×; `c-release-checked` 1.34×; `rust-release-checked` 1.31–1.46×; `go-release` 1.34–1.39× |
+| Release, worst kernel | ≤ 1.5× `rust-release-checked` | `rust-release-checked` worst ~2.0× (fib) |
+| Dev, geometric mean | ≤ `go-dev` | `c-dev` 2.3×; `go-dev` 2.5–2.8×; `rust-dev` 5.3–5.9× |
+| Peak memory | ≤ 1.2× Rust | Rust: sieve 49.7 MB, heapsort 17.3 MB; C slightly lower |
+| Binary size | ≤ Go's | C ~16 KB (shared libc); Go ~2.1 MB; Rust ~4.2 MB |
+
+The Linux reference above has no Zig measurements. The Windows baseline in
+[bench/TOOLCHAINS.md](bench/TOOLCHAINS.md) includes `zig-release-fast`,
+`zig-release-safe` and `zig-debug`. Its ReleaseSafe/ReleaseFast pair is the
+closest existing match to ANVL's release mode with and without proven checks.
+
+**Build time** (`python bench/bench.py compile`):
+
+| Measure | Target | Reference today (1,000 functions, ~9–11k lines) |
+|---|---|---|
+| Dev clean build | ≤ `go-dev` and `c-dev` | `c-dev` 0.46 s; `go-dev` 0.47–0.51 s; `rust-dev` 0.67–0.69 s |
+| Dev rebuild after editing one function | ≤ 0.3 s; edit-to-run ≤ 1 s | `c-dev` 0.33 s; `go-dev` 0.45–0.52 s; `rust-dev` 0.42–0.47 s |
+| Release build | ≤ `rust-release`; stretch ≤ `c-release` | `c-release` 0.85 s; `rust-release` 6.5–7.0 s |
+| Scaling to `--functions 10000` | dev build time grows no worse than linearly | |
+
+**Interpreters (now, as the test oracle)**, measured with
+`python bench/bench.py run --size medium --toolchains python,anvl-interp --baseline python`:
+
+| Measure | Target | Today |
+|---|---|---|
+| Program size | ≥ 10,000 lines; ≥ 10⁸ steps with configurable limits | ~10 functions; 64 KB source; 10⁶ steps |
+| Speed | geometric mean within ~5× of `python` at medium size | can't finish any medium kernel (step cap or array limit); at small size ~140× slower than CPython (`fib(20)`: ~0.11 s per interpreter vs 0.8 ms) |
+| Arrays | element writes update in place | the reference interpreter charges or copies whole arrays |
+
+## Limits and bugs to fix first
+
+These block measurement before any optimization work starts.
+
+1. `anvl run` hardcodes `MachineLimits::generous()`: 1,000,000 transitions. Loops
+   past roughly 100k iterations stop with "execution did not produce a complete
+   outcome." Make limits configurable, with defaults that run `programs/` and
+   the `bench` small sizes.
+2. Sieve to 1,000: the reference interpreter stops at its `ValueElements` limit,
+   while the SSA interpreter returns the correct 168. The CLI reports
+   "reference and checked SSA execution disagree," which reads like a compiler
+   bug. Report which engine hit which limit instead. At commit 7056dd8 this also
+   stops `programs/02`, `programs/03` and the `sieve` and `heapsort` benchmarks.
+3. Front-end caps: source over 65,536 bytes is rejected; 30 small functions
+   hit `LimitExceeded(ProvenanceRecords)`; 100 hit
+   `LimitExceeded(Declarations)`.
+4. Type-checker bugs: a `{ break; }` first `match` arm makes later unit arms
+   fail T3001 (corpus 47, still failing at 7056dd8); `unwrap_or(Option::None,
+   40_u64)` fails T3004 because `T` isn't taken from the second argument
+   (`programs/11`). Corpus 46 (assignment after `loop`) is fixed at 7056dd8.
+5. The CLI can't print record, array or tuple results.
+
+## Decisions for the owner
+
+1. **Overflow in release.** Recommended: always checked unless proven, as
+   above. The cost to close is measured: Rust with overflow checks is about
+   1.3–1.5× slower here (2.1× on fib).
+2. **Opt-out syntax:** wrapping/saturating calls and the scope and authority of
+   an `unchecked` block.
+3. **Generic compilation:** per-type copies (fast code, slow builds, like Rust),
+   shared code (fast builds, like Go's approach), or shared in dev and
+   specialized in release.
+4. **Dev backend:** Cranelift (run the experiment native-backend-001 asked
+   for), a small custom backend, or a JIT over Core SSA.
+5. **Parallel and incremental compilation:** module-level parallelism plus the
+   §45 query cache.
+
+## How to measure
+
+```
+# From examples/basics; pass the CLI you just built (anvl on Unix).
+python bench/bench.py --anvl ../../target/release/anvl.exe run --size full --repeat 5
+python bench/bench.py compile --functions 1000
+python bench/bench.py compile --functions 10000
+```
+
+Use release builds of every tool, a quiet machine, and the median of 5 runs.
+Each run saves JSON in `bench/results/`; compare against the previous run and
+explain regressions in the change note.

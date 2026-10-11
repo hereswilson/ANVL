@@ -1,0 +1,28 @@
+module main;
+
+// Generic record and functions used at two different types.
+struct Pair<A, B> {
+    first: A,
+    second: B,
+}
+
+fn swap<A, B>(take p: Pair<A, B>) -> Pair<B, A> {
+    match take p {
+        Pair { first, second } => Pair { first: take second, second: take first },
+    }
+}
+
+fn unwrap_or<T>(take o: Option<T>, take fallback: T) -> T {
+    match take o {
+        Option::Some(v) => take v,
+        Option::None => take fallback,
+    }
+}
+
+fn main() -> u64 !{panic} {
+    let original: Pair<u64, bool> = Pair { first: 7_u64, second: true };
+    let p = swap(original);
+    let q = unwrap_or(Option::None, 40_u64);
+    let r = unwrap_or(Option::Some(2_u64), 99_u64);
+    if p.first && p.second == 7_u64 { q + r } else { 0_u64 }
+}

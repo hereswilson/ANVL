@@ -1,0 +1,37 @@
+{
+  "functions": 10000,
+  "results": [
+    {
+      "toolchain": "c-dev",
+      "lines": 90008,
+      "clean_build_s": 1.3874875000037719,
+      "rebuild_s": 1.3133758999756537,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "rust-dev",
+      "lines": 110006,
+      "clean_build_s": 9.57878830001573,
+      "rebuild_s": 6.204534400021657,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "zig-debug",
+      "lines": 100008,
+      "clean_build_s": 7.501193799980683,
+      "rebuild_s": 7.958173599996371,
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "toolchain": "go-dev",
+      "lines": 90008,
+      "clean_build_s": 2.393358800007263,
+      "rebuild_s": 2.3675438000063878,
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

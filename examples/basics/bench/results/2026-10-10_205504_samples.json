@@ -1,0 +1,2296 @@
+{
+  "arguments": [
+    "run",
+    "--size",
+    "full",
+    "--repeat",
+    "5"
+  ],
+  "conditions": {
+    "started": "2026-10-10T20:51:41.484548-05:00",
+    "idle_cpu_percent": 1.8,
+    "ac_power": true
+  },
+  "samples": [
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16654859998379834,
+      "peak_bytes": 19951616
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6374446999980137,
+      "peak_bytes": 3923968
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.43225459998939186,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21933679998619482,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22899769997457042,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.23352710000472143,
+      "peak_bytes": 3522560
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15767060001962818,
+      "peak_bytes": 19992576
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9337390000000596,
+      "peak_bytes": 3923968
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.784044800006086,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3463318000140134,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3366393000178505,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3352770000055898,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22878309999941848,
+      "peak_bytes": 10792960
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4457059999986086,
+      "peak_bytes": 4902912
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22748410000349395,
+      "peak_bytes": 3837952
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21446789999026805,
+      "peak_bytes": 3837952
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22619289997965097,
+      "peak_bytes": 3833856
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2296347999945283,
+      "peak_bytes": 3829760
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18505279999226332,
+      "peak_bytes": 10784768
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8984531000023708,
+      "peak_bytes": 4341760
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.33919160001096316,
+      "peak_bytes": 3833856
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3416306999861263,
+      "peak_bytes": 3850240
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3386045999941416,
+      "peak_bytes": 3829760
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.33826560000306927,
+      "peak_bytes": 3833856
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 11.203939200000605,
+      "peak_bytes": 246697984
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3003851000103168,
+      "peak_bytes": 3985408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.24569790001260117,
+      "peak_bytes": 3555328
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2218529999954626,
+      "peak_bytes": 3555328
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2226342000067234,
+      "peak_bytes": 3555328
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22704960001283325,
+      "peak_bytes": 3555328
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 12.090665299998363,
+      "peak_bytes": 268263424
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.36828170000808313,
+      "peak_bytes": 3768320
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.33155190001707524,
+      "peak_bytes": 3338240
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3043343999888748,
+      "peak_bytes": 3334144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30172240000683814,
+      "peak_bytes": 3338240
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30550719998427667,
+      "peak_bytes": 3338240
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7301139000046533,
+      "peak_bytes": 23986176
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7196306999830995,
+      "peak_bytes": 5976064
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.34526989998994395,
+      "peak_bytes": 6045696
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.33619780000299215,
+      "peak_bytes": 5980160
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.34385169998859055,
+      "peak_bytes": 5976064
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\fib-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3408266000042204,
+      "peak_bytes": 6230016
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17030080000404269,
+      "peak_bytes": 19951616
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2587901999941096,
+      "peak_bytes": 53936128
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7190074999816716,
+      "peak_bytes": 53522432
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3071801000041887,
+      "peak_bytes": 53522432
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30408440000610426,
+      "peak_bytes": 53522432
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30735759998788126,
+      "peak_bytes": 53526528
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15186509999330156,
+      "peak_bytes": 20033536
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2308779999730177,
+      "peak_bytes": 53940224
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8453415000112727,
+      "peak_bytes": 53518336
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30963910001446493,
+      "peak_bytes": 53522432
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31052050000289455,
+      "peak_bytes": 53518336
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3163217000255827,
+      "peak_bytes": 53518336
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18155189999379218,
+      "peak_bytes": 10948608
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7720592000114266,
+      "peak_bytes": 54358016
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30485939999925904,
+      "peak_bytes": 53862400
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3093984000151977,
+      "peak_bytes": 53874688
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3139870000013616,
+      "peak_bytes": 53874688
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3095892999845091,
+      "peak_bytes": 53919744
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17380329998559318,
+      "peak_bytes": 11001856
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7275282999908086,
+      "peak_bytes": 54366208
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32584860001225024,
+      "peak_bytes": 53882880
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31470529999933206,
+      "peak_bytes": 53870592
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31912450000527315,
+      "peak_bytes": 53874688
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3133153999806382,
+      "peak_bytes": 53874688
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 9.640053399984026,
+      "peak_bytes": 246759424
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4075961000053212,
+      "peak_bytes": 53989376
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3538993999827653,
+      "peak_bytes": 53559296
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3212426999816671,
+      "peak_bytes": 53571584
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3219196999853011,
+      "peak_bytes": 53563392
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3133203000179492,
+      "peak_bytes": 53559296
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 10.887702400010312,
+      "peak_bytes": 266952704
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.36146780001581647,
+      "peak_bytes": 53772288
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3280291000264697,
+      "peak_bytes": 53342208
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32726930000353605,
+      "peak_bytes": 53342208
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30936049998854287,
+      "peak_bytes": 53362688
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3431986999930814,
+      "peak_bytes": 53342208
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.74599580001086,
+      "peak_bytes": 22568960
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6729612000053748,
+      "peak_bytes": 57331712
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31565790000604466,
+      "peak_bytes": 57204736
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31283400001120754,
+      "peak_bytes": 57196544
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31533520002267323,
+      "peak_bytes": 57249792
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\sieve-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3108238999848254,
+      "peak_bytes": 57192448
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16358540000510402,
+      "peak_bytes": 19980288
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3445906999986619,
+      "peak_bytes": 4227072
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2504034000157844,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12823080000816844,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12619740000809543,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13055840000743046,
+      "peak_bytes": 3518464
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1564121000119485,
+      "peak_bytes": 20025344
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6943006000074092,
+      "peak_bytes": 3923968
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6461178000026848,
+      "peak_bytes": 3514368
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17742639998323284,
+      "peak_bytes": 3514368
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18479140000999905,
+      "peak_bytes": 3514368
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1803220000001602,
+      "peak_bytes": 3514368
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18520429998170584,
+      "peak_bytes": 10952704
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2703031999990344,
+      "peak_bytes": 4341760
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12600050002220087,
+      "peak_bytes": 3858432
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12516300001880154,
+      "peak_bytes": 3850240
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12746260000858456,
+      "peak_bytes": 3846144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12411700002849102,
+      "peak_bytes": 3858432
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1556494999967981,
+      "peak_bytes": 10940416
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5263810000033118,
+      "peak_bytes": 4341760
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.19081289999303408,
+      "peak_bytes": 3850240
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18957570000202395,
+      "peak_bytes": 3837952
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.19496670001535676,
+      "peak_bytes": 4100096
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.19080700000631623,
+      "peak_bytes": 3858432
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 10.269350300019141,
+      "peak_bytes": 247287808
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18903699997463264,
+      "peak_bytes": 3981312
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.14667039999039844,
+      "peak_bytes": 3551232
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1282010999857448,
+      "peak_bytes": 3551232
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11907660000724718,
+      "peak_bytes": 3551232
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12166960001923144,
+      "peak_bytes": 3551232
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 9.217957899993053,
+      "peak_bytes": 267829248
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2332938000035938,
+      "peak_bytes": 3760128
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2075069999846164,
+      "peak_bytes": 3334144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18283430000883527,
+      "peak_bytes": 3334144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18116700000246055,
+      "peak_bytes": 3334144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18084000001545064,
+      "peak_bytes": 3334144
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7092112999816891,
+      "peak_bytes": 23683072
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5353025000076741,
+      "peak_bytes": 5996544
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17365979999885894,
+      "peak_bytes": 5984256
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16902719999779947,
+      "peak_bytes": 5984256
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16711639999994077,
+      "peak_bytes": 5980160
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\collatz-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16649259999394417,
+      "peak_bytes": 6041600
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1767583999899216,
+      "peak_bytes": 19976192
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.182301599998027,
+      "peak_bytes": 9691136
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5485118000069633,
+      "peak_bytes": 9289728
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07958749998942949,
+      "peak_bytes": 9293824
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07895759999519214,
+      "peak_bytes": 9289728
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07850279999547638,
+      "peak_bytes": 9289728
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1842684999865014,
+      "peak_bytes": 20008960
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8425795000221115,
+      "peak_bytes": 9691136
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6914460000116378,
+      "peak_bytes": 9285632
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.19493769999826327,
+      "peak_bytes": 9281536
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1880515000084415,
+      "peak_bytes": 9281536
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18735920000472106,
+      "peak_bytes": 9281536
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21155000000726432,
+      "peak_bytes": 10969088
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5184248000150546,
+      "peak_bytes": 10129408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13112700000056066,
+      "peak_bytes": 9637888
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13181770002120174,
+      "peak_bytes": 9641984
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13980269999592565,
+      "peak_bytes": 9633792
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13127489999169484,
+      "peak_bytes": 9629696
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18904579998343252,
+      "peak_bytes": 10858496
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6331654000096023,
+      "peak_bytes": 10137600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22306229997775517,
+      "peak_bytes": 9629696
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21885140001541004,
+      "peak_bytes": 9625600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21631940000224859,
+      "peak_bytes": 9637888
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22557059998507611,
+      "peak_bytes": 9633792
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 9.90072269999655,
+      "peak_bytes": 247898112
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17097279999870807,
+      "peak_bytes": 9752576
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12853600000380538,
+      "peak_bytes": 9322496
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.10421439999481663,
+      "peak_bytes": 9322496
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1051267999864649,
+      "peak_bytes": 9326592
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.10368589998688549,
+      "peak_bytes": 9322496
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 9.42120499999146,
+      "peak_bytes": 267309056
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2746808000083547,
+      "peak_bytes": 9535488
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.25392070002271794,
+      "peak_bytes": 9109504
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22350660001393408,
+      "peak_bytes": 9105408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22053770002094097,
+      "peak_bytes": 9109504
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2182528999983333,
+      "peak_bytes": 9105408
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6958046999934595,
+      "peak_bytes": 23695360
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5614387999812607,
+      "peak_bytes": 13119488
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17530880001140758,
+      "peak_bytes": 12861440
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17234499999904074,
+      "peak_bytes": 12906496
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17228490000707097,
+      "peak_bytes": 13103104
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\matmul-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.172545799985528,
+      "peak_bytes": 12947456
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18401779999840073,
+      "peak_bytes": 19968000
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3564326999767218,
+      "peak_bytes": 19931136
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7537886999780312,
+      "peak_bytes": 19525632
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22536059998674318,
+      "peak_bytes": 19525632
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22193190001416951,
+      "peak_bytes": 19525632
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21517360000871122,
+      "peak_bytes": 19525632
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16970410000067204,
+      "peak_bytes": 20004864
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3694653999991715,
+      "peak_bytes": 19939328
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7583766999887303,
+      "peak_bytes": 19521536
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.26764959999127313,
+      "peak_bytes": 19521536
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2747316000168212,
+      "peak_bytes": 19521536
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.29097830000682734,
+      "peak_bytes": 19525632
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.20528220001142472,
+      "peak_bytes": 10956800
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.1010516000096686,
+      "peak_bytes": 20373504
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3192704000102822,
+      "peak_bytes": 19865600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31581920001190156,
+      "peak_bytes": 19869696
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31807159999152645,
+      "peak_bytes": 19869696
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2930149000021629,
+      "peak_bytes": 19869696
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18795029999455437,
+      "peak_bytes": 11812864
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9727836999809369,
+      "peak_bytes": 20377600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32335569997667335,
+      "peak_bytes": 19869696
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32040960001177154,
+      "peak_bytes": 19869696
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3340382000023965,
+      "peak_bytes": 19865600
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32684470000094734,
+      "peak_bytes": 19861504
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 10.548466800013557,
+      "peak_bytes": 246190080
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3666988000040874,
+      "peak_bytes": 19988480
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3174457999994047,
+      "peak_bytes": 19558400
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2979769000085071,
+      "peak_bytes": 19558400
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.30256540002301335,
+      "peak_bytes": 19562496
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.29690800001844764,
+      "peak_bytes": 19562496
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 14.117251200019382,
+      "peak_bytes": 267231232
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3796507999941241,
+      "peak_bytes": 19791872
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31598830001894385,
+      "peak_bytes": 19345408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31322819998604245,
+      "peak_bytes": 19345408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3093030999880284,
+      "peak_bytes": 19345408
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.29997049999656156,
+      "peak_bytes": 19345408
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7099105000088457,
+      "peak_bytes": 23117824
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6784163999836892,
+      "peak_bytes": 23351296
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2451275000057649,
+      "peak_bytes": 23248896
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.23783060000278056,
+      "peak_bytes": 23138304
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.241301600006409,
+      "peak_bytes": 23175168
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\heapsort-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2409009000111837,
+      "peak_bytes": 23134208
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18411689999629743,
+      "peak_bytes": 19951616
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.783629400015343,
+      "peak_bytes": 4247552
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3155616000003647,
+      "peak_bytes": 3846144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07111649998114444,
+      "peak_bytes": 4030464
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07091030001174659,
+      "peak_bytes": 3846144
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0692577000008896,
+      "peak_bytes": 4034560
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-fsanitize=signed-integer-overflow,unsigned-integer-overflow",
+        "-fsanitize-trap=all",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1694372000056319,
+      "peak_bytes": 19947520
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5745190000161529,
+      "peak_bytes": 4251648
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.40478640000219457,
+      "peak_bytes": 3842048
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08745289998478256,
+      "peak_bytes": 3842048
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08923240000149235,
+      "peak_bytes": 3842048
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08826719998614863,
+      "peak_bytes": 3842048
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.231767299992498,
+      "peak_bytes": 11886592
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.37653489998774603,
+      "peak_bytes": 4694016
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0723606999963522,
+      "peak_bytes": 4182016
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07325780001701787,
+      "peak_bytes": 4186112
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07252640000660904,
+      "peak_bytes": 4186112
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07301659998483956,
+      "peak_bytes": 4190208
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.23648349998984486,
+      "peak_bytes": 11644928
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32294099999126047,
+      "peak_bytes": 4702208
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09705260000191629,
+      "peak_bytes": 4431872
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09046010000747629,
+      "peak_bytes": 4169728
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09133870000368915,
+      "peak_bytes": 4194304
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-release-checked\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08861660002730787,
+      "peak_bytes": 4177920
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseFast",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 8.015555599995423,
+      "peak_bytes": 243445760
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.10415299999294803,
+      "peak_bytes": 4308992
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0703032000164967,
+      "peak_bytes": 3878912
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07048900000518188,
+      "peak_bytes": 3878912
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06966690000263043,
+      "peak_bytes": 3883008
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-fast\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0709459999925457,
+      "peak_bytes": 3883008
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "ReleaseSafe",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 10.72604060001322,
+      "peak_bytes": 267980800
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.14086899999529123,
+      "peak_bytes": 4087808
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.10816639999393374,
+      "peak_bytes": 3661824
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09056290000444278,
+      "peak_bytes": 3686400
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08734659999026917,
+      "peak_bytes": 3661824
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-release-safe\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08677950000856072,
+      "peak_bytes": 3665920
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8501665000221692,
+      "peak_bytes": 22876160
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.47943790000863373,
+      "peak_bytes": 6520832
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1247330000041984,
+      "peak_bytes": 6455296
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12586180001380853,
+      "peak_bytes": 6504448
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12675659998785704,
+      "peak_bytes": 6377472
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-release\\particles-full\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12628749999566935,
+      "peak_bytes": 6307840
+    }
+  ]
+}

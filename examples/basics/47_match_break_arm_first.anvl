@@ -1,0 +1,12 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    var i = 0_u32;
+    loop {
+        match i {
+            5_u32 => { break; },
+            _ => { i = i + 1_u32; },
+        };
+    };
+    i
+}

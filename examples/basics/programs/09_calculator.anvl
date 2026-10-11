@@ -1,0 +1,139 @@
+module main;
+
+// Recursive-descent evaluator for + - * / and parentheses over text.
+// Without a conversion API, digit values come from a match on characters.
+enum ParseError {
+    UnexpectedEnd,
+    UnexpectedChar(char),
+    DivideByZero,
+}
+
+fn peek(src: text, pos: usize) -> Option<char> {
+    text::scalar_at(src, pos)
+}
+
+fn digit_value(c: char) -> Option<i64> {
+    match c {
+        '0' => Option::Some(0_i64),
+        '1' => Option::Some(1_i64),
+        '2' => Option::Some(2_i64),
+        '3' => Option::Some(3_i64),
+        '4' => Option::Some(4_i64),
+        '5' => Option::Some(5_i64),
+        '6' => Option::Some(6_i64),
+        '7' => Option::Some(7_i64),
+        '8' => Option::Some(8_i64),
+        '9' => Option::Some(9_i64),
+        _ => Option::None,
+    }
+}
+
+fn number(src: text, inout pos: usize) -> Result<i64, ParseError> !{panic} {
+    var value = 0_i64;
+    var digits = 0_u32;
+    loop {
+        match peek(src, pos) {
+            Option::Some(c) => match digit_value(c) {
+                Option::Some(d) => {
+                    value = value * 10_i64 + d;
+                    digits = digits + 1_u32;
+                    pos = pos + 1_usize;
+                },
+                Option::None => { break; },
+            },
+            Option::None => { break; },
+        };
+    };
+    if digits > 0_u32 {
+        Result::Ok(value)
+    } else {
+        match peek(src, pos) {
+            Option::Some(c) => Result::Err(ParseError::UnexpectedChar(c)),
+            Option::None => Result::Err(ParseError::UnexpectedEnd),
+        }
+    }
+}
+
+fn factor(src: text, inout pos: usize) -> Result<i64, ParseError> !{panic} {
+    match peek(src, pos) {
+        Option::Some('(') => {
+            pos = pos + 1_usize;
+            let value = expr(src, inout pos)?;
+            match peek(src, pos) {
+                Option::Some(')') => {
+                    pos = pos + 1_usize;
+                    Result::Ok(value)
+                },
+                Option::Some(c) => Result::Err(ParseError::UnexpectedChar(c)),
+                Option::None => Result::Err(ParseError::UnexpectedEnd),
+            }
+        },
+        _ => number(src, inout pos),
+    }
+}
+
+fn term(src: text, inout pos: usize) -> Result<i64, ParseError> !{panic} {
+    var value = factor(src, inout pos)?;
+    loop {
+        match peek(src, pos) {
+            Option::Some('*') => {
+                pos = pos + 1_usize;
+                let right = factor(src, inout pos)?;
+                value = value * right;
+            },
+            Option::Some('/') => {
+                pos = pos + 1_usize;
+                let divisor = factor(src, inout pos)?;
+                if divisor == 0_i64 { return Result::Err(ParseError::DivideByZero); };
+                value = value / divisor;
+            },
+            _ => { break; },
+        };
+    };
+    Result::Ok(value)
+}
+
+fn expr(src: text, inout pos: usize) -> Result<i64, ParseError> !{panic} {
+    var value = term(src, inout pos)?;
+    loop {
+        match peek(src, pos) {
+            Option::Some('+') => {
+                pos = pos + 1_usize;
+                let right = term(src, inout pos)?;
+                value = value + right;
+            },
+            Option::Some('-') => {
+                pos = pos + 1_usize;
+                let right = term(src, inout pos)?;
+                value = value - right;
+            },
+            _ => { break; },
+        };
+    };
+    Result::Ok(value)
+}
+
+fn evaluate(src: text) -> Result<i64, ParseError> !{panic} {
+    var pos = 0_usize;
+    let value = expr(src, inout pos)?;
+    match peek(src, pos) {
+        Option::None => Result::Ok(value),
+        Option::Some(c) => Result::Err(ParseError::UnexpectedChar(c)),
+    }
+}
+
+fn main() -> i64 !{panic} {
+    let a = match evaluate("12+3*(4-1)-20/5") {
+        Result::Ok(v) => v,
+        Result::Err(_) => -1_i64,
+    };
+    let b = match evaluate("2*(3+") {
+        Result::Err(ParseError::UnexpectedEnd) => 1_i64,
+        _ => 0_i64,
+    };
+    let c = match evaluate("7/(2-2)") {
+        Result::Err(ParseError::DivideByZero) => 1_i64,
+        _ => 0_i64,
+    };
+    a * 100_i64 + b * 10_i64 + c
+}

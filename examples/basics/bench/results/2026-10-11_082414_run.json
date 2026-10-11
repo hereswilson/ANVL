@@ -1,0 +1,72 @@
+{
+  "size": "small",
+  "repeat": 1,
+  "results": [
+    {
+      "build_s": 0.077393600018695,
+      "run_s": 0.18509429995901883,
+      "peak_mb": 8.6171875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.019955200026743114,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: reference and checked SSA execution disagree",
+      "kernel": "sieve",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.02030390000436455,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: execution did not produce a complete outcome",
+      "kernel": "collatz",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.02792520000366494,
+      "run_s": 0.07357319997390732,
+      "peak_mb": 9.01171875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.031140599981881678,
+      "run_s": null,
+      "peak_mb": null,
+      "binary_kb": null,
+      "ok": false,
+      "detail": "run failed (exit 1): anvl: reference and checked SSA execution disagree",
+      "kernel": "heapsort",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.02962159999879077,
+      "run_s": 0.09172989998478442,
+      "peak_mb": 9.43359375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    }
+  ]
+}

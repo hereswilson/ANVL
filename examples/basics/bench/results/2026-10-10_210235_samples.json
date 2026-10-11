@@ -1,0 +1,196 @@
+{
+  "arguments": [
+    "compile",
+    "--functions",
+    "10000",
+    "--toolchains",
+    "c-dev,rust-dev,zig-debug,go-dev"
+  ],
+  "conditions": {
+    "started": "2026-10-10T21:01:48.999700-05:00",
+    "idle_cpu_percent": 3.9,
+    "ac_power": true
+  },
+  "samples": [
+    {
+      "command": [
+        "clang",
+        "-O0",
+        "-g",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-dev\\compile-10000\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-dev\\compile-10000\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3874875000037719,
+      "peak_bytes": 19992576
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.6132604000158608,
+      "peak_bytes": 2244608
+    },
+    {
+      "command": [
+        "clang",
+        "-O0",
+        "-g",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-dev\\compile-10000\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-dev\\compile-10000\\main.c"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3133758999756537,
+      "peak_bytes": 20041728
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\c-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7969389000209048,
+      "peak_bytes": 2707456
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=0",
+        "-C",
+        "debuginfo=2",
+        "-C",
+        "incremental=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000/rust-incremental",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 9.57878830001573,
+      "peak_bytes": 10956800
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3999956000188831,
+      "peak_bytes": 3780608
+    },
+    {
+      "command": [
+        "rustc",
+        "-C",
+        "opt-level=0",
+        "-C",
+        "debuginfo=2",
+        "-C",
+        "incremental=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000/rust-incremental",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000\\main.rs",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 6.204534400021657,
+      "peak_bytes": 11816960
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\rust-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 1.4450789999973495,
+      "peak_bytes": 2043904
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "Debug",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 7.501193799980683,
+      "peak_bytes": 646987776
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08182250001118518,
+      "peak_bytes": 3112960
+    },
+    {
+      "command": [
+        "zig",
+        "build-exe",
+        "-O",
+        "Debug",
+        "--cache-dir",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000/zig-cache",
+        "-femit-bin=C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000\\main.zig"
+      ],
+      "exit_code": 0,
+      "seconds": 7.958173599996371,
+      "peak_bytes": 642613248
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\zig-debug\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06752330000745133,
+      "peak_bytes": 2240512
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-gcflags=all=-N -l",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-dev\\compile-10000\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-dev\\compile-10000\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 2.393358800007263,
+      "peak_bytes": 23351296
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8747930999961682,
+      "peak_bytes": 8368128
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-gcflags=all=-N -l",
+        "-o",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-dev\\compile-10000\\main.exe",
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-dev\\compile-10000\\main.go"
+      ],
+      "exit_code": 0,
+      "seconds": 2.3675438000063878,
+      "peak_bytes": 23416832
+    },
+    {
+      "command": [
+        "C:\\Users\\Wilson\\dev\\anvl-basics\\bench\\work\\go-dev\\compile-10000\\main.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.729572400014149,
+      "peak_bytes": 5689344
+    }
+  ]
+}
