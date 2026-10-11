@@ -13,6 +13,7 @@ use anvl_ssa::{
 };
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
 use anvl_type::{CanonicalType, CheckMode, ConstConfig, PatternConfig, TypeLimits, check_modules};
+use std::collections::BTreeMap;
 
 /// The same checked pipeline feeds both interpreters and backend lowering.
 pub struct Compilation {
@@ -20,6 +21,33 @@ pub struct Compilation {
     pub interface: anvl_semantic::SourceInterface,
     pub graph: anvl_runtime::ExecutableGraph,
     pub program: anvl_ssa::VerifiedProgram,
+    /// Source spellings for provisional CLI presentation, outside semantic identity.
+    pub display_names: BTreeMap<DigestDescriptor, NominalDisplay>,
+}
+
+#[derive(Clone, Debug)]
+pub struct NominalDisplay {
+    pub name: Box<str>,
+    pub shape: DisplayShape,
+}
+
+#[derive(Clone, Debug)]
+pub enum DisplayShape {
+    Record(Box<[Box<str>]>),
+    Enum(Box<[VariantDisplay]>),
+}
+
+#[derive(Clone, Debug)]
+pub struct VariantDisplay {
+    pub name: Box<str>,
+    pub payload: DisplayPayload,
+}
+
+#[derive(Clone, Debug)]
+pub enum DisplayPayload {
+    Unit,
+    Tuple(usize),
+    Record(Box<[Box<str>]>),
 }
 
 /// Presentation facts for the first source error; existing library errors stay intact.
@@ -673,12 +701,130 @@ fn compile_pipeline(
     let interface =
         anvl_semantic::source_interface(&hash_context()?, &interface_entries, limits.semantic)
             .map_err(debug)?;
+    let display_names = collect_display_names(&inputs, &resolved, &semantic);
     Ok(Compilation {
         semantic,
         interface,
         graph,
         program,
+        display_names,
     })
+}
+
+fn collect_display_names(
+    inputs: &[ModuleInput<'_>],
+    resolved: &anvl_resolve::ResolvedGraph,
+    semantic: &anvl_semantic::BuildGraph,
+) -> BTreeMap<DigestDescriptor, NominalDisplay> {
+    use anvl_spec::SyntaxKind as K;
+    use anvl_syntax::NodeKind;
+    use anvl_type::{CheckedDeclarationPayload as Payload, CheckedDeclarationShape as Shape};
+    let Some(context) = semantic.nominal_context() else {
+        return BTreeMap::new();
+    };
+    let mut output = BTreeMap::new();
+    for module in resolved.modules() {
+        let nominals = module
+            .symbols()
+            .iter()
+            .filter(|symbol| {
+                matches!(
+                    symbol.kind(),
+                    anvl_resolve::DeclarationKind::Struct | anvl_resolve::DeclarationKind::Enum
+                )
+            })
+            .collect::<Vec<_>>();
+        if nominals.is_empty() {
+            continue;
+        }
+        let mut original_fields = BTreeMap::new();
+        if let Some(input) = inputs.iter().find(|input| {
+            input.package_id == module.package_id() && input.module_path == module.module_path()
+        }) {
+            let mut pending = vec![input.parsed.root()];
+            while let Some(node) = pending.pop() {
+                if matches!(
+                    node.kind(),
+                    NodeKind::Syntax(K::StructDecl | K::VariantDecl)
+                ) && let Some(identifier) = node
+                    .children()
+                    .find(|child| child.kind() == NodeKind::Syntax(K::Identifier))
+                {
+                    let names = node
+                        .children()
+                        .filter(|child| child.kind() == NodeKind::Syntax(K::FieldDecl))
+                        .filter_map(|field| {
+                            let identifier = field
+                                .children()
+                                .find(|child| child.kind() == NodeKind::Syntax(K::Identifier))?;
+                            identifier
+                                .tokens()
+                                .find(|token| {
+                                    token.leaf_kind()
+                                        == anvl_syntax::LeafKind::Token(
+                                            anvl_spec::TokenKind::Identifier,
+                                        )
+                                })
+                                .map(|token| token.text().into())
+                        })
+                        .collect::<Box<[Box<str>]>>();
+                    original_fields.insert(identifier.text_range().start, names);
+                }
+                pending.extend(node.children());
+            }
+        }
+        for symbol in nominals {
+            let Some(declaration) = context.declaration(symbol.id()) else {
+                continue;
+            };
+            let field_names = |offset, fields: &[(Box<str>, CanonicalType)]| {
+                original_fields
+                    .get(&offset)
+                    .filter(|names| names.len() == fields.len())
+                    .cloned()
+                    .unwrap_or_else(|| fields.iter().map(|(name, _)| name.clone()).collect())
+            };
+            let shape = match declaration.shape() {
+                Shape::Record(fields) => {
+                    DisplayShape::Record(field_names(symbol.span().start, fields))
+                }
+                Shape::Enum(variants) => DisplayShape::Enum(
+                    variants
+                        .iter()
+                        .enumerate()
+                        .map(|(ordinal, (name, payload))| {
+                            let source = module
+                                .variants(symbol.id())
+                                .iter()
+                                .find(|variant| variant.ordinal() == ordinal);
+                            let payload = match payload {
+                                Payload::Unit => DisplayPayload::Unit,
+                                Payload::Tuple(fields) => DisplayPayload::Tuple(fields.len()),
+                                Payload::Record(fields) => DisplayPayload::Record(field_names(
+                                    source.map_or(usize::MAX, |variant| variant.span().start),
+                                    fields,
+                                )),
+                            };
+                            VariantDisplay {
+                                name: source
+                                    .map_or_else(|| name.clone(), |variant| variant.name().into()),
+                                payload,
+                            }
+                        })
+                        .collect(),
+                ),
+                Shape::Opaque => continue,
+            };
+            output.insert(
+                declaration.subject().clone(),
+                NominalDisplay {
+                    name: symbol.name().into(),
+                    shape,
+                },
+            );
+        }
+    }
+    output
 }
 
 fn hash_context() -> Result<HashContext, String> {

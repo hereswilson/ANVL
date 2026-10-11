@@ -1,0 +1,3 @@
+module main;
+struct Message { text: text, }
+fn main() -> Message !{} { Message { text: "a\"b\nc", } }

@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 
+#[path = "anvl/display.rs"]
+mod display;
+
 use std::{env, fs, path::Path, process::ExitCode};
 
 use anvl_elaborate::{CompilationLimits, compile_source_with_admission_and_diagnostics};
@@ -284,7 +287,10 @@ fn run() -> Result<(), String> {
         return Err("reference and checked SSA execution disagree".into());
     }
     match direct.outcome() {
-        Some(Outcome::Return(value)) => println!("{}", display_value(value)?),
+        Some(Outcome::Return(value)) => println!(
+            "{}",
+            display::display_value(value, &compiled.display_names)?
+        ),
         Some(Outcome::Panic(info)) => {
             return Err(format!("program panicked: {:?}", info.payload()));
         }
@@ -340,18 +346,6 @@ fn limit_message(engine: &str, limit: anvl_runtime::EvaluationLimit) -> String {
         }
     };
     format!("{engine} engine hit {limit:?}; raise {flag}")
-}
-
-fn display_value(value: &RuntimeValue) -> Result<String, String> {
-    match value {
-        RuntimeValue::Unit => Ok("()".into()),
-        RuntimeValue::Bool(value) => Ok(value.to_string()),
-        RuntimeValue::Character(value) => Ok(value.to_string()),
-        RuntimeValue::Signed { value, .. } => Ok(value.to_string()),
-        RuntimeValue::Unsigned { value, .. } => Ok(value.to_string()),
-        RuntimeValue::Text(value) => Ok(value.to_string()),
-        _ => Err("the CLI cannot yet render this result type".into()),
-    }
 }
 
 fn usage() -> String {

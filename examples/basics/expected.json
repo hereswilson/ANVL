@@ -196,10 +196,10 @@
     "args": [],
     "expect": {
       "kind": "value",
-      "value": "3"
+      "value": "3.0"
     },
     "provisional": true,
-    "note": "Provisional: float display format is unsettled; the expected text '3' is a guess.",
+    "note": "Owner-approved provisional display format: floats retain a fractional part or exponent; shortest form that round-trips.",
     "observed_2026_10_10": "fail: Unsupported(signature)",
     "observed_at_7056dd8": "fail: 1:1 CLI0001: signature is not yet supported by source execution."
   },
@@ -565,5 +565,65 @@
     "note": "Checker bug: a `{ break; }` first arm makes later unit arms fail T3001; with the arms swapped it type-checks. `never` should fit any arm type.",
     "observed_2026_10_10": "fail: T3001",
     "observed_at_7056dd8": "fail: 8:18 T3001: Actual type does not equal expected type."
+  },
+  {
+    "file": "48_record_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Point { x: 1, y: 2 }"
+    },
+    "provisional": true,
+    "note": "Owner-approved provisional CLI display format; not a specification change."
+  },
+  {
+    "file": "49_array_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "[1, 2]"
+    },
+    "provisional": true,
+    "note": "Owner-approved provisional CLI display format; not a specification change."
+  },
+  {
+    "file": "50_record_in_array.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "[Point { x: 1, y: 2 }, Point { x: 3, y: 4 }]"
+    },
+    "provisional": true,
+    "note": "Owner-approved provisional CLI display format; not a specification change."
+  },
+  {
+    "file": "51_escaped_text_in_record.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "Message { text: \"a\\\"b\\nc\" }"
+    },
+    "provisional": true,
+    "note": "Owner-approved provisional CLI display format; not a specification change."
+  },
+  {
+    "file": "52_empty_array_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "[]"
+    },
+    "provisional": true,
+    "note": "Owner-approved provisional CLI display format; not a specification change."
+  },
+  {
+    "file": "53_negative_array_result.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "[-3, -7]"
+    },
+    "provisional": true,
+    "note": "Owner-approved provisional CLI display format; not a specification change."
   }
 ]
