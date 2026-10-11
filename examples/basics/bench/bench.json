@@ -367,16 +367,12 @@
       "build": [
         "{anvl}",
         "check",
-        "{src}",
-        "--admission-budget",
-        "100000000,10000000,1024"
+        "{src}"
       ],
       "run": [
         "{anvl}",
         "run",
-        "{src}",
-        "--admission-budget",
-        "100000000,10000000,1024"
+        "{src}"
       ]
     },
     "anvl-dev": {

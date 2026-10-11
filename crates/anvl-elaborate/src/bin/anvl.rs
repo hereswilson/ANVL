@@ -29,29 +29,60 @@ fn run() -> Result<(), String> {
         .and_then(|value| value.into_string().ok())
         .ok_or_else(usage)?;
     let path = arguments.next().ok_or_else(usage)?;
-    if arguments.next().as_deref() != Some(std::ffi::OsStr::new("--admission-budget")) {
-        return Err(usage());
-    }
-    let limit_text = arguments.next().ok_or_else(usage)?;
-    let parts = limit_text
-        .to_str()
-        .ok_or_else(usage)?
-        .splitn(4, ',')
-        .collect::<Vec<_>>();
-    if parts.len() != 3 {
-        return Err(usage());
-    }
-    let mut limits = [0; 3];
-    for (limit, text) in limits.iter_mut().zip(parts) {
-        if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
-            return Err(usage());
+    let mut limits = [100_000_000, 10_000_000, 256];
+    let mut machine_limits = MachineLimits::generous()
+        .with_transitions(1_000_000_000)
+        .with_value_elements(1_000_000_000)
+        .with_value_bytes(2_000_000_000);
+    let mut values = Vec::new();
+    while let Some(argument) = arguments.next() {
+        let text = argument.to_str().ok_or_else(usage)?;
+        if text == "--admission-budget" {
+            let limit_text = arguments.next().ok_or_else(usage)?;
+            let parts = limit_text
+                .to_str()
+                .ok_or_else(usage)?
+                .split(',')
+                .collect::<Vec<_>>();
+            if parts.len() != 3 {
+                return Err(usage());
+            }
+            for (limit, part) in limits.iter_mut().zip(parts) {
+                *limit = usize::try_from(positive_limit(part, text)?).map_err(|_| usage())?;
+            }
+        } else if text.starts_with("--") {
+            let limit_text = arguments.next().ok_or_else(usage)?;
+            let value = positive_limit(limit_text.to_str().ok_or_else(usage)?, text)?;
+            if text == "--transitions" {
+                machine_limits = machine_limits.with_transitions(value);
+                continue;
+            }
+            let value = usize::try_from(value)
+                .map_err(|_| format!("{text} is too large for this machine"))?;
+            machine_limits = match text {
+                "--frames" => machine_limits.with_frames(value),
+                "--continuations" => machine_limits.with_continuations(value),
+                "--locals" => machine_limits.with_locals(value),
+                "--heap-objects" => machine_limits.with_heap_objects(value),
+                "--value-bytes" => machine_limits.with_value_bytes(value),
+                "--value-elements" => machine_limits.with_value_elements(value),
+                "--value-depth" => machine_limits.with_value_depth(value),
+                "--trace-events" => machine_limits.with_trace_events(value),
+                "--allocator-requests" => machine_limits.with_allocator_requests(value),
+                "--host-requests" => machine_limits.with_host_requests(value),
+                "--report-frames" => machine_limits.with_report_frames(value),
+                _ => return Err(usage()),
+            };
+        } else {
+            if values.len() == 128 {
+                return Err(usage());
+            }
+            values.push(argument);
         }
-        *limit = text.parse::<usize>().map_err(|_| usage())?;
     }
     let mut budget = AdmissionBudget::new(
         AdmissionLimits::new(limits[0], limits[1], limits[2]).ok_or_else(usage)?,
     );
-    let values = arguments.take(129).collect::<Vec<_>>();
     if values.len() > 128
         || (command == "check" && !values.is_empty())
         || !matches!(command.as_str(), "check" | "run")
@@ -164,7 +195,7 @@ fn run() -> Result<(), String> {
         values,
         [],
         [],
-        MachineLimits::generous(),
+        machine_limits,
         context.clone(),
         program.entry(),
         TargetPointerWidth::W64,
@@ -227,5 +258,16 @@ fn display_value(value: &RuntimeValue) -> Result<String, String> {
 }
 
 fn usage() -> String {
-    "usage: anvl check FILE.anvl --admission-budget NODES,INSTANTIATIONS,DEPTH | anvl run FILE.anvl --admission-budget NODES,INSTANTIATIONS,DEPTH [SCALAR_ARGS...] (all budget values must be positive)".into()
+    "usage: anvl check FILE.anvl [LIMITS] | anvl run FILE.anvl [LIMITS] [SCALAR_ARGS...]\nLIMITS: --admission-budget NODES,INSTANTIATIONS,DEPTH; --transitions N; --frames N; --continuations N; --locals N; --heap-objects N; --value-bytes N; --value-elements N; --value-depth N; --trace-events N; --allocator-requests N; --host-requests N; --report-frames N (all limits must be positive finite integers)".into()
+}
+
+fn positive_limit(text: &str, flag: &str) -> Result<u64, String> {
+    if !text.is_empty()
+        && text.bytes().all(|byte| byte.is_ascii_digit())
+        && let Ok(value) = text.parse::<u64>()
+        && value > 0
+    {
+        return Ok(value);
+    }
+    Err(format!("{flag} requires a positive finite integer"))
 }

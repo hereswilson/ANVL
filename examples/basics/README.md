@@ -25,6 +25,20 @@ python examples/basics/run.py target/release/anvl.exe --dir programs
 # On Unix, use target/release/anvl.
 ```
 
+`anvl run FILE.anvl` and `anvl check FILE.anvl` use finite defaults; no flags
+are required. Admission defaults to `100000000,10000000,256` (nodes,
+instantiations, depth), overridden with `--admission-budget N,I,D`. Execution
+defaults to 1 billion transitions, 1 billion value elements and 2 billion value
+bytes. The other machine defaults remain `MachineLimits::generous()`.
+Each dimension accepts a positive integer override: `--transitions`, `--frames`,
+`--continuations`, `--locals`, `--heap-objects`, `--value-bytes`,
+`--value-elements`, `--value-depth`, `--trace-events`, `--allocator-requests`,
+`--host-requests`, and `--report-frames`. For example:
+
+```
+anvl run FILE.anvl --transitions 2000000000 --value-elements 2000000000
+```
+
 Starting baseline on October 10: 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
 2 cases are provisional. Programs 01–12 cover what already runs; 13–45 are
 feature probes or design questions that did not run at the baseline.
