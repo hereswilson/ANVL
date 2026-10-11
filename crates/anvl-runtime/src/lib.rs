@@ -15,6 +15,7 @@ use anvl_type::{CanonicalType, Effect, PrimitiveType};
 mod admission;
 mod environment;
 mod live;
+mod value_facts;
 pub use admission::{
     OutputValidationError, OutputValidationFailure, StructurallyValidatedOutput, TypedInputError,
     TypedInputFailure, TypedOutcome, TypedOutput, TypedOutputParts, ValidatedValue,
@@ -22,6 +23,7 @@ pub use admission::{
 };
 use environment::{Environment, StoredValue};
 pub use live::{LiveMetrics, LiveObservation, LiveOutputState, LiveSummary, LiveValidatedOutput};
+pub use value_facts::ValueFacts;
 
 pub const EXECUTABLE_GRAPH_SCHEMA: &str = "anvl-tsg-exec/0.3";
 
@@ -475,6 +477,48 @@ impl Parameter {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub enum PlaceProjection {
+    Field(u32),
+    Index(NodeIndex),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ValueProjection {
+    Field(u32),
+    Index(usize),
+}
+
+impl RuntimeValue {
+    pub fn project(&self, path: &[ValueProjection]) -> Option<&Self> {
+        let mut value = self;
+        for step in path {
+            value = match (step, value) {
+                (ValueProjection::Field(ordinal), Self::Record { fields, .. }) => {
+                    fields.get(*ordinal as usize)?
+                }
+                (ValueProjection::Index(index), Self::Array(values)) => values.get(*index)?,
+                _ => return None,
+            };
+        }
+        Some(value)
+    }
+
+    pub fn project_mut(&mut self, path: &[ValueProjection]) -> Option<&mut Self> {
+        let mut value = self;
+        for step in path {
+            value = match (step, value) {
+                (ValueProjection::Field(ordinal), Self::Record { fields, .. }) => {
+                    fields.get_mut(*ordinal as usize)?
+                }
+                (ValueProjection::Index(index), Self::Array(values)) => values.get_mut(*index)?,
+                _ => return None,
+            };
+        }
+        Some(value)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum SemanticOp {
     Literal(RuntimeValue),
     LocalRead {
@@ -488,6 +532,11 @@ pub enum SemanticOp {
         binder: BinderId,
         value: NodeIndex,
         index: NodeIndex,
+    },
+    ProjectedWrite {
+        binder: BinderId,
+        value: NodeIndex,
+        projections: Box<[PlaceProjection]>,
     },
     Block {
         statements: Box<[NodeIndex]>,
@@ -622,6 +671,14 @@ impl SemanticOp {
             }
             | Self::Assert { condition: value } => Box::new([*value]),
             Self::IndexWrite { value, index, .. } => Box::new([*value, *index]),
+            Self::ProjectedWrite {
+                value, projections, ..
+            } => std::iter::once(*value)
+                .chain(projections.iter().filter_map(|step| match step {
+                    PlaceProjection::Index(index) => Some(*index),
+                    _ => None,
+                }))
+                .collect(),
             Self::Unary { operand, .. } | Self::PanicExplicit { message: operand } => {
                 Box::new([*operand])
             }
@@ -1430,6 +1487,7 @@ fn operation_binders(operation: &SemanticOp) -> impl Iterator<Item = &BinderId> 
         SemanticOp::LocalRead { binder }
         | SemanticOp::LocalWrite { binder, .. }
         | SemanticOp::IndexWrite { binder, .. }
+        | SemanticOp::ProjectedWrite { binder, .. }
         | SemanticOp::Let { binder, .. }
         | SemanticOp::Move { binder }
         | SemanticOp::Drop { binder }
@@ -1968,6 +2026,7 @@ impl HostEvent {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AuditCounters {
+    array_write_copies: u64,
     transitions: u64,
     maximum_continuations: usize,
     maximum_locals: usize,
@@ -1980,6 +2039,10 @@ pub struct AuditCounters {
 }
 
 impl AuditCounters {
+    /// Physical copies caused by element writes, separate from logical charges.
+    pub const fn array_write_copies(&self) -> u64 {
+        self.array_write_copies
+    }
     pub const fn transitions(&self) -> u64 {
         self.transitions
     }
@@ -2166,6 +2229,24 @@ enum Signal {
 
 #[derive(Clone, Debug)]
 enum Continuation {
+    ProjectedReadIndex {
+        base: StoredValue,
+        path: Vec<ValueProjection>,
+        subject: NodeSubject,
+    },
+    ProjectedWriteValue {
+        binder: BinderId,
+        projections: Box<[PlaceProjection]>,
+        subject: NodeSubject,
+    },
+    ProjectedWriteIndex {
+        binder: BinderId,
+        projections: Box<[PlaceProjection]>,
+        next: usize,
+        path: Vec<ValueProjection>,
+        value: RuntimeValue,
+        subject: NodeSubject,
+    },
     IndexWriteValue {
         binder: BinderId,
         index: NodeIndex,
@@ -2282,6 +2363,10 @@ enum Continuation {
         binder: BinderId,
         subject: NodeSubject,
     },
+    IndexSnapshotValue {
+        base: StoredValue,
+        subject: NodeSubject,
+    },
     Propagate {
         family: PropagationFamily,
     },
@@ -2335,8 +2420,7 @@ enum Continuation {
     },
 }
 
-/// Reference-only accounting experiment. Neither variant describes physical
-/// memory, and selecting it does not change SSA accounting or host containment.
+/// Logical value accounting; physical sharing never determines a charge.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ReferenceCostPolicy {
     #[default]
@@ -2344,6 +2428,9 @@ pub enum ReferenceCostPolicy {
     /// One root charge for an already-borrowed literal/local index base; selected
     /// values and all other paths retain their proportional legacy charges.
     BorrowedIndexV1,
+    /// Element access charges one element; scope forwarding moves without charge.
+    /// Whole-value reads retain their proportional copy charge.
+    ElementChargeV2,
 }
 
 pub struct Interpreter<'graph> {
@@ -2588,6 +2675,20 @@ impl<'graph, 'host> Machine<'graph, 'host> {
 
     fn enter(&mut self, node: &ExecutableNode) -> Step {
         match &node.operation {
+            SemanticOp::ProjectedWrite {
+                binder,
+                value,
+                projections,
+            } => self
+                .push(Continuation::ProjectedWriteValue {
+                    binder: binder.clone(),
+                    projections: projections.clone(),
+                    subject: node.subject.clone(),
+                })
+                .map_or_else(
+                    |limit| Step::Signal(Signal::Limit(limit)),
+                    |_| Step::Control(*value),
+                ),
             SemanticOp::IndexWrite {
                 binder,
                 value,
@@ -2945,6 +3046,65 @@ impl<'graph, 'host> Machine<'graph, 'host> {
 
     fn resume(&mut self, continuation: Continuation, value: RuntimeValue) -> Step {
         match continuation {
+            Continuation::ProjectedReadIndex {
+                base,
+                mut path,
+                subject,
+            } => {
+                let Some(index) = runtime_index(&value) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                path.push(ValueProjection::Index(index));
+                if base.value().project(&path).is_none() {
+                    return Step::Signal(Signal::Panic(PanicInfo {
+                        definition: subject.owner.clone(),
+                        node: subject,
+                        payload: PanicPayload::Bounds,
+                    }));
+                }
+                if matches!(
+                    self.continuations.last(),
+                    Some(Continuation::IndexBase { .. } | Continuation::ProjectField { .. })
+                ) && let Err(limit) = self.charge_shape(ValueShape {
+                    elements: 1,
+                    bytes: 0,
+                    maximum_depth: 1,
+                }) {
+                    return Step::Signal(Signal::Limit(limit));
+                }
+                self.advance_projected_read(base, path)
+            }
+            Continuation::ProjectedWriteValue {
+                binder,
+                projections,
+                subject,
+            } => self.advance_projected_write(binder, projections, 0, Vec::new(), value, subject),
+            Continuation::ProjectedWriteIndex {
+                binder,
+                projections,
+                next,
+                mut path,
+                value: replacement,
+                subject,
+            } => {
+                let Some(index) = runtime_index(&value) else {
+                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                };
+                path.push(ValueProjection::Index(index));
+                if self
+                    .environment
+                    .get(&binder)
+                    .and_then(|root| root.project(&path))
+                    .is_none()
+                {
+                    return Step::Signal(Signal::Panic(PanicInfo {
+                        definition: subject.owner.clone(),
+                        node: subject,
+                        payload: PanicPayload::Bounds,
+                    }));
+                }
+                self.advance_projected_write(binder, projections, next, path, replacement, subject)
+            }
             Continuation::Unary { operator, subject } => match apply_unary(operator, value) {
                 Ok(value) => self.value(value),
                 Err(BinaryError::Panic(payload)) => Step::Signal(Signal::Panic(PanicInfo {
@@ -3057,14 +3217,14 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 affine,
             } => {
                 self.close_binding(binder, previous, affine);
-                self.value(value)
+                self.forward(value)
             }
             Continuation::LocalWrite { binder } => {
                 if !self.environment.contains_key(&binder) {
                     return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
                 }
                 self.environment.insert(binder, value.clone());
-                self.value(value)
+                self.forward(value)
             }
             Continuation::IndexWriteValue {
                 binder,
@@ -3088,17 +3248,17 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 let Some(index) = runtime_index(&value) else {
                     return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
                 };
-                let Some(RuntimeValue::Array(values)) = self.environment.get_mut(&binder) else {
-                    return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
-                };
-                let Some(slot) = values.get_mut(index) else {
-                    return Step::Signal(Signal::Panic(PanicInfo {
-                        definition: subject.owner.clone(),
-                        node: subject,
-                        payload: PanicPayload::Bounds,
-                    }));
-                };
-                *slot = replacement;
+                match self.environment.write_element(&binder, index, replacement) {
+                    Err(reason) => return Step::Signal(Signal::Invalid(reason)),
+                    Ok(false) => {
+                        return Step::Signal(Signal::Panic(PanicInfo {
+                            definition: subject.owner.clone(),
+                            node: subject,
+                            payload: PanicPayload::Bounds,
+                        }));
+                    }
+                    Ok(true) => {}
+                }
                 self.value(RuntimeValue::Unit)
             }
             Continuation::ReplaceDrop { binder } => {
@@ -3196,7 +3356,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                         self.environment.insert(result_binder, previous);
                     }
                     self.close_call(saved, inout);
-                    self.value(result)
+                    self.forward(result)
                 }
             }
             Continuation::ArrayRepeat { length } => {
@@ -3259,9 +3419,9 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                         |_| Step::Control(node),
                     )
                 } else if tuple {
-                    self.value(RuntimeValue::Tuple(values.into_boxed_slice()))
+                    self.container_value(RuntimeValue::Tuple(values.into_boxed_slice()))
                 } else {
-                    self.value(RuntimeValue::Array(values.into_boxed_slice()))
+                    self.container_value(RuntimeValue::Array(values.into_boxed_slice()))
                 }
             }
             Continuation::IndexBase { index, subject } => self
@@ -3274,9 +3434,11 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     |_| Step::Control(index),
                 ),
             continuation @ (Continuation::IndexValue { .. }
-            | Continuation::IndexLocalValue { .. }) => {
+            | Continuation::IndexLocalValue { .. }
+            | Continuation::IndexSnapshotValue { .. }) => {
                 let (base, subject) = match &continuation {
                     Continuation::IndexValue { base, subject } => (base, subject),
+                    Continuation::IndexSnapshotValue { base, subject } => (base.value(), subject),
                     Continuation::IndexLocalValue { binder, subject } => {
                         let Some(base) = self.environment.get(binder) else {
                             return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
@@ -3366,7 +3528,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                     {
                         return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
                     }
-                    self.value(RuntimeValue::Record {
+                    self.container_value(RuntimeValue::Record {
                         definition,
                         fields: values
                             .into_iter()
@@ -3568,6 +3730,48 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         }
     }
 
+    fn advance_projected_write(
+        &mut self,
+        binder: BinderId,
+        projections: Box<[PlaceProjection]>,
+        mut next: usize,
+        mut path: Vec<ValueProjection>,
+        value: RuntimeValue,
+        subject: NodeSubject,
+    ) -> Step {
+        while let Some(step) = projections.get(next) {
+            next += 1;
+            match step {
+                PlaceProjection::Field(ordinal) => path.push(ValueProjection::Field(*ordinal)),
+                PlaceProjection::Index(index) => {
+                    let index = *index;
+                    return self
+                        .push(Continuation::ProjectedWriteIndex {
+                            binder,
+                            projections,
+                            next,
+                            path,
+                            value,
+                            subject,
+                        })
+                        .map_or_else(
+                            |limit| Step::Signal(Signal::Limit(limit)),
+                            |_| Step::Control(index),
+                        );
+                }
+            }
+        }
+        match self.environment.write_path(&binder, &path, value) {
+            Err(reason) => Step::Signal(Signal::Invalid(reason)),
+            Ok(false) => Step::Signal(Signal::Panic(PanicInfo {
+                definition: subject.owner.clone(),
+                node: subject,
+                payload: PanicPayload::Bounds,
+            })),
+            Ok(true) => self.value(RuntimeValue::Unit),
+        }
+    }
+
     fn begin_call(
         &mut self,
         definition: DefinitionIndex,
@@ -3616,6 +3820,19 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             || inout.try_reserve(parameters.len()).is_err()
         {
             return Step::Signal(Signal::Limit(EvaluationLimit::Locals));
+        }
+        if self.continuations.len() >= self.limits.continuations {
+            return Step::Signal(Signal::Limit(EvaluationLimit::Continuations));
+        }
+        if self.cost_policy == ReferenceCostPolicy::ElementChargeV2 {
+            // Clear every caller slot before recursive parameter IDs can shadow it.
+            for argument in arguments
+                .iter()
+                .filter(|argument| argument.mode == ParameterMode::Inout)
+            {
+                self.environment
+                    .insert(argument.place.clone().unwrap(), RuntimeValue::Unit);
+            }
         }
         for ((parameter, argument), value) in parameters.iter().zip(arguments).zip(values) {
             if argument.mode == ParameterMode::Take {
@@ -3841,12 +4058,35 @@ impl<'graph, 'host> Machine<'graph, 'host> {
     }
 
     fn value(&mut self, value: RuntimeValue) -> Step {
+        self.validated_value(value, false)
+    }
+
+    fn forward(&mut self, value: RuntimeValue) -> Step {
+        if self.cost_policy == ReferenceCostPolicy::ElementChargeV2 {
+            Step::Signal(Signal::Value(value))
+        } else {
+            self.value(value)
+        }
+    }
+
+    fn container_value(&mut self, value: RuntimeValue) -> Step {
+        self.validated_value(
+            value,
+            self.cost_policy == ReferenceCostPolicy::ElementChargeV2,
+        )
+    }
+
+    fn validated_value(&mut self, value: RuntimeValue, container_only: bool) -> Step {
         if !runtime_value_matches_target(&value, self.graph.target_pointer_width) {
             return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
         }
-        let Some(shape) = value.checked_shape() else {
+        let Some(mut shape) = value.checked_shape() else {
             return Step::Signal(Signal::Invalid(InvalidInput::ValueSizeOverflow));
         };
+        if container_only {
+            shape.elements = 1;
+            shape.bytes = 0;
+        }
         match self.charge_shape(shape) {
             Ok(()) => Step::Signal(Signal::Value(value)),
             Err(limit) => Step::Signal(Signal::Limit(limit)),
@@ -3874,19 +4114,86 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         Ok(())
     }
 
+    fn advance_projected_read(
+        &mut self,
+        base: StoredValue,
+        mut path: Vec<ValueProjection>,
+    ) -> Step {
+        loop {
+            match self.continuations.last() {
+                Some(Continuation::ProjectField { .. }) => {
+                    let Some(Continuation::ProjectField { field_ordinal }) =
+                        self.continuations.pop()
+                    else {
+                        unreachable!()
+                    };
+                    path.push(ValueProjection::Field(field_ordinal));
+                    if base.value().project(&path).is_none() {
+                        return Step::Signal(Signal::Invalid(InvalidInput::TypeMismatch));
+                    }
+                }
+                Some(Continuation::IndexBase { .. }) => {
+                    let Some(Continuation::IndexBase { index, subject }) = self.continuations.pop()
+                    else {
+                        unreachable!()
+                    };
+                    self.continuations.push(Continuation::ProjectedReadIndex {
+                        base,
+                        path,
+                        subject,
+                    });
+                    return Step::Control(index);
+                }
+                _ => {
+                    return self.value(
+                        base.value()
+                            .project(&path)
+                            .expect("validated projection")
+                            .clone(),
+                    );
+                }
+            }
+        }
+    }
+
     fn read_local(&mut self, binder: &BinderId) -> Step {
         let Some(value) = self.environment.get(binder) else {
             return Step::Signal(Signal::Invalid(InvalidInput::UnknownBinder));
         };
-        // Only a literal/local index is known not to mutate the base. Calls,
-        // blocks and all other index expressions retain the owned snapshot.
-        if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last()
-            && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
+        if self.cost_policy == ReferenceCostPolicy::ElementChargeV2
+            && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Record { .. })
             && matches!(
-                self.graph.nodes[index.0 as usize].operation,
-                SemanticOp::Literal(_) | SemanticOp::LocalRead { .. }
+                self.continuations.last(),
+                Some(Continuation::IndexBase { .. } | Continuation::ProjectField { .. })
             )
         {
+            let shape = match self
+                .environment
+                .indexed_shape(binder, self.graph.target_pointer_width)
+            {
+                Ok(shape) => shape,
+                Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
+            };
+            if let Err(limit) = self.charge_shape(ValueShape {
+                elements: 0,
+                bytes: 0,
+                maximum_depth: shape.maximum_depth,
+            }) {
+                return Step::Signal(Signal::Limit(limit));
+            }
+            let base = self
+                .environment
+                .snapshot(binder)
+                .expect("read binding exists");
+            return self.advance_projected_read(base, Vec::new());
+        }
+        if let Some(Continuation::IndexBase { index, .. }) = self.continuations.last()
+            && matches!(value, RuntimeValue::Array(_) | RuntimeValue::Tuple(_))
+        {
+            let safe_index = matches!(
+                self.graph.nodes[index.0 as usize].operation,
+                SemanticOp::Literal(_) | SemanticOp::LocalRead { .. }
+            );
             // Validate the entire exact-version base even when borrowing one
             // element. Only the explicit experiment changes the debit; cached
             // facts and physical Rc counts never decide its cost.
@@ -3899,8 +4206,20 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             };
             let charge = match self.cost_policy {
                 ReferenceCostPolicy::Legacy => shape,
-                ReferenceCostPolicy::BorrowedIndexV1 => ValueShape {
-                    elements: 1,
+                ReferenceCostPolicy::BorrowedIndexV1 => {
+                    if safe_index {
+                        ValueShape {
+                            elements: 1,
+                            bytes: 0,
+                            maximum_depth: shape.maximum_depth,
+                        }
+                    } else {
+                        shape
+                    }
+                }
+                ReferenceCostPolicy::ElementChargeV2 => ValueShape {
+                    // The selected value below is the one-element charge.
+                    elements: 0,
                     bytes: 0,
                     maximum_depth: shape.maximum_depth,
                 },
@@ -3913,10 +4232,19 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             };
             // Reuse the just-popped slot: identical continuation high-water
             // mark and no skipped control-node transition.
-            self.continuations.push(Continuation::IndexLocalValue {
-                binder: binder.clone(),
-                subject,
-            });
+            if safe_index {
+                self.continuations.push(Continuation::IndexLocalValue {
+                    binder: binder.clone(),
+                    subject,
+                });
+            } else {
+                let base = self
+                    .environment
+                    .snapshot(binder)
+                    .expect("read binding exists");
+                self.continuations
+                    .push(Continuation::IndexSnapshotValue { base, subject });
+            }
             return Step::Control(index);
         }
         if matches!(self.continuations.last(), Some(Continuation::CallArguments { arguments, values, .. })
@@ -3944,7 +4272,18 @@ impl<'graph, 'host> Machine<'graph, 'host> {
                 Ok(shape) => shape,
                 Err(invalid) => return Step::Signal(Signal::Invalid(invalid)),
             };
-            if let Err(limit) = self.charge_shape(shape) {
+            let inout_access = self.cost_policy == ReferenceCostPolicy::ElementChargeV2
+                && matches!(self.continuations.last(), Some(Continuation::CallArguments { arguments, values, .. }) if arguments[values.len()].mode == ParameterMode::Inout);
+            let charge = if inout_access {
+                ValueShape {
+                    elements: 1,
+                    bytes: 0,
+                    maximum_depth: shape.maximum_depth,
+                }
+            } else {
+                shape
+            };
+            if let Err(limit) = self.charge_shape(charge) {
                 return Step::Signal(Signal::Limit(limit));
             }
             let value = self
@@ -4204,7 +4543,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
     ) -> Step {
         let Some(first) = ensures.first().copied() else {
             self.close_call(saved, inout);
-            return self.value(value);
+            return self.forward(value);
         };
         let Some(result_binder) = result_binder else {
             self.close_call(saved, inout);
@@ -4256,6 +4595,25 @@ impl<'graph, 'host> Machine<'graph, 'host> {
         }
     }
 
+    fn current_inout_value(&self, binder: &BinderId) -> Option<&RuntimeValue> {
+        let mut current = binder;
+        for continuation in &self.continuations {
+            let (saved, inout) = match continuation {
+                Continuation::CallScope { saved, inout, .. }
+                | Continuation::EnsureSequence { saved, inout, .. } => (saved, inout),
+                _ => continue,
+            };
+            if let Some((callee, _)) = inout.iter().find(|(_, caller)| caller == current) {
+                current = callee;
+            } else if let Some((_, Some(previous))) =
+                saved.iter().find(|(shadowed, _)| shadowed == current)
+            {
+                return Some(previous.value());
+            }
+        }
+        self.environment.get(current)
+    }
+
     fn finish(mut self, signal: Signal) -> Observation {
         let signal = match signal {
             Signal::Return(value) | Signal::Value(value) => Signal::Value(value),
@@ -4289,12 +4647,19 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             Signal::Invalid(invalid) => (false, None, None, Some(invalid)),
             Signal::Return(_) | Signal::Break(_) | Signal::Continue => unreachable!(),
         };
-        let inout_outputs = self
-            .entry_inout
-            .iter()
-            .filter_map(|binder| self.environment.remove(binder).map(StoredValue::into_owned))
-            .collect::<Vec<_>>()
-            .into_boxed_slice();
+        let inout_outputs = if self.cost_policy == ReferenceCostPolicy::ElementChargeV2 {
+            // Stopped calls still own the current value in their innermost frame.
+            self.entry_inout
+                .iter()
+                .filter_map(|binder| self.current_inout_value(binder).cloned())
+                .collect::<Vec<_>>()
+        } else {
+            self.entry_inout
+                .iter()
+                .filter_map(|binder| self.environment.remove(binder).map(StoredValue::into_owned))
+                .collect::<Vec<_>>()
+        }
+        .into_boxed_slice();
         Observation {
             complete,
             outcome,
@@ -4304,6 +4669,7 @@ impl<'graph, 'host> Machine<'graph, 'host> {
             allocation_events: self.allocation_events.into_boxed_slice(),
             inout_outputs,
             audit: AuditCounters {
+                array_write_copies: self.environment.array_write_copies(),
                 transitions: self.counters.transitions,
                 maximum_continuations: self.counters.maximum_continuations,
                 maximum_locals: self.counters.maximum_locals,
@@ -5059,6 +5425,7 @@ mod tests {
                 allocation_events: Box::new([]),
                 inout_outputs: Box::new([RuntimeValue::Text("inout".into())]),
                 audit: AuditCounters {
+                    array_write_copies: 0,
                     transitions: 1,
                     maximum_continuations: 0,
                     maximum_locals: 0,

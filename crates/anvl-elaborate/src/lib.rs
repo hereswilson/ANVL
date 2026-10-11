@@ -23,8 +23,8 @@ use anvl_runtime::{
     BinaryOperator, BinderId, CallArgument, CheckedPattern, DefinitionIndex,
     EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph, ExecutableGraphBuilder,
     ExecutableNodeFacts, GraphError, IntegerWidth, MatchArm, NodeIndex, Parameter,
-    ParameterMode as RuntimeParameterMode, RuntimeValue, SemanticOp, ShortCircuitOperator,
-    TargetPointerWidth, UnaryOperator,
+    ParameterMode as RuntimeParameterMode, PlaceProjection, RuntimeValue, SemanticOp,
+    ShortCircuitOperator, TargetPointerWidth, UnaryOperator,
 };
 use anvl_semantic::{AccessTransition, BuildGraph, DigestDescriptor, ValueCategory};
 use anvl_spec::{SyntaxKind, TokenKind};
@@ -442,6 +442,66 @@ impl Lowerer<'_> {
                     continue;
                 }
                 if syntax_kind(&binding_node) == Some(SyntaxKind::AssignmentStatement) {
+                    if let Some(place) = self
+                        .checked
+                        .lowering_facts()
+                        .indexed_place(&source_expression_id(self.module_path, &binding_node))
+                        .cloned()
+                    {
+                        let target = binder(&place.root, self.semantic)?;
+                        if target.owner() != &self.owner || !self.supports_copy(&place.root_type) {
+                            return Err(ElaborationError::Unsupported("assignment_type"));
+                        }
+                        let value = self.lower_expression(
+                            &child(&binding_node, SyntaxKind::Expression)
+                                .ok_or(ElaborationError::InvalidInput)?,
+                            depth + 1,
+                        )?;
+                        if !self.supports_copy(&value.ty) {
+                            return Err(ElaborationError::Unsupported("assignment_type"));
+                        }
+                        let syntax_place = child(&binding_node, SyntaxKind::Place)
+                            .ok_or(ElaborationError::InvalidInput)?;
+                        let expressions = children(&syntax_place, SyntaxKind::Expression);
+                        let mut effects = value.effects.to_vec();
+                        let mut projections = Vec::new();
+                        for step in &place.projections {
+                            match step {
+                                anvl_type::CheckedPlaceProjection::Field(ordinal) => {
+                                    projections.push(PlaceProjection::Field(*ordinal))
+                                }
+                                anvl_type::CheckedPlaceProjection::Index(id) => {
+                                    let source = expressions
+                                        .iter()
+                                        .find(|source| {
+                                            source_expression_id(self.module_path, source)
+                                                == id.as_ref()
+                                        })
+                                        .ok_or(ElaborationError::MissingFact("place_index"))?;
+                                    let index = self.lower_expression(source, depth + 1)?;
+                                    effects.extend(index.effects.iter().copied());
+                                    projections.push(PlaceProjection::Index(index.index));
+                                }
+                            }
+                        }
+                        if place.bounds_panic {
+                            effects.push(Effect::Panic);
+                        }
+                        effects.sort();
+                        effects.dedup();
+                        let assignment = self.emit(
+                            CanonicalType::Primitive(PrimitiveType::Unit),
+                            effects.into(),
+                            AccessTransition::Assign,
+                            SemanticOp::ProjectedWrite {
+                                binder: target,
+                                value: value.index,
+                                projections: projections.into(),
+                            },
+                        )?;
+                        bindings.push((None, assignment));
+                        continue;
+                    }
                     if let Some(place) = self
                         .checked
                         .lowering_facts()

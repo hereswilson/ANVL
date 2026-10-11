@@ -1,15 +1,19 @@
 //! Own the mutation boundary so cached metadata cannot outlive its value version.
-use std::{cell::Cell, collections::BTreeMap, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    collections::BTreeMap,
+    rc::Rc,
+};
 
 use super::{
-    BinderId, InvalidInput, RuntimeValue, TargetPointerWidth, ValueShape, runtime_value_is_affine,
-    runtime_value_matches_target,
+    BinderId, InvalidInput, RuntimeValue, TargetPointerWidth, ValueFacts, ValueProjection,
+    ValueShape, runtime_value_is_affine, runtime_value_matches_target,
 };
 
 /// Private snapshots; public runtime values remain owned and independently mutable.
 #[derive(Clone, Debug)]
 pub(super) enum StoredValue {
-    Owned(RuntimeValue),
+    Owned(RuntimeValue, Option<Box<ValueFacts>>),
     Shared(Rc<SharedValue>),
 }
 
@@ -20,10 +24,23 @@ pub(super) struct SharedValue {
     value: RuntimeValue,
     checked: Cell<Option<(TargetPointerWidth, ValueShape)>>,
     affine: Cell<Option<bool>>,
+    facts: RefCell<Option<ValueFacts>>,
 }
 
 impl SharedValue {
     fn checked_shape(&self, target: TargetPointerWidth) -> Result<ValueShape, InvalidInput> {
+        if let Some(facts) = self.facts.borrow().as_ref() {
+            if !facts.valid(target) {
+                return Err(InvalidInput::TypeMismatch);
+            }
+            let (bytes, elements, maximum_depth) =
+                facts.shape().ok_or(InvalidInput::ValueSizeOverflow)?;
+            return Ok(ValueShape {
+                bytes,
+                elements,
+                maximum_depth,
+            });
+        }
         if let Some((cached_target, shape)) = self.checked.get()
             && cached_target == target
         {
@@ -52,21 +69,26 @@ impl SharedValue {
 
 impl From<RuntimeValue> for StoredValue {
     fn from(value: RuntimeValue) -> Self {
-        Self::Owned(value)
+        let facts = matches!(
+            value,
+            RuntimeValue::Array(_) | RuntimeValue::Tuple(_) | RuntimeValue::Record { .. }
+        )
+        .then(|| Box::new(ValueFacts::new(&value)));
+        Self::Owned(value, facts)
     }
 }
 
 impl StoredValue {
-    fn value(&self) -> &RuntimeValue {
+    pub(super) fn value(&self) -> &RuntimeValue {
         match self {
-            Self::Owned(value) => value,
+            Self::Owned(value, _) => value,
             Self::Shared(value) => &value.value,
         }
     }
 
     pub(super) fn into_owned(self) -> RuntimeValue {
         match self {
-            Self::Owned(value) => value,
+            Self::Owned(value, _) => value,
             Self::Shared(value) => Rc::unwrap_or_clone(value).value,
         }
     }
@@ -78,9 +100,13 @@ pub(super) struct Environment {
     // ponytail: retain one entry for owned values; shared values carry their own
     // bounded facts. No per-binding map or allocation for scalar locals.
     indexed: Option<(BinderId, TargetPointerWidth, ValueShape)>,
+    array_write_copies: u64,
 }
 
 impl Environment {
+    pub(super) fn array_write_copies(&self) -> u64 {
+        self.array_write_copies
+    }
     pub(super) fn get(&self, binder: &BinderId) -> Option<&RuntimeValue> {
         self.values.get(binder).map(StoredValue::value)
     }
@@ -91,7 +117,7 @@ impl Environment {
 
     pub(super) fn is_affine(&self, binder: &BinderId) -> Option<bool> {
         self.values.get(binder).map(|value| match value {
-            StoredValue::Owned(value) => runtime_value_is_affine(value),
+            StoredValue::Owned(value, _) => runtime_value_is_affine(value),
             StoredValue::Shared(value) => value.is_affine(),
         })
     }
@@ -118,16 +144,21 @@ impl Environment {
         self.values.remove(binder)
     }
 
+    #[cfg(test)]
     pub(super) fn get_mut(&mut self, binder: &BinderId) -> Option<&mut RuntimeValue> {
         // Invalidate before exposing any mutable reference, even a failed write.
         self.invalidate(binder);
         match self.values.get_mut(binder)? {
-            StoredValue::Owned(value) => Some(value),
+            StoredValue::Owned(value, facts) => {
+                *facts = None;
+                Some(value)
+            }
             StoredValue::Shared(value) => {
                 // Detach first: an earlier snapshot still owns its old facts.
                 let shared = Rc::make_mut(value);
                 shared.checked.set(None);
                 shared.affine.set(None);
+                *shared.facts.get_mut() = None;
                 Some(&mut shared.value)
             }
         }
@@ -136,7 +167,7 @@ impl Environment {
     /// Caller has checked read/inout non-affine eligibility and charged the value.
     pub(super) fn snapshot(&mut self, binder: &BinderId) -> Option<StoredValue> {
         let slot = self.values.get_mut(binder)?;
-        if let StoredValue::Owned(value) = slot {
+        if let StoredValue::Owned(value, facts) = slot {
             let value = std::mem::replace(value, RuntimeValue::Unit);
             let checked = self.indexed.as_ref().and_then(|(cached, target, shape)| {
                 (cached == binder).then_some((*target, *shape))
@@ -145,6 +176,7 @@ impl Environment {
                 value,
                 checked: Cell::new(checked),
                 affine: Cell::new(None),
+                facts: RefCell::new(facts.take().map(|facts| *facts)),
             }));
         }
         let StoredValue::Shared(value) = slot else {
@@ -180,6 +212,20 @@ impl Environment {
             return value.checked_shape(target);
         }
         let value = stored.value();
+        if let StoredValue::Owned(_, Some(facts)) = stored {
+            if !facts.valid(target) {
+                return Err(InvalidInput::TypeMismatch);
+            }
+            let (bytes, elements, maximum_depth) =
+                facts.shape().ok_or(InvalidInput::ValueSizeOverflow)?;
+            let shape = ValueShape {
+                bytes,
+                elements,
+                maximum_depth,
+            };
+            self.indexed = Some((binder.clone(), target, shape));
+            return Ok(shape);
+        }
         if !runtime_value_matches_target(value, target) {
             return Err(InvalidInput::TypeMismatch);
         }
@@ -189,6 +235,68 @@ impl Environment {
         // Cache only successful validation, never a budget decision or a value.
         self.indexed = Some((binder.clone(), target, shape));
         Ok(shape)
+    }
+
+    pub(super) fn write_element(
+        &mut self,
+        binder: &BinderId,
+        index: usize,
+        replacement: RuntimeValue,
+    ) -> Result<bool, InvalidInput> {
+        self.write_path(binder, &[ValueProjection::Index(index)], replacement)
+    }
+
+    pub(super) fn write_path(
+        &mut self,
+        binder: &BinderId,
+        path: &[ValueProjection],
+        replacement: RuntimeValue,
+    ) -> Result<bool, InvalidInput> {
+        let stored = self
+            .values
+            .get_mut(binder)
+            .ok_or(InvalidInput::UnknownBinder)?;
+        if stored.value().project(path).is_none() {
+            return Ok(false);
+        }
+        let (value, facts) = match stored {
+            StoredValue::Owned(value, facts) => {
+                let facts = facts
+                    .get_or_insert_with(|| Box::new(ValueFacts::new(value)))
+                    .as_mut();
+                (value, facts)
+            }
+            StoredValue::Shared(shared) => {
+                self.array_write_copies += u64::from(Rc::strong_count(shared) > 1);
+                let shared = Rc::make_mut(shared);
+                shared.checked.set(None);
+                shared.affine.set(None);
+                let facts = shared
+                    .facts
+                    .get_mut()
+                    .get_or_insert_with(|| ValueFacts::new(&shared.value));
+                (&mut shared.value, facts)
+            }
+        };
+        let slot = value.project_mut(path).expect("validated place path");
+        facts.replace(slot, &replacement, path.len() + 1);
+        *slot = replacement;
+        if let Some((cached, target, shape)) = &mut self.indexed
+            && cached == binder
+        {
+            if let Some((bytes, elements, maximum_depth)) =
+                facts.shape().filter(|_| facts.valid(*target))
+            {
+                *shape = ValueShape {
+                    bytes,
+                    elements,
+                    maximum_depth,
+                };
+            } else {
+                self.indexed = None;
+            }
+        }
+        Ok(true)
     }
 }
 

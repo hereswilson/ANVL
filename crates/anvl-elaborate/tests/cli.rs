@@ -391,6 +391,60 @@ fn cli_defaults_run_without_flags_and_machine_limits_are_configurable() {
 }
 
 #[test]
+fn cli_limit_stops_identify_engines_limits_and_raise_flags() {
+    let array =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/basics/03_array_max.anvl");
+    for (flag, limit) in [
+        ("--transitions", "Transitions"),
+        ("--value-elements", "ValueElements"),
+        ("--value-bytes", "ValueBytes"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(&array)
+            .args([flag, "1"])
+            .output()
+            .unwrap();
+        let error = String::from_utf8(output.stderr).unwrap();
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        assert!(
+            error.contains(&format!("reference engine hit {limit}")),
+            "{error}"
+        );
+        assert!(
+            error.contains(&format!("checked SSA engine hit {limit}")),
+            "{error}"
+        );
+        assert!(error.contains(&format!("raise {flag}")), "{error}");
+        assert!(!error.contains("execution disagree"), "{error}");
+        let raised = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("run")
+            .arg(&array)
+            .args([flag, "1000000"])
+            .output()
+            .unwrap();
+        assert!(
+            raised.status.success(),
+            "{}",
+            String::from_utf8_lossy(&raised.stderr)
+        );
+        assert_eq!(raised.stdout, b"9\n");
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+        .arg("run")
+        .arg(&array)
+        .args(["--admission-budget", "1,1,1"])
+        .output()
+        .unwrap();
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(!output.status.success() && output.stdout.is_empty());
+    assert!(error.contains("admission"), "{error}");
+    assert!(error.contains("Limit("), "{error}");
+    assert!(error.contains("raise --admission-budget"), "{error}");
+}
+
+#[test]
 fn checking_a_panicking_program_does_not_execute_it() {
     use std::io::Write;
     let path =

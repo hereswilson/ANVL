@@ -44,6 +44,15 @@ and 262,144 executable nodes, with finite stage budgets. Long statement sequence
 are lowered iteratively. The library's small default compilation profile remains
 available for explicit resource-boundary tests.
 
+The CLI uses `ReferenceCostPolicy::ElementChargeV2`: an element read or write
+charges one element regardless of the index expression or array size. Whole
+value copies charge the full value; forwarding out of a scope is a move and
+charges nothing. Arrays stay flat, with copy-on-write storage and cached shape
+facts. A write with a live source copy or an index-evaluation snapshot can copy
+the storage once. `Legacy` and `BorrowedIndexV1` remain available with their
+recorded accounting unchanged. Reference value counters accumulate over a run;
+SSA value counters measure values live at each step. These remain different.
+
 Starting baseline on October 10: 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
 2 cases are provisional. Programs 01–12 cover what already runs; 13–45 are
 feature probes or design questions that did not run at the baseline.

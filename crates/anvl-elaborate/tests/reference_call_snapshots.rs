@@ -91,7 +91,9 @@ fn earlier_argument_captures_a_value_not_a_live_binding() {
         for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
             let compiled = compile_source(source.as_bytes(), target).unwrap();
             let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
-            let reference = Interpreter::new(&compiled.graph, input.clone()).run();
+            let reference = Interpreter::new(&compiled.graph, input.clone())
+                .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                .run();
             let ssa = SsaInterpreter::new(&compiled.program, input).run();
             for observed in [reference.semantic_observation(), ssa] {
                 assert!(observed.complete(), "{target:?} {mutation}: {observed:?}");
@@ -110,7 +112,9 @@ fn shared_recursive_parameter_restores_its_caller_version() {
     for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
         let compiled = compile_source(source, target).unwrap();
         let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
-        let reference = Interpreter::new(&compiled.graph, input.clone()).run();
+        let reference = Interpreter::new(&compiled.graph, input.clone())
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+            .run();
         let ssa = SsaInterpreter::new(&compiled.program, input).run();
         for observed in [reference.semantic_observation(), ssa] {
             assert!(observed.complete());
@@ -226,6 +230,7 @@ fn raw_later_move_consumes_the_binding_but_preserves_the_captured_value() {
                 &graph,
                 MachineInput::new([array.clone()], [], [], MachineLimits::generous()).unwrap(),
             )
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
             .run();
             assert!(result.complete());
             assert_eq!(
@@ -265,6 +270,7 @@ fn read_call_charges_are_cumulative_not_deduplicated() {
                 &compiled.graph,
                 MachineInput::new([array.clone()], [], [], limits).unwrap(),
             )
+            .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
             .run()
         };
         let baseline = run(MachineLimits::generous());
@@ -366,7 +372,9 @@ fn repeated_read_calls_do_not_recopy_large_payloads() {
             for measured in [false, true] {
                 let input = input.clone();
                 let base = allocation::reset();
-                let result = Interpreter::new(&compiled.graph, input).run();
+                let result = Interpreter::new(&compiled.graph, input)
+                    .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                    .run();
                 let memory = allocation::requests_and_peak(base);
                 assert!(result.complete(), "{result:?}");
                 assert_eq!(result.outcome(), Some(&Outcome::Return(byte(0))));
@@ -415,7 +423,9 @@ fn alternating_shared_calls_reuse_metadata_across_bindings() {
             )
             .unwrap();
             let base = allocation::reset();
-            let result = Interpreter::new(&compiled.graph, input).run();
+            let result = Interpreter::new(&compiled.graph, input)
+                .with_cost_policy(anvl_runtime::ReferenceCostPolicy::Legacy)
+                .run();
             let memory = allocation::requests_and_peak(base);
             assert!(result.complete(), "{result:?}");
             assert_eq!(
