@@ -48,3 +48,6 @@ Delivery notes:
   Five signed widths have literal boundary, overflow, MIN-negation, division and
   remainder oracles on logical W32/W64 targets; unsigned u16 has boundary checks.
   Focused type/source/CLI tests and strict changed-path Clippy pass on Windows.
+- Control-flow slice: cases 31–33 run; current score 19/43 with all prior passes
+  retained. Focused checks cover nested exits, valued/unit break, return/copyback,
+  skipped work, incompatible exit types and missing loop targets on W32/W64.

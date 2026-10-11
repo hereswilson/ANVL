@@ -327,7 +327,6 @@ fn source_elaboration_rejects_a_target_different_from_checked_facts() {
 fn source_elaboration_assurance_excluded_forms_and_limits_fail_closed() {
     let excluded = [
         "module task; fn main() -> u8 !{} { let (x, y,) = (1_u8, 2_u8,); 1_u8 }",
-        "module task; fn main() -> u8 !{} { return 1_u8; }",
         // Decision 0048 shifts now have positive execution cases in authority_clarifications.
         // Unary execution is covered positively in source_signed.
         "module task; fn main() -> (u8, u8,) !{} { (1_u8, 2_u8,) }",
