@@ -12,7 +12,7 @@ cargo build -p anvl-elaborate --bin anvl      # in the AILang repo
 python examples/basics/run.py                 # or pass the binary path
 ```
 
-On October 10, 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
+Starting baseline on October 10: 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
 2 cases are provisional. Programs 01–12 cover what already runs; 13–45 are
 features that are specified but don't yet run from source.
 
@@ -40,3 +40,7 @@ Delivery notes:
 - Windows: 24 CLI/source-compilation tests and strict changed-path Clippy pass;
   corpus remains 12/43. The broader run was stopped in unchanged log kernels,
   not counted as a pass. Runner failure-status and timeout-continuation checks pass.
+- Signed/u16 slice: original cases 13–16 now run, bringing the score to 16/43.
+  Five signed widths have literal boundary, overflow, MIN-negation, division and
+  remainder oracles on logical W32/W64 targets; unsigned u16 has boundary checks.
+  Focused type/source/CLI tests and strict changed-path Clippy pass on Windows.
