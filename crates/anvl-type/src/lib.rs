@@ -3887,17 +3887,18 @@ fn check_source_binding(
         return;
     };
     let normalized = normalize_identifier(&name);
-    let visible = normalized_source_names(
-        environment
-            .values
-            .keys()
-            .map(|name| name.as_ref())
-            .chain(environment.functions.keys().map(|name| name.as_ref()))
-            .chain(environment.aliases.keys().map(|name| name.as_ref()))
-            .chain(environment.pattern_names.keys().map(|name| name.as_ref()))
-            .chain(generics.iter().map(|name| name.as_ref())),
-    );
-    if visible.contains(normalized.as_str()) {
+    if visible_name_conflict(environment, generics, &normalized) {
+        // Only a conflict needs the full normalized set, for the suggestion.
+        let visible = normalized_source_names(
+            environment
+                .values
+                .keys()
+                .map(|name| name.as_ref())
+                .chain(environment.functions.keys().map(|name| name.as_ref()))
+                .chain(environment.aliases.keys().map(|name| name.as_ref()))
+                .chain(environment.pattern_names.keys().map(|name| name.as_ref()))
+                .chain(generics.iter().map(|name| name.as_ref())),
+        );
         let suggested_name = distinct_source_name(&normalized, &visible);
         checker.emit_name_conflict(
             &expression_id(module.module_path(), binding),
@@ -3940,6 +3941,35 @@ fn check_source_binding(
         }
         environment.values.insert(name, value);
     }
+}
+
+/// Whether `normalized` (already NFC) equals the NFC form of any visible name.
+/// Equivalent to building `normalized_source_names` and testing membership,
+/// without normalizing every name for every binding.
+fn visible_name_conflict(
+    environment: &SourceEnvironment,
+    generics: &[Box<str>],
+    normalized: &str,
+) -> bool {
+    let names = || {
+        environment
+            .values
+            .keys()
+            .chain(environment.functions.keys())
+            .chain(environment.aliases.keys())
+            .chain(environment.pattern_names.keys())
+    };
+    environment.values.contains_key(normalized)
+        || environment.functions.contains_key(normalized)
+        || environment.aliases.contains_key(normalized)
+        || environment.pattern_names.contains_key(normalized)
+        || generics
+            .iter()
+            .any(|name| normalize_identifier(name) == normalized)
+        // ASCII names are their own NFC form, so only the others need normalizing.
+        || names()
+            .filter(|name| !name.is_ascii())
+            .any(|name| normalize_identifier(name) == normalized)
 }
 
 fn normalized_source_names<'a>(names: impl IntoIterator<Item = &'a str>) -> BTreeSet<Box<str>> {
