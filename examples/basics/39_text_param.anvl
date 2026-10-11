@@ -1,0 +1,5 @@
+module main;
+
+fn greet(take name: text) -> text !{panic} { take name }
+
+fn main() -> text !{panic} { greet("hi") }

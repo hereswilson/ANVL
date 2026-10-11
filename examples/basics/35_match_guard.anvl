@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let x = 5_u32;
+    match x { n if n > 3_u32 => 1_u32, _ => 0_u32, }
+}

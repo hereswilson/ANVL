@@ -1,0 +1,9 @@
+module main;
+
+fn get(x: u32) -> Option<u32> !{panic} {
+    if x > 0_u32 { Option::Some(x) } else { Option::None }
+}
+
+fn main() -> u32 !{panic} {
+    match get(3_u32) { Option::Some(v) => v, Option::None => 0_u32, }
+}

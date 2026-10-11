@@ -1,0 +1,9 @@
+module main;
+
+enum Item { None, Some(u8), }
+
+fn make() -> Item !{panic} { Item::None }
+
+fn main() -> u8 !{panic} {
+    match make() { Item::None => 1_u8, Item::Some(v) => v, }
+}

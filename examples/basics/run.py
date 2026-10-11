@@ -1,0 +1,88 @@
+"""Run the ANVL basics corpus and compare each program with its expected answer.
+
+Usage (from anywhere):
+    python run.py [path-to-anvl-binary] [--timeout SECONDS]
+
+The default binary is ../../target/debug/anvl(.exe), built with:
+    cargo build -p anvl-elaborate --bin anvl
+
+Rules:
+- value:  exit code 0 and stdout equals the expected value
+- panic:  nonzero exit code and output contains "panicked: <value>"
+- reject: nonzero exit code, output contains "admission failed" and the expected code
+Provisional cases (unsettled syntax or display format) are reported separately
+and never count as passes or failures of the language.
+"""
+import argparse
+import json
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BUDGET = "1000000,100000,256"
+
+
+def default_binary() -> Path:
+    exe = "anvl.exe" if sys.platform == "win32" else "anvl"
+    return HERE.parent.parent / "target" / "debug" / exe
+
+
+def check(case: dict, stdout: str, combined: str, code: int) -> bool:
+    kind, value = case["expect"]["kind"], case["expect"]["value"]
+    if kind == "value":
+        return code == 0 and stdout.strip() == value
+    if kind == "panic":
+        return code != 0 and f"panicked: {value}" in combined
+    if kind == "reject":
+        return code != 0 and "admission failed" in combined and value in combined
+    raise ValueError(f"unknown expectation kind: {kind}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("binary", nargs="?", type=Path, default=default_binary())
+    parser.add_argument("--timeout", type=float, default=120.0, help="seconds per program")
+    options = parser.parse_args()
+    if not options.binary.exists():
+        print(f"anvl binary not found: {options.binary}")
+        return 2
+
+    cases = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
+    passed_by_kind: Counter = Counter()
+    failures = timeouts = provisional = 0
+    for case in cases:
+        command = [str(options.binary), "run", str(HERE / case["file"]),
+                   "--admission-budget", BUDGET, *case["args"]]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=options.timeout)
+        except subprocess.TimeoutExpired:
+            outcome, detail = "TIMEOUT", f"no result after {options.timeout:g}s"
+            ok = False
+        else:
+            combined = (result.stdout + result.stderr).strip()
+            ok = check(case, result.stdout, combined, result.returncode)
+            outcome = "PASS" if ok else "FAIL"
+            detail = "" if ok else (combined.splitlines()[0][:110] if combined else "(no output)") + f" [exit {result.returncode}]"
+        if case.get("provisional"):
+            provisional += 1
+            outcome = f"PROV-{outcome}"
+        elif ok:
+            passed_by_kind[case["expect"]["kind"]] += 1
+        elif outcome == "TIMEOUT":
+            timeouts += 1
+        else:
+            failures += 1
+        print(f"{outcome:<13} {case['file']}" + (f"  {detail}" if detail else ""))
+
+    settled = len(cases) - provisional
+    passed = sum(passed_by_kind.values())
+    print(f"\n{passed} of {settled} settled cases pass "
+          f"({passed_by_kind['value']} values, {passed_by_kind['panic']} panics, {passed_by_kind['reject']} rejections); "
+          f"{failures} fail, {timeouts} timed out; {provisional} provisional reported separately")
+    return 0 if passed == settled else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

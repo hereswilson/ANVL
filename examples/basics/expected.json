@@ -1,0 +1,499 @@
+[
+  {
+    "file": "01_loop_while_sum.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5050"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "02_recursion_fib.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "6765"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "03_array_max.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "9"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "04_array_param.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "10"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "05_overflow_panics.anvl",
+    "args": [],
+    "expect": {
+      "kind": "panic",
+      "value": "Overflow"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "06_type_error_rejected.anvl",
+    "args": [],
+    "expect": {
+      "kind": "reject",
+      "value": "T3001"
+    },
+    "provisional": false,
+    "note": "Should be rejected; the goal is a readable message, not a debug dump.",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "07_record_u32.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "08_nested_struct.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "09_inout_param.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "10_text_equality.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "true"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "11_text_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "hello"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "12_u64_max.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "18446744073709551615"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "pass"
+  },
+  {
+    "file": "13_signed_local.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: MissingFact(unsigned_literal)"
+  },
+  {
+    "file": "14_signed_param.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "-5"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "15_record_i32.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "16_u16_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "500"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "17_float_mul.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": true,
+    "note": "Provisional: float display format is unsettled; the expected text '3' is a guess.",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "18_char_equality.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "true"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(char_literal)"
+  },
+  {
+    "file": "19_tuple_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(tuple)"
+  },
+  {
+    "file": "20_tuple_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "21_enum_tuple_variant.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "16"
+    },
+    "provisional": false,
+    "note": "Today: N2001 on the constructor Shape::Square.",
+    "observed_2026_10_10": "fail: N2001"
+  },
+  {
+    "file": "22_enum_unit_variant.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1"
+    },
+    "provisional": false,
+    "note": "Today: N2001 on Item::None in a function body (resolves inside a const).",
+    "observed_2026_10_10": "fail: N2001"
+  },
+  {
+    "file": "23_option_local.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "Uses the guide's qualified spelling. Today: N2001 on Option::Some.",
+    "observed_2026_10_10": "fail: N2001"
+  },
+  {
+    "file": "24_option_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: N2001"
+  },
+  {
+    "file": "25_result_match.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: N2001"
+  },
+  {
+    "file": "26_result_try.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: N2001"
+  },
+  {
+    "file": "27_generic_fn.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1"
+    },
+    "provisional": false,
+    "note": "Unused affine `b` may need explicit handling per the ownership rules.",
+    "observed_2026_10_10": "fail: Unsupported(generic_or_contract)"
+  },
+  {
+    "file": "28_contract_requires.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(generic_or_contract)"
+  },
+  {
+    "file": "29_const_decl.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "20"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(module_shape)"
+  },
+  {
+    "file": "30_type_alias.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "3"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(module_shape)"
+  },
+  {
+    "file": "31_loop_break.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(loop_expression)"
+  },
+  {
+    "file": "32_early_return.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(statement)"
+  },
+  {
+    "file": "33_continue_odd_sum.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "25"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(statement)"
+  },
+  {
+    "file": "34_bitwise_ops.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "10"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(operator)"
+  },
+  {
+    "file": "35_match_guard.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "1"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(guarded_match)"
+  },
+  {
+    "file": "36_field_assignment.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "12"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(assignment_place)"
+  },
+  {
+    "file": "37_pub_struct.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "2"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(public_record_interface)"
+  },
+  {
+    "file": "38_fn_value.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "8"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "39_text_param.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "hi"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "40_text_byte_len.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: MissingFact(direct_call)"
+  },
+  {
+    "file": "41_text_concat.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "4"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "42_box_roundtrip.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "5"
+    },
+    "provisional": false,
+    "note": "",
+    "observed_2026_10_10": "fail: Unsupported(signature)"
+  },
+  {
+    "file": "43_main_u32_args.anvl",
+    "args": [
+      "6",
+      "7"
+    ],
+    "expect": {
+      "kind": "value",
+      "value": "42"
+    },
+    "provisional": false,
+    "note": "Today the CLI accepts only u8 and bool arguments.",
+    "observed_2026_10_10": "fail: anvl: run supports only decimal u8 and true/false read arguments"
+  },
+  {
+    "file": "44_numeric_conversion.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": true,
+    "note": "Provisional: the `as` syntax is invented (no conversion API exists yet). Rewrite with the designed API; the expected value 7 stays.",
+    "observed_2026_10_10": "fail: P1102"
+  },
+  {
+    "file": "45_enum_constructor_in_const.anvl",
+    "args": [],
+    "expect": {
+      "kind": "value",
+      "value": "7"
+    },
+    "provisional": false,
+    "note": "Pairs with 22: here Item::Some resolves (today's failure is the later module_shape rejection of const/enum items), while in a function body the same constructor fails N2001."
+  }
+]

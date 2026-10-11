@@ -1,0 +1,5 @@
+module main;
+
+type Count = u32;
+
+fn main() -> Count !{panic} { 3_u32 }

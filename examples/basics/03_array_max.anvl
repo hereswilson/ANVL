@@ -1,0 +1,12 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let xs = [3_u32, 1_u32, 4_u32, 1_u32, 5_u32, 9_u32, 2_u32, 6_u32];
+    var i = 0_usize;
+    var best = 0_u32;
+    while i < 8_usize {
+        if xs[i] > best { best = xs[i]; };
+        i = i + 1_usize;
+    };
+    best
+}

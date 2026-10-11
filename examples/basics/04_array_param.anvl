@@ -1,0 +1,5 @@
+module main;
+
+fn sum(xs: [u32; 4]) -> u32 !{panic} { xs[0_usize] + xs[1_usize] + xs[2_usize] + xs[3_usize] }
+
+fn main() -> u32 !{panic} { sum([1_u32, 2_u32, 3_u32, 4_u32]) }

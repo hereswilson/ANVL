@@ -1,0 +1,12 @@
+module main;
+
+enum Shape { Circle(u32), Square(u32), }
+
+fn area(s: Shape) -> u32 !{panic} {
+    match s {
+        Shape::Circle(r) => 3_u32 * r * r,
+        Shape::Square(w) => w * w,
+    }
+}
+
+fn main() -> u32 !{panic} { area(Shape::Square(4_u32)) }

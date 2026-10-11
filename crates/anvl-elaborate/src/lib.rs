@@ -8,11 +8,11 @@ pub use log_stream::{
     replay_log_stream_flush_source, replay_log_stream_source,
 };
 pub use pipeline::{
-    CheckedCompilationError, Compilation, CompilationLimits, SourceExecutionError,
-    SourceReferenceOutput, compile_log_stream_source, compile_source,
+    CheckedCompilationError, Compilation, CompilationDiagnostic, CompilationLimits,
+    SourceExecutionError, SourceReferenceOutput, compile_log_stream_source, compile_source,
     compile_source_with_admission, compile_source_with_admission_and_compilation_limits,
-    compile_source_with_admission_and_limits, compile_source_with_compilation_limits,
-    compile_source_with_limits, execute_source_reference,
+    compile_source_with_admission_and_diagnostics, compile_source_with_admission_and_limits,
+    compile_source_with_compilation_limits, compile_source_with_limits, execute_source_reference,
     execute_source_reference_with_compilation_limits, execute_source_reference_with_limits,
 };
 

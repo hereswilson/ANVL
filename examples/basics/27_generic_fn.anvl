@@ -1,0 +1,5 @@
+module main;
+
+fn first<T>(take a: T, take b: T) -> T !{panic} { take a }
+
+fn main() -> u32 !{panic} { first(1_u32, 2_u32) }

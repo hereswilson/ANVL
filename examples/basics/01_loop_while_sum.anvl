@@ -1,0 +1,13 @@
+module main;
+
+fn sum_to(n: u32) -> u32 !{panic} {
+    var i = 0_u32;
+    var total = 0_u32;
+    while i < n {
+        i = i + 1_u32;
+        total = total + i;
+    };
+    total
+}
+
+fn main() -> u32 !{panic} { sum_to(100_u32) }

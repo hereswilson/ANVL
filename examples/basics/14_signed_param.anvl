@@ -1,0 +1,5 @@
+module main;
+
+fn neg(x: i32) -> i32 !{panic} { 0_i32 - x }
+
+fn main() -> i32 !{panic} { neg(5_i32) }

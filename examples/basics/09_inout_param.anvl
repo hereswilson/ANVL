@@ -1,0 +1,9 @@
+module main;
+
+fn bump(inout x: u32) -> unit !{panic} { x = x + 1_u32; }
+
+fn main() -> u32 !{panic} {
+    var v = 1_u32;
+    bump(inout v);
+    v
+}

@@ -1,0 +1,9 @@
+module main;
+
+fn half(x: u32) -> Result<u32, u32> !{panic} {
+    if x % 2_u32 == 0_u32 { Result::Ok(x / 2_u32) } else { Result::Err(x) }
+}
+
+fn main() -> u32 !{panic} {
+    match half(8_u32) { Result::Ok(v) => v, Result::Err(e) => e, }
+}

@@ -1,0 +1,9 @@
+module main;
+
+struct P { x: u32, y: u32, }
+
+fn main() -> u32 !{panic} {
+    var p = P { x: 1_u32, y: 2_u32 };
+    p.x = 10_u32;
+    p.x + p.y
+}

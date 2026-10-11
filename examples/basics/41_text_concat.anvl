@@ -1,0 +1,8 @@
+module main;
+
+fn main() -> usize !{alloc, panic} {
+    let a = "ab";
+    let b = "cd";
+    let c = text::concat(a, b);
+    text::byte_len(c)
+}

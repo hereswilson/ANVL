@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> usize !{panic} {
+    let a = "hello";
+    text::byte_len(a)
+}

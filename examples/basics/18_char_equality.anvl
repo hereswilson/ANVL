@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> bool !{panic} {
+    let c = 'a';
+    c == 'a'
+}

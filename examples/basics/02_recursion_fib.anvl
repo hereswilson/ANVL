@@ -1,0 +1,7 @@
+module main;
+
+fn fib(n: u32) -> u32 !{panic} {
+    if n < 2_u32 { n } else { fib(n - 1_u32) + fib(n - 2_u32) }
+}
+
+fn main() -> u32 !{panic} { fib(20_u32) }
