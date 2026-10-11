@@ -41,7 +41,7 @@ pub fn compile_source_with_admission_and_diagnostics(
     let mut compiled = compile_pipeline(
         bytes,
         target,
-        CompilationLimits::default(),
+        CompilationLimits::ordinary_programs(),
         false,
         diagnostic,
     )
@@ -79,6 +79,43 @@ impl Default for CompilationLimits {
             elaboration: ElaborationLimits::new(64, 1024, 128),
             ssa: SsaLimits::new(512, 512, 4096, 4096, 4096, 4096, 8192, 65_536, 4096, 128)
                 .expect("valid built-in SSA limits"),
+        }
+    }
+}
+
+impl CompilationLimits {
+    /// Finite CLI capacity for ordinary programs, including 1,000 functions.
+    /// Small library profiles remain available for exact resource-boundary tests.
+    pub fn ordinary_programs() -> Self {
+        Self {
+            max_source_bytes: 4_194_304,
+            max_declarations: 4096,
+            max_resolution_input_bytes: 4_194_304 + 65_536,
+            type_check: TypeLimits::new(256, 10_000_000, 65_536, 262_144, 128, 262_144, 67_108_864)
+                .expect("valid ordinary-program type limits"),
+            semantic: SemanticLimits::new(
+                4096,
+                262_144,
+                1_048_576,
+                16_777_216,
+                524_288,
+                2_097_152,
+                4096,
+                1_048_576,
+                67_108_864,
+                67_108_864,
+                256,
+                128,
+                262_144,
+                134_217_728,
+            )
+            .expect("valid ordinary-program semantic limits"),
+            elaboration: ElaborationLimits::new(4096, 262_144, 256),
+            ssa: SsaLimits::new(
+                65_536, 65_536, 262_144, 524_288, 262_144, 1_048_576, 1_048_576, 16_777_216,
+                524_288, 128,
+            )
+            .expect("valid ordinary-program SSA limits"),
         }
     }
 }
@@ -364,14 +401,15 @@ fn parse_source(
     }
     let source = SourceText::new(bytes.to_vec());
     let lexed = lex(&source, LexLimits::new(max_source_bytes)).map_err(debug)?;
+    let syntax_elements = max_source_bytes.max(100_000);
     let parsed = parse(
         &source,
         &lexed,
         ParseLimits::new(
-            100_000,
-            100_000,
+            syntax_elements,
+            syntax_elements,
             256,
-            TreeLimits::new(max_source_bytes, 100_000, 256),
+            TreeLimits::new(max_source_bytes, syntax_elements, 256),
         ),
     )
     .map_err(debug)?;

@@ -2646,23 +2646,44 @@ impl<'graph> Lowerer<'graph> {
             }
             SemanticOp::Block { statements, tail } => {
                 let mut current = block;
-                for statement in statements {
-                    match self.compile(*statement, current, environment)? {
-                        CompileFlow::Open(next, _) => current = next,
-                        CompileFlow::Terminated => return Ok(CompileFlow::Terminated),
+                let mut statements = statements.as_ref();
+                let mut tail = *tail;
+                let mut container = node;
+                loop {
+                    for statement in statements {
+                        match self.compile(*statement, current, environment)? {
+                            CompileFlow::Open(next, _) => current = next,
+                            CompileFlow::Terminated => return Ok(CompileFlow::Terminated),
+                        }
                     }
-                }
-                if let Some(tail) = tail {
-                    self.compile(*tail, current, environment)
-                } else {
-                    let result = self.emit(
-                        current,
-                        node,
-                        Operation::Constant(Constant::Unit),
-                        SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
-                        Ownership::Copy,
-                    )?;
-                    Ok(CompileFlow::Open(current, result))
+                    match tail {
+                        Some(next) => {
+                            if let SemanticOp::Block {
+                                statements: next_statements,
+                                tail: next_tail,
+                            } = self.graph.nodes()[next.get() as usize].operation()
+                            {
+                                // Source statement sequences form a block-tail chain.
+                                // Walk it without adding a Rust stack frame per line.
+                                self.charge()?;
+                                container = next;
+                                statements = next_statements;
+                                tail = *next_tail;
+                            } else {
+                                return self.compile(next, current, environment);
+                            }
+                        }
+                        None => {
+                            let result = self.emit(
+                                current,
+                                container,
+                                Operation::Constant(Constant::Unit),
+                                SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                                Ownership::Copy,
+                            )?;
+                            return Ok(CompileFlow::Open(current, result));
+                        }
+                    }
                 }
             }
             SemanticOp::Let {
@@ -5020,7 +5041,12 @@ fn validate_lowering_depth(
             .checked_add(1)
             .ok_or(VerificationError::Incomplete(SsaLimit::PathWork))?;
         for child in executable.operation().child_indexes().iter().rev() {
-            pending.push((*child, next_depth));
+            let block_tail = matches!(executable.operation(), SemanticOp::Block { tail: Some(tail), .. } if tail == child)
+                && matches!(
+                    graph.nodes()[child.get() as usize].operation(),
+                    SemanticOp::Block { .. }
+                );
+            pending.push((*child, if block_tail { depth } else { next_depth }));
         }
     }
     Ok(())
