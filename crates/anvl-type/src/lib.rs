@@ -3293,6 +3293,8 @@ struct SourceEnvironment {
     aliases: Arc<BTreeMap<Box<str>, AliasDefinition>>,
     pattern_definitions: Arc<[pattern::Definition]>,
     pattern_names: Arc<BTreeMap<Box<str>, Box<str>>>,
+    /// NFC forms of the non-ASCII module-level names, for binding conflicts.
+    module_nfc_names: Arc<BTreeSet<Box<str>>>,
     return_type: Option<CanonicalType>,
     pointer_width: u16,
     local_binders: BTreeMap<Box<str>, CheckedBinderDescriptor>,
@@ -3983,14 +3985,6 @@ fn visible_name_conflict(
     generics: &[Box<str>],
     normalized: &str,
 ) -> bool {
-    let names = || {
-        environment
-            .values
-            .keys()
-            .chain(environment.functions.keys())
-            .chain(environment.aliases.keys())
-            .chain(environment.pattern_names.keys())
-    };
     environment.values.contains_key(normalized)
         || environment.functions.contains_key(normalized)
         || environment.aliases.contains_key(normalized)
@@ -3998,8 +3992,13 @@ fn visible_name_conflict(
         || generics
             .iter()
             .any(|name| normalize_identifier(name) == normalized)
-        // ASCII names are their own NFC form, so only the others need normalizing.
-        || names()
+        // ASCII names are their own NFC form, so only the others need
+        // normalizing: module-level ones once per module, locals here.
+        || environment.module_nfc_names.contains(normalized)
+        || environment
+            .values
+            .local
+            .keys()
             .filter(|name| !name.is_ascii())
             .any(|name| normalize_identifier(name) == normalized)
 }
@@ -6202,6 +6201,18 @@ pub fn check_modules(
                     .insert(binding.target_id().into(), binding.name().into());
             }
         }
+        environment.module_nfc_names = Arc::new(
+            environment
+                .values
+                .module
+                .keys()
+                .chain(environment.functions.keys())
+                .chain(environment.aliases.keys())
+                .chain(environment.pattern_names.keys())
+                .filter(|name| !name.is_ascii())
+                .map(|name| normalize_identifier(name).into_boxed_str())
+                .collect(),
+        );
         for symbol in module.symbols() {
             if let Some(function) = functions_by_id.get(symbol.id()) {
                 if resolved.external_function(symbol.id()).is_some() {
