@@ -2,8 +2,8 @@ param([switch]$Emit)
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $registryPath = Join-Path $repoRoot "spec/operators.json"
-$fixturePath = Join-Path $PSScriptRoot "fixtures/operators.json"
-$expectedPath = Join-Path $PSScriptRoot "fixtures/operators.expected.json"
+$fixturePath = Join-Path $PSScriptRoot "fixtures/operators.current-0048.json"
+$expectedPath = Join-Path $PSScriptRoot "fixtures/operators.current-0048.expected.json"
 $registry = Get-Content -Raw -LiteralPath $registryPath | ConvertFrom-Json -Depth 40
 $fixture = Get-Content -Raw -LiteralPath $fixturePath | ConvertFrom-Json -Depth 40
 $primitiveFamilyCache = @{}

@@ -1,0 +1,133 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-protocol-methods/0.4.2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline": {
+      "const": "transport-neutral kernel with LSP 3.18 stdio facade"
+    },
+    "methods": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_class": {
+            "enum": [
+              "read_only",
+              "session_write",
+              "workspace_write"
+            ]
+          },
+          "availability": {
+            "enum": [
+              "enabled",
+              "unavailable"
+            ]
+          },
+          "availability_reason": {
+            "enum": [
+              "M1E-002",
+              "M1E-003"
+            ]
+          },
+          "document_version": {
+            "enum": [
+              "not_applicable",
+              "required_base",
+              "returns_new",
+              "required_base_and_returns_new"
+            ]
+          },
+          "method_version": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^anvl/[a-z]+(?:/[a-z]+)*$",
+            "type": "string"
+          },
+          "operation_class": {
+            "enum": [
+              "initialization",
+              "document",
+              "analysis",
+              "change_proposal",
+              "change_validation",
+              "authorization",
+              "change_application",
+              "verification"
+            ]
+          },
+          "purpose": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_schema": {
+            "pattern": "^protocol-payloads-v2\\.schema\\.json#/\\$defs/[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "result_schema": {
+            "pattern": "^protocol-payloads-v2\\.schema\\.json#/\\$defs/[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "transaction_role": {
+            "enum": [
+              "none",
+              "propose",
+              "validate",
+              "approve",
+              "apply",
+              "replay"
+            ]
+          },
+          "transport_mapping": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "operation_class",
+          "document_version",
+          "authority_class",
+          "transaction_role",
+          "availability",
+          "availability_reason",
+          "transport_mapping",
+          "request_schema",
+          "result_schema",
+          "method_version"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "payload_schema_gate": {
+      "const": "satisfied_M1E-003"
+    },
+    "protocol_version": {
+      "const": "0.4.2"
+    },
+    "schema": {
+      "const": "anvl-protocol-methods/0.4.2"
+    },
+    "status": {
+      "const": "implemented_m1e_003_verified_transactions"
+    },
+    "transport": {
+      "const": "JSON-RPC 2.0"
+    }
+  },
+  "required": [
+    "schema",
+    "protocol_version",
+    "transport",
+    "baseline",
+    "status",
+    "payload_schema_gate",
+    "methods"
+  ],
+  "title": "anvl-protocol-methods",
+  "type": "object"
+}

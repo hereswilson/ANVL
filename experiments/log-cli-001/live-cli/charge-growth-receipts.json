@@ -1,0 +1,116 @@
+{
+  "scope": "Diagnostic evidence reconciliation only; no stable profile or milestone approval",
+  "records": [
+    {
+      "path": "target/log-live-worker/ubuntu-charge-probe-red-1/results.json",
+      "sha256": "96805951a7b5ca63ddb39f1d44c0db573f89c3a8ad4c59135146edf886ffe6f9",
+      "archived_bindings_verified": 361,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "diagnostic-charge-attribution",
+          "passed": false
+        }
+      ],
+      "variant_inputs": {
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-host/examples/anvl-log-worker.rs": "62dff8c6539a7e8751549e5e24a32f85095f4cedffac4546846f1dbd28d55fb0",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime/src/lib.rs": "35ffadbcdcc392de27c362278d82180ffe27013b2462b45687a377cf59aed892",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/live-cli/worker_tests.py": "933a484019aabd49edc2e928642256b687f0be3a585dd3df372da63233e193e8",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker": "0162cd1191bae47e7e47db1f61a901e62bd059344d90ebe912361a9075ed5c8f"
+      },
+      "sidecars": {
+        "charge-attribution.input": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+        "charge-attribution.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "charge-attribution.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "charge-attribution.supervisor.json": "7ebe07e8acd61a9caa2f98ee58b871eb92390c40bcd470225cecf9a9f6cfd9a9",
+        "charge-attribution.worker.json": "7baadcc30f646a203ea1ce49c55fb0e95b6efe4da9dc70659b13a2a7eb133de6"
+      }
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-charge-probe-1/results.json",
+      "sha256": "d99f11a9882bda3a6838bca7b48cd08d0f9c635cd803ed6c36378b6e6182911b",
+      "archived_bindings_verified": 361,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "diagnostic-charge-attribution",
+          "passed": true
+        }
+      ],
+      "variant_inputs": {
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-host/examples/anvl-log-worker.rs": "62dff8c6539a7e8751549e5e24a32f85095f4cedffac4546846f1dbd28d55fb0",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime/src/lib.rs": "b7b136282931d2e4e0efe9000b7b5ae0ebe76ab1993cb2e9f2ebb3f7b424f755",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/live-cli/worker_tests.py": "933a484019aabd49edc2e928642256b687f0be3a585dd3df372da63233e193e8",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker": "91def26f9a27eaec527f76b4fb6a6ef7e22aa940a17cc9babb8ce2df373982c6"
+      },
+      "sidecars": {
+        "charge-attribution.input": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+        "charge-attribution.stderr": "6eb08cd61f0d0dfa1f7681e1cb9378e8ebdc423a1fc949c7e71eebe889467268",
+        "charge-attribution.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "charge-attribution.supervisor.json": "c7719155d91896e0dec752daeaee5939aa09f2320babea04a0601cc403957b68",
+        "charge-attribution.worker.json": "516f6668ee1836b76a1206c077154900a9cbdde06d1fd4543339a5cc653acfed"
+      }
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-growth-profile2-1/results.json",
+      "sha256": "d39c4c4b58ca47a9ccbd53da40b0b140add71bd0a0541c0e5c3019e01fa8f965",
+      "archived_bindings_verified": 361,
+      "passed": 2,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "fixed-capacity-sixteen-records",
+          "passed": true
+        },
+        {
+          "name": "fixed-capacity-sixtyfour-records",
+          "passed": true
+        }
+      ],
+      "variant_inputs": {
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-host/examples/anvl-log-worker.rs": "13a5f4377e5ad9afd388006c74af60fbc4e3f7a68a2d6efadbb111216a2ca0e1",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime/src/lib.rs": "35ffadbcdcc392de27c362278d82180ffe27013b2462b45687a377cf59aed892",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/live-cli/worker_tests.py": "1b265920fce48bafc6882dded7f69361641e3982512bdc91a6791c65039e5911",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker": "70d7426b62871bc59a5a310555f38860ebb418a648717b30397060d4889b710d"
+      },
+      "sidecars": {}
+    },
+    {
+      "path": "target/log-live-worker/ubuntu-growth-profile2-128/results.json",
+      "sha256": "30aee281a6240b206fbb07acc9cbd559e651409ace6a4353491fc256f90af5fc",
+      "archived_bindings_verified": 361,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "fixed-capacity-128-records",
+          "passed": true
+        }
+      ],
+      "variant_inputs": {
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-host/examples/anvl-log-worker.rs": "13a5f4377e5ad9afd388006c74af60fbc4e3f7a68a2d6efadbb111216a2ca0e1",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime/src/lib.rs": "35ffadbcdcc392de27c362278d82180ffe27013b2462b45687a377cf59aed892",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/live-cli/worker_tests.py": "c03db374cf83c6d5710f42ec49f14c3e226cc74040d9a4173041f2b252a95b1d",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/examples/anvl-log-worker": "70d7426b62871bc59a5a310555f38860ebb418a648717b30397060d4889b710d"
+      },
+      "sidecars": {}
+    }
+  ],
+  "archived_bindings_verified": 1444,
+  "restored": {
+    "worker_sha256": "62dff8c6539a7e8751549e5e24a32f85095f4cedffac4546846f1dbd28d55fb0",
+    "runtime_sha256": "35ffadbcdcc392de27c362278d82180ffe27013b2462b45687a377cf59aed892",
+    "release_binary_sha256": "0162cd1191bae47e7e47db1f61a901e62bd059344d90ebe912361a9075ed5c8f",
+    "prior_positive_receipt": "target/log-live-worker/ubuntu-worker-restored-1/results.json",
+    "prior_positive_receipt_sha256": "f34c76b48657d514023cf57000e64a8a0280981df77c1cd74352feedc9cc1dcf",
+    "reuse": "Byte-identical restored production sources and release executable; reuse eight prior positive worker cases instead of rerunning unchanged campaign. Current harness adds explicit diagnostic selectors."
+  },
+  "batch_file_bindings": {
+    "experiments/log-cli-001/live-cli/charge-attribution-batch.json": "221ceaadedfb07c6fcdb3c360bc681f2a6c362d2cf8e01f26c3460fc951aaebe",
+    "experiments/log-cli-001/live-cli/growth-profile-2.json": "353c3fe0849cde6617de88ab1952a65556d42b37927912f4d1724689d22dffdc",
+    "experiments/log-cli-001/live-cli/worker_tests.py": "c03db374cf83c6d5710f42ec49f14c3e226cc74040d9a4173041f2b252a95b1d"
+  },
+  "preregistration_note": "Batch JSON hashes bind final recorded versions after runs, not independent timestamps. Growth JSON retains disclosed 47-to-49 byte prose correction and later 128 extension. Each run separately archives the actual worker/runtime/harness/binary."
+}

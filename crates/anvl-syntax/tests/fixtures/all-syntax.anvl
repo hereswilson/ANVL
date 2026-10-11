@@ -27,6 +27,7 @@ ensures LIMIT == LIMIT;
     let text = "ok";
     let character = 'x';
     let array = [a, b,];
+    let copies = [[a; 0]; 3];
     output[0] = ! - ~ take callback(inout output[0], a,).field[1]?;
     let branch = if input { 1 } else if (Pair { first: a, second: output }) { 2 } else { 3 };
     let selected = match input {

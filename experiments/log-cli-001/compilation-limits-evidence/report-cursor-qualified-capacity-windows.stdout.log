@@ -1,0 +1,21 @@
+
+running 1 test
+test report::compilation_capacity_probe ... report type W32 existing: accepted=false metrics=TypeMetrics { operations: 72946, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 131068 }
+report type W32 operations: accepted=false metrics=TypeMetrics { operations: 72946, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 131068 }
+report type W32 variables: accepted=false metrics=TypeMetrics { operations: 72946, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 131068 }
+report type W32 response: accepted=true metrics=TypeMetrics { operations: 75537, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 134811 }
+report type W32 exact boundary response=134811: accepted=true
+report type W32 exact boundary response=134810: accepted=false
+report pipeline W32: executable_nodes=5523 semantic_nodes=3868 functions=37
+report type W64 existing: accepted=false metrics=TypeMetrics { operations: 72946, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 131068 }
+report type W64 operations: accepted=false metrics=TypeMetrics { operations: 72946, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 131068 }
+report type W64 variables: accepted=false metrics=TypeMetrics { operations: 72946, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 131068 }
+report type W64 response: accepted=true metrics=TypeMetrics { operations: 75537, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 134811 }
+report type W64 exact boundary response=134811: accepted=true
+report type W64 exact boundary response=134810: accepted=false
+report pipeline W64: executable_nodes=5523 semantic_nodes=3868 functions=37
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 3.59s
+
+

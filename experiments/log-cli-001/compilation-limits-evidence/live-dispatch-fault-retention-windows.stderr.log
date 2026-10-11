@@ -1,0 +1,5 @@
+
+thread 'live::tests::repeated_callbacks_and_scope_drops_do_not_accumulate_history' (257864) panicked at crates\anvl-runtime\src\live.rs:152:9:
+assertion failed: output.observation.audit.drops.is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

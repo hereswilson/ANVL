@@ -1,0 +1,136 @@
+{
+  "id": "python-basics-pilot",
+  "campaign": "PROCESS-018",
+  "status": "bounded-pilot-ready-for-root-review",
+  "started_at_utc": "2026-10-03T14:29:55Z",
+  "ended_at_utc": "2026-10-03T14:36:05Z",
+  "time_basis": "Observed clock timestamps; start is the first clock observation after initial local-file discovery. No model-token or model-cost measurement was available or inferred.",
+  "scope": {
+    "language": "python",
+    "families": ["F01", "F02"],
+    "question_count": 28,
+    "work": "Review only the twelve initially missing children; preserve previously classified claims unless demonstrably wrong.",
+    "version": "Python 3.14 reference pages displayed 3.14.8 on 2026-10-03 UTC; tail-call absence is CPython-specific. PEP 315 is a rejected historical proposal, used only for its documented existing construction.",
+    "files": [
+      "research/language-matrix/details/python.json",
+      "experiments/process-018/python-basics-pilot.json"
+    ]
+  },
+  "initial_counts": {
+    "scoped_classified": 16,
+    "scoped_unknown": 12,
+    "python_all_classified": 90,
+    "python_all_unknown": 275,
+    "taxonomy_questions_per_language": 365,
+    "detail_sources": 9
+  },
+  "end_counts": {
+    "scoped_classified": 27,
+    "scoped_unknown": 1,
+    "python_all_classified": 101,
+    "python_all_unknown": 264,
+    "taxonomy_questions_per_language": 365,
+    "detail_sources": 15,
+    "scoped_by_support": {
+      "language": 16,
+      "standard_library": 1,
+      "tooling": 2,
+      "partial": 1,
+      "constructible": 2,
+      "absent": 5,
+      "unknown": 1
+    }
+  },
+  "addressed_initially_missing": {
+    "F01.dynamic_scope": "absent",
+    "F01.short_circuit": "language",
+    "F01.assignment_expression": "language",
+    "F01.evaluation_order": "language",
+    "F02.do_while": "constructible",
+    "F02.infinite_loop": "constructible",
+    "F02.labeled_exit": "absent",
+    "F02.loop_value": "absent",
+    "F02.tail_calls": "absent",
+    "F02.nested_loops": "language",
+    "F02.loop_contracts": "unknown",
+    "F02.goto": "absent"
+  },
+  "preservation": {
+    "previous_claim_groups_unchanged": 42,
+    "previous_classified_cells_unchanged": 90,
+    "previous_scoped_classifications_unchanged": 16,
+    "corrections_to_existing_classifications": [],
+    "metadata_changes": "Appended pilot scope to coverage_note and expanded D4's inspected sections; historical inspected wording retained.",
+    "initial_detail_sha256": "9CAD563FFF5F5A56F107CF5ABA9612B6B57E0289C88A6B0818405B2C50B77A35",
+    "end_detail_sha256": "DFF4499D155CD91C9369D1EDCFD2347651CA67E19D9CF96DFA5F01A93BBEF1C7"
+  },
+  "source_work": {
+    "review_date_utc": "2026-10-03",
+    "distinct_opened_primary_pages": 9,
+    "reused_source_ids": ["S2", "D1", "D4"],
+    "new_source_ids": ["D10", "D11", "D12", "D13", "D14", "D15"],
+    "inspections": [
+      {"source":"S2","url":"https://docs.python.org/3.14/reference/compound_stmts.html","sections":"Chapter 8 statement/suite grammar; 8.2 while and 8.3 for.","use":"Current loop syntax and nesting; absence scope, not broad inherited support."},
+      {"source":"D1","url":"https://docs.python.org/3.14/reference/executionmodel.html","sections":"4.1; 4.2.1-4.2.2; 4.2.6.","use":"Identifier resolution and loop-binding scope; runtime lookup is not dynamic scope."},
+      {"source":"D4","url":"https://docs.python.org/3.14/reference/simple_stmts.html","sections":"Chapter 7 grammar; 7.3, 7.6, 7.9-7.10.","use":"Exit operands/targets and assertion limits."},
+      {"source":"D10","url":"https://docs.python.org/3.14/reference/expressions.html","sections":"6.3.3; 6.11-6.12; 6.16.","use":"New exact expression claims."},
+      {"source":"D11","url":"https://docs.python.org/3.14/tutorial/controlflow.html","sections":"4.4-4.6.","use":"Documented nested/unconditional loop examples."},
+      {"source":"D12","url":"https://docs.python.org/3.14/whatsnew/3.14.html#a-new-type-of-interpreter","sections":"A new type of interpreter, especially its Note.","use":"CPython-specific tail-call boundary."},
+      {"source":"D13","url":"https://docs.python.org/3.14/library/contextvars.html","sections":"Context Variables; Manual Context Management.","use":"Related capability excluded from ordinary dynamic identifier resolution."},
+      {"source":"D14","url":"https://docs.python.org/3.14/faq/design.html#why-is-there-no-goto","sections":"Why is there no goto?","use":"Explicit syntax absence, with separate structured exception alternative."},
+      {"source":"D15","url":"https://peps.python.org/pep-0315/#notice","sections":"Status, Notice and Motivation; rejection checked against proposed Syntax/Semantics.","use":"Existing construction only; page states last modification 2025-02-01."}
+    ],
+    "search_queries_submitted": [
+      "site:docs.python.org/3.14 \"tail-call\"",
+      "site:docs.python.org/3.14 \"do-while\"",
+      "site:docs.python.org/3.14 \"loop invariant\"",
+      "site:docs.python.org \"do-while\"",
+      "site:peps.python.org \"while True\" \"condition\" \"315\"",
+      "site:docs.python.org \"loop invariant\""
+    ],
+    "search_limits": "Search results were batched, so no per-query hit count is claimed. Search-result-only pages, translations and other Python versions were not used as classification authorities. Searches did not establish ecosystem absence. No inaccessible primary page blocked this pilot."
+  },
+  "contradictions_and_limits": [
+    "The label tail-call interpreter could be misread as Python-function tail-call optimization; D12 explicitly rejects that inference.",
+    "Context-local values are not dynamically scoped ordinary identifiers. Root review challenged a provisional partial classification before any such classification was saved; the final scoped absence follows D1.",
+    "PEP 315's proposed do syntax is rejected. Only its existing while-True/conditional-break recommendation is used, under current continue rules.",
+    "Scoped native syntax absences do not exclude third-party transformations, debugger controls or user code accomplishing a different contract."
+  ],
+  "unresolved": [
+    {
+      "id": "F02.loop_contracts",
+      "reason": "Current grammar/assertion sections and official-doc searches did not establish a checked loop-preservation/progress facility or documented invariant/variant construction.",
+      "consequence": "Unknown remains; neither total-correctness support nor ecosystem absence may be inferred.",
+      "next_action": "At a real F02 consumer gate, inspect a named Python-3.14-compatible verifier's maintained primary documentation, supported subset and soundness/termination limits."
+    }
+  ],
+  "proposed_not_executed_tests": [
+    "F01 consumer probe: distinguish a lexical free-name read from an identically named caller local and from explicit ContextVar.get; independently specify the expected values before execution.",
+    "F01 expression probe: record side-effect order for and/or, := and mixed positional/starred/keyword arguments; use skipped-operand exceptions as fault controls.",
+    "F02 loop probe: record body/condition counts for the documented post-test construction, especially continue before the test; compare nearest-loop break and exhaustion paths. No new ANVL semantics selected."
+  ],
+  "validation": {
+    "result": "passed",
+    "runtime": "Existing bundled Python at C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe, invoked with -B for repository validation only.",
+    "checks": [
+      "tools/language_matrix.py read_json rejects duplicate JSON keys; validate_record accepted the inherited Python broad record.",
+      "Combined S/D source identities were unique; expand_claims accepted child IDs, classification labels and source references with no duplicate child claims.",
+      "build_detail_outputs with the existing Python roster entry and one-language records/details maps validated granular source metadata and constructed 37 views in memory, writing zero files.",
+      "In-memory comparison against the pre-edit file confirmed all 42 previous claim groups unchanged.",
+      "Final detail and receipt parsed with unique keys; twelve recorded outcomes, scoped counts and final detail SHA256 agreed."
+    ],
+    "environment_note": "Bare python was unavailable on PATH; this attempt failed before validation ran. The already available bundled executable then passed. No runtime or package was installed.",
+    "freshness": "No --write or --check was run by this worker; generated-view regeneration and freshness review belong to root integration."
+  },
+  "execution_and_authority_limits": {
+    "language_semantic_experiments_executed": 0,
+    "packages_installed": 0,
+    "runtimes_installed": 0,
+    "model_usage_measured": false,
+    "generated_views_written": 0,
+    "compiler_or_authority_changes": 0,
+    "commits_or_pushes": 0,
+    "research_wide_completion_claimed": false,
+    "anvl_adoption": "none; documentary comparator evidence only"
+  }
+}

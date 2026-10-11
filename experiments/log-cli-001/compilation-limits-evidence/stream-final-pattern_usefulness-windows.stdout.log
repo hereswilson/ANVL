@@ -1,0 +1,20 @@
+
+running 14 tests
+test aliases_and_imported_variant_metadata_preserve_constructor_identity ... ok
+test bare_bindings_and_wildcards_are_irrefutable ... ok
+test bool_open_domains_empty_enums_and_never_have_explicit_totality ... ok
+test duplicate_bindings_and_unknown_constructor_parents_are_primary_errors ... ok
+test every_pattern_limit_fails_closed_with_stable_facts ... ok
+test generated_prelude_variants_use_exact_generic_arguments ... ok
+test guards_are_bool_checked_and_never_contribute_coverage ... ok
+test missing_nested_space_has_one_stable_source_witness ... ok
+test qualified_variants_are_exhaustive_and_repeated_arms_are_unreachable ... ok
+test record_rest_is_explicit_and_field_order_is_semantically_irrelevant ... ok
+test separate_match_arms_may_reuse_a_binding_name ... ok
+test tuple_record_variant_and_generic_payload_shapes_are_exact ... ok
+test usefulness_is_deterministic_under_arm_and_field_permutations ... ok
+test wrong_or_unknown_constructors_do_not_cascade_into_coverage ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

@@ -80,7 +80,8 @@ fn main() {
     let arguments = std::env::args().collect::<Vec<_>>();
     let result = match arguments.as_slice() {
         [_, mode] if mode == "--sealed-worker" => run_worker(),
-        [_, mode] if mode == "--preflight" => run_preflight(),
+        [_, mode] if mode == "--preflight" => run_preflight(false),
+        [_, mode] if mode == "--preflight-measured" => run_preflight(true),
         _ => Err(Failure::ProtocolViolation),
     };
     let code = result.unwrap_or_else(|failure| {
@@ -119,7 +120,7 @@ fn request(reader: &mut impl BufRead) -> Result<(Request, Invocation), Failure> 
     Ok((request, invocation))
 }
 
-fn run_preflight() -> Result<i32, Failure> {
+fn run_preflight(measured: bool) -> Result<i32, Failure> {
     let mut reader = std::io::BufReader::new(std::io::stdin().take(MAX_INPUT + 1));
     let (_, invocation) = request(&mut reader)?;
     let result = preflight(&invocation);
@@ -134,6 +135,20 @@ fn run_preflight() -> Result<i32, Failure> {
     )
     .map_err(|_| Failure::ProtocolViolation)?;
     println!();
+    if measured {
+        // Keep the cgroup alive until the supervisor reads its admission-completion peak.
+        std::io::stdout()
+            .flush()
+            .map_err(|_| Failure::ProtocolViolation)?;
+        let mut byte = [0];
+        if reader
+            .read(&mut byte)
+            .map_err(|_| Failure::ProtocolViolation)?
+            != 0
+        {
+            return Err(Failure::ProtocolViolation);
+        }
+    }
     Ok(if result.is_ok() { 0 } else { 2 })
 }
 

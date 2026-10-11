@@ -5,20 +5,217 @@ is the project identity and a governed design target, not a present claim of
 competitive parity, productivity, or superiority; implemented and measured
 status is reported below.
 
+Start with the [design handbook](DESIGN.md) for current choices, implementation
+boundaries, research, all accepted decisions, evidence gaps and revisit triggers.
+It is a checked navigation layer, not a competing specification.
+
+## Documentation and current work
+
+- **See overall progress:** [PROGRESS.md](PROGRESS.md), the generated compiler/task,
+  feature, application and future-program dashboard. Owning records cascade into
+  it during documentation refresh; normal checks reject a stale view.
+- **Understand the design:** [DESIGN.md](DESIGN.md), starting with its document map.
+- **Make a change or pressure-test an idea:** [CONTRIBUTING.md](CONTRIBUTING.md).
+- **See feature coverage and remaining comparisons:** [feature inventory](research/language-feature-inventory-2026.md)
+  and [feature/design audit](research/feature-design-evidence-audit-2026.md).
+- **Follow current implementation:** [application delivery plan](experiments/log-cli-001/plan.md).
+  The current goal is systematic repository assessment and in-scope repairs;
+  application delivery and M3 remain incomplete. This is not a claim that a
+  production native compiler is delivered.
+- **Try it:** the Five-minute quickstart below. Public release remains gated by
+  [RELEASE-001](tasks/RELEASE-001.json).
+
+Current support and input-bound qualification live in the linked records.
+The expandable notes below preserve milestone history; an old passing run is
+not fresh qualification after its inputs change.
+
+## Five-minute quickstart
+
+Install Rust through [rustup](https://rustup.rs/), clone this repository, and
+run from its root; `rust-toolchain.toml` selects the pinned toolchain. The first
+build may take longer than the walkthrough. Repository `.ps1` checks additionally
+require PowerShell 7; the Cargo commands below also work from Bash:
+
+```powershell
+cargo run --locked --quiet -p anvl-elaborate --bin anvl -- check examples/quickstart.anvl --admission-budget 100000,10000,128
+cargo run --locked --quiet -p anvl-elaborate --bin anvl -- run examples/quickstart.anvl --admission-budget 100000,10000,128
+```
+
+The required admission budget is `nodes,instantiations,depth`, all positive.
+These explicit example allowances are tested, not production defaults. One budget
+is shared by program admission, runtime input validation and post-execution output
+validation. Exhaustion during admission prevents execution; exhaustion during
+output validation is reported as a post-execution failure, with no displayed
+result and no automatic retry. It does not mean execution never happened.
+Interpreter execution limits remain separate. Omitting the budget is rejected.
+
+The first command prints `checked: main`; the second prints `42`. `check`
+accepts source bytes, lexes and parses them, resolves the module, checks types,
+ownership and effects, materializes the typed semantic graph, performs checked
+source elaboration, lowers to Core SSA, and verifies the result. `run` then
+executes both the iterative reference machine and checked SSA interpreter and
+refuses to report a value if their semantic observations disagree.
+
+This example exercises a deliberately small slice: one `module main` file, a
+zero-argument `fn main`, immutable locals and `u8`/`bool` computation. Its bounded
+profile, abstract target, allocation policy, authority configuration and dependency
+lock are recorded in `examples/quickstart.executable-manifest.json`.
+
+That example is **not the limit of current source support**. See the
+[feature inventory](research/language-feature-inventory-2026.md) for the wider,
+path-specific subset, and the [telemetry example](examples/telemetry-validation/README.md)
+for typed CLI arguments. The compiler remains experimental: a construct supported
+by the reference/SSA path is not automatically supported by the Wasm backend.
+
+<details>
+<summary>Recorded delivery and recovery checkpoints</summary>
+
+The [DELIVERY-001 through DELIVERY-005 checkpoint](experiments/design-coverage-001/delivery-plan.md)
+is complete at its bounded scope: a useful source component, secure change path,
+tested recovery and measured costs. [Final evidence and explicit deferrals](experiments/delivery-closure-001/closure-audit.md)
+distinguish this result from language completeness, productivity or release readiness.
+M3-001 remains in progress; follow the existing native sequence. Private Linux
+evidence does not qualify the actual log application's ABI/host path or native
+Windows execution.
+
+The [log-analysis delivery plan](experiments/log-cli-001/plan.md) prioritizes
+a substantial source-written application before broader native work.
+[Decision 0046](spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md)
+approves its experimental streaming-host contract, not completed implementation.
+It also records the long-term ANVL-owned compiler/runtime/library/adapter target:
+Rust is a replaceable bootstrap, with verified incremental migration and explicit
+OS/ABI/assembly boundaries.
+
+The [telemetry validator](examples/telemetry-validation/README.md) is a working
+ANVL-source component with typed CLI inputs and focused Windows/Ubuntu evidence
+from the reference/SSA paths and two Wasm engines. [DELIVERY-002 results](experiments/delivery-vertical-001/results.json)
+disclose its scope, the fixed verifier defect, wrong-code controls and passing
+aggregate closure. [Delivery consolidation](experiments/delivery-closure-001/results.json)
+adds the exact committed edit, current recovery qualification and measured costs.
+
+[Workflow closure](experiments/agent-workflow-closure-001/README.md) now separates
+the old study's undisclosed answer-format requirement, genuine semantic mistakes,
+tool nonuse and proposal failures. Its separate typed-review grader is tested;
+the bounded in-memory application workflow now has committed-source execution and
+review evidence. A [two-participant pilot](experiments/agent-workflow-closure-001/pilot-results.json)
+produced six correct typed reviews and two checked, unapproved preparations;
+C2 also completed proposal/validation. DELIVERY-003 is complete at that bounded
+scope, without a productivity claim. Recovery and integration are now separately
+closed at the bounded scope in DELIVERY-004/005.
+
+Recovery testing fixed malformed-notification quarantine and consumed-approval
+preflight. Owner-approved Decision 0045 adds bounded session history in protocol
+0.4.2; 35 service tests pass on Windows/Ubuntu. [Current recovery evidence](experiments/recovery-closure-001/README.md)
+records final acceptance consolidation and links integration/cost evidence.
+Approval authority and source-language semantics have not expanded.
+
+</details>
+
 ## Status
+
+Current delivery is the experimental developer-alpha work in the
+[application plan](experiments/log-cli-001/plan.md): LOG-003 is in progress;
+LOG-004 has scoped private Linux ANVL file/stdin worker evidence. Its baseline
+16-record limit failure is diagnosed; a temporary higher-work variant completes
+128 records slowly, not a stable-profile qualification. Windows/user-facing CLI
+qualification remains open.
+LOG-005 remains planned.
+A1's September 12 checkpoint is preserved, but its
+changed-input receipts need requalification. ANVL recursive JSON validation and
+its line/string/key/number helpers have scoped two-host evidence. Required-field
+record validation, owned decoded service keys, ordering and post-validation
+filtering now pass focused two-host tests. ANVL grouping/count/sum/max also has a
+[two-host baseline](experiments/log-cli-001/decoder-evidence/group-successor.json),
+but linear full-table reference execution needs a larger diagnostic allowance.
+A [compact-index comparison](experiments/log-cli-001/decoder-evidence/group-cost-successor.json)
+supports provisional indexed grouping, now promoted with scoped two-host replay.
+Small-table regressions and insertion allocation costs remain explicit.
+[Service quoting and its compiler fix](experiments/log-cli-001/decoder-evidence/render-quote-successor.json)
+now pass scoped two-host correctness checks, alongside decimal output.
+[Row/report pieces](experiments/log-cli-001/decoder-evidence/render-row-successor.json)
+have a preserved 28-test-per-host checkpoint. The subsequent
+[report cursor](experiments/log-cli-001/decoder-evidence/report-cursor-successor.json)
+now passes scoped two-host checks for sorted chunks, sticky failures and ANVL-loop
+assembly, including failure after a valid first row. Its 25-test-per-host campaign
+includes renderer/compiler regressions and an explicit capacity probe.
+[Line composition](experiments/log-cli-001/decoder-evidence/process-line-successor.json)
+now passes26 checks per host: stage-tagged parsing/filtering/grouping and a bounded
+ANVL first-error/no-summary sequence, with exact JSON/human reports. Composition-only
+diagnostic allowances are not product qualification. Live I/O, actual startup and
+whole-application resources remain open. The [startup proposal](experiments/log-cli-001/startup-proposal.md)
+has owner approval for compact Copy-array initialization syntax; the governed
+amendment and startup implementation are recorded in the later checkpoints below.
+[Raw byte transport](experiments/log-cli-001/stream-transport-results.json) now has
+eight tests plus ten existing host regressions passing per host and two deliberate
+faults detected on Windows. That transport checkpoint alone does not qualify
+live dispatch or containment and does not make the full log CLI runnable.
+[Versioned binding assets](experiments/log-cli-001/binding-assets-results.json)
+now pass six source-type/admission tests per host, plus static catalog controls.
+That dated checkpoint validates assets, not executable functions or live I/O.
+The owner [approved compiler-layer scope and startup syntax](experiments/log-cli-001/owner-approval-startup-and-bindings.json).
+[Trusted resolver/checker integration](experiments/log-cli-001/decoder-evidence/trusted-compiler-successor.json)
+has a dated 160-test-per-host checkpoint, including exact declarations, aliases,
+Read access and `io` effects. Two deliberate checker faults are detected per host;
+restored checks pass. The [semantic successor](experiments/log-cli-001/decoder-evidence/trusted-semantic-successor.json)
+adds authenticated bodyless declarations and complete source/profile guards:
+97 affected tests pass per host and six deliberate faults are caught per host.
+The [executable successor](experiments/log-cli-001/decoder-evidence/trusted-execution-successor.json)
+adds opt-in trusted source calls and source-owned flush replay: 119 affected tests
+pass per host (one existing measurement ignored), with three deliberate faults
+caught per host. Both engines return literal Done/Failed values; malformed
+discarded responses fail before replay. All three operations compile/admit, but
+only parameterless flush replay was qualified at that checkpoint. Subsequent
+startup/live-boundary work is tracked separately; whole-CLI qualification remains open.
+The [compact-array frontend checkpoint](experiments/log-cli-001/decoder-evidence/array-repeat-frontend-successor.json)
+records source semantics0.3.4 under [Decision0049](spec/decisions/0049-copy-array-repetition.md):
+169 tests pass per host and three deliberate faults are caught per host. Copy-only
+repetition parses, type-checks and evaluates in constants with expanded budgets.
+The [execution successor](experiments/log-cli-001/decoder-evidence/array-repeat-execution-successor.json)
+adds compact reference/SSA construction and bounded admission under internal
+schema0.3:179 affected tests pass per host, with3 deliberate faults caught per host.
+Isolated256/4096/65536 buffers execute; every exposed Wasm route still rejects.
+The [source-owned startup checkpoint](experiments/log-cli-001/decoder-evidence/startup-successor.json)
+constructs all six workspace buffers, including4096 groups, in ANVL with no host
+arguments.16 focused tests pass per host;3 deliberate faults are caught per host.
+Default-limit rejection remains intact. Separate bounded measurements expose
+reference/SSA startup-memory costs for the next application-profile work.
+Prior results remain dated. This is not a complete live CLI or whole-profile
+qualification; one early Windows test-binary archive exception is recorded.
+No language-support label or host grant is promoted by this scoped result.
+[ANVL framing](experiments/log-cli-001/decoder-evidence/framing-successor.json)
+passes27 focused checks per host, including affected processing/report regressions.
+It handles LF/CRLF, delayed CR, EOF and byte limits using supplied buffers; it is
+not yet the live driver. Measured composition-only compiler allowances resolve a
+retained4096-record test failure without changing shared/product defaults.
+A measured private SSA call-storage
+optimization now has [scoped two-host evidence](experiments/log-cli-001/decoder-evidence/call-storage-successor.json);
+it preserves existing resource accounting and is not full-application qualification.
+Approved type-checking/semantic/elaboration/SSA configuration preserves defaults;
+the compiler blockers are cleared under explicit diagnostic allowances. The cursor
+wrapper needs 134,811 type-response bytes; test-only 262,144 replaces 131,072 after
+exact/one-below checks, without changing product defaults or resource accounting.
+Production-limit tuning remains deferred to LOG-005. The application
+plan tracks focused operator/M1F successor replays and the still-pending P03 and
+broad current-tree qualification; these are not a new full-gate pass.
+No supported public release or production native backend is available.
+
+The foundation and authority inventory below describe the established baseline,
+not a fresh full-gate pass on the current working tree.
 
 M0 (spec authority) is complete: M0-000 through M0-006 pass the repository's
 executable exit gate. The repository contains a generated v0.4.1
 authority-bootstrap bundle, dependency-free Rust bindings and command runner,
-and a separately executable independent-semantics skeleton. It preserves
-Core-0 source semantics v0.3.2 while replacing the unavailable v0.4
-implementation-kit hashes through the accepted bootstrap decision.
+and a separately executable independent-semantics skeleton. The original
+[bootstrap decision](spec/decisions/0001-authority-bootstrap.md) preserved Core-0
+v0.3.1 while replacing the unavailable v0.4 implementation-kit hashes. The current
+graph records Core-0 v0.3.4 and incorporates later accepted amendments; bootstrap
+completion is not a claim that source semantics have never changed.
 
 | Authority item | v0.4.1 value |
 | --- | --- |
-| Specification graph | `sha256:c117ce0b32235c99cec22d313867845d3880ec090c847e97abd0f7a7691dc6b2` |
-| Rule set | `sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314` |
-| Semantic configuration | `sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717` |
+| Specification graph | `sha256:7afbb48dadabc1289c8eee36742779a2681d4c0dcb86199db87c369161ec1f64` |
+| Rule set | `sha256:452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76` |
+| Semantic configuration | `sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e` |
 
 Authority root: `spec/spec-graph.json`. The generated
 `spec/rule-coverage.json` report records 311/311 rules with registered,
@@ -28,16 +225,26 @@ obligations. The conformance runners cover 111 executable source, lexer, tree,
 parser, formatter, incremental-reparse, resolver, type, semantic, runtime, and
 verified-change, Core SSA, SSA-execution, and diagnostic-report cases.
 
+Decision 0048 migrates shifts to checked integer counts and fixed-width bits.
+[The implementation checkpoint](experiments/process-018/shift-implementation.md)
+records tested source/type/runtime paths and unsupported backends. The above
+Stage-0 counts describe retained manifests, whose prior authority pins are not yet
+a qualified claim against current semantics 0.3.4. Fresh type-corpus replay is separate
+from full corpus/experiment reconciliation; do not blindly update pins.
+
+<details>
+<summary>Recorded M2/M3 architecture and backend campaigns</summary>
+
 M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
-M2-006 is complete; next is M3-GATE. M2 is complete at its bounded engineering evidence level; independent review gates public release through RELEASE-001.
-The active goal is M3-GATE. [UPGRADE-001](tasks/UPGRADE-001.json) has requalified
+Historical transition: M2-006 is complete; next is M3-GATE. M2 is complete at its bounded engineering evidence level; independent review gates public release through RELEASE-001.
+M3-GATE is complete; next is M3-001. Decision 0044 is accepted. [UPGRADE-001](tasks/UPGRADE-001.json) has requalified
 the current locked dependencies: both local test/corpus paths, 48 local and 24
 ARM64 containment cases, two native builders, all four frozen-program crossings,
 a fresh advisory scan and independently checked artifact digests passed.
 [Current-version evidence](experiments/dependency-upgrade-001/README.md) is
-separate from historical M2 results; Actions is disabled again. M3-GATE will
-qualify the native-backend architecture, not implement the full backend.
-[M3-GATE preparation](experiments/native-backend-001/README.md) is now active:
+separate from historical M2 results; Actions is disabled again. M3-GATE qualifies
+the native-backend architecture, not the full production backend.
+[M3-GATE](experiments/native-backend-001/README.md) is complete. Its preparation and experiment evidence follows:
 the comparison protocol, code-seam audit, primary-source contract review and
 first exhaustive source fixtures are in place. The experiment-only checked-SSA
 bridge passes 60 source/SSA/independent-model boundary cases and 32 response
@@ -62,8 +269,19 @@ The native layout campaign now passes 108 binaries / 1836 complete observations
 and 108 compiler-query frames (84 aggregate records); all 108 compiled faults
 are detected. These are graph fixtures on x86-64 Linux, not new source syntax,
 a production ABI or exhaustive usize-domain coverage.
-Broader native contracts, comparative measurements and owner approval remain
-pending. This is not a production native backend or a new target-support tier.
+Production native contracts remain next in M3-001; owner architecture approval is recorded. This is not a production native backend or a new target-support tier.
+The P04-P08 [experiment batch](experiments/native-backend-001/batch-results.json)
+now passes after fail-first wrapper/debug/replay repairs, with focused checks
+on Windows/Ubuntu and a passing full repository gate. Historical failures and
+all cost samples are retained. Decision 0044 approves the unchanged proposal: the
+[closeout checklist](experiments/native-backend-001/closeout/plan.md), admitted
+evidence, eight-candidate comparison and [architecture proposal](experiments/native-backend-001/proposal.md)
+now specify a reversible direct-LLVM first implementation. Windows/Ubuntu
+focused checks, strict artifact audits and the full acceptance-promotion repository gate pass.
+Current-producer requalification preserves the frozen campaign identities. MLIR is retained
+as a future alternative, C/GCC as a differential control, and M2 Wasm unchanged.
+No full numerical or runtime-speed winner is claimed; uncertainty intervals
+overlap. No production native backend or target tier is promoted.
 Decision 0043's private, manual-only GitHub Actions campaign passed at immutable
 revision `a0d00e4344f3b20b43225d825edbc359e13bee2f`: two native x86-64/ARM64
 builders, all four builder/runtime crossings, complete source/independent/SSA/
@@ -137,6 +355,8 @@ describe the private observation encoding, actual input bindings, tested limits,
 and automatic evidence-freshness checks. Calls, memory, imports and a stable ABI
 are not part of the first emitter slice.
 
+</details>
+
 ## Local foundation check
 
 ```powershell
@@ -160,36 +380,18 @@ Regenerate or directly verify the authority bundle with:
 Rust is pinned to 1.96.0. The `anvl-spec` crate exposes the generated authority
 tables that later compiler crates consume.
 
-## Five-minute quickstart
-
-Install the pinned Rust toolchain through
-[rustup](https://rustup.rs/), clone this repository, and run from its root:
-
-```powershell
-cargo run --quiet -p anvl-elaborate --bin anvl -- check examples/quickstart.anvl
-cargo run --quiet -p anvl-elaborate --bin anvl -- run examples/quickstart.anvl
-```
-
-The first command prints `checked: main`; the second prints `42`. `check`
-accepts source bytes, lexes and parses them, resolves the module, checks types,
-ownership and effects, materializes the typed semantic graph, performs checked
-source elaboration, lowers to Core SSA, and verifies the result. `run` then
-executes both the iterative reference machine and checked SSA interpreter and
-refuses to report a value if their semantic observations disagree.
-
-This is an intentionally small pre-backend slice, not a general ANVL compiler:
-one `module main` file, a zero-argument `fn main`, immutable local values,
-`u8`/`bool`, `if`/`else`, direct monomorphic read-only calls, and the already
-supported scalar operations. Unsupported constructs fail closed. The exact
-bounded profile, abstract target, allocation policy, authority configuration,
-and dependency lock for the example are recorded in
-`examples/quickstart.executable-manifest.json`.
-
 ## Deterministic command runner
 
 `anvl-runner` executes one absolute program path without a shell. It clears the
 inherited environment, accepts explicit `--env NAME=VALUE` entries, closes
-stdin, bounds runtime and captured output, and emits a versioned JSON envelope.
+stdin, supervises the direct child's runtime, caps captured output, and emits a
+versioned JSON envelope. Environment-name aliases are rejected using the launch
+platform's identity rules (case-insensitive on Windows, case-sensitive elsewhere).
+Descendants are not contained or terminated by this runner.
+Capture cleanup waits at most until the runtime deadline plus 100 ms (subject to
+scheduling). If inherited pipes remain open, capture fails explicitly rather than
+hanging or returning partial output as complete; the CLI then exits. This is not
+a whole-process-tree hard deadline or a total-memory bound.
 
 ```text
 anvl-runner [--cwd PATH] [--env NAME=VALUE] [--timeout-ms N] [--max-output-bytes N] [--schema-version 0.4.1] -- ABSOLUTE_PROGRAM [ARG ...]
@@ -209,6 +411,9 @@ checked `i8` addition and `Overflow`; its dossier records provenance,
 assumptions, and implementation overlap. This establishes M0-006 but does not
 claim Core-0 conformance; the later M1F corpus supplies primary, SSA, and
 independent-model agreement, while RELEASE-001 owns external acceptance.
+
+<details>
+<summary>Recorded frontend, semantics, assurance and research milestones</summary>
 
 M1A-001 through M1A-005 are complete in `anvl-syntax`: raw-source validation and
 coordinates now feed a lossless Unicode 17 lexer with nested and documentation
@@ -554,10 +759,13 @@ evaluation. They are experiments with ordinary baselines and kill criteria,
 not Core-0 changes, implementation claims, or permission to bypass Decisions
 0033/0034 or later gates.
 
+</details>
+
 ## Governance
 
 - Ownership: `@hereswilson` through `.github/CODEOWNERS`.
-- CI: GitHub Actions through `.github/workflows/ci.yml`.
+- CI configuration: GitHub Actions through `.github/workflows/ci.yml`; a checked-in
+  workflow is not evidence that Actions is currently enabled or a run has passed.
 - License: Apache-2.0.
 - Development: observable behavior uses recorded red-green TDD; authority and
   infrastructure use declared validation-first evidence.
@@ -576,4 +784,4 @@ not Core-0 changes, implementation claims, or permission to bypass Decisions
   was previously constrained and what changed, then compare it with the
   simplest credible baseline under an owned success and kill criterion.
 
-The provider-neutral entry point for future CI is `scripts/check.ps1`.
+The provider-neutral local and CI entry point is `scripts/check.ps1`.

@@ -1,0 +1,23 @@
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.86s
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 1 test
+
+thread 'source_input_is_bounded_before_parsing' (27468) panicked at crates\anvl-elaborate\tests\target.rs:29:37:
+valid boundary source at W32: LimitExceeded(InputBytes)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test source_input_is_bounded_before_parsing ... FAILED
+
+failures:
+
+failures:
+    source_input_is_bounded_before_parsing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test target`

@@ -1,0 +1,12 @@
+missing match binder BinderId { owner: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "1dc4087d5fb53e48695298faadf70f710370ae46aa8ba59ca8a152f2c42803b3" }, scope_ordinal: 6, binder_ordinal: 2 }
+match arm body 0 failed Signature
+
+thread 'source_match_payload_binders_are_arm_local_and_mutation_reaches_the_join' (180108) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:685:90:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Signature"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+missing match binder BinderId { owner: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "d4c905c34484fae1dedd2a9ae6be4230d99c487b31cb03749d2c8a8f5cb9d298" }, scope_ordinal: 4, binder_ordinal: 3 }
+match arm body 0 failed Signature
+
+thread 'source_match_projects_data_payload_and_distinguishes_end_and_each_failure' (97500) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:646:88:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Signature"))
+

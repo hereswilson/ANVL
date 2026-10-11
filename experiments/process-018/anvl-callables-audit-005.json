@@ -1,0 +1,113 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "005",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending; author cannot accept own packet",
+  "scope": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "families": [
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "reviewed_count": 25,
+    "reviewed_ids": [
+      "F07.function_values",
+      "F07.lambdas",
+      "F07.lexical_capture",
+      "F07.mutable_capture",
+      "F07.escaping_closure",
+      "F07.higher_order",
+      "F07.partial_application",
+      "F07.once_callable",
+      "F07.continuations",
+      "F08.iterator_protocol",
+      "F08.generators",
+      "F08.lazy_sequence",
+      "F08.comprehension",
+      "F08.async_iterator",
+      "F08.iterator_cleanup",
+      "F08.stream_fusion",
+      "F08.map",
+      "F08.filter",
+      "F08.fold",
+      "F09.named_arguments",
+      "F09.default_arguments",
+      "F09.variadic_arguments",
+      "F09.argument_spread",
+      "F09.keyword_only",
+      "F09.multiple_returns"
+    ],
+    "baseline_explicit": 12,
+    "baseline_implicit": 13,
+    "untouched_scoped_ids": [],
+    "coverage": "Exact evidence/intent review, not implemented features. Initial assignment count26 corrected to25 against frozen IDs before acceptance."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/anvl-details.json": "a493d5b854924fcbfc413b94f859da7818a1d029573ec38e4ce2b2a25aa92063",
+    "spec/grammar/core0.ebnf": "80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-type/tests/type_checking.rs": "61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4",
+    "crates/anvl-elaborate/tests/log_stream_execution.rs": "b1de7eca37fb6786121fe31387d08ca73e2b9224b94af5db8a97d91db785a1cd",
+    "crates/anvl-host/src/log_stream.rs": "31afc295df361cf904c240d878ec31dad3f51398448dc1ce18de252e2ac3f8b6",
+    "examples/log-analysis/log-stream-0.1/bindings.json": "d1edcd05344328daa10afd5c61b8daf666725d222db2bf0c31982bead51b56b3",
+    "examples/log-analysis/kernel.anvl": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+    "crates/anvl-elaborate/tests/log003_kernel.rs": "5d35ed7d5955a5155e1c2d1a72067300415478e14bd17372461a08ec1a05e895",
+    "experiments/process-018/callable-screening.md": "b35775aa8449f39e34eda70ca19f9162b0715844aa2ca485d85f8562862cf30d",
+    "spec/decisions/0025-bounded-second-class-access.md": "b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a",
+    "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md": "80ad464fb7181589d834cbba85a0026811aed2233104af27f2ebfbfef6978095"
+  },
+  "findings": [
+    "All existing current/intent labels preserved; thirteen implicit questions made explicit unassessed/unselected. One specified notation boundary and24 investigated unassessed questions.",
+    "Function preflight signature filter and supported_copy_type exclude function-valued parameters/results; direct_call facts select declarations. The generic Unsupported(function_type) branch alone was not used as evidence of that boundary.",
+    "Actual log-stream read_chunk Data/End/Failed replay is acknowledged without calling it a generic collection iterator, fused exhaustion or cancellation-cleanup policy.",
+    "LOG prepare_record and fold_record plus literal selection/failure witnesses are application-local building blocks; no generic sequence API or full ordered traversal was qualified here.",
+    "Tuple syntax and record-valued results are not complete tuple-return lowering, multi-result ABI or named/default/spread calls. Source tuple lowering explicitly rejects comma forms.",
+    "B3's dated Rust callback/pipeline experiments are reused with original provenance; zero requested bytes in one borrowed phase is neither fusion nor general allocation-free proof."
+  ],
+  "handoff": {
+    "owners": [
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B8",
+      "B10",
+      "P09",
+      "LOG"
+    ],
+    "next": "Retain direct functions, options records and explicit state. Only at the actual callback/library consumer select an approved source extension and freeze equal-contract tests.",
+    "falsifiers": [
+      "Zero/one/many invocation and unused owned capture cleanup; consuming capability does not imply required execution.",
+      "Unequal two-stream demand, early stop, first failure and cleanup must survive any syntax/iterator adaptation.",
+      "Argument binding or stream optimization must not reorder side effects, validation or the first failure.",
+      "No feature promotion from foreign-host probe results, private helper names, grammar alone or a broad passing suite."
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-005.json",
+    "outside_expanded_cells": 163,
+    "outside_digest_pass": true,
+    "original_sources": 42,
+    "source_digest_pass": true,
+    "authority_changes": 0,
+    "implementation_edits": 0
+  },
+  "validation": {
+    "json_readback": "pass",
+    "scope_unique_ids": 25,
+    "new_sources": 5,
+    "fresh_runtime_executions": 0,
+    "new_probes": 0,
+    "performance_claims": false
+  },
+  "effort": {
+    "start": "2026-10-03 16:11:19 UTC",
+    "freeze": "2026-10-03 16:18:41 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 442,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval; includes coordination/source latency. Do not sum across root packets. Earlier setup excluded. One unavailable JS clone helper and one rejected multi-operation patch made no edits. A source-title encoding drift was caught by baseline digests and repaired with ASCII JSON escapes before freeze."
+  }
+}

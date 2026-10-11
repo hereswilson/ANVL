@@ -1,0 +1,401 @@
+{
+  "id": "java-csharp-delivery-ai-review-015",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "015",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 21:46:13 UTC",
+  "ended_at_utc": "2026-10-03 21:54:28 UTC",
+  "elapsed_seconds": 495,
+  "time_basis": "Observed inclusive author interval, including source routing, drafting, owner patches, selected primary readback and admission. Not a runtime or productivity benchmark. Receipt/handoff intervals are separate.",
+  "phases": {
+    "research_and_initial_drafting": {
+      "started_at_utc": "2026-10-03 21:46:13 UTC",
+      "ended_at_utc": "2026-10-03 21:53:05 UTC",
+      "elapsed_seconds": 412
+    },
+    "owner_edits_targeted_source_readback_and_admission": {
+      "started_at_utc": "2026-10-03 21:53:05 UTC",
+      "ended_at_utc": "2026-10-03 21:54:28 UTC",
+      "elapsed_seconds": 83
+    }
+  },
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F33",
+      "F34"
+    ],
+    "exact_question_ids": [
+      "F33.aot_native",
+      "F33.bytecode_vm",
+      "F33.c_abi",
+      "F33.cross_compile",
+      "F33.embedding",
+      "F33.gpu",
+      "F33.interpreter",
+      "F33.jit",
+      "F33.static_binary",
+      "F33.wasm",
+      "F34.ai_task_evaluation",
+      "F34.authority_separation",
+      "F34.bounded_context",
+      "F34.freshness_checks",
+      "F34.provider_independence",
+      "F34.recovery",
+      "F34.replayable_evidence",
+      "F34.semantic_edits",
+      "F34.stable_identity",
+      "F34.transactional_edits"
+    ],
+    "questions_per_language": 20,
+    "cells": 40,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-delivery-ai-review-015.json"
+    ],
+    "excluded_actions": "No runtime, compiler, test, benchmark, install, generator/write, shared docs/ledger, authority/adoption, commit or push. Only authorized read-only --summary admission; no new ANVL audit."
+  },
+  "counts": {
+    "java": {
+      "reviewed_pairs": 20,
+      "new_classifications": 19,
+      "new_explicit_classifications": 19,
+      "investigated_unknowns": 1,
+      "inherited_classifications": 0,
+      "prior_unknown_resolutions": 0,
+      "inherited_ids": [],
+      "inherited_label_changes": 0,
+      "unknown_ids": [
+        "F34.recovery"
+      ]
+    },
+    "csharp": {
+      "reviewed_pairs": 20,
+      "new_classifications": 16,
+      "new_explicit_classifications": 16,
+      "investigated_unknowns": 2,
+      "inherited_classifications": 2,
+      "prior_unknown_resolutions": 0,
+      "inherited_ids": [
+        "F33.aot_native",
+        "F33.static_binary"
+      ],
+      "inherited_label_changes": 0,
+      "unknown_ids": [
+        "F34.recovery",
+        "F34.ai_task_evaluation"
+      ]
+    },
+    "total": {
+      "reviewed_pairs": 40,
+      "new_classifications": 35,
+      "new_explicit_classifications": 35,
+      "investigated_unknowns": 3,
+      "inherited_classifications": 2,
+      "prior_unknown_resolutions": 0
+    }
+  },
+  "source_accounting": {
+    "java": {
+      "old_sources_preserved": 205,
+      "new_sources": 27,
+      "final_sources": 232,
+      "new_ids": [
+        "D206",
+        "D207",
+        "D208",
+        "D209",
+        "D210",
+        "D211",
+        "D212",
+        "D213",
+        "D214",
+        "D215",
+        "D216",
+        "D217",
+        "D218",
+        "D219",
+        "D220",
+        "D221",
+        "D222",
+        "D223",
+        "D224",
+        "D225",
+        "D226",
+        "D227",
+        "D228",
+        "D229",
+        "D230",
+        "D231",
+        "D232"
+      ],
+      "reused_ids": [
+        "D7",
+        "D77",
+        "D129",
+        "D148"
+      ],
+      "cited_source_entries_freshly_inspected": 31
+    },
+    "csharp": {
+      "old_sources_preserved": 272,
+      "new_sources": 25,
+      "final_sources": 297,
+      "new_ids": [
+        "D273",
+        "D274",
+        "D275",
+        "D276",
+        "D277",
+        "D278",
+        "D279",
+        "D280",
+        "D281",
+        "D282",
+        "D283",
+        "D284",
+        "D285",
+        "D286",
+        "D287",
+        "D288",
+        "D289",
+        "D290",
+        "D291",
+        "D292",
+        "D293",
+        "D294",
+        "D295",
+        "D296",
+        "D297"
+      ],
+      "reused_ids": [
+        "S5"
+      ],
+      "cited_source_entries_freshly_inspected": 26
+    },
+    "combined": {
+      "cited_language_source_entries": 57,
+      "distinct_cited_primary_urls": 46,
+      "new_source_entries": 52,
+      "distinct_new_urls": 41,
+      "reused_source_entries": 5
+    },
+    "method": "All cited URLs received selected-section inspection; shared host/Serena sections were read once and applied separately to each exact question. Counts are cited contracts, not HTTP calls or exhaustive source audits. Additional unsuccessful/alternative routes below are not counted as new support.",
+    "reused_sections": {
+      "java": {
+        "D7": "JVMS25 2.1 class-file representation, runtime frames/instructions",
+        "D77": "javac25 --release/--target and compilation-for-other-releases",
+        "D129": "HotSpot25 -Xint/-Xmixed and JIT options",
+        "D148": "JDT LS README: Java1.8-25 projects, Java21+ server, refactoring/code actions/LSP"
+      },
+      "csharp": {
+        "S5": "Current Native AOT overview: .NET10 compatibility metadata, runtime inclusion, dynamic-code/trimming limits and target table"
+      }
+    }
+  },
+  "versions_and_tool_routes": {
+    "java": "Java SE/JDK25 core/JNI/HotSpot; GraalVM jdk25 pages (navigation also lists 25.4 innovation); TeaVM guide plugin0.16.0 example plus rolling backend docs; TornadoVM displayed v5.2.0-jdk21, not presumed JDK25 compatible.",
+    "csharp": ".NET10 selected UnmanagedCallersOnly API and ASP.NETCore10 Blazor page; current Native AOT/hosting guides; ILGPU setup tutorial explicitly1.0.0 plus rolling advanced kernel guide, not a .NET10 compatibility test.",
+    "tooling": "Eclipse latest API/JDT LS rolling README; Roslyn main internal implementations, not public/permanent SymbolKey; VS Code current API/main bulk edit; LSP3.17 frozen-version protocol fragments; Serena main inspected2026-10-03, not a pinned installed binary.",
+    "studies": "Multi-SWE-bench arXiv2504.02605v1; SWE-Sharp-Bench arXiv2511.02352v1 and author artifact README dated results2025-08-31.",
+    "ci_examples": "GitHub examples use JDK11/17 and .NET3.1/6.0 selectors, mutable action tags and ubuntu-latest; concrete workflow shape only, not current SDK pinning or qualified Java25/.NET10 replay.",
+    "dotnet_skill": "Read C:/Users/Wilson/.agents/skills/dotnet-inspect/SKILL.md fully. Get-Command dotnet-inspect returned unavailable. Official versioned API/docs and source fallback used; dnx not invoked and nothing installed."
+  },
+  "hard_cases": [
+    {
+      "group": "F33 execution and delivery",
+      "ids": [
+        "F33.aot_native",
+        "F33.bytecode_vm",
+        "F33.jit",
+        "F33.interpreter",
+        "F33.wasm",
+        "F33.static_binary",
+        "F33.cross_compile"
+      ],
+      "finding": "JVM bytecode/CLR IL, native AOT, Wasm AOT and interpreter/Jiterpreter are different boundaries. Native runtime inclusion does not remove system ABI/dependencies; portable class files are not native cross-linking.",
+      "counterevidence": "Graal closed world needs dynamic metadata; Native AOT forbids dynamic loading/Reflection.Emit and can expand generics; direct cross-OS Native AOT unsupported. TeaVM is constrained, and Wasm host compilation does not turn IL interpretation into direct C# source interpretation."
+    },
+    {
+      "group": "Native and GPU host contracts",
+      "ids": [
+        "F33.embedding",
+        "F33.c_abi",
+        "F33.gpu"
+      ],
+      "finding": "Inspected explicit native-host/shared-library constructions and restricted GPU kernels, not generic FFI expressibility.",
+      "counterevidence": "JNI thread context/lifecycle and single-VM restriction; hostfxr supports framework-dependent deployments; Native AOT library unloading unsupported; Tornado static TaskGraph can deadlock; ILGPU rejects reference types/boxing/recursion/exceptions."
+    },
+    {
+      "group": "Identity and semantic admission",
+      "ids": [
+        "F34.stable_identity",
+        "F34.semantic_edits",
+        "F34.freshness_checks"
+      ],
+      "finding": "JDT binding keys and Roslyn internal SymbolKey are structurally scoped identities, not display names or rename-invariant UUIDs. JDT condition checks and Roslyn's concrete type-to-var construction precede edits at their limited scope.",
+      "counterevidence": "JDT local block indices/type-annotation erasure; Roslyn ambiguous results/internal format7/caches; immutable syntax and TryApplyChanges do not prove semantics or prevent stale external evidence. Serena per-edit diagnostics are disabled in the inspected implementation."
+    },
+    {
+      "group": "Bounded context, transactions and authority",
+      "ids": [
+        "F34.bounded_context",
+        "F34.transactional_edits",
+        "F34.authority_separation",
+        "F34.provider_independence"
+      ],
+      "finding": "Serena supplies real bounded selectors and explicit overlength feedback; VS Code text-only all-or-nothing plus model-version checks is a host-scoped mechanism.",
+      "counterevidence": "Tiny limits may be shorter than the explanatory error itself; no server-work/token bound or whole-project completeness guarantee. Null versions skip checking; resource edits and durable filesystem transactions have weaker/different contracts. Approval is configuration-dependent, and protocol capability is not permission."
+    },
+    {
+      "group": "Evidence and evaluation",
+      "ids": [
+        "F34.replayable_evidence",
+        "F34.recovery",
+        "F34.ai_task_evaluation"
+      ],
+      "finding": "Concrete CI workflows can rerun original-commit checks; a controlled Java benchmark reports correctness/cost. C# correctness results alone do not satisfy measured-cost wording.",
+      "counterevidence": "Mutable action/SDK/runner/dependency inputs undermine reproducibility; test success is not intent proof. Reset/retry code is not a tested corruption/interruption recovery contract. Serena model testimonials are not controlled task evidence."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "language": "java",
+      "id": "F34.recovery",
+      "routes": [
+        "VS Code Java project guide: clean workspace rebuilds dependencies.",
+        "Serena tools_base.py: terminated-server restart/retry; lsp_api.py: explicit restart API.",
+        "Targeted JDT LS clean-workspace/corruption test search; attempted InitHandlerTest.java raw path returned Internal Error, not evidence of absence."
+      ],
+      "gap": "No inspected independent test of corruption/interruption, convergence and source/grant preservation for a pinned Java tool state.",
+      "consequence": "Do not count repair commands as bounded recovery in B8/LOG.",
+      "next_check": "At the actual tooling consumer, pin server/cache versions and inspect or authorize a restart/corruption test whose result is compared with a clean rebuild."
+    },
+    {
+      "language": "csharp",
+      "id": "F34.recovery",
+      "routes": [
+        "Roslyn Workspace.cs stale-admission and immutable snapshot path.",
+        "Serena tools_base.py language-server restart/retry path.",
+        "Targeted Roslyn corruption/persistent-storage test search and attempted PersistentStorageTests.cs/SQLitePersistentStorageService.cs raw routes; routes failed, no absence inferred."
+      ],
+      "gap": "No pinned tested fault model establishes recovery of interrupted/corrupt C# derived state while preserving authoritative input.",
+      "consequence": "Keep B8 recovery as unqualified; an immutable model is not a self-healing service.",
+      "next_check": "Inspect the actual deployed backend's persistence/restart tests and a known-good clean-rebuild semantic oracle before a consumer relies on recovery."
+    },
+    {
+      "language": "csharp",
+      "id": "F34.ai_task_evaluation",
+      "routes": [
+        "SWE-Sharp-Bench v1 experiments/appendix: test-based resolution, 150 tasks, single attempt and two-hour timeout.",
+        "Author microsoft/prose artifact README: model/date resolution leaderboard, trajectory/evaluation layout and required metadata.",
+        "Targeted author-repository cost search did not yield an inspected aggregate measured-cost report."
+      ],
+      "gap": "Timeout/budget and a directory of logs do not establish reported measured task cost alongside correctness; individual trajectories were not exhaustively read.",
+      "consequence": "No C# total-cost/productivity comparison or language-level AI advantage follows.",
+      "next_check": "Inspect a pinned results/trajectory release for actual per-task token/dollar/time fields, aggregation and missing-run policy; alternatively inspect a separate controlled C# cost study."
+    }
+  ],
+  "route_failures_and_remaining_qualification": {
+    "bounded_search": "After distinct primary mechanism/source routes failed to establish the recovery/evaluation conjunctions, retained explicit gaps rather than expanding into arbitrary ecosystem searches.",
+    "failed_or_replaced": [
+      "LSP rendered3.17 index returned only a small shell; used official raw version3.17 type fragments.",
+      "Roslyn semantic-transformation URL failed; canonical syntax-transformation tutorial supplies the concrete semantic-guarded rewrite.",
+      "Initial Eclipse LTK api path failed; canonical org.eclipse.platform.doc.isv path inspected.",
+      "Recovery raw-path failures are listed with the unknowns and are not absence evidence."
+    ],
+    "limits": "No downloaded packages, external runtime runs, browser-host tests, target build, fault injection, CI run, paper result reproduction or complete implementation/security audit."
+  },
+  "consumer_handoffs": [
+    {
+      "route": "B7/B9, native delivery and FORGE",
+      "baseline": "Keep ordinary JVM/CLR deployment and an explicit narrow C ABI wrapper as the cheap baseline; compare AOT/Wasm only for a real delivery target.",
+      "hypothesis": "A restricted artifact can reduce deployment burden without silently dropping required reflection/native behavior.",
+      "independent_falsifier": "On the selected target, require the same golden outputs and host-call trace; deliberately omit reflective metadata, mismatch an ABI type and remove a required native library. Reject any claimed portability if unsupported targets or missing dependencies silently succeed with wrong behavior.",
+      "measurements": "Build time, artifact/runtime dependencies, cold start, resident memory, ABI errors and target failures; all proposed, not executed.",
+      "disposition": "No AOT/GPU/Wasm provider selected or installed; reopen only when LOG/FORGE has the target requirement."
+    },
+    {
+      "route": "B8 semantic query/change workflow, LOG maintenance",
+      "baseline": "Ordinary text patch plus compiler/tests; compare JDT/Roslyn/Serena only on the same pinned source snapshot.",
+      "hypothesis": "Structural selectors plus explicit incompleteness and admission reduce wrong-target edits without requiring a new language semantic ID.",
+      "independent_falsifier": "Insert an overload before a selected symbol, rename its container, shift a local block and exhaust a tiny context limit. Require either the correct target with disclosed limits or explicit refusal; a plausible edit to the wrong declaration fails even if it type-checks.",
+      "measurements": "Correct-target rate, missed/truncated context, review/repair effort and total task cost; no new agent study performed.",
+      "disposition": "Keep existing source/identity authority; regenerate derived IDs rather than treating cache keys as permanent."
+    },
+    {
+      "route": "B6/B8 authority and atomic text admission",
+      "baseline": "User-reviewed patch with expected source hash and a separately authorized apply step.",
+      "hypothesis": "Versioned text-only host edits can reject stale proposals cheaply while stronger durable transactions remain consumer-specific.",
+      "independent_falsifier": "Change one of two buffers after proposal; expect zero buffer edits for the versioned text-only path. Repeat with omitted version and resource deletion to expose weaker contracts. Deny tool approval and require zero forbidden effects; auto-approval modes are a separate configuration, not a passing control.",
+      "measurements": "Observed buffer/filesystem/effect histories, stale-rejection count, failure timing and recovery effort.",
+      "disposition": "Do not adopt all-client, disk-durable or model-output authority guarantees from these APIs."
+    },
+    {
+      "route": "B8/B9 replay, evaluation and recovery",
+      "baseline": "Fresh checkout, locked toolchain/dependencies, ordinary CI checks and clean semantic rebuild.",
+      "hypothesis": "Bound input/result manifests and independent oracle checks remain useful across model/tool providers.",
+      "independent_falsifier": "Re-run identical commit with changed external dependency/runner, interrupt the server and corrupt only derived cache. Require disclosed drift and oracle-equivalent rebuild without modifying authoritative source/grants. For task-cost claims include failed attempts/setup/review; a correctness-only leaderboard or model testimonial fails the cost claim.",
+      "measurements": "Verified task completion first, total time/tokens/dollars, defects, resource cost and missing-run rate.",
+      "disposition": "Unknowns stay open until pinned artifacts or authorized consumer tests resolve them; no new external study or publication authority."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-015.json",
+    "baseline_sha256": "b53befcf160a1a102cdf7dbb1babb60fe1ecca2d57d0f9ea8d030ca7b9f089ad",
+    "method": "Read-only expanded claim canonical digests excluding ids; sorted-key compact UTF-8 JSON, original source arrays in original order. Baseline never rewritten.",
+    "java": {
+      "outside_count": 345,
+      "outside_sha256": "5fd28a7fb4820cb3825bfde3d096a1974cc28f9732f984074aed27b32626a9bb",
+      "outside_match": true,
+      "old_source_count": 205,
+      "old_sources_sha256": "3fa6add5085ad816bfd3d8fa9596776cb593ab3e41691eff38f92dfd2393b402",
+      "old_sources_match": true,
+      "old_order_match": true,
+      "file_sha256": "21be08804c28d23594db9ab900b6eec9d7346a4ffce3e8c30b6ff6fe3341cded",
+      "inherited": []
+    },
+    "csharp": {
+      "outside_count": 345,
+      "outside_sha256": "ada4bd25166dd8579b107982dc56359f2b6a752e19a771c1353a3a08189ab3f1",
+      "outside_match": true,
+      "old_source_count": 272,
+      "old_sources_sha256": "0bf865fae3127f03603bd9959f0e20763700c0666b1b7113baaa709e5b5186c9",
+      "old_sources_match": true,
+      "old_order_match": true,
+      "file_sha256": "b7865f0909756f29421de02df00c338a03ee1c8d12b866c9a31e2307f646c64a",
+      "inherited": [
+        "F33.static_binary",
+        "F33.aot_native"
+      ]
+    },
+    "outside_cells": 690,
+    "old_source_objects": 477,
+    "result": "all matched"
+  },
+  "verification": {
+    "json_parse": "pass",
+    "exact_ids": "20 per language equal frozen F33/F34 taxonomy; no duplicate IDs",
+    "source_refs": "all claim references resolve",
+    "preservation": "690 outside/477 original source objects plus order match",
+    "summary": "tools/language_matrix.py --summary exit0; read-only structural admission, not generated freshness or source-truth certification",
+    "diff_check": "git diff --check scoped owners exit0",
+    "execution": "none"
+  },
+  "finalization": {
+    "started_at_utc": "2026-10-03 21:54:28 UTC",
+    "ended_at_utc": "2026-10-03 21:55:38 UTC",
+    "elapsed_seconds": 70,
+    "status": "author receipt frozen pending independent review; final readback/handoff recorded separately"
+  },
+  "file_hashes": {
+    "research/language-matrix/details/java.json": "21be08804c28d23594db9ab900b6eec9d7346a4ffce3e8c30b6ff6fe3341cded",
+    "research/language-matrix/details/csharp.json": "b7865f0909756f29421de02df00c338a03ee1c8d12b866c9a31e2307f646c64a"
+  }
+}

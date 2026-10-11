@@ -1,0 +1,638 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-002",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Implement accepted source semantics via existing checked facts/reference/SSA; no new authority, commit or push."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "REPRO-001"
+    ],
+    "context_hash": "sha256:3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c"
+  },
+  "changes": {
+    "files": [
+      "tasks/LOG-002.json",
+      "evidence/agent/LOG-002.json",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/pattern.rs",
+      "crates/anvl-type/tests/type_checking.rs",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-elaborate/tests/source_while.rs",
+      "crates/anvl-elaborate/tests/source_elaboration.rs",
+      "crates/anvl-elaborate/tests/source_unsigned.rs",
+      "crates/anvl-elaborate/tests/source_arrays.rs",
+      "experiments/log-cli-001/plan.md",
+      "experiments/log-cli-001/results.json",
+      "DESIGN.md",
+      "design-review.json",
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-ssa/src/interpreter.rs",
+      "crates/anvl-elaborate/tests/inout.rs",
+      "experiments/log-cli-001/indexed-write-proposal.md",
+      "experiments/log-cli-001/indexed-write-approval.json",
+      "experiments/log-cli-001/indexed-write-results.md",
+      "crates/anvl-elaborate/examples/measure_index_writes.rs",
+      "crates/anvl-wasm/tests/rejections.rs",
+      "experiments/log-cli-001/summarize_index_measurements.py",
+      "experiments/log-cli-001/index-measure-windows.csv",
+      "experiments/log-cli-001/index-measure-ubuntu.csv",
+      "experiments/log-cli-001/index-measurements.json",
+      "experiments/log-cli-001/index-qualification.md",
+      "experiments/log-cli-001/check_index_budget.py",
+      "experiments/log-cli-001/index-storage-results.md",
+      "experiments/log-cli-001/index-storage-measurements.json",
+      "experiments/log-cli-001/index-storage-windows.csv",
+      "experiments/log-cli-001/index-storage-ubuntu.csv",
+      "experiments/log-cli-001/index-borrow-windows.csv",
+      "experiments/log-cli-001/index-compact-windows.csv",
+      "experiments/log-cli-001/index-compact-ubuntu.csv",
+      "experiments/log-cli-001/index-compact-measurements.json",
+      "experiments/log-cli-001/index-compact-results.md",
+      "crates/anvl-type/src/effects.rs",
+      "crates/anvl-type/src/ownership.rs",
+      "crates/anvl-elaborate/tests/source_records_text.rs",
+      "experiments/log-cli-001/records-text-results.md",
+      "crates/anvl-elaborate/tests/log002_batch.rs",
+      "crates/anvl-elaborate/tests/log002_remaining.rs"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["cargo", "test", "--locked", "--offline", "-p", "anvl-elaborate", "--test", "output_boundary"],
+      "exit_code": 0,
+      "output_hash": "sha256:38d3a617f24f6f5c3056943bb7fbd781ec6af5b589f3b4dbc43824d6d8cea657"
+    },
+    {
+      "argv": ["wsl", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-elaborate --test output_boundary"],
+      "exit_code": 0,
+      "output_hash": "sha256:5d5f82974fd4b712bb629d13bc250982803db9182c8af16e71f6409dcf501b5a"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:dacf90da13e56af7fea75138a04fa8879815e2c3731622c25fed6a4e175a1934"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-semantic"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:69f1e2ba790c9ad72f91d168a8d4d74061e8a3107a2101c45d8c5e5e8b0ad862"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bbc219660f23352d3bb3c46ba6fdda2d393693264ac131254a309a34d88a9acd"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6193d48ab161d822f0661103924017ea1e3cafbdbb0bb97928d5a52db6a24537"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-elaborate",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:32b9ecd235ecafa5a07bd2cbe793effe78c22d4786833a735ca47377c4c68d76"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:76826d6b3704621161f7dc2aa58c1b3e9fe729834ffa0eefc9df5a2411298732"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:92031fdac6efd569b40bbc9b731332f67d00a0d4f2d060e60db9bddda46dade1"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e7891b2ef1d5724b9f8e9b1c3d3e44d11027fc736ebf40dde5394cde4f23e5d9"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm",
+        "&&",
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_writes"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a6309d5317a665b0213a6f7d6f04b3da1f639e23d5a77083bfa0bc0df5cf8641"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-elaborate",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c133926cccd474b75d1780a24884c3529cbc42da39f6f98f60bbd69071201449"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:65d3c50afcffec65a063ca4d5e134812223a32fe6b90693783286f3bbe3562aa"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:db6470e58e6e83931af54cf4edef6e360c534bca32a5079931c1f1b05885407b"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-wasm",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:972ea52cadb9a23e497cdb255262a4f7712d14bc4423089983fdef17a50717cc"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-wasm",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:91a020f5098dbf28105e06f6b282bda0c30ec1014b0ae8577ad158b7a7daa4b6"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays",
+        "source_indexed_writes"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:2d0caefdddbfd16ff18706f360ce562c961c552816597ac97649c12879f3fddd"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays",
+        "source_indexed_writes"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:2b819247c2a752ca27ee15ae42990d5d36e327998c0bdfec001b0d05007575eb"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "inout",
+        "indexed_updates"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:b584b6689ad16d58f241c0a3d02c94962b84f3c489a642952fe6d4aa79e8cd57"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "inout",
+        "indexed_updates"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c1664dbc54900ec400e6822c5e47f331c365d179ad649ddc848ab7041b1b25ce"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d2ad858bc6073c6ebeb21cc5ef4f3541e844160f1e18d7304db7279af4bdf0b9"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7513dc91074ed9e701f95bd3fc50be2f2eafc3250a77adfe74eabbebd4d818d8"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-runtime",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:44f60b3ed677b5befba32aca16f6af890925af67e1fac03c467e125814661969"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "--test",
+        "type_checking",
+        "indexed_assignment_requires_panic_unless_bounds_are_proved"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:a35a4b5f55c858e739e475ecf0db10a6052fd5b7c349d4e0566cb4952ba43d97"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "--test",
+        "type_checking",
+        "indexed_assignment_requires_panic_unless_bounds_are_proved"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:832682fc2d32788794191e9de274ae14de9b97bcf122fc7cbd1709cc207eb033"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-ssa"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:9dc4220518d8e1a171cf5cc7336b90fe1822cc7591ae14467324aec5a84eadc2"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:16edfdf6315e751f5ea8eba4ec09cf194bfcbb686de132d75c6a30fd6e19625b"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:91e2b81b885fffed0e579ef0db9e227b72874cbfc6ecf4bdb5ec49539f2bb5ca"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-ssa"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:11741ca1bc9e28337d2015bb01e0863cc54b06dd2e1a2ad9b05c3332d7ea8641"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:22c3a284cea9f96cb0bf76a3fa6ad514aa06ebb1306ce736eeb6efa4573bdeaf"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a55cebca7cf58fe8b4fbc830535cc0beb548721e35cb4a049b06715514935054"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-type",
+        "-p",
+        "anvl-elaborate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:34822e40717b5e87001e648d86bf858c579d0c0420d2d530ec1109c762506a5b"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays",
+        "source_indexed_writes"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:2d0caefdddbfd16ff18706f360ce562c961c552816597ac97649c12879f3fddd",
+      "expected_failure": "Source indexed writes fail as Unsupported(assignment_place) before the owner-approved implementation."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "source_arrays",
+        "source_indexed_writes"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:2b819247c2a752ca27ee15ae42990d5d36e327998c0bdfec001b0d05007575eb"
+    }
+  },
+  "external_validations": [],
+  "results": {
+    "tests_passed": 284,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "The preserved results count of 284, original context hash/base revision and older command records describe the historical first private-record/text checkpoint, not the latest full-workspace result. Current capability and qualification scopes are in experiments/log-cli-001/results.json current_checkpoint_2026_09_12 and experiments/process-016/results.json.",
+    "Required LOG-002 capabilities now have combined source witnesses: byte scanning/while/u32/u64 counters, array writes, checked non-generic Copy-record return/access, mixed index/field reads, whole Copy-record array replacement, bounded numeric conversion and existing text operations. Actual red attempts remain recorded; no easier replacement witness hides the discovered integration gaps.",
+    "Shared checked nominal input/SSA/shape and typed-output work is implemented with scoped qualification. Public record exports, general generic/affine source expansion and direct record-field writes remain explicitly outside the accepted source subset; whole-record replacement supplies required group-storage mutation.",
+    "The two newly listed output_boundary commands passed seven tests per host, not seven additional application features. Reservation controls, actual allocation outcomes and output measurements remain separately scoped evidence in PROCESS-016.",
+    "LOG-002 stays in progress pending final aggregate, acceptance review and fresh input-bound receipt. The failed final Windows workspace host-worker assertion is preserved; its separate correction does not retroactively turn that log green. No task completion, commit/push, independent review or hosted/release qualification is claimed here.",
+    "Current unchanged index-allocation gates pass on Windows and Ubuntu, but compact-byte campaigns and structural output measurements do not establish JSONL application behavior, profile-scale storage, RSS or throughput.",
+    "Stop before LOG-003. Dynamic text, casts, direct field writes, full JSON/UTF-8 algorithms, streaming bindings and future alpha applications are not silently added to this capability task's completion requirements. The later real application must independently replay the frozen LOG-001 contract."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "Incremental implementation review; no independent review or completion claim."
+  }
+}

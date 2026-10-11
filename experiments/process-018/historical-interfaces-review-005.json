@@ -1,0 +1,98 @@
+{
+  "schema": "anvl-comparative-research-broader-review/1",
+  "date": "2026-10-03",
+  "checkpoint": "005",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/historical-concepts-2026.json",
+    "reviewed_ids": [
+      "HC-INFORMATION-HIDING",
+      "HC-LITERATE-ARTIFACTS"
+    ],
+    "reviewed_count": 2,
+    "other_concepts_not_reviewed": 17,
+    "all19_dispositions_unchanged": true
+  },
+  "inspected_hashes": {
+    "research/historical-concepts-2026.json": "19de30e7f14d277b744ec4a8c1a786916d1ee1de11c9ba6e54f5abfebb31d602",
+    "crates/anvl-host/src/log_stream.rs": "31afc295df361cf904c240d878ec31dad3f51398448dc1ce18de252e2ac3f8b6",
+    "examples/log-analysis/log-stream-0.1/bindings.json": "d1edcd05344328daa10afd5c61b8daf666725d222db2bf0c31982bead51b56b3",
+    "experiments/process-018/abstraction-review.md": "839ee7c045172bbc6504f9730319c5c283e5f0d555e317a4c27cd5478b4244cf",
+    "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md": "80ad464fb7181589d834cbba85a0026811aed2233104af27f2ebfbfef6978095",
+    "tools/design-check.ps1": "ea813c1c9634c68710f06201a14b8777f88b9c2cd77937c0f411cf95c8e571c6"
+  },
+  "source_review": {
+    "reused_ids": [
+      "HC-S16",
+      "HC-S18"
+    ],
+    "new_ids": [
+      "HC-S30"
+    ],
+    "successful_primary_urls": 3,
+    "scopes": [
+      "Parnas institutional digitized text: KWIC, ordering correction, efficiency, translator reuse and hierarchy distinction; accuracy disclaimer retained.",
+      "Knuth submitted manuscript sections A/B/L/N and Figure1, not full algorithm audit; received1983 manuscript distinguished from1984 journal record.",
+      "Knuth/Levy author CWEB page: transformation paths, historical compatibility warnings and ongoing-maintainer routing."
+    ],
+    "failed_routes": [
+      "Parnas publisher DOI returned403",
+      "Knuth publisher DOI redirected to unavailable500",
+      "Web PDF screenshots unavailable; used one local download and installed Poppler instead"
+    ],
+    "local_pdf": {
+      "url": "https://www.cs.tufts.edu/~nr/cs257/archive/literate-programming/01-knuth-lp.pdf",
+      "sha256": "23b162f29e40b1b7664260309ff5f2162c015c7dda0970b85c4f11df440d1f41",
+      "pages": 15,
+      "visually_inspected_one_based": [
+        2,
+        13,
+        15
+      ],
+      "downloads": 1,
+      "dependency_installs": 0,
+      "scratch": "tmp/pdfs/campaign-005; remove only task-created PDF/PNGs after peer inspection"
+    }
+  },
+  "findings": [
+    "Replaced an unsupported universal architecture-check assertion with the actual Decision0046/B4 boundaries and future substitution controls.",
+    "Clarified one authoritative source with generated representations; tangling is not inherently a second editable authority.",
+    "Freshness checking does not establish prose truth. B4's dated wrong-provider controls and B3's gated usability comparison remain bounded local evidence."
+  ],
+  "handoff": {
+    "owners": [
+      "B4",
+      "B8",
+      "B9",
+      "M7",
+      "ADOPT0",
+      "LOG"
+    ],
+    "alternatives": [
+      "Direct functions and explicit versioned bindings versus richer abstraction; compare behavioral substitution and retained implementation cost.",
+      "Handwritten documentation versus existing generated views versus a future single-source literate workflow; do not adopt a new toolchain merely from historical enthusiasm."
+    ],
+    "falsifiers": [
+      "Signature-correct wrong provider must fail independent behavioral oracle; private layout substitution must preserve allowed observations.",
+      "Reject a view-benefit claim if stale/misleading explanations pass, source diagnostics lose provenance or total verified task cost increases."
+    ],
+    "next": "Reuse existing B4 provider and B8/P09 view experiments at their consumer gates; no new experiment required to resolve today's documentary distinctions.",
+    "limits": "No new provider execution, compiler guarantee, CWEB install, productivity study, adoption or authority change."
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-005.json",
+    "outside17_concepts_digest_pass": true,
+    "unchanged27_sources_digest_pass": true,
+    "all19_dispositions_equal": true,
+    "encoding_repair": "Baseline detected two unchanged source titles re-encoded by write path. Restored original Unicode values with JSON escapes; final source digest matches. No source fact changed outside S16/S18/newS30."
+  },
+  "effort": {
+    "start": "2026-10-03 16:11:19 UTC",
+    "freeze": "2026-10-03 16:18:41 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 442,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval; includes coordination/source latency. Do not sum across root packets. Earlier setup excluded. One unavailable JS clone helper and one rejected multi-operation patch made no edits. A source-title encoding drift was caught by baseline digests and repaired with ASCII JSON escapes before freeze."
+  }
+}

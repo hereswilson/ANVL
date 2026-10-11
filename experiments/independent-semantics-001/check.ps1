@@ -10,6 +10,79 @@ function Assert([bool]$condition, [string]$message) {
     if (-not $condition) { throw $message }
 }
 
+function Get-M1fFrozenSource([string]$Revision, [string]$Name) {
+    $start = [Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = 'git'
+    $start.WorkingDirectory = $repoRoot
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $start.ArgumentList.Add('show')
+    $start.ArgumentList.Add("$Revision`:$Name")
+    $process = [Diagnostics.Process]::Start($start)
+    $bytes = [IO.MemoryStream]::new()
+    try {
+        $process.StandardOutput.BaseStream.CopyTo($bytes)
+        $errorText = $process.StandardError.ReadToEnd()
+        $process.WaitForExit()
+        Assert ($process.ExitCode -eq 0) "Cannot read frozen M1F source: $Name ($errorText)"
+        $content = $bytes.ToArray()
+        [pscustomobject]@{
+            hash = "sha256:$([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($content)).ToLowerInvariant())"
+            lines = @([Text.Encoding]::UTF8.GetString($content) -split '\r?\n' |
+                Where-Object { $_.Trim() -ne '' -and -not $_.Trim().StartsWith('#') }).Count
+            bytes = $content.Length
+        }
+    } finally { $bytes.Dispose(); $process.Dispose() }
+}
+
+function Assert-M1fCurrentMeasurements([string]$RepoRoot, $Record, $Budgets, $CertificateBudgets) {
+    $paths = @('semantics/independent/m1f_model.py', 'semantics/independent/m1f_certificate.py',
+        'semantics/independent/m1f_suite.py', 'semantics/independent/test_m1f_model.py',
+        'experiments/independent-semantics-001/measure-current.py',
+        'experiments/independent-semantics-001/production-corpus.json', 'experiments/independent-semantics-001/adapter-smoke.json')
+    $python = if ($IsWindows) { 'python' } else { 'python3' }
+    $testCount = & $python -B -c "import sys, unittest; sys.path.insert(0, sys.argv[1]); loader=unittest.TestLoader(); suite=loader.loadTestsFromName('semantics.independent.test_m1f_model'); print(suite.countTestCases()); sys.exit(bool(loader.errors))" $RepoRoot
+    if ($LASTEXITCODE -ne 0 -or @($testCount).Count -ne 1 -or $testCount -cnotmatch '^[1-9][0-9]*$' -or
+        $Record.schema -cne 'anvl-m1f-current-measurements/1' -or @($Record.hosts).Count -ne 2 -or
+        (@($Record.hosts.host | Sort-Object) -join '|') -cne 'ubuntu_wsl|windows') {
+        throw 'M1F current measurements: record or discovery'
+    }
+    foreach ($hostRecord in $Record.hosts) {
+        if ($hostRecord.measured_on -notmatch '^\d{4}-\d{2}-\d{2}$' -or
+            (@($hostRecord.sources.PSObject.Properties.Name | Sort-Object) -join '|') -cne (@($paths | Sort-Object) -join '|')) {
+            throw 'M1F current measurements: source inventory'
+        }
+        foreach ($path in $paths) {
+            if ($hostRecord.sources.$path -cne (Get-FileHash -LiteralPath (Join-Path $RepoRoot $path) -Algorithm SHA256).Hash.ToLowerInvariant()) {
+                throw 'M1F current measurements: stale source'
+            }
+        }
+        $samples = @($hostRecord.samples)
+        if ($samples.Count -ne 5 -or (@($samples.run | Sort-Object) -join '|') -cne '1|2|3|4|5') {
+            throw 'M1F current measurements: sample coverage'
+        }
+        foreach ($sample in $samples) {
+            foreach ($name in @('seconds', 'peak_working_set_mib', 'baseline_seconds_per_case', 'check_seconds_per_case')) {
+                if ($null -eq $sample.$name -or -not [double]::IsFinite([double]$sample.$name) -or [double]$sample.$name -le 0) {
+                    throw 'M1F current measurements: invalid sample'
+                }
+            }
+            if ($null -eq $sample.exit_code -or $sample.exit_code -ne 0 -or $sample.tests -ne [int]$testCount) {
+                throw 'M1F current measurements: incomplete suite'
+            }
+        }
+        # Nearest-rank p95 of five observations is their maximum.
+        if (($samples.seconds | Measure-Object -Maximum).Maximum -gt $Budgets.single_host_model_seconds_p95 -or
+            ($samples.peak_working_set_mib | Measure-Object -Maximum).Maximum -gt $Budgets.single_host_peak_working_set_mib -or
+            (($samples.check_seconds_per_case | Measure-Object -Maximum).Maximum /
+                ($samples.baseline_seconds_per_case | Measure-Object -Maximum).Maximum) -gt $CertificateBudgets.p95_ratio_limit) {
+            throw 'M1F current measurements: resource budget'
+        }
+    }
+    return $Record
+}
+
 $manifest = Read-Json "manifest.json"
 $audit = Read-Json "audit.json"
 $protocol = Read-Json "research-protocol.json"
@@ -112,9 +185,10 @@ Assert ($decisionText -match "Amendment 1: bounded 32-bit capacity evidence" -an
 function Canon([object]$value) { $value | ConvertTo-Json -Compress -Depth 30 }
 function Run-Probe([string]$implementation, [string]$mutant) {
     if ($implementation -ceq "python") {
-        $arguments = @((Join-Path $root "probe.py"))
+        $arguments = @('-B', (Join-Path $root "probe.py"))
         if ($mutant) { $arguments += @("--mutant", $mutant) }
-        $output = & python @arguments
+        $python = if ($IsWindows) { 'python' } else { 'python3' }
+        $output = & $python @arguments
     }
     else {
         $arguments = @("-NoProfile", "-File", (Join-Path $root "probe.ps1"))
@@ -167,7 +241,13 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
     $capacityArtifact = Join-Path $root "capacity-certificate.json"
     $checkerPath = Join-Path $repoRoot "semantics/independent/m1f_certificate.py"
     Assert ($certificateResults.k04.artifact_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $capacityArtifact).Hash.ToLowerInvariant())" -and $certificateResults.k04.artifact_bytes -eq (Get-Item -LiteralPath $capacityArtifact).Length -and $certificateResults.k04.artifact_bytes -le $certificateResults.k04.artifact_bytes_per_case_p95_limit) "M1F K04 certificate artifact budget or hash drifted."
-    Assert ($certificateResults.k04.checker_hash -ceq "sha256:$((Get-FileHash -Algorithm SHA256 -LiteralPath $checkerPath).Hash.ToLowerInvariant())" -and $certificateResults.k04.new_dependencies -eq 0 -and $certificateResults.k04.p95_check_over_baseline_ratio -le $certificateResults.k04.p95_ratio_limit) "M1F K04 checker identity or budget drifted."
+    # These immutable bytes bind the original measurements, not today's repaired source.
+    $measurementRevision = 'ec9216086f957bfa0d928dbeb66aa6242f1b96db'
+    & (Join-Path $repoRoot 'tools/immutable-revision-check.ps1') -Revision $measurementRevision
+    $frozenModel = Get-M1fFrozenSource $measurementRevision 'semantics/independent/m1f_model.py'
+    $frozenChecker = Get-M1fFrozenSource $measurementRevision 'semantics/independent/m1f_certificate.py'
+    $frozenTool = Get-M1fFrozenSource $measurementRevision 'tools/independent-semantics.ps1'
+    Assert ($certificateResults.k04.checker_hash -ceq $frozenChecker.hash -and $certificateResults.k04.python_model_witness -ceq $frozenModel.hash -and $certificateResults.k04.new_dependencies -eq 0 -and $certificateResults.k04.p95_check_over_baseline_ratio -le $certificateResults.k04.p95_ratio_limit) "M1F historical K04 checker identity or budget drifted."
     function Count-Code([string]$path, [string]$commentPrefix) {
         @((Get-Content -LiteralPath $path) | Where-Object { $_.Trim() -ne "" -and -not $_.Trim().StartsWith($commentPrefix) }).Count
     }
@@ -176,22 +256,29 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
         (Count-Code (Join-Path $repoRoot "semantics/independent/test_m1f_model.py") "#") +
         (Count-Code (Join-Path $repoRoot "crates/anvl-ssa/tests/m1f_adapter.rs") "//") +
         (Count-Code (Join-Path $repoRoot "crates/anvl-ssa/tests/independent_semantics.rs") "//")
-    Assert ($modelLines -eq $productionTdd.model_nonblank_noncomment_lines -and $modelLines -le $productionTdd.frozen_model_line_budget) "M1F model line budget drifted."
-    Assert ($testLines -eq $productionTdd.test_and_adapter_nonblank_noncomment_lines -and $testLines -le $productionTdd.frozen_test_and_adapter_line_budget) "M1F test/adapter line budget drifted."
+    Assert ($frozenModel.lines -eq $productionTdd.model_nonblank_noncomment_lines -and $modelLines -le $productionTdd.frozen_model_line_budget) "M1F historical model accounting or current line budget drifted."
+    . (Join-Path $root 'current-accounting.ps1')
+    & (Join-Path $root 'current-accounting.tests.ps1')
+    $currentAccounting = Assert-M1fCurrentAccounting $repoRoot (Read-Json 'current-accounting.json')
+    Assert ($testLines -eq $currentAccounting.test_and_adapter_lines) "M1F current test/adapter accounting drifted."
     $checkerLines = Count-Code $checkerPath "#"
-    Assert ($checkerLines -eq $certificateResults.k04.trusted_checker_nonblank_noncomment_lines -and $checkerLines -le $certificateResults.k04.trusted_checker_line_limit) "M1F certificate checker line budget drifted."
+    Assert ($frozenChecker.lines -eq $certificateResults.k04.trusted_checker_nonblank_noncomment_lines -and $checkerLines -le $certificateResults.k04.trusted_checker_line_limit) "M1F historical checker accounting or current line budget drifted."
     $toolPath = Join-Path $repoRoot "tools/independent-semantics.ps1"
     $dossierPath = Join-Path $root "overlap-and-assumptions.md"
     Assert ((Test-Path -LiteralPath $toolPath -PathType Leaf) -and (Test-Path -LiteralPath $dossierPath -PathType Leaf)) "M1F aggregate tool or overlap dossier is missing."
     Assert ($productionMeasurements.result -ceq "within_all_frozen_budgets" -and
-        $productionMeasurements.implementation.python_model.sha256 -ceq (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $repoRoot "semantics/independent/m1f_model.py")).Hash.ToLowerInvariant() -and
-        $productionMeasurements.implementation.aggregate_tool.sha256 -ceq (Get-FileHash -Algorithm SHA256 -LiteralPath $toolPath).Hash.ToLowerInvariant() -and
-        $productionMeasurements.implementation.python_model.nonblank_noncomment_lines -eq $modelLines -and
-        $productionMeasurements.implementation.test_and_adapter.nonblank_noncomment_lines -eq $testLines -and
+        "sha256:$($productionMeasurements.implementation.python_model.sha256)" -ceq $frozenModel.hash -and
+        "sha256:$($productionMeasurements.implementation.aggregate_tool.sha256)" -ceq $frozenTool.hash -and
+        $productionMeasurements.implementation.python_model.source_bytes -eq $frozenModel.bytes -and
+        $productionMeasurements.implementation.aggregate_tool.source_bytes -eq $frozenTool.bytes -and
+        $productionMeasurements.implementation.python_model.nonblank_noncomment_lines -eq $frozenModel.lines -and
+        $productionMeasurements.implementation.test_and_adapter.nonblank_noncomment_lines -eq $currentAccounting.historical_lines -and
         $productionMeasurements.windows_model_p95_nearest_rank.seconds -le $productionMeasurements.budgets.single_host_model_seconds_p95 -and
         $productionMeasurements.windows_model_p95_nearest_rank.peak_working_set_mib -le $productionMeasurements.budgets.single_host_peak_working_set_mib -and
-        $productionMeasurements.generated.valid_yield_percent -ge $productionMeasurements.budgets.generated_valid_yield_percent_minimum) "M1F production measurements or source bindings drifted."
-    $summary = (& python -m semantics.independent.m1f_suite --summary) | ConvertFrom-Json
+        $productionMeasurements.generated.valid_yield_percent -ge $productionMeasurements.budgets.generated_valid_yield_percent_minimum) "M1F historical production measurements or source bindings drifted."
+    $currentMeasurements = Assert-M1fCurrentMeasurements $repoRoot (Read-Json 'current-measurements.json') $productionMeasurements.budgets $certificateResults.k04
+    $python = if ($IsWindows) { 'python' } else { 'python3' }
+    $summary = (& $python -B -m semantics.independent.m1f_suite --summary) | ConvertFrom-Json
     Assert ($LASTEXITCODE -eq 0 -and $summary.canonical_corpus_hash -ceq $platformConformance.canonical_summary.canonical_corpus_hash -and
         $summary.canonical_observations_hash -ceq $platformConformance.canonical_summary.canonical_observations_hash -and
         $platformConformance.result -ceq "passed" -and $platformConformance.byte_identical_between_hosts -and
@@ -209,9 +296,9 @@ if (Test-Path -LiteralPath $productionTask -PathType Leaf) {
         $null -eq $externalReview.reviewer -and
         $releaseTask.status -ceq "in_progress" -and
         @($releaseTask.completion_dependencies.external) -ccontains "independent_review") "M1F completion did not preserve the public-release independent-review gate."
-    & python -m unittest semantics.independent.test_m1f_model
+    & $python -B -m unittest semantics.independent.test_m1f_model
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    & cargo test -q -p anvl-ssa --test independent_semantics
+    & cargo test --locked --offline -q -p anvl-ssa --test independent_semantics
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 

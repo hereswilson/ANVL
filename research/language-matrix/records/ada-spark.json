@@ -1,0 +1,365 @@
+{
+  "id": "ada-spark",
+  "name": "Ada / SPARK",
+  "version_scope": "AdaCore rolling introductory/advanced guidance; SPARK User Guide 28.0w. Ada language facilities do not all belong to the SPARK analyzable subset.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "SPARK assurance levels",
+      "url": "https://docs.adacore.com/spark2014-docs/html/ug/en/usage_scenarios.html",
+      "inspected": "Assurance tiers, restricted pointers/tasking, runtime checks and storage limits.",
+      "limits": "Proof applies to stated premises and analyzed subset."
+    },
+    {
+      "id": "S2",
+      "title": "Subprogram contracts",
+      "url": "https://docs.adacore.com/spark2014-docs/html/ug/en/source/how_to_write_subprogram_contracts.html",
+      "inspected": "Pre/postconditions, Global and Depends contracts.",
+      "limits": "Contract strength and boundary assumptions need review."
+    },
+    {
+      "id": "S3",
+      "title": "Ada subprograms",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/subprograms.html",
+      "inspected": "Functions/procedures, parameter modes, named/default arguments.",
+      "limits": "Tutorial not full normative standard."
+    },
+    {
+      "id": "S4",
+      "title": "Ada modules",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/modular_programming.html",
+      "inspected": "Package spec/body, visibility and dependencies.",
+      "limits": "Not ecosystem package resolution."
+    },
+    {
+      "id": "S5",
+      "title": "Ada object orientation",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/object_oriented_programming.html",
+      "inspected": "Tagged types, extension, dispatch and interfaces.",
+      "limits": "SPARK restrictions separately apply."
+    },
+    {
+      "id": "S6",
+      "title": "Ada generics",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/generics.html",
+      "inspected": "Generic units, formals and instantiation.",
+      "limits": "No code-size/time qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Ada tasking",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/tasking.html",
+      "inspected": "Tasks, rendezvous/protected objects and synchronization.",
+      "limits": "SPARK task profiles narrower."
+    },
+    {
+      "id": "S8",
+      "title": "Ada C integration",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/interfacing_with_c.html",
+      "inspected": "Import/export and representation mapping.",
+      "limits": "Foreign code not automatically proved."
+    },
+    {
+      "id": "S9",
+      "title": "More about types",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/more_about_types.html",
+      "inspected": "Derived types/subtypes and constraints.",
+      "limits": "Numeric/container library completeness unreviewed."
+    },
+    {
+      "id": "S10",
+      "title": "Inherited assurance screening",
+      "url": "../../languages/ada-spark.md",
+      "inspected": "Dated premise-bound selective-assurance comparison.",
+      "limits": "No solver/compiler run."
+    },
+    {
+      "id": "S11",
+      "title": "Controlled types",
+      "url": "https://learn.adacore.com/courses/advanced-ada/parts/resource_management/controlled_types.html",
+      "inspected": "Initialize/Adjust/Finalize, assignment and scope-exit lifecycle.",
+      "limits": "Ada controlled types are not automatically fully SPARK-provable."
+    },
+    {
+      "id": "S12",
+      "title": "Standard containers",
+      "url": "https://learn.adacore.com/courses/intro-to-ada/chapters/standard_library_containers.html",
+      "inspected": "Generic vectors/maps/sets and indefinite element examples.",
+      "limits": "Per-container complexity/alias contracts not audited."
+    },
+    {
+      "id": "S13",
+      "title": "Strings",
+      "url": "https://learn.adacore.com/courses/advanced-ada/parts/data_types/strings.html",
+      "inspected": "Fixed/bounded/unbounded and wide string families plus Text_IO.",
+      "limits": "Full Unicode normalization/regex ecosystem unreviewed."
+    },
+    {
+      "id": "S14",
+      "title": "Alire",
+      "url": "https://alire.ada.dev/docs/",
+      "inspected": "Crates, dependency solver, explicit pins and lockfile policy.",
+      "limits": "Documentation includes dated release sections; pins not complete trust proof."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed bindings/functions/branches.",
+      "sources": [
+        "S3",
+        "S9"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Iterative examples; full iterator surface unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records/tagged types; complete variants unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Standard generic vectors, maps and sets.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Fixed/bounded/unbounded/wide strings; regex unreviewed.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Constrained scalar/subtypes; full numeric bundle unreviewed.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Subprogram access; escaping capture rules unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Container traversal; lazy generator breadth unreviewed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Named/default parameters; variadics separate.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Private package boundaries and construction idioms.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Primitive operations/prefixed calls; properties unestablished.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces and generic formal requirements.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Tagged/class-wide dispatch.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Type extension and overriding.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic package/subprogram instantiation.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Subtypes/class-wide tests; nullable boundary incomplete.",
+      "sources": [
+        "S5",
+        "S9"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Generic formal types; GADTs/dependent types unestablished.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Package specifications/bodies and visibility.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "SPARK ownership restrictions; full Ada permits more.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Controlled Initialize/Adjust/Finalize; SPARK subset distinct.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Pointer use possible; SPARK restricts aliasing, GC unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C interface/representation; full atomics/freestanding unreviewed.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Runtime exceptions/contract failures; full recovery API unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Ada contracts plus SPARK flow/proof obligations.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Task lifetimes/abort; modern structured-cancellation equivalence unestablished.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Task rendezvous/protected synchronization.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Distributed recovery/upgrade unreviewed.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Generic instantiation; general macro staging unestablished.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Attributes/contracts metadata; full reflection unreviewed.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Text/file services shown; full network/crypto suite unreviewed.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Alire crates, resolution and explicit pins.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "GNATprove CLI/IDE assurance workflows.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/C integration; deployment certification separate.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Machine-checked contracts useful to agents; productivity unmeasured.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    }
+  },
+  "review": {
+    "design": "Ada emphasizes explicit program units and strong types; SPARK deliberately restricts a subset to support scalable flow/proof work [S1,S4,S9].",
+    "implementation": "GNATprove assurance tiers distinguish legality, flow, runtime errors and functional requirements. Bronze analysis and later proof have different exceptions and costs [S1].",
+    "strengths": "Global/Depends and pre/postconditions make implicit state assumptions reviewable; private packages support abstraction while generics reuse checked interfaces [S2,S4,S6].",
+    "tradeoffs": "Alias/task restrictions, annotations and solver maintenance trade expressiveness and effort for stronger guarantees. Full functional proof is not an automatic consequence of compiling SPARK [S1].",
+    "boundary": "Worked case: a verified division routine assumes divisor nonzero. Calling it from unchecked foreign code with zero invalidates its premise; removing runtime checks does not make the caller safe. Storage exhaustion is separately outside the stated analysis [S1,S8]. Controlled assignment can finalize the old value and adjust the new copy; it is not a raw byte overwrite. Including such Ada code does not by itself extend a SPARK proof to its resource behavior [S1,S11].",
+    "alternatives": "Compare runtime checks plus property tests with selective contracts and a requirement-bound proof bundle. Dafny/Lean can study proof boundaries without forcing every ANVL program to prove all behavior [S10].",
+    "anvl_action": "F19/F24/P02/P04/P08 route to B5/B6/B7/B10; preserve premise accounting and consumer-led selective assurance, not blanket certification claims [S10].",
+    "experiment": "Freeze one alias-sensitive operation and unproved caller; test invalid values, weak postconditions and incorrect aliases. Measure rejected valid programs, missed faults and annotation/proof maintenance cost [S10].",
+    "ai_native": "An agent can suggest contracts but an independent checker and human requirement review must establish their strength and premises [S2]. No productivity or soundness transfer to ANVL.",
+    "open_questions": "Scoped core, concurrency, contracts, containers, controlled lifetime and package mechanisms are documented. Runtime profile schedulability, proof/compiler correspondence and external dependency trust need consumer-specific evidence; no certification or new execution [S1,S7,S11,S14]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

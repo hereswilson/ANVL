@@ -1,0 +1,24 @@
+{
+  "status": "preregistered",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-004/005 selected streams and resource enforcement before live file/stdin execution; blocked I/O termination and confirmed reaping.",
+  "previous_turn": "No implementation progress: goal replacement rejected because app still reports an active goal. Automatic continuation pursues existing LOG005 without replaying completed work.",
+  "ownership": "Root implementation/build queue. Existing live_boundary_review read-only (gpt-6-astra/high). No overlapping support implementation.",
+  "decision": "Reuse creation-time Windows Job and explicit handle-list patterns for resource containment, without historical transcript retention or AppContainer/sandbox certification claims. Trusted startup inside containment will open the selected file once; ANVL receives only the approved stream.",
+  "alternatives": "Existing direct-child runner has no memory enforcement. Existing sealed launcher combines stdout/stderr, retains transcripts and has incomplete reap paths; do not modify its qualified history. AppContainer can restrict more OS authority but is not required by Decision0046's resource contract. No claim that Job membership confines a compromised native worker's filesystem/network authority.",
+  "sources_reused": [
+    "experiments/restricted-host-001/WindowsSealedLauncher.cs",
+    "experiments/agent-usability-001/windows-process-job.ps1",
+    "experiments/log-cli-001/decision-0046.md",
+    "experiments/log-cli-001/decoder-evidence/controller-allocation.json"
+  ],
+  "primary_sources_accessed_2026_10_04": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-updateprocthreadattribute",
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject",
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-queryinformationjobobject",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information"
+  ],
+  "checks": "Real compiled-stub red; literal binary stdio separation and argv roundtrip;128MiB commit denied under64MiB/allowed under256MiB control; actual pipe-blocked read/write deadline and process absence after return; invalid handle admission. Archive source/compiled assembly per run. Numerical budgets are diagnostic only; complete ANVL workload is not qualified by these probes.",
+  "stop_reopen": "Stop scoped batch after relevant tests/fault controls and review. Reopen on changed supervisor/platform inputs or a discriminating failure. Runtime/output bounds, Linux composition, unforgeable containment admission and validated ANVL completion remain required for final CLI. No dependency edge or stable profile change without owner approval.",
+  "pending_owner_input": "Requested three anvl-host dev edges to existing anvl-semantic/anvl-resolve/anvl-type for internal worker; no Cargo edits before approval."
+}

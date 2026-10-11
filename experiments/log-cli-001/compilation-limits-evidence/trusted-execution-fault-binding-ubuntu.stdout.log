@@ -1,0 +1,12 @@
+
+running 1 test
+test rejects_graph_checker_profile_cross_on_identical_sources ... FAILED
+
+failures:
+
+failures:
+    rejects_graph_checker_profile_cross_on_identical_sources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.06s
+
+

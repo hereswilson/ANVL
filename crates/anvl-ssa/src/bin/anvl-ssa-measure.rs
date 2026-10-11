@@ -10,7 +10,7 @@ use anvl_ssa::{
 use anvl_type::{CanonicalType, PrimitiveType};
 
 fn subject() -> DigestDescriptor {
-    DigestDescriptor::parse("anvl-digest/1", "definition-v1", "sha256", &"44".repeat(32))
+    DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"44".repeat(32))
         .expect("fixed measurement subject")
 }
 

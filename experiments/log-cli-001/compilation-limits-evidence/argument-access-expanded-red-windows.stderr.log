@@ -1,0 +1,17 @@
+
+thread 'later_branch_and_loop_arguments_preserve_pending_access' (36124) panicked at crates\anvl-elaborate\tests\inout.rs:194:37:
+module main; fn put(inout slot:u8,value:u8)->u8 !{} { slot=value;value } fn main(inout slot:u8,input:u8,flag:bool)->u8 !{panic} { put(inout slot,if flag { input+1_u8 } else { input+2_u8 }) }: Verification(Invalid(Access))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'later_checked_argument_preserves_inout_on_success_and_panic' (62812) panicked at crates\anvl-elaborate\tests\inout.rs:194:37:
+module main; fn put(inout slot:u8,value:u8)->u8 !{} { slot = value; value } fn main(inout slot:u8,input:u8)->u8 !{panic} { put(inout slot,input + 1_u8) }: Verification(Invalid(Access))
+
+thread 'later_nested_call_keeps_mutation_order_and_skips_outer_body_on_failure' (90940) panicked at crates\anvl-elaborate\tests\inout.rs:194:37:
+module main; fn step(inout trace:u8,digit:u8)->u8 !{panic} {trace=trace*10_u8+digit;digit} fn join(inout slot:u8,a:u8,b:u8)->u8 !{panic} {slot=a*10_u8+b;slot} fn main(inout slot:u8,inout trace:u8)->u8 !{panic} {join(inout slot,step(inout trace,1_u8),step(inout trace,2_u8))}: Verification(Invalid(Access))
+
+thread 'multiple_pending_accesses_distinguish_argument_and_callee_panics' (39056) panicked at crates\anvl-elaborate\tests\inout.rs:194:37:
+module main; fn put(inout a:u8,inout b:u8,value:u8)->u8 !{panic} {a=value;b=value+1_u8;b} fn main(inout a:u8,inout b:u8,input:u8)->u8 !{panic} {put(inout a,inout b,input+1_u8)}: Verification(Invalid(Access))
+
+thread 'short_circuit_argument_releases_or_preserves_access_on_each_path' (80044) panicked at crates\anvl-elaborate\tests\inout.rs:194:37:
+module main; fn probe(inout count:u8)->bool !{panic} {count=count+1_u8;true} fn choose(inout slot:u8,flag:bool)->u8 !{} {if flag {slot=1_u8;}else{slot=2_u8;};slot} fn main(inout slot:u8,inout count:u8,flag:bool)->u8 !{panic} {choose(inout slot,flag && probe(inout count))}: Verification(Invalid(Access))
+

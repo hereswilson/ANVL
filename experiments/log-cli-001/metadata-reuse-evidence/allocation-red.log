@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/check_metadata_reuse.py", line 20, in <module>
+    print(json.dumps(check(*sys.argv[1:3]), indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/check_metadata_reuse.py", line 15, in check
+    raise ValueError("metadata-reuse ceiling: expected <20000000 requested bytes")
+ValueError: metadata-reuse ceiling: expected <20000000 requested bytes

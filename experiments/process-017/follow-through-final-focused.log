@@ -1,0 +1,81 @@
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.54s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 9 tests
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ignored, LR17 open execution gap: unit return signatures are unsupported; run explicitly to reproduce
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test invalid_shift_count_keeps_left_to_right_side_effects ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test successful_preparation_enters_callee ... ok
+test shifts_execute_fixed_width_bits_with_mixed_count_types ... ok
+
+test result: ok. 7 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+running 12 tests
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 38 tests
+test measure_representative_transaction ... ignored, explicit release-profile measurement
+test measure_representative_transcript ... ignored, explicit release-profile measurement
+test hostile_json_is_bounded_without_panicking ... ok
+test framing_is_strict_and_bounded ... ok
+test lifecycle_and_authority_negotiation_fail_closed ... ok
+test invalid_jsonrpc_batches_duplicates_and_cancelled_requests_do_not_dispatch ... ok
+test delivery_grouping_failure_is_tree_budget_not_invalid_source ... ok
+test recovery_active_cancellation_overflow_rejects_late_work ... ok
+test canonical_transcripts_and_context_are_deterministic ... ok
+test recovery_host_ceilings_intersect_and_reject_zero ... ok
+test recovery_unmatched_cancellation_retention_probe ... ignored, historical pre-0045 retention characterization; within-cap behavior only, not an overflow safety proof
+test recovery_retained_limits_negotiate_without_forgetting_cancellations ... ok
+test recovery_missing_zero_and_stale_limits_fail_closed ... ok
+test transaction_and_capability_types_reject_unknown_fields ... ok
+test transcript_initializes_syncs_quarantines_and_recovers_exact_snapshots ... ok
+test recovery_malformed_document_notifications_quarantine_only_identified_documents ... ok
+test delivery_type_invalid_base_cannot_be_rebranded_as_a_sealed_hole ... ok
+test analysis_exposes_holes_without_accepting_a_build_and_cost_is_attributed ... ok
+test utf16_incremental_changes_use_scalar_boundaries ... ok
+test semantic_queries_reject_unknown_or_ambiguous_subjects_without_guessing ... ok
+test m1e_003_queries_are_bounded_deterministic_and_read_only ... ok
+test delivery_malformed_and_header_repairs_require_the_ordinary_source_route ... ok
+test proposal_and_validation_bind_an_exact_semantic_anchor_without_mutation ... ok
+test typed_hole_candidates_are_individually_checked_and_remain_ambiguous ... ok
+test recovery_retained_limits_are_bound_into_proposal_identity ... ok
+test exact_sealed_hole_may_transition_only_to_a_complete_candidate ... ok
+test missing_authenticated_host_and_tampered_proposals_fail_closed ... ok
+test recovery_restart_with_new_host_epoch_rejects_old_approvals ... ok
+test capability_delta_is_derived_from_checked_effects_not_annotations ... ok
+test malformed_claimed_or_incomplete_changes_never_mutate_the_base ... ok
+test authorized_apply_is_atomic_single_use_and_replay_is_read_only ... ok
+test recovery_cancellation_overflow_latches_before_initialization ... ok
+test recovery_disconnect_and_truncated_transport_never_continue_the_stream ... ok
+test recovery_applied_limit_preserves_used_ids_and_read_only_access ... ok
+test approval_scope_lineage_time_and_revocation_mutations_fail_closed ... ok
+test delivery_telemetry_change_has_checked_stages_and_no_implicit_approval ... ok
+test recovery_used_grants_survive_document_close_and_reopen ... ok
+test recovery_fault_sequences_preserve_other_documents_and_require_full_resync ... ok
+
+test result: ok. 35 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.16s
+

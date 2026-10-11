@@ -1,0 +1,327 @@
+{
+  "schema": "anvl-comparative-research-receipt/1",
+  "checkpoint": "007",
+  "packet": "c-cpp-text-numeric",
+  "status": "frozen_author_proposal_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "ids": [
+      "F05.byte_string",
+      "F05.unicode_text",
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.saturating_arithmetic",
+      "F06.big_integer",
+      "F06.binary_float",
+      "F06.decimal",
+      "F06.rational",
+      "F06.complex",
+      "F06.simd",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "pairs": 60,
+    "inherited_pairs": 8,
+    "newly_reviewed_pairs": 52,
+    "new_non_unknown_pairs": 51,
+    "new_investigated_unknown_pairs": 1,
+    "classified_pairs": 59,
+    "explicit_unknown_pairs": 1,
+    "inherited_unknown_resolutions": 0
+  },
+  "timing": {
+    "started_utc": "2026-10-03 17:09:32 UTC",
+    "research_and_owner_validation_ended_utc": "2026-10-03 17:24:26 UTC",
+    "elapsed_seconds": 894,
+    "basis": "First live clock to post-owner readback/hash-replay clock; receipt emission follows. Includes source retrieval failures and drafting, not a time estimate."
+  },
+  "method": "All 30 exact questions per language, including inherited claims, checked against grouped primary inspections. Byte/code-unit/scalar/grapheme units, provider/version, failure and resource contracts are separated. No title-only classification, one-search-per-cell threshold or absence inferred from retrieval failure.",
+  "owners": {
+    "c": {
+      "path": "research/language-matrix/details/c.json",
+      "before_sha256": "706ae6cac6c50c81b5f305bc5809dbfcbb7184507da6b6588a423793f6eaa2c7",
+      "after_sha256": "d910b402257598f371fcfa12107e1bcb8b18b96f9f125cf7bd81db8720c56e43",
+      "inherited_ids": [
+        "F05.byte_string",
+        "F06.unsigned_integer",
+        "F06.wrapping_arithmetic",
+        "F06.signed_integer",
+        "F06.binary_float",
+        "F06.checked_arithmetic"
+      ],
+      "counts": {
+        "scoped": 30,
+        "inherited": 6,
+        "new_non_unknown": 23,
+        "new_unknown": 1,
+        "outside": 82,
+        "old_sources": 32,
+        "new_sources": 34
+      },
+      "support_counts": {
+        "third_party": 12,
+        "tooling": 2,
+        "standard_library": 6,
+        "partial": 3,
+        "language": 6,
+        "unknown": 1
+      },
+      "hashes": {
+        "outside_cells": "9152ec7582b9908b01963041a5c143c555ff50f5826535f59f2a89fac78e9e17",
+        "old_sources": "90bece7826f63c729bb9ad51429af624496181909cb9587354722489bf2357ac"
+      },
+      "source_ids_used": [
+        "D20",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "S6"
+      ]
+    },
+    "cpp": {
+      "path": "research/language-matrix/details/cpp.json",
+      "before_sha256": "e36dddbade15862b33fd3c2b456638b3c1b8da0bc71e3e11c60cde93cdd8ac5c",
+      "after_sha256": "aeb8e31de9e89123ca1be49c96cc49f9055c9f55f01db9a2996b82539e54dbe3",
+      "inherited_ids": [
+        "F05.unicode_text",
+        "F05.text_slicing"
+      ],
+      "counts": {
+        "scoped": 30,
+        "inherited": 2,
+        "new_non_unknown": 28,
+        "new_unknown": 0,
+        "outside": 101,
+        "old_sources": 19,
+        "new_sources": 43
+      },
+      "support_counts": {
+        "third_party": 10,
+        "tooling": 3,
+        "standard_library": 9,
+        "partial": 3,
+        "language": 5
+      },
+      "hashes": {
+        "outside_cells": "0341abae4867f526a32c129c72f49c9c6667af33f3b7f81b40041fadb4a42cef",
+        "old_sources": "e49fa9e4eb5a22d6bb1071129a4b779db3d8c4037105267f5a661f6a78a465b8"
+      },
+      "source_ids_used": [
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D6",
+        "D60",
+        "D61",
+        "D62"
+      ]
+    }
+  },
+  "inspections": {
+    "claim_used_source_entries": 80,
+    "new_detail_source_entries": 77,
+    "existing_entries_reused_without_modification": 3,
+    "distinct_claim_used_primary_urls": 63,
+    "count_definition": "Entry counts are language-local: 36 C plus 44 C++. Shared providers occur in both owners; URL count deduplicates them. Counts concern relied-on sources, not exploratory opens or full documents.",
+    "fixed_core": "C23 semantics from April 2023 N3096 S6 (5.2.4.2, 6.2.5/6.2.6.2, 6.5.7, 7.3.1, 7.20, 7.22 and 7.24.1.5); final edition identity is ISO/IEC 9899:2024, not this draft. C++23 uses May 2023 N4950 D6 (6.8.2/6.8.3, 7.6.7, 22.13 and 26.7.15) plus selected WG21 HTML clauses listed in new entries; published edition is ISO/IEC 14882:2024. Rolling HTML can include later changes, excluded from claimed C++23 subset.",
+    "provider_versions": "ICU 78 release: Unicode 17/CLDR 48, UTF-8 API view 78.3, rolling guides; GLib views 2.89.3/2.90.0, GNU libc/PCRE2/libsodium/Boost rolling docs; GMP 6.3.0; mpdecimal 4.0.1; Clang 20.1.0 saturation and GCC 15.2 checked/vector extensions. No installed-library, ABI, compiler or target qualification.",
+    "skill": "Main author read PDF skill before fixed-standard-draft inspection. Selected browser PDF text clauses inspected, not whole PDFs or rendered-page layout. No code/runtime/probe/test/benchmark/install/generator execution."
+  },
+  "findings_and_routes": [
+    {
+      "group": "F05 text identity, units and policy",
+      "contrast": "Raw byte/string storage, explicit validation, scalar traversal, grapheme segmentation, normalization and locale collation are separate contracts. ICU data/fallback and malformed-input callbacks can change output without changing storage type.",
+      "route": "Existing B2 data/library and LOG bounded text-transform consumer; B7 owns named encoding/FFI boundaries, B8 owns accurate diagnostics/AI interpretation.",
+      "falsifier": "Freeze byte-exact malformed UTF-8, embedded NUL, combining sequences, surrogate splits, empty fields and locale-sensitive order. Compare byte-preserving streaming baseline with explicit decode/normalize/segment pipeline; reject mismatched offsets, silent replacement when strict failure was promised, hidden locale fallback or a changed data-version result. Record allocation/retention and output bounds before performance claims."
+    },
+    {
+      "group": "F05 conversion, formats, regex and binary layout",
+      "contrast": "snprintf truncation, from_chars endpoint/range errors, libsodium partial parsing, PCRE2 per-start budgets and std::regex implementation limits are not a single checked-text abstraction. GMP import/export handles magnitude words, not arbitrary structure serialization.",
+      "route": "Existing B2/B6 fallible LOG parse/format/binary transform, with B7 wire-layout owner and B9 provider versioning; no API adoption here.",
+      "falsifier": "Use independently frozen endian bytes, omitted signs, malformed padding/trailing input, radix/locale variations, exact float round trips and adversarial nonmatches. Compare explicit bounded parser/formatter against selected library path; reject a partial parse accepted as full validation, a wrong round-trip value or resource-limit failure misreported as no-match. Measure peak storage and total verified task cost, not syntax size."
+    },
+    {
+      "group": "F06 arithmetic, numeric providers and costs",
+      "contrast": "C23 versus C++23 negative signed shifts differ; two's complement does not legalize signed overflow. Compiler checked/saturated operations, GMP fatal OOM, decimal context/traps and floating math accuracy goals are separate provider contracts.",
+      "route": "Existing B1 Core/operator compiler owner plus B2 numeric LOG aggregation, B6 error semantics, B7/B9 target/provider gates and B10 performance qualification.",
+      "falsifier": "Freeze endpoint overflow, promoted narrow types, negative/excessive shifts, NaNs/signed zero, decimal halfway cases and empty/singleton statistics. Compare checked scalar baseline, provider arithmetic and target vector path against independent literal/rational answers. Reject wrapping/trapping/unchanged-destination assumptions contradicted by results or failure traces; record allocations, retained memory, numerical error and target fallback before a speed claim."
+    }
+  ],
+  "contrary_evidence": [
+    "C23 ckd_* stores a wrapped result on failure; it does not promise an untouched destination. Its N3096 type domain excludes _BitInt, bool, plain char and enums.",
+    "C++23 signed shifts have defined modulo/sign-extension rules that do not transfer to C23 or to ordinary signed arithmetic overflow.",
+    "GMP allocator failure must terminate; custom C++ exceptions or longjmp do not make it recoverable. Ordinary GLib allocation also terminates.",
+    "ICU storage/validation is not normalization; default converter substitution is not a strict reject policy. Locale fallback and Unicode/CLDR revisions need explicit qualification.",
+    "C++23 std::format field identifiers are automatic/numeric indices, not source expressions or named arguments; later rolling-draft additions were excluded.",
+    "C23 optionally specifies native _Decimal32/64/128 under __STDC_IEC_60559_DFP__; the recorded decimal mechanism is instead libmpdec's explicit provider contract, not an absence claim.",
+    "Floating type names do not universally fix format; optional C++23 <stdfloat> aliases and IEC 60559 flags are conditional. GNU libc's general accuracy goals acknowledge exceptions and bugs."
+  ],
+  "remaining_gaps": [
+    {
+      "language": "c",
+      "ids": [
+        "F06.statistics"
+      ],
+      "attempted_urls": [
+        "https://www.gnu.org/software/gsl/doc/html/statistics.html",
+        "https://git.savannah.gnu.org/cgit/gsl.git/plain/doc/statistics.rst"
+      ],
+      "attempts": "Two materially different official routes failed; N3096 math inventory and names alone did not settle the exact question.",
+      "consequence": "No qualified empty-input, accuracy or sample/population contract; explicit unknown retained rather than absent.",
+      "next": "Read a pinned GSL manual or select a concrete statistics provider when B2/LOG requires it."
+    },
+    {
+      "language": "cpp",
+      "ids": [
+        "F06.statistics"
+      ],
+      "attempted_urls": [
+        "https://www.boost.org/doc/libs/1_89_0/libs/math/doc/html/math_toolkit/univariate_statistics.html",
+        "https://raw.githubusercontent.com/boostorg/math/boost-1.89.0/include/boost/math/statistics/univariate_statistics.hpp"
+      ],
+      "attempts": "Pinned manual and raw implementation retrieval failed; rolling official documentation establishes only recorded mean/variance mechanisms.",
+      "consequence": "Partial: variance's >=2 precondition is established, empty mean and pinned release contract are not. Higham algorithm identification is not a universal ULP bound.",
+      "next": "Inspect a pinned readable provider implementation before admitting empty input or precision/resource budgets."
+    },
+    {
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "ids": [
+        "F05.unicode_text",
+        "F05.interpolation",
+        "F05.text_slicing"
+      ],
+      "consequence": "Partial labels distinguish missing storage invariants/expression interpolation and caller-only C UTF-8 bounds from supplied library mechanisms; they do not claim ecosystem-wide absence.",
+      "next": "B2/B8 must choose explicit text invariants/indices and error policy for the consuming API."
+    },
+    {
+      "languages": [
+        "c",
+        "cpp"
+      ],
+      "consequence": "Final purchased ISO texts, full Unicode conformance data, installed provider releases, target SIMD lowering, general regex worst-case budgets, allocation-fault traces and application performance remain unqualified.",
+      "next": "Existing B7/B9/B10 and real LOG consumer gates, not another capability label or automatic adoption."
+    }
+  ],
+  "source_failures_and_bounded_reassessment": "GSL and pinned Boost routes stopped after materially different failures. ICU download/78 route failed; the official ICU 78 release announcement plus API version header supplied honest version evidence. GNU libc float-parsing routes failed; fixed N3096 7.24.1.5 was readable. GMP allocation first fetch failed but linked .html route succeeded. C++ byte shorthand and GNU string landing route failed; exact cstddef synopsis and string/array conventions were readable. No failed retrieval was classified absent.",
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-007.json",
+    "baseline_sha256": "1b602a401601b7d87413e356470c0b310d7ce8f9f7c10f1b6b958b75a10ab615",
+    "canonicalization": "SHA256 of UTF-8 compact JSON, recursively ordinal-sorted object keys, array order unchanged, ensure_ascii=False, no trailing newline. Expanded maps copy each claim except ids under every individual id.",
+    "outside_pairs_preserved": 183,
+    "old_source_objects_preserved": 51,
+    "result": "All four canonical hashes match baseline007; ordered old source arrays and all outside claim fields unchanged. Only the two assigned owners and this receipt written."
+  },
+  "input_hashes": {
+    "subfeatures_json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme_md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "records_c_json": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+    "records_cpp_json": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501",
+    "campaign_method_at_validation": "7aae8234402c21a897d6abf3b8fed8df046796e1afb2c65e9408d0a3423efb7e",
+    "note": "Coordinator-owned campaign is shared mutable context; observed hash recorded, never overwritten."
+  },
+  "validation": "JSON readback equals drafted objects; exact ID set and duplicate checks pass for 30 per language. Canonical preservation replay passed, and git diff --check is clean. Initial shell-literal canonical-hash attempt exceeded Windows command length; a read-only in-memory canonicalization of the saved files succeeded. No generator/runtime qualification inferred.",
+  "peer_requested_correction": {
+    "started_utc": "2026-10-03 17:31:42 UTC",
+    "owner_readback_and_preservation_ended_utc": "2026-10-03 17:33:23 UTC",
+    "elapsed_seconds": 101,
+    "basis": "Live repair interval through owner exact-delta, raw-file hash and baseline replay checks; receipt emission follows. Initial author interval unchanged.",
+    "source": "https://www.bytereef.org/mpdecimal/doc/libmpdec/context.html",
+    "inspected_section": "libmpdec 4.0.1 Context / Rounding: nine accepted values, including MPD_ROUND_TRUNC.",
+    "correction": "Removed 'eight' from the inspected metadata of C D60 and C++ D53. Only those two newly appended source strings changed; all claims, labels, references, source IDs/counts and other owner fields are identical to the first freeze.",
+    "preservation": "All 183 outside expanded claims and 51 preexisting source objects replay-match baseline007. Receipt owner hashes rebound; independent narrow readback pending."
+  },
+  "acceptance": "Frozen author proposal only. Author cannot accept own packet. Independent reviewer must inspect all exact pairs, consequence-sample primary sources and replay file/preservation hashes. No shared ledger/authority/adoption state changed."
+}

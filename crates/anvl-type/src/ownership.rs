@@ -44,11 +44,10 @@ pub(super) fn copy_definitions(
     Ok(definitions.into())
 }
 
-fn is_copy(
+pub(super) fn is_copy(
     ty: &CanonicalType,
     definitions: &[CopyDefinition],
     checker: &mut TypeChecker,
-    visiting: &mut BTreeSet<Box<str>>,
     depth: usize,
 ) -> bool {
     if depth > checker.limits.max_type_depth {
@@ -63,10 +62,8 @@ fn is_copy(
         CanonicalType::Primitive(_) => true,
         CanonicalType::Tuple(elements) => elements
             .iter()
-            .all(|element| is_copy(element, definitions, checker, visiting, depth + 1)),
-        CanonicalType::Array { element, .. } => {
-            is_copy(element, definitions, checker, visiting, depth + 1)
-        }
+            .all(|element| is_copy(element, definitions, checker, depth + 1)),
+        CanonicalType::Array { element, .. } => is_copy(element, definitions, checker, depth + 1),
         CanonicalType::Nominal { symbol, arguments } => {
             let Ok(index) = definitions.binary_search_by(|item| item.symbol.cmp(symbol)) else {
                 return false;
@@ -75,17 +72,15 @@ fn is_copy(
             if definition.excluded || definition.generic_arity != arguments.len() {
                 return false;
             }
-            if !visiting.insert(symbol.clone()) {
-                return false;
-            }
+            // Repeated declarations can be finite instantiations (Pair<Pair<u8>>).
+            // Storage validation is separate; a repeated symbol is not a cycle
+            // proof. Depth/operation limits fail closed if this cannot finish.
             let substitutions = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
-            let result = definition.fields.iter().all(|field| {
+            definition.fields.iter().all(|field| {
                 field
                     .instantiate(&substitutions)
-                    .is_some_and(|field| is_copy(&field, definitions, checker, visiting, depth + 1))
-            });
-            visiting.remove(symbol);
-            result
+                    .is_some_and(|field| is_copy(&field, definitions, checker, depth + 1))
+            })
         }
         CanonicalType::Function { .. } | CanonicalType::Parameter { .. } => false,
     }
@@ -327,6 +322,7 @@ pub(super) fn check_function(
 ) {
     let mut flow = Flow::entry();
     flow.begin_scope();
+    let mut parameter_copy = Vec::new();
     for ((name, template), mode) in function
         .parameter_names
         .iter()
@@ -336,16 +332,12 @@ pub(super) fn check_function(
         let Ok(ty) = template.canonical_parameterized() else {
             return;
         };
-        let copy = is_copy(
-            &ty,
-            &environment.copy_definitions,
-            checker,
-            &mut BTreeSet::new(),
-            1,
-        );
+        let copy = is_copy(&ty, &environment.copy_definitions, checker, 1);
         if checker.exhausted {
             return;
         }
+        // is_copy has charged the type traversal before this result is retained.
+        parameter_copy.push(copy);
         let capability = match mode {
             ParameterMode::Read => Some(Capability {
                 mode: AccessMode::Shared,
@@ -365,6 +357,13 @@ pub(super) fn check_function(
             capability,
         );
     }
+    if !checker.charge_operations(1) {
+        return;
+    }
+    checker.source_parameter_copy.insert(
+        function.generic.symbol.clone(),
+        parameter_copy.into_boxed_slice(),
+    );
     let Some(block) = function
         .node
         .as_ref()
@@ -575,13 +574,7 @@ impl Walker<'_> {
         let Some(ty) = self.expression_type(&value) else {
             return true;
         };
-        let copy = is_copy(
-            &ty,
-            &self.environment.copy_definitions,
-            self.checker,
-            &mut BTreeSet::new(),
-            1,
-        );
+        let copy = is_copy(&ty, &self.environment.copy_definitions, self.checker, 1);
         if self.checker.exhausted {
             return false;
         }
@@ -697,9 +690,11 @@ impl Walker<'_> {
                 | SyntaxKind::Multiplicative,
             ) => self.walk_binary(node, context, flow),
             Some(SyntaxKind::TupleOrGroup) => self.walk_tuple(node, context, flow),
-            Some(SyntaxKind::ArrayExpression) => children(node, SyntaxKind::Expression)
-                .iter()
-                .all(|element| self.walk_expression(element, UseContext::Own, flow)),
+            Some(SyntaxKind::ArrayExpression | SyntaxKind::ArrayRepeatExpression) => {
+                children(node, SyntaxKind::Expression)
+                    .iter()
+                    .all(|element| self.walk_expression(element, UseContext::Own, flow))
+            }
             Some(SyntaxKind::IfExpression) => self.walk_if(node, context, flow),
             Some(SyntaxKind::MatchExpression) => self.walk_match(node, context, flow),
             Some(SyntaxKind::WhileExpression) => self.walk_while(node, flow),
@@ -714,8 +709,12 @@ impl Walker<'_> {
             return children(&initializer, SyntaxKind::FieldInit)
                 .iter()
                 .all(|field| {
-                    child(field, SyntaxKind::Expression)
-                        .is_none_or(|value| self.walk_expression(&value, UseContext::Own, flow))
+                    if let Some(value) = child(field, SyntaxKind::Expression) {
+                        self.walk_expression(&value, UseContext::Own, flow)
+                    } else {
+                        declaration_name(field)
+                            .is_some_and(|name| self.use_root(&name, UseContext::Own, field, flow))
+                    }
                 });
         }
         let Some(path) = child(node, SyntaxKind::Path) else {
@@ -763,13 +762,7 @@ impl Walker<'_> {
             }
             if matches!(propagation_context, UseContext::Own | UseContext::Take) {
                 let projection_copy = self.projected_type(node).is_some_and(|ty| {
-                    is_copy(
-                        &ty,
-                        &self.environment.copy_definitions,
-                        self.checker,
-                        &mut BTreeSet::new(),
-                        1,
-                    )
+                    is_copy(&ty, &self.environment.copy_definitions, self.checker, 1)
                 });
                 if self.checker.exhausted {
                     return false;
@@ -1211,7 +1204,8 @@ impl Walker<'_> {
     fn walk_tuple(&mut self, node: &SyntaxNode, context: UseContext, flow: &mut Flow) -> bool {
         let expressions = children(node, SyntaxKind::Expression);
         let has_comma = node
-            .tokens()
+            .children_with_tokens()
+            .filter_map(SyntaxElement::into_token)
             .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
         if expressions.len() == 1 && !has_comma {
             self.walk_expression(&expressions[0], context, flow)
@@ -1263,13 +1257,7 @@ impl Walker<'_> {
             .collect::<Vec<_>>();
         let mut consuming = false;
         for (_, ty) in bindings.iter().flatten() {
-            consuming |= !is_copy(
-                ty,
-                &self.environment.copy_definitions,
-                self.checker,
-                &mut BTreeSet::new(),
-                1,
-            );
+            consuming |= !is_copy(ty, &self.environment.copy_definitions, self.checker, 1);
         }
         if self.checker.exhausted {
             return false;
@@ -1294,13 +1282,7 @@ impl Walker<'_> {
             let mut arm_flow = entry.clone();
             arm_flow.begin_scope();
             for (name, ty) in bindings {
-                let copy = is_copy(
-                    &ty,
-                    &self.environment.copy_definitions,
-                    self.checker,
-                    &mut BTreeSet::new(),
-                    1,
-                );
+                let copy = is_copy(&ty, &self.environment.copy_definitions, self.checker, 1);
                 let capability = (!consuming)
                     .then(|| binding_places.get(name.as_ref()).cloned())
                     .flatten()
@@ -1318,9 +1300,7 @@ impl Walker<'_> {
                 arm_flow.declare(name, false, copy, consuming, capability);
             }
             let expressions = children(&arm, SyntaxKind::Expression);
-            let guarded = arm
-                .tokens()
-                .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::KwIf));
+            let guarded = pattern::has_guard(&arm);
             let body = if guarded {
                 if let Some(guard) = expressions.first() {
                     valid &= self.walk_expression(guard, UseContext::Read, &mut arm_flow);

@@ -22,6 +22,51 @@ fn tree_limits(text: &str) -> TreeLimits {
     TreeLimits::new(text.len(), 50_000, 512)
 }
 
+#[test]
+fn parser_rejects_encoding_errors_even_with_a_separately_accepted_lexical_stream() {
+    let warning_only = SourceText::new(b"fn f() {}\r".to_vec());
+    let lexed = lex(&warning_only, anvl_syntax::LexLimits::new(10)).unwrap();
+    assert!(
+        parse(
+            &warning_only,
+            &lexed,
+            ParseLimits::new(100, 100, 16, tree_limits("fn f() {}\r"))
+        )
+        .unwrap()
+        .is_build_accepted()
+    );
+    let rejected = SourceText::new(b"\xef\xbb\xbf".to_vec());
+    let accepted = SourceText::new(b"   ".to_vec());
+    let lexed = lex(&accepted, anvl_syntax::LexLimits::new(3)).unwrap();
+    assert!(matches!(
+        parse(
+            &rejected,
+            &lexed,
+            ParseLimits::new(100, 100, 16, tree_limits("   "))
+        ),
+        Err(anvl_syntax::ParseError::SourceRejected)
+    ));
+}
+
+#[test]
+fn parser_rejects_fixed_token_spellings_from_a_different_source_without_panicking() {
+    let original = "type X = Outer<Inner<i32>>;";
+    let source = SourceText::new(original.as_bytes());
+    let lexed = lex(&source, anvl_syntax::LexLimits::new(original.len())).unwrap();
+    let limits = ParseLimits::new(50_000, 10_000, 256, tree_limits(original));
+    assert!(parse(&source, &lexed, limits).unwrap().is_build_accepted());
+    for changed in [
+        original.replace(">>", "é"),
+        original.replace("type", "xxxx"),
+    ] {
+        let source = SourceText::new(changed.as_bytes());
+        assert!(matches!(
+            parse(&source, &lexed, limits),
+            Err(anvl_syntax::ParseError::InvalidLexicalInput)
+        ));
+    }
+}
+
 fn node_kinds(root: &SyntaxNode) -> HashSet<SyntaxKind> {
     let mut pending = vec![root.clone()];
     let mut kinds = HashSet::new();
@@ -132,6 +177,7 @@ fn recovery_is_lossless_deterministic_and_build_rejected() {
 fn budgets_fall_back_and_typed_holes_are_analysis_only() {
     let text = "fn f() { return 1; }";
     let limited = parse_with(text, ParseLimits::new(1, 2_000, 128, tree_limits(text)));
+    assert!(limited.is_lexically_accepted());
     assert!(!limited.is_complete());
     assert_eq!(limited.diagnostics()[0].code, "P1103");
     assert_eq!(limited.root().text(), text);

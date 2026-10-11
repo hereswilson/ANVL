@@ -1,4 +1,4 @@
-(* ANVL Core-0 normative grammar, version 0.3.2, 2026-08-15. *)
+(* ANVL Core-0 normative grammar, version 0.3.4, 2026-10-01. *)
 source-file      = [module-decl], {use-decl}, {item}, EOF ;
 module-decl      = "module", path, ";" ;
 use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
@@ -66,7 +66,8 @@ record-initializer = "{", [field-init, {",", field-init}, [","]], "}" ;
 field-init       = identifier, [":", expression] ;
 tuple-or-group   = "(", ")" | "(", expression, ")" |
                    "(", expression, ",", [expression, {",", expression}, [","]], ")" ;
-array-expression = "[", [expression, {",", expression}, [","]], "]" ;
+array-expression = "[", [expression, {",", expression}, [","]], "]" | array-repeat-expression ;
+array-repeat-expression = "[", expression, ";", integer-literal, "]" ;
 typed-hole       = "?", [identifier] ;
 
 pattern          = "_" | identifier | literal | tuple-pattern | variant-pattern | record-pattern ;

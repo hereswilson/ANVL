@@ -1,0 +1,372 @@
+{
+  "id": "hazel",
+  "name": "Hazel",
+  "version_scope": "2024/2025 published calculi plus rolling Hazel dev documentation inspected 2026-10-03; Tylr study distinguished from Hazel production facilities. Selected development implementation pinned to 9b3f18323a4cdd4b07d9d63f77c0df166d2b215b, including newer string/evaluator/CLI facilities; not a shipped-version parity claim.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Hazel project",
+      "url": "https://hazel.org/",
+      "inspected": "Research scope, typed holes, partial evaluation, current publication chronology.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Static contextualization with typed holes",
+      "url": "https://arxiv.org/html/2409.00921v1",
+      "inspected": "Sections 2.1, 2.5-2.9, 3-5: context retrieval, ablation, MVUBench, threats and proposed API.",
+      "limits": "Five small MVU applications; helper availability and weak baselines limit generality; HTML trial-count inconsistency not reconciled."
+    },
+    {
+      "id": "S3",
+      "title": "Polymorphism with Typed Holes",
+      "url": "https://hazel.org/papers/polymorphism-tfp24.pdf",
+      "inspected": "Sections 1-2 and implementation/implicit-application distinction: System F extension, holes/casts and weakened parametricity.",
+      "limits": "Selected sections, no independent Agda replay; proposed editor service not assumed shipped."
+    },
+    {
+      "id": "S4",
+      "title": "Material obligations",
+      "url": "https://arxiv.org/html/2508.16848v2",
+      "inspected": "Introduction, 4.3 and 5.1-5.3: visible repair obligations, performance scope and usability study.",
+      "limits": "Tylr prototype, nine self-selected participants; not enterprise-scale usability evidence."
+    },
+    {
+      "id": "S5",
+      "title": "Implementation overview",
+      "url": "https://github.com/hazelgrove/hazel/blob/dev/docs/overview.md",
+      "inspected": "Pure OCaml semantics core, external/internal forms, elaboration, closures, web frontend and js_of_ocaml.",
+      "limits": "Explicitly WIP architectural description; not a current whole-code audit."
+    },
+    {
+      "id": "S6",
+      "title": "Module documentation",
+      "url": "https://github.com/hazelgrove/hazel/blob/dev/docs/modules.md",
+      "inspected": "Module expansion, signatures, qualified types, ID preservation and known limitations.",
+      "limits": "Rolling docs: signature type entries dropped, no width subtyping; independently executing witnesses remains pending."
+    },
+    {
+      "id": "S7",
+      "title": "Core quick reference",
+      "url": "https://github.com/hazelgrove/hazel/blob/dev/hazel-programs/docs/reference/basic-reference.hz",
+      "inspected": "Whole reference: literals, numerics, functions, recursion, lists, ADTs, explicit polymorphism and tests.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Repository README",
+      "url": "https://github.com/hazelgrove/hazel",
+      "inspected": "OCaml/opam/npm implementation requirements, browser hosting and CLI scope.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Hazel builtin registry and semantic environment construction",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/builtins/Builtins.re",
+      "inspected": "Full source: numeric/string/list/ADT/tuple/color builtin assembly, duplicate checking, initial context and environment.",
+      "limits": "Pinned development implementation, not a stable release or evidence of every possible extension."
+    },
+    {
+      "id": "S10",
+      "title": "Hazel numeric, text and error-hole builtins",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/builtins/BuiltinsBase.re",
+      "inspected": "Numeric constants and helpers, Bigint versus host SInt, zero-divisor error holes, string wrapper functions, print stub.",
+      "limits": "Raw dev source contains newer material than cached browser view; reviewed snapshot identified explicitly; no runtime replay."
+    },
+    {
+      "id": "S11",
+      "title": "Hazel grapheme-aware string implementation",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/util/HazelString.re",
+      "inspected": "Full helpers: grapheme length/slices, UTF-16 boundary conversion, Unicode case mapping, regex u flag, literal replacement and separator handling.",
+      "limits": "Source inspection only; Unicode conformance, regex denial-of-service and host-version differences not measured."
+    },
+    {
+      "id": "S12",
+      "title": "Hazel evaluator interface and bounded evaluation API",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/dynamics/Evaluator.rei",
+      "inspected": "Full interface: completed/yielded and step-limit results, incremental reuse inputs and streaming outbox.",
+      "limits": "Runtime/editor interface, not evidence for source-language task or cancellation syntax."
+    },
+    {
+      "id": "S13",
+      "title": "Hazel yieldable evaluator trampoline",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/language/dynamics/evaluation/Trampoline.re",
+      "inspected": "Full source: Bind/Next/Done stack machine, explicit continuations, cumulative counters and per-slice budgets.",
+      "limits": "Avoids use of the OCaml call stack for represented evaluator continuations; not a proof of bounded heap or bounded individual builtin cost."
+    },
+    {
+      "id": "S14",
+      "title": "Hazel CLI documentation",
+      "url": "https://github.com/hazelgrove/hazel/blob/9b3f18323a4cdd4b07d9d63f77c0df166d2b215b/src/CLI/README.md",
+      "inspected": "Full README: run/format/analyze, JSON grading, slide tooling, js_of_ocaml/Node runtime and old-space heap warning.",
+      "limits": "CLI instructions inspected, not executed; browser and Node hosts distinguished from independent native applications."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, arithmetic, conditions and direct functions.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursive/mutually recursive functions and list recursion; imperative loop controls not established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "ADTs, tuples/labeled tuples, destructuring and pattern matching.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists and recent table research; complete arrays/maps/slice facilities not reviewed.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Pinned implementation uses grapheme-indexed length/slicing and Unicode case mapping; regexes operate on code points with offsets converted back to graphemes. Binary/text codec policy remains unqualified.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Int/Nat helpers use Bigint; SInt bounds derive from host Int and Float uses host floating operations. Zero divisor becomes a dynamic error hole; fixed cross-host width/overflow guarantees need separate validation.",
+      "sources": [
+        "S7",
+        "S10"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Lexical closures and higher-order functions.",
+      "sources": [
+        "S3",
+        "S5",
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Recursive list processing; no lazy/generator protocol established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Single argument plus tuples and explicit type application; named/default/variadic forms not established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Constructors and labeled-tuple/module composition; opaque ML module abstraction not established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Labeled tuple field access and type-directed dot completion, not OOP methods.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Structural signatures currently reduce to precise tuple types; not trait constraint resolution.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "First-class functions permit selected behavior; production plugin mechanism unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the inheritance/delegation family in the inspected scope.",
+      "sources": []
+    },
+    "F15": {
+      "support": "language",
+      "note": "Explicit System F-style polymorphism with typed holes; implicit insertion is distinguished as proposed.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Structural types, sum types and gradual type holes; not ordinary unchecked any.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Higher-rank polymorphism examples; dependent/GADT family not established.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Module syntax/qualified aliases available; no width subtyping and signature type declarations currently dropped.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Pure functional semantic core and captured lexical environments allow sharing; this is not ownership, borrow checking or uniqueness enforcement for arbitrary host extensions.",
+      "sources": [
+        "S5",
+        "S9"
+      ]
+    },
+    "F20": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the resource cleanup family in the inspected scope.",
+      "sources": []
+    },
+    "F21": {
+      "support": "partial",
+      "note": "The inspected CLI is js_of_ocaml code running under Node's managed heap; large analysis inputs can exhaust default old-space. Trampolining does not imply bounded memory.",
+      "sources": [
+        "S5",
+        "S13",
+        "S14"
+      ]
+    },
+    "F22": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the low-level/FFI family in the inspected scope.",
+      "sources": []
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Failed casts and incomplete values remain explicit; numeric zero division and invalid slicing produce dynamic error holes. No general source-level resource-exception protocol is established.",
+      "sources": [
+        "S3",
+        "S10",
+        "S11"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Pure functional core and executable tests; capability/effect typing not established.",
+      "sources": [
+        "S5",
+        "S7"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Evaluator tooling supports yieldable continuations, per-slice budgets and step-limit results; these mechanisms keep evaluation interruptible by its host, not proof of source-language structured tasks/cancellation.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the synchronization family in the inspected scope.",
+      "sources": []
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the distributed recovery family in the inspected scope.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Editor elaboration inserts casts/closure context and module expansion; user macro system unreviewed.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Semantic inspectors, closure inspection and live literals; broad reflection not established.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "Inspected builtin registry covers numeric/text/data/color operations, and the print implementation is a probe stub; a general program-facing filesystem/network/process API remains unestablished.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the packages family in the inspected scope.",
+      "sources": []
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Live syntax/type recovery and typed-hole context are complemented by CLI AST formatting, located diagnostics, JSON grading, incremental reuse and streamed evaluator results.",
+      "sources": [
+        "S1",
+        "S2",
+        "S12",
+        "S14"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Browser environment plus js_of_ocaml CLI under Node; standalone native compilation, embedded runtime ABI and deployment support matrix are not established.",
+      "sources": [
+        "S8",
+        "S14"
+      ]
+    },
+    "F34": {
+      "support": "tooling",
+      "note": "Typed-hole retrieval plus error-feedback ablations and visible obligations; transfer to ANVL remains unmeasured.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    }
+  },
+  "review": {
+    "design": "Hazel gives incomplete expressions, patterns and types formal meaning so editor services keep working during edits. Gradual holes and inserted casts are explicit semantic objects, not silently accepted completed programs. [S1][S3]",
+    "implementation": "The core elaborates external edit syntax into internal expressions with casts and closure data; the UI is distinct from the pure OCaml semantics. Current modules lower to labeled tuples, with documented abstraction limitations. [S5][S6] The pinned evaluator exposes yield/resume and step-limit APIs backed by an explicit trampoline, while the CLI compiles through js_of_ocaml to Node. Builtin registration constructs the semantic environment; selected numeric failures become error holes. These are inspected implementations, not rerun experiments. [S9,S10,S12,S13,S14]",
+    "strengths": "Version-bound expected types and relevant bindings can supply useful agent context; the study tests behavior rather than token similarity. Explicit polymorphism extends the incomplete-program model beyond simply typed examples. [S2][S3] Text operations explicitly reconcile grapheme-facing editor positions with JS UTF-16 and regex code-point units; evaluator slices and machine-readable grading offer further ANVL tooling hypotheses. [S11,S12,S14]",
+    "tradeoffs": "Rich editing has its own interaction cost: Tylr users liked some insertion help but often struggled during modification or ghost removal. Its small-program performance/user study does not establish suitability for large codebases. [S4] A slice budget counts trampoline work, not time spent inside a builtin or total heap: the CLI documents heap exhaustion, and code-point regex matches can still select part of a grapheme. [S11,S13,S14]",
+    "boundary": "A hole with type Model can be filled with the unchanged input even when the action should alter state. Type acceptance alone misses that bug. Likewise a module's parsed type declaration is not necessarily an enforced abstraction, as the current module limitations demonstrate. [S2][S6] A multi-code-point emoji can be one slicing unit but several regex matches, and Node heap exhaustion remains possible despite a stack-safe trampoline. [S11,S13,S14]",
+    "alternatives": "For ANVL compare conventional error-tolerant AST plus source-bound diagnostics/context queries against full structural editing. A strict complete-build gate can coexist with helpful incomplete editor analysis; adopting Hazel's whole evaluation model is not required. [S3][S5]",
+    "anvl_action": "B1/B8/B10 own F03/F15/F32/F34: investigate typed context and explicit repair obligations while keeping accepted ANVL compilation strict. Do not add a second feature register or treat a hole as released code. [S2][S4] Under B2/B8/B10, compare explicit text-index units and cooperative evaluator budgets with ANVL's current diagnostics/host bounds; do not import editor acceptance of holes into release compilation.",
+    "experiment": "Pending controlled trial: lexical context, exhaustive context and type/dependency-selected context on identical frozen tasks and budgets. Include same-type wrong answers, missing helpers, stale source hashes, malformed syntax and incomplete proofs; independent behavior tests decide success, with tokens, latency and repair effort recorded. Existing small ANVL screening is inherited, not Hazel benchmark reproduction. [S2] Add combining marks/ZWJ emoji, malicious regex inputs, deep recursion, allocation-heavy shallow computations, and slow builtins; independent oracles must distinguish grapheme offsets, wall-clock deadlines and memory rather than merely counting steps.",
+    "ai_native": "One of the stronger direct research precedents for an agent-oriented language-server interface, but the five-app study, model vintage and translated TypeScript tasks bound conclusions. No universal retrieval superiority or current-model gain is claimed. [S2]",
+    "open_questions": "The pass now includes pinned builtin, string, evaluator and CLI implementation, not only papers. Remaining material documentary gaps are a program-facing cleanup/FFI/IO/package contract and concurrency/distributed APIs beyond the editor's evaluation machinery; retain unknowns rather than infer absence from a selected registry. The S2 trial-count inconsistency still blocks quantitative reuse, and module opacity/proposed polymorphism must remain separate from demonstrated behavior. No new binaries or studies were run."
+  },
+  "review_status": "partial_review",
+  "executed": false
+}

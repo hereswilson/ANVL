@@ -1,0 +1,171 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "014",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-TEMPORAL-SPECS",
+      "RI-FINITE-MODEL-CHECKING",
+      "RI-MUTATION-ADEQUACY",
+      "RI-METAMORPHIC-ORACLES"
+    ],
+    "clarified_source_ids": [
+      "RI-S20",
+      "RI-S21",
+      "RI-S22",
+      "RI-S23"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only; all original dispositions, RX gates, implementation, proof and semantic authority unchanged.",
+  "baseline": "experiments/process-018/comparative-research-baseline-014.json",
+  "sources": [
+    {
+      "id": "RI-S20",
+      "url": "https://users.cs.utah.edu/~tch/notes/PSSAT/IR/SAT/pnueli_temporal_1977.pdf",
+      "local_temporary": "tmp/pdfs/campaign-014/pnueli1977.pdf",
+      "sha256": "06b3b9c86442db14679bbd1eb7c24499e81d073048a58af66b41a46f8497637e",
+      "pages": 12,
+      "visual_pages": [
+        1,
+        2,
+        5,
+        8,
+        10
+      ],
+      "inspected": "Selected sections1,3,5,6; not a full proof recheck."
+    },
+    {
+      "id": "RI-S21",
+      "url": "https://www.cs.cmu.edu/~emc/papers/Invited%20Conference%20Articles/Design%20and%20Synthesis%20of%20Synchronization%20Skeletons%20Using%20Branching%20Time%20Temporal%20Logic.pdf",
+      "local_temporary": "tmp/pdfs/campaign-014/clarke-emerson1981.pdf",
+      "sha256": "a9757adaf5cf8c797607d57e754cdeaffd96d9fed20a993b532df59553f48154",
+      "pages": 66,
+      "visual_pages": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "inspected": "Selected original manuscript introduction, computation/logic model and fixpoint/checker sections; not all66pages or proof replay. Publisher records1982 book;1981 workshop lineage retained."
+    },
+    {
+      "id": "RI-S22",
+      "url": "https://www.researchgate.net/profile/Richard-Demillo/publication/2957629_Hints_on_Test_Data_Selection_Help_for_the_Practicing_Programmer/links/004635379e9587e081000000/Hints-on-Test-Data-Selection-Help-for-the-Practicing-Programmer.pdf",
+      "pages": 8,
+      "visual_pages": [],
+      "inspected": "Original author-uploaded paper text via web PDF reader, printed34-41 April1978. No local PDF bytes or visual tables claimed."
+    },
+    {
+      "id": "RI-S23-supporting-report",
+      "url": "https://www.cse.ust.hk/faculty/scc/publ/CS98-01-metamorphictesting.pdf",
+      "local_temporary": "tmp/pdfs/campaign-014/chen1998.pdf",
+      "sha256": "a2095b46cebac69051c7d5e6eb16bea4c0ddce5f1981182852c929a4167e131b",
+      "pages": 11,
+      "visual_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "inspected": "Different1998 three-author HKUST-CS98-01 report; all11pages visually inspected. Application paper remains unread; report reference3/institutional metadata correct its author list."
+    }
+  ],
+  "source_routes": {
+    "identities": [
+      "https://cs.nyu.edu/home/people/in_memoriam/pnueli/c-and-j.html",
+      "https://link.springer.com/book/10.1007/BFb0025769",
+      "https://researchportal.hkust.edu.hk/en/publications/application-of-metamorphic-testing-in-numerical-analysis/"
+    ],
+    "failed": [
+      "OriginalPnueliUFRN URL timeout/404; university mirror succeeded.",
+      "MutationCiteSeer403; USP course download returned loginHTML despite.pdf extension; rejected. ResearchGate malformed relative-link404 repaired to the observed canonical author link: webreader succeeded, local download blocked; screenshots not usable. No repeated retries after usable original text.",
+      "Application1998 handle1783.1/70576 unavailable; distinct contemporaneous report used with explicit boundary.",
+      "SpringerchapterDOI reader unavailable; publisher book metadata available."
+    ],
+    "followup": "Retrieve the Application paper only if its numerical-study findings are needed; current mechanism review does not infer those results. Current tool selection and experiments require consumer-specific currency checks."
+  },
+  "concrete_lessons": [
+    "Separate bounded traces, exhaustive finite models and implementation proofs; do not infer liveness from a constructed cleanup witness.",
+    "Measure meaningful fault discrimination, not coverage/mutation score alone; equivalence is relative to the declared observations.",
+    "Metamorphic relations need valid preconditions, non-vacuous anchors and independent negative controls."
+  ],
+  "consumer_inspection": [
+    {
+      "path": "experiments/access-model-001/formal-model.ps1",
+      "scope": "Selected helper/validation logic and full Explore/result construction; read-only depth cutoff, depth/state visited key, constructed Close-State checks and reverse-order hash."
+    },
+    {
+      "path": "experiments/access-model-001/formal-results.json",
+      "scope": "Whole retained result: depth4,nodes3,nineplaces,3489states; original model hash matches current script. No rerun or unbounded/progress claim."
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "scope": "Risk-based testing, independent expected answers, mutation outcome distinctions, metamorphic restrictions and observation scopes; selected sections only."
+    },
+    {
+      "path": "experiments/process-018/backend-assurance-review.md",
+      "scope": "ExistingB10/RX assurance consumers and qualification prerequisites reused; no fresh execution or repeat broad audit."
+    }
+  ],
+  "handoff": "Existing B10, M1E-003/M1F/M2/M3/M6/M7 and RX-TYPED-TEMPORAL-PROTOCOLS/RX-CERTIFIED-COMPILER-EVIDENCE/RX-REQUISITE-EVALUATOR-VARIETY retain ownership. Four campaign_review fields provide alternatives, independent oracles, negative controls, cost measures and falsifiers. No added harness or blanket proof prerequisite.",
+  "preservation": {
+    "status": "pass",
+    "outside_ideas": 47,
+    "unchanged_sources": 49,
+    "source_order": 53,
+    "dispositions": 51,
+    "experiments": 13,
+    "disciplines": 10,
+    "hashes": {
+      "research/recovered-ideas-portfolio-2026.json": "fc526c3fc3b3f0c05e6303a354c57822ac6c7cb4e4b24715d6a6ad106156347b",
+      "experiments/access-model-001/formal-model.ps1": "a15bfc187a3dff17df0a88b3b5f1c6292c2e03aa5191b25624cbbaba79fd9bf3",
+      "experiments/access-model-001/formal-results.json": "2a1cf3f4cf3fab644bbb3aa21abdf8214378eb64938fa0e0c94420b3fe729f70",
+      "CONTRIBUTING.md": "6e927064ab2e0eccb102bb4ee4164c9a73c66f3d5aadc5e8c1cb35a2c55f8d57",
+      "experiments/process-018/backend-assurance-review.md": "e21fb189bd3192be1d6592d83ca518a73a2dd4ab8f6dd1c7c695020415796f66",
+      "experiments/process-018/comparative-research-baseline-014.json": "82d257277317bfd6281b4c920b167b8f5c63d01a7493a4b60d3d9fa20308b234"
+    }
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary owner changes only; existing code/results retained. Proposed probes require their existing gates and do not count as executed."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 21:03:07 UTC",
+    "author_finished_utc": "2026-10-03 21:18:21 UTC",
+    "author_elapsed_seconds": 914,
+    "receipt_started_utc": "2026-10-03 21:18:21 UTC",
+    "limitation": "Includes coordination/source latency and preservation diagnosis; not isolated CPU time or campaign ETA. Token/dollar cost unavailable.",
+    "receipt_finished_utc": "2026-10-03 21:19:33 UTC",
+    "receipt_elapsed_seconds": 72
+  },
+  "workflow_repairs": [
+    "Out-of-order apply_patch hunks rejected without edits; source-first and idea-second disjoint patches succeeded.",
+    "Read-only Python replay initially used Windows default decoding, corrupting a UTF-8 apostrophe in memory. Explicit encoding='utf-8' matches frozen canonical hashes; actual owner preservation also verified through baseline PowerShell serializer. Baseline unchanged.",
+    "Two narrow shell diagnostics failed (PowerShell direct foreach pipeline, rg path glob); corrected using array output and discovered paths.",
+    "Poppler emitted Type3 glyph warnings; rendered pages inspected rather than treating exit0 as proof. Invalid downloaded HTML never treated as paper evidence."
+  ],
+  "scratch_policy": "After peer review remove exactly three valid public PDFs, one invalid HTML download named.pdf, and30rendered PNGs from tmp/pdfs/campaign-014. Retain URLs/valid PDF hashes. No user originals.",
+  "claim_boundary": "Four documentary ideas and bibliographic/claim clarifications; not overall campaign completion, complete paper-proof audits, current platform qualification or implemented new ANVL features."
+}

@@ -1,0 +1,5 @@
+
+thread 'render::row_literals_w32' (92476) panicked at crates\anvl-elaborate\tests\support\render.rs:507:92:
+called `Result::unwrap()` on an `Err` value: Source("Unsupported(\"operator\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

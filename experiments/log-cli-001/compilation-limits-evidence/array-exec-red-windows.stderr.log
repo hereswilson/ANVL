@@ -1,0 +1,20 @@
+
+thread 'real_source_buffer_sizes_construct_without_expanding_source_nodes' (260336) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"array_repeat_pending_execution\")"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'repeat_evaluates_seed_once_at_zero_one_and_many' (127360) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"array_repeat_pending_execution\")"
+
+thread 'repeat_result_preflight_counts_seed_and_expanded_tree_once' (102220) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"array_repeat_pending_execution\")"
+
+thread 'repeated_nested_values_preserve_siblings_and_original' (59028) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"array_repeat_pending_execution\")"
+
+thread 'zero_byte_and_nested_results_obey_expanded_limits' (8260) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"signature\")"
+
+thread 'zero_repeat_preserves_seed_failure_and_suppresses_later_effects' (66836) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"array_repeat_pending_execution\")"
+

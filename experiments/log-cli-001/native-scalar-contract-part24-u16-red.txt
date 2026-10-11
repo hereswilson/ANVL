@@ -1,0 +1,23 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.47s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-56a9199d70d0f809.exe)
+
+running 2 tests
+test scalar::tests::unsupported_primitive_and_internal_types_are_rejected ... ok
+test scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence ... FAILED
+
+failures:
+
+---- scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence stdout ----
+
+thread 'scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence' (316948) panicked at crates\anvl-native\src\scalar.rs:51:108:
+called `Result::unwrap()` on an `Err` value: UnsupportedSignature
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

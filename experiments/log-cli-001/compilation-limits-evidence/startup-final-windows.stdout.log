@@ -1,0 +1,9 @@
+
+running 3 tests
+test actual_anvl_workspace_initializes_without_host_arguments ... ok
+test default_element_budget_still_rejects_the_full_workspace ... ok
+test measure_source_owned_startup ... ignored, bounded isolated allocation/timing observation; run with one test thread
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.20s
+
+

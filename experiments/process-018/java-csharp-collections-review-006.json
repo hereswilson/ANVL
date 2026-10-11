@@ -1,0 +1,418 @@
+{
+  "id": "java-csharp-collections-review-006",
+  "campaign": "comparative-research",
+  "checkpoint": "006",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 16:35:31 UTC",
+  "ended_at_utc": "2026-10-03 16:46:03 UTC",
+  "elapsed_seconds": 632,
+  "time_basis": "Observed wall interval includes primary-source navigation, reading, drafting and preservation checks, not isolated labor or campaign throughput.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F03",
+      "F04"
+    ],
+    "exact_question_ids": [
+      "F03.records",
+      "F03.tuples",
+      "F03.variants",
+      "F03.enums",
+      "F03.destructuring",
+      "F03.pattern_matching",
+      "F03.exhaustiveness",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F03.view_patterns",
+      "F04.fixed_array",
+      "F04.dynamic_array",
+      "F04.slice",
+      "F04.multidimensional_array",
+      "F04.singly_linked_list",
+      "F04.doubly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.hash_map",
+      "F04.ordered_map",
+      "F04.set",
+      "F04.deque",
+      "F04.priority_queue",
+      "F04.bounds_checking",
+      "F04.iterator_invalidation",
+      "F04.array_repetition",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_key",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ],
+    "questions_per_language": 40,
+    "cells": 80,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-collections-review-006.json"
+    ],
+    "limits": "Documentary research only; no implementation, authority, runtime/probe/benchmark execution, installation, generators, shared-ledger edit, commit or push."
+  },
+  "versions": {
+    "java": "Java SE/JDK25; OpenJDK jdk-25-ga code paths; Vavr guide displayed0.11.0 (2025-12-16); Guava33.4.8-jre; Commons Collections linked-list gap route displayed4.5.0.",
+    "csharp": "Rolling C# language reference/specification; .NET API view=net-10.0 and pinned runtime v10.0.0 algorithms. ImmutableStack API unexpectedly displayed11.0.0-preview.5.26302.115; exact linked commit b0f34d51fccc69fd334253924abd8d6853fad7aa is explicitly not substituted for stable-v10 proof. C#9 logical-pattern result is historical design corroboration."
+  },
+  "counts": {
+    "java": {
+      "before_owner_sha256": "74d178a7979a2251e097be22088559cb600e169367fc413785cbc9c0d5f7965f",
+      "final_owner_sha256": "dbe8c33fc8b930b845b1d8bfd5af020ff6671721870d2169b7f3e7e9b3457c19",
+      "reviewed_count": 40,
+      "inherited_revalidated": 11,
+      "new_classifications": 28,
+      "investigated_unknown_ids": [
+        "F04.intrusive_list"
+      ],
+      "inherited_label_corrections": [],
+      "outside_count": 74,
+      "outside_preserved": true,
+      "old_sources_preserved": true,
+      "old_source_count": 10,
+      "new_source_count": 16,
+      "outcomes": {
+        "language": 10,
+        "third_party": 4,
+        "partial": 5,
+        "constructible": 1,
+        "standard_library": 19,
+        "unknown": 1
+      },
+      "reused_cited_source_ids": [
+        "D1",
+        "D2",
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "csharp": {
+      "before_owner_sha256": "b12691ab536c3cc7682992b226ab6c378ff65399037f944a6cf3207c730845b0",
+      "final_owner_sha256": "c840974e79bfbfbee957d9db7d27a1786c41b78b1efb5f3d35bb2630e22ca76b",
+      "reviewed_count": 40,
+      "inherited_revalidated": 7,
+      "new_classifications": 32,
+      "investigated_unknown_ids": [
+        "F04.intrusive_list"
+      ],
+      "inherited_label_corrections": [],
+      "outside_count": 79,
+      "outside_preserved": true,
+      "old_sources_preserved": true,
+      "old_source_count": 14,
+      "new_source_count": 32,
+      "outcomes": {
+        "language": 12,
+        "partial": 7,
+        "standard_library": 20,
+        "unknown": 1
+      },
+      "reused_cited_source_ids": [
+        "D1",
+        "D2",
+        "D3",
+        "D7",
+        "S14"
+      ]
+    },
+    "total": {
+      "reviewed_cells": 80,
+      "inherited_revalidated": 18,
+      "new_classifications": 60,
+      "investigated_unknowns": 2,
+      "inherited_label_corrections": 0,
+      "new_source_entries": 48,
+      "reused_cited_source_entries": 10,
+      "claim_cited_primary_urls": 58
+    }
+  },
+  "source_review": {
+    "method": "Exact question wording and matrix method read first; sources grouped by semantic/API contract. All80 answers researched, including18 inherited cells. Reused source definitions remain byte-value identical; fresh inspected sections listed here or new owner definitions, not rewritten in old source objects.",
+    "java_reused_sections": {
+      "S1": "JLS4 reference types/variables for recursive links",
+      "S2": "JLS8 enum/record/permits/component/constructor rules",
+      "S3": "JLS14 record matching, accessor execution, when, multi-pattern restrictions and exhaustive enhanced switch",
+      "D1": "LinkedList doubly linked/deque/iterator contract",
+      "D2": "ArrayList growth, structural invalidation and indexOf"
+    },
+    "csharp_reused_sections": {
+      "D1": "LinkedList node reuse and endpoint operations",
+      "D2": "List indexed/backing-array API context",
+      "D3": "List.GetEnumerator mutation failure",
+      "D7": "Expressions12.8.12.2 array bounds, not unchecked arithmetic",
+      "S14": "Reference-class members and identity"
+    },
+    "new_source_ids": {
+      "java": [
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26"
+      ],
+      "csharp": [
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46"
+      ]
+    },
+    "auxiliary_primary_routes": [
+      "JDK25 Collections algorithm index (no additional acceptance inferred)",
+      "Guava33.4.8-jre Ordering leastOf/binarySearch and migration to Comparators collectors",
+      "C# array tutorial alongside array specification",
+      "Span.Slice overload exceptions alongside Span type contract",
+      "ImmutableList API metadata; no tree representation promoted",
+      "C# structs specification as negative context for reference versus embedded recursion"
+    ],
+    "source_count_meaning": "58 counts distinct claim-cited URLs qualified by language, not every search result or auxiliary route. New source entries48 plus freshly reused10; homepage/source count is not completeness evidence.",
+    "skills_and_tool_limit": "dotnet-inspect skill read. Standalone command unavailable; no dnx invocation or install. Official API/source fallback used. No PDF inspection needed for this packet."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F03.variants",
+        "F03.exhaustiveness",
+        "F03.or_patterns",
+        "F03.view_patterns"
+      ],
+      "finding": "Typed alternatives are not automatically a closed union. Java sealed coverage and C# switch warnings have different scopes; Java multi-pattern labels and C# or patterns cannot introduce shared branch payload variables. Accessors/Deconstruct can compute and fail.",
+      "counterevidence": "Binding-free alternatives and ordinary record hierarchies remain useful. Computed record components do not imply a universal Java active-pattern protocol."
+    },
+    {
+      "ids": [
+        "F03.record_update",
+        "F04.slice",
+        "F04.persistent_sequence"
+      ],
+      "finding": "Copy/reconstruction, aliased views and persistent structure preserve different things. Shallow referents and retained old tails remain observable; Java subList structural misuse and C# Span lifetime restrictions must survive lowering.",
+      "counterevidence": "Explicit copied arrays/records may be simpler when sharing retention or alias coordination dominates."
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort",
+        "F04.sort_comparator"
+      ],
+      "finding": "In-place is not zero allocation and throwing/invalid comparisons do not establish rollback. Java primitive OpenJDK sort can allocate element-sized merge workspace; .NET generic introsort has bounded recursion but callbacks may allocate. Java and .NET default NaN orders differ.",
+      "counterevidence": "A stable object sort or copied result can be the correct baseline even when it uses more storage. No performance preference was measured."
+    },
+    {
+      "ids": [
+        "F04.sort_copy",
+        "F04.sort_key",
+        "F04.selection"
+      ],
+      "finding": "Java comparing extracts keys during comparisons; .NET full materialization caches keys but specialized terminals/re-enumeration differ. Guava top-k has a public cost contract; LINQ partial selection is qualified pinned implementation evidence.",
+      "counterevidence": "Full sorting is a simpler reference result; top-k is not automatically less retained memory when the implementation buffers all input."
+    },
+    {
+      "ids": [
+        "F04.binary_search",
+        "F04.search_boundaries",
+        "F04.deduplication",
+        "F04.partition"
+      ],
+      "finding": "Arbitrary duplicate binary-search hits are not lower/upper bounds. Java ordered distinct has first-survivor semantics; .NET Distinct public result is unordered despite first-survivor iterator code. Both allocating predicate-group partitions differ from in-place rearrangement.",
+      "counterevidence": "Maintain stable identity-bearing duplicate fixtures and literal expected groups; sorting/equality/comparator equivalence are not interchangeable."
+    }
+  ],
+  "unresolved": [
+    {
+      "language": "java",
+      "id": "F04.intrusive_list",
+      "attempted_routes": [
+        "JDK25 LinkedList representation/API",
+        "Commons Collections4.5.0 AbstractLinkedList createNode/value extension"
+      ],
+      "gap": "Both inspected APIs wrap user values; neither establishes a user-element embedded-link provider with explicit membership/lifetime obligations.",
+      "consequence": "Do not infer node allocation, multi-membership, lifetime or intrusive-splice guarantees from the collection name.",
+      "next_useful_check": "At a real B2/LOG allocation requirement, choose a maintained intrusive provider or documented construction, freeze its version, and inspect double-insert/unlink/reuse/retention contracts. No installation authorized."
+    },
+    {
+      "language": "csharp",
+      "id": "F04.intrusive_list",
+      "attempted_routes": [
+        "Microsoft LinkedListNode sealed wrapper API",
+        "Pinned dotnet/runtime v10.0.0 LinkedList membership/node implementation",
+        "Targeted primary-host search did not identify a qualified C# intrusive provider"
+      ],
+      "gap": "Wrapper-node ownership is known; embedded user-element linkage with documented membership/lifetime rules is not established.",
+      "consequence": "No ecosystem absence or allocation-free user-element contract is claimed.",
+      "next_useful_check": "Use an actual consumer to nominate a provider/construction; inspect link ownership, duplicate membership and node reuse before any comparative execution."
+    },
+    {
+      "language": "csharp",
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "classification": "partial",
+      "attempted_routes": [
+        "Requested net10 ImmutableStack docs displayed preview-package metadata",
+        "v10.0.0 raw source failed twice; GitHub tag route also cache-missed",
+        "Documentation-linked exact commit successfully inspected"
+      ],
+      "gap": "A real singly linked structurally persistent implementation is established, but not its promised stable-v10 version identity.",
+      "consequence": "Keep representation claim tied to exact commit; do not silently treat latest preview source as .NET10 qualification.",
+      "next_useful_check": "Resolve official v10 source/package metadata at the consumer's chosen runtime before depending on this representation. Repeated cache retries stopped."
+    },
+    {
+      "languages": [
+        "java",
+        "csharp"
+      ],
+      "id": "F04.search_boundaries",
+      "classification": "partial",
+      "attempted_routes": [
+        "Java Arrays/Guava Ordering binarySearch",
+        "Microsoft Array.BinarySearch absent/duplicate contracts"
+      ],
+      "gap": "Known insertion point on miss; no duplicate-run boundary promise on a hit.",
+      "consequence": "Binary-search result cannot directly serve as lower/upper insertion bound.",
+      "next_useful_check": "Inspect a named lower/upper-bound provider or documented construction if the consumer requires duplicate-aware rank; compare with a literal linear boundary oracle."
+    }
+  ],
+  "consumer_handoff": {
+    "status": "proposed_not_executed",
+    "approval": "Existing B/LOG owners decide whether evidence justifies implementation, dependency or semantic changes.",
+    "groups": [
+      {
+        "consumer": "B2 representation-contract screening; B4 abstraction",
+        "baseline": "Explicit records/reference hierarchies and full constructor reconstruction versus tuple/deconstructor/convenience forms.",
+        "falsifier": "Literal payload fixtures with null, unhandled alternative, throwing accessor/guard, shared mutable referent and reconstruction validation; reject a candidate that changes visible failure/alias/selected-field behavior.",
+        "measure": "Diagnostics, retained objects/bytes, construction/accessor calls and edit/repair work; no packed-layout or closed-sum claim without evidence."
+      },
+      {
+        "consumer": "LOG-003 collection/grouping and B2/B5",
+        "baseline": "Existing explicit-array/linear grouping oracle against hash/tree/persistent/top-k provider chosen for the actual log task.",
+        "falsifier": "Identity-bearing equal keys, empty/all-equal input, collision-heavy hashes, comparator inconsistency/throw, capacity edge and early failure; require exact key order, duplicate survivor and unchanged published state where that is the consumer contract.",
+        "measure": "Actual engine budget units, live/cumulative retention, temporary allocation and total result work; preserve current default-budget and authority gates."
+      },
+      {
+        "consumer": "B1/B8 semantic rewrites",
+        "baseline": "Source evaluation trace before key caching, view/copy substitution or partial-selection rewrite.",
+        "falsifier": "Independent expected selector/guard/accessor trace, NaN and signed-zero cases, re-enumeration, source/view mutation and duplicate boundaries; same final sorted values alone do not pass.",
+        "measure": "Invocation count/order and failure timing first, then resource cost; documented implementation rewrites are not independent oracles."
+      }
+    ]
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-006.json",
+    "outside_expanded_cells": 153,
+    "old_source_objects": 24,
+    "result": "Both canonical outside-cell digests and both original source arrays replay-match baseline006 after final edits. All18 inherited support labels retained; notes/source qualification refreshed.",
+    "digests": {
+      "java": {
+        "outside_cells_sha256": "510ab337597f3162e1be22ea9deb880869c2661a8279d3c5206c9d8d0c3c1961",
+        "old_sources_sha256": "fcf1c49bd8b19acca4de78da403de4c500ed195ca0d9885ea318270506066db0"
+      },
+      "csharp": {
+        "outside_cells_sha256": "2a8257e80ec11be538ca05d8d2af64f4c3d5b47d8d7c6b8474cb15af8b991e25",
+        "old_sources_sha256": "827c33a4c9ec4be71b3fc50071cd2ac7ab574f4d1578a925f8f8fe64113ab591"
+      }
+    },
+    "prefreeze_repair": "A too-broad source-reference edit was caught by the outside-digest check; original outside Java cells were restored and final digest replay passed. Baseline was not refreshed."
+  },
+  "validation": {
+    "exact_ids": "40 unique frozen F03/F04 IDs in each owner, none missing/duplicated",
+    "source_refs": "All scoped citations resolve to detail or broad-record definitions; no old source object changed.",
+    "local_checks": [
+      "JSON readback",
+      "exact-ID and support count checks",
+      "outside expanded canonical SHA-256 and original-source replay",
+      "git diff --check for assigned detail owners"
+    ],
+    "not_run": [
+      "language runtimes or probes",
+      "benchmarks",
+      "generator or shared cascade",
+      "dependency installation",
+      "tests or build"
+    ],
+    "acceptance": "Author proposal only; designated independent reviewer must challenge all80 exact pairs and sample consequential source evidence."
+  },
+  "final_owner_sha256": {
+    "java": "dbe8c33fc8b930b845b1d8bfd5af020ff6671721870d2169b7f3e7e9b3457c19",
+    "csharp": "c840974e79bfbfbee957d9db7d27a1786c41b78b1efb5f3d35bb2630e22ca76b"
+  },
+  "independent_review_correction": {
+    "reviewer": "campaign_c_cpp_control_005",
+    "id": "F04.sort_comparator",
+    "recorded_at_utc": "2026-10-03 16:56:47 UTC",
+    "change": "Added explicit negative/zero/positive convention and self-zero, reverse-sign, equivalence and transitivity obligations after independently reading official IComparer<T>.Compare Returns and IComparable<T>.CompareTo Notes to Implementers. Added D45/D46; all other claim bodies and pre-existing source objects unchanged. Counts/support labels unchanged.",
+    "timing_limit": "Initial632-second author interval is retained; this later correction overlapped the separate integration-review interval and is not added as isolated author/reviewer throughput.",
+    "acceptance": "C# correction independently confirmed by designated peer; packet acceptance remains external to this author receipt.",
+    "java_precision_correction": {
+      "id": "F03.or_patterns",
+      "source": "Existing S3, JLS25 14.11.1 compile-time restriction and associated-guard exception independently re-read on2026-10-03.",
+      "change": "Narrowed the label-wide named-pattern-variable ban to alternative case patterns and stated the associated-guard exception. Shared alternative payload binding remains unavailable. Support/counts/source objects unchanged; only this Java claim note changed.",
+      "acceptance": "Re-frozen for independent peer confirmation; no self-acceptance."
+    }
+  },
+  "costs": {
+    "token_cost": null,
+    "installations": 0,
+    "runtime_executions": 0,
+    "new_frameworks": 0,
+    "limit": "No reliable isolated token/dollar accounting; wall interval is not a speed or productivity experiment."
+  }
+}

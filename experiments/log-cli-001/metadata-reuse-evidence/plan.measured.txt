@@ -1,0 +1,824 @@
+# Useful ANVL log-analysis delivery
+
+Started 2026-09-06 at owner request. Application delivery remains in progress.
+LOG-001 is complete for contract preparation with a passing integration gate;
+LOG-002 and A1 prerequisites qualified at the 2026-09-12 checkpoint. LOG-003 is
+now in progress; LOG-004/005 remain planned. The first decimal slice and a real
+default-budget failure are recorded in [LOG-003 results](log003-decimal-results.md).
+The [2026-09-29 source checkpoint](alpha-checkpoint.json) adds actual ANVL UTF-8
+span validation and closes the unit-return execution gap. The full application
+is not implemented. Broad A1 input receipts are reopened
+for requalification. The 2026-09-24 [indexed-read optimization](index-read-results.md)
+removes measured reference buffer copies for pure indices while preserving logical
+charges; the default-budget and full-line qualification issues remain open.
+Completed originals are archived in
+`a1-history/`. This is not a demonstrated regression. The A0 matrix below
+preserves its original baseline, not a live claim that accepted output work is pending.
+
+## Outcome and priority
+
+Active source batch, 2026-09-29: LR17 unit results use the PROCESS-016 test map;
+LOG-003 adds a pure ANVL UTF-8 span validator using the existing admitted
+byte-array path. `log003_kernel.rs` fixes RFC 3629 section 4 byte-boundary
+expectations, malformed/truncated sequences, invalid spans and buffer-end
+sentinels before implementation. Reference/SSA and logical W32/W64 runs retain
+the explicitly diagnostic budget; full-line/default-budget and live split-read
+qualification remain separate open gates. This implements no new language
+semantics, host decoder, source module system or stable resource profile.
+
+Capacity probe frozen before execution: ASCII spans of 8 and 32 bytes within the
+actual 65536-byte buffer, on both logical widths and both engines, under unchanged
+default and existing diagnostic budgets. Record each engine separately; completion
+requires literal `true`, and a stop is not success. For a completed reference run,
+replay exactly its cumulative value-element count and one below with all other
+limits unchanged. Also run the full 65536-byte ASCII span on reference with the
+existing diagnostic cap; stop at that cap rather than increasing it during the
+probe. SSA full-line cost, physical memory, streaming and whole-profile selection
+remain separate. The ignored `utf8_capacity_probe` is an explicit measurement,
+not a normal correctness test or new production budget.
+
+Capacity follow-up preregistration: the first survey records 590292 elements for
+8 ASCII bytes and 2164500 for 32, on either width (614/2390 transitions).
+The inspected straight ASCII path suggests 65592 cumulative elements and 74
+transitions per byte plus fixed overhead. Test that hypothesis on a full line
+using one fixed experimental ceiling: 4400000000 logical value elements/bytes and
+6000000 transitions, with all other limits unchanged. Both counters are logical,
+not a physical-memory allocation request. Run reference/SSA on both logical
+widths, using the actual 64-bit Windows/Ubuntu hosts, and retain completion or
+failure without increasing the cap. This is a UTF-8-only capacity experiment;
+it neither changes defaults nor selects LOG-004's eventual process limits.
+
+Observed follow-up: the larger-cap Windows release run completed W32 reference
+and SSA full-line cells; reference counts matched the preregistered linear
+prediction (4298702868 elements, 4849686 transitions). The overall process was
+stopped after 145.765625 CPU seconds while W64 full-line work was unfinished.
+That CPU figure covers compilation-independent test-process work, including
+three reference replays per completed cell; it is not a per-engine benchmark.
+No full-matrix pass or performance qualification follows. A process snapshot's
+32002048-byte working set is not peak memory. Retain the partial output.
+The final harness separates the fast survey from an explicitly slow ignored
+`utf8_full_line_probe` and avoids tripling the full-line reference replay. That
+revised slow harness is not rerun here. Repeated `runtime_value_matches_target`
+and `checked_shape` traversal in the pure-index path is the inspected cost
+hypothesis, not a completed profiler attribution. Next: instrument/compare a
+bounded metadata-reuse optimization with unchanged logical counters, snapshot,
+target, invalidation and one-below controls before wider parser implementation.
+
+The [blocker research and candidate comparison](alpha-research.md) supports this
+next experiment and separates its three obligations: cheaper validation with
+unchanged accounting, explicit application-profile qualification, and fresh
+input-bound evidence. It compares narrow metadata reuse with fused traversal,
+uses SSA's existing immutable metadata as design precedent, and specifies cache
+lifecycle/fault controls. It selects no new budget or runtime implementation.
+
+Measurement preregistration, 2026-09-29 (owner: "Ok let's do the measurements"):
+no production optimization or profile change. Reuse the frozen allocation/read
+comparator unchanged. Add uninstrumented release timings for lengths
+16/256/4096/65536 and reads 1/32, both engines and logical widths, one warmup and
+five retained samples with alternating engine order. Time compilation separately;
+read execution includes input cloning and observation projection, as in the old
+allocation harness. A test-only runtime probe compares the actual separate
+target/shape helpers with a flat-byte-only fused scan and cold/hot metadata reuse.
+Its traversal-node counts are derived from the known flat input, not dynamic
+whole-interpreter attribution; no cache is inserted into either engine.
+
+Time actual UTF-8 ASCII spans 0/8/32/256 under the previously frozen full-line
+experimental limits (4400000000 logical elements/bytes, 6000000 transitions),
+both engines/widths, one warmup and five retained samples. Separate compilation,
+typed-input admission, execution and output validation. Full 65536-byte cells
+are independent processes: one cold sample each, no warmup/replay, 60-second
+wall deadline per cell; this is a bounded capacity observation, not a repeated
+latency estimate. Other measurement processes have 60-second deadlines and
+1048576-byte output ceilings. Use the existing native command runner, whose
+direct-child termination is sufficient because measurement binaries spawn no
+children; run it inside WSL for Linux. Timeout means incomplete, not pass.
+
+Run sequentially on Windows then WSL on this same machine, retain all raw rows,
+toolchain/input/binary hashes and failed attempts. Existing allocation/counter
+gates remain unchanged; timing is observational, with no invented speed gate.
+Do not claim process peak RSS, a whole application, default-budget success,
+optimized-runtime performance or exact profiler attribution from these probes.
+
+Metadata-reuse implementation preregistration (owner: "Ok do the next"):
+use one private per-machine cache entry, keyed by the currently indexed binder
+and target. An encapsulated environment invalidates that entry on matching
+insert/remove/mutable access, including writes and all frame/scope restoration
+paths; scalar updates to other bindings must not evict the indexed aggregate.
+Only the existing pure-index path consumes it. Keep ordinary/effectful reads,
+evaluation order, target/shape checks, failure precedence and all logical charges.
+The one-entry ceiling intentionally trades multi-buffer hits for bounded storage.
+
+Before implementation, retain a fresh baseline and require the large repeated
+reference-read allocation to fall below 20000000 requested bytes in every sample.
+The measured 63491244-byte baseline includes 31 avoidable pairs of traversal
+stacks; removing those suggests roughly 15 MB, so 20 MB allows headroom while
+rejecting no improvement. This is an experiment gate, not a new runtime limit.
+Retain the old 10% allocation-regression and 150 MB ceilings and add a 10% peak
+requested-live regression check. Freeze source lifecycle/oracle and exact-limit
+controls; deliberately break invalidation and charging to show detection.
+Rerun the same bounded matrices on Windows/WSL, recording results in a new
+`metadata-reuse-evidence` directory without overwriting the original measurements.
+Timing remains observational; reject an ineffective/unsafe candidate, do not
+raise production budgets. Broader profile and stale-receipt work stays separate.
+
+Checkpoint outcome: no new end-user CLI yet. Source routines can now validate
+UTF-8 spans, and unit-returning functions execute. The short-byte boundary suite
+uses literal RFC 3629 outcomes, both engines and logical widths; surrogate and
+wrong-update faults are detected. R04 remains partial because encoding, JSON
+escapes, shared modules and both applications are not delivered. No R01-R12 row
+is promoted to qualified. The oldest delivery blocker remains application-scale
+resource qualification; integration also stops at a stale historical SSA
+artifact binding. Indexed inout stays unsupported and is not needed by this
+whole-array/root-inout batch. There is no fresh real-user evidence.
+
+The [ANVL FORGE and Performance Lab validation path](../process-018/ecosystem-validation-path.md)
+connects this alpha to the broader application portfolio and future cross-language
+tooling/measurement feedback. It retains this plan's scope and delivery order:
+no FORGE implementation, Lab rewrite or new recovery subsystem is an alpha
+prerequisite. Cross-project integrations need their own scoped tasks before
+execution; existing source, I/O, failure and resource acceptance remains required.
+
+### CLI-alpha outcome and story map — 2026-09-26
+
+Owner direction: add user stories alongside technical tasks, research experiments
+and cross-cutting quality requirements. This map connects the existing alpha to
+programmer value; it is not a second task tracker, new language authority or a
+change to the frozen R01-R12 exits below. S1-S5 are local navigation labels, not
+new task IDs or a language-completion percentage. These are product hypotheses
+from internal planning, not validated external customer demand.
+
+| Story / user benefit | Concrete acceptance examples, subordinate to the frozen contracts | Existing acceptance and work home | Evidence gap / next demonstration |
+| --- | --- | --- | --- |
+| S1: As a CLI author, I can write a deterministic log summary in ANVL, so I do not need a Rust/Python application implementation. | Valid records produce exact sorted aggregates; empty input gives the specified empty summary; invalid or duplicate-key records are rejected even if a filter would exclude them. | R01/R02/R04/R05/R06; [LOG-003](../../tasks/LOG-003.json), then [LOG-004](../../tasks/LOG-004.json); A1 admission is a prerequisite. | [Decimal results](log003-decimal-results.md) and [indexed-read results](index-read-results.md) are partial witnesses, not the full parser or application. Demonstrate the complete [oracle corpus](test_oracle.py) through source and then the live CLI. |
+| S2: As an automation caller, I can distinguish failure from success without leaking input, so scripts do not trust incomplete analysis. | Data errors report line/category without payload echo; later work stops; log validation failure emits no summary. CSV may retain completed rows and write failure may leave a partial output, exactly as its contract states. A separate valid invocation still works; no automatic replay. | R09/R10 with R06/R07/R08; [PROCESS-016](../../tasks/PROCESS-016.json), [LOG-002](../../tasks/LOG-002.json), LOG-004 and the A4 second-app mapping. Decisions [0046](../../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md)/[0047](../../spec/decisions/0047-complete-nominal-identity-and-admission.md) govern host/admission. | Existing [A1 evidence](../process-016/results.json) needs current consumer qualification; actual application/host errors remain unqualified. Replay malformed inputs, late output failure and short writes through each claimed route, not just the oracle. |
+| S3: As a tool operator, I can process a growing input stream within documented limits and granted handles, so memory and authority remain bounded. | Selected file/stdin only; split UTF-8 and records, short reads/writes and EOF preserve contracted results; exact limits and one-over cases follow frozen errors. No retained input history or additional filesystem/network grants. | R08/R11 across S1/S4; LOG-004 then [LOG-005](../../tasks/LOG-005.json), plus explicit second-app scope. Existing contract/profile limits apply, not new performance thresholds. | [Stream contract](../../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md) is approved; live full-profile memory/runtime evidence is not. Compare increasing total input at fixed allowed line/group bounds and retain timing, allocation/memory and I/O-fault results. |
+| S4: As an application/library author, I can reuse ANVL modules in a second CSV converter, so useful abstractions work beyond one application. | Frozen `name,value` CSV examples emit exact JSON Lines; quote pairs and multibyte splits work; malformed headers, numbers and encodings fail. Both apps import the same byte/text/number/format routines; copied code or source concatenation is not reuse. | R03/R04/R05/R07 plus R08/R10; A4. Shared module and second-app implementation/host/qualification scope must first be mapped into accepted task cards; LOG-004/005 do not silently authorize it. | A0 defines the workload, not its implementation. Freeze literal fixtures, resolve the existing module-lowering gap under accepted semantics, then demonstrate imported shared code and converter behavior on the declared routes. |
+| S5: As a new ANVL programmer, I can follow documented steps to build, run and test both applications, so I can try the language without modifying its compiler. | Clean documented Windows/WSL prerequisites and commands work; an intentional source error has an actionable diagnostic and the corrected program runs; both apps and shared modules need no compiler patches. | R12, R10 and all required A0 rows; A5 / LOG-005 for the log portion, explicit second-app mapping for the rest. No new native or Wasm application support is promised. | Existing [README](../../README.md) is an entry point, not alpha proof. Retain clean-setup commands/results, supported routes and remaining limits; human usability/demand remains a separate validation question. |
+
+Apply the [outcome-led planning and WIP rules](../../CONTRIBUTING.md). The existing
+task owner/integrator owns each linked outcome's reconciliation; A4 scope gaps
+remain owner-visible questions, not permission to start unscoped implementation.
+Before executing a story, select its smallest useful example as the active batch,
+link exact tests and evidence there, and retain the parent story's unmet examples.
+Do not copy status into a parallel checklist. At this dated checkpoint no story
+is represented as end-to-end qualified; use current task/quality records thereafter.
+
+Cross-cutting requirements apply to every relevant story: accepted semantics,
+independent expectations, ownership/admission, capability and supply-chain safety,
+resource/error behavior, current supported-route evidence and documentation.
+They are not optional stories to remove when behind schedule. R09/R11 and existing
+quality gates retain their exact scope; engineering qualification is not adoption.
+
+Near-term sequence (read with current task/evidence, not as another status ledger):
+
+2026-09-29 research follow-through: the finite [language-learning campaign](../process-018/language-campaign.md)
+has a [prioritized development handoff](../../research/feature-comparison-and-prospects-2026.md#completed-campaign-handoff--2026-09-29).
+It retains this delivery order: current profile/full-line qualification before
+claiming the complete LOG kernel, then host/second-app gates. It does not close
+the wider PROCESS-018 repairs or reopen accepted semantics. Indexed-inout/unit
+execution and current receipts stay prerequisites; native evidence has its own
+producer/consumer requalification. Do not repeat the completed research survey
+as a new prerequisite to every source slice.
+
+1. **Now:** finish the scoped PROCESS-018 follow-through: validate the owner-endorsed
+   LR12/LR17 direction and apply the owner-selected LR14 contract through its
+   governed migration. Decision 0048 now implements the shift slice with
+   [fresh compiler/runtime evidence](../process-018/shift-implementation.md);
+   aggregate/current-input qualification remains separate. Indexed-`inout` and unit-return execution
+   remain explicit source-subset gaps, routed to PROCESS-016/A1 before support
+   claims. The [audit closeout](../process-018/audit-closeout.md) owns these results
+   and the remaining governed repairs; P03/current
+   receipt blockers retain their existing owners and are not waived by this map.
+2. **Next delivery batch:** S1's LOG-003 default-budget/full-line capacity and
+   complete source kernel, with required prerequisite/consumer requalification.
+   Use the first failing accepted case, not a new unrelated feature survey.
+3. **Then:** S2/S3 live I/O and failure behavior; S4 reusable modules/converter
+   after task mapping; S5 integrated developer-alpha qualification. Dependencies
+   control execution; independent fixtures/reviews may overlap within WIP limits.
+
+For each completed batch, report the new runnable behavior (or explicitly no new
+user capability), linked evidence, required exits still open, first failing layer,
+oldest blocker and next batch in existing task evidence. Report acceptance-row and
+end-to-end progress separately; do not infer an overall language percentage.
+
+Real-user checkpoint: at the first runnable S1/S3 CLI candidate, the owner
+coordinates a small consented trial with intended users outside the implementation
+team; repeat the broader developer workflow when S5 is runnable. Prepare neutral
+build/run/change/debug tasks as applicable, expected outcomes, allowed
+help and observation limits first; record completion, errors, help needed and
+explanations of behavior, plus whether the workflow solves a real problem for
+them and what they currently use. Keep unfavorable feedback. Link resulting
+changes or deferrals to these stories in this plan and the existing evidence.
+No recruitment, participant execution, numeric usability target or public release
+is authorized by this planning update. If participants are unavailable, leave
+usability/demand unknown; an internal agent pilot is not a substitute. This does
+not add a human-study gate to the frozen engineering alpha or replace RELEASE-001.
+
+### Developer-alpha delivery methodology — 2026-09-09
+
+The owner authorized consolidating a start-to-finish methodology into the existing
+plan. This section governs scheduling and checkpoint preparation, not new source
+semantics, host grants, release authority or a claim of mainstream feature parity.
+Task cards remain authoritative for scope/status; results.json and existing task
+evidence retain outcomes. No second task tracker or replacement receipts are added.
+
+**Destination:** an experimental developer alpha in which a substantial CLI can
+be written, tested and run in ANVL without changing the compiler or relocating
+application logic into Rust. The frozen log-analysis application below is the
+first required end-to-end witness, not by itself proof of a fully featured language.
+Existing telemetry is the regression witness. A second independent, nontrivial
+CLI using the same accepted facilities must test reuse before alpha qualification;
+its exact workload and expectations are selected and frozen at checkpoint A0.
+A network service is not silently substituted: that would need a host contract.
+
+**A0 scope freeze v1 is recorded below (2026-09-09).** The following describes how to reconcile the existing feature
+inventory into a finite executable acceptance matrix before broad feature batches
+start. Each row records capability, accepted authority, representative source task,
+supported path/target, positive/negative/boundary test, current evidence, dependency,
+and disposition: required, deferred or approval-needed. Identify rows within this
+plan and link tests/results; do not create another inventory of all language ideas.
+Freeze the denominator and acceptance expectations, not an estimated completion date.
+
+Capability-family overview (the numbered A0 matrix below controls the finite scope):
+
+| Capability family | A0 baseline / gap (2026-09-09) | Required alpha witness |
+| --- | --- | --- |
+| Control and computation | Bounded functions, conditionals, while, checked arithmetic and mutation exist; combinations need qualification | Both application workloads use control/data operations end-to-end, with overflow, bounds and termination-limit controls |
+| Data and text | Fixed arrays, basic records and limited text execute; full parser/codec and reusable collection needs remain | JSON decoding/encoding, UTF-8, sorting/grouping and bounded storage meet the frozen LOG contract without host-side algorithms |
+| Reusable abstraction | General source generics/function types remain restricted; exact module/library needs not frozen | Second workload reuses shared ANVL routines without copying application implementations; missing abstractions mapped to existing authority or explicit proposals |
+| Effects, ownership and failures | Existing machinery; Decision 0047 output/admission integration incomplete | Coherent typed outputs, preserved late-failure evidence, malformed inputs and affine/resource controls pass through actual adapters |
+| Practical execution | Reference/SSA and restricted portable paths exist; streaming adapter pending | Document exactly which application/backend pairs work; approved file/stdin/output behavior and partial-I/O/error controls pass |
+| Developer workflow | Existing CLI, diagnostics and tests; alpha workflow unqualified | A clean local setup can build/run/test both workloads using documented commands, with actionable errors and no compiler edits |
+
+For the initial qualification matrix use Windows and local WSL Ubuntu, the
+existing reference/SSA routes, and 32/64-bit logical-target tests where required
+by current contracts. A logical 32-bit test is not a 32-bit physical deployment.
+Keep existing Wasm regression gates; do not promise that all new application
+features already lower to Wasm. A0 must explicitly select supported alpha routes.
+
+#### A0 scope freeze v1 — 2026-09-09
+
+Owner request: "Ok do that" following the bounded A0 planning recommendation.
+Scope is a **bounded CLI developer alpha**, not a fully featured general-purpose
+language. This freeze selects application acceptance, not new language semantics.
+The destination is two useful source applications plus reusable library routines.
+No new tool goal, implementation task completion, commit or release is implied.
+
+Required routes: both application kernels on reference and SSA execution, on
+Windows and WSL Ubuntu; live CLIs on both hosts through the approved interpreter-
+hosted stream contract. Kernel tests cover logical 32/64-bit targets. Native
+machine code and new Wasm application support are excluded; existing portable
+telemetry and consumer regression gates must continue passing. Exact launch
+commands must be recorded as runnable commands in R12 before qualification;
+no currently nonexistent executable or CLI spelling is claimed here.
+
+Baseline codes: **P** = partial implementation/layered evidence, **N** = no complete
+application-level witness yet. A row becomes checked only when its full exit
+condition passes on its required routes with current evidence. All twelve rows
+are required; there are **0/12 fully qualified at freeze, 8 P and 4 N**. This is
+an acceptance count, not an effort estimate or percentage of all language design.
+
+| ID / capability | Baseline evidence and first gap | Frozen exit test (positive; negative/boundary) | Dependency / work home |
+| --- | --- | --- | --- |
+| R01 Control and integers | P: source_while.rs, source_unsigned.rs, log002_batch.rs; combined qualification/inferred-effect defect open | Both kernels use calls, branches, loops, mutation and u32/u64 computation; zero work, nesting, overflow and transition exhaustion behave as specified | A1, LOG-002 / PROCESS-016 |
+| R02 Bounded data | P: source_arrays.rs, source_records_text.rs, log002_remaining.rs; complete combined storage path unqualified | Arrays and non-generic records carry application state through calls/updates; zero/full capacity, out-of-bounds and read-only/affine misuse rejected | R01, A1 |
+| R03 Reusable source modules | P: accepted module/checker machinery; elaborator rejects multi-module shapes | Two separately authored apps import the same ANVL byte/text/number/format modules without source concatenation or copied implementations; unresolved imports, visibility and signature mismatch rejected | R01–02, A4 task mapping before implementation |
+| R04 UTF-8 and byte/text codecs | P: text primitives/storage evidence only; complete codecs absent | Shared routines decode/encode valid UTF-8 and JSON escapes; invalid encodings, surrogates, truncated sequences and exact byte ceilings exercised by both apps | R01–02, A2/A4 |
+| R05 Checked decimal conversion | P: log002_remaining.rs bounded arithmetic witness | Shared parser/formatter handles 0 and maximum u32/u64 as applicable; empty, sign, fraction, exponent, nondigit and overflow rejected without coercion | R01, A2/A4 |
+| R06 Log application | N: frozen LOG-001 oracle is not application code | All existing LOG contract cases agree with independent expectations; duplicates, filtering-after-validation, sorting, empty input and capacity/error precedence pass | R01–05, LOG-003 |
+| R07 CSV converter | N: contract selected below; no implementation | Exact converter contract below passes source-to-execution tests, independent fixtures and chunk-boundary variants; malformed quoting/header/UTF-8/numbers fail | R01–05, A4 task mapping before implementation |
+| R08 Streaming I/O | P: Decision 0046 and contract models; live adapter pending | Both CLIs use selected input and inherited output only; EOF, every relevant split, short reads/writes, flush/error and forbidden-authority controls pass | R06–07, LOG-004 plus explicit second-app scope mapping |
+| R09 Ownership/admission/output | P: nominal tests and consuming-conversion checkpoint; typed envelope/adapters pending | Actual engine outputs preserve exact types and recorded events; stale/target/generic mismatches, stopped runs, shared budget exhaustion and late failures meet Decision 0047 | A1, PROCESS-016 |
+| R10 Diagnostics and recovery | P: compiler diagnostics/contract tests; full app error path absent | Correct source diagnostics and application categories on both apps; no payload echo or false success, no automatic execution replay, valid subsequent independent invocation still succeeds | R06–09, A3/A4 |
+| R11 Resource/performance qualification | N: old slice measurements do not qualify apps | Full profile bounds plus repeated streaming corpus pass unchanged safety gates; retained memory does not grow with total input, measurements versus oracle/reference retained; no required performance gate regresses | R06–10, LOG-005 plus second-app qualification |
+| R12 Developer workflow | N: existing CLI is not a clean alpha workflow witness | From documented prerequisites on both hosts, build/run/test both apps and shared modules without compiler edits; exact commands, expected outputs, supported routes and limitations work; full affected aggregate/receipts current | R01–11, A5 |
+
+Evidence paths above are under `crates/anvl-elaborate/tests/`, except module
+evidence in `experiments/module-system-001/`, and output/batch evidence in
+`experiments/process-016/results.json`. These are starting evidence, not fresh
+test runs or full-row qualification. Core behavior authority is the existing
+specification graph/accepted decisions; R08 specifically uses Decision 0046 and
+R09 Decision 0047. Application rules are this plan, not language grammar changes.
+General module lowering must preserve the accepted resolver/type semantics;
+if it requires a new semantic choice, pause that change for approval, not all work.
+
+**Second workload: bounded two-column CSV-to-JSON Lines converter.** This is an
+explicit small CSV dialect, not a claim of full spreadsheet/RFC compatibility.
+One selected file or stdin; no other file/network/process grants. Header is exactly
+`name,value` (LF or CRLF); empty input and other headers fail. Each subsequent
+physical line has exactly two fields. Fields may be unquoted or double-quoted;
+inside quotes a doubled quote denotes one quote. Commas inside quotes are data.
+No embedded physical newline in a quoted field, spaces outside a closing quote,
+bare quote in an unquoted field, blank record or bare CR. Final newline optional.
+UTF-8 must be valid; reject BOM. `name` is nonempty and at most 256 decoded UTF-8
+bytes. `value`, after CSV unquoting, is `0` or a nonzero decimal digit followed by
+digits, at most u32::MAX; no whitespace trimming or number coercion. Duplicate
+names are retained in input order. Each row emits exactly
+`{"name":<JSON string>,"value":<decimal integer>}` followed by LF, fixed key order.
+Escape quote/backslash and control characters for valid JSON, use short escapes
+for backspace/formfeed/newline/CR/tab, otherwise lowercase `\u00xx` for U+0000–001F;
+other Unicode is emitted as UTF-8, slash is unescaped. Header-only input succeeds
+with no output. Maximum physical line is 64 KiB excluding terminator. Fixed
+ceilings are not tunable upward for this alpha.
+
+Validation order: line byte limit, UTF-8/BOM/framing, CSV structure/field count,
+name validity/size, then integer validity/range. First error stops the converter.
+Earlier complete output rows may remain on later data/I/O failure (unlike the
+log tool's all-input-before-summary contract); a failed write may leave a partial
+line. Diagnostics report physical line and category, not input contents. Reuse
+LOG exit categories 0/2/3/4/5; out-of-range numeric values are data errors (2),
+exceeded line/name resource ceilings are category 5. Streaming failure behavior
+does not permit automatic reruns or duplicate writes of accepted prefixes.
+
+Frozen examples: `name,value\napi,2\n` emits
+`{"name":"api","value":2}\n`; `name,value\n"a,b",0\n` emits
+`{"name":"a,b","value":0}\n`. Require escaped quote and multibyte-name positives;
+wrong header, extra/missing columns, unterminated quotes, `01`, `-1`, `4294967296`,
+invalid UTF-8 and name/line exact-versus-one-over negatives. Split input and output
+at quote pairs, UTF-8 bytes, commas and terminators. Persist literal golden bytes
+before implementation; an independent host oracle may aid tests but never ship
+the application algorithm. App-specific CSV parsing is distinct from JSON parsing;
+shared library identity/source dependencies must demonstrate actual reuse.
+
+**Deferred, not forgotten:** general generics/traits, class inheritance/OOP,
+closures/function values, async/concurrency, growable general-purpose containers,
+general networking/FFI, production native output, self-hosting and broad package
+ecosystem. Records/functions/modules and explicit bounded storage are sufficient
+for this initial target. These exclusions define this alpha only; they do not
+remove existing broader roadmap commitments or redefine "fully featured."
+
+Dependency order: finish A1 output/admission and source gaps; implement log kernel;
+qualify live I/O; implement shared modules and converter (independent fixture work
+may occur earlier); then qualify both apps. Single integrator reconciles evidence;
+independent writers get disjoint ownership, no competing performance workloads.
+R03/R07 and second-app extensions must be mapped into existing tasks before code
+changes; scope/semantic approvals remain explicit. A0 is a completed planning
+checkpoint with known gaps, not additional execution authority. Current task
+scope/status controls progress beyond the original stop point.
+
+Research stop rule: no new broad survey for this freeze. Module implementation
+needs a focused source-to-execution failing case first; only investigate external
+alternatives if existing accepted semantics leave a material unanswered question.
+R11 freezes representative workload and measurement protocol before tuning; there
+is no invented universal speed/RSS threshold. Existing numeric gates remain binding.
+
+| Checkpoint | Work and existing home | Exit / progress evidence |
+| --- | --- | --- |
+| A0: destination and baseline | Reconcile feature rows and freeze the second CLI, commands, routes and expectations here; reuse language-feature inventory and accepted decisions | No required row lacks an observable acceptance condition; baseline gaps, approvals and dependencies recorded; semantic additions approved before implementation |
+| A1: finish current prerequisites | PROCESS-016 / LOG-002: approved output envelope, executable admission and current consumer gaps, parser source requirements | Existing task acceptance and current qualification pass; no toy/prototype result substituted for actual source/runtime tests |
+| A2: first application kernel | LOG-003: ANVL parsing, filtering, aggregation and rendering with frozen oracle comparisons | Full corpus and malformed/overflow/capacity cases pass; application logic is ANVL, not the oracle or host |
+| A3: usable CLI | LOG-004: already-approved streaming contract implemented and qualified | Selected file/stdin, partial reads/writes, errors, deterministic reports and bounded buffers work end-to-end |
+| A4: generalize through reuse | Run the A0 second-workload tests; group genuine missing capabilities into dependency-ordered batches | Second CLI works using shared ANVL library code; each new batch is mapped to an existing task or an approved task extension before edits |
+| A5: alpha qualification | LOG-005 qualifies its application; alpha additionally requires the frozen A0 matrix and second workload | All required rows have current passing evidence, clean setup succeeds, docs match behavior, no unresolved acceptance blocker; explicit limitations and reproducible measurements retained |
+
+A0 preparation and independent fixture/review work may overlap A1; dependent
+implementation does not skip gates. One writer owns each shared code area, one
+integrator owns reconciliation. The original PROCESS-016/LOG-002 stop boundary
+governed that prerequisite package. LOG-003 is now active under its own task;
+LOG-004/005 remain planned. This methodology itself grants no wider execution
+scope and does not create a new tool goal.
+
+#### Batch execution loop
+
+1. Name the capability/application behavior unlocked, dependencies, consumers,
+   responsible writer and exit tests before coding. Reuse existing machinery.
+2. Write positive, negative and boundary tests; run and retain genuine failures.
+   A missing API compilation failure alone does not demonstrate behavioral TDD.
+3. Implement the smallest accepted solution, iterate on failures, and run focused
+   checks. Do not weaken expectations, conceal host work or expand semantics to pass.
+4. At a coherent integration checkpoint, run affected suites across required
+   routes/platforms. Freeze performance workloads and thresholds before tuning;
+   retain baseline, runtime, allocation/resource metrics and measurement limits.
+5. Run full aggregate, required performance gates and receipt reconciliation
+   after the final relevant changes at the qualification boundary. A security or
+   correctness regression blocks advancement; do not defer it as an optimization.
+6. Record newly usable behavior, required rows passed/remaining/blocked, first
+   failing layer, actual validation durations and next critical-path batch in
+   existing results/task evidence. Changed inputs reopen affected qualification.
+
+Apply CONTRIBUTING.md's existing TDD, freshness and closure requirements; this
+cadence schedules checks rather than waiving them. Test counts and milestone-card
+percentages are not usable-language percentages. Report acceptance rows separately
+from end-to-end application progress; do not infer elapsed-time estimates from them.
+
+#### Test-layer application — 2026-09-25
+
+Apply the compiler testing strategy in [CONTRIBUTING](../../CONTRIBUTING.md).
+This maps existing A0 rows to evidence and the next checkpoints; it does not
+change their frozen exits, approve new semantics or claim new test executions.
+
+| Scope / observable contract | Existing test or expectation home | Layer, gap and responsible checkpoint |
+| --- | --- | --- |
+| R01/R02/R05: decimal values, overflow and byte-index boundaries | [Kernel source tests](../../crates/anvl-elaborate/tests/log003_kernel.rs) and [indexed-read results](index-read-results.md) | Focused/source integration; retain literal anchors and reference/SSA, logical W32/W64 comparisons. LOG-003 must close supported/default-budget and full-line capacity; diagnostic-limit success is not that evidence. |
+| R04/R06: full JSON validation before filtering, aggregation and exact rendering | [Frozen oracle expectations](test_oracle.py), [application source](../../examples/log-analysis/kernel.anvl) and LOG-001 contract above | LOG-003 owns source-to-admitted-execution replay of the complete corpus, malformed/limit cases and interacting parsing/filtering/grouping behavior on Windows/Ubuntu. Python remains an oracle, not the delivered program. |
+| R08/R10: partial I/O, error precedence, no summary on failed input and no duplicate writes | [Contract fixtures](test_contract.py) and Decision 0046 | Model coverage is preparation. LOG-004 must exercise the actual public adapter, including chunk splits, authority rejection and stopped effects; exact commands and current evidence are recorded when implemented. |
+| R09: typed admission/output and preserved late-failure observations | [CLI regressions](../../crates/anvl-elaborate/tests/cli.rs) and [A1 requalification plan](../process-016/plan.md) | PROCESS-016/LOG-002 own current consumer requalification: actual admitted routes, stale/type/target mismatches and shared-budget exhaustion. Legacy raw execution or a model cannot establish this boundary. |
+| R03/R07: genuine shared-module reuse in a second application | Frozen CSV literals and acceptance rows above | A4 must map task ownership before implementation; source and CLI witnesses stay pending, with no copied implementation or new backend promise. |
+| R11/R12: usable applications within supported limits and reproducible workflow | Existing alpha exits, measurement obligations below and telemetry regression | LOG-005 owns log qualification; A5 owns both-workload alpha closure on Windows/Ubuntu. Record actual build/run/test commands, costs and failures. Existing portable regressions remain required; new native/Wasm application support remains excluded. |
+
+For each next slice, expand only the affected row into the contribution test-map
+fields, including exact commands, independently derived answers and a plausible
+fault control. Use bounded valid-program/interaction generation where it can find
+missing cases; separately exercise malformed inputs and exhaustion. Retain seeds
+and reduced failures. Requalify affected A1 and P03 inputs before claiming full
+integration. Existing task/evidence records own results; this table is a routing
+map, not a second completion counter or a claim that planned campaigns ran.
+
+#### Research, scope and completion controls
+
+Migration follow-through (2026-09-25): apply the migration-specific review in
+[CONTRIBUTING](../../CONTRIBUTING.md), informed by the
+[case comparison](../process-018/migration-lessons.md), at the next affected
+LOG-003/004/005 checkpoint. Reuse the frozen corpus and R01-R12 map above: record
+every required consumer/failure path, then replay it through actual ANVL source
+and the approved byte adapter. Include affected numeric/evaluation boundaries,
+ordinary resource ceilings, partial I/O and exact failure/output ordering in
+representative debug and release runs. A dependency replacement must retain its
+required semantics; no stub, skipped case or hidden host parsing may close a row.
+Record gaps in existing task evidence and requalify current A1/P03 prerequisites.
+This adds review expectations, not new corpus results, API scope or frozen exits.
+
+Research only a concrete unresolved decision: record the question, existing
+evidence, alternatives, discriminating experiment and stopping condition. Stop
+when evidence selects a sufficient solution or exposes an owner decision; broaden
+only if the evidence cannot distinguish the options. No mandatory broad survey
+before implementing established accepted behavior. Compare alternative code only
+where it could materially change correctness, complexity, memory, speed or usability.
+
+New ideas enter the existing prospective-feature backlog unless they unblock a
+required row or fix a correctness/security problem. Re-baselining requires a
+recorded reason and, for semantic/scope changes, owner approval; preserve original
+failures and expectations. Do not label a required failing feature "deferred" to close.
+
+Production native backend expansion, self-hosting, additional runtime families,
+general networking/FFI and mainstream feature parity are not prerequisites for
+the first CLI delivery. Their existing roadmap obligations remain; no permanent
+exclusion or automatic approval is implied. A0 must settle which abstractions are
+needed for alpha instead of promising every feature from every comparator.
+
+Alpha completion requires all frozen required rows and both workloads to pass
+on declared supported routes, current safety/resource/consumer gates, documented
+installation and limitations, and reproducible evidence. LOG-005 completion alone
+does not satisfy this broader definition. External review remains required by
+RELEASE-001 before public release; an internal experimental alpha is not a
+certification, public release approval or an AI-productivity superiority claim.
+
+A source-written streaming JSON-lines log analyzer: files or stdin, validation,
+level/service filtering, per-service summary, human/JSON output, actionable errors
+and bounded resource use. Parsing, filtering, grouping and report formatting belong
+in ANVL. Host Rust may only provide approved byte I/O and containment. Python may
+provide an independent oracle, never the delivered application implementation.
+
+The owner approved application-first priority. M3 remains the accepted native
+sequence; [native plan](../native-backend-001/proposal.md) is not rewritten. Its
+M3-001 contract stage follows the application delivery unless a narrow prerequisite
+is explicitly reconciled. Existing reference/SSA/portable facilities are reused;
+native output is not a completion prerequisite or an assumed capability.
+
+| Slice | Deliverable | Current state |
+| --- | --- | --- |
+| LOG-001 | Reviewed contract, frozen corpus/oracle expectations, gaps and approvals | Complete at its contract-preparation checkpoint: 23 oracle + 14 contract tests passed on Windows/Ubuntu and the Windows integration gate passed. These are not fresh full-application results. |
+| LOG-002 | Source control/data capabilities needed by the application | Bounded A1 capability checkpoint passed on 2026-09-12; later LOG-003/runtime changes reopened current input-bound qualification. Task remains in progress for requalification, not because the original implementation was undone. |
+| LOG-003 | ANVL parser, filter and aggregation working on supplied bytes | In progress: bounded decimal parsing and indexed-read optimization have scoped evidence; default-budget/full-line capacity, the complete application corpus and integration qualification remain open. |
+| LOG-004 | Approved streaming host adapter and usable CLI | Planned; Decision 0046 approved, implementation/qualification pending |
+| LOG-005 | Windows/Ubuntu application qualification, measurements and handoff | Planned |
+
+## Application contract: LOG-001 acceptance baseline, 2026-09-06
+
+2026-09-29 research handoff: [B2's data review](../process-018/representation-contract-screening.md#b2-review-disposition-and-prioritized-development-handoff)
+retains this contract. Before default/full-line claims, LOG-003 must distinguish
+cumulative reference work from SSA live-value limits and qualify each profile;
+the same numeric ceiling is not comparable resource evidence. The current
+20-digit/64 KiB default-budget comparison stopped, while diagnostic correctness
+passed. Next decoder tests include malformed/split UTF-8, escaped duplicate keys,
+decoded byte caps and retained-key ownership through buffer reuse. Keep integer
+totals and library-first decoding; no implicit normalization, decimal primitive,
+changed defaults or host shortcut is approved. LOG-005 owns full-app costs.
+
+Choose JSON Lines rather than inventing a log format. Sources accessed 2026-09-06:
+[JSON Lines](https://jsonlines.org/) defines UTF-8 line framing;
+[RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) supplies JSON syntax and
+interoperability guidance. The following are application restrictions, not rules
+imposed by JSON or changes to ANVL source semantics.
+
+- One JSON object per physical line. LF and CRLF accepted, final newline optional;
+  empty input yields an empty summary. Blank lines, BOM and invalid UTF-8 are errors.
+- Required fields: `service` nonempty string, `level` one of `debug`, `info`, `warn`,
+  `error`, and `duration_ms` an integer-token value from 0 through 4294967295.
+  Reject bool, fraction, exponent and null for duration rather than coercing them.
+- Object key order is irrelevant; duplicate keys at any nesting level are errors.
+  Unknown fields are syntactically validated and ignored. Strings handle JSON
+  escapes and valid surrogate pairs; reject unpaired surrogates. No Unicode
+  normalization or case folding; grouping uses decoded scalar sequences.
+- Optional exact service filter and minimum-level filter; validate the complete
+  record before filtering it. No regex or query-language subsystem in this slice.
+- Per matching service: count, duration sum and maximum; checked unsigned 64-bit
+  totals. Report services in deterministic UTF-8 byte order. No floating average
+  or percentile requirements; those would need an explicit later numerical contract.
+- Default JSON summary: `{"groups":[{"service":"api","count":2,"duration_sum_ms":12,"duration_max_ms":7}]}`.
+  Fixed output key order as shown, UTF-8 and a final LF. Human table is a second
+  rendering of the same results, not a separate aggregation implementation.
+- Fail on the first invalid record with line number and stable application error
+  category on stderr; no log payload echo. No summary is emitted before the input
+  succeeds. Output write failure may leave a partial report and must return failure.
+- Application exit categories: success 0, data error 2, invocation error 3,
+  I/O error 4, resource/overflow failure 5. These are not compiler diagnostic codes.
+- Configurable ceilings: 64 KiB per physical line excluding terminator,
+  nesting depth 32, 4096 distinct matching services and 256 UTF-8 bytes per decoded
+  service name. Bounds must be checked before allocation/retention. These are
+  conservative initial parameters, not measured optimal numbers. LOG-001 fixes
+  exact counting, validation precedence and host upper bounds before promotion.
+- One named file or inherited stdin, stdout and stderr. No directory traversal API,
+  output-file overwrite, network, process launch, environment access or plugin loading.
+  An explicitly selected input is a host grant, not authority inferred from source.
+
+The refinements and executable fixtures below freeze CLI spelling, rendering and
+application resource counting. Decision 0046 owns the logical host signatures.
+Do not silently weaken JSON support to fit the compiler. Changes to this baseline
+must update expectations and reasoning; it is not an immutable public CLI promise.
+
+### Acceptance baseline refinements, 2026-09-06
+
+[test_oracle.py](test_oracle.py) contains hand-written acceptance expectations;
+[oracle.py](oracle.py) is a separate stdlib-based reference, not ANVL application
+code. It retains complete fixture input and cannot support streaming-memory claims.
+The executable baseline now fixes these previously ambiguous details:
+
+- Duration tokens are `0` or a nonzero decimal digit followed by decimal digits,
+  at most 4294967295. In particular `-0` is rejected as an application restriction.
+- CR is allowed only immediately before a framing LF; a final bare CR is an error.
+- Root container depth is one. A lexical quote/escape-aware depth scan precedes
+  JSON parsing. Resource exhaustion can therefore precede a JSON syntax diagnostic.
+- Validation order per line is byte limit, UTF-8/BOM, framing, depth scan,
+  JSON syntax/duplicate keys, Unicode scalar validity, required fields/service-byte
+  limit, filters, group capacity, and checked counters. First failing physical line
+  wins. No normalization means canonically equivalent service names remain distinct.
+- Test/CLI-configurable resource ceilings may be lowered, never raised above the
+  proposed defaults without a new profile qualification. The oracle's smaller
+  counter maximum is a test seam only, not a production numeric semantic.
+- Human output is an ASCII TSV with header
+  `service\tcount\tduration_sum_ms\tduration_max_ms`. Service names use JSON string
+  escaping (including non-ASCII) to prevent terminal controls or extra table cells.
+  JSON output remains UTF-8 with fixed keys and compact separators.
+
+Command for this independent baseline:
+`python -B experiments/log-cli-001/test_oracle.py`.
+The initial missing-oracle failure, numeric/string confusion regression, and
+resource-ceiling red/green cycle are recorded in results. The full JSON escape
+corpus and CLI/host contract-model fixtures now pass; actual ANVL adapter replay
+and profile qualification remain LOG-004/005 work.
+
+## Capability gap and reuse map
+
+Use [F-IDs](../../research/language-feature-inventory-2026.md) and the
+[comparison register](../../research/feature-comparison-and-prospects-2026.md).
+
+| Need | Existing home | Gap / next action |
+| --- | --- | --- |
+| F02 loops/mutation | Core grammar, runtime Loop/While operations, source elaborator | Source while now lowers through existing reference/SSA operations; general loop/break/continue remain outside this implementation slice. |
+| F03/F04/F15/F18 records, arrays, generics, modules | Existing checker, semantic graph and SSA | Audit exact executable combinations; avoid a second checker or hand-built IR masquerading as source support. |
+| F05/F06 bytes/text and useful integer widths | Core types and runtime Text/Array values | Scalar CLI currently takes u8/bool only; audit source signatures, indexing, decoding and formatting. |
+| F23/F24 failure/effects | Existing effects/resource contracts and host transcript | Existing source elaborator rejects effects other than panic; no general application I/O admission assumed. |
+| F30/F33 streaming host | Current runtime HostCall and portable host boundaries | Decision 0046 approves the bounded API/profile and partial-I/O/error policy; implementing and qualifying the live adapter remain LOG-004/005 work. A HostCall enum is not a usable filesystem interface. |
+| F32/F34 usable build/debug/repair | Existing CLI and verified-change tests | Use this application as held-out workload; do not repeat prior usability trials or claim AI advantage from test success. |
+
+## Research and experiment sequence
+
+Use demand to choose tasks, not to add all comparator mechanisms. First compare
+JSONL with delimited text: JSONL reuses a documented interchange format and handles
+escaped data, at higher parsing cost; delimited text is smaller but would narrow
+interoperability. JSONL is the selected acceptance format. Next compare bounded fixed-capacity
+storage against dynamic storage, incremental parsing against bounded line buffering,
+and current execution adapters against the smallest approved host extension.
+Keep rejected options and reopen triggers. Do not add traits, async, macros, GC,
+a package manager or a new parser generator merely because comparators have them.
+
+Core completion can reuse accepted meaning. Any new source operation, diagnostic
+authority, profile, public schema/ABI or host grant must have an exact proposal and
+owner approval before implementation. The application goal itself does not approve
+those decisions. Pure source capability work can proceed independently where safe.
+
+## Acceptance and measurement obligations
+
+Fixtures cover empty input, multiple services, filters, reordered/unknown fields,
+all escape classes, invalid encodings/JSON/required fields, duplicate keys,
+overflow, each exact limit and one-past, short reads, read failure and broken output.
+Keep hand-calculated cases separate from generated oracle cases. Mutations must
+demonstrate that validators detect plausible wrong behavior.
+
+Large-input qualification generates input outside the application and increases
+record count at fixed line/group limits. Measure peak application/host memory and
+time separately; prove memory does not grow with retained input history. No invented
+threshold or claim of constant total process memory. Freeze budgets before final
+measurements and report startup/runtime/compiler costs separately.
+
+Every behavioral change has a recorded red test, smallest approved implementation,
+green run and regression controls. Record commands, environment, exit codes, source
+and artifact hashes, limitations and log paths in results/evidence. Preserve failed
+attempts. Update task states only when lifecycle evidence supports them; no percent
+complete derived from task count. Full repository integration is a closure gate.
+
+## Historical implementation checkpoints
+
+The entries below preserve the sequence of discoveries and then-current next
+steps. Use the opening status and task table for current work; old "pending" or
+"not complete" statements are not a second backlog.
+
+### Historical LOG-002 implementation checkpoint
+
+The source checker now owns a separate name environment for every block. Local
+declarations cannot escape into siblings/enclosing scopes; outer mutation remains
+valid. Missing local reads use existing N2001. Invalid match patterns stop their
+dependent guard/body checks, avoiding secondary missing-binding diagnostics; the
+existing invalid-pattern regression exposed and verified this adjustment.
+
+Checked scalar facts now carry u32/u64 and target-specific usize values. The
+elaborator reuses existing unsigned runtime arithmetic, calls, copyback and SSA
+operations. Tests cover maximum values, overflow, mutation, loops and target widths;
+32-bit oversized usize source literals now fail with existing T3002. No implicit
+numeric conversion or new public schema was added. CLI entry arguments remain
+u8/bool; tests exercise wider values in source programs, not a host-side calculator.
+
+Fixed-array literals and one index suffix now lower through existing Array/Index
+operations. A real source loop sums array values using a runtime usize index;
+complete reference/SSA observations agree at 32/64-bit targets, including bounds
+failure. No custom array runtime or backend was introduced. Array writes, aggregate
+parameters/records, text operations, chained projections and general loop control
+still need their own slices and evidence. The executable frontier controls in
+source_unsigned.rs must become positive execution witnesses as those slices land.
+
+The three fail-first cycles and regression failures are retained in results.json.
+The scoped Windows checker/elaborator suite passes 142 tests and linting; platform
+replay is recorded separately. The LOG-001 full gate is historical for this
+checkpoint, not validation of these later compiler changes. LOG-002 is not complete.
+
+### Source-loop prerequisite result, 2026-09-06
+
+After owner approval, a bounded capability prerequisite reused the existing
+`SemanticOp::While`, reference continuations and SSA loop-carried bindings.
+No new loop semantics, dependency or execution engine was introduced. Blocks
+without a tail now produce the existing Unit value, preserving their statements.
+The new [source tests](../../crates/anvl-elaborate/tests/source_while.rs) compare
+complete reference/SSA observations at both target pointer widths: zero/one/many
+iterations, empty bodies, nested loops and reinitialized locals, and overflow.
+Six tests pass on Windows and Ubuntu; all 26 Windows elaborator/CLI tests pass.
+The original CLI probe now returns 3 and the scalar smoke still returns 42.
+
+The initial red run also exposed a diagnostic gap: a loop-local name referenced
+after the loop is not rejected by the source checker, but is rejected by SSA
+admission (`Signature`). A separate regression retains whole-pipeline fail-closed
+coverage without claiming an early diagnostic. Fix and test lexical-scope checking
+before LOG-002 completion; do not broaden source execution around this rejection.
+This previously discovered scope gap is now closed by the LOG-002 checkpoint above.
+This work is prerequisite preparation permitted by the independent pure-source
+capability lane above, not completion or formal activation of LOG-002. Its LOG-001
+dependency remains intact. CLI/host contract fixtures were the next checkpoint
+and are now implemented as the model described below.
+No whole-repository gate or Wasm/native loop qualification is claimed here.
+
+[Decision 0046](../../spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md)
+accepts the bounded live-stream profile, alternatives, partial-I/O semantics and
+authority limits in the unchanged [proposal](decision-0046.md). The
+[owner approval](owner-approval-0046.json) also records eventual ANVL implementation
+with a replaceable Rust bootstrap. Port the adapter/runtime incrementally when
+ANVL supports their needs; no host-side log-processing shortcut is permitted.
+The oracle suite has 23 passing methods on Windows and Ubuntu, including all JSON
+escape classes, first-error precedence and independent count-overflow checks.
+Host behavior below now has executable model fixtures, not ANVL adapter evidence.
+
+### CLI and host acceptance targets
+
+Invocation: `anvl-log [OPTIONS] -- INPUT`; `INPUT` is a single file path
+or `-` for stdin. The mandatory `--` cleanly separates paths from options.
+Options are `--format json|table`, `--service NAME`, `--min-level LEVEL`,
+`--max-line-bytes N`, `--max-depth N`, `--max-groups N`, and `--max-service-bytes N`.
+Each takes one value; duplicates, unknown options, missing values, invalid UTF-8
+arguments, empty service filter, invalid level/format or out-of-range integer
+ceilings are invocation errors (exit 3) before opening input. Defaults are JSON,
+all services, debug minimum and the profile ceilings. No successful invocation
+without the required input, no implicit environment configuration.
+Numeric options use positive ASCII decimal digits (leading zeroes allowed), not
+signs, spaces, non-ASCII digits or fractional notation. Embedded NUL is rejected
+in all arguments. An option value may itself be `--`; only `--` in option position
+ends option parsing. These are application invocation rules, not language syntax.
+
+Stable error rendering is `anvl-log: CATEGORY line=N\n` on stderr; N=0 for
+invocation and pre-input I/O failures. It never includes source input or path text.
+Data categories are encoding, framing, json, unicode and record (exit 2);
+line_limit, depth_limit, service_limit, group_limit and overflow use exit 5.
+Input/output I/O failure uses category io (exit 4); invocation uses invocation.
+If stderr itself fails, retain the failure exit code without recursive reporting.
+
+| Fixture | Expected observable behavior |
+| --- | --- |
+| Two Data chunks splitting a UTF-8 scalar, then End | Same summary as the unsplit bytes; decoding is not independently applied to each chunk. |
+| Data shorter than requested, then more Data | Continue reading; no premature EOF or dropped bytes. |
+| Valid prefix, then input Failed | Exit 4 and no summary; already consumed bytes cannot become a success result. |
+| Write accepts 2 bytes of a 5-byte suffix, then 3 | Exactly the original five bytes, once; no duplication of the accepted prefix. |
+| Write fails after an accepted prefix | Exit 4; prefix may remain, no automatic whole-report retry. |
+| Empty successful Data or over-count write | Host contract violation, not successful processing or ordinary EOF. |
+| Missing input grant or forged binding | Reject before reading or writing. |
+| Blocked input/output at deadline | Runner terminates/reaps; never reports application success. |
+| Unknown/duplicate option or missing --/INPUT | Invocation error before opening input. |
+
+The [executable contract fixtures](test_contract.py) now exercise these expectations
+against [a bounded model](contract_model.py). Its callbacks use byte prefixes,
+not production padded 4096-byte records. Admission booleans represent the result
+of trusted checks; they do not verify any binding identity. Tests cover 14 methods,
+including every split point in a UTF-8 record, short writes, stopped effects after
+failure, exact error rendering, option errors, and actual disposable pipe children
+that the fixture runner terminates and reaps on timeout. The timeout cleanup uses
+the standard [Python subprocess API](https://docs.python.org/3/library/subprocess.html#subprocess.Popen.wait),
+reviewed 2026-09-06; a wait timeout alone does not terminate the child.
+
+This is an executable acceptance baseline, not a substitute Python application.
+The read model retains bounded complete fixture input; its 256-event and 65536-byte
+report caps are harness-only bounds, not new ANVL profile ceilings. No production
+binding authentication, padded-record validation, stderr failure delivery,
+streaming retention or ANVL memory/work/deadline enforcement is established here.
+Those must be tested against the actual adapter during LOG-004/005. The fixture
+process deadline is not a chosen production deadline or an OS certification.
+
+LOG-001 review: requirements, deterministic hand-calculated oracle expectations,
+boundary controls, gap map and Decision 0046 approval route are recorded. The
+four executable fixture/oracle files are frozen by SHA-256 in results.json.
+The full Windows repository integration gate passed after the reference repairs
+below; final status-only edits receive schema/development/design checks. No independent human
+review is claimed. LOG-002 next starts with the discovered loop-local scope gap.
+
+Integration found the live arithmetic oracle still bound to Decision 0045's graph.
+The scope now includes a narrow oracle-envelope migration: new `-0046` corpus and
+expected files, with original and `-0045` receipts preserved. `oracle-check.ps1`
+selects the current envelope and still checks unchanged arithmetic/rule authority
+and stale-graph rejection (four cases, ten checks pass). This adds no new arithmetic
+meaning and does not re-score historical experiments. The first integration
+failure is retained in results rather than hidden by changing a frozen receipt.
+Later integration stages also exposed stale graph references in the two current
+conformance manifests and the live M1 reconciliation envelope. Their current graph
+references were advanced to 0046 without changing cases, claims, dispositions or
+the dated post-closure assessment. Coverage remains 158/311, not an increased claim.
+An intervening gate attempt rejected a documentation snapshot made stale by
+concurrent progress edits; this failure is retained too. The successful gate ran
+with its inputs held unchanged. All gate logs and final hashes are in results.json.
+
+The initial smoke/loop baseline and its subsequent green run are retained.
+The application corpus and oracle are frozen for implementation comparison;
+new source/profile questions must still follow the explicit decision route.
+No runtime/stdlib redesign is inferred from this plan. Current progress and pending
+results live in [results.json](results.json), not in chat alone.
+
+LOG-002 aggregate slice: fixed Copy arrays now cross function parameters/returns
+and whole-value local/inout writes using existing operations. The fail-first test
+also exposed SSA treating a statically safe index as effectful. Decision 0026 V08
+already permits this pure case: verification now reconstructs the narrow proof
+from an SSA usize constant and the fixed array type, including matching element
+result type. It does not trust source effect claims, change the serialized operation,
+remove runtime bounds checks, or claim general range analysis. A tampered SSA index
+is rejected; dynamic and out-of-range source indices still require panic.
+This replaces the obsolete unsupported-array-signature control with execution
+witnesses, not a weaker error expectation. Tests compare full reference/SSA
+observations on both target widths, and read parameters remain immutable.
+
+Next is indexed assignment: the existing checked assignment-target API records
+only unprojected roots, and runtime operations currently provide reads and whole
+local writes, not indexed updates. Resolve checked projection facts, evaluation
+order, failure atomicity and encoding before implementation; do not silently
+invent a public operation. Record/text lowering and full integration remain open.
+
+Indexed-write investigation found and fixed a source-checker omission: assignment
+indices did not contribute their bounds panic effect. Read and write places now
+share the existing exact-constant proof/effect rule. The actual runtime execution
+test remains red and explicitly ignored pending approval of the
+[narrow runtime extension](indexed-write-proposal.md). Automatic safety review
+rejected that operation edit as outside current scope; it was not applied.
+205 checker/elaborator/SSA tests pass on each OS with one pending test, not a
+claim that indexed writes execute. LOG-002 remains in progress.
+
+Subsequent owner approval is recorded in `indexed-write-approval.json`. The
+single-index Copy-array write now executes in reference and SSA paths; the test
+is no longer ignored. See [the implementation checkpoint](indexed-write-results.md)
+for the implemented behavior and remaining qualification. Historical rejection/red
+records above are retained, not current blockers. LOG-002 is still incomplete.
+
+The requested adversarial tests and release measurement matrix are complete in
+[index qualification](index-qualification.md). No runtime behavior was changed.
+Measurements justify a subsequent storage/copy optimization experiment; do not
+mistake one checked SSA operation for constant-time buffer execution.
+
+The owner-requested [storage optimization](index-storage-results.md) now passes
+the frozen observation matrix and allocation gate. Shared immutable values and
+cached logical accounting remove repeated work without widening language semantics.
+Remaining owned-operation/copyback copies and LOG-002 feature work are not closed.
+
+The owner-requested [compact-byte follow-up](index-compact-results.md) meets the
+next allocation targets on both OSs. Borrowed reads/shared entry-inout commits
+alone missed the target; compact immutable byte arrays reached 2.50/2.56 MiB.
+General arrays and call boundaries retain copying; records/text and application
+qualification remain next, not additional speculative storage redesign.
+
+The [first records/text slice](records-text-results.md) now connects private Copy
+record construction/projection and affine text literals/locals/moves. Tests exposed
+and fixed repeated-call effect facts and shorthand ownership checking. Public record
+exports stay closed until interface shapes are complete. Nominal input/verifier
+shape validation is the next prerequisite before widening record boundaries;
+remaining field mutation, text operations and application qualification stay open.

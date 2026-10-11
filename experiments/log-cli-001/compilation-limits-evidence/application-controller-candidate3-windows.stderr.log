@@ -1,0 +1,5 @@
+
+thread 'short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report' (92092) panicked at crates\anvl-elaborate\tests\log_application.rs:116:13:
+W32/Ssa: invalid=None, limit=Some(ValueElements), events=2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,4 +1,6 @@
 #![forbid(unsafe_code)]
+// Returning late-failure evidence must not require allocating an error box.
+#![allow(clippy::result_large_err)]
 
 //! Compiler-private M1C-003 verified-change kernel.
 
@@ -461,6 +463,9 @@ impl ValidationReceipt {
             [] => None,
             bytes => Some(parse_artifact(bytes)?),
         };
+        if fields[7].len() > MAX_CONTEXT_BYTES {
+            return Err(ChangeError::InvalidRecord);
+        }
         let context: Box<[u8]> = fields[7].into();
         let context_bytes =
             usize::try_from(parse_u64(fields[8])?).map_err(|_| ChangeError::InvalidRecord)?;
@@ -645,8 +650,16 @@ impl ApplicationReceipt {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Debug, PartialEq)]
+#[allow(clippy::large_enum_variant)] // Preserve the existing observation on allocation failure.
 pub enum ChangeError {
+    PostExecution {
+        observation: anvl_runtime::SemanticObservation,
+        reason: anvl_runtime::OutputValidationError,
+    },
+    Admission(anvl_semantic::AdmissionError),
+    ExecutableAdmission(anvl_ssa::LoweringError),
+    ExecutionInput(anvl_runtime::TypedInputError),
     InvalidName,
     SourceTooLarge,
     StageMismatch,
@@ -662,11 +675,41 @@ pub enum ChangeError {
 
 impl fmt::Display for ChangeError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "{self:?}")
+        match self {
+            Self::PostExecution { reason, .. } => write!(
+                formatter,
+                "post-execution output validation failed: {reason:?}"
+            ),
+            _ => write!(formatter, "{self:?}"),
+        }
     }
 }
 
 impl Error for ChangeError {}
+
+/// Explicit admission entry point; legacy callers are migrated separately.
+#[allow(clippy::too_many_arguments)]
+pub fn propose_with_admission<'capability>(
+    task: &ChangeTask,
+    mode: ChangeMode,
+    workspace_version: u64,
+    base: &[u8],
+    candidate: &[u8],
+    proposer: &str,
+    declared_capabilities: impl IntoIterator<Item = &'capability str>,
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<Proposal, ChangeError> {
+    propose_using(
+        task,
+        mode,
+        workspace_version,
+        base,
+        candidate,
+        proposer,
+        declared_capabilities,
+        |bytes| compile_source_admitted(bytes, budget),
+    )
+}
 
 pub fn propose<'capability>(
     task: &ChangeTask,
@@ -677,11 +720,34 @@ pub fn propose<'capability>(
     proposer: &str,
     declared_capabilities: impl IntoIterator<Item = &'capability str>,
 ) -> Result<Proposal, ChangeError> {
+    propose_using(
+        task,
+        mode,
+        workspace_version,
+        base,
+        candidate,
+        proposer,
+        declared_capabilities,
+        compile_source,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn propose_using<'capability>(
+    task: &ChangeTask,
+    mode: ChangeMode,
+    workspace_version: u64,
+    base: &[u8],
+    candidate: &[u8],
+    proposer: &str,
+    declared_capabilities: impl IntoIterator<Item = &'capability str>,
+    compile: impl FnOnce(&[u8]) -> Result<CompiledSource, ChangeError>,
+) -> Result<Proposal, ChangeError> {
     validate_name(proposer)?;
     check_source_size(base)?;
     check_source_size(candidate)?;
     let capabilities = normalized_names(declared_capabilities)?;
-    let compiled = compile_source(candidate).ok();
+    let compiled = source_or_rejection(compile(candidate))?;
     let declared_effects: Box<[Box<str>]> = compiled.as_ref().map_or_else(
         || Vec::new().into_boxed_slice(),
         |compiled| compiled.effects.clone(),
@@ -726,12 +792,68 @@ pub fn propose<'capability>(
     })
 }
 
+pub fn validate_with_admission(
+    task: &ChangeTask,
+    current_workspace_version: u64,
+    base: &[u8],
+    proposal: &Proposal,
+    budget: u64,
+    admission: &mut anvl_semantic::AdmissionBudget,
+) -> Result<ValidationReceipt, ChangeError> {
+    validate_using(
+        task,
+        current_workspace_version,
+        base,
+        proposal,
+        budget,
+        &mut |bytes| compile_source_admitted(bytes, admission),
+    )
+}
+
+pub fn replay_with_admission(
+    task: &ChangeTask,
+    base: &[u8],
+    proposal: &Proposal,
+    validation: &ValidationReceipt,
+    approval: &ApprovalGrant,
+    application: &ApplicationReceipt,
+    admission: &mut anvl_semantic::AdmissionBudget,
+) -> Result<u8, ChangeError> {
+    replay_using(
+        task,
+        base,
+        proposal,
+        validation,
+        approval,
+        application,
+        &mut |bytes| compile_source_admitted(bytes, admission),
+    )
+}
+
 pub fn validate(
     task: &ChangeTask,
     current_workspace_version: u64,
     base: &[u8],
     proposal: &Proposal,
     budget: u64,
+) -> Result<ValidationReceipt, ChangeError> {
+    validate_using(
+        task,
+        current_workspace_version,
+        base,
+        proposal,
+        budget,
+        &mut compile_source,
+    )
+}
+
+fn validate_using(
+    task: &ChangeTask,
+    current_workspace_version: u64,
+    base: &[u8],
+    proposal: &Proposal,
+    budget: u64,
+    compile: &mut impl FnMut(&[u8]) -> Result<CompiledSource, ChangeError>,
 ) -> Result<ValidationReceipt, ChangeError> {
     if budget > proposal.validation_budget_limit {
         return Ok(validation_receipt(
@@ -821,14 +943,14 @@ pub fn validate(
             budget,
         ));
     }
-    let base_result = compile_source(base);
+    let base_result = source_or_rejection(compile(base))?;
     let base_has_hole = source_has_typed_hole(base);
     let class_valid = match task.class {
-        ChangeClass::DiagnosticRepair => base_result.is_err() && !base_has_hole,
+        ChangeClass::DiagnosticRepair => base_result.is_none() && !base_has_hole,
         ChangeClass::SemanticsPreservingRefactor => base_result
             .as_ref()
-            .is_ok_and(|compiled| compiled.value == task.expected_value),
-        ChangeClass::TypedHole => base_result.is_err() && base_has_hole,
+            .is_some_and(|compiled| compiled.value == task.expected_value),
+        ChangeClass::TypedHole => base_result.is_none() && base_has_hole,
     };
     if !class_valid {
         return Ok(validation_receipt(
@@ -843,7 +965,7 @@ pub fn validate(
             budget,
         ));
     }
-    let Ok(compiled) = compile_source(&proposal.candidate) else {
+    let Some(compiled) = source_or_rejection(compile(&proposal.candidate))? else {
         return Ok(validation_receipt(
             task,
             proposal,
@@ -1031,12 +1153,33 @@ pub fn replay(
     approval: &ApprovalGrant,
     application: &ApplicationReceipt,
 ) -> Result<u8, ChangeError> {
-    let reproduced = validate(
+    replay_using(
+        task,
+        base,
+        proposal,
+        validation,
+        approval,
+        application,
+        &mut compile_source,
+    )
+}
+
+fn replay_using(
+    task: &ChangeTask,
+    base: &[u8],
+    proposal: &Proposal,
+    validation: &ValidationReceipt,
+    approval: &ApprovalGrant,
+    application: &ApplicationReceipt,
+    compile: &mut impl FnMut(&[u8]) -> Result<CompiledSource, ChangeError>,
+) -> Result<u8, ChangeError> {
+    let reproduced = validate_using(
         task,
         proposal.workspace_version,
         base,
         proposal,
         validation.budget,
+        compile,
     )?;
     if reproduced.id != validation.id
         || approval.proposal_id != proposal.id
@@ -1058,7 +1201,8 @@ pub fn replay(
     if reproduced_approval.id != approval.id {
         return Err(ChangeError::ReplayMismatch);
     }
-    let compiled = compile_source(&proposal.candidate).map_err(|_| ChangeError::ReplayMismatch)?;
+    let compiled =
+        source_or_rejection(compile(&proposal.candidate))?.ok_or(ChangeError::ReplayMismatch)?;
     if compiled.value != task.expected_value {
         return Err(ChangeError::ReplayMismatch);
     }
@@ -1557,17 +1701,142 @@ struct CompiledSource {
     runtime_transitions: u64,
 }
 
-fn compile_source(bytes: &[u8]) -> Result<CompiledSource, ()> {
-    let program = compile_program(bytes)?;
-    let input = MachineInput::new([], [], [], MachineLimits::generous()).map_err(|_| ())?;
+fn source_or_rejection<T>(result: Result<T, ChangeError>) -> Result<Option<T>, ChangeError> {
+    // Only established source/evaluation rejection may support a repair
+    // precondition. Admission failure must never become a validation receipt.
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(ChangeError::RejectedValidation) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+// Legacy zero-argument/u8-only evaluation; not typed output or engine provenance.
+// Nominal-capable consumers must use the admitted evaluation path instead.
+fn compile_source(bytes: &[u8]) -> Result<CompiledSource, ChangeError> {
+    let program = compile_program(bytes).map_err(|_| ChangeError::RejectedValidation)?;
+    let input = MachineInput::new([], [], [], MachineLimits::generous())
+        .map_err(|_| ChangeError::RejectedValidation)?;
     let observation = Interpreter::new(&program.executable, input).run();
-    let runtime_transitions = observation.audit().transitions();
+    let transitions = observation.audit().transitions();
+    finish_source(
+        program,
+        observation.into_semantic_observation(),
+        transitions,
+    )
+}
+
+fn compile_source_admitted(
+    bytes: &[u8],
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<CompiledSource, ChangeError> {
+    use anvl_ssa::{LoweringSignature, SsaInterpreter, SsaLimits, SsaType, lower_program};
+    let program = compile_program(bytes).map_err(|_| ChangeError::RejectedValidation)?;
+    let context = program
+        .executable
+        .nominal_context()
+        .ok_or(ChangeError::Admission(
+            anvl_semantic::AdmissionError::ContextMismatch,
+        ))?;
+    let Some(CanonicalType::Function {
+        parameters,
+        result,
+        effects,
+    }) = context.function_type(&program.subject)
+    else {
+        return Err(ChangeError::Admission(
+            anvl_semantic::AdmissionError::ContextMismatch,
+        ));
+    };
+    // compile_program enforces the existing zero-argument u8-only change slice.
+    if !parameters.is_empty() || **result != CanonicalType::Primitive(PrimitiveType::U8) {
+        return Err(ChangeError::Admission(
+            anvl_semantic::AdmissionError::TypeMismatch,
+        ));
+    }
+    let lower_error = |error| match error {
+        anvl_ssa::LoweringError::Admission(error) => ChangeError::Admission(error),
+        error => ChangeError::ExecutableAdmission(error),
+    };
+    let ssa = lower_program(
+        &program.executable,
+        [(
+            program.executable.entry(),
+            LoweringSignature::new(
+                [],
+                SsaType::Language(CanonicalType::Primitive(PrimitiveType::U8)),
+                effects.iter().copied(),
+            ),
+        )],
+        SsaLimits::new(128, 128, 512, 1024, 512, 1024, 2048, 100_000, 512, 64)
+            .expect("existing source-vertical lowering limits"),
+    )
+    .map_err(lower_error)?
+    .admit(budget)
+    .map_err(lower_error)?;
+    let input = MachineInput::from_typed(
+        vec![],
+        [],
+        [],
+        MachineLimits::generous(),
+        context.clone(),
+        &program.subject,
+        program.executable.target_pointer_width(),
+        budget,
+    )
+    .map_err(|error| match error {
+        anvl_runtime::TypedInputError::Admission(error) => ChangeError::Admission(error),
+        error => ChangeError::ExecutionInput(error),
+    })?;
+    let reference = Interpreter::new_with_admitted_input(&program.executable, input.clone())
+        .map_err(ChangeError::Admission)?
+        .run();
+    let transitions = reference.audit().transitions();
+    let reference = reference.into_semantic_observation();
+    let output_error =
+        |failure: anvl_runtime::OutputValidationFailure| ChangeError::PostExecution {
+            observation: failure.observation,
+            reason: failure.reason,
+        };
+    let lowered = SsaInterpreter::new_with_admitted_input(&ssa, input)
+        .map_err(ChangeError::Admission)?
+        .run_with_typed_output(budget)
+        .map_err(|error| match error {
+            anvl_ssa::TypedExecutionError::BeforeExecution(error) => ChangeError::Admission(error),
+            anvl_ssa::TypedExecutionError::AfterExecution(failure) => output_error(failure),
+        })?
+        .into_output();
+    let reference = reference
+        .validate_structure(
+            context,
+            &program.subject,
+            program.executable.target_pointer_width(),
+            budget,
+        )
+        .map_err(output_error)?;
+    let recover = |output| match output {
+        anvl_runtime::StructurallyValidatedOutput::Complete(output) => output.into_observation(),
+        anvl_runtime::StructurallyValidatedOutput::Stopped(observation) => observation,
+    };
+    let reference = recover(reference);
+    let lowered = recover(lowered);
+    if reference != lowered {
+        return Err(ChangeError::ReplayMismatch);
+    }
+    finish_source(program, reference, transitions)
+}
+
+fn finish_source(
+    program: CompiledProgram,
+    observation: anvl_runtime::SemanticObservation,
+    runtime_transitions: u64,
+) -> Result<CompiledSource, ChangeError> {
     let value = match observation.outcome() {
         Some(Outcome::Return(RuntimeValue::Unsigned {
             width: IntegerWidth::W8,
             value,
-        })) => u8::try_from(*value).map_err(|_| ())?,
-        _ => return Err(()),
+        })) => u8::try_from(*value).map_err(|_| ChangeError::RejectedValidation)?,
+        _ => return Err(ChangeError::RejectedValidation),
     };
     Ok(CompiledSource {
         subject: program.subject.qualified().into(),
@@ -1666,7 +1935,11 @@ fn compile_program(bytes: &[u8]) -> Result<CompiledProgram, ()> {
     effects.dedup();
     let context = graph.inspection_json().map_err(|_| ())?.into_bytes();
     let expression = parse_body_expression(&parsed.root(), symbol.span().start)?;
-    let executable = build_expression_graph(subject.clone(), &expression)?;
+    let executable = build_expression_graph(
+        subject.clone(),
+        &expression,
+        graph.nominal_context().ok_or(())?,
+    )?;
     Ok(CompiledProgram {
         subject,
         effects: effects.into_boxed_slice(),
@@ -1872,7 +2145,42 @@ fn integer_expression(node: &SyntaxNode) -> Result<Expr, ()> {
 fn build_expression_graph(
     subject: DigestDescriptor,
     expression: &Expr,
+    context: std::sync::Arc<anvl_semantic::CheckedNominalContext>,
 ) -> Result<ExecutableGraph, ()> {
+    fn constant(expression: &Expr, depth: usize) -> Option<u8> {
+        if depth >= 64 {
+            return None;
+        }
+        match expression {
+            Expr::Integer(value) => Some(*value),
+            Expr::Binary(operator, left, right) => {
+                let left = constant(left, depth + 1)?;
+                let right = constant(right, depth + 1)?;
+                match operator {
+                    BinaryOperator::Add => left.checked_add(right),
+                    BinaryOperator::Subtract => left.checked_sub(right),
+                    BinaryOperator::Multiply => left.checked_mul(right),
+                    BinaryOperator::Divide => left.checked_div(right),
+                    BinaryOperator::Remainder => left.checked_rem(right),
+                    _ => None,
+                }
+            }
+        }
+    }
+
+    // This private source slice is closed u8 arithmetic, not a general optimizer.
+    // Preserve the checker's pure signature by emitting its independently
+    // recomputed value; never suppress a panic on an unevaluated operation.
+    let Some(CanonicalType::Function { effects, .. }) = context.function_type(&subject) else {
+        return Err(());
+    };
+    let folded;
+    let expression = if effects.contains(&Effect::Panic) {
+        expression
+    } else {
+        folded = Expr::Integer(constant(expression, 0).ok_or(())?);
+        &folded
+    };
     fn add_expression(
         builder: &mut ExecutableGraphBuilder,
         subject: &DigestDescriptor,
@@ -1921,7 +2229,7 @@ fn build_expression_graph(
             .map_err(|_| ())
     }
 
-    let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+    let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).nominal_context(context);
     let mut ordinal = 0;
     let body = add_expression(&mut builder, &subject, expression, &mut ordinal, 0)?;
     let entry = builder
@@ -1937,6 +2245,205 @@ mod source_vertical_assurance {
     use anvl_ssa::{LoweringSignature, SsaInterpreter, SsaLimits, SsaType, lower_program};
     use anvl_type::{CanonicalType, Effect, PrimitiveType};
     use serde_json::Value;
+
+    #[test]
+    fn private_context_record_respects_existing_byte_limit() {
+        let task = ChangeTask::new("context-limit", ChangeClass::TypedHole, 42).unwrap();
+        let base = b"module task; fn main() -> u8 !{} { ?answer }";
+        let candidate = b"module task; fn main() -> u8 !{} { 42_u8 }";
+        let proposal = propose(
+            &task,
+            ChangeMode::TextPatch,
+            1,
+            base,
+            candidate,
+            "agent",
+            [REQUIRED_CAPABILITY],
+        )
+        .unwrap();
+        let validation = validate(&task, 1, base, &proposal, 100_000).unwrap();
+        assert!(validation.accepted());
+        for length in [98_304, 98_305] {
+            let mut receipt = validation.clone();
+            receipt.context = vec![b'x'; length].into_boxed_slice();
+            receipt.context_bytes = length;
+            receipt.context_hash = Some(artifact_hash(
+                "anvl-change-validation-context/0",
+                &[&receipt.context],
+            ));
+            let encoded = receipt.encode_private();
+            assert!(encoded.len() < 131_072);
+            let decoded = ValidationReceipt::decode_private(&encoded);
+            if length == 98_304 {
+                assert_eq!(decoded.unwrap().context_bytes(), 98_304);
+            } else {
+                assert_eq!(decoded.err(), Some(ChangeError::InvalidRecord));
+            }
+        }
+    }
+
+    #[test]
+    fn admitted_inferred_effect_arithmetic_preserves_checked_contract() {
+        use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+        for source in [
+            "module task; fn main() -> u8 { 40 + 2 }",
+            "module task; fn main() -> u8 { 42 }",
+            "module task; fn main() -> u8 { (9 * 5) - 3 }",
+            "module task; fn main() -> u8 { 84 / 2 }",
+            "module task; fn main() -> u8 { 254 % 53 }",
+            "module task; fn main() -> u8 !{panic} { 40 + 2 }",
+        ] {
+            let prepared = compile_program(source.as_bytes()).unwrap();
+            eprintln!(
+                "source={source}; signature={:?}; effects={:?}",
+                prepared
+                    .executable
+                    .nominal_context()
+                    .unwrap()
+                    .function_type(&prepared.subject),
+                prepared.effects
+            );
+            let mut budget =
+                AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+            let result = compile_source_admitted(source.as_bytes(), &mut budget)
+                .unwrap_or_else(|error| panic!("{source}: {error:?}"));
+            assert_eq!(result.value, 42);
+        }
+        for expression in ["255 + 1", "0 - 1", "128 * 2", "42 / 0", "42 % 0"] {
+            let source = format!("module task; fn main() -> u8 {{ {expression} }}");
+            let prepared = compile_program(source.as_bytes()).unwrap();
+            let context = prepared.executable.nominal_context().unwrap();
+            let Some(CanonicalType::Function { effects, .. }) =
+                context.function_type(&prepared.subject)
+            else {
+                panic!("checked entry")
+            };
+            assert!(effects.contains(&Effect::Panic), "{source}");
+            let (outcome, _) = run(&source);
+            assert_eq!(outcome["kind"], "panic", "{source}");
+            let mut budget =
+                AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+            assert!(
+                matches!(
+                    compile_source_admitted(source.as_bytes(), &mut budget),
+                    Err(ChangeError::RejectedValidation)
+                ),
+                "{source}"
+            );
+        }
+    }
+
+    #[test]
+    fn admission_failures_never_become_source_rejection_or_repair_preconditions() {
+        use anvl_semantic::{AdmissionError, AdmissionLimit};
+        for error in [
+            AdmissionError::ContextMismatch,
+            AdmissionError::TypeMismatch,
+            AdmissionError::Limit(AdmissionLimit::Nodes),
+            AdmissionError::Limit(AdmissionLimit::Instantiations),
+            AdmissionError::Limit(AdmissionLimit::Depth),
+            AdmissionError::Limit(AdmissionLimit::CounterOverflow),
+        ] {
+            let expected = ChangeError::Admission(error);
+            assert_eq!(
+                source_or_rejection::<u8>(Err(ChangeError::Admission(error))),
+                Err(expected)
+            );
+        }
+        assert_eq!(
+            source_or_rejection::<u8>(Err(ChangeError::RejectedValidation)),
+            Ok(None)
+        );
+        assert_eq!(source_or_rejection(Ok(42_u8)), Ok(Some(42)));
+    }
+
+    #[test]
+    fn source_change_graph_retains_checked_context_for_typed_admission() {
+        use anvl_runtime::TargetPointerWidth;
+        use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimits};
+        let prepared = compile_program(source("40 + 2").as_bytes()).unwrap();
+        let context = prepared
+            .executable
+            .nominal_context()
+            .expect("checked source context must survive graph construction");
+        assert_eq!(context.target_pointer_width(), 64);
+        let mut budget = AdmissionBudget::new(AdmissionLimits::new(1000, 1000, 64).unwrap());
+        let input = MachineInput::from_typed(
+            vec![],
+            [],
+            [],
+            MachineLimits::generous(),
+            context,
+            &prepared.subject,
+            TargetPointerWidth::W64,
+            &mut budget,
+        )
+        .unwrap();
+        let raw = Interpreter::new(&prepared.executable, input.clone())
+            .run()
+            .semantic_observation();
+        let admitted = Interpreter::new_with_admitted_input(&prepared.executable, input.clone())
+            .unwrap()
+            .run()
+            .semantic_observation();
+        assert_eq!(raw, admitted);
+        let other =
+            compile_program(source("40 + 2 /* distinct source snapshot */").as_bytes()).unwrap();
+        assert!(matches!(
+            Interpreter::new_with_admitted_input(&other.executable, input),
+            Err(AdmissionError::ContextMismatch)
+        ));
+    }
+
+    #[test]
+    fn admitted_output_limit_preserves_observation_and_is_not_candidate_rejection() {
+        use anvl_semantic::{AdmissionBudget, AdmissionLimits};
+        let source = source("40 + 2");
+        let fresh = |nodes| AdmissionBudget::new(AdmissionLimits::new(nodes, 10000, 128).unwrap());
+        let (mut low, mut high) = (1, 10000);
+        while low < high {
+            let mid = low + (high - low) / 2;
+            if compile_source_admitted(source.as_bytes(), &mut fresh(mid)).is_ok() {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        let prepared = compile_program(source.as_bytes()).unwrap();
+        let raw = Interpreter::new(
+            &prepared.executable,
+            MachineInput::new([], [], [], MachineLimits::generous()).unwrap(),
+        )
+        .run();
+        let transitions = raw.audit().transitions();
+        let raw = raw.into_semantic_observation();
+        let success = compile_source_admitted(source.as_bytes(), &mut fresh(low)).unwrap();
+        assert_eq!(success.runtime_transitions, transitions);
+        let failure = compile_source_admitted(source.as_bytes(), &mut fresh(low - 1))
+            .err()
+            .unwrap();
+        let ChangeError::PostExecution {
+            observation,
+            reason,
+        } = failure
+        else {
+            panic!("expected post-execution failure: {failure:?}")
+        };
+        assert_eq!(observation, raw);
+        assert!(matches!(
+            reason,
+            anvl_runtime::OutputValidationError::Admission(anvl_semantic::AdmissionError::Limit(_))
+        ));
+        let failure = ChangeError::PostExecution {
+            observation,
+            reason,
+        };
+        assert!(matches!(
+            source_or_rejection::<u8>(Err(failure)),
+            Err(ChangeError::PostExecution { .. })
+        ));
+        eprintln!("admitted change source exact combined node minimum: {low}");
+    }
 
     fn limits() -> SsaLimits {
         SsaLimits::new(128, 128, 512, 1024, 512, 1024, 2048, 100_000, 512, 64)

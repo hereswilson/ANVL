@@ -1,0 +1,5 @@
+
+thread 'rejects_checker_superset_even_when_every_supplied_source_matches' (66256) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:244:13:
+an omitted checker module must not contribute facts at W32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

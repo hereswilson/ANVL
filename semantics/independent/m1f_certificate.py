@@ -45,6 +45,8 @@ def check_capacity_certificate(certificate: JSON) -> bool:
             return False
         overflow = total > (1 << width) - 1
         cursor = certificate["allocator_cursor"]
+        if type(cursor) is not dict or any(type(cursor[field]) is not int for field in ("before", "after")):
+            return False
         return certificate["capacity"] == ("overflow" if overflow else "fits") and cursor == {"before": 0, "after": 0 if overflow else 1}
     except (KeyError, TypeError, ValueError):
         return False

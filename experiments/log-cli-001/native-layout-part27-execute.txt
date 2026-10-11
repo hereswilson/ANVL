@@ -1,0 +1,1 @@
+Independent O0/O2 target layouts and widened/packed layout fault controls passed: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part27-layout-01/execution.json

@@ -1,0 +1,369 @@
+{
+  "schema": "comparative-research-review/v1",
+  "checkpoint": 19,
+  "status": "frozen author proposal; independent review pending",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "rust",
+      "go"
+    ],
+    "families": [
+      "F19",
+      "F20",
+      "F21",
+      "F22"
+    ],
+    "exact_ids": [
+      "F19.affine_ownership",
+      "F19.alias_control",
+      "F19.copy_semantics",
+      "F19.exclusive_borrow",
+      "F19.inout",
+      "F19.lifetimes",
+      "F19.moves",
+      "F19.regions",
+      "F19.shared_borrow",
+      "F20.async_cleanup",
+      "F20.cancellation_cleanup",
+      "F20.defer",
+      "F20.destructors",
+      "F20.failure_cleanup",
+      "F20.finally",
+      "F20.resource_scope",
+      "F21.cycle_collection",
+      "F21.finalizers",
+      "F21.gc_controls",
+      "F21.pinning",
+      "F21.reference_counting",
+      "F21.tracing_gc",
+      "F21.weak_references",
+      "F22.atomics",
+      "F22.explicit_layout",
+      "F22.ffi",
+      "F22.ffi_callbacks",
+      "F22.freestanding",
+      "F22.inline_assembly",
+      "F22.raw_pointers",
+      "F22.unsafe_boundary",
+      "F22.volatile"
+    ],
+    "questions_per_language": 32,
+    "pairs": 64,
+    "partitions": {
+      "rust": {
+        "total": 32,
+        "scoped_before": [
+          "F19.affine_ownership",
+          "F19.exclusive_borrow",
+          "F19.lifetimes",
+          "F19.moves",
+          "F19.shared_borrow",
+          "F20.destructors",
+          "F20.failure_cleanup",
+          "F20.resource_scope",
+          "F21.reference_counting",
+          "F21.weak_references",
+          "F22.atomics",
+          "F22.explicit_layout",
+          "F22.ffi",
+          "F22.ffi_callbacks",
+          "F22.raw_pointers",
+          "F22.unsafe_boundary"
+        ],
+        "inherited_reviewed": [
+          "F19.affine_ownership",
+          "F19.exclusive_borrow",
+          "F19.lifetimes",
+          "F19.moves",
+          "F19.shared_borrow",
+          "F20.destructors",
+          "F20.failure_cleanup",
+          "F20.resource_scope",
+          "F21.reference_counting",
+          "F21.weak_references",
+          "F22.atomics",
+          "F22.explicit_layout",
+          "F22.ffi",
+          "F22.ffi_callbacks",
+          "F22.raw_pointers",
+          "F22.unsafe_boundary"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F19.alias_control",
+          "F19.copy_semantics",
+          "F19.inout",
+          "F19.regions",
+          "F20.cancellation_cleanup",
+          "F20.defer",
+          "F20.finally",
+          "F21.cycle_collection",
+          "F21.finalizers",
+          "F21.gc_controls",
+          "F21.pinning",
+          "F21.tracing_gc",
+          "F22.freestanding",
+          "F22.inline_assembly",
+          "F22.volatile"
+        ],
+        "new_investigated_unknowns": [
+          "F20.async_cleanup"
+        ],
+        "inherited_label_corrections": []
+      },
+      "go": {
+        "total": 32,
+        "scoped_before": [
+          "F20.defer",
+          "F20.failure_cleanup",
+          "F21.gc_controls",
+          "F21.tracing_gc",
+          "F22.ffi",
+          "F22.ffi_callbacks"
+        ],
+        "inherited_reviewed": [
+          "F20.defer",
+          "F20.failure_cleanup",
+          "F21.gc_controls",
+          "F21.tracing_gc",
+          "F22.ffi",
+          "F22.ffi_callbacks"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F19.affine_ownership",
+          "F19.alias_control",
+          "F19.copy_semantics",
+          "F19.exclusive_borrow",
+          "F19.inout",
+          "F19.lifetimes",
+          "F19.moves",
+          "F19.regions",
+          "F19.shared_borrow",
+          "F20.async_cleanup",
+          "F20.cancellation_cleanup",
+          "F20.destructors",
+          "F20.finally",
+          "F20.resource_scope",
+          "F21.cycle_collection",
+          "F21.finalizers",
+          "F21.pinning",
+          "F21.reference_counting",
+          "F21.weak_references",
+          "F22.atomics",
+          "F22.explicit_layout",
+          "F22.freestanding",
+          "F22.inline_assembly",
+          "F22.raw_pointers",
+          "F22.unsafe_boundary",
+          "F22.volatile"
+        ],
+        "new_investigated_unknowns": [],
+        "inherited_label_corrections": []
+      }
+    },
+    "totals": {
+      "new_explicit_classifications": 41,
+      "prior_unknown_resolutions": 0,
+      "new_investigated_unknowns": 1,
+      "inherited_reviewed_excluding_resolutions": 22,
+      "classified_after": 63,
+      "unknown_after": 1
+    }
+  },
+  "method": "Read all 64 exact question/claim pairs, including every inherited child. Primary source sections were grouped by mechanism and reused only after fresh inspection. No execution, installs, generated artifacts, implementation/authority changes or adoption. Proposed mechanisms and future consumer checks are not measured outcomes.",
+  "versions": {
+    "rust": "Rolling Book/Reference/Embedded Book; std pages display 1.99.0. AsyncDrop is explicitly nightly-only async_drop #126482. Existing owner metadata preserved, with these per-source scopes supplementing it.",
+    "rust_providers": "bumpalo 3.20.3; scopeguard 1.2.0; Tokio 1.53.2 with rt; gc 0.5.1 plus unpinned upstream README. No compatibility or performance probe.",
+    "go": "Go1.27 specification and go1.27.1 package pages. GC guide explicitly describes Go1.19; current rolling runtime/mgc.go independently inspected without turning historical tuning internals into current guarantees.",
+    "go_providers": "Gobra rolling prototype permission tutorial; experimental arena source with goexperiment.arenas; Arrow Go v18.8.0; TinyGo volatile v0.41.1 and rolling tutorials/unstable assembly documentation. These are not stock-Go guarantees."
+  },
+  "source_accounting": {
+    "distinct_final_cited_primary_urls": 40,
+    "cited_language_source_definitions": 40,
+    "appended_definitions": 33,
+    "reused_definitions": 7,
+    "rust": {
+      "cited": 24,
+      "new_ids": "D115-D135 (21)",
+      "reused_ids": [
+        "D81",
+        "S5",
+        "S8"
+      ],
+      "sources_before": 114,
+      "sources_after": 135
+    },
+    "go": {
+      "cited": 16,
+      "new_ids": "D56-D67 (12)",
+      "reused_ids": [
+        "D7",
+        "S1",
+        "S3",
+        "S6"
+      ],
+      "sources_before": 55,
+      "sources_after": 67
+    },
+    "sampling_limit": "Selected named sections/examples, not entire manuals or implementation audits. Additional failed/alternative routes are not counted as cited URLs."
+  },
+  "source_groups": [
+    {
+      "ids": [
+        "F19.*"
+      ],
+      "scope": "Rust move/Copy, mutable/shared access, dangling-reference rejection, UnsafeCell and bumpalo arena. Go value representation/calls, Gobra pair.incr full/fractional permissions, managed escape/reachability and experimental arenas.",
+      "counterevidence": "Affine access is not exactly-once consumption. Copy duplicates references without deep copy. UnsafeCell does not permit conflicting &mut or races. Gobra controls verified permissions rather than alias existence or ordinary Go binding copies. Bulk arena reset/free is not per-value destruction or static lifetime checking."
+    },
+    {
+      "ids": [
+        "F20.*"
+      ],
+      "scope": "Rust drop scopes, suppression and double-panic warning; concrete scopeguard file/defer examples; Tokio abort and join; experimental AsyncDrop. Go defer/panic/recover and concrete lock pairing; context AfterFunc Connection callback-and-join and WithoutCancel.",
+      "counterevidence": "Rust forget and panic-abort defeat universal cleanup. scopeguard's file example ignores sync failure. A Tokio abort request is not completion and started blocking tasks escape cancellation. Go defer belongs to the function, deferred returns are discarded, cancellation is cooperative, and stopping AfterFunc does not wait."
+    },
+    {
+      "ids": [
+        "F21.*"
+      ],
+      "scope": "Rust gc mark-sweep/cycle/Finalize example, explicit current-thread collection; Rc/Arc/Weak and Pin. Go runtime collector and historical tuning guide, SetFinalizer/KeepAlive/Pinner, weak package and Arrow reference-counted buffers.",
+      "counterevidence": "Rc strong cycles leak, weak references can retain backing storage without the value, and gc finalizers can resurrect. Go finalizer-containing cycles may not collect; finalization is not guaranteed before exit. Pinner lifetime matters, weak Value need not eventually become nil, and a soft GC limit excludes a hard process-memory promise."
+    },
+    {
+      "ids": [
+        "F22.raw_pointers",
+        "F22.unsafe_boundary",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks"
+      ],
+      "scope": "Rust raw pointer/unsafe rules, repr(C)/packed and Nomicon retained callbacks/unwind boundary. Go unsafe conversions, cgo C declarations/pinning/check settings and concrete exported callback/Handle lifetime.",
+      "counterevidence": "ABI-compatible signatures do not prove layouts, alias validity or retained lifetime. Rust C-unwind is distinct from C; foreign exceptions and panic-abort have separate limits. Go uintptr is not a GC root; cgocheck is configurable; deleting a retained Handle early is invalid. None of these mechanisms grants external authority."
+    },
+    {
+      "ids": [
+        "F22.atomics",
+        "F22.volatile",
+        "F22.inline_assembly",
+        "F22.freestanding"
+      ],
+      "scope": "Rust atomic ordering/access model, read_volatile MMIO rules, asm constraints and no_std firmware. Go sequentially consistent atomic API and TinyGo compiler-specific assembly, volatile and board example.",
+      "counterevidence": "Volatile is not synchronization. Incorrect aliasing, unsynchronized conflicting mixed-width atomic overlap or assembly constraints remain invalid despite tool acceptance. TinyGo is a distinct target/provider route, with unstable assembly API and limited operand support, not a stock-Go promise. No machine-code or performance validation was executed."
+    }
+  ],
+  "gaps": [
+    {
+      "language": "rust",
+      "ids": [
+        "F20.async_cleanup"
+      ],
+      "attempted_routes": [
+        "Current std AsyncDrop API establishes nightly asynchronous destruction and deferred deallocation, but its inspected contract does not settle cancellation/masking during suspension.",
+        "Tokio task cancellation and JoinHandle completion route establishes synchronous local destruction after abort; it does not supply the missing asynchronous destructor cancellation contract."
+      ],
+      "consequence": "B4/B6 and LOG must not depend on automatic cancellation-safe suspending cleanup from the feature name or an abort request.",
+      "next_check": "Pin an implemented compiler/provider contract for interrupted asynchronous destruction, including task drop/abort, nested cleanup failure, completion and masking; only then propose consumer-owned conformance/fault checks."
+    }
+  ],
+  "retrieval_and_remaining_limits": "Bounded distinct routes, not one search per cell. Guessed TinyGo inline-assembly and unqualified runtime/volatile paths failed; actual primary compiler-internals and module-qualified package pages supplied evidence. A gc internal-source route did not expose the needed finalization discussion; API plus upstream README supplied the concrete cycle/resurrection witness. No ecosystem absence inferred. Rust unsafe alias details, Gobra supported subset/trusted models, collector timing, provider/runtime compatibility and resource bounds remain qualified rather than runtime-tested.",
+  "consumer_handoff": [
+    {
+      "route": "Existing B4/B6 ownership/resource and LOG scoped-resource consumers",
+      "alternatives": "Direct owned scope with explicit fallible close; scopeguard/defer pattern; arena for bulk storage; proof-level Gobra permissions only where its supported model is acceptable. Keep operational authority separate from memory ownership.",
+      "independent_oracle_and_faults": "Future authorization: an independent release-event trace and allocation ledger distinguish last use, scope exit, unwind, abort, leak/forget, arena reset, failed sync/close and duplicate/escaped permission. Falsifier: a claimed deterministic release lacks an event on an included failure path, or a claimed affine value can be consumed twice without leaving its qualified model.",
+      "metrics": "Record successful/failed releases, retained bytes, proof assumptions and rejected conflict cases separately; no measured throughput, memory saving or adoption in this packet."
+    },
+    {
+      "route": "Existing B6 cancellation/recovery and LOG async consumers",
+      "alternatives": "Explicit close/join before scope end; synchronous Drop with separate async shutdown; Go AfterFunc plus the documented completion-channel handshake; masked context only where loss of parent cancellation is intended.",
+      "independent_oracle_and_faults": "Later fault model: cancellation before callback registration, during callback, after completion, while task is not yielding, started blocking work, second cleanup failure and process death. A distinct completion event must precede resource reuse. Falsifier: abort/stop reports scheduling success but the consumer treats cleanup as complete, or masking promises survive process failure.",
+      "metrics": "Track completion vs request latency, cleanup outstanding count, missed/double release and retained task/resource state. No current bounded cleanup latency or exactly-once result claimed."
+    },
+    {
+      "route": "Existing B7/B9 native/FFI and compiler boundaries",
+      "alternatives": "C-compatible wrapper and owned handle table; copied foreign buffer instead of retention; explicit pinned owner with quiescent unregister; atomics for synchronization and volatile only for the documented device accesses.",
+      "independent_oracle_and_faults": "Future target-qualified ABI/layout oracle and callback event log: mismatched field packing, early Handle deletion/unpin, callback after unregister, foreign-thread races, panic/foreign exception crossing wrong ABI, stale uintptr and false asm clobbers. Falsifier: a supposedly safe wrapper permits retained callback access after owner release or treats volatile as a happens-before edge.",
+      "metrics": "Track ABI/target identity, rejected invalid lifetimes, untracked foreign allocation, quiescence and trusted unsafe surface. Binary stability and authority remain separate gates."
+    },
+    {
+      "route": "Existing B4/B7 GC/resource-budget consumers",
+      "alternatives": "Tracing runtime, explicit RC buffer, weak back-edge, arena or deterministic resource scope according to workload; keep finalization as a fallback rather than release deadline.",
+      "independent_oracle_and_faults": "Later independent liveness graph/allocation accounting compares a strong cycle, finalizer cycle, resurrection, tiny weak target, unreachable Pinner and foreign allocation spike. Falsifier: treating soft runtime memory targets as process caps, or claiming weak/finalizer progress despite documented exceptions.",
+      "metrics": "Separate managed/foreign/live/retained bytes and collection/finalization scheduling from latency measurements. Provider descriptions here are not current runtime qualification."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-019.json",
+    "baseline_sha256": "c277f524d440b9941e7339fd11c51e5bf372110c6fe4a71a0f455a7ae54ddd1e",
+    "canonicalization": "Recursive ordinal-key JSON objects;array order preserved;UTF-8 SHA256;System.Text.Json UnsafeRelaxedJsonEscaping;each expanded claim contains ALL original fields except ids, including optional remaining; no selected-field projection.",
+    "outside_cells": 423,
+    "original_source_objects": 169,
+    "old_source_order_preserved": true,
+    "metadata_preserved": true,
+    "rust": {
+      "outside_count": 209,
+      "outside_sha256": "5aa9380199026f076ac309aa426087db376ea954508cf3373c9be1ab81a10b26",
+      "old_source_count": 114,
+      "old_sources_sha256": "7050f6539aec9b48689421afc618c863b256781698579702ac169257e8cdb3be",
+      "metadata_sha256": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355",
+      "before_sha256": "ed6ffbb1465a09f803d1cb7da32261d168dd4beeefa201214f9a1e9501841d48"
+    },
+    "go": {
+      "outside_count": 214,
+      "outside_sha256": "66fd69b3c8129ee104507341a450a4f82cccd3a33604eebf9b8360eae2bc8bc0",
+      "old_source_count": 55,
+      "old_sources_sha256": "b0330fbc42bdda7d50f6f2e0773425f2d9fcefaf1af595a36c197bb521b0ac5d",
+      "metadata_sha256": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664",
+      "before_sha256": "3ed1b387533b2b90a7d436e131091bc8182e3dd565bba2b2ece5c2b1533db098"
+    },
+    "checks": [
+      "Initial byte hashes and each exact 32-ID scope matched immutable baseline before editing; F19-F22 is disjoint from accepted F01-F18.",
+      "All expanded outside claim fields, not merely support/note/sources, replay-match the baseline. Mixed original groups retained their outside F26/F33 claims unchanged.",
+      "Every original source object and its prefix order, and all owner metadata, replay-match baseline; only new source definitions were appended.",
+      "All exact IDs, duplicate expanded cells/source IDs and references across record plus detail sources pass. A first read-only admission command accidentally substituted process-019 in the baseline path; corrected to process-018 and reran successfully, without writes.",
+      "Read-only language_matrix.py --summary exit 0: Rust 235 classified/6 explicit unknown, Go 234/12 across all families. Scoped git diff --check passes. No concurrent owner error observed.",
+      "Final completeness pass separately inspected Ordering variants and made their names explicit in Rust F22.atomics with new D135. First patch lacked the existing object comma and failed atomically; unchanged byte hash verified, corrected patch and all audits then passed."
+    ]
+  },
+  "input_hashes": {
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "research/language-matrix/records/rust.json": "fec769a68aad5029fee7556611000e5196dd4e6f4acc8232841a56cdc7f801cd",
+    "research/language-matrix/records/go.json": "72fe1dfae64e75af09911a9f11cd273ea3babfcf54f3bf4048403cf0ceb29f2f",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "experiments/process-018/comparative-research-campaign.md": "362b7baa0badfdba0c2428c5166d32b20f67d0f8f15782993f59d6b50bf5d3f9"
+  },
+  "final_owner_sha256": {
+    "research/language-matrix/details/rust.json": "4fadd11348ec66c49d1e9ed3a4ea0b3c8f5efb3ea5483549d21c39e44d882f38",
+    "research/language-matrix/details/go.json": "ae50413664fa03ab874b1e1641c0efa78027502a14118a7f6c986240e0add433"
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 23:34:19 UTC",
+    "research_owner_and_admission_end_utc": "2026-10-03 23:47:24 UTC",
+    "research_owner_and_admission_seconds": 785,
+    "receipt_start_utc": "2026-10-03 23:47:24 UTC",
+    "receipt_prepared_utc": "2026-10-03 23:49:14 UTC",
+    "receipt_preparation_seconds": 110,
+    "serialization_and_final_hash_handoff": "Measured separately in freeze message; receipt byte hash is not self-embedded.",
+    "receipt_phase_scope": "Includes the narrow atomic-ordering completeness read/patch and rerun of preservation/admission after initial receipt drafting; not independent-review time."
+  },
+  "independent_review": {
+    "required": true,
+    "status": "pending",
+    "reviewer": "campaign_js_ts_text_numeric",
+    "limits": "Author cannot accept its own packet. Review all 64 question pairs, full-field preservation and consequential primary sections; no runtime qualification implied."
+  },
+  "independent_review_repair": {
+    "requested_by": "campaign_js_ts_text_numeric",
+    "scope": "Only Rust F22.atomics note and matching receipt counterevidence/binding; labels, reference IDs, all source objects and all other owner claims unchanged.",
+    "finding": "Original phrasing omitted explicit conflict/synchronization qualifiers. Reinspected D130 Memory model for atomic accesses, including synchronized join and nonconflicting-read counterexamples. Both nonatomic and partially overlapping atomic prohibitions now require unsynchronized conflicting accesses.",
+    "started_utc": "2026-10-03 23:52:33 UTC",
+    "owner_repair_end_utc": "2026-10-03 23:52:40 UTC",
+    "source_and_owner_seconds": 7,
+    "receipt_prepared_utc": "2026-10-03 23:52:58 UTC",
+    "prior_owner_sha256": "1185f49b380f623a0399e4e42899cf4769f1c576873d9faac05ad85b50528c21",
+    "prior_receipt_sha256": "cab3ffb42c3f778524ed4911d5f22765d33d712f8ec53ce08137706195acc2e6",
+    "verification": "Exact reverse note delta must reproduce original reviewed Rust byte hash; Go remains unchanged. Full baseline019 preservation and current references replayed. Independent final readback still required."
+  }
+}

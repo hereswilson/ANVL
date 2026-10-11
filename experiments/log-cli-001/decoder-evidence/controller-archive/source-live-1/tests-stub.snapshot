@@ -1,0 +1,172 @@
+//! Live boundary tests use in-memory callbacks only. Expected values are literal.
+use anvl_elaborate::{CompilationLimits, LiveBoundaryPhase, execute_log_stream_source};
+use anvl_resolve::LogStreamOperation;
+use anvl_runtime::{
+    HostResponse, IntegerWidth, LiveOutputState, MachineLimits, Outcome, RuntimeValue,
+    TargetPointerWidth, TypedOutcome,
+};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits, CheckedNominalContext};
+use anvl_type::CanonicalType;
+
+const TWO_FLUSHES: &[u8] =
+    b"module main; use log_stream::flush; fn main() -> u8 !{io} { flush(1_u8); flush(2_u8); 7_u8 }";
+const GRANT: &str = "log-stream-0.1";
+
+fn budget() -> AdmissionBudget {
+    AdmissionBudget::new(AdmissionLimits::new(200_000, 20_000, 128).unwrap())
+}
+fn byte(value: u128) -> RuntimeValue {
+    RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    }
+}
+fn response(
+    context: &CheckedNominalContext,
+    operation: LogStreamOperation,
+    ordinal: u32,
+    payload: Option<RuntimeValue>,
+) -> HostResponse {
+    let (_, CanonicalType::Function { result, .. }) =
+        context.log_stream_function(operation).unwrap()
+    else {
+        panic!("function")
+    };
+    let CanonicalType::Nominal { symbol, .. } = result.as_ref() else {
+        panic!("nominal")
+    };
+    // Only current nominal identity comes from the context. Ordinals/payloads and
+    // expected results are literal approved-contract values, not implementation output.
+    HostResponse::Value(RuntimeValue::Variant {
+        definition: context.declaration(symbol).unwrap().subject().clone(),
+        variant_ordinal: ordinal,
+        payload: payload.map(Box::new),
+    })
+}
+
+#[test]
+fn admitted_source_dispatches_each_current_request_once() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut count = 0;
+        let result = execute_log_stream_source(
+            TWO_FLUSHES,
+            target,
+            vec![],
+            GRANT,
+            &mut |request, context| {
+                assert_eq!(request.ordinal(), count);
+                count += 1;
+                assert_eq!(request.arguments(), &[byte(u128::from(count))]);
+                assert_eq!(request.capability(), GRANT);
+                assert_eq!(request.operation(), "flush");
+                Ok(response(context, LogStreamOperation::Flush, 0, None))
+            },
+            CompilationLimits::default(),
+            MachineLimits::generous(),
+            &mut budget(),
+            &mut budget(),
+        )
+        .unwrap();
+        assert_eq!(count, 2);
+        assert_eq!(result.dispatched_calls(), 2);
+        assert!(result.boundary_failure().is_none());
+        let LiveOutputState::Complete {
+            outcome: TypedOutcome::Return(value),
+            inout,
+        } = result.output().state()
+        else {
+            panic!("validated return required: {result:?}")
+        };
+        assert_eq!(value.payload(), &byte(7));
+        assert!(inout.is_empty());
+        assert_eq!(result.output().summary().host_attempts, 2);
+        assert_eq!(result.output().summary().host_responses, 2);
+    }
+}
+
+#[test]
+fn missing_or_inexact_grant_never_dispatches() {
+    for grant in ["", "log-stream", "log-stream-0.1*", "LOG-STREAM-0.1"] {
+        let result = execute_log_stream_source(
+            TWO_FLUSHES,
+            TargetPointerWidth::W64,
+            vec![],
+            grant,
+            &mut |_, _| panic!("grant rejection precedes effects"),
+            CompilationLimits::default(),
+            MachineLimits::generous(),
+            &mut budget(),
+            &mut budget(),
+        );
+        assert!(result.is_err());
+    }
+}
+
+#[test]
+fn discarded_malformed_response_stops_before_a_second_effect() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut count = 0;
+        let result = execute_log_stream_source(
+            TWO_FLUSHES,
+            target,
+            vec![],
+            GRANT,
+            &mut |_, _| {
+                count += 1;
+                Ok(HostResponse::Value(RuntimeValue::Unit))
+            },
+            CompilationLimits::default(),
+            MachineLimits::generous(),
+            &mut budget(),
+            &mut budget(),
+        )
+        .unwrap();
+        assert_eq!(count, 1);
+        assert_eq!(result.dispatched_calls(), 1);
+        let failure = result.boundary_failure().expect("post-dispatch failure");
+        assert_eq!(failure.phase, LiveBoundaryPhase::Response);
+        assert_eq!(failure.ordinal, 0);
+        assert_eq!(result.output().summary().host_attempts, 1);
+        assert_eq!(result.output().summary().host_responses, 0);
+        assert!(matches!(
+            result.output().state(),
+            LiveOutputState::Stopped { .. }
+        ));
+    }
+}
+
+#[test]
+fn exhausted_output_budget_preserves_effects_and_original_return_without_retry() {
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut output_budget = AdmissionBudget::new(AdmissionLimits::new(1, 1, 128).unwrap());
+        output_budget.charge(1, false).unwrap();
+        let mut count = 0;
+        let result = execute_log_stream_source(
+            TWO_FLUSHES,
+            target,
+            vec![],
+            GRANT,
+            &mut |_, context| {
+                count += 1;
+                Ok(response(context, LogStreamOperation::Flush, 0, None))
+            },
+            CompilationLimits::default(),
+            MachineLimits::generous(),
+            &mut budget(),
+            &mut output_budget,
+        )
+        .unwrap();
+        assert_eq!(count, 2);
+        assert_eq!(result.dispatched_calls(), 2);
+        assert!(result.boundary_failure().is_none());
+        assert_eq!(result.output().summary().host_responses, 2);
+        let LiveOutputState::Rejected {
+            complete, outcome, ..
+        } = result.output().state()
+        else {
+            panic!("rejected output required")
+        };
+        assert!(*complete);
+        assert_eq!(outcome, &Some(Outcome::Return(byte(7))));
+    }
+}

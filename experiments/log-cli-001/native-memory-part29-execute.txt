@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-aggregate-part28.py", line 158, in execute
+    tools.link(pathlib.Path(artifact["object"]), probe)
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/native.py", line 86, in link
+    self.checked([self.tools["ld"], "-m", "elf_x86_64", "-static", "--build-id=none", "-z", "noexecstack",
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/native-backend-001/native.py", line 71, in checked
+    raise RuntimeError(f"tool failed ({code}): {argv}\n{stderr.decode(errors='replace')[-2048:]}")
+RuntimeError: tool failed (1): ['/usr/bin/x86_64-linux-gnu-ld.bfd', '-m', 'elf_x86_64', '-static', '--build-id=none', '-z', 'noexecstack', '-e', '_start', '-o', PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-a2ghbldt/swap/o2/probe'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-a2ghbldt/runner.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-a2ghbldt/start.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part29-source-02/swap/o2/module.o')]
+/usr/bin/x86_64-linux-gnu-ld.bfd: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part29-source-02/swap/o2/module.o: in function `anvl_entry_v1':
+input.ll:(.text+0x180): undefined reference to `memcpy'
+/usr/bin/x86_64-linux-gnu-ld.bfd: input.ll:(.text+0x190): undefined reference to `memcpy'
+/usr/bin/x86_64-linux-gnu-ld.bfd: input.ll:(.text+0x1a0): undefined reference to `memcpy'
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-memory-part29.py", line 65, in <module>
+    execute(parser.parse_args().fixture_directory)
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-memory-part29.py", line 59, in execute
+    aggregate.execute(directory, additional_fixtures=additional, private_storage=private_storage)
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/native-aggregate-part28.py", line 164, in execute
+    raise RuntimeError("Aggregate link requires existing memory runtime helper(s): " + ", ".join(helpers) + "; no helper invented. " + str(error)) from error
+RuntimeError: Aggregate link requires existing memory runtime helper(s): memcpy; no helper invented. tool failed (1): ['/usr/bin/x86_64-linux-gnu-ld.bfd', '-m', 'elf_x86_64', '-static', '--build-id=none', '-z', 'noexecstack', '-e', '_start', '-o', PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-a2ghbldt/swap/o2/probe'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-a2ghbldt/runner.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-backend-001/scalar-a2ghbldt/start.o'), PosixPath('/mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part29-source-02/swap/o2/module.o')]
+/usr/bin/x86_64-linux-gnu-ld.bfd: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part29-source-02/swap/o2/module.o: in function `anvl_entry_v1':
+input.ll:(.text+0x180): undefined reference to `memcpy'
+/usr/bin/x86_64-linux-gnu-ld.bfd: input.ll:(.text+0x190): undefined reference to `memcpy'
+/usr/bin/x86_64-linux-gnu-ld.bfd: input.ll:(.text+0x1a0): undefined reference to `memcpy'
+
+

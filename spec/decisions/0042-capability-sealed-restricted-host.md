@@ -63,3 +63,25 @@ owner decision.
 
 Repository owner `hereswilson` approved Decision 0042 on 2026-09-03 with
 "I approve" after reviewing the decision and its researched tradeoffs.
+
+## Owner-approved preflight containment amendment (2026-10-08)
+
+The cleanup assessment found that the native admission parser was launched
+without the execution worker's explicit OS boundary. The owner approved the
+narrow repair with "ok then implement" after reviewing its purpose and cost.
+Keep admission separate, but launch it with the same creation-time Windows
+AppContainer/Job or Ubuntu namespace/cgroup policy before supplying module
+bytes. Keep 256 MiB memory, five-second setup, 2 MiB input and 64 KiB combined
+output limits; no new authority, dependencies, pooling or weaker fallback.
+Terminate and verify the admission boundary is empty before execution launch.
+
+Normal rejected admission records retain their exact class/identity, no effects,
+null execution and `worker_started=false`. Existing public operational fields
+continue to describe the execution worker, not the admission process. Missing
+containment, admission setup/resource failure or failed cleanup raises an
+admission error, not a fabricated guest execution result. Both platforms need
+focused normal/max-input, fault, missing-containment and cleanup checks; stop
+on an escape or valid-profile/headroom failure. Parent request parsing remains
+outside this child-process boundary. The original bound proposal and historical
+qualification receipts remain unchanged; this amendment does not renew them or
+authorize commit, push or broader delivery work.

@@ -1,0 +1,11 @@
+{
+  "status": "preregistered_diagnostic_only",
+  "date_utc": "2026-10-04",
+  "reason": "Actual unchanged16-record failure is cumulative logical work: successful charge buckets reconcile255969583 elements, including228330908 from65537-element line values;186619156 pure-index and53390796 shared-call elements. Exact transitions234647/logicalbytes259462515/hostprefix preserved. Runtime probe will be restored exactly before this profile experiment.",
+  "private_worker_variant": {"value_elements":8000000000,"value_bytes":16000000000,"transitions":16000000},
+  "unchanged": "OS memory1073741824, deadline60000ms, one task, acceptedoutput1048576, admission/output16M nodes/10000 instantiations/depth128, original frontend limits and every other MachineLimits bound. No reset per record or semantic/accounting change.",
+  "workloads": "Complete16 then64 identical valid49-byte records, one service, fixed line/group capacities; independent literal/Python oracle results. Initial preregistration mistakenly said47 bytes; actual frozen byte literal/hashes are unchanged. Measure work/cgroup peak/elapsed and preserve failures. Stop on new limitation rather than silently raising it; no prediction that all capacity or adversarial cases succeed.",
+  "followup_preregistered_after_16_64": "Both complete with exact independent output under this variant:628232623/2499055255 logicalelements,586803/2320167 transitions,443752448/443867136-byte cgroup peaks and5617/17994ms supervisor elapsed. Next128 identical records crosses the4096-byte host chunk boundary, retaining ALL numeric budgets. Do not jump to256, which these measurements suggest may reach the60s deadline; no claim that this is high throughput.",
+  "rationale": "Finite exploratory envelope separates cumulative logical cost from physical memory. Larger than16-record expected charge to observe64-record scaling, while native memory/deadline/output remain hard independent ceilings. Numbers are experiments, not preferred stable profiles or performance promises.",
+  "limits": "W64/reference diagnostic variant only. Existing defaults and main worker diagnostic baseline restored after measurement. No Windows/SSA/full-line/publicCLI/LOG005 qualification implied. Stable profiles require later owner approval after complete workloads."
+}

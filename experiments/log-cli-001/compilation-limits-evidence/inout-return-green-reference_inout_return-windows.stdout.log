@@ -1,0 +1,8 @@
+
+running 2 tests
+test completed_inout_calls_do_not_clone_discarded_payloads ... ignored, isolated allocation discriminator; release with one test thread
+test recursive_permuted_copyback_preserves_both_callers_on_all_exits ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

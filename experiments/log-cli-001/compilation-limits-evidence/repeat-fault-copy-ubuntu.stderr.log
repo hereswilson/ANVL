@@ -1,0 +1,5 @@
+
+thread 'structural_affine_seeds_are_rejected_instead_of_moved_into_repetition' (465) panicked at crates/anvl-type/tests/array_repeat.rs:207:13:
+Bag N0: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,6 @@
+Test-Json: C:\Users\Wilson\dev\repos\AILang\tools\semantic-schema-check.ps1:10
+Line |
+  10 |  …   if (-not (Test-Json -LiteralPath $temporary -SchemaFile $schema)) { …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The JSON is not valid with the schema: Required properties ["rule_id","operation","inputs"] are not present at
+     | '/provenance/0'

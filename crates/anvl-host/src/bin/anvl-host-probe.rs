@@ -2,8 +2,8 @@
 
 use serde::Deserialize;
 use serde_json::json;
-use std::io::BufRead;
 use std::io::Write;
+use std::io::{BufRead, Read};
 use std::net::{SocketAddr, TcpStream};
 use std::process::Command;
 use std::time::Duration;
@@ -22,7 +22,9 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("--child") {
         std::process::exit(99);
     }
-    if std::env::args().nth(1).as_deref() != Some("--sealed-worker") {
+    let measured = std::env::args().nth(1).as_deref() == Some("--preflight-measured");
+    let preflight = measured || std::env::args().nth(1).as_deref() == Some("--preflight");
+    if !preflight && std::env::args().nth(1).as_deref() != Some("--sealed-worker") {
         std::process::exit(2);
     }
     let mut line = String::new();
@@ -100,26 +102,53 @@ fn main() {
             "sandbox probe: environment={environment_ok}:{environment:?} path={path_denied} network={network_denied} child={child_denied} process_view={process_view_bounded}"
         );
     }
-    println!(
-        "{}",
-        json!({"schema":"anvl-host-worker/0.1","invocation_id":request.invocation_id,"kind":"ready","sequence":0,"pid":std::process::id(),"value":null,"class":null,"execution":null})
-    );
-    let _ = std::io::stdout().flush();
+    // Private fault modes keep all frames self-consistent while lying at readiness.
+    let invocation_id = if !preflight && request.mode == "wrong-invocation" {
+        "wrong-binding-probe"
+    } else {
+        request.invocation_id.as_str()
+    };
+    let pid = if !preflight && request.mode == "wrong-pid" {
+        if std::process::id() == 1 { 2 } else { 1 }
+    } else {
+        std::process::id()
+    };
+    if !preflight {
+        println!(
+            "{}",
+            json!({"schema":"anvl-host-worker/0.1","invocation_id":invocation_id,"kind":"ready","sequence":0,"pid":pid,"value":null,"class":null,"execution":null})
+        );
+        let _ = std::io::stdout().flush();
+    }
     let mut control = String::new();
-    let acknowledged = std::io::stdin().lock().read_line(&mut control).is_ok_and(|bytes| bytes > 0)
+    let acknowledged = preflight || (std::io::stdin().lock().read_line(&mut control).is_ok_and(|bytes| bytes > 0)
         && serde_json::from_str::<serde_json::Value>(&control).is_ok_and(|frame| {
-            frame == json!({"schema":"anvl-host-control/0.1","invocation_id":request.invocation_id,"kind":"continue","sequence":0})
-        });
+            frame == json!({"schema":"anvl-host-control/0.1","invocation_id":invocation_id,"kind":"continue","sequence":0})
+        }));
     let passed = passed && acknowledged;
-    if acknowledged && request.mode == "memory" {
+    if acknowledged && matches!(request.mode.as_str(), "memory" | "memory-accounting") {
         let mut blocks = Vec::new();
+        let mut attempted = 0;
+        let mut denied = false;
         for _ in 0..300 {
+            attempted += 1;
             let mut block = Vec::new();
             if block.try_reserve_exact(1024 * 1024).is_err() {
+                denied = true;
                 break;
             }
             block.resize(1024 * 1024, 1_u8);
             blocks.push(block);
+        }
+        if request.mode == "memory-accounting" {
+            println!(
+                "{}",
+                json!({"schema":"anvl-memory-probe/1",
+                "invocation_id":request.invocation_id, "attempted_blocks":attempted,
+                "successful_blocks":blocks.len(), "allocation_denied":denied,
+                "payload_bytes":blocks.iter().map(Vec::len).sum::<usize>(),
+                "capacity_bytes":blocks.iter().map(Vec::capacity).sum::<usize>()})
+            );
         }
         std::hint::black_box(blocks);
     }
@@ -139,6 +168,27 @@ fn main() {
         let _ = std::io::stdout().flush();
         std::process::exit(0);
     }
+    if preflight && request.mode == "cpu" {
+        loop {
+            std::hint::black_box(1_u64.wrapping_add(1));
+        }
+    }
+    if preflight {
+        println!(
+            "{}",
+            json!({"schema":"anvl-host-preflight/0.1",
+            "invocation_id":request.invocation_id,
+            "class":if passed {"accepted"} else {"resource_exhausted"}})
+        );
+        if measured {
+            let _ = std::io::stdout().flush();
+            let mut byte = [0];
+            if std::io::stdin().lock().read(&mut byte).ok() != Some(0) {
+                std::process::exit(2);
+            }
+        }
+        std::process::exit(if passed { 0 } else { 2 });
+    }
     if acknowledged && request.mode == "duplicate" {
         let final_record = json!({"schema":"anvl-host-worker/0.1","invocation_id":request.invocation_id,"kind":"final","sequence":1,"pid":std::process::id(),"value":null,"class":"success","execution":{"encoded":0,"inout":[],"trace":[],"fuel_consumed":0}});
         println!("{final_record}");
@@ -147,7 +197,7 @@ fn main() {
     }
     println!(
         "{}",
-        json!({"schema":"anvl-host-worker/0.1","invocation_id":request.invocation_id,"kind":"final","sequence":1,"pid":std::process::id(),"value":null,"class":if passed {"success"} else {"resource_exhausted"},"execution":if passed {Some(json!({"encoded":0,"inout":[],"trace":[],"fuel_consumed":0}))} else {None}})
+        json!({"schema":"anvl-host-worker/0.1","invocation_id":invocation_id,"kind":"final","sequence":1,"pid":pid,"value":null,"class":if passed {"success"} else {"resource_exhausted"},"execution":if passed {Some(json!({"encoded":0,"inout":[],"trace":[],"fuel_consumed":0}))} else {None}})
     );
     std::process::exit(if passed { 0 } else { 2 });
 }

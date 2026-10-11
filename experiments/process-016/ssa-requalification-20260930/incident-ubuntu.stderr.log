@@ -1,0 +1,3 @@
+   Compiling anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.47s
+     Running unittests src/lib.rs (target/m1e004-wsl/debug/deps/anvl_ssa-37821ccb771d8d03)

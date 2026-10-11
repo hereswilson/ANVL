@@ -1,0 +1,7 @@
+{
+  "owner": "hereswilson",
+  "statement": "Okay I approve the recommendation",
+  "proposal": "experiments/log-cli-001/indexed-write-proposal.md",
+  "proposal_sha256": "318c89180c4b99af8b3a4d9fa99b78044a2f3470d3d666fe7c864b36e5cf5714",
+  "scope": "Bounded indexed-write runtime/API extension, checked SSA and place facts; implementation remains replaceable. Correctness first, then measure copying/allocation and runtime costs before performance claims. Internal checked address-and-store is a distinct future comparison, not a requirement for source references. No new grammar, host grants, commit or push."
+}

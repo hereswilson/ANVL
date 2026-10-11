@@ -1,0 +1,4 @@
+empty_inventory: detected
+missing_first_mutant: detected
+duplicate_first_mutant: detected
+Positive control and all 3 inventory-fault controls passed.

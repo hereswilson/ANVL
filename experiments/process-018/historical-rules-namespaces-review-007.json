@@ -1,0 +1,97 @@
+{
+  "schema": "anvl-comparative-research-broader-review/1",
+  "date": "2026-10-03",
+  "checkpoint": "007",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/historical-concepts-2026.json",
+    "reviewed_ids": [
+      "HC-DECLARATIVE-FIXPOINTS",
+      "HC-PER-PROCESS-NAMESPACES"
+    ],
+    "reviewed_count": 2,
+    "other_concepts_not_reviewed": 17,
+    "all19_dispositions_unchanged": true
+  },
+  "inspected_hashes": {
+    "research/historical-concepts-2026.json": "f0ef3affc33636e601b10545dd2df43a02fc6e4c14544826dc9fe566e3ffec27",
+    "crates/anvl-type/src/effects.rs": "e4fe661d4d10e7b20f07292088b9ff3e40fe3168199b800f40654d1609ce85dd",
+    "crates/anvl-type/tests/effect_contract_resource.rs": "6f98e6312a34a02c10bccd4788326881cd1f7b474be1b4fc5ced077a7ad9eb9d",
+    "crates/anvl-resolve/src/lib.rs": "4b6534118253100fb03d04e7581de8728e1fa4d1b9e12afb16cbed6a7644ebe4",
+    "crates/anvl-resolve/tests/resolution.rs": "6d6343dfe4dbc4002694f8db15e6c1b8d025530cd27d35c0220a108609942a95",
+    "spec/decisions/0016-layered-module-package-frontier.md": "1862f158ebfefc60a8f2eb4cd8d4383594c54c73bf7581ca7f6a765df12016e4"
+  },
+  "source_review": {
+    "reused_ids": [
+      "HC-S14",
+      "HC-S15"
+    ],
+    "new_ids": [
+      "HC-S33",
+      "HC-S34",
+      "HC-S35"
+    ],
+    "successful_primary_urls": 5,
+    "scopes": [
+      "van Emden/Kowalski1976 selected sections1-8; model/fixpoint/hyperresolution correspondence and limits; visually inspected PDF pages7-8, not full proof verification.",
+      "Archived Plan9 namespace paper: bind/mount/union, shared versus copied groups and explicit non-file exceptions; old protocol/version caveat retained.",
+      "Souffle tutorial Motivation/closure and Rules grounding/negation; arithmetic nontermination and circular negation challenge; rolling docs not a pinned current-release API inventory.",
+      "Plan9 bind/mount/unmount manual: namespace group, binding time, union precedence/create and authentication descriptors; no claimed open-handle revocation result.",
+      "Current ANVL finite resolver/effect worklists and literal Panic closure plus T3007 no-partial-acceptance fixtures; source review only."
+    ],
+    "failed_routes": [],
+    "local_pdfs": [
+      {
+        "url": "https://www.doc.ic.ac.uk/~rak/papers/kowalski-van_emden.pdf",
+        "sha256": "911d2ff4a0a65a8d727c8db55431c5b75f5d9e5e72a2e051893505c8ac4051de",
+        "pages": 10,
+        "visually_inspected_one_based": [
+          7,
+          8
+        ]
+      }
+    ],
+    "downloads": 1,
+    "dependency_installs": 0,
+    "scratch": "tmp/pdfs/campaign-007; remove task-created PDF/PNGs after independent inspection"
+  },
+  "findings": [
+    "Least-fixpoint semantics does not guarantee finite closure or safe resource use; finite-domain restrictions and invalidation/negation contracts remain necessary.",
+    "ANVL already has small explicit Rust closure worklists; a general declarative engine must beat that baseline for an actual consumer, not replace it for novelty.",
+    "Per-process naming may share a namespace group. File paths, server authentication, grants and handle revocation are distinct; compile-time module names are not a runtime sandbox."
+  ],
+  "handoff": {
+    "owners": [
+      "M1E-003",
+      "M7",
+      "B8",
+      "B9"
+    ],
+    "alternatives": [
+      "Current explicit finite worklists versus a restricted declarative rules engine only at a justified maintenance/explanation consumer.",
+      "Immutable resource manifests versus composed scoped namespace views; preserve typed protocols and explicit authority."
+    ],
+    "falsifiers": [
+      "Require successful finite expected closure; reject ungrounded/circular-negative/unbounded growth, and compare deletion results with full recomputation.",
+      "Require allowed resource access; shadowed providers/shared-group mutation/stale bindings must not bypass the frozen access contract.",
+      "New lookup denial and previously open handle revocation are tested separately; no recovery step restores authority implicitly."
+    ],
+    "next": "Reuse existing controls; new engine or namespace implementation remains consumer-triggered and gated, not approved by research.",
+    "limits": "No runtime execution, OS namespace implementation, general Datalog adoption, security certification or new source language semantics."
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-007.json",
+    "outside17_concepts_digest_pass": true,
+    "unchanged30_sources_digest_pass": true,
+    "all19_dispositions_equal": true
+  },
+  "effort": {
+    "start": "2026-10-03 17:09:14 UTC",
+    "freeze": "2026-10-03 17:20:00 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 646,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared interval includes baseline/coordination and source latency; do not sum root packets twice. Bounded selected-code and primary-source review, no runtime execution. Misnamed paths/empty line ranges, one JS object-as-array error and a rejected duplicate-target patch produced no claims or owner writes; corrected direct reads/patch succeeded."
+  }
+}

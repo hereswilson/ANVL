@@ -1,0 +1,24 @@
+
+running 18 tests
+test aliased_flush_done_and_all_failures_have_literal_results_and_one_exact_event ... ok
+test compilation_lowers_all_three_authenticated_aliases_without_library_bodies ... ok
+test discarded_malformed_first_response_rejects_before_replay_not_just_at_return ... ok
+test ordinary_same_name_function_stays_an_ordinary_call ... ok
+test pure_route_and_pure_caller_do_not_gain_io ... ok
+test read_padding_has_cumulative_fuel_and_exact_one_below_admission_boundaries ... ok
+test read_replay_has_literal_data_end_and_error_results_with_exact_requests ... ok
+test replay_is_narrow_and_budgets_are_not_reset_per_response ... ok
+test replay_rejects_bad_request_domains_channels_sizes_ordinals_and_entry_arguments ... ok
+test replay_rejects_invalid_request_identity_channel_arity_and_ordinal ... ok
+test replay_rejects_semantically_impossible_read_and_write_counts_and_read_padding ... ok
+test replay_stops_on_missing_extra_or_source_mismatched_requests ... ok
+test replay_validates_discarded_malformed_responses_before_any_execution ... ok
+test source_match_payload_binders_are_arm_local_and_mutation_reaches_the_join ... ok
+test source_match_projects_data_payload_and_distinguishes_end_and_each_failure ... ok
+test source_match_rejects_escaping_binders_and_unqualified_pattern_routes ... ok
+test source_owned_replay_admits_both_channels_and_all_literal_results ... ok
+test write_replay_preserves_accepted_prefix_and_all_failure_kinds_on_both_channels ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+

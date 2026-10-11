@@ -1,0 +1,7 @@
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\traceability.tests.ps1:9
+Line |
+   9 |  … dition, [string]$Message) { if (-not $Condition) { throw $Message } }
+     |                                                       ~~~~~~~~~~~~~~
+     | Changed code must be flagged stale.

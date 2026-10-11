@@ -18,7 +18,7 @@ use anvl_type::{CanonicalType, Effect, PrimitiveType};
 fn subject(byte: char) -> DigestDescriptor {
     DigestDescriptor::parse(
         "anvl-digest/1",
-        "definition-v1",
+        "definition-v2",
         "sha256",
         &byte.to_string().repeat(64),
     )
@@ -645,6 +645,155 @@ fn resource_abort_preserves_committed_entry_inout_state_across_active_call() {
         }]
     );
     assert_eq!(source.semantic_observation(), ssa);
+}
+
+#[test]
+fn nested_byte_array_inout_survives_resource_abort_in_active_leaf() {
+    let byte = |value| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value,
+    };
+    let initial = RuntimeValue::Array([byte(7), byte(8)].into());
+    let changed = RuntimeValue::Array([byte(9), byte(8)].into());
+    let array_type = CanonicalType::Array {
+        element: Box::new(CanonicalType::Primitive(PrimitiveType::U8)),
+        length: 2,
+    };
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let mut builder =
+            ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).target_pointer_width(target);
+        let mut previous = None;
+        let mut signatures = Vec::new();
+        for owner in [subject('1'), subject('2'), subject('3')] {
+            let binder = BinderId::new(owner.clone(), 0, 0);
+            let body = if let Some(callee) = previous {
+                let read = builder
+                    .add_typed_node(
+                        owner.clone(),
+                        typed_facts(array_type.clone(), [], 0),
+                        SemanticOp::LocalRead {
+                            binder: binder.clone(),
+                        },
+                    )
+                    .unwrap();
+                builder
+                    .add_typed_node(
+                        owner.clone(),
+                        facts(PrimitiveType::Unit, [Effect::Alloc], 1),
+                        SemanticOp::Call {
+                            definition: callee,
+                            arguments: Box::new([CallArgument::new(
+                                read,
+                                ParameterMode::Inout,
+                                Some(binder.clone()),
+                            )]),
+                        },
+                    )
+                    .unwrap()
+            } else {
+                let elements = [9, 8].map(|value| {
+                    builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::U8, [], value),
+                            SemanticOp::Literal(byte(value.into())),
+                        )
+                        .unwrap()
+                });
+                let value = builder
+                    .add_typed_node(
+                        owner.clone(),
+                        typed_facts(array_type.clone(), [], 0),
+                        SemanticOp::Array(Box::new(elements)),
+                    )
+                    .unwrap();
+                let write = builder
+                    .add_typed_node(
+                        owner.clone(),
+                        facts(PrimitiveType::Unit, [], 1),
+                        SemanticOp::LocalWrite {
+                            binder: binder.clone(),
+                            value,
+                        },
+                    )
+                    .unwrap();
+                let unit = builder
+                    .add_node(owner.clone(), SemanticOp::Literal(RuntimeValue::Unit))
+                    .unwrap();
+                let allocation = builder
+                    .add_node(
+                        owner.clone(),
+                        SemanticOp::Allocate {
+                            operation: AllocationOperation::Box,
+                            arguments: Box::new([unit]),
+                        },
+                    )
+                    .unwrap();
+                builder
+                    .add_typed_node(
+                        owner.clone(),
+                        facts(PrimitiveType::Unit, [Effect::Alloc], 4),
+                        SemanticOp::Block {
+                            statements: Box::new([write]),
+                            tail: Some(allocation),
+                        },
+                    )
+                    .unwrap()
+            };
+            let definition = builder
+                .add_definition(ExecutableDefinition::new(
+                    owner,
+                    [Parameter::new(binder.clone(), ParameterMode::Inout)],
+                    body,
+                ))
+                .unwrap();
+            signatures.push((
+                definition,
+                LoweringSignature::new(
+                    [LoweringParameter::new(
+                        binder,
+                        SsaType::Language(array_type.clone()),
+                        Ownership::Copy,
+                    )
+                    .with_mode(ParameterMode::Inout)],
+                    ty(PrimitiveType::Unit),
+                    [Effect::Alloc],
+                ),
+            ));
+            previous = Some(definition);
+        }
+        // Low-level allocation fixture, not a claim that source lowers Box yet.
+        let graph = builder.finish(previous.unwrap()).unwrap();
+        let program = lower_program(&graph, signatures, limits()).unwrap();
+        let input = MachineInput::new(
+            [initial.clone()],
+            [AllocationTranscriptEntry::new(
+                0,
+                AllocationOperation::Box,
+                1,
+                AllocationResponse::Failure,
+            )],
+            [],
+            MachineLimits::generous(),
+        )
+        .unwrap();
+        let reference = Interpreter::new(&graph, input.clone())
+            .run()
+            .semantic_observation();
+        let ssa = SsaInterpreter::new(&program, input).run();
+        for output in [&reference, &ssa] {
+            assert!(output.complete());
+            assert_eq!(
+                output.outcome(),
+                Some(&anvl_runtime::Outcome::ResourceAbort(
+                    ResourceAbort::OutOfMemory
+                ))
+            );
+            assert_eq!(output.inout_outputs(), std::slice::from_ref(&changed));
+            assert_eq!(output.allocation_events().len(), 1);
+        }
+        assert_eq!(reference, ssa);
+    }
 }
 
 #[test]
@@ -1496,6 +1645,14 @@ fn alpha_rename_dead_pure_let_and_branch_shape_are_metamorphic() {
     let dead_let = constant_shape_observations('7', 1);
     let branch = constant_shape_observations('8', 2);
 
+    assert!(direct.0.complete());
+    assert_eq!(
+        direct.0.outcome(),
+        Some(&anvl_runtime::Outcome::Return(RuntimeValue::Signed {
+            width: IntegerWidth::W32,
+            value: 7,
+        }))
+    );
     for pair in [&direct, &renamed, &dead_let, &branch] {
         assert_eq!(pair.0, pair.1);
     }
@@ -1700,6 +1857,488 @@ fn read_and_take_calls_agree_for_affine_text() {
         .unwrap_or_else(|error| panic!("{mode:?} lowering failed: {error:?}"));
         let ssa = SsaInterpreter::new(&program, input).run();
         assert_eq!(source.semantic_observation(), ssa);
+    }
+}
+
+#[test]
+fn match_transfers_outer_affine_text_to_exclusive_arms() {
+    use anvl_runtime::{CheckedPattern, MatchArm, Outcome};
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        for guard_value in [None, Some(false), Some(true)] {
+            for reuse in [false, true] {
+                for condition in [false, true] {
+                    let owner = subject('a');
+                    let binder = BinderId::new(owner.clone(), 0, 0);
+                    let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA)
+                        .target_pointer_width(target);
+                    let text = builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::Text, [], 0),
+                            SemanticOp::Literal(RuntimeValue::Text("owned".into())),
+                        )
+                        .unwrap();
+                    let scrutinee = builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::Bool, [], 1),
+                            SemanticOp::Literal(RuntimeValue::Bool(condition)),
+                        )
+                        .unwrap();
+                    let first = builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::Text, [], 2),
+                            SemanticOp::Move {
+                                binder: binder.clone(),
+                            },
+                        )
+                        .unwrap();
+                    let second = builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::Text, [], 3),
+                            SemanticOp::Move {
+                                binder: binder.clone(),
+                            },
+                        )
+                        .unwrap();
+                    let guard = guard_value.map(|value| {
+                        let read = builder
+                            .add_typed_node(
+                                owner.clone(),
+                                facts(PrimitiveType::Text, [], 9),
+                                SemanticOp::LocalRead {
+                                    binder: binder.clone(),
+                                },
+                            )
+                            .unwrap();
+                        let comparison = builder
+                            .add_typed_node(
+                                owner.clone(),
+                                facts(PrimitiveType::Text, [], 10),
+                                SemanticOp::Literal(RuntimeValue::Text(
+                                    if value { "owned" } else { "different" }.into(),
+                                )),
+                            )
+                            .unwrap();
+                        builder
+                            .add_typed_node(
+                                owner.clone(),
+                                facts(PrimitiveType::Bool, [], 6),
+                                SemanticOp::Binary {
+                                    operator: BinaryOperator::Equal,
+                                    left: read,
+                                    right: comparison,
+                                },
+                            )
+                            .unwrap()
+                    });
+                    let matched = builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::Text, [], 4),
+                            SemanticOp::Match {
+                                scrutinee,
+                                arms: Box::new([
+                                    MatchArm::new(
+                                        CheckedPattern::Literal(RuntimeValue::Bool(true)),
+                                        guard,
+                                        first,
+                                    ),
+                                    MatchArm::new(CheckedPattern::Wildcard, None, second),
+                                ]),
+                            },
+                        )
+                        .unwrap();
+                    let matched = if reuse {
+                        let again = builder
+                            .add_typed_node(
+                                owner.clone(),
+                                facts(PrimitiveType::Text, [], 7),
+                                SemanticOp::Move {
+                                    binder: binder.clone(),
+                                },
+                            )
+                            .unwrap();
+                        builder
+                            .add_typed_node(
+                                owner.clone(),
+                                facts(PrimitiveType::Text, [], 8),
+                                SemanticOp::Block {
+                                    statements: Box::new([matched]),
+                                    tail: Some(again),
+                                },
+                            )
+                            .unwrap()
+                    } else {
+                        matched
+                    };
+                    let root = builder
+                        .add_typed_node(
+                            owner.clone(),
+                            facts(PrimitiveType::Text, [], 5),
+                            SemanticOp::Let {
+                                binder,
+                                initializer: text,
+                                body: matched,
+                                affine: true,
+                            },
+                        )
+                        .unwrap();
+                    let entry = builder
+                        .add_definition(ExecutableDefinition::new(owner, [], root))
+                        .unwrap();
+                    let graph = builder.finish(entry).unwrap();
+                    let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
+                    let expected = Interpreter::new(&graph, input.clone())
+                        .run()
+                        .semantic_observation();
+                    let program = lower_program(
+                        &graph,
+                        [(
+                            entry,
+                            LoweringSignature::new([], ty(PrimitiveType::Text), []),
+                        )],
+                        limits(),
+                    );
+                    if reuse {
+                        assert!(!expected.complete());
+                        assert!(program.is_err(), "reusing moved text must not lower");
+                        continue;
+                    }
+                    assert!(expected.complete());
+                    assert_eq!(
+                        expected.outcome(),
+                        Some(&Outcome::Return(RuntimeValue::Text("owned".into())))
+                    );
+                    let program = program.unwrap();
+                    assert_eq!(SsaInterpreter::new(&program, input).run(), expected);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn pending_inout_reservation_survives_match_argument() {
+    pending_reservation_graph(false);
+}
+
+#[test]
+fn pending_inout_reservation_survives_result_propagation_argument() {
+    pending_reservation_graph(true);
+}
+
+// Low-level Copy fixtures, not evidence of source match/propagation or
+// closed nominal admission. Both cases share only the put/caller scaffolding.
+fn pending_reservation_graph(propagate: bool) {
+    use anvl_runtime::{CheckedPattern, MatchArm, Outcome, PropagationFamily};
+    let byte = |value: u8| RuntimeValue::Unsigned {
+        width: IntegerWidth::W8,
+        value: value.into(),
+    };
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let callee_owner = subject('b');
+        let owner = subject('c');
+        let result_definition = subject('d');
+        let result_type = if propagate {
+            CanonicalType::Nominal {
+                symbol: "PendingResult".into(),
+                arguments: Box::new([]),
+            }
+        } else {
+            CanonicalType::Primitive(PrimitiveType::U8)
+        };
+        let effects: &[Effect] = if propagate { &[] } else { &[Effect::Panic] };
+        let callee_slot = BinderId::new(callee_owner.clone(), 0, 0);
+        let callee_value = BinderId::new(callee_owner.clone(), 0, 1);
+        let slot = BinderId::new(owner.clone(), 0, 0);
+        let input = BinderId::new(owner.clone(), 0, 1);
+        let flag = BinderId::new(owner.clone(), 0, 2);
+        let guard = BinderId::new(owner.clone(), 0, 3);
+        let mut builder =
+            ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).target_pointer_width(target);
+        let value = builder
+            .add_typed_node(
+                callee_owner.clone(),
+                facts(PrimitiveType::U8, [], 0),
+                SemanticOp::LocalRead {
+                    binder: callee_value.clone(),
+                },
+            )
+            .unwrap();
+        let write = builder
+            .add_typed_node(
+                callee_owner.clone(),
+                facts(PrimitiveType::Unit, [], 1),
+                SemanticOp::LocalWrite {
+                    binder: callee_slot.clone(),
+                    value,
+                },
+            )
+            .unwrap();
+        let returned = if propagate {
+            builder
+                .add_typed_node(
+                    callee_owner.clone(),
+                    typed_facts(result_type.clone(), [], 2),
+                    SemanticOp::ConstructVariant {
+                        definition: result_definition.clone(),
+                        variant_ordinal: 0,
+                        payload: Some(value),
+                    },
+                )
+                .unwrap()
+        } else {
+            value
+        };
+        let body = builder
+            .add_typed_node(
+                callee_owner.clone(),
+                typed_facts(result_type.clone(), [], 3),
+                SemanticOp::Block {
+                    statements: Box::new([write]),
+                    tail: Some(returned),
+                },
+            )
+            .unwrap();
+        let callee = builder
+            .add_definition(ExecutableDefinition::new(
+                callee_owner,
+                [
+                    Parameter::new(callee_slot.clone(), ParameterMode::Inout),
+                    Parameter::new(callee_value.clone(), ParameterMode::Read),
+                ],
+                body,
+            ))
+            .unwrap();
+        let slot_read = builder
+            .add_typed_node(
+                owner.clone(),
+                facts(PrimitiveType::U8, [], 0),
+                SemanticOp::LocalRead {
+                    binder: slot.clone(),
+                },
+            )
+            .unwrap();
+        let input_read = builder
+            .add_typed_node(
+                owner.clone(),
+                typed_facts(result_type.clone(), [], 1),
+                SemanticOp::LocalRead {
+                    binder: input.clone(),
+                },
+            )
+            .unwrap();
+        let later = if propagate {
+            builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::U8, [], 2),
+                    SemanticOp::Propagate {
+                        family: PropagationFamily::Result {
+                            definition: result_definition.clone(),
+                            success_ordinal: 0,
+                            failure_ordinal: 1,
+                        },
+                        operand: input_read,
+                    },
+                )
+                .unwrap()
+        } else {
+            let flag_read = builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::Bool, [], 2),
+                    SemanticOp::LocalRead {
+                        binder: flag.clone(),
+                    },
+                )
+                .unwrap();
+            let guard_read = builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::Bool, [], 3),
+                    SemanticOp::LocalRead {
+                        binder: guard.clone(),
+                    },
+                )
+                .unwrap();
+            let one = builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::U8, [], 4),
+                    SemanticOp::Literal(byte(1)),
+                )
+                .unwrap();
+            let incremented = builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::U8, [Effect::Panic], 5),
+                    SemanticOp::Binary {
+                        operator: BinaryOperator::Add,
+                        left: input_read,
+                        right: one,
+                    },
+                )
+                .unwrap();
+            let fallback = builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::U8, [], 6),
+                    SemanticOp::Literal(byte(43)),
+                )
+                .unwrap();
+            builder
+                .add_typed_node(
+                    owner.clone(),
+                    facts(PrimitiveType::U8, [Effect::Panic], 7),
+                    SemanticOp::Match {
+                        scrutinee: flag_read,
+                        arms: Box::new([
+                            MatchArm::new(
+                                CheckedPattern::Literal(RuntimeValue::Bool(true)),
+                                Some(guard_read),
+                                incremented,
+                            ),
+                            MatchArm::new(CheckedPattern::Wildcard, None, fallback),
+                        ]),
+                    },
+                )
+                .unwrap()
+        };
+        let call = builder
+            .add_typed_node(
+                owner.clone(),
+                // Call effects describe the callee; the later argument's checked
+                // arithmetic is separate and covered by the entry signature.
+                typed_facts(result_type.clone(), [], 8),
+                SemanticOp::Call {
+                    definition: callee,
+                    arguments: Box::new([
+                        CallArgument::new(slot_read, ParameterMode::Inout, Some(slot.clone())),
+                        CallArgument::new(later, ParameterMode::Read, None),
+                    ]),
+                },
+            )
+            .unwrap();
+        let mut parameters = vec![
+            Parameter::new(slot.clone(), ParameterMode::Inout),
+            Parameter::new(input.clone(), ParameterMode::Read),
+        ];
+        let mut lowering_parameters = vec![
+            LoweringParameter::new(slot, ty(PrimitiveType::U8), Ownership::Copy)
+                .with_mode(ParameterMode::Inout),
+            LoweringParameter::new(
+                input,
+                SsaType::Language(result_type.clone()),
+                Ownership::Copy,
+            ),
+        ];
+        if !propagate {
+            for binder in [flag, guard] {
+                parameters.push(Parameter::new(binder.clone(), ParameterMode::Read));
+                lowering_parameters.push(LoweringParameter::new(
+                    binder,
+                    ty(PrimitiveType::Bool),
+                    Ownership::Copy,
+                ));
+            }
+        }
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, parameters, call))
+            .unwrap();
+        let graph = builder.finish(entry).unwrap();
+        let program = lower_program(
+            &graph,
+            [
+                (
+                    callee,
+                    LoweringSignature::new(
+                        [
+                            LoweringParameter::new(
+                                callee_slot,
+                                ty(PrimitiveType::U8),
+                                Ownership::Copy,
+                            )
+                            .with_mode(ParameterMode::Inout),
+                            LoweringParameter::new(
+                                callee_value,
+                                ty(PrimitiveType::U8),
+                                Ownership::Copy,
+                            ),
+                        ],
+                        SsaType::Language(result_type.clone()),
+                        [],
+                    ),
+                ),
+                (
+                    entry,
+                    LoweringSignature::new(
+                        lowering_parameters,
+                        SsaType::Language(result_type),
+                        effects.iter().copied(),
+                    ),
+                ),
+            ],
+            limits(),
+        )
+        .unwrap();
+        let cases = if propagate {
+            [(0, 42, 42), (1, 9, 7)]
+                .into_iter()
+                .map(|(ordinal, payload, slot)| {
+                    let result = RuntimeValue::Variant {
+                        definition: result_definition.clone(),
+                        variant_ordinal: ordinal,
+                        payload: Some(Box::new(byte(payload))),
+                    };
+                    (vec![byte(7), result.clone()], slot, Some(result))
+                })
+                .collect::<Vec<_>>()
+        } else {
+            [
+                (false, true, 255, Some(43)),
+                (true, false, 255, Some(43)),
+                (true, true, 41, Some(42)),
+                (true, true, 255, None),
+            ]
+            .into_iter()
+            .map(|(flag, guard, input, returned)| {
+                (
+                    vec![
+                        byte(7),
+                        byte(input),
+                        RuntimeValue::Bool(flag),
+                        RuntimeValue::Bool(guard),
+                    ],
+                    returned.unwrap_or(7),
+                    returned.map(byte),
+                )
+            })
+            .collect::<Vec<_>>()
+        };
+        for (arguments, expected_slot, returned) in cases {
+            let input = MachineInput::new(arguments, [], [], MachineLimits::generous()).unwrap();
+            let reference = Interpreter::new(&graph, input.clone())
+                .run()
+                .semantic_observation();
+            let ssa = SsaInterpreter::new(&program, input).run();
+            for output in [&reference, &ssa] {
+                assert!(output.complete());
+                assert_eq!(output.invalid(), None);
+                assert_eq!(output.limit(), None);
+                assert_eq!(output.inout_outputs(), [byte(expected_slot)]);
+                if let Some(value) = &returned {
+                    assert_eq!(output.outcome(), Some(&Outcome::Return(value.clone())));
+                } else {
+                    assert!(matches!(output.outcome(),
+                        Some(Outcome::Panic(info)) if info.payload() == &PanicPayload::Overflow));
+                }
+            }
+            assert_eq!(reference, ssa);
+        }
     }
 }
 

@@ -1,0 +1,17 @@
+   Compiling anvl-native-host-bridge v0.0.0 (C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\host-bridge)
+error: failed to run custom build command for `anvl-native-host-bridge v0.0.0 (C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\host-bridge)`
+
+Caused by:
+  process didn't exit successfully: `C:\Users\Wilson\dev\repos\AILang\target\native-backend-001\bridge\debug\build\anvl-native-host-bridge-c1df33ced3df15a8\build-script-build` (exit code: 101)
+  --- stdout
+  cargo:rerun-if-changed=C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\host-bridge\../p03-host-contract.json
+  cargo:rerun-if-changed=C:\Users\Wilson\dev\repos\AILang\crates/anvl-wasm/tests/common/mod.rs
+  cargo:rerun-if-changed=C:\Users\Wilson\dev\repos\AILang\crates/anvl-wasm/tests/component_host.rs
+
+  --- stderr
+
+  thread 'main' (22300) panicked at build.rs:38:9:
+  assertion `left == right` failed: frozen host input changed
+    left: "83109706a2f430edc7ccc55e6cab245c5ffc9ff9f45c4b9528eb59c34f2ddcee"
+   right: "7e4647d9cd00a738ae55c0884640a337179ff697a3f99fa094c296b51391b4c8"
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

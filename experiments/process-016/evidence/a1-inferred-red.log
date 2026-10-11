@@ -1,0 +1,23 @@
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.14s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+test source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract ... FAILED
+
+failures:
+
+---- source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract stdout ----
+source=module task; fn main() -> u8 { 40 + 2 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+
+thread 'source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract' (26412) panicked at crates\anvl-change\src\lib.rs:2187:41:
+module task; fn main() -> u8 { 40 + 2 }: ExecutableAdmission(Verification(Invalid(Effect)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-change --lib`

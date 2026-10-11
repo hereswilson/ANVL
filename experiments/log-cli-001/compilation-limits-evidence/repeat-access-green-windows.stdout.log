@@ -1,0 +1,17 @@
+
+running 11 tests
+test access_work_exhausts_the_existing_operation_budget_without_partial_acceptance ... ok
+test affine_values_cannot_leave_read_or_inout_accesses ... ok
+test an_unknown_outer_index_does_not_erase_later_field_disjointness ... ok
+test argument_reservations_cover_later_nested_calls_and_release_after_failure ... ok
+test index_typing_optional_static_evaluation_and_bounds_order_are_explicit ... ok
+test inout_call_markers_are_checked_before_access_analysis ... ok
+test inout_requires_mutable_storage_and_respects_parent_capabilities ... ok
+test match_binding_capabilities_cannot_be_mutably_reborrowed ... ok
+test nonconsuming_match_bindings_hold_exact_source_projections_for_the_arm ... ok
+test normalized_places_distinguish_fields_and_known_fixed_indices ... ok
+test shared_accesses_overlap_but_every_copy_read_conflicts_with_inout ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

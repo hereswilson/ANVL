@@ -1,0 +1,8 @@
+REFERENCE_CALL_ACCOUNTING,W32,AuditCounters { transitions: 5, maximum_continuations: 3, maximum_locals: 3, maximum_call_frames: 2, heap_objects: 0, value_bytes: 8, value_elements: 12, drops: [], temporary_drops: [] }
+
+thread 'read_call_charges_are_cumulative_not_deduplicated' (658) panicked at crates/anvl-elaborate/tests/reference_call_snapshots.rs:215:9:
+assertion `left == right` failed
+  left: 12
+ right: 18
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

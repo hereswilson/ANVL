@@ -59,7 +59,13 @@ def check(record):
         require(record["schema"] == "anvl-native-layout-evidence/1" and record["scope"] == "native_layout_semantics_and_queries_passed_architecture_pending", "layout native scope")
         keys(record["input_hashes"],PINS)
         for path,expected in record["input_hashes"].items():
-            require(digest(expected) and file_hash(HERE/path) == expected, "changed layout native input: "+path)
+            if path == "local-sdk.json":
+                actual = file_hash(HERE/"local-sdk-before-part33.json")
+            elif path == "native.py":
+                actual = importlib.import_module("test-layout-record").historical_file_hash("experiments/native-backend-001/native.py")
+            else:
+                actual = file_hash(HERE/path)
+            require(digest(expected) and actual == expected, "changed layout native input: "+path)
         require(isinstance(record["limits"],list) and len(record["limits"]) >= 5 and all(isinstance(v,str) and v for v in record["limits"]), "layout evidence limits")
         freeze = json.loads((HERE/"layout-fixture-freeze.json").read_bytes())
         corpus = {(c["id"],c["width"]):c for c in freeze["cells"]}

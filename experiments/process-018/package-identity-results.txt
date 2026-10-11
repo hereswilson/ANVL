@@ -1,0 +1,615 @@
+B9 PACKAGE / IDENTITY CHECKPOINT — 2026-09-29
+Research witness only; no production package manager or persistent cache.
+PREREG_SHA256=56cf9faa30ad83a2353942772f2d5cf876ea9a6e41a97f8cab31c1a3a43f40f2
+FINAL_SOURCE_SHA256=db90a7bc9764af76190aedc9314ac9becbd5f17990974a118ec38c6e87b065f0
+SOURCE_CLOSURE=261 paths, f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+Cargo.lock=4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+No fresh process containment, advisory database or external platform run.
+
+=== Initial invalid fixture setup COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force target/process-018-b9 | Out-Null
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/package-identity.rs') 60
+$buildOutput = @(Run-Bounded cargo @('build','--locked','--offline','-p','anvl-elaborate','--message-format=json') 180)
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Adead_code','experiments/process-018/package-identity.rs','-L','dependency=target/debug/deps','--test','-o','target/process-018-b9/identity-tests.exe')
+foreach($name in 'anvl_elaborate','anvl_runtime'){
+ $items=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($items.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($items[0].filenames | Where-Object {$_ -match '\.rlib$'})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'probe compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b9/identity-tests.exe') @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'red tests unexpectedly passed'}
+"SOURCE_SHA256=$((Get-FileHash experiments/process-018/package-identity.rs).Hash.ToLowerInvariant())"
+
+=== Initial invalid fixture setup OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/package-identity.rs
+EXIT 0
+
+ARTIFACT anvl_elaborate C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib SHA256=f720219bd6b38d8d928993734ead8e38c49187b686e30f8362dc342fcbf42139
+ARTIFACT anvl_runtime C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib SHA256=07cface53e945a0970000c92af1cbffea2fdcbcf16b10c8e67f662be889cf37f
+COMMAND rustc --edition=2024 -Adead_code experiments/process-018/package-identity.rs -L dependency=target/debug/deps --test -o target/process-018-b9/identity-tests.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\identity-tests.exe --test-threads=1
+EXIT 101
+
+running 4 tests
+test tests::exact_subject_and_target_relations ... FAILED
+test tests::history_against_literal_outcomes ... FAILED
+test tests::interface_is_not_behavior ... FAILED
+test tests::literal_execution_oracles ... FAILED
+
+failures:
+
+---- tests::exact_subject_and_target_relations stdout ----
+
+thread 'tests::exact_subject_and_target_relations' (18172) panicked at experiments/process-018/package-identity.rs:97:66:
+source fixture compiles: "source rejected: []"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::history_against_literal_outcomes stdout ----
+
+thread 'tests::history_against_literal_outcomes' (39244) panicked at experiments/process-018/package-identity.rs:97:66:
+source fixture compiles: "source rejected: []"
+
+---- tests::interface_is_not_behavior stdout ----
+
+thread 'tests::interface_is_not_behavior' (29820) panicked at experiments/process-018/package-identity.rs:97:66:
+source fixture compiles: "source rejected: []"
+
+---- tests::literal_execution_oracles stdout ----
+
+thread 'tests::literal_execution_oracles' (28500) panicked at experiments/process-018/package-identity.rs:97:66:
+source fixture compiles: "source rejected: []"
+
+
+failures:
+    tests::exact_subject_and_target_relations
+    tests::history_against_literal_outcomes
+    tests::interface_is_not_behavior
+    tests::literal_execution_oracles
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+SOURCE_SHA256=88017cf75f4b26e7c17e505c5b87ed0ea9892f4db7d141bfb87764f8ea320bd9
+
+=== Unsupported u16 fixture setup COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force target/process-018-b9 | Out-Null
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/package-identity.rs') 60
+$buildOutput = @(Run-Bounded cargo @('build','--locked','--offline','-p','anvl-elaborate','--message-format=json') 180)
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Adead_code','experiments/process-018/package-identity.rs','-L','dependency=target/debug/deps','--test','-o','target/process-018-b9/identity-tests.exe')
+foreach($name in 'anvl_elaborate','anvl_runtime'){
+ $items=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($items.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($items[0].filenames | Where-Object {$_ -match '\.rlib$'})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'probe compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b9/identity-tests.exe') @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'red tests unexpectedly passed'}
+"SOURCE_SHA256=$((Get-FileHash experiments/process-018/package-identity.rs).Hash.ToLowerInvariant())"
+
+=== Unsupported u16 fixture setup OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/package-identity.rs
+EXIT 0
+
+ARTIFACT anvl_elaborate C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib SHA256=f720219bd6b38d8d928993734ead8e38c49187b686e30f8362dc342fcbf42139
+ARTIFACT anvl_runtime C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib SHA256=07cface53e945a0970000c92af1cbffea2fdcbcf16b10c8e67f662be889cf37f
+COMMAND rustc --edition=2024 -Adead_code experiments/process-018/package-identity.rs -L dependency=target/debug/deps --test -o target/process-018-b9/identity-tests.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\identity-tests.exe --test-threads=1
+EXIT 101
+
+running 4 tests
+test tests::exact_subject_and_target_relations ... FAILED
+test tests::history_against_literal_outcomes ... FAILED
+test tests::interface_is_not_behavior ... FAILED
+test tests::literal_execution_oracles ... FAILED
+
+failures:
+
+---- tests::exact_subject_and_target_relations stdout ----
+
+thread 'tests::exact_subject_and_target_relations' (33420) panicked at experiments/process-018/package-identity.rs:98:66:
+source fixture compiles: "Unsupported(\"signature\")"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::history_against_literal_outcomes stdout ----
+
+thread 'tests::history_against_literal_outcomes' (15028) panicked at experiments/process-018/package-identity.rs:98:66:
+source fixture compiles: "Unsupported(\"signature\")"
+
+---- tests::interface_is_not_behavior stdout ----
+
+thread 'tests::interface_is_not_behavior' (29112) panicked at experiments/process-018/package-identity.rs:98:66:
+source fixture compiles: "Unsupported(\"signature\")"
+
+---- tests::literal_execution_oracles stdout ----
+
+thread 'tests::literal_execution_oracles' (28072) panicked at experiments/process-018/package-identity.rs:98:66:
+source fixture compiles: "Unsupported(\"signature\")"
+
+
+failures:
+    tests::exact_subject_and_target_relations
+    tests::history_against_literal_outcomes
+    tests::interface_is_not_behavior
+    tests::literal_execution_oracles
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+SOURCE_SHA256=caa9d980222a9245daccf1055209b117e586e2d6b8d98dcef0dfe46ec8170796
+
+=== Behavioral red after fixture correction COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force target/process-018-b9 | Out-Null
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/package-identity.rs') 60
+$buildOutput = @(Run-Bounded cargo @('build','--locked','--offline','-p','anvl-elaborate','--message-format=json') 180)
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Adead_code','experiments/process-018/package-identity.rs','-L','dependency=target/debug/deps','--test','-o','target/process-018-b9/identity-tests.exe')
+foreach($name in 'anvl_elaborate','anvl_runtime'){
+ $items=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($items.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($items[0].filenames | Where-Object {$_ -match '\.rlib$'})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'probe compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b9/identity-tests.exe') @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'red tests unexpectedly passed'}
+"SOURCE_SHA256=$((Get-FileHash experiments/process-018/package-identity.rs).Hash.ToLowerInvariant())"
+
+=== Behavioral red after fixture correction OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/package-identity.rs
+EXIT 0
+
+ARTIFACT anvl_elaborate C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib SHA256=f720219bd6b38d8d928993734ead8e38c49187b686e30f8362dc342fcbf42139
+ARTIFACT anvl_runtime C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib SHA256=07cface53e945a0970000c92af1cbffea2fdcbcf16b10c8e67f662be889cf37f
+COMMAND rustc --edition=2024 -Adead_code experiments/process-018/package-identity.rs -L dependency=target/debug/deps --test -o target/process-018-b9/identity-tests.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\identity-tests.exe --test-threads=1
+EXIT 101
+
+running 5 tests
+test tests::exact_subject_and_target_relations ... FAILED
+test tests::history_against_literal_outcomes ... FAILED
+test tests::interface_is_not_behavior ... FAILED
+test tests::literal_execution_oracles ... ok
+test tests::unsupported_signature_is_not_silently_migrated ... ok
+
+failures:
+
+---- tests::exact_subject_and_target_relations stdout ----
+
+thread 'tests::exact_subject_and_target_relations' (40380) panicked at experiments/process-018/package-identity.rs:130:5:
+not yet implemented: TDD: identity policy not implemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::history_against_literal_outcomes stdout ----
+
+thread 'tests::history_against_literal_outcomes' (10244) panicked at experiments/process-018/package-identity.rs:130:5:
+not yet implemented: TDD: identity policy not implemented
+
+---- tests::interface_is_not_behavior stdout ----
+
+thread 'tests::interface_is_not_behavior' (46388) panicked at experiments/process-018/package-identity.rs:130:5:
+not yet implemented: TDD: identity policy not implemented
+
+
+failures:
+    tests::exact_subject_and_target_relations
+    tests::history_against_literal_outcomes
+    tests::interface_is_not_behavior
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+SOURCE_SHA256=d3d638ef68c257c6265e57d354963e959aceb87934b11d187882ead96b7798d4
+
+=== Green, classified faults and policy report COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force target/process-018-b9 | Out-Null
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/package-identity.rs') 60
+$buildOutput = @(Run-Bounded cargo @('build','--locked','--offline','-p','anvl-elaborate','--message-format=json') 180)
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Dwarnings','experiments/process-018/package-identity.rs','-L','dependency=target/debug/deps','--test','-o','target/process-018-b9/identity-tests.exe')
+foreach($name in 'anvl_elaborate','anvl_runtime'){
+ $items=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($items.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($items[0].filenames | Where-Object {$_ -match '\.rlib$'})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'probe compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b9/identity-tests.exe') @('--test-threads=1') 60
+if($script:probeExit -ne 0){throw 'green tests failed'}
+"SOURCE_SHA256=$((Get-FileHash experiments/process-018/package-identity.rs).Hash.ToLowerInvariant())"
+
+foreach($fault in 'interface_as_subject','wrong_answer'){
+ $b=@($a)
+ $index=[Array]::IndexOf($b,'-o')
+ $b[$index+1]="target/process-018-b9/$fault.exe"
+ $b+=@('--cfg',$fault)
+ Run-Bounded rustc $b 180
+ if($script:probeExit -ne 0){throw 'fault compile failed'}
+ Run-Bounded (Join-Path $PWD "target/process-018-b9/$fault.exe") @('--test-threads=1') 60
+ if($script:probeExit -eq 0){throw 'fault survived'}
+}
+$b=@($a | Where-Object {$_ -ne '--test'})
+$index=[Array]::IndexOf($b,'-o')
+$b[$index+1]='target/process-018-b9/identity-report.exe'
+Run-Bounded rustc $b 180
+if($script:probeExit -ne 0){throw 'report compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b9/identity-report.exe') @() 60
+if($script:probeExit -ne 0){throw 'report failed'}
+
+=== Green, classified faults and policy report OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/package-identity.rs
+EXIT 0
+
+ARTIFACT anvl_elaborate C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib SHA256=f720219bd6b38d8d928993734ead8e38c49187b686e30f8362dc342fcbf42139
+ARTIFACT anvl_runtime C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib SHA256=07cface53e945a0970000c92af1cbffea2fdcbcf16b10c8e67f662be889cf37f
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/package-identity.rs -L dependency=target/debug/deps --test -o target/process-018-b9/identity-tests.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\identity-tests.exe --test-threads=1
+EXIT 0
+
+running 5 tests
+test tests::exact_subject_and_target_relations ... ok
+test tests::history_against_literal_outcomes ... ok
+test tests::interface_is_not_behavior ... ok
+test tests::literal_execution_oracles ... ok
+test tests::unsupported_signature_is_not_silently_migrated ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+SOURCE_SHA256=db90a7bc9764af76190aedc9314ac9becbd5f17990974a118ec38c6e87b065f0
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/package-identity.rs -L dependency=target/debug/deps --test -o target/process-018-b9/interface_as_subject.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib --cfg interface_as_subject
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\interface_as_subject.exe --test-threads=1
+EXIT 101
+
+running 5 tests
+test tests::exact_subject_and_target_relations ... FAILED
+test tests::history_against_literal_outcomes ... FAILED
+test tests::interface_is_not_behavior ... FAILED
+test tests::literal_execution_oracles ... ok
+test tests::unsupported_signature_is_not_silently_migrated ... ok
+
+failures:
+
+---- tests::exact_subject_and_target_relations stdout ----
+
+thread 'tests::exact_subject_and_target_relations' (31352) panicked at experiments/process-018/package-identity.rs:219:9:
+assertion `left != right` failed: rename retains distinct exact subject
+  left: Some("W32:57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e")
+ right: Some("W32:57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::history_against_literal_outcomes stdout ----
+
+thread 'tests::history_against_literal_outcomes' (26348) panicked at experiments/process-018/package-identity.rs:250:9:
+assertion `left == right` failed: semantic identity must not reuse changed behavior
+  left: (5, 3, 1)
+ right: (3, 5, 0)
+
+---- tests::interface_is_not_behavior stdout ----
+
+thread 'tests::interface_is_not_behavior' (42036) panicked at experiments/process-018/package-identity.rs:203:9:
+assertion `left != right` failed: changed behavior needs new executable key
+  left: Some("W32:57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e")
+ right: Some("W32:57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e")
+
+
+failures:
+    tests::exact_subject_and_target_relations
+    tests::history_against_literal_outcomes
+    tests::interface_is_not_behavior
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/package-identity.rs -L dependency=target/debug/deps --test -o target/process-018-b9/wrong_answer.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib --cfg wrong_answer
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\wrong_answer.exe --test-threads=1
+EXIT 101
+
+running 5 tests
+test tests::exact_subject_and_target_relations ... ok
+test tests::history_against_literal_outcomes ... FAILED
+test tests::interface_is_not_behavior ... FAILED
+test tests::literal_execution_oracles ... FAILED
+test tests::unsupported_signature_is_not_silently_migrated ... ok
+
+failures:
+
+---- tests::history_against_literal_outcomes stdout ----
+
+thread 'tests::history_against_literal_outcomes' (45680) panicked at experiments/process-018/package-identity.rs:243:9:
+assertion `left == right` failed
+  left: (0, 8, 1)
+ right: (0, 8, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::interface_is_not_behavior stdout ----
+
+thread 'tests::interface_is_not_behavior' (33664) panicked at experiments/process-018/package-identity.rs:202:9:
+assertion `left != right` failed
+  left: Unsigned { width: W8, value: 1 }
+ right: Unsigned { width: W8, value: 1 }
+
+---- tests::literal_execution_oracles stdout ----
+
+thread 'tests::literal_execution_oracles' (8548) panicked at experiments/process-018/package-identity.rs:195:13:
+assertion `left == right` failed: fresh outcome behavior
+  left: Unsigned { width: W8, value: 1 }
+ right: Unsigned { width: W8, value: 2 }
+
+
+failures:
+    tests::history_against_literal_outcomes
+    tests::interface_is_not_behavior
+    tests::literal_execution_oracles
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/package-identity.rs -L dependency=target/debug/deps -o target/process-018-b9/identity-report.exe --extern anvl_elaborate=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_elaborate.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b9\identity-report.exe 
+EXIT 0
+SNAPSHOT name=base target=W32 source_bytes=76 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=06e9f0487e5962297817dd2769d7a000e11519aecfc62167f36fe4a60a87343f outcome=Unsigned { width: W8, value: 1 }
+SNAPSHOT name=trivia target=W32 source_bytes=78 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=06e9f0487e5962297817dd2769d7a000e11519aecfc62167f36fe4a60a87343f outcome=Unsigned { width: W8, value: 1 }
+SNAPSHOT name=rename target=W32 source_bytes=78 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=a914cff73ed21ca90887689972549532507b5b26654df27aed6464e524f2415c outcome=Unsigned { width: W8, value: 1 }
+SNAPSHOT name=behavior target=W32 source_bytes=76 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=554af813a217d6a7d6b59db74eb6f76f2019ed64d4096b43e8f4d4696d874760 outcome=Unsigned { width: W8, value: 2 }
+SNAPSHOT name=rollback target=W32 source_bytes=76 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=06e9f0487e5962297817dd2769d7a000e11519aecfc62167f36fe4a60a87343f outcome=Unsigned { width: W8, value: 1 }
+SNAPSHOT name=unused target=W32 source_bytes=103 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=06e9f0487e5962297817dd2769d7a000e11519aecfc62167f36fe4a60a87343f outcome=Unsigned { width: W8, value: 1 }
+SNAPSHOT name=target target=W64 source_bytes=76 interface=57da967fdaa4d07b38e8ad339138534b45036289a6c9595b506fbff905bdb16e subject=06e9f0487e5962297817dd2769d7a000e11519aecfc62167f36fe4a60a87343f outcome=Unsigned { width: W8, value: 1 }
+SNAPSHOT name=signature target=W32 source_bytes=79 interface=5cc407f560d06752a7344627f39bb9ed016c036e91f0b6850d9515e101049e6d subject=7e7d0d4aa57322af7c73df708a117ed4bf3a4d160ac70063849e61d5bf0089ad outcome=Unsigned { width: W32, value: 1 }
+POLICY mode=Cold hits=0 misses=8 wrong=0
+POLICY mode=Source hits=1 misses=7 wrong=0
+POLICY mode=Interface hits=5 misses=3 wrong=1
+POLICY mode=Subject hits=3 misses=5 wrong=0
+
+
+=== Six existing current boundary replays COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-resolve','--test','resolution','package_instance_and_local_path_form_the_module_key','--','--exact','--nocapture') 180
+if($script:probeExit -ne 0){throw 'package_instance_and_local_path_form_the_module_key failed'}
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-semantic','--test','semantic_graph','materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target','--','--exact','--nocapture') 180
+if($script:probeExit -ne 0){throw 'materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target failed'}
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-semantic','--test','semantic_graph','source_interface_ignores_private_bodies_and_binds_public_effects','--','--exact','--nocapture') 180
+if($script:probeExit -ne 0){throw 'source_interface_ignores_private_bodies_and_binds_public_effects failed'}
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-semantic','--test','semantic_graph','recursive_subjects_are_permutation_stable_and_nominally_distinct','--','--exact','--nocapture') 180
+if($script:probeExit -ne 0){throw 'recursive_subjects_are_permutation_stable_and_nominally_distinct failed'}
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-service','--test','protocol_service','approval_scope_lineage_time_and_revocation_mutations_fail_closed','--','--exact','--nocapture') 180
+if($script:probeExit -ne 0){throw 'approval_scope_lineage_time_and_revocation_mutations_fail_closed failed'}
+Run-Bounded cargo @('test','--locked','--offline','-p','anvl-service','--test','protocol_service','recovery_restart_with_new_host_epoch_rejects_old_approvals','--','--exact','--nocapture') 180
+if($script:probeExit -ne 0){throw 'recovery_restart_with_new_host_epoch_rejects_old_approvals failed'}
+
+=== Six existing current boundary replays OUTPUT; shell exit=0 ===
+COMMAND cargo test --locked --offline -p anvl-resolve --test resolution package_instance_and_local_path_form_the_module_key -- --exact --nocapture
+EXIT 0
+
+running 1 test
+test package_instance_and_local_path_form_the_module_key ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\resolution.rs (target\debug\deps\resolution-9003f384039102d4.exe)
+
+COMMAND cargo test --locked --offline -p anvl-semantic --test semantic_graph materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target -- --exact --nocapture
+EXIT 0
+
+running 1 test
+test materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.02s
+
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+COMMAND cargo test --locked --offline -p anvl-semantic --test semantic_graph source_interface_ignores_private_bodies_and_binds_public_effects -- --exact --nocapture
+EXIT 0
+
+running 1 test
+test source_interface_ignores_private_bodies_and_binds_public_effects ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+COMMAND cargo test --locked --offline -p anvl-semantic --test semantic_graph recursive_subjects_are_permutation_stable_and_nominally_distinct -- --exact --nocapture
+EXIT 0
+
+running 1 test
+test recursive_subjects_are_permutation_stable_and_nominally_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+COMMAND cargo test --locked --offline -p anvl-service --test protocol_service approval_scope_lineage_time_and_revocation_mutations_fail_closed -- --exact --nocapture
+EXIT 0
+
+running 1 test
+test approval_scope_lineage_time_and_revocation_mutations_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+COMMAND cargo test --locked --offline -p anvl-service --test protocol_service recovery_restart_with_new_host_epoch_rejects_old_approvals -- --exact --nocapture
+EXIT 0
+
+running 1 test
+RECOVERY_RESTART_AUTHORITY old_epoch_grants_rejected=2 epoch_advanced_by_trusted_host=true service_minted_authority=false
+test recovery_restart_with_new_host_epoch_rejects_old_approvals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.04s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)

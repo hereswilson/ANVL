@@ -1,0 +1,240 @@
+param([switch]$Write, [switch]$Verify, [switch]$Library,
+    [string]$Root = (Split-Path -Parent $PSScriptRoot))
+$ErrorActionPreference = 'Stop'
+
+function Get-ProgressPath([string]$Root, [string]$Name) {
+    $base = [IO.Path]::GetFullPath($Root)
+    $path = [IO.Path]::GetFullPath((Join-Path $base $Name))
+    $relative = [IO.Path]::GetRelativePath($base, $path).Replace('\', '/')
+    if ([IO.Path]::IsPathRooted($Name) -or $relative -eq '..' -or $relative.StartsWith('../')) {
+        throw "escaped progress link/path: $Name"
+    }
+    $part = $base
+    foreach ($component in @('') + @($relative.Split('/'))) {
+        if ($component) { $part = Join-Path $part $component }
+        if ((Test-Path -LiteralPath $part) -and
+            ((Get-Item -Force -LiteralPath $part).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "reparse progress path: $Name"
+        }
+    }
+    return $path
+}
+
+function Read-ProgressSource([string]$Root, [string]$Name) {
+    return [IO.File]::ReadAllText((Get-ProgressPath $Root $Name)).Replace("`r`n", "`n")
+}
+
+function Get-ProgressSection([string]$Text, [string]$Heading) {
+    $pattern = '(?m)^## ' + [regex]::Escape($Heading) + '\s*$'
+    $matches = [regex]::Matches($Text, $pattern)
+    if ($matches.Count -ne 1) { throw "missing section or duplicate heading: $Heading" }
+    $rest = $Text.Substring($matches[0].Index + $matches[0].Length)
+    $next = [regex]::Match($rest, '(?m)^## ')
+    if ($next.Success) { $rest = $rest.Substring(0, $next.Index) }
+    if (-not $rest.Trim()) { throw "missing section content: $Heading" }
+    return $rest.Trim()
+}
+
+function Get-ProgressTable([string]$Text, [string]$Header) {
+    $lines = $Text.Split("`n")
+    $starts = @(0..($lines.Count - 1) | Where-Object { $lines[$_].Trim() -ceq $Header })
+    if ($starts.Count -ne 1) { throw "missing or duplicate progress table: $Header" }
+    $start = $starts[0]
+    $columns = @([regex]::Split($Header.Trim('|'), '(?<!\\)\|')).Count
+    $rows = [Collections.Generic.List[string]]::new()
+    for ($i = $start; $i -lt $lines.Count -and $lines[$i].StartsWith('|'); $i++) {
+        $line = $lines[$i].Trim()
+        if (-not $line.EndsWith('|') -or
+            @([regex]::Split($line.Trim('|'), '(?<!\\)\|')).Count -ne $columns) {
+            throw "malformed progress table row: $line"
+        }
+        if ($i -eq $start + 1 -and $line -notmatch '^\|(?:\s*:?-{3,}:?\s*\|)+$') {
+            throw "malformed progress table separator: $line"
+        }
+        $rows.Add($line)
+    }
+    if ($rows.Count -lt 3) { throw "missing progress table rows: $Header" }
+    return $rows.ToArray()
+}
+
+function Convert-ProgressLinks([string]$Root, [string]$Source, [string]$Text) {
+    # The owning sections use simple inline Markdown links, as does design-check.
+    return [regex]::Replace($Text, '(?<prefix>\]\()(?<target>[^\s)]+)\)', {
+        param($match)
+        $target = $match.Groups['target'].Value
+        if ($target -match '^(https?://|mailto:|#)') { return $match.Value }
+        $parts = $target.Split('#', 2)
+        $parent = Split-Path -Parent $Source
+        $local = if ($parent) { Join-Path $parent $parts[0] } else { $parts[0] }
+        $path = Get-ProgressPath $Root $local
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "missing progress link: $Source -> $target" }
+        $rebased = [IO.Path]::GetRelativePath([IO.Path]::GetFullPath($Root), $path).Replace('\', '/')
+        if ($parts.Count -eq 2) { $rebased += '#' + $parts[1] }
+        return '](' + $rebased + ')'
+    })
+}
+
+function Convert-ProgressCell([string]$Text) {
+    return $Text.Replace('|', '\|').Replace("`r", '').Replace("`n", ' ')
+}
+
+function Get-ProgressDashboard([string]$Root) {
+    $tasks = [ordered]@{}
+    $taskFiles = [string[]]@(Get-ChildItem -LiteralPath (Get-ProgressPath $Root 'tasks') -Filter '*.json' -File | ForEach-Object Name)
+    [Array]::Sort($taskFiles, [StringComparer]::Ordinal)
+    if ($taskFiles.Count -eq 0) { throw 'missing progress tasks' }
+    foreach ($file in $taskFiles) {
+        $task = Read-ProgressSource $Root "tasks/$file" | ConvertFrom-Json -AsHashtable
+        if ($task.id -cne [IO.Path]::GetFileNameWithoutExtension($file) -or
+            $task.id -cnotmatch '^[A-Z0-9]+(?:-[A-Z0-9]+)+$' -or
+            $task.status -cnotin @('planned', 'in_progress', 'blocked', 'complete') -or
+            -not ($task.objective -is [string]) -or -not $task.objective.Trim()) {
+            throw "invalid task: $file"
+        }
+        foreach ($dep in $task.depends_on) {
+            if ($dep -cnotmatch '^[A-Z0-9]+(?:-[A-Z0-9]+)*$') { throw "invalid task dependency: $file" }
+        }
+        $tasks[$task.id] = $task
+    }
+    $quality = @{}
+    foreach ($id in $tasks.Keys) {
+        $name = "evidence/quality/$id.json"
+        if (Test-Path -LiteralPath (Get-ProgressPath $Root $name)) {
+            $receipt = Read-ProgressSource $Root $name | ConvertFrom-Json -AsHashtable
+            if ($receipt.task_id -cne $id -or $receipt.status -cnotin @('pending', 'qualified')) {
+                throw "invalid quality record: $name"
+            }
+            $quality[$id] = $receipt
+        }
+    }
+    $out = [Collections.Generic.List[string]]::new()
+    $out.Add(@'
+# ANVL progress
+
+Generated view — edit the owning records, not this file. After reviewing changes,
+run `pwsh -NoProfile -File tools/design-check.ps1 -RecordReview` to cascade the
+updates into this dashboard and the documentation snapshot. Normal checks are
+read-only and reject a stale view; there is no background watcher.
+
+This reports recorded status, not newly executed tests. Task completion is bounded
+by its acceptance contract; it is not full-language, native-backend or release
+completion. Quality status is reported separately and is not requalified here.
+Counts are bookkeeping, not a percentage of a finished language.
+
+Research-to-delivery connections and current-input gaps are in the
+[generated trace report](experiments/process-018/traceability.json), with
+[owning routes and evidence watchpoints](research/feature-design-evidence-audit-2026.md#executable-trace-routes).
+Its code scopes are not function-level test coverage; stale observations stay
+unqualified until their owning checks are reconciled.
+
+## At a glance
+
+[Current execution](#current-application-execution) · [Task details](#task-details)
+· [Features](#language-features) · [Native roadmap](#native-compiler-roadmap)
+· [Programs](#proof-program-portfolio) · [FORGE and Performance Lab](#ecosystem-path)
+
+| Task family | Complete | In progress | Blocked | Planned | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+'@)
+    $families = [string[]]@($tasks.Keys | ForEach-Object { $_.Split('-')[0] } | Select-Object -Unique)
+    [Array]::Sort($families, [StringComparer]::Ordinal)
+    foreach ($family in $families) {
+        $members = @($tasks.Values | Where-Object { $_.id.Split('-')[0] -ceq $family })
+        $counts = foreach ($status in @('complete', 'in_progress', 'blocked', 'planned')) {
+            @($members | Where-Object { $_.status -ceq $status }).Count
+        }
+        $out.Add("| $family | $($counts -join ' | ') | $($members.Count) |")
+    }
+    $out.Add("`n$($tasks.Count) task cards. Milestone gate completion is not completion of every subsequent implementation slice.")
+    $out.Add("`n## Open tasks`n`nStatuses come directly from task cards. Dependency warnings also appear for completed cards below.`n")
+    $header = "| Task | Status | Scope | Dependencies not recorded complete | Recorded quality |`n| --- | --- | --- | --- | --- |"
+    $rows = @{}
+    foreach ($id in $tasks.Keys) {
+        $task = $tasks[$id]
+        $deps = @(
+            foreach ($dep in $task.depends_on) {
+                if (-not $tasks.Contains($dep)) { "$dep (no task card)" }
+                elseif ($tasks[$dep].status -cne 'complete') { "$dep ($($tasks[$dep].status))" }
+            }
+        )
+        $dependency = if ($deps.Count) { $deps -join '; ' } else { 'none recorded' }
+        $receipt = if ($quality.ContainsKey($id)) { "[$($quality[$id].status)](evidence/quality/$id.json)" } else { 'not recorded' }
+        $rows[$id] = "| [$id](tasks/$id.json) | $($task.status) | $(Convert-ProgressCell $task.objective) | $dependency | $receipt |"
+    }
+    $out.Add($header)
+    foreach ($id in $tasks.Keys) { if ($tasks[$id].status -cne 'complete') { $out.Add($rows[$id]) } }
+    $out.Add("`n## Current application execution`n`nOwner: [LOG delivery plan](experiments/log-cli-001/plan.md#current-execution). Only its current section is reproduced; dated evidence stays dated.`n")
+    $plan = 'experiments/log-cli-001/plan.md'
+    $out.Add((Convert-ProgressLinks $Root $plan (Get-ProgressSection (Read-ProgressSource $Root $plan) 'Current execution')))
+    $out.Add("`n## Task details`n`n<details>`n<summary>All task cards and dependency warnings</summary>`n")
+    $out.Add($header)
+    foreach ($id in $tasks.Keys) { $out.Add($rows[$id]) }
+    $out.Add("`n</details>`n`n<details>`n<summary>Recorded quality reasons (not a fresh qualification run)</summary>`n")
+    foreach ($id in $tasks.Keys) {
+        if ($quality.ContainsKey($id)) {
+            $out.Add("### $id — $($quality[$id].status)`n`n[evidence/quality/$id.json](evidence/quality/$id.json)`n")
+            $reason = $quality[$id].reason
+            $out.Add($(if ($reason) { [string]$reason } else { 'No summary reason recorded; inspect the receipt for evidence and limits.' }))
+            $out.Add('')
+        }
+    }
+    $out.Add("</details>`n`n## Language features`n`nOwner: [feature inventory](research/language-feature-inventory-2026.md#normalized-feature-coverage). Bounded support is not universal support; proposed probes are not executed tests.`n")
+    $features = 'research/language-feature-inventory-2026.md'
+    $featureText = Read-ProgressSource $Root $features
+    $out.Add((Convert-ProgressLinks $Root $features (Get-ProgressSection $featureText 'ANVL evidence and status vocabulary')))
+    $table = @(Get-ProgressTable (Get-ProgressSection $featureText 'Normalized feature coverage') '| ID | Programmer capability; useful comparators | ANVL status and evidence | Smallest useful coverage probe |')
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($line in $table | Select-Object -Skip 2) {
+        if ($line -cnotmatch '^\| (F[0-9]+) \|') { throw "invalid feature row: $line" }
+        if (-not $seen.Add($Matches[1])) { throw "duplicate feature: $($Matches[1])" }
+    }
+    $out.Add("`n$($seen.Count) tracked capability rows. Prospective ideas and shared experiments remain in the [comparison register](research/feature-comparison-and-prospects-2026.md) and [design audit](research/feature-design-evidence-audit-2026.md).`n")
+    $out.Add((Convert-ProgressLinks $Root $features ($table -join "`n")))
+    $out.Add("`n## Native compiler roadmap`n`nOwner: [accepted architecture proposal](experiments/native-backend-001/proposal.md#ordered-implementation-slices-after-approval). A slice without a task card is roadmap-only, not implemented or qualified. Existing cards take over its status automatically.`n")
+    $native = 'experiments/native-backend-001/proposal.md'
+    $table = @(Get-ProgressTable (Get-ProgressSection (Read-ProgressSource $Root $native) 'Ordered implementation slices after approval') '| Slice | Depends on | Deliverable and exit condition |')
+    $out.Add("| Slice | Task status | Depends on | Deliverable and exit condition |`n| --- | --- | --- | --- |")
+    $seen.Clear()
+    foreach ($line in $table | Select-Object -Skip 2) {
+        if ($line -cnotmatch '^\| (M3-[0-9]+) ') { throw "invalid native row: $line" }
+        $id = $Matches[1]
+        if (-not $seen.Add($id)) { throw "duplicate native slice: $id" }
+        $rebased = Convert-ProgressLinks $Root $native $line
+        $cells = [regex]::Split($rebased.Trim('|'), '(?<!\\)\|')
+        $status = if ($tasks.Contains($id)) { "[$($tasks[$id].status)](tasks/$id.json)" } else { 'roadmap only (no task card)' }
+        $out.Add("| $($cells[0].Trim()) | $status | $($cells[1].Trim()) | $($cells[2].Trim()) |")
+    }
+    $out.Add("`n## Proof-program portfolio`n`nOwner: [guide portfolio](anvl_unified_development_guide_v0_4.md). These are intended validation workloads and earliest eligible stages, not implemented-program counts. Active application status is above; later applications need their own scoped tasks.`n")
+    $guide = 'anvl_unified_development_guide_v0_4.md'
+    $table = @(Get-ProgressTable (Read-ProgressSource $Root $guide) '| Reference program | First bounded slice | Primary proof surface | Earliest stage |')
+    $out.Add((Convert-ProgressLinks $Root $guide ($table -join "`n")))
+    $out.Add("`n## Ecosystem path`n`nOwner: [ANVL / FORGE / Performance Lab path](experiments/process-018/ecosystem-validation-path.md). Planned integration is not an implemented product or authorization to change other repositories.`n")
+    $ecosystem = 'experiments/process-018/ecosystem-validation-path.md'
+    $ecoText = Read-ProgressSource $Root $ecosystem
+    foreach ($heading in @('Direction and responsibilities', 'Staged path and evidence')) {
+        $out.Add((Convert-ProgressLinks $Root $ecosystem (Get-ProgressSection $ecoText $heading)))
+        $out.Add('')
+    }
+    $out.Add("## Ownership and limits`n`nUse [DESIGN.md](DESIGN.md) for the full document map, accepted decisions and research. Update status, scope and evidence in the linked owners, then review and regenerate. This generator does not approve decisions, infer completion from test counts, execute programs, reconcile contradictory claims or prove evidence remains valid. Those remain explicit review and qualification duties.`n")
+    return ($out -join "`n").Replace("`r`n", "`n")
+}
+
+function Write-ProgressDashboard([string]$Root) {
+    $path = Get-ProgressPath $Root 'PROGRESS.md'
+    $text = Get-ProgressDashboard $Root
+    [IO.File]::WriteAllText($path, $text, [Text.UTF8Encoding]::new($false))
+}
+
+function Assert-ProgressDashboard([string]$Root) {
+    $path = Get-ProgressPath $Root 'PROGRESS.md'
+    if (-not (Test-Path -LiteralPath $path) -or
+        [IO.File]::ReadAllText($path) -cne (Get-ProgressDashboard $Root)) {
+        throw 'stale progress dashboard: review owning records, then run tools/design-check.ps1 -RecordReview'
+    }
+}
+
+if ($Library) { return }
+if ($Write -and $Verify) { throw 'Choose Write or Verify, not both.' }
+if ($Write) { Write-ProgressDashboard $Root }
+if ($Write -or $Verify) { Assert-ProgressDashboard $Root; Write-Output 'Progress dashboard verified.' }
+else { Get-ProgressDashboard $Root }

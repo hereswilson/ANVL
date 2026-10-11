@@ -379,6 +379,13 @@
       "rule_id": "ARR-001"
     },
     {
+      "expectation": "Compact Copy repetition (source semantics 0.3.4). `[seed; N]` constructs `[T; N]` using existing contextual typing; N is a nonnegative integer literal, normalized as an array-type length and representable in target usize. T must be Copy even at N0/N1. Evaluate seed exactly once, including N0; preserve its ordered effects/failure and independent value semantics. Use one compact construction, checked fully expanded logical accounting for nested and zero-byte values, and preflight before proportional allocation. Keep default limits unchanged. Decision0049 specifies per-engine charge/failure ordering; constants retain existing eligibility and diagnostics.",
+      "id": "OBL-ARR-002",
+      "kind": "execution",
+      "milestone": "M1C",
+      "rule_id": "ARR-002"
+    },
+    {
       "expectation": "One machine-authoritative graph. All normative human and machine artifacts MUST be generated from, or verified against, one versioned specification graph. Two independently edited normative sources are forbidden.",
       "id": "OBL-AUTH-001",
       "kind": "schema",
@@ -1058,7 +1065,7 @@
       "rule_id": "IMP-004"
     },
     {
-      "expectation": "Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.2` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle.",
+      "expectation": "Direct explicit reference machine. The primary interpreter validates `anvl-tsg-exec/0.3` and then executes its closed kind-specific semantic operations directly with an iterative safe-Rust machine, explicit continuations, call frames, environments, places, cleanup, transcript cursors, and checked limits. V1 generic semantic nodes are inspection input only. Unknown executable versions, operations, fields, roles, indexes, or exact identities reject before execution; no second bytecode, Rust recursion for language control, or future SSA implementation is the primary oracle.",
       "id": "OBL-IMP-005",
       "kind": "schema",
       "milestone": "M0",
@@ -1079,7 +1086,7 @@
       "rule_id": "INT-002"
     },
     {
-      "expectation": "Shift counts. A shift count is checked by converting an already-typed non-negative integer operand to usize without widening. A negative signed count or a count at least the left operand width panics InvalidShift. Signed right shift is arithmetic; unsigned right shift shifts in zeroes.",
+      "expectation": "Fixed-width shifts. Both operands are integer primitives, independently typed; the result has the left type. Preserve the count's mathematical value and reject negative counts or counts at least the left bit width with InvalidShift before any execution narrowing. Unsuffixed count literals use usize context under ordinary left-to-right expression typing, without coercing already typed operands. For a valid count k and width w, left shift retains (bits(left) * 2^k) modulo 2^w and reinterprets signed results as two's complement; discarded bits do not cause Overflow. Signed right shift is arithmetic; unsigned right shift shifts in zeroes. Evaluate left then right exactly once. Constant evaluation uses the same numeric rules, reporting K6103 on a checked failure. Decision 0048.",
       "id": "OBL-INT-003",
       "kind": "execution",
       "milestone": "M1C",
@@ -1681,7 +1688,7 @@
       "rule_id": "PRE-001"
     },
     {
-      "expectation": "Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.2 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority.",
+      "expectation": "Protocol conformance. A Core-0 agent server MUST expose exact fail-closed request and result schemas consistent with `schemas/protocol-methods.schema.json`, negotiate protocol version 0.4.1 and Core-0 source semantics 0.3.4 plus exact authority context through LSP `initialize` with ANVL initialization options, reject unknown fields, unsupported versions or schemas, malformed framing, stale document versions, and context mismatches, and return typed JSON-RPC errors rather than guessing client intent. Session or transport metadata is never semantic or application authority.",
       "id": "OBL-PRO-001",
       "kind": "protocol",
       "milestone": "M1E",
@@ -1989,7 +1996,7 @@
       "rule_id": "TSG-002"
     },
     {
-      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.2` projection is executable. Core-SSA remains reserved and rejected until M1D.",
+      "expectation": "Versioned desugaring. Desugaring rules carry a language edition and schema version. Tools may request surface, elaborated, executable-elaborated, or Core-SSA views and MUST state the requested level. The v1 surface/elaborated arena remains inspection-readable but is not direct interpreter input. Only a complete validated `anvl-tsg-exec/0.3` projection is executable. Core-SSA remains reserved and rejected until M1D.",
       "id": "OBL-TSG-003",
       "kind": "property",
       "milestone": "M1D",
@@ -2010,7 +2017,7 @@
       "rule_id": "TSG-005"
     },
     {
-      "expectation": "Closed executable projection. `anvl-tsg-exec/0.2` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order.",
+      "expectation": "Closed executable projection. `anvl-tsg-exec/0.3` preserves the accepted type, closed effects, value category, access transition, exact subject, and provenance facts while replacing generic executable payloads with one closed kind-specific `SemanticOp`. Every operand has a named role and every node, definition, parameter, binder, field, variant, arm, and contract reference uses a checked index, exact subject, or declaration ordinal. Parameter and lexical binder identities derive from the owning exact definition subject and structural scope/binder ordinals, never spelling, byte coordinates, map order, allocation identity, or process identity. Match arms and contract clauses remain in normative source order.",
       "id": "OBL-TSG-006",
       "kind": "property",
       "milestone": "M1D",

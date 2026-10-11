@@ -1,0 +1,24 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.11s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 1 test
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... FAILED
+
+failures:
+
+---- omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates stdout ----
+
+thread 'omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates' (42644) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:214:9:
+assertion `left == right` failed
+  left: [Unsigned { width: W8, value: 41 }]
+ right: [Unsigned { width: W8, value: 42 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`

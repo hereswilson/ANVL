@@ -1,0 +1,9 @@
+Initial inline coverage-check preparation failure, not a behavioral TDD red.
+The PowerShell replacement expression needed parentheses. No candidate experiment ran.
+
+InvalidOperation: 
+Line |
+  15 |      ($featureAudit -replace '(?m)^(\| F04 \|[^\r\n]*)', '$1' + [Envir …
+     |                     ~~~~~~~~
+     | The -replace operator allows only two elements to follow it, not 4.
+

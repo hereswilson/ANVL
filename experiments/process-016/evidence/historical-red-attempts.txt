@@ -1,0 +1,3028 @@
+Historical red/attempt logs retained on 2026-09-12.
+Includes missing-API/compiler/fixture errors as well as behavioral failures; see results.json for classification. This bundle is not a claim every entry is a behavioral TDD red. Text line endings normalized to LF; original file SHA256 is recorded per section. No new failures were manufactured.
+
+--- a1-change-output-red.log | original SHA256 78b7e33cd0a3272abc578d33093164419bc42e4c5c45f32a3649d79bfafd7f43 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.73s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+
+thread 'source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection' (15604) panicked at crates\anvl-change\src\lib.rs:2337:81:
+expected post-execution failure: Admission(Limit(Nodes))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection ... FAILED
+
+failures:
+
+failures:
+    source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `-p anvl-change --lib`
+
+--- a1-cli-output-red.log | original SHA256 6521d7c96a589f61530dfefb42b33e1582519ab242181b0249ce85549cb85f84 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running tests\cli.rs (target\debug\deps\cli-547c0a263469c678.exe)
+
+running 1 test
+
+thread 'cli_compilation_input_and_output_share_one_budget' (23560) panicked at crates\anvl-elaborate\tests\cli.rs:39:5:
+assertion failed: String::from_utf8_lossy(&failure.stderr).contains("post-execution output")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test cli_compilation_input_and_output_share_one_budget ... FAILED
+
+failures:
+
+failures:
+    cli_compilation_input_and_output_share_one_budget
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test cli`
+
+--- a1-inferred-change-regression.log | original SHA256 e84f7fafecd10c41992603ea88d98f7164ee40bfe158293f55d9397a943a7351 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.06s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 5 tests
+test source_vertical_assurance::admission_failures_never_become_source_rejection_or_repair_preconditions ... ok
+test source_vertical_assurance::source_change_graph_retains_checked_context_for_typed_admission ... ok
+test source_vertical_assurance::source_vertical_assurance_rejects_outside_the_slice ... ok
+test source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract ... ok
+test source_vertical_assurance::source_vertical_assurance_matches_frozen_cases_and_variants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running unittests src\main.rs (target\debug\deps\anvl_change-0c9ee571121bffe6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\verified_change.rs (target\debug\deps\verified_change-acf0449e8cad3276.exe)
+
+running 8 tests
+test private_records_round_trip_and_fail_closed_on_trailing_data ... ok
+test admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal ... ok
+test underdeclared_and_unsupported_candidates_fail_closed ... ok
+test immutable_stages_validate_apply_and_replay_a_typed_hole_completion ... ok
+test stale_budget_authority_stage_and_output_failures_do_not_apply ... ok
+test admitted_validation_and_replay_preserve_errors_and_share_fuel ... ok
+test twelve_frozen_tasks_pass_identically_in_text_and_semantic_modes ... ok
+test ordinary_cli_runs_the_complete_stage_sequence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+   Doc-tests anvl_change
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+--- a1-inferred-green.log | original SHA256 cedbcd101a55a0e28af3a34ad5883a46af13897e7ff375625e6e9bb3c8aa7286 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.88s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+test source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.07s
+
+
+--- a1-inferred-mcp.log | original SHA256 53826c964e34ba824c619573af675adb0e4c241b657fe5b3b828ea1b374632e3 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.29s
+     Running unittests src\bin\anvl-benchmark-mcp.rs (target\debug\deps\anvl_benchmark_mcp-843792b9c067ae15.exe)
+
+running 4 tests
+test admission_tests::explicit_positive_admission_limits_are_required ... ok
+test admission_tests::invalid_host_oracle_is_not_candidate_failure ... ok
+test admission_tests::real_exhaustion_is_not_an_incorrect_candidate ... ok
+test admission_tests::repeated_calls_share_session_admission_fuel ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+--- a1-inferred-red.log | original SHA256 21c278829352d410ea8a81fd9baef74578b22836cc8828943fbbf1c62dc0402e ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.14s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+test source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract ... FAILED
+
+failures:
+
+---- source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract stdout ----
+source=module task; fn main() -> u8 { 40 + 2 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+
+thread 'source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract' (26412) panicked at crates\anvl-change\src\lib.rs:2187:41:
+module task; fn main() -> u8 { 40 + 2 }: ExecutableAdmission(Verification(Invalid(Effect)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-change --lib`
+
+--- a1-wasm-output-red.log | original SHA256 cfdc668dfda8fb26597641bd18a5a70f17a6d4a3cdcee01943e5eaaf6eae42f2 ---
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.38s
+     Running tests\cli_admission.rs (target\debug\deps\cli_admission-c9c6378a8705f12f.exe)
+
+running 1 test
+test source_commands_require_admission_before_output_or_execution ... FAILED
+
+failures:
+
+---- source_commands_require_admission_before_output_or_execution stdout ----
+
+thread 'source_commands_require_admission_before_output_or_execution' (7320) panicked at crates\anvl-wasm\tests\cli_admission.rs:67:5:
+anvl-wasm: source admission failed: Link(Admission(Limit(Nodes)))
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_commands_require_admission_before_output_or_execution
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+error: test failed, to rerun pass `-p anvl-wasm --test cli_admission`
+
+--- batch-001-mcp-red.log | original SHA256 57285588672060a6decb27c92e45a763a39cf28407f05ea8f01b6ea6b30ea1fd ---
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+warning: field `admission` is never read
+  --> crates\anvl-service\src\bin\anvl-benchmark-mcp.rs:96:5
+   |
+95 | struct State {
+   |        ----- field in this struct
+96 |     admission: AdmissionBudget,
+   |     ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anvl-service` (bin "anvl-benchmark-mcp" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.83s
+     Running unittests src\bin\anvl-benchmark-mcp.rs (target\debug\deps\anvl_benchmark_mcp-a17899cf5aa9881b.exe)
+
+running 3 tests
+test admission_tests::explicit_positive_admission_limits_are_required ... FAILED
+test admission_tests::real_exhaustion_is_not_an_incorrect_candidate ... FAILED
+test admission_tests::repeated_calls_share_session_admission_fuel ... FAILED
+
+failures:
+
+---- admission_tests::explicit_positive_admission_limits_are_required stdout ----
+
+thread 'admission_tests::explicit_positive_admission_limits_are_required' (28532) panicked at crates\anvl-service\src\bin\anvl-benchmark-mcp.rs:902:13:
+assertion failed: admission_budget(&mut values.into_iter().map(str::to_owned)).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- admission_tests::real_exhaustion_is_not_an_incorrect_candidate stdout ----
+
+thread 'admission_tests::real_exhaustion_is_not_an_incorrect_candidate' (16088) panicked at crates\anvl-service\src\bin\anvl-benchmark-mcp.rs:909:56:
+called `Result::unwrap_err()` on an `Ok` value: Object {"outcome": String("pass")}
+
+---- admission_tests::repeated_calls_share_session_admission_fuel stdout ----
+
+thread 'admission_tests::repeated_calls_share_session_admission_fuel' (25220) panicked at crates\anvl-service\src\bin\anvl-benchmark-mcp.rs:919:9:
+session fuel was reset
+
+
+failures:
+    admission_tests::explicit_positive_admission_limits_are_required
+    admission_tests::real_exhaustion_is_not_an_incorrect_candidate
+    admission_tests::repeated_calls_share_session_admission_fuel
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+error: test failed, to rerun pass `-p anvl-service --bin anvl-benchmark-mcp`
+
+--- batch-002-effects-red.log | original SHA256 2b7d58e91d93291e7095c0d2cc34559a5a9b3cd4996cba4c0d5cd0afe3bbb949 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.21s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+source=module task; fn main() -> u8 { 40 + 2 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+
+thread 'source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract' (23188) panicked at crates\anvl-change\src\lib.rs:2178:41:
+module task; fn main() -> u8 { 40 + 2 }: ExecutableAdmission(Verification(Invalid(Effect)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract ... FAILED
+
+failures:
+
+failures:
+    source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-change --lib`
+
+--- closure-red.log | original SHA256 101c6ee13c85d170ab3915521454b3deeab4df7857c778feeed260ed9ebe719f ---
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_task_closure.py", line 5, in <module>
+    from task_closure import check
+ModuleNotFoundError: No module named 'task_closure'
+
+--- closure-walk-red.log | original SHA256 9a67c78b96321e771308bd89f7ea7def77bbb7b0f494e89dc7f28cd335e7422e ---
+....F..
+======================================================================
+FAIL: test_recursive_output_is_walked_once (__main__.ClosureTests.test_recursive_output_is_walked_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_task_closure.py", line 65, in test_recursive_output_is_walked_once
+    self.assertEqual(len(walks), 1)
+AssertionError: 3 != 1
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.050s
+
+FAILED (failures=1)
+
+--- match-affine-red.log | original SHA256 75098d4733e42d99cb8ef6e9a6fef7225d2de72131365c40ed953fe14d5951cc ---
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running tests\ssa_execution.rs (target\debug\deps\ssa_execution-172b5ab7f5df7a0b.exe)
+
+running 1 test
+test match_transfers_outer_affine_text_to_exclusive_arms ... FAILED
+
+failures:
+
+---- match_transfers_outer_affine_text_to_exclusive_arms stdout ----
+
+thread 'match_transfers_outer_affine_text_to_exclusive_arms' (34144) panicked at crates\anvl-ssa\tests\ssa_execution.rs:1734:123:
+called `Result::unwrap()` on an `Err` value: Verification(Invalid(Ownership))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    match_transfers_outer_affine_text_to_exclusive_arms
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-ssa --test ssa_execution`
+
+--- nominal-0047-admission-budget-api-red.log | original SHA256 83ff974770d1ce1f29a0c35985cd153370e200dc9beec7d186f385ec1af432a9 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+error[E0432]: unresolved imports `anvl_semantic::AdmissionBudget`, `anvl_semantic::AdmissionError`, `anvl_semantic::AdmissionLimit`, `anvl_semantic::AdmissionLimits`
+   --> crates\anvl-semantic\tests\semantic_graph.rs:673:25
+    |
+673 |     use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimit, AdmissionLimits};
+    |                         ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^ no `AdmissionLimits` in the root
+    |                         |                |               |
+    |                         |                |               no `AdmissionLimit` in the root
+    |                         |                no `AdmissionError` in the root
+    |                         no `AdmissionBudget` in the root
+
+error[E0599]: no method named `validate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:680:24
+    |
+680 |     assert_eq!(context.validate_closed_type(&good, 64, &mut exact), Ok(()));
+    |                        ^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `validate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:681:24
+    |
+681 |     assert_eq!(context.validate_closed_type(&good, 64, &mut exact), Err(AdmissionError::Limit(AdmissionLimit::Nodes)));
+    |                        ^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `validate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:684:28
+    |
+684 |         assert_eq!(context.validate_closed_type(&good, 64, &mut budget), Err(AdmissionError::Limit(expected)));
+    |                            ^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `validate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:687:24
+    |
+687 |     assert_eq!(context.validate_closed_type(&marker(CanonicalType::Parameter { ordinal: 0 }), 64, &mut budget), Err(AdmissionError:...
+    |                        ^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `validate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:689:24
+    |
+689 |     assert_eq!(context.validate_closed_type(&good, 32, &mut budget), Err(AdmissionError::ContextMismatch));
+    |                        ^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `anvl-semantic` (test "semantic_graph") due to 6 previous errors
+
+--- nominal-0047-admitted-proposal-red.log | original SHA256 429883835cd237fb625238f48cc47b66b7c12de657883778b1a94c9835d066ee ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.02s
+     Running tests\verified_change.rs (target\debug\deps\verified_change-6f7dc8326451c3b4.exe)
+
+running 1 test
+test admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal ... FAILED
+
+failures:
+
+---- admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal stdout ----
+
+thread 'admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal' (18044) panicked at crates\anvl-change\tests\verified_change.rs:16:5:
+assertion failed: matches!(propose_with_admission(&task, ChangeMode::SemanticCapsule, 1, base,
+    &candidate, "agent", ["workspace.write:task.anvl"], &mut tiny),
+    Err(ChangeError::Admission(AdmissionError::Limit(_))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-change --test verified_change`
+
+--- nominal-0047-admitted-stages-red.log | original SHA256 f2665ea52181a7c9889d51864e4f4d587f46db9076f1859485f0ce6cf035dda3 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.24s
+     Running tests\verified_change.rs (target\debug\deps\verified_change-acf0449e8cad3276.exe)
+
+running 1 test
+test admitted_validation_and_replay_preserve_errors_and_share_fuel ... FAILED
+
+failures:
+
+---- admitted_validation_and_replay_preserve_errors_and_share_fuel stdout ----
+
+thread 'admitted_validation_and_replay_preserve_errors_and_share_fuel' (21216) panicked at crates\anvl-change\tests\verified_change.rs:99:5:
+assertion failed: matches!(validate_with_admission(&task, 1, &base, &proposal, 100000, &mut
+    fresh(1)), Err(ChangeError::Admission(AdmissionError::Limit(_))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    admitted_validation_and_replay_preserve_errors_and_share_fuel
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-change --test verified_change`
+
+--- nominal-0047-aggregate-ops-red.log | original SHA256 286bdbb0bde9b4ffd7ec044c1df7b9c712a3bde0804607eaae8b4194e7d5a5ec ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0308]: mismatched types
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:54:42
+   |
+54 |                         assert_eq!(admit(nodes), Ok(()));
+   |                                    ----- ^^^^^ expected `usize`, found `u64`
+   |                                    |
+   |                                    arguments to this function are incorrect
+   |
+note: expected because the closure was earlier called with an argument of type `usize`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:51:42
+   |
+51 |                         assert_eq!(admit(1000), Err(AdmissionError::TypeMismatch));
+   |                                    ----- ^^^^ expected because this argument is of type `usize`
+   |                                    |
+   |                                    in this closure call
+note: closure parameter defined here
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:47:34
+   |
+47 | ...   let admit = |nodes| verified.admit_operations(&context, target, &mut AdmissionBudget::new(AdmissionLimits::new(nodes,100,20).u...
+   |                    ^^^^^
+help: you can convert a `u64` to a `usize` and panic if the converted value doesn't fit
+   |
+54 |                         assert_eq!(admit(nodes.try_into().unwrap()), Ok(()));
+   |                                               ++++++++++++++++++++
+
+error[E0308]: mismatched types
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:55:42
+   |
+55 |                         assert_eq!(admit(nodes - 1), Err(AdmissionError::Limit(AdmissionLimit::Nodes)));
+   |                                    ----- ^^^^^^^^^ expected `usize`, found `u64`
+   |                                    |
+   |                                    arguments to this function are incorrect
+   |
+note: expected because the closure was earlier called with an argument of type `usize`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:51:42
+   |
+51 |                         assert_eq!(admit(1000), Err(AdmissionError::TypeMismatch));
+   |                                    ----- ^^^^ expected because this argument is of type `usize`
+   |                                    |
+   |                                    in this closure call
+note: closure parameter defined here
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:47:34
+   |
+47 | ...   let admit = |nodes| verified.admit_operations(&context, target, &mut AdmissionBudget::new(AdmissionLimits::new(nodes,100,20).u...
+   |                    ^^^^^
+help: you can convert a `u64` to a `usize` and panic if the converted value doesn't fit
+   |
+55 |                         assert_eq!(admit((nodes - 1).try_into().unwrap()), Err(AdmissionError::Limit(AdmissionLimit::Nodes)));
+   |                                          +         +++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 2 previous errors
+
+--- nominal-0047-aggregate-ops-type-red.log | original SHA256 91f5017796648e921ba059f99f04f32e73a3c7f899234e14beec457c1b0a665c ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.17s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits ... FAILED
+
+failures:
+
+---- aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits stdout ----
+
+thread 'aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits' (10200) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:51:25:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-allocation-ops-red.log | original SHA256 10659aacbdb0eb23a500f1446c3fa48863eb21922b4e35c54966293a16145fe2 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test allocation_admission_checks_all_six_operation_type_relationships ... FAILED
+
+failures:
+
+---- allocation_admission_checks_all_six_operation_type_relationships stdout ----
+
+thread 'allocation_admission_checks_all_six_operation_type_relationships' (7324) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:56:111:
+called `Result::unwrap()` on an `Err` value: Invalid(Subject)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    allocation_admission_checks_all_six_operation_type_relationships
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-allocation-ops-type-red.log | original SHA256 81c50973af0b8dfdc5ff66467b7b3849645964450675350df9302f958905ec85 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.44s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test allocation_admission_checks_all_six_operation_type_relationships ... FAILED
+
+failures:
+
+---- allocation_admission_checks_all_six_operation_type_relationships stdout ----
+
+thread 'allocation_admission_checks_all_six_operation_type_relationships' (23556) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:58:17:
+assertion `left == right` failed: W32 Box fault 1
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    allocation_admission_checks_all_six_operation_type_relationships
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-argument-vector-red.log | original SHA256 31f7cdb44ff463f86c696167b56f2dcc2d951e2ed27f185f884a04dd6247d0bd ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0432]: unresolved import `anvl_runtime::admit_typed_arguments`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:24:54
+   |
+24 |     use anvl_runtime::{RuntimeValue, ValidatedValue, admit_typed_arguments};
+   |                                                      ^^^^^^^^^^^^^^^^^^^^^ no `admit_typed_arguments` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 1 previous error
+
+--- nominal-0047-array-admission-red.log | original SHA256 33b3695e9cca8f31c01bb6c901f18c941b8d495d39d6ef8789949b4e86d862bc ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.20s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test checked_array_reads_require_exact_element_and_usize_index_types ... FAILED
+
+failures:
+
+---- checked_array_reads_require_exact_element_and_usize_index_types stdout ----
+
+thread 'checked_array_reads_require_exact_element_and_usize_index_types' (12716) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:48:17:
+assertion `left == right` failed: W32 length 0 fault 0
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checked_array_reads_require_exact_element_and_usize_index_types
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-authority-red.log | original SHA256 818ee31f711035cb0dfe47e6965e05ee8e0b53a59c771feca5b669e35a6e0353 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 1 test
+test materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target ... FAILED
+
+failures:
+
+---- materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target stdout ----
+
+thread 'materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target' (8520) panicked at crates\anvl-semantic\tests\semantic_graph.rs:510:13:
+checked materialization must reject fabricated authority at W32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-semantic --test semantic_graph`
+
+--- nominal-0047-body-dependency-red.log | original SHA256 b49a939a1fc913562975ba15b32ab6cff446272e0d437e342645c19538409417 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 1 test
+test function_identity_binds_nominals_used_only_in_its_body ... FAILED
+
+failures:
+
+---- function_identity_binds_nominals_used_only_in_its_body stdout ----
+
+thread 'function_identity_binds_nominals_used_only_in_its_body' (20700) panicked at crates\anvl-semantic\tests\semantic_graph.rs:585:6:
+called `Result::unwrap()` on an `Err` value: IncompleteBuild
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    function_identity_binds_nominals_used_only_in_its_body
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-semantic --test semantic_graph`
+
+--- nominal-0047-body-phantom-red.log | original SHA256 5e2b2a7d6049989c56de1bb65276bef4360fbfb83c969d44d2b868fd4e6da2e8 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 1 test
+test function_identity_binds_nominals_used_only_in_its_body ... FAILED
+
+failures:
+
+---- function_identity_binds_nominals_used_only_in_its_body stdout ----
+
+thread 'function_identity_binds_nominals_used_only_in_its_body' (21016) panicked at crates\anvl-semantic\tests\semantic_graph.rs:612:9:
+assertion `left != right` failed: body-only nominal shape must affect its containing function at W32
+  left: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "4f2b31674e7d5ff739ed3ce447b79f3831f9ec610310a49bf597b98e6cc39f0b" }
+ right: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "4f2b31674e7d5ff739ed3ce447b79f3831f9ec610310a49bf597b98e6cc39f0b" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    function_identity_binds_nominals_used_only_in_its_body
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-semantic --test semantic_graph`
+
+--- nominal-0047-box-value-red.log | original SHA256 cf6104a26e153229a43900ca3f3e32e8c99b49d363f94c8b97fc4d00b948877a ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.31s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test validated_boxes_use_checked_builtin_identity_and_validate_the_contents ... FAILED
+
+failures:
+
+---- validated_boxes_use_checked_builtin_identity_and_validate_the_contents stdout ----
+
+thread 'validated_boxes_use_checked_builtin_identity_and_validate_the_contents' (7760) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:40:151:
+called `Result::unwrap()` on an `Err` value: TypeMismatch
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    validated_boxes_use_checked_builtin_identity_and_validate_the_contents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-call-ops-red.log | original SHA256 a4a1c1f8d5fc7b75c8577c91e6bfc54e3559536a66927573ee1f7e92e8625755 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test call_operation_admission_uses_trusted_types_modes_effects_and_fuel ... FAILED
+
+failures:
+
+---- call_operation_admission_uses_trusted_types_modes_effects_and_fuel stdout ----
+
+thread 'call_operation_admission_uses_trusted_types_modes_effects_and_fuel' (29636) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:68:17:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(Limit(Nodes))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    call_operation_admission_uses_trusted_types_modes_effects_and_fuel
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-call-ops-type-red.log | original SHA256 ee27a6db44075d7bdd58b8b36c89dce63ffe338ac4b6f74b039a7c21b468cb23 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.46s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test call_operation_admission_uses_trusted_types_modes_effects_and_fuel ... FAILED
+
+failures:
+
+---- call_operation_admission_uses_trusted_types_modes_effects_and_fuel stdout ----
+
+thread 'call_operation_admission_uses_trusted_types_modes_effects_and_fuel' (1884) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:62:17:
+assertion `left == right` failed: W32 fault 1
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    call_operation_admission_uses_trusted_types_modes_effects_and_fuel
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-cfg-consumed-red.log | original SHA256 5a70f9611176577eb664ec3b6461ec8479778d5f9c2ac9b3e15aef46afdfc146 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test cfg_edges_cannot_revive_consumed_affine_values ... FAILED
+
+failures:
+
+---- cfg_edges_cannot_revive_consumed_affine_values stdout ----
+
+thread 'cfg_edges_cannot_revive_consumed_affine_values' (6816) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:188:23:
+Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cfg_edges_cannot_revive_consumed_affine_values
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-cfg-stale-red.log | original SHA256 100e76ad2c4deafe5118aea1883ae2afa6dbea4e3bf84432ce9447fa3f1c39f0 ---
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.15s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test cfg_edges_cannot_revive_consumed_affine_values ... FAILED
+
+failures:
+
+---- cfg_edges_cannot_revive_consumed_affine_values stdout ----
+
+thread 'cfg_edges_cannot_revive_consumed_affine_values' (9128) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:247:13:
+fault 2: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cfg_edges_cannot_revive_consumed_affine_values
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-change-cli-red.log | original SHA256 f08cb17a5148acdfd96537c92ac5d98b44ff5586bb8ddae1d5a861b6e25ff2c9 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.58s
+     Running tests\verified_change.rs (target\debug\deps\verified_change-acf0449e8cad3276.exe)
+
+running 1 test
+test ordinary_cli_runs_the_complete_stage_sequence ... FAILED
+
+failures:
+
+---- ordinary_cli_runs_the_complete_stage_sequence stdout ----
+
+thread 'ordinary_cli_runs_the_complete_stage_sequence' (33928) panicked at crates\anvl-change\tests\verified_change.rs:701:17:
+missing/invalid/exhausted budget accepted
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_cli_runs_the_complete_stage_sequence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-change --test verified_change`
+
+--- nominal-0047-change-context-red.log | original SHA256 baa0731b1ee71f3e9c0fdff8c2acfe678f6c1b024b2a0b94293ecc6920e4b405 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.80s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+test source_vertical_assurance::source_change_graph_retains_checked_context_for_typed_admission ... FAILED
+
+failures:
+
+---- source_vertical_assurance::source_change_graph_retains_checked_context_for_typed_admission stdout ----
+
+thread 'source_vertical_assurance::source_change_graph_retains_checked_context_for_typed_admission' (10452) panicked at crates\anvl-change\src\lib.rs:1946:61:
+checked source context must survive graph construction
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_vertical_assurance::source_change_graph_retains_checked_context_for_typed_admission
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-change --lib`
+
+--- nominal-0047-change-errors-restored.log | original SHA256 8e8bcb844083b0c54db7c44445370f9de3586c0b1d7da4c300cce14df65f7881 ---
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.29s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+test source_vertical_assurance::admission_failures_never_become_source_rejection_or_repair_preconditions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\anvl_change-2b1724cb74d16ef6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\verified_change.rs (target\debug\deps\verified_change-6f7dc8326451c3b4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+
+--- nominal-0047-cli-admission-red.log | original SHA256 b52b2757eec1c683b91ceb6e6eb13a4c1affa05e7d6ebcfade4957fcd73f16a8 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.00s
+     Running tests\cli.rs (target\debug\deps\cli-547c0a263469c678.exe)
+
+running 4 tests
+test check_and_run_cross_the_complete_pre_backend_pipeline ... FAILED
+test scalar_cli_does_not_hide_inout_updates ... ok
+test cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors ... FAILED
+test run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner ... FAILED
+
+failures:
+
+---- check_and_run_cross_the_complete_pre_backend_pipeline stdout ----
+
+thread 'check_and_run_cross_the_complete_pre_backend_pipeline' (20176) panicked at crates\anvl-elaborate\tests\cli.rs:18:5:
+anvl: usage: anvl check FILE.anvl | anvl run FILE.anvl [SCALAR_ARGS...]
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors stdout ----
+
+thread 'cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors' (7936) panicked at crates\anvl-elaborate\tests\cli.rs:137:13:
+check: None
+
+---- run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner stdout ----
+
+thread 'run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner' (32880) panicked at crates\anvl-elaborate\tests\cli.rs:59:9:
+anvl: run arguments must match read-only scalar entry parameters
+
+
+
+failures:
+    check_and_run_cross_the_complete_pre_backend_pipeline
+    cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors
+    run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test cli`
+
+--- nominal-0047-cli-shared-ubuntu.log | original SHA256 b4860537eb97f67d764e683cf0d8a96ae7126aedfd7dc09eef9a6595654a40a6 ---
+   Compiling anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.43s
+     Running tests/cli.rs (target/debug/deps/cli-7f332dd0768c4253)
+
+running 5 tests
+test scalar_cli_does_not_hide_inout_updates ... ok
+test check_and_run_cross_the_complete_pre_backend_pipeline ... ok
+test cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors ... ok
+test run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner ... ok
+CLI validator combined node minimum: 283; one less rejects before output
+test cli_compilation_and_input_admission_share_one_budget ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+
+
+--- nominal-0047-cli-shared-windows.log | original SHA256 44f55519249aa9d61d669679a718af85e803581fec33454b507a8eb906a8bbde ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running tests\cli.rs (target\debug\deps\cli-547c0a263469c678.exe)
+
+running 5 tests
+test scalar_cli_does_not_hide_inout_updates ... ok
+test check_and_run_cross_the_complete_pre_backend_pipeline ... ok
+test cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors ... ok
+test run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner ... ok
+CLI validator combined node minimum: 283; one less rejects before output
+test cli_compilation_and_input_admission_share_one_budget ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+
+
+--- nominal-0047-consuming-operands-red-fixed-fixture.log | original SHA256 a431d085e788b76c71553c2fc6d55cf2fcba4a451edeb0d36d66a2256593748c ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.89s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test allocation_and_aggregate_operands_follow_take_and_read_contracts ... FAILED
+
+failures:
+
+---- allocation_and_aggregate_operands_follow_take_and_read_contracts stdout ----
+
+thread 'allocation_and_aggregate_operands_follow_take_and_read_contracts' (7740) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:203:54:
+mode 0, drop true: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    allocation_and_aggregate_operands_follow_take_and_read_contracts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-consuming-operands-red.log | original SHA256 d6b6e8d13589ab7afe6d8d5e42da91b487b7ef84be1f7a06f059021612c6c557 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.92s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test allocation_and_aggregate_operands_follow_take_and_read_contracts ... FAILED
+
+failures:
+
+---- allocation_and_aggregate_operands_follow_take_and_read_contracts stdout ----
+
+thread 'allocation_and_aggregate_operands_follow_take_and_read_contracts' (3392) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:203:54:
+mode 0, drop true: Err(Invalid(Subject))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    allocation_and_aggregate_operands_follow_take_and_read_contracts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-context-api-red.log | original SHA256 aa629b540a8a905a5256786da4d5c809196ca91ac129044578e0cf70c21b09bc ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+error[E0599]: no method named `nominal_context` found for struct `BuildGraph` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:676:29
+    |
+676 |         let context = graph.nominal_context().expect("checked materialization retains context");
+    |                             ^^^^^^^^^^^^^^^ method not found in `BuildGraph`
+
+error[E0599]: no method named `nominal_context` found for struct `BuildGraph` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:694:41
+    |
+694 |     assert!(raw.finish_build().unwrap().nominal_context().is_none());
+    |                                         ^^^^^^^^^^^^^^^ method not found in `BuildGraph`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-semantic` (test "semantic_graph") due to 2 previous errors
+
+--- nominal-0047-context-transfer-api-red.log | original SHA256 997636e247db1c85bbf361687c62bd093029504814eea104309daea4d44fe0e9 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0599]: no method named `nominal_context` found for struct `ExecutableGraph` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:27:41
+   |
+27 |         let executable = compiled.graph.nominal_context().unwrap();
+   |                                         ^^^^^^^^^^^^^^^ method not found in `ExecutableGraph`
+
+error[E0599]: no method named `nominal_context` found for struct `anvl_ssa::VerifiedProgram` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:28:36
+   |
+28 |         let ssa = compiled.program.nominal_context().unwrap();
+   |                                    ^^^^^^^^^^^^^^^ method not found in `anvl_ssa::VerifiedProgram`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 2 previous errors
+
+--- nominal-0047-context-transfer-red.log | original SHA256 3af18bdfb43795504d7c96c7f2bb005daa75ff2408d0800c45f6a1e09a5711dc ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0609]: no field `executable` on type `Compilation`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:27:35
+   |
+27 |         let executable = compiled.executable.nominal_context().unwrap();
+   |                                   ^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `semantic`, `interface`, `graph`, `program`
+
+error[E0609]: no field `ssa` on type `Compilation`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:28:28
+   |
+28 |         let ssa = compiled.ssa.nominal_context().unwrap();
+   |                            ^^^ unknown field
+   |
+   = note: available fields are: `semantic`, `interface`, `graph`, `program`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 2 previous errors
+
+--- nominal-0047-dependencies-red.log | original SHA256 f4943180e5c6582f0245435147e6350c7dc1a9631a19d785183365d1153dbea6 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.09s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 5 tests
+test enum_identity_distinguishes_payload_kinds_names_and_order ... FAILED
+test nominal_identity_propagates_leaf_shape_changes_transitively ... FAILED
+test nominal_identity_ignores_comments_and_whitespace ... ok
+test nominal_identity_ignores_declaration_order ... ok
+test nominal_identity_changes_with_declared_shape ... ok
+
+failures:
+
+---- enum_identity_distinguishes_payload_kinds_names_and_order stdout ----
+
+thread 'enum_identity_distinguishes_payload_kinds_names_and_order' (36564) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:80:62:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"module_shape\")"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- nominal_identity_propagates_leaf_shape_changes_transitively stdout ----
+
+thread 'nominal_identity_propagates_leaf_shape_changes_transitively' (572) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:35:9:
+assertion `left == right` failed: W32: unchanged dependent identities
+  left: 2
+ right: 0
+
+
+failures:
+    enum_identity_distinguishes_payload_kinds_names_and_order
+    nominal_identity_propagates_leaf_shape_changes_transitively
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-direct-ssa-red.log | original SHA256 2ca67d9471df5d0582169d76b96ce29550721a33e9a0c0a1cc0bcb099f76015b ---
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.64s
+     Running tests\core_ssa.rs (target\debug\deps\core_ssa-a124367bdcf04adc.exe)
+
+running 1 test
+test direct_verification_rejects_historical_definition_subjects ... FAILED
+
+failures:
+
+---- direct_verification_rejects_historical_definition_subjects stdout ----
+
+thread 'direct_verification_rejects_historical_definition_subjects' (15524) panicked at crates\anvl-ssa\tests\core_ssa.rs:59:31:
+called `Result::unwrap_err()` on an `Ok` value: VerifiedFunction { function: Function { schema: "anvl-core-ssa/0.2", subject: DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v1", algorithm: "sha256", digest: "1111111111111111111111111111111111111111111111111111111111111111" }, signature: FunctionSignature { parameters: [], parameter_modes: [], parameter_ownerships: [], result: Language(Primitive(Bool)) }, declared_effects: [], source_subjects: [], blocks: [Block { id: BlockId(0), parameters: [], instructions: [Instruction { results: [ResultDef { id: ValueId(0), ty: Language(Primitive(Bool)), ownership: Copy }], operation: Constant(Bool(true)), semantic_subject: None, report_provenance: None }], terminator: Return(ValueId(0)) }] }, immediate_dominators: [None], edge_count: 0, inferred_effects: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    direct_verification_rejects_historical_definition_subjects
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-ssa --test core_ssa`
+
+--- nominal-0047-elaboration-target-red.log | original SHA256 a7336dfe611123589814bfe028e1fe229680394c6cfe3061297c0a29f67bb130 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.35s
+     Running tests\source_elaboration.rs (target\debug\deps\source_elaboration-c3818d140e1ccce4.exe)
+
+running 1 test
+test source_elaboration_rejects_a_target_different_from_checked_facts ... FAILED
+
+failures:
+
+---- source_elaboration_rejects_a_target_different_from_checked_facts stdout ----
+
+thread 'source_elaboration_rejects_a_target_different_from_checked_facts' (30180) panicked at crates\anvl-elaborate\tests\source_elaboration.rs:271:17:
+W64 checked facts must not authorize W32 elaboration
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_elaboration_rejects_a_target_different_from_checked_facts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test source_elaboration`
+
+--- nominal-0047-function-arguments-red.log | original SHA256 1c0277bbfa73d598ba3209e346ab93609883e64572b92a814f2462d543996efd ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0432]: unresolved import `anvl_runtime::admit_function_arguments`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:24:54
+   |
+24 |     use anvl_runtime::{RuntimeValue, ValidatedValue, admit_function_arguments};
+   |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^ no `admit_function_arguments` in the root
+   |
+help: a similar name exists in the module
+   |
+24 -     use anvl_runtime::{RuntimeValue, ValidatedValue, admit_function_arguments};
+24 +     use anvl_runtime::{RuntimeValue, ValidatedValue, admit_typed_arguments};
+   |
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+
+--- nominal-0047-function-context-red.log | original SHA256 f4074577cf54a1d1a6cc750f3c0ed2e7e3905fd803457ac728436a6b332b9784 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+error[E0599]: no method named `function_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:980:28
+    |
+980 |         assert_eq!(context.function_type(graph.subject(function).unwrap()), Some(&expected));
+    |                            ^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `function_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:981:28
+    |
+981 |         assert_eq!(context.function_type(graph.subject(item).unwrap()), None);
+    |                            ^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `function_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:982:28
+    |
+982 |         assert_eq!(context.function_type(&digest("definition-v1", 'a')), None);
+    |                            ^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+error[E0599]: no method named `function_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+   --> crates\anvl-semantic\tests\semantic_graph.rs:984:55
+    |
+984 |         assert_eq!(changed.nominal_context().unwrap().function_type(graph.subject(function).unwrap()), None);
+    |                                                       ^^^^^^^^^^^^^ method not found in `Arc<CheckedNominalContext>`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-semantic` (test "semantic_graph") due to 4 previous errors
+
+--- nominal-0047-identity-red.log | original SHA256 c432d4d1511d59096ec494c1676add35ef5bb461ba06f75a598f033de2cc5f96 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.47s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 2 tests
+test nominal_identity_changes_with_declared_shape ... FAILED
+test nominal_identity_ignores_comments_and_whitespace ... ok
+
+failures:
+
+---- nominal_identity_changes_with_declared_shape stdout ----
+
+thread 'nominal_identity_changes_with_declared_shape' (26648) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:30:13:
+assertion `left != right` failed: W32: struct Item { value: bool, extra: bool, }
+  left: "DigestDescriptor { schema: \"anvl-digest/1\", domain: \"definition-v1\", algorithm: \"sha256\", digest: \"6a252e5ab6ea7c07cdc2fee762483b09ca952e1b03203e6d83db689400d53814\" }"
+ right: "DigestDescriptor { schema: \"anvl-digest/1\", domain: \"definition-v1\", algorithm: \"sha256\", digest: \"6a252e5ab6ea7c07cdc2fee762483b09ca952e1b03203e6d83db689400d53814\" }"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    nominal_identity_changes_with_declared_shape
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-input-order-red.log | original SHA256 f3d2cf1385843ba4b836e904de31380ed417397d5af6e134a5665b007e554f8d ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.32s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test typed_machine_input_validates_aggregate_arguments_across_execution ... FAILED
+
+failures:
+
+---- typed_machine_input_validates_aggregate_arguments_across_execution stdout ----
+
+thread 'typed_machine_input_validates_aggregate_arguments_across_execution' (29164) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:143:9:
+assertion failed: matches!(limited,
+    Err(TypedInputError::Admission(AdmissionError::Limit(AdmissionLimit::Nodes))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typed_machine_input_validates_aggregate_arguments_across_execution
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-instruction-stale-red.log | original SHA256 1aa79c52fe0714f5d5f74bbdc30765b82019dca1ee8e8cffed04b40046d10d59 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.97s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test instructions_cannot_read_stale_affine_ids_after_transfer ... FAILED
+
+failures:
+
+---- instructions_cannot_read_stale_affine_ids_after_transfer stdout ----
+
+thread 'instructions_cannot_read_stale_affine_ids_after_transfer' (20168) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:193:20:
+Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    instructions_cannot_read_stale_affine_ids_after_transfer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-internal-link-red.log | original SHA256 56bf54b1534faa1be63d7370f53b4bb60de5b3f1641d8ad178c96d147e09d7f3 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test signature_admitting_link_shares_fuel_across_functions ... FAILED
+
+failures:
+
+---- signature_admitting_link_shares_fuel_across_functions stdout ----
+
+thread 'signature_admitting_link_shares_fuel_across_functions' (18492) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:58:5:
+assertion failed: matches!(link(22),
+    Err(anvl_ssa::LoweringError::Admission(AdmissionError::Limit(AdmissionLimit::Nodes))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    signature_admitting_link_shares_fuel_across_functions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-internal-types-red.log | original SHA256 1c062c81329ff5cf91a16f4cca954262f8eada9714a9fc9c5adf8b809addfce3 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0599]: no method named `admit_internal_types` found for struct `VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:38:25
+   |
+38 |     assert_eq!(verified.admit_internal_types(&context, TargetPointerWidth::W64, &mut fuel()), Err(AdmissionError::TypeMismatch));
+   |                         ^^^^^^^^^^^^^^^^^^^^ method not found in `VerifiedFunction`
+
+error[E0599]: no method named `admit_internal_types` found for struct `VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:39:48
+   |
+39 |     assert_eq!(compiled.program.functions()[0].admit_internal_types(&context, TargetPointerWidth::W64, &mut fuel()), Ok(()));
+   |                                                ^^^^^^^^^^^^^^^^^^^^ method not found in `VerifiedFunction`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 2 previous errors
+
+--- nominal-0047-link-finalization-red.log | original SHA256 03c6100aa4ab14dfc7ab484c1d7ef9dbc183d7c23c26235e41b70d9614d8871e ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.71s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test signature_admitting_link_shares_fuel_across_functions ... FAILED
+
+failures:
+
+---- signature_admitting_link_shares_fuel_across_functions stdout ----
+
+thread 'signature_admitting_link_shares_fuel_across_functions' (29740) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:574:5:
+assertion failed: matches!(link(43),
+    Err(anvl_ssa::LoweringError::Admission(AdmissionError::Limit(AdmissionLimit::Nodes))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    signature_admitting_link_shares_fuel_across_functions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-lowering-ownership-flow-red.log | original SHA256 5fb33f1fbea491f0fd92afaa0e934c2f18c901be3b98ff4ea5d27fc09458d140 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.06s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test source_text_control_flow_runs_through_checked_linking_and_input ... FAILED
+
+failures:
+
+---- source_text_control_flow_runs_through_checked_linking_and_input stdout ----
+
+thread 'source_text_control_flow_runs_through_checked_linking_and_input' (3148) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:187:41:
+module main; fn other() -> text !{} { "hello" } fn main() -> text !{} { other() }: "Verification(Invalid(Operation))"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_text_control_flow_runs_through_checked_linking_and_input
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-lowering-ownership-inout-red.log | original SHA256 a28d5e2e187d8266cf396c41179b5a5bf7da0769fabfbcd8bcd9af1cd2abbb0a ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.04s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test source_text_control_flow_runs_through_checked_linking_and_input ... FAILED
+
+failures:
+
+---- source_text_control_flow_runs_through_checked_linking_and_input stdout ----
+
+thread 'source_text_control_flow_runs_through_checked_linking_and_input' (35448) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:188:41:
+module main; fn other(inout flag: bool) -> text !{panic} { flag = true; "hello" } fn main() -> text !{panic} { var flag = false; other(inout flag) }: "Verification(Invalid(Ownership))"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_text_control_flow_runs_through_checked_linking_and_input
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-lowering-ownership-red.log | original SHA256 23d798b9718b42775e1adbb2867a668b8791889613886acc0d81affa88916ab3 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.18s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test source_text_lowering_has_checked_affine_ownership ... FAILED
+
+failures:
+
+---- source_text_lowering_has_checked_affine_ownership stdout ----
+
+thread 'source_text_lowering_has_checked_affine_ownership' (18928) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:156:5:
+assertion failed: function.function().blocks_ref().iter().flat_map(|block|
+                block.instructions()).flat_map(|instruction|
+            instruction.results()).any(|result|
+        result.ownership() == Ownership::Affine)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_text_lowering_has_checked_affine_ownership
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-nested-copy-red.log | original SHA256 9b347a8a4367f4f9a6619ff3baa753e69f7376481c0e83912ca1b3d2d711c47b ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.12s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+running 1 test
+test lowering_retains_checked_parameter_copy_facts_for_nominal_instantiations ... FAILED
+
+failures:
+
+---- lowering_retains_checked_parameter_copy_facts_for_nominal_instantiations stdout ----
+
+thread 'lowering_retains_checked_parameter_copy_facts_for_nominal_instantiations' (34240) panicked at crates\anvl-type\tests\type_checking.rs:571:5:
+assertion `left == right` failed
+  left: Some([true, false, true, false, true, false, false, true, false])
+ right: Some([true, false, true, false, true, true, false, true, true])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    lowering_retains_checked_parameter_copy_facts_for_nominal_instantiations
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-type --test type_checking`
+
+--- nominal-0047-outcome-coverage-red-complete.log | original SHA256 be4f2b9379847024bbab79f8f6fa8ce697ed3d51a105778ceb9cf9c3a3d46f9b ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.64s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers ... FAILED
+
+failures:
+
+---- affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers stdout ----
+
+thread 'affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers' (10760) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:683:9:
+fault 3: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-outcome-coverage-red.log | original SHA256 6229b98a0d08c701ec83c99524ff5cd8714e2cd879d3be8c56ce87bc6202c2f2 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.01s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.04s
+
+
+--- nominal-0047-outcome-polarity-red.log | original SHA256 ac71c2a25279a1c631ed6b3d5cea378ed11b1b50fe36ce0d708855cfd959ea0d ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.17s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers ... FAILED
+
+failures:
+
+---- affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers stdout ----
+
+thread 'affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers' (18904) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:222:9:
+assertion failed: matches!(verify(function.function().clone().blocks(blocks),
+    SsaLimits::new(1000, 1000, 1000, 1000, 1000, 1000, 1000, 100000, 1000,
+    1000).unwrap()), Err(VerificationError::Invalid(code)) if code == if fault
+    == 0 { VerificationCode::Ownership } else
+    { VerificationCode::CheckedControl })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-packed-patterns-red.log | original SHA256 06f699ae09c8d2a22dac4d9fe3b145f231ba2d6cb95544daf3b936c8e8758ecf ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.46s
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 1 test
+test ssa_patterns_admit_every_approved_variant_payload_form ... FAILED
+
+failures:
+
+---- ssa_patterns_admit_every_approved_variant_payload_form stdout ----
+
+thread 'ssa_patterns_admit_every_approved_variant_payload_form' (12124) panicked at crates\anvl-elaborate\tests\variant_payloads.rs:51:17:
+assertion `left == right` failed: W32 literal false ordinal 1
+  left: Err(TypeMismatch)
+ right: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ssa_patterns_admit_every_approved_variant_payload_form
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test variant_payloads`
+
+--- nominal-0047-packed-projection-red.log | original SHA256 a1036cb02b0c92976c1f472663fec05d17a1009c6f8a067c6a09f1b3219304d0 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.66s
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 1 test
+test packed_variant_projection_requires_the_matching_guard_and_exact_result ... FAILED
+
+failures:
+
+---- packed_variant_projection_requires_the_matching_guard_and_exact_result stdout ----
+
+thread 'packed_variant_projection_requires_the_matching_guard_and_exact_result' (30116) panicked at crates\anvl-elaborate\tests\variant_payloads.rs:94:17:
+assertion `left == right` failed: W32 ordinal 1 fault 0
+  left: Err(TypeMismatch)
+ right: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    packed_variant_projection_requires_the_matching_guard_and_exact_result
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test variant_payloads`
+
+--- nominal-0047-packed-values-red.log | original SHA256 a5c3dc1df9a9fd6b1130edd92beaffe6318ab1902f478e6be0f382b96c30de6c ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+warning: unused import: `AdmissionError`
+ --> crates\anvl-elaborate\tests\variant_payloads.rs:3:38
+  |
+3 | use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimits, BuildGraph, DigestDescriptor, HashContext, SemanticLimits, mate...
+  |                                      ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anvl-elaborate` (test "variant_payloads") generated 1 warning (run `cargo fix --test "variant_payloads" -p anvl-elaborate` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.11s
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 1 test
+test every_approved_variant_form_admits_exact_packing ... FAILED
+
+failures:
+
+---- every_approved_variant_form_admits_exact_packing stdout ----
+
+thread 'every_approved_variant_form_admits_exact_packing' (7676) panicked at crates\anvl-elaborate\tests\variant_payloads.rs:50:13:
+W32 ordinal 1: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_approved_variant_form_admits_exact_packing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test variant_payloads`
+
+--- nominal-0047-parameter-copy-red.log | original SHA256 f84b4920913e001389b83822164739b9b5d71a18a7b3d0325adb7d7be49b42c5 ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+error[E0599]: no method named `parameter_copy` found for reference `&CheckedLoweringFacts` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:567:41
+    |
+567 |     assert_eq!(checked.lowering_facts().parameter_copy(function.symbol()), Some([true, false, true, false, true].as_slice()));
+    |                                         ^^^^^^^^^^^^^^ method not found in `&CheckedLoweringFacts`
+
+error[E0599]: no method named `parameter_copy` found for reference `&CheckedLoweringFacts` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:568:41
+    |
+568 |     assert_eq!(checked.lowering_facts().parameter_copy("unknown"), None);
+    |                                         ^^^^^^^^^^^^^^ method not found in `&CheckedLoweringFacts`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-type` (test "type_checking") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+
+--- nominal-0047-pattern-guard-red.log | original SHA256 0596aa3d4442de49bbb4e46cf36e04e7f7c912dd379c7d47b1ce7ff9972eea01 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.93s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test variant_payload_projection_requires_the_matching_true_edge ... FAILED
+
+failures:
+
+---- variant_payload_projection_requires_the_matching_true_edge stdout ----
+
+thread 'variant_payload_projection_requires_the_matching_true_edge' (34340) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:57:13:
+assertion `left == right` failed: W32 fault 0
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    variant_payload_projection_requires_the_matching_true_edge
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-pattern-head-red.log | original SHA256 f2bde8eedf5a0a488ffc58c84fc618ea4dd82a5dcd525ab52c9dfd9f7cbec962 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.96s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test standalone_variant_tests_require_checked_metadata_even_without_projection ... FAILED
+
+failures:
+
+---- standalone_variant_tests_require_checked_metadata_even_without_projection stdout ----
+
+thread 'standalone_variant_tests_require_checked_metadata_even_without_projection' (29596) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:59:13:
+assertion `left == right` failed: W32 fault 1
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    standalone_variant_tests_require_checked_metadata_even_without_projection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-pattern-tree-red.log | original SHA256 9899c5fa21539c2d9c5a7a10a7289293b38f2cf21d64ccfc38995819abb6a9fa ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test standalone_variant_tests_require_checked_metadata_even_without_projection ... FAILED
+
+failures:
+
+---- standalone_variant_tests_require_checked_metadata_even_without_projection stdout ----
+
+thread 'standalone_variant_tests_require_checked_metadata_even_without_projection' (34476) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:112:13:
+assertion `left == right` failed: W32 fault 6
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    standalone_variant_tests_require_checked_metadata_even_without_projection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-program-proof-red.log | original SHA256 c000e70d1013bebf3ac0c2c446b960b45152fb0d341d332d1e84f90bd753d7a0 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 1 test
+test typed_input_cannot_substitute_for_program_admission ... FAILED
+
+failures:
+
+---- typed_input_cannot_substitute_for_program_admission stdout ----
+
+thread 'typed_input_cannot_substitute_for_program_admission' (4084) panicked at crates\anvl-elaborate\tests\target.rs:46:9:
+assertion failed: matches!(SsaInterpreter::new_with_admitted_input(&compiled.program,
+    input.clone()), Err(AdmissionError::ContextMismatch))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typed_input_cannot_substitute_for_program_admission
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test target`
+
+--- nominal-0047-projection-path-red.log | original SHA256 047c2349868537c52e60685ad9105ab3ebd69da8618a1301e886dd6692a67db2 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 1 test
+test packed_variant_projection_requires_the_matching_guard_and_exact_result ... FAILED
+
+failures:
+
+---- packed_variant_projection_requires_the_matching_guard_and_exact_result stdout ----
+
+thread 'packed_variant_projection_requires_the_matching_guard_and_exact_result' (32616) panicked at crates\anvl-elaborate\tests\variant_payloads.rs:190:21:
+assertion `left == right` failed: W32 ordinal 1 fault 4
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    packed_variant_projection_requires_the_matching_guard_and_exact_result
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test variant_payloads`
+
+--- nominal-0047-raw-context-claim-red.log | original SHA256 a15a15ab6ddcc1821fa0fb9a3324dd4eafbc7d216dfb533e52bce69b5afec65c ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context ... FAILED
+
+failures:
+
+---- raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context stdout ----
+
+thread 'raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context' (36520) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:31:5:
+raw signature was accepted under another checked source identity
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-record-ops-red.log | original SHA256 24db72ccb4bf4b0ea15ae2c5830229c025ef901123ed311be1e7090a12700457 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0599]: no method named `admit_operations` found for struct `VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:46:31
+   |
+46 | ...   let result = verified.admit_operations(&context, TargetPointerWidth::W64, &mut AdmissionBudget::new(AdmissionLimits::new(1000,...
+   |                             ^^^^^^^^^^^^^^^^ method not found in `VerifiedFunction`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 1 previous error
+
+--- nominal-0047-recursive-red.log | original SHA256 af75768c82f49655690aacd74f1161b92d662457e3fea4ec6086a45ccc586010 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 1 test
+test boxed_recursive_nominal_identity_binds_shape_and_ignores_declaration_order ... FAILED
+
+failures:
+
+---- boxed_recursive_nominal_identity_binds_shape_and_ignores_declaration_order stdout ----
+
+thread 'boxed_recursive_nominal_identity_binds_shape_and_ignores_declaration_order' (8172) panicked at crates\anvl-semantic\tests\semantic_graph.rs:576:6:
+called `Result::unwrap()` on an `Err` value: MissingDependency
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    boxed_recursive_nominal_identity_binds_shape_and_ignores_declaration_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-semantic --test semantic_graph`
+
+--- nominal-0047-reference-order-restored-windows.log | original SHA256 8360798a933b3bc8f7bb2de5a9f26a9948f7410b4fd3454e12d8eb6789b3e0d1 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.70s
+     Running unittests src\lib.rs (target\debug\deps\anvl_semantic-9226b42a0fe2aaad.exe)
+
+running 4 tests
+test diagnostic_tests::semantic_failures_expose_only_a_stable_incident ... ok
+test diagnostic_tests::nominal_shape_matches_independent_literal_byte_vectors ... ok
+test diagnostic_tests::admission_counter_overflow_precedes_depth_and_node_limits ... ok
+test identity_vectors::complete_v2_components_match_independent_framing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-semantic-inspect.rs (target\debug\deps\anvl_semantic_inspect-e4e52c03d8880436.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-semantic-interface-inspect.rs (target\debug\deps\anvl_semantic_interface_inspect-7518c974400a0ccb.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl-semantic-measure.rs (target\debug\deps\anvl_semantic_measure-3c7fcc3a98511c22.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 29 tests
+test digest_descriptors_fail_closed ... ok
+test limit_failure_publishes_no_partial_build ... ok
+test incomplete_analysis_preserves_the_first_limit_reason ... ok
+test invalid_integer_property_configuration_fails_closed ... ok
+test analysis_holes_never_become_build_graphs ... ok
+test raw_nominal_definition_without_checked_shape_rejects ... ok
+test typed_framing_distinguishes_ambiguous_raw_fields ... ok
+test scc_member_limit_applies_per_component_not_to_all_definitions ... ok
+test recursive_subjects_are_permutation_stable_and_nominally_distinct ... ok
+test source_interface_ignores_private_bodies_and_binds_public_effects ... ok
+test node_identity_excludes_provenance_but_binds_semantics_and_authority ... ok
+test typed_integer_properties_bind_fixed_and_target_widths ... ok
+test admission_substitution_preserves_nested_nominals_arrays_and_function_metadata ... ok
+test closed_type_comparison_checks_metadata_and_stops_at_the_first_failure ... ok
+test closed_nominal_type_admission_is_exact_and_budgeted ... ok
+test closed_type_admission_checks_every_container_and_generic_argument ... ok
+test admission_substitution_charges_before_expanding_generic_arguments ... ok
+test checked_nominal_context_retains_exact_declarations_and_target ... ok
+test materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target ... ok
+test checked_source_materializes_an_executable_graph_and_bounded_agent_view ... ok
+test source_trivia_and_equivalent_integer_spelling_do_not_change_exact_subject ... ok
+test rename_changes_exact_subject ... ok
+test contracts_and_allocations_are_explicit_nodes ... ok
+test referenced_prelude_nominals_receive_current_definition_identities ... ok
+test checked_context_binds_function_types_to_exact_current_subjects ... ok
+test enum_identity_distinguishes_payload_kinds_names_and_order ... ok
+test function_identity_binds_nominals_used_only_in_its_body ... ok
+test boxed_recursive_nominal_identity_binds_shape_and_ignores_declaration_order ... ok
+test nominal_generic_identity_preserves_arity_and_parameter_ordinals ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests anvl_semantic
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+--- nominal-0047-relink-context-red.log | original SHA256 4eb5005fed383433dcaa4a18233498d4ae61adac5fa779474c4762fb940e6a84 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.20s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test relinking_checked_functions_cannot_strip_or_replace_their_context ... FAILED
+
+failures:
+
+---- relinking_checked_functions_cannot_strip_or_replace_their_context stdout ----
+
+thread 'relinking_checked_functions_cannot_strip_or_replace_their_context' (26832) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:27:9:
+checked source context was stripped
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    relinking_checked_functions_cannot_strip_or_replace_their_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-resolver-snapshot-red.log | original SHA256 1380885d61988724c3f7691007c5bdf71880388e4e48d6166eddfa044c212bad ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.78s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+running 1 test
+test checking_rejects_resolution_from_a_different_source_snapshot ... FAILED
+
+failures:
+
+---- checking_rejects_resolution_from_a_different_source_snapshot stdout ----
+
+thread 'checking_rejects_resolution_from_a_different_source_snapshot' (34404) panicked at crates\anvl-type\tests\type_checking.rs:35:13:
+stale resolution admitted at W32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checking_rejects_resolution_from_a_different_source_snapshot
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-type --test type_checking`
+
+--- nominal-0047-reuse-comparison-red.log | original SHA256 69014494f82e3272f2ec12bcb34ff4652b9e1a6c573526ff97e479a9355269c4 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.17s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test validated_nested_generic_fields_use_one_budget_and_exact_context ... FAILED
+
+failures:
+
+---- validated_nested_generic_fields_use_one_budget_and_exact_context stdout ----
+
+thread 'validated_nested_generic_fields_use_one_budget_and_exact_context' (17964) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:106:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(Limit(Nodes))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    validated_nested_generic_fields_use_one_budget_and_exact_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-runtime-subjects-red.log | original SHA256 ca94148778bccdfe9bb9e640fe3697e526de42993addad32d04f5ab946e1b92f ---
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0599]: no method named `admit` found for struct `RuntimeNominalSubjects` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:35:28
+   |
+35 |         assert_eq!(correct.admit(&context, target, &mut fuel(2)), Ok(()));
+   |                            ^^^^^ method not found in `RuntimeNominalSubjects`
+
+error[E0599]: no method named `admit` found for struct `RuntimeNominalSubjects` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:36:28
+   |
+36 |         assert_eq!(correct.admit(&context, target, &mut fuel(1)), Err(AdmissionError::Limit(AdmissionLimit::Nodes)));
+   |                            ^^^^^ method not found in `RuntimeNominalSubjects`
+
+error[E0599]: no method named `admit` found for struct `RuntimeNominalSubjects` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:38:28
+   |
+38 |         assert_eq!(correct.admit(&context, other_target, &mut fuel(1)), Err(AdmissionError::ContextMismatch));
+   |                            ^^^^^ method not found in `RuntimeNominalSubjects`
+
+error[E0599]: no method named `admit` found for struct `RuntimeNominalSubjects` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:44:30
+   |
+44 |             assert_eq!(wrong.admit(&context, target, &mut fuel(2)), Err(AdmissionError::ContextMismatch));
+   |                              ^^^^^ method not found in `RuntimeNominalSubjects`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+
+--- nominal-0047-semantic-snapshot-red.log | original SHA256 d513a1e77024807ac8586bbfb1109df90fe32acacc65ec0da0070671748d1f30 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+     Running tests\source_elaboration.rs (target\debug\deps\source_elaboration-c3818d140e1ccce4.exe)
+
+running 1 test
+test source_elaboration_rejects_a_semantic_graph_from_another_snapshot ... FAILED
+
+failures:
+
+---- source_elaboration_rejects_a_semantic_graph_from_another_snapshot stdout ----
+
+thread 'source_elaboration_rejects_a_semantic_graph_from_another_snapshot' (23616) panicked at crates\anvl-elaborate\tests\source_elaboration.rs:268:17:
+a stale semantic snapshot must not authorize changed source
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_elaboration_rejects_a_semantic_graph_from_another_snapshot
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test source_elaboration`
+
+--- nominal-0047-signature-link-red.log | original SHA256 99a1f5055c2d05aee8d9d6651ba6792acd5b4b767e789ba7850a05f7882eb7ba ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0425]: cannot find function `link_program_with_admission` in crate `anvl_ssa`
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:27:34
+     |
+  27 |       let link = |nodes| anvl_ssa::link_program_with_admission(
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates\anvl-ssa\src\lib.rs:3502:1
+     |
+3502 | / pub fn link_program_with_context(
+3503 | |     entry: DigestDescriptor,
+3504 | |     target_pointer_width: TargetPointerWidth,
+3505 | |     runtime_nominals: Option<RuntimeNominalSubjects>,
+3506 | |     functions: impl IntoIterator<Item = VerifiedFunction>,
+3507 | |     nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+3508 | | ) -> Result<VerifiedProgram, LoweringError> {
+     | |___________________________________________- similarly named function `link_program_with_context` defined here
+     |
+help: a function with a similar name exists
+     |
+  27 -     let link = |nodes| anvl_ssa::link_program_with_admission(
+  27 +     let link = |nodes| anvl_ssa::link_program_with_context(
+     |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 1 previous error
+
+--- nominal-0047-signature-ownership-red.log | original SHA256 3fb33fcbc6a10a03f67778829315300b27d676bc839d184550adc17e2b33e2c0 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.92s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test checked_signature_admission_rejects_forged_parameter_ownership ... FAILED
+
+failures:
+
+---- checked_signature_admission_rejects_forged_parameter_ownership stdout ----
+
+thread 'checked_signature_admission_rejects_forged_parameter_ownership' (17940) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:35:13:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checked_signature_admission_rejects_forged_parameter_ownership
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-source-admission-red.log | original SHA256 95ceca33f2dc3212fa0229e6dd2ead7e467a8cebdd750471f1e941c24d36e9e2 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.36s
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 1 test
+test source_admission_enforces_exact_and_shared_caller_budget ... FAILED
+
+failures:
+
+---- source_admission_enforces_exact_and_shared_caller_budget stdout ----
+
+thread 'source_admission_enforces_exact_and_shared_caller_budget' (8080) panicked at crates\anvl-elaborate\tests\target.rs:36:9:
+assertion failed: matches!(compile_source_with_admission(source, target, &mut short),
+    Err(CheckedCompilationError::Link(LoweringError::Admission(AdmissionError::Limit(AdmissionLimit::Nodes)))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_admission_enforces_exact_and_shared_caller_budget
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test target`
+
+--- nominal-0047-source-red.log | original SHA256 4702f5a73052c3ecea5d4817cbdadee6c4cf9fd8acbcd589d153d62bc8f5f1cc ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 1 test
+test materialization_rejects_checked_facts_from_a_different_source_snapshot ... FAILED
+
+failures:
+
+---- materialization_rejects_checked_facts_from_a_different_source_snapshot stdout ----
+
+thread 'materialization_rejects_checked_facts_from_a_different_source_snapshot' (30640) panicked at crates\anvl-semantic\tests\semantic_graph.rs:480:9:
+stale checked facts must not authorize a changed source at W32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    materialization_rejects_checked_facts_from_a_different_source_snapshot
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-semantic --test semantic_graph`
+
+--- nominal-0047-ssa-signature-budget-red.log | original SHA256 204a924bd6241208826074ace056b46b5aa5916690892e3295cce9213310c7e8 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0599]: no method named `admit_signature` found for reference `&VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:29:25
+   |
+29 |     assert_eq!(function.admit_signature(&context, TargetPointerWidth::W64, &mut fuel(6, 2)), Ok(()));
+   |                         ^^^^^^^^^^^^^^^ method not found in `&VerifiedFunction`
+
+error[E0599]: no method named `admit_signature` found for reference `&VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:30:25
+   |
+30 |     assert_eq!(function.admit_signature(&context, TargetPointerWidth::W64, &mut fuel(5, 2)), Err(AdmissionError::Limit(AdmissionLimi...
+   |                         ^^^^^^^^^^^^^^^ method not found in `&VerifiedFunction`
+
+error[E0599]: no method named `admit_signature` found for reference `&VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:31:25
+   |
+31 |     assert_eq!(function.admit_signature(&context, TargetPointerWidth::W64, &mut fuel(6, 1)), Err(AdmissionError::Limit(AdmissionLimi...
+   |                         ^^^^^^^^^^^^^^^ method not found in `&VerifiedFunction`
+
+error[E0599]: no method named `admit_signature` found for reference `&VerifiedFunction` in the current scope
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:32:25
+   |
+32 |     assert_eq!(function.admit_signature(&context, TargetPointerWidth::W32, &mut fuel(1, 1)), Err(AdmissionError::ContextMismatch));
+   |                         ^^^^^^^^^^^^^^^ method not found in `&VerifiedFunction`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 4 previous errors
+
+--- nominal-0047-storage-red.log | original SHA256 0cd75c9d5643b7841d7b4bca5e3416f1e7dbf180f1a43936a48c19a35e867f37 ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.55s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+running 1 test
+test source_storage_cycles_follow_actual_fields_after_alias_expansion ... FAILED
+
+failures:
+
+---- source_storage_cycles_follow_actual_fields_after_alias_expansion stdout ----
+
+thread 'source_storage_cycles_follow_actual_fields_after_alias_expansion' (10232) panicked at crates\anvl-type\tests\type_checking.rs:580:9:
+module test; struct Phantom<T> { flag: bool, } struct Node { next: Phantom<Node>, }: [TypeDiagnostic { code: "T3006", expression: "s:sha256:fc5335bc7b04fa96f87a5b01dcb254bcf079db4850488bc48b2e8df49a101b75", suggested_name: None, expected: None, actual: None, complete: true, declaration: None, parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_storage_cycles_follow_actual_fields_after_alias_expansion
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-type --test type_checking`
+
+--- nominal-0047-substitution-red.log | original SHA256 c7414fc11aa2af54e73d0be4156f673d0eea4f488bbbb76ba4c5309ad029d6ea ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+error[E0599]: no method named `instantiate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+    --> crates\anvl-semantic\tests\semantic_graph.rs:738:24
+     |
+ 738 |     assert_eq!(context.instantiate_closed_type(&parameter, std::slice::from_ref(&argument), 64, &mut fuel), Ok(argument.clone()));
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `validate_closed_type` with a similar name, but with different arguments
+    --> crates\anvl-semantic\src\lib.rs:1280:5
+     |
+1280 | /     pub fn validate_closed_type(
+1281 | |         &self,
+1282 | |         ty: &CanonicalType,
+1283 | |         target: u16,
+1284 | |         budget: &mut AdmissionBudget,
+1285 | |     ) -> Result<(), AdmissionError> {
+     | |___________________________________^
+
+error[E0599]: no method named `instantiate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+    --> crates\anvl-semantic\tests\semantic_graph.rs:740:24
+     |
+ 740 |     assert_eq!(context.instantiate_closed_type(&parameter, std::slice::from_ref(&argument), 64, &mut fuel), Err(AdmissionError::Li...
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `validate_closed_type` with a similar name, but with different arguments
+    --> crates\anvl-semantic\src\lib.rs:1280:5
+     |
+1280 | /     pub fn validate_closed_type(
+1281 | |         &self,
+1282 | |         ty: &CanonicalType,
+1283 | |         target: u16,
+1284 | |         budget: &mut AdmissionBudget,
+1285 | |     ) -> Result<(), AdmissionError> {
+     | |___________________________________^
+
+error[E0599]: no method named `instantiate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+    --> crates\anvl-semantic\tests\semantic_graph.rs:742:24
+     |
+ 742 |     assert_eq!(context.instantiate_closed_type(&parameter, &[], 32, &mut fuel), Err(AdmissionError::ContextMismatch));
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `validate_closed_type` with a similar name, but with different arguments
+    --> crates\anvl-semantic\src\lib.rs:1280:5
+     |
+1280 | /     pub fn validate_closed_type(
+1281 | |         &self,
+1282 | |         ty: &CanonicalType,
+1283 | |         target: u16,
+1284 | |         budget: &mut AdmissionBudget,
+1285 | |     ) -> Result<(), AdmissionError> {
+     | |___________________________________^
+
+error[E0599]: no method named `instantiate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+    --> crates\anvl-semantic\tests\semantic_graph.rs:743:24
+     |
+ 743 |     assert_eq!(context.instantiate_closed_type(&parameter, &[], 64, &mut fuel), Err(AdmissionError::TypeMismatch));
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `validate_closed_type` with a similar name, but with different arguments
+    --> crates\anvl-semantic\src\lib.rs:1280:5
+     |
+1280 | /     pub fn validate_closed_type(
+1281 | |         &self,
+1282 | |         ty: &CanonicalType,
+1283 | |         target: u16,
+1284 | |         budget: &mut AdmissionBudget,
+1285 | |     ) -> Result<(), AdmissionError> {
+     | |___________________________________^
+
+error[E0599]: no method named `instantiate_closed_type` found for struct `Arc<CheckedNominalContext>` in the current scope
+    --> crates\anvl-semantic\tests\semantic_graph.rs:745:24
+     |
+ 745 |     assert_eq!(context.instantiate_closed_type(&parameter, std::slice::from_ref(&parameter), 64, &mut fuel), Err(AdmissionError::T...
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `validate_closed_type` with a similar name, but with different arguments
+    --> crates\anvl-semantic\src\lib.rs:1280:5
+     |
+1280 | /     pub fn validate_closed_type(
+1281 | |         &self,
+1282 | |         ty: &CanonicalType,
+1283 | |         target: u16,
+1284 | |         budget: &mut AdmissionBudget,
+1285 | |     ) -> Result<(), AdmissionError> {
+     | |___________________________________^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-semantic` (test "semantic_graph") due to 5 previous errors
+
+--- nominal-0047-target-red.log | original SHA256 ad3c269845b8d4043f5a30ffd4cccf7a64d4e0083afba4e03079551c003c62de ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running tests\semantic_graph.rs (target\debug\deps\semantic_graph-704d3dd734f18291.exe)
+
+running 1 test
+test materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target ... FAILED
+
+failures:
+
+---- materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target stdout ----
+
+thread 'materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target' (36096) panicked at crates\anvl-semantic\tests\semantic_graph.rs:496:9:
+checked target W32 must be retained
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    materialization_rejects_checked_facts_from_a_different_source_snapshot_or_target
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-semantic --test semantic_graph`
+
+--- nominal-0047-terminal-alias-red.log | original SHA256 7dafebd9014bd9876c386115ed241fbe7d823059a455c07e4a1883d333c6f972 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.87s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test returning_an_affine_result_cannot_duplicate_its_inout_value ... FAILED
+
+failures:
+
+---- returning_an_affine_result_cannot_duplicate_its_inout_value stdout ----
+
+thread 'returning_an_affine_result_cannot_duplicate_its_inout_value' (25500) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:216:13:
+Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    returning_an_affine_result_cannot_duplicate_its_inout_value
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-terminal-consumed-red.log | original SHA256 6e2b98cafcf076f583f986579f412f1401e32f35d7ed28ca2143bed68e9b540e ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.92s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test returning_a_dropped_affine_value_is_rejected ... FAILED
+
+failures:
+
+---- returning_a_dropped_affine_value_is_rejected stdout ----
+
+thread 'returning_a_dropped_affine_value_is_rejected' (10120) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:184:5:
+Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    returning_a_dropped_affine_value_is_rejected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-typed-machine-red.log | original SHA256 ea3eced9cbca5bf39b26acd2cc37ada058debf657fa3214926dbc47a0f252602 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0433]: cannot find `TypedInputError` in `anvl_runtime`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:51:52
+   |
+51 |         assert!(matches!(result, Err(anvl_runtime::TypedInputError::Admission(AdmissionError::Limit(_)))));
+   |                                                    ^^^^^^^^^^^^^^^ could not find `TypedInputError` in `anvl_runtime`
+
+error[E0433]: cannot find `TypedInputError` in `anvl_runtime`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:57:52
+   |
+57 |         assert!(matches!(result, Err(anvl_runtime::TypedInputError::Admission(AdmissionError::TypeMismatch))));
+   |                                                    ^^^^^^^^^^^^^^^ could not find `TypedInputError` in `anvl_runtime`
+
+error[E0599]: no associated function or constant named `from_typed` found for struct `MachineInput` in the current scope
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:34:35
+     |
+  34 |         let input = MachineInput::from_typed(vec![value()], [], [], MachineLimits::generous(),
+     |                                   ^^^^^^^^^^ associated function or constant not found in `MachineInput`
+     |
+note: if you're trying to build a new `MachineInput`, consider using `MachineInput::new` which returns `std::result::Result<MachineInput, anvl_runtime::InvalidInput>`
+    --> crates\anvl-runtime\src\lib.rs:1690:5
+     |
+1690 | /     pub fn new(
+1691 | |         arguments: impl IntoIterator<Item = RuntimeValue>,
+1692 | |         allocator: impl IntoIterator<Item = AllocationTranscriptEntry>,
+1693 | |         host: impl IntoIterator<Item = HostTranscriptEntry>,
+1694 | |         limits: MachineLimits,
+1695 | |     ) -> Result<Self, InvalidInput> {
+     | |___________________________________^
+
+error[E0599]: no associated function or constant named `new_with_admitted_input` found for struct `Interpreter<'graph>` in the current scope
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:36:35
+     |
+  36 |         let direct = Interpreter::new_with_admitted_input(&compiled.graph, input.clone()).unwrap().run().semantic_observation();
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `Interpreter<'_>`
+     |
+note: if you're trying to build a new `Interpreter<'_>`, consider using `Interpreter::<'graph>::new` which returns `Interpreter<'_>`
+    --> crates\anvl-runtime\src\lib.rs:2199:5
+     |
+2199 |     pub const fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `new_with_admitted_input` found for struct `SsaInterpreter<'program>` in the current scope
+   --> crates\anvl-elaborate\tests\nominal_identity.rs:37:45
+    |
+ 37 |         let ssa = anvl_ssa::SsaInterpreter::new_with_admitted_input(&compiled.program, input.clone()).unwrap().run();
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `SsaInterpreter<'_>`
+    |
+note: if you're trying to build a new `SsaInterpreter<'_>`, consider using `SsaInterpreter::<'program>::new` which returns `SsaInterpreter<'_>`
+   --> crates\anvl-ssa\src\interpreter.rs:245:5
+    |
+245 |     pub const fn new(program: &'program VerifiedProgram, input: MachineInput) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `new_with_admitted_input` found for struct `Interpreter<'graph>` in the current scope
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:41:39
+     |
+  41 |         assert!(matches!(Interpreter::new_with_admitted_input(&fresh.graph, input.clone()), Err(AdmissionError::ContextMismatch)));
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `Interpreter<'_>`
+     |
+note: if you're trying to build a new `Interpreter<'_>`, consider using `Interpreter::<'graph>::new` which returns `Interpreter<'_>`
+    --> crates\anvl-runtime\src\lib.rs:2199:5
+     |
+2199 |     pub const fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `new_with_admitted_input` found for struct `SsaInterpreter<'program>` in the current scope
+   --> crates\anvl-elaborate\tests\nominal_identity.rs:42:52
+    |
+ 42 | ...a::SsaInterpreter::new_with_admitted_input(&fresh.program, input), Err(AdmissionError::ContextMismatch)));
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `SsaInterpreter<'_>`
+    |
+note: if you're trying to build a new `SsaInterpreter<'_>`, consider using `SsaInterpreter::<'program>::new` which returns `SsaInterpreter<'_>`
+   --> crates\anvl-ssa\src\interpreter.rs:245:5
+    |
+245 |     pub const fn new(program: &'program VerifiedProgram, input: MachineInput) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `new_with_admitted_input` found for struct `Interpreter<'graph>` in the current scope
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:44:39
+     |
+  44 |         assert!(matches!(Interpreter::new_with_admitted_input(&compiled.graph, raw.clone()), Err(AdmissionError::ContextMismatch)));
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `Interpreter<'_>`
+     |
+note: if you're trying to build a new `Interpreter<'_>`, consider using `Interpreter::<'graph>::new` which returns `Interpreter<'_>`
+    --> crates\anvl-runtime\src\lib.rs:2199:5
+     |
+2199 |     pub const fn new(graph: &'graph ExecutableGraph, input: MachineInput) -> Self {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `new_with_admitted_input` found for struct `SsaInterpreter<'program>` in the current scope
+   --> crates\anvl-elaborate\tests\nominal_identity.rs:45:52
+    |
+ 45 | ...a::SsaInterpreter::new_with_admitted_input(&compiled.program, raw), Err(AdmissionError::ContextMismatch)));
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `SsaInterpreter<'_>`
+    |
+note: if you're trying to build a new `SsaInterpreter<'_>`, consider using `SsaInterpreter::<'program>::new` which returns `SsaInterpreter<'_>`
+   --> crates\anvl-ssa\src\interpreter.rs:245:5
+    |
+245 |     pub const fn new(program: &'program VerifiedProgram, input: MachineInput) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no associated function or constant named `from_typed` found for struct `MachineInput` in the current scope
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:47:36
+     |
+  47 |         let result = MachineInput::from_typed(vec![value()],
+     |                                    ^^^^^^^^^^ associated function or constant not found in `MachineInput`
+     |
+note: if you're trying to build a new `MachineInput`, consider using `MachineInput::new` which returns `std::result::Result<MachineInput, anvl_runtime::InvalidInput>`
+    --> crates\anvl-runtime\src\lib.rs:1690:5
+     |
+1690 | /     pub fn new(
+1691 | |         arguments: impl IntoIterator<Item = RuntimeValue>,
+1692 | |         allocator: impl IntoIterator<Item = AllocationTranscriptEntry>,
+1693 | |         host: impl IntoIterator<Item = HostTranscriptEntry>,
+1694 | |         limits: MachineLimits,
+1695 | |     ) -> Result<Self, InvalidInput> {
+     | |___________________________________^
+
+error[E0599]: no associated function or constant named `from_typed` found for struct `MachineInput` in the current scope
+    --> crates\anvl-elaborate\tests\nominal_identity.rs:54:36
+     |
+  54 |         let result = MachineInput::from_typed(vec![wrong],
+     |                                    ^^^^^^^^^^ associated function or constant not found in `MachineInput`
+     |
+note: if you're trying to build a new `MachineInput`, consider using `MachineInput::new` which returns `std::result::Result<MachineInput, anvl_runtime::InvalidInput>`
+    --> crates\anvl-runtime\src\lib.rs:1690:5
+     |
+1690 | /     pub fn new(
+1691 | |         arguments: impl IntoIterator<Item = RuntimeValue>,
+1692 | |         allocator: impl IntoIterator<Item = AllocationTranscriptEntry>,
+1693 | |         host: impl IntoIterator<Item = HostTranscriptEntry>,
+1694 | |         limits: MachineLimits,
+1695 | |     ) -> Result<Self, InvalidInput> {
+     | |___________________________________^
+
+Some errors have detailed explanations: E0433, E0599.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 11 previous errors
+
+--- nominal-0047-usize-admission-red.log | original SHA256 a08ad655c7bd2cf7c6d1d2a31a3de70e3a015e368f2859bbdb71ef8eb248f3d3 ---
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test usize_constant_admission_requires_the_checked_target_width ... FAILED
+
+failures:
+
+---- usize_constant_admission_requires_the_checked_target_width stdout ----
+
+thread 'usize_constant_admission_requires_the_checked_target_width' (13436) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:68:13:
+assertion `left == right` failed: W32 W64
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    usize_constant_admission_requires_the_checked_target_width
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-v1-red.log | original SHA256 712665ed6c0fde6d9a754f0cd1e8a3564872d31ebe284637dcbd95b438111e0d ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running tests\limits_and_metamorphics.rs (target\debug\deps\limits_and_metamorphics-46874dca792c326f.exe)
+
+running 1 test
+test executable_graph_rejects_historical_definition_owners ... FAILED
+
+failures:
+
+---- executable_graph_rejects_historical_definition_owners stdout ----
+
+thread 'executable_graph_rejects_historical_definition_owners' (9384) panicked at crates\anvl-runtime\tests\limits_and_metamorphics.rs:41:13:
+definition-v1 must not authorize a current executable graph
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    executable_graph_rejects_historical_definition_owners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-runtime --test limits_and_metamorphics`
+
+--- nominal-0047-value-api-red.log | original SHA256 5843712ea93f8f2c0f8752f59584d3fce51256a6360922b0aab685005b2104b3 ---
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0432]: unresolved import `anvl_runtime::ValidatedValue`
+  --> crates\anvl-elaborate\tests\nominal_identity.rs:24:38
+   |
+24 |     use anvl_runtime::{RuntimeValue, ValidatedValue, IntegerWidth};
+   |                                      ^^^^^^^^^^^^^^ no `ValidatedValue` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `anvl-elaborate` (test "nominal_identity") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+
+--- nominal-0047-value-ownership-red.log | original SHA256 a2ba2987b3faf58edab8ff2f5ce3a11befaa82bcf5dbd915daccf554c3565407 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test checked_internal_admission_rejects_copy_marked_text ... FAILED
+
+failures:
+
+---- checked_internal_admission_rejects_copy_marked_text stdout ----
+
+thread 'checked_internal_admission_rejects_copy_marked_text' (18068) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:34:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checked_internal_admission_rejects_copy_marked_text
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-variant-constructor-red.log | original SHA256 9ef3c5605b837c8c35fa5d3dde3f4c235e30bea6cd1a32f45808fe4a60d717e3 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.46s
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 1 test
+test ssa_variant_construction_requires_checked_identity_and_payload_types ... FAILED
+
+failures:
+
+---- ssa_variant_construction_requires_checked_identity_and_payload_types stdout ----
+
+thread 'ssa_variant_construction_requires_checked_identity_and_payload_types' (23348) panicked at crates\anvl-elaborate\tests\variant_payloads.rs:90:112:
+called `Result::unwrap()` on an `Err` value: Invalid(ValueDefinition)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ssa_variant_construction_requires_checked_identity_and_payload_types
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test variant_payloads`
+
+--- nominal-0047-variant-constructor-type-red.log | original SHA256 6f4115e219edae48646549b0a519fb784a9e147b9ba10032f5e9ab3e6152e2f5 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 1 test
+test ssa_variant_construction_requires_checked_identity_and_payload_types ... FAILED
+
+failures:
+
+---- ssa_variant_construction_requires_checked_identity_and_payload_types stdout ----
+
+thread 'ssa_variant_construction_requires_checked_identity_and_payload_types' (30924) panicked at crates\anvl-elaborate\tests\variant_payloads.rs:93:17:
+assertion `left == right` failed: W32 ordinal 0 fault 1
+  left: Ok(())
+ right: Err(TypeMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ssa_variant_construction_requires_checked_identity_and_payload_types
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test variant_payloads`
+
+--- nominal-0047-variant-value-boundary-red.log | original SHA256 3214d6bbc2b568acbfb2f18ef5cd61c718fa73e53640359931e2abff2431288a ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.17s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test validated_variants_check_identity_ordinal_payload_and_generic_type ... FAILED
+
+failures:
+
+---- validated_variants_check_identity_ordinal_payload_and_generic_type stdout ----
+
+thread 'validated_variants_check_identity_ordinal_payload_and_generic_type' (18428) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:38:123:
+called `Result::unwrap()` on an `Err` value: TypeMismatch
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    validated_variants_check_identity_ordinal_payload_and_generic_type
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-variant-value-red.log | original SHA256 a23ef5fe222e5859020c6113a52a98512d7563193f38e69451c713b7af12609d ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.35s
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 1 test
+test validated_variants_check_identity_ordinal_payload_and_generic_type ... FAILED
+
+failures:
+
+---- validated_variants_check_identity_ordinal_payload_and_generic_type stdout ----
+
+thread 'validated_variants_check_identity_ordinal_payload_and_generic_type' (32332) panicked at crates\anvl-elaborate\tests\nominal_identity.rs:28:128:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"module_shape\")"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    validated_variants_check_identity_ordinal_payload_and_generic_type
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test nominal_identity`
+
+--- nominal-0047-wasm-cli-red.log | original SHA256 3d5a1abf6f54e166419c31d9728830d5016aa7928438402a967dc8aefdb6fb33 ---
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.10s
+     Running tests\cli_admission.rs (target\debug\deps\cli_admission-c9c6378a8705f12f.exe)
+
+running 1 test
+test source_commands_require_admission_before_output_or_execution ... FAILED
+
+failures:
+
+---- source_commands_require_admission_before_output_or_execution stdout ----
+
+thread 'source_commands_require_admission_before_output_or_execution' (12164) panicked at crates\anvl-wasm\tests\cli_admission.rs:23:13:
+anvl-wasm: input exceeds 8388608 bytes: C:\Users\Wilson\dev\repos\AILang\target\debug\anvl-wasm.exe
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_commands_require_admission_before_output_or_execution
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+error: test failed, to rerun pass `-p anvl-wasm --test cli_admission`
+
+--- nominal-catalog-red.log | original SHA256 3468694475f67a39b7fdc338b038fc87837c3683f8b5f64639ec3e41a2d95b78 ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+error[E0433]: cannot find `CheckedNominalShape` in `anvl_type`
+   --> crates\anvl-type\tests\type_checking.rs:523:65
+    |
+523 | ...(&nominal), Some(anvl_type::CheckedNominalShape::Record(Box::new([primitive("u8"), primitive("bool")]))));
+    |                                ^^^^^^^^^^^^^^^^^^^ could not find `CheckedNominalShape` in `anvl_type`
+
+error[E0599]: no method named `nominal_shape` found for struct `CheckedGraph` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:523:24
+    |
+523 |     assert_eq!(checked.nominal_shape(&nominal), Some(anvl_type::CheckedNominalShape::Record(Box::new([primitive("u8"), primitive("b...
+    |                        ^^^^^^^^^^^^^ method not found in `CheckedGraph`
+
+error[E0599]: no method named `nominal_shape` found for struct `CheckedGraph` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:524:24
+    |
+524 |     assert_eq!(checked.nominal_shape(&CanonicalType::Nominal { symbol, arguments: Box::new([]) }), None);
+    |                        ^^^^^^^^^^^^^ method not found in `CheckedGraph`
+
+error[E0599]: no method named `nominal_shape` found for struct `CheckedGraph` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:525:24
+    |
+525 |     assert_eq!(checked.nominal_shape(&CanonicalType::Nominal { symbol: "unknown".into(), arguments: Box::new([]) }), None);
+    |                        ^^^^^^^^^^^^^ method not found in `CheckedGraph`
+
+error[E0599]: no method named `nominal_shape` found for struct `CheckedGraph` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:526:24
+    |
+526 |     assert_eq!(checked.nominal_shape(&primitive("u8")), None);
+    |                        ^^^^^^^^^^^^^ method not found in `CheckedGraph`
+
+error[E0599]: no method named `nominal_shape` found for struct `CheckedGraph` in the current scope
+   --> crates\anvl-type\tests\type_checking.rs:529:25
+    |
+529 |     assert_eq!(rejected.nominal_shape(&nominal), None);
+    |                         ^^^^^^^^^^^^^ method not found in `CheckedGraph`
+
+Some errors have detailed explanations: E0433, E0599.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `anvl-type` (test "type_checking") due to 6 previous errors
+
+--- nominal-contract-red.log | original SHA256 fc04f37392cabcd8c835c041ac066adcf373f9ae1eb64313b9d96f7774de9929 ---
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-016\test_nominal_contract.py", line 3, in <module>
+    from nominal_contract_model import admit, reachable
+ModuleNotFoundError: No module named 'nominal_contract_model'
+
+--- nominal-depth-red-corrected.log | original SHA256 7fc56f30248c0fb7be8a1dae1cadf3094d27c3980def4f8e35442012d9f0b7bd ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+running 1 test
+test checked_nominal_substitution_respects_output_depth_limit ... FAILED
+
+failures:
+
+---- checked_nominal_substitution_respects_output_depth_limit stdout ----
+
+thread 'checked_nominal_substitution_respects_output_depth_limit' (10620) panicked at crates\anvl-type\tests\type_checking.rs:613:5:
+assertion `left == right` failed
+  left: Some(Record([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Tuple([Primitive(U8)])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])])]))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checked_nominal_substitution_respects_output_depth_limit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-type --test type_checking`
+
+--- nominal-depth-red.log | original SHA256 2d53031555f82b6b1fc1948a1e0f35c1b441cc4676d3abf42a37a1a279375d5d ---
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.21s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+running 1 test
+test checked_nominal_substitution_respects_output_depth_limit ... FAILED
+
+failures:
+
+---- checked_nominal_substitution_respects_output_depth_limit stdout ----
+
+thread 'checked_nominal_substitution_respects_output_depth_limit' (14508) panicked at crates\anvl-type\tests\type_checking.rs:612:5:
+assertion failed: nominal.canonical_bytes(64).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checked_nominal_substitution_respects_output_depth_limit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p anvl-type --test type_checking`
+
+--- output-consuming-behavior-red.log | original SHA256 8b7b3f0d04e51c681bfdb41627f8b0591597ada2215f6df81c0a1ed3503ba913 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.35s
+     Running unittests src\lib.rs (target\debug\deps\anvl_runtime-657303e2bc9e06c1.exe)
+
+running 1 test
+test tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence ... FAILED
+
+failures:
+
+---- tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence stdout ----
+
+thread 'tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence' (25000) panicked at crates\anvl-runtime\src\lib.rs:4479:13:
+assertion `left == right` failed
+  left: 0x1e7a2370af0
+ right: 0x1e7a236e760
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-runtime --lib`
+
+--- output-consuming-red.log | original SHA256 c077d72846252302b67f03710d4035a9c4dec52729c129511954c2bcce877233 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+error[E0599]: no method named `into_semantic_observation` found for struct `Observation` in the current scope
+    --> crates\anvl-runtime\src\lib.rs:4473:40
+     |
+1902 | pub struct Observation {
+     | ---------------------- method `into_semantic_observation` not found for this struct
+...
+4473 |             let semantic = observation.into_semantic_observation();
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `semantic_observation` with a similar name
+     |
+4473 -             let semantic = observation.into_semantic_observation();
+4473 +             let semantic = observation.semantic_observation();
+     |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-runtime` (lib test) due to 1 previous error
+
+--- output-handoff-behavior-red.log | original SHA256 7a900280184b1e19be4dd140e28258b0ccf931347766030dc457ed3a6237c2f3 ---
+    Blocking waiting for file lock on build directory
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.48s
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 1 test
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... FAILED
+
+failures:
+
+---- typed_output_transfers_to_next_admitted_call_and_rejects_stale_context stdout ----
+
+thread 'typed_output_transfers_to_next_admitted_call_and_rejects_stale_context' (21104) panicked at crates\anvl-elaborate\tests\output_boundary.rs:29:180:
+called `Result::unwrap()` on an `Err` value: TypedInputFailure { arguments: [ValidatedValue { payload: Bool(true), root_type: Primitive(Bool), context: CheckedNominalContext { authority: HashContext { edition: "core0-2026", semantic_schema: "anvl-semantic/1", rule_set: DigestDescriptor { schema: "anvl-digest/1", domain: "anvl-rule-set-v1", algorithm: "sha256", digest: "9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314" }, semantic_configuration: DigestDescriptor { schema: "anvl-digest/1", domain: "anvl-semantic-configuration-v1", algorithm: "sha256", digest: "e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717" } }, sources: CheckedSourceBinding { snapshots: {("pkg:cli", "main"): "sha256:1616d4d102cdda6fa87b5245623864f7a6fcd82e61da156c380cb1aabf4792e0"}, target_pointer_width: 32 }, target_pointer_width: 32, declarations: {}, functions: {DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "5ab5446c30b9e0ccab9227f7711b936d120794fe7e742c76e72ddd10619dbd80" }: (Function { parameters: [FunctionParameter { mode: Read, ty: Primitive(Bool) }], result: Primitive(Bool), effects: [] }, [true])} } }], reason: Reservation }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typed_output_transfers_to_next_admitted_call_and_rejects_stale_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test output_boundary`
+
+--- output-handoff-red.log | original SHA256 7b74498e240afbeefea1b056c2e7fe69505250a45238e51e07c8122be8cad1f0 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0432]: unresolved imports `pipeline::execute_source_reference`, `pipeline::SourceReferenceOutput`, `pipeline::SourceExecutionError`
+ --> crates\anvl-elaborate\src\lib.rs:6:5
+  |
+6 |     execute_source_reference, SourceReferenceOutput, SourceExecutionError,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^ no `SourceExecutionError` in `pipeline`
+  |     |                         |
+  |     |                         no `SourceReferenceOutput` in `pipeline`
+  |     no `execute_source_reference` in `pipeline`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `anvl-elaborate` (lib) due to 1 previous error
+
+--- output-structure-red.log | original SHA256 691d37d9d695a991b522cef0c012f75ef7d96ab4efe1d41426db4f2baffa04f2 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+warning: unused variable: `context`
+  --> crates\anvl-runtime\src\admission.rs:57:9
+   |
+57 |         context: Arc<CheckedNominalContext>,
+   |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_context`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `subject`
+  --> crates\anvl-runtime\src\admission.rs:58:9
+   |
+58 |         subject: &anvl_semantic::DigestDescriptor,
+   |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_subject`
+
+warning: unused variable: `target`
+  --> crates\anvl-runtime\src\admission.rs:59:9
+   |
+59 |         target: TargetPointerWidth,
+   |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_target`
+
+warning: unused variable: `budget`
+  --> crates\anvl-runtime\src\admission.rs:60:9
+   |
+60 |         budget: &mut AdmissionBudget,
+   |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_budget`
+
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+warning: `anvl-runtime` (lib) generated 4 warnings (run `cargo fix --lib -p anvl-runtime` to apply 4 suggestions)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.13s
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 1 test
+test output_structure_preserves_success_stops_and_late_errors ... FAILED
+
+failures:
+
+---- output_structure_preserves_success_stops_and_late_errors stdout ----
+
+thread 'output_structure_preserves_success_stops_and_late_errors' (27208) panicked at crates\anvl-elaborate\tests\output_boundary.rs:19:165:
+called `Result::unwrap()` on an `Err` value: OutputValidationFailure { observation: SemanticObservation { complete: true, outcome: Some(Return(Bool(true))), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [Bool(false)] }, reason: ContradictoryObservation }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    output_structure_preserves_success_stops_and_late_errors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test output_boundary`
+
+--- output-transfer-behavior-red.log | original SHA256 97facd29860f2a9532bb7f77b9a3247ff643482257d73c1c10cc950af89043b3 ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 1 test
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... FAILED
+
+failures:
+
+---- typed_output_transfers_to_next_admitted_call_and_rejects_stale_context stdout ----
+
+thread 'typed_output_transfers_to_next_admitted_call_and_rejects_stale_context' (27184) panicked at crates\anvl-runtime\src\admission.rs:39:9:
+not yet implemented: consuming typed output transfer
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typed_output_transfers_to_next_admitted_call_and_rejects_stale_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test output_boundary`
+
+--- output-transfer-red.log | original SHA256 ed55ec941b6d2999089da8722efaa0c5c7cfde6aa9291b51be0cbcd18bb2b134 ---
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0308]: mismatched types
+   --> crates\anvl-elaborate\tests\output_boundary.rs:25:38
+    |
+ 25 |         assert_eq!(value.check_reuse(rebuilt.semantic.nominal_context().unwrap(), value.root_type(), target, &mut budget(100)), Err...
+    |                          ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&Arc<CheckedNominalContext>`, found `Arc<CheckedNominalContext>`
+    |                          |
+    |                          arguments to this method are incorrect
+    |
+    = note: expected reference `&Arc<_>`
+                  found struct `Arc<_>`
+note: method defined here
+   --> crates\anvl-runtime\src\admission.rs:376:12
+    |
+376 |     pub fn check_reuse(
+    |            ^^^^^^^^^^^
+help: consider borrowing here
+    |
+ 25 |         assert_eq!(value.check_reuse(&rebuilt.semantic.nominal_context().unwrap(), value.root_type(), target, &mut budget(100)), Err(AdmissionError::ContextMismatch));
+    |                                      +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `anvl-elaborate` (test "output_boundary") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+
+--- receipt-adoption-red.log | original SHA256 21a3bb5d803ebb4e79aa2e76cc68249f6edbfd3d27737814a8adad3382afb29c ---
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 7, in <module>
+    from slice_receipt import verify, verify_tasks, task_digest
+ImportError: cannot import name 'verify_tasks' from 'slice_receipt' (C:\Users\Wilson\dev\repos\AILang\tools\slice_receipt.py)
+
+--- receipt-red.log | original SHA256 da6414ce683655cd79995ba02346064b33559f621e6c91f6099718b49751bead ---
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\tools\test_slice_receipt.py", line 7, in <module>
+    from slice_receipt import verify
+ModuleNotFoundError: No module named 'slice_receipt'
+
+--- records-qualification-red.log | original SHA256 33ab72ae7d843049042ec9b2c332a0a2c05108e681a9509b0bf7864018d17d9d ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.84s
+     Running tests\source_records_text.rs (target\debug\deps\source_records_text-65f790502f591b1f.exe)
+
+running 14 tests
+test shorthand_does_not_silently_copy_affine_fields ... ok
+test public_record_exports_wait_for_complete_interface_shape_metadata ... ok
+test inner_text_local_does_not_consume_outer_text ... FAILED
+test affine_text_moves_on_exclusive_branches ... FAILED
+test text_literals_keep_decoded_utf8_and_escapes ... ok
+test malformed_record_initializers_are_rejected_by_the_checker ... ok
+test record_and_text_loop_locals_are_reinitialized_each_iteration ... FAILED
+test conditional_and_loop_moves_cannot_reuse_affine_text ... ok
+test unknown_fields_and_scalar_field_access_are_rejected ... ok
+test text_moves_are_explicit_and_unsupported_aggregate_ownership_stays_closed ... ok
+test record_failure_stops_later_fields_and_preserves_prior_side_effects ... ok
+test records_construct_in_source_order_and_project_by_declared_field ... ok
+test text_locals_move_explicitly_and_can_be_compared_without_consuming ... ok
+test literal_records_and_shorthand_fields_execute ... ok
+
+failures:
+
+---- inner_text_local_does_not_consume_outer_text stdout ----
+
+thread 'inner_text_local_does_not_consume_outer_text' (30740) panicked at crates\anvl-elaborate\tests\source_records_text.rs:9:66:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"if_shape\")"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- affine_text_moves_on_exclusive_branches stdout ----
+
+thread 'affine_text_moves_on_exclusive_branches' (21220) panicked at crates\anvl-elaborate\tests\source_records_text.rs:9:66:
+called `Result::unwrap()` on an `Err` value: "Verification(Invalid(Ownership))"
+
+---- record_and_text_loop_locals_are_reinitialized_each_iteration stdout ----
+
+thread 'record_and_text_loop_locals_are_reinitialized_each_iteration' (32428) panicked at crates\anvl-elaborate\tests\source_records_text.rs:9:66:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"if_shape\")"
+
+
+failures:
+    affine_text_moves_on_exclusive_branches
+    inner_text_local_does_not_consume_outer_text
+    record_and_text_loop_locals_are_reinitialized_each_iteration
+
+test result: FAILED. 11 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test source_records_text`
+
+--- source-output-red.log | original SHA256 b154ae7a2fb01215e71c5ef51badf934c85a91b538cbbce2857e9a9e4ef0465f ---
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running tests\source_output.rs (target\debug\deps\source_output-40b59896e52de19e.exe)
+
+running 2 tests
+test source_owned_reference_output_preserves_return_and_panic ... FAILED
+test source_compile_input_and_output_failures_keep_phase_distinct ... FAILED
+
+failures:
+
+---- source_owned_reference_output_preserves_return_and_panic stdout ----
+
+thread 'source_owned_reference_output_preserves_return_and_panic' (4876) panicked at crates\anvl-elaborate\tests\source_output.rs:16:157:
+called `Result::unwrap()` on an `Err` value: Binding(ContextMismatch)
+
+---- source_compile_input_and_output_failures_keep_phase_distinct stdout ----
+
+thread 'source_compile_input_and_output_failures_keep_phase_distinct' (8356) panicked at crates\anvl-elaborate\tests\source_output.rs:37:9:
+assertion failed: matches!(execute_source_reference(b"not source", target, vec![],
+    MachineLimits::generous(), &mut budget(100_000), &mut budget(100_000)),
+    Err(SourceExecutionError::Compilation(_)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_compile_input_and_output_failures_keep_phase_distinct
+    source_owned_reference_output_preserves_return_and_panic
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test source_output`
+
+--- typed-output-probe-red.log | original SHA256 2cb7ea22edca914c05efd209680ceb13056459fbf7652c15cbdb9be8be7f8e25 ---
+
+running 6 tests
+
+thread 'tests::late_failure_preserves_everything_without_partial_export' (36740) panicked at experiments/process-016/typed_output_probe.rs:86:76:
+called `Result::unwrap_err()` on an `Ok` value: Typed(Envelope { raw: Observation { context: 11, entry: 22, target: 64, kind: Return, complete: true, invalid: false, limit: false, returned: None, inout: [], events: ["host:write completed", "alloc:success"] }, returned: Some(Typed(Payload { nominal: 7, generic: 1, bytes: [9, 9], drops: Cell { value: 0 } })), inout: [Typed(Payload { nominal: 7, generic: 1, bytes: [9, 9], drops: Cell { value: 0 } }), Typed(Payload { nominal: 7, generic: 2, bytes: [9, 9], drops: Cell { value: 0 } })] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tests::compatible_reuse_preserves_phantom_identity_and_shared_fuel' (28268) panicked at experiments/process-016/typed_output_probe.rs:160:9:
+assertion `left == right` failed
+  left: Ok(true)
+ right: Err(Limit)
+
+thread 'tests::exact_budget_move_and_consuming_recovery_keep_payload_allocations' (30248) panicked at experiments/process-016/typed_output_probe.rs:104:13:
+assertion `left == right` failed
+  left: 9
+ right: 0
+
+thread 'tests::exact_types_order_coherence_and_first_failure' (10904) panicked at experiments/process-016/typed_output_probe.rs:146:79:
+called `Result::unwrap_err()` on an `Ok` value: Typed(Envelope { raw: Observation { context: 11, entry: 22, target: 64, kind: Return, complete: true, invalid: false, limit: false, returned: None, inout: [], events: ["host:write completed", "alloc:success"] }, returned: Some(Typed(Payload { nominal: 8, generic: 1, bytes: [9, 9], drops: Cell { value: 0 } })), inout: [Typed(Payload { nominal: 7, generic: 1, bytes: [9, 9], drops: Cell { value: 0 } }), Typed(Payload { nominal: 7, generic: 2, bytes: [9, 9], drops: Cell { value: 0 } })] })
+
+thread 'tests::context_precedes_type_and_limit_and_stopped_is_untyped' (28848) panicked at experiments/process-016/typed_output_probe.rs:120:77:
+called `Result::unwrap_err()` on an `Ok` value: Typed(Envelope { raw: Observation { context: 12, entry: 22, target: 64, kind: Return, complete: true, invalid: false, limit: false, returned: None, inout: [], events: ["host:write completed", "alloc:success"] }, returned: Some(Typed(Payload { nominal: 7, generic: 1, bytes: [9, 9], drops: Cell { value: 0 } })), inout: [Typed(Payload { nominal: 7, generic: 99, bytes: [9, 9], drops: Cell { value: 0 } }), Typed(Payload { nominal: 7, generic: 2, bytes: [9, 9], drops: Cell { value: 0 } })] })
+test tests::late_failure_preserves_everything_without_partial_export ... FAILED
+test tests::compatible_reuse_preserves_phantom_identity_and_shared_fuel ... FAILED
+test tests::exact_budget_move_and_consuming_recovery_keep_payload_allocations ... FAILED
+test tests::exact_types_order_coherence_and_first_failure ... FAILED
+test tests::context_precedes_type_and_limit_and_stopped_is_untyped ... FAILED
+payload_capacity_bytes: move=3145728, raw_plus_clone=6291456, extra_move=0; excludes wrapper/vector metadata, allocator traffic, RSS
+test tests::retained_byte_capacity_comparison_is_not_rss ... ok
+
+failures:
+
+failures:
+    tests::compatible_reuse_preserves_phantom_identity_and_shared_fuel
+    tests::context_precedes_type_and_limit_and_stopped_is_untyped
+    tests::exact_budget_move_and_consuming_recovery_keep_payload_allocations
+    tests::exact_types_order_coherence_and_first_failure
+    tests::late_failure_preserves_everything_without_partial_export
+
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

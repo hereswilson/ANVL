@@ -1,0 +1,28 @@
+{
+  "status": "representation_measurement_complete",
+  "date": "2026-09-06",
+  "plan_sha256": "cae735c3d0d6267fe4f578fa9406e43c7fd3b7e39b21d91448889faa26c71821",
+  "rust_source_sha256": "28bf007a8c281e65371b78193ba85d3eabff90df0b60935abd64c87b4ac67375",
+  "rustc": "1.96.0 (ac68faa20 2026-05-25)",
+  "build": "rustc --edition=2024 -C opt-level=3",
+  "samples_per_environment": 15,
+  "counts": [0, 1024, 65536],
+  "repetitions": 5,
+  "payload_bytes_at_65536": 4653056,
+  "windows": {
+    "log": "target/delivery-closure-001/applied-memory-windows.jsonl",
+    "sha256": "9ca4fc9c90d7960cfe84485ecd7c1235d10fe2343678082099671b9b7543c819",
+    "private_committed_delta": {"median": 12201984, "minimum": 12197888, "maximum": 12201984},
+    "working_set_delta": {"median": 11968512, "minimum": 11968512, "maximum": 11968512}
+  },
+  "ubuntu": {
+    "log": "target/delivery-closure-001/applied-memory-ubuntu.jsonl",
+    "sha256": "f22ac2ff3aac4525e427efa30d029983dec337ab5c672c488b80644b437b47db",
+    "private_resident_delta": {"median": 11685888, "minimum": 11685888, "maximum": 11714560},
+    "rss_delta": {"median": 11685888, "minimum": 11685888, "maximum": 11722752}
+  },
+  "controls": "Every process reported exact retained count and payload bytes, kept the collection live during observation, verified count afterward and exited cleanly.",
+  "interpretation": "Synthetic allocation of Service.applied's BTreeSet<String> representation costs more than raw 71-byte ID text. This does not establish whole-service memory or real 65536-commit throughput; no cross-OS ranking or optimal default claim.",
+  "capture_note": "After collection a redundant 'or False' was removed from the Python readiness assertion; Rust probe and sample procedure were unchanged.",
+  "tokenizer_availability": "Bundled Python runtime reports tiktoken, tokenizers and transformers absent. No tokenizer/vocabulary downloaded, no token proxy substituted, no claim about every other environment on this machine."
+}

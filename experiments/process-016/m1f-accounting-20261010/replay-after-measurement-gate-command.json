@@ -1,0 +1,15 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 341,
+  "inputs_sha256": "2403ac25f592e7a67df4abf98c3647fa91d65080ff414f7bb4d99195910da100",
+  "stdout_sha256": "728789d6bfe08ebb36011e7c74a7d962c3077244aff1642036b3a49ac704a169",
+  "stderr_sha256": "d73338d11af54673717ec2abb15e479100293d670a0ab490b455f8cfe65ea89f",
+  "scope": "Current bounded Windows/Ubuntu model-adapter canonical replay only; UTF-8 logs normalize line endings to LF. Separate current Python/K04 measurements are in current-measurements.json. No crash probe, app benchmark, broad mutation campaign, clean build or whole-repository qualification."
+}

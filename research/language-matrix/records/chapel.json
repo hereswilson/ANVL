@@ -1,0 +1,341 @@
+{
+  "id": "chapel",
+  "name": "Chapel",
+  "version_scope": "Official rolling specification pages label 2.9 or 2.10; not a single pinned compiler.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Data-parallel language specification",
+      "url": "https://chapel-lang.org/docs/language/spec/data-parallelism.html",
+      "inspected": "forall, promotion, intents, reductions and completion.",
+      "limits": "May-parallel semantics are not measured scheduling guarantees."
+    },
+    {
+      "id": "S2",
+      "title": "Distributions primer",
+      "url": "https://chapel-lang.org/docs/primers/distributions.html",
+      "inspected": "Domains, placement, block distribution and owner-computes iteration.",
+      "limits": "No physical multi-locale execution."
+    },
+    {
+      "id": "S3",
+      "title": "Optimization guidance",
+      "url": "https://chapel-lang.org/docs/technotes/optimization.html",
+      "inspected": "Checked baselines, --fast, communication, array temporaries and simulation.",
+      "limits": "2.9 page; timings and target advice not reproduced."
+    },
+    {
+      "id": "S4",
+      "title": "Classes",
+      "url": "https://chapel-lang.org/docs/language/spec/classes.html",
+      "inspected": "Inheritance, methods, owned/shared/borrowed/unmanaged and lifetime-checker limits.",
+      "limits": "2.9; checking catches many cases, not blanket memory safety."
+    },
+    {
+      "id": "S5",
+      "title": "Procedures",
+      "url": "https://chapel-lang.org/docs/language/spec/procedures.html",
+      "inspected": "Argument intents, named/default/varargs, overload and generic parameters.",
+      "limits": "2.10; procedure families, not all iterator/error syntax."
+    },
+    {
+      "id": "S6",
+      "title": "Mason",
+      "url": "https://chapel-lang.org/docs/tools/mason/mason.html",
+      "inspected": "Package build/test/documentation workflow.",
+      "limits": "2.9; supply-chain guarantees require separate assessment."
+    },
+    {
+      "id": "S7",
+      "title": "Inherited Chapel review",
+      "url": "../../languages/chapel.md",
+      "inspected": "2026-09-29 placement/cost and retrospective screening; ownership routes.",
+      "limits": "Inherited documentary review, no Chapel execution."
+    },
+    {
+      "id": "S8",
+      "title": "Error handling",
+      "url": "https://chapel-lang.org/docs/language/spec/error-handling.html",
+      "inspected": "throws/try/catch/defer, task aggregation and propagation.",
+      "limits": "2.9; production versus prototype modes differ."
+    },
+    {
+      "id": "S9",
+      "title": "Strings",
+      "url": "https://chapel-lang.org/docs/language/spec/strings.html",
+      "inspected": "String encoding, indexing and operations.",
+      "limits": "2.10; no all-text-library benchmark."
+    },
+    {
+      "id": "S10",
+      "title": "Standard modules",
+      "url": "https://chapel-lang.org/docs/modules/standard.html",
+      "inspected": "Collections, IO, numeric, OS, time and regex inventory.",
+      "limits": "2.9 availability, not each API audited."
+    },
+    {
+      "id": "S11",
+      "title": "Reflection module",
+      "url": "https://chapel-lang.org/docs/modules/standard/Reflection.html",
+      "inspected": "Field/type and call-resolution query interfaces.",
+      "limits": "Page served 2.8; not a unified version pin."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Variables, arithmetic and procedures.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Sequential and data-parallel loops.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Classes/records; variant completeness unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays/domains plus list/map/set libraries.",
+      "sources": [
+        "S1",
+        "S2",
+        "S10"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String/bytes operations and regex module; version pin needed.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Scalars plus BigInteger/GMP modules; reproducibility separate.",
+      "sources": [
+        "S1",
+        "S10"
+      ]
+    },
+    "F07": {
+      "support": "unknown",
+      "note": "Escaping closure support not established.",
+      "sources": []
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Promotion and parallel iteration; laziness differs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Named/default/variable arguments.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Class construction and composition.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods and secondary methods.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Generic constraints; interface coverage unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Class-based dynamic method dispatch.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Class inheritance and overriding.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Type/param generic procedures.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nilable classes; broad union support unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type parameters; GADTs unestablished.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Package/module workflow; visibility details unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Owned/borrowed with incomplete lifetime checking.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Owned cleanup and defer; defer cannot throw.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Shared ownership; cyclic collection unestablished.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Unmanaged classes; complete ABI unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "throws/try/catch and aggregated TaskErrors.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Argument intents; ambient authority containment unestablished.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Task constructs and error aggregation; cancellation contract unreviewed.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Parallel tasks/locales; races remain possible.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Durable recovery/upgrade not established.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Compile-time parameters; macro coverage unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "library",
+      "note": "Reflection field/type/call queries.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Files, processes, time/regex; complete network/database suite unreviewed.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Mason package workflow.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Build/test/docs; complete IDE suite unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Distributed/native execution; costs target-dependent.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "No measured AI workflow established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Separate data operations, task creation and placement instead of treating a parallel loop as a universal execution contract [S1,S2].",
+    "implementation": "Distributions map index spaces to locales. Ownership categories organize class lifetime; a borrow checker catches some invalid escapes but is explicitly incomplete [S2,S4].",
+    "strengths": "Array notation and explicit locality offer a useful abstraction ladder; named arguments, generic procedures and managed classes support larger programs [S1,S4,S5].",
+    "tradeoffs": "Communication, distributed-object overhead and runtime placement complicate costs. Aggressive settings remove checks or change numeric behavior; simulated locales cannot validate network scaling [S3].",
+    "boundary": "Worked case: two forall iterations that handshake may deadlock if the implementation serializes them; coforall guarantees separate tasks. Capturing a shared mutable outer variable still requires a race-free policy [S1]. Parallel errors may aggregate in TaskErrors; cleanup cannot throw, so callback/finalization failure must not be imported as ordinary exception propagation [S8].",
+    "alternatives": "Compare sequential snapshots, owned chunks and Futhark-like pure kernels before adopting a PGAS runtime; each exposes different aliasing and transfer obligations [S7].",
+    "anvl_action": "F04/F08/F19/F25/F26/F33 belong to B2/B3/B5/B7/B10; reuse the shared array comparison. Do not introduce a second parallelism experiment merely for Chapel [S7].",
+    "experiment": "Proposed: overlap, duplicate scatter, skewed chunks and tiny remote operations; require scalar-answer equivalence before measuring transfers, tasks, memory and elapsed time [S7].",
+    "ai_native": "B8 should expose a checked placement/access summary and explain serial fallback. Source brevity alone cannot show an agent that a capture races or a slice communicates [S1,S3,S7].",
+    "open_questions": "Bounded language/runtime/library/tooling review includes task errors, cleanup and reflection. Mixed 2.8/2.9/2.10 source labels are explicit; escaping closures, full cancellation, physical scaling and AI outcomes require their own gates [S3,S8,S11]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

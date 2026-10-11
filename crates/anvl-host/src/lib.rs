@@ -143,16 +143,10 @@ impl Control {
         }
     }
     pub fn revoke(&self) {
-        let _ = self
-            .state
-            .compare_exchange(0, 1, Ordering::SeqCst, Ordering::SeqCst);
-        self.acknowledgement.1.notify_all();
+        self.stop(1);
     }
     pub fn cancel(&self) {
-        let _ = self
-            .state
-            .compare_exchange(0, 2, Ordering::SeqCst, Ordering::SeqCst);
-        self.acknowledgement.1.notify_all();
+        self.stop(2);
     }
     #[doc(hidden)]
     pub fn revoke_at(&self, sequence: u64) -> Result<(), Failure> {
@@ -164,16 +158,29 @@ impl Control {
     }
     #[doc(hidden)]
     pub fn protocol_violation(&self) {
+        self.stop(3);
+    }
+    fn stop(&self, state: u8) {
+        // Serialize with effect commitment and the predicate/wait gap.
+        let _trace = self.trace.lock().unwrap_or_else(|error| error.into_inner());
+        let _acknowledgement = self
+            .acknowledgement
+            .0
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
         let _ = self
             .state
-            .compare_exchange(0, 3, Ordering::SeqCst, Ordering::SeqCst);
+            .compare_exchange(0, state, Ordering::SeqCst, Ordering::SeqCst);
         self.acknowledgement.1.notify_all();
     }
     #[doc(hidden)]
     pub fn acknowledge(&self, sequence: u64) -> Result<(), Failure> {
+        let trace = self.trace.lock().map_err(|_| Failure::WorkerCrash)?;
         let (lock, wake) = &*self.acknowledgement;
         let mut current = lock.lock().map_err(|_| Failure::WorkerCrash)?;
-        if sequence != current.checked_add(1).ok_or(Failure::ProtocolViolation)? {
+        if sequence != trace.len() as u64
+            || sequence != current.checked_add(1).ok_or(Failure::ProtocolViolation)?
+        {
             return Err(Failure::ProtocolViolation);
         }
         *current = sequence;
@@ -181,7 +188,8 @@ impl Control {
         Ok(())
     }
     fn transition_at(&self, sequence: u64, state: u8) -> Result<(), Failure> {
-        let observed = self.trace.lock().map_err(|_| Failure::WorkerCrash)?.len() as u64;
+        let trace = self.trace.lock().map_err(|_| Failure::WorkerCrash)?;
+        let observed = trace.len() as u64;
         let (lock, wake) = &*self.acknowledgement;
         let current = lock.lock().map_err(|_| Failure::WorkerCrash)?;
         if sequence != observed
@@ -329,3 +337,117 @@ pub fn execute_worker(
 }
 
 mod engines;
+
+pub mod log_stream;
+
+#[cfg(test)]
+mod control_tests {
+    use super::*;
+    use std::{sync::mpsc, thread, time::Duration};
+
+    #[test]
+    fn acknowledgements_cannot_preapprove_unobserved_effects() {
+        let (effects, observed) = mpsc::channel();
+        let control = Control::supervised(move |sequence, value| {
+            effects.send((sequence, value)).unwrap();
+            Ok(())
+        });
+        assert_eq!(control.acknowledge(1), Err(Failure::ProtocolViolation));
+        let worker_control = control.clone();
+        let worker = thread::spawn(move || [worker_control.echo(42), worker_control.echo(7)]);
+        for (sequence, value) in [(1, 42), (2, 7)] {
+            assert_eq!(
+                observed.recv_timeout(Duration::from_secs(1)).unwrap(),
+                (sequence, value)
+            );
+            assert_eq!(
+                control.acknowledge(sequence - 1),
+                Err(Failure::ProtocolViolation)
+            );
+            assert_eq!(
+                control.acknowledge(sequence + 1),
+                Err(Failure::ProtocolViolation)
+            );
+            control.acknowledge(sequence).unwrap();
+        }
+        assert_eq!(worker.join().unwrap(), [Ok(42), Ok(7)]);
+        assert_eq!(control.trace(), [42, 7]);
+    }
+
+    #[test]
+    fn terminal_transitions_share_effect_and_acknowledgement_mutexes() {
+        for (stop, expected) in [
+            (Control::revoke as fn(&Control), Failure::CapabilityRevoked),
+            (Control::cancel, Failure::Cancelled),
+            (Control::protocol_violation, Failure::ProtocolViolation),
+            (
+                |control| control.revoke_at(0).unwrap(),
+                Failure::CapabilityRevoked,
+            ),
+            (|control| control.cancel_at(0).unwrap(), Failure::Cancelled),
+        ] {
+            for mutex in ["effect", "acknowledgement"] {
+                let control = Control::supervised(|_, _| Ok(()));
+                let effect_guard = (mutex == "effect").then(|| control.trace.lock().unwrap());
+                let acknowledgement_guard =
+                    (mutex == "acknowledgement").then(|| control.acknowledgement.0.lock().unwrap());
+                assert_eq!(control.check(), Ok(()));
+                let (started, ready) = mpsc::channel();
+                let (finished, done) = mpsc::channel();
+                let worker_control = control.clone();
+                let worker = thread::spawn(move || {
+                    started.send(()).unwrap();
+                    stop(&worker_control);
+                    finished.send(()).unwrap();
+                });
+                ready.recv_timeout(Duration::from_secs(1)).unwrap();
+                let completed_before_release =
+                    done.recv_timeout(Duration::from_millis(100)).is_ok();
+                drop(acknowledgement_guard);
+                drop(effect_guard);
+                worker.join().unwrap();
+                assert!(
+                    !completed_before_release,
+                    "terminal state changed inside the {mutex} critical section"
+                );
+                assert_eq!(control.check(), Err(expected));
+                control.cancel();
+                control.revoke();
+                control.protocol_violation();
+                assert_eq!(control.check(), Err(expected));
+            }
+        }
+    }
+
+    #[test]
+    fn terminal_controls_release_a_real_pending_effect_wait() {
+        for (stop, expected) in [
+            (Control::revoke as fn(&Control), Failure::CapabilityRevoked),
+            (Control::cancel, Failure::Cancelled),
+            (Control::protocol_violation, Failure::ProtocolViolation),
+        ] {
+            let (effects, observed) = mpsc::channel();
+            let (finished, done) = mpsc::channel();
+            let control = Control::supervised(move |sequence, value| {
+                effects.send((sequence, value)).unwrap();
+                Ok(())
+            });
+            let worker_control = control.clone();
+            let worker = thread::spawn(move || finished.send(worker_control.echo(42)).unwrap());
+            assert_eq!(
+                observed.recv_timeout(Duration::from_secs(1)).unwrap(),
+                (1, 42)
+            );
+            stop(&control);
+            let result = done.recv_timeout(Duration::from_secs(1));
+            if result.is_err() {
+                control.acknowledge(1).unwrap(); // release a missed notification before failing
+            }
+            worker.join().unwrap();
+            assert_eq!(result.unwrap(), Err(expected));
+            assert_eq!(control.trace(), [42]);
+            assert_eq!(control.echo(7), Err(expected));
+            assert_eq!(control.trace(), [42]);
+        }
+    }
+}

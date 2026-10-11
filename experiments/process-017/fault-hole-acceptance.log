@@ -1,0 +1,30 @@
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+warning: unused variable: `accepted`
+    --> crates\anvl-service\src\lib.rs:3238:13
+     |
+3238 |         let accepted = compile_document(&candidate_document, limits, CheckMode::Build).is_ok_and(
+     |             ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_accepted`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anvl-service` (lib) generated 1 warning (run `cargo fix --lib -p anvl-service` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.80s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 1 test
+
+thread 'typed_hole_candidates_are_individually_checked_and_remain_ambiguous' (14380) panicked at crates\anvl-service\tests\protocol_service.rs:1129:5:
+assertion `left == right` failed
+  left: Array [Object {"authority": String("none"), "build_accepted": Bool(true), "candidate_content_hash": String("sha256:d5326b42d3440d4c76aeb24696cd34a10e23865e0c456baf7fffdf936e710c9c"), "ordering": String("canonical_utf8"), "replacement_utf8": String("0_u8")}]
+ right: Array []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test typed_hole_candidates_are_individually_checked_and_remain_ambiguous ... FAILED
+
+failures:
+
+failures:
+    typed_hole_candidates_are_individually_checked_and_remain_ambiguous
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-service --test protocol_service`

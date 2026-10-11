@@ -1,0 +1,30 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s
+     Running tests\log002_remaining.rs (target\debug\deps\log002_remaining-db0b7ccf39d643db.exe)
+
+running 3 tests
+test direct_record_field_mutation_is_a_separate_capability ... FAILED
+test bounded_byte_keys_and_whole_record_replacement_support_group_storage ... FAILED
+test bounded_byte_numeric_conversion_and_decimal_digit_storage_need_no_cast ... ok
+
+failures:
+
+---- direct_record_field_mutation_is_a_separate_capability stdout ----
+
+thread 'direct_record_field_mutation_is_a_separate_capability' (26100) panicked at crates\anvl-elaborate\tests\log002_remaining.rs:13:37:
+W32: Source("Unsupported(\"assignment_place\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bounded_byte_keys_and_whole_record_replacement_support_group_storage stdout ----
+
+thread 'bounded_byte_keys_and_whole_record_replacement_support_group_storage' (23516) panicked at crates\anvl-elaborate\tests\log002_remaining.rs:13:37:
+W32: Source("Verification(Invalid(Operation))")
+
+
+failures:
+    bounded_byte_keys_and_whole_record_replacement_support_group_storage
+    direct_record_field_mutation_is_a_separate_capability
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test log002_remaining`

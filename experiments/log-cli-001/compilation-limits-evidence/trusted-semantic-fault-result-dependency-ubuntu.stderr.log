@@ -1,0 +1,7 @@
+
+thread 'alias_preserves_bodyless_signature_content_and_transitive_dependencies' (898) panicked at crates/anvl-semantic/tests/trusted_log_stream.rs:442:9:
+assertion `left == right` failed
+  left: ["s:sha256:08068d21d77161cc051a6419a0c1b9d970619402cbf9b873b88d6b9a8e7c07b3"]
+ right: ["s:sha256:08068d21d77161cc051a6419a0c1b9d970619402cbf9b873b88d6b9a8e7c07b3", "s:sha256:dd7dde9aaab3cbd5ec362ab1b1faeee40892887d85e86870adc6c1be0ee232f7", "s:sha256:ed7bd79fc16ae38b50b0d0cd051b1d009f05ac6797e8a850ac37509e820efeee"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

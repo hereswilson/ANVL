@@ -1,0 +1,58 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "in_progress",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "REPRO-001"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "LOG-002",
+  "objective": "Connect accepted control flow and data operations needed by a source-written parsing kernel.",
+  "non_goals": [
+    "Runtime/API extension is limited to the owner-approved indexed-write proposal and matching checked SSA/place support; see experiments/log-cli-001/indexed-write-approval.json. No unrelated schema changes.",
+    "No automatic approval of new source rules, public ABI, host grants or stable runtime profiles.",
+    "No duplicate compiler, host-side application logic, commit, push, release claim or unrelated PDF access."
+  ],
+  "depends_on": [
+    "LOG-001"
+  ],
+  "allowed_paths": [
+    "crates/anvl-type/**",
+    "tasks/LOG-*.json",
+    "evidence/agent/LOG-*.json",
+    "experiments/log-cli-001/**",
+    "examples/log-analysis/**",
+    "DESIGN.md",
+    "design-review.json",
+    "README.md",
+    "crates/anvl-elaborate/**",
+    "crates/anvl-runtime/**",
+    "crates/anvl-ssa/**",
+    "crates/anvl-wasm/**",
+    "crates/anvl-host/**"
+  ],
+  "acceptance": [
+    "Real failing source tests precede implementation; checked facts feed the existing elaborator/reference/SSA seam.",
+    "Loops, mutation, records/arrays and required scalar/text operations have source witnesses and negative controls; unsupported cases remain explicit."
+  ],
+  "required_outputs": [
+    "experiments/log-cli-001/plan.md",
+    "experiments/log-cli-001/results.json"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Capture real failing behavior tests, implement the smallest approved capability, rerun and retain negative controls and reproducible logs."
+  }
+}

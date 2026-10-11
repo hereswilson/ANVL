@@ -1,0 +1,21 @@
+{
+  "schema": "anvl-independent-operator-fixtures/1",
+  "operator_registry_hash": "sha256:d830f1b53825fafe3f8d474ac1e10a928c60b47266a6bf15fc570c21da7d01ca",
+  "primitives": ["unit", "bool", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "usize", "f32", "f64", "char", "text", "never"],
+  "definitions": [
+    { "name": "Pair", "arity": 1, "excluded": false, "fields": [{ "parameter": 0 }] },
+    { "name": "Box", "arity": 1, "excluded": true, "fields": [] }
+  ],
+  "cases": [
+    { "id": "logical-and", "symbol": "&&", "operands": ["bool", "bool"] },
+    { "id": "checked-add", "symbol": "+", "operands": ["i8", "i8"] },
+    { "id": "shift", "symbol": "<<", "operands": ["i16", "usize"] },
+    { "id": "unary-negation", "symbol": "-", "operands": ["f32"] },
+    { "id": "nested-equality", "symbol": "==", "operands": [{ "tuple": ["u8", { "array": "char" }, { "nominal": "Pair", "arguments": ["text"] }] }, { "tuple": ["u8", { "array": "char" }, { "nominal": "Pair", "arguments": ["text"] }] }] },
+    { "id": "function-equality", "symbol": "==", "operands": [{ "function": true }, { "function": true }] },
+    { "id": "numeric-conversion", "symbol": "+", "operands": ["u8", "u16"] },
+    { "id": "unsupported-family", "symbol": "+", "operands": ["bool", "bool"] },
+    { "id": "unknown-symbol", "symbol": "**", "operands": ["i8", "i8"] },
+    { "id": "box-equality", "symbol": "==", "operands": [{ "nominal": "Box", "arguments": ["u8"] }, { "nominal": "Box", "arguments": ["u8"] }] }
+  ]
+}

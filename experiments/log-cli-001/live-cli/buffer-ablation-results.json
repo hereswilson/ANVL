@@ -1,0 +1,62 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part9",
+  "status": "eight_way_buffer_prototype_complete_no_production_adoption",
+  "plan": "experiments/log-cli-001/live-cli/buffer-ablation-plan.json",
+  "prototype": "crates/anvl-elaborate/examples/ablate_buffer_metadata.rs",
+  "runner_checker": "experiments/log-cli-001/live-cli/buffer_ablation.py",
+  "scope": "Three mechanisms jointly ablated in an isolated Rust byte-buffer prototype using ANVL RuntimeValue layout, NOT in eight complete ANVL interpreters. Production runtime and worker hashes remain unchanged from retained part8. Current ANVL already caches indexed-read metadata; B-off is an experimental control, not the complete current-language baseline.",
+  "factors": {"A": "direct flat validation without a pending-reference vector", "B": "successful metadata reuse with conservative invalidation and fresh per-call budget checks", "C": "checked packing to private Box<[u8]> and expanded output conversion"},
+  "design": "All8 combinations; lengths16/256/4096/65536; read1/read32/write_read32; resident-buffer hot and conversion-inclusive cold roundtrip. One warmup plus7 measured blocks, seeded shuffled variant order within blocks.1344 samples and192 cells per host,2688 samples total. Full final contents, checksum and logical-work oracles enforced. Main effects and all pair/triple factorial contrasts recorded per cell/block; no confidence-interval or global-optimality claim.",
+  "large_read32_cold": {
+    "meaning": "65536 bytes,32 indexed reads, including expanded input creation/admission, optional packing, processing and expanded output reconstruction. Medians in ms. Requests/peak are allocation accounting, NOT process RSS.",
+    "rows": [
+      {"mask":0,"combination":"none","windows_ms":6.1843,"ubuntu_ms":3.783799,"requested_bytes":23068672,"peak_extra_bytes":6815744},
+      {"mask":1,"combination":"A","windows_ms":4.3768,"ubuntu_ms":3.260682,"requested_bytes":6291456,"peak_extra_bytes":6291456},
+      {"mask":2,"combination":"B","windows_ms":1.4827,"ubuntu_ms":0.353734,"requested_bytes":6815744,"peak_extra_bytes":6815744},
+      {"mask":3,"combination":"AB","windows_ms":1.4072,"ubuntu_ms":0.326075,"requested_bytes":6291456,"peak_extra_bytes":6291456},
+      {"mask":4,"combination":"C","windows_ms":2.8686,"ubuntu_ms":0.482134,"requested_bytes":12713976,"peak_extra_bytes":6356992},
+      {"mask":5,"combination":"AC","windows_ms":2.8880,"ubuntu_ms":0.473406,"requested_bytes":12713976,"peak_extra_bytes":6356992},
+      {"mask":6,"combination":"BC","windows_ms":2.8621,"ubuntu_ms":0.463897,"requested_bytes":12713976,"peak_extra_bytes":6356992},
+      {"mask":7,"combination":"ABC","windows_ms":2.8869,"ubuntu_ms":0.470545,"requested_bytes":12713976,"peak_extra_bytes":6356992}
+    ],
+    "limits": "AB has the lowest observed median on both hosts, but B/AB ranges overlap and seven samples do not prove a stable speed ranking between them. AB does deterministically remove B's remaining524288-byte worklist allocation. Do not compare Windows versus Ubuntu as a host-superiority result."
+  },
+  "interactions_and_counterevidence": [
+    "A and B complement each other for expanded repeated reads: A removes scratch allocation per validation; B reduces validation frequency. Reuse does not reduce logical charges or bypass fresh budgets.",
+    "C already guarantees byte type/range after checked construction. Its length determines shape; A is intentionally redundant with C. Adding A/B to C showed no established extra benefit in the packed hot path; sub-microsecond timing cannot rank those variants precisely.",
+    "Packed resident payload is65536 bytes instead of6291456 (96x smaller). That is payload storage, not total process memory or a96x peak reduction. Cold conversion retains expanded boundaries: packed requests12713976 bytes versus6291456 forAB, and cold peak6356992 versus6291456. Conversion churn matters.",
+    "For a single cold read, C was slower than AB: Windows2.8055ms versus1.3579ms and Ubuntu0.452993ms versus0.307867ms. Packing is not an unconditional win when buffers immediately cross expanded-value boundaries.",
+    "With a write before every read, conservative B invalidation removes its reuse advantage. C wins the large cold mutation-heavy screen despite conversion: Windows C3.4657ms versusAB6.6895ms; Ubuntu C0.405913ms versusAB2.924791ms. ABC is close to C, not a proven improvement over it.",
+    "Already-packed hot reads are extremely cheap because construction/validation happened before the interval. This is not free admission or an end-to-end ANVL speedup. Hot read32 AB medians0.0954ms/0.079659ms and packed-family observations below1us illustrate different work remaining, not language throughput.",
+    "The prototype's generic validator is a pending-reference worklist over a strict byte domain, not a cycle-accurate model of the interpreter's separate shape/target/affinity passes. It has no interpreter dispatch, actual nominal admission, SSA/host interoperability, Rc sharing or compiler cost. Those compatibility and cost questions remain open."
+  ],
+  "tests": {
+    "tdd": "Baseline had3 expected reds: A requested32768 bytes rather than<1024; B32 validations requested1048576 rather than<65536; packed4-byte payload occupied384 instead of4. All6 tests pass after implementation on Windows/Ubuntu, including the two isolated release allocation guards.",
+    "literal_controls": "Empty shape; independent hand-calculated sum42/final21,14,7; complete byte roundtrip0/1/254/255; invalid bool/nested/pointer/out-of-range bytes at each sibling; W32/W64 extent and target changes; fresh budget failure after successful reuse; mutation and replacement length changes. Snapshot test covers copied byte observations only, not a new alias model.",
+    "fault": "Removing replacement cache invalidation returned stale2-byte shape and incorrectly passed a3-element budget after replacement with4 bytes. Test failed, fault source/binary archived, original exactly restored. Restored6-test and strict-clippy controls pass on both hosts.",
+    "checker": "All8 masks and7 blocks per cell, complete order permutations, independent checksum/logical work and fixed x64 layout verified. Checker rejects missing cell and wrong checksum on each host. Negative/invalid measurements still rejected; zero durations are explicitly censored."
+  },
+  "measurement_correction": "Windows produced67 zero-duration samples in tiny hot cells. The initial ns>0 checker rejected these after successful execution. It was corrected to record below-clock-resolution samples, not zero cost; the exact saved CSV was rechecked, no rows dropped or measurements rerun. Rust source/binary and sample data unchanged. Original Windows archived runner predates correction; recovered receipt explicitly records that provenance. Ubuntu uses the corrected checker. Shared archives contain both checker versions; no archived evidence overwritten.",
+  "provenance": {
+    "windows_receipt": "target/buffer-ablation-part9/windows/receipt.json",
+    "windows_receipt_sha256": "942ac5f4ab2502cf5f3dff9d79c527a4e3c53899ce3f806ba0d0823f84c9c06c",
+    "linux_receipt": "target/buffer-ablation-part9/linux/receipt.json",
+    "linux_receipt_sha256": "402f55ffa9597888b56cc15db51d434b9d55c33f58045733fc24957e1680e9fd",
+    "reconciliation": "target/buffer-ablation-part9/verified.json",
+    "reconciliation_sha256": "55fe05d46b1e83b38dfd6149a2e98236e3fb2743ded7cc97f37d63ae5a0f3b96",
+    "verified_bindings":714,
+    "distinct_shared_input_archives":358,
+    "prototype_sha256":"e1b901bebdee714eff8b5f1863579f19bef206698e2e4de68cd4bcbfc0b400c4",
+    "unchanged_runtime_sha256":"0c0db7d84804defded7defd94a2d09a64f4255dbe047924470b49d4622a70e19",
+    "unchanged_worker_sha256":"178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "availability":"Raw CSVs, all per-cell summaries/contrasts, build/test logs, binaries and shared archives are local target artifacts, not committed portable evidence. Persistent prototype/runner/plan and this summary provide reproduction. No commit/push."
+  },
+  "reproduction": [
+    "cargo test --release --locked --offline -p anvl-elaborate --example ablate_buffer_metadata -- --include-ignored --nocapture --test-threads=1",
+    "cargo clippy --release --locked --offline -p anvl-elaborate --example ablate_buffer_metadata --no-deps -- -D warnings",
+    "python3 -B experiments/log-cli-001/live-cli/buffer_ablation.py --evidence target/NEW-buffer-ablation (Windows: bundled Python and --cargo absolute Cargo path)"
+  ],
+  "recommendation": "No universalABC adoption. First locate the actual application's repeated metadata/copy hot paths, distinguishing existing single-entry cache hits/misses from new reuse opportunities. Compare low-risk A+existing/reused B there; pursue C as an end-to-end packed-lifetime experiment only with admission, mutation, host, SSA and output compatibility controls. Avoid repeated pack/unpack shims. Cache retention across provably shape-preserving writes is a separate, untested followup—not a permission to retain facts across arbitrary mutation. Actual worker gains and completeLOG005 gates remain unproven.",
+  "process": "Ponytail confined this to an isolated example and existing allocator, plus one standard-library runner/checker with shared archives. No production rewrite, dependency, unsafe implementation, language contract, limit, support counter or app-goal change. One source-owner/docs cascade follows; outcome in buffer-ablation-documentation.json. No old performance campaign/full repository validation repeated."
+}

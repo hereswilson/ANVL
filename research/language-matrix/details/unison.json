@@ -1,0 +1,473 @@
+{
+  "id": "unison",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling official docs and release1.1.1 notes; development runtime a1652e3ada28924cb9e75ff1d62408ee8df6b78f separately pinned; 2022 JIT work historical only.",
+  "coverage_note": "Fresh collection/looping sources and existing qualified runtime review. Content hashes are separated from security/provenance, ability typing from OS authority, and bytecode compilation from native AOT.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Looping",
+      "url": "https://www.unison-lang.org/docs/fundamentals/control-flow/looping/",
+      "inspected": "Recursion/folds instead of imperative loop syntax; tail-call elimination including mutually recursive functions.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.direct_functions",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Definitions and function blocks use lexical names and conditional expressions; immutable values are distinct from effectful mutable references.",
+      "sources": [
+        "S4",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Recursive calls, including mutually recursive definitions, provide repeated computation.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "absent",
+      "note": "The documented language omits imperative loop/break/continue syntax; recursion and higher-order traversals serve these use cases.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "language",
+      "note": "The looping guide promises stack-bounded evaluation in tail position, including mutual recursion; ordinary non-tail recursion still grows the stack.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.pattern_matching",
+        "F03.pattern_guards",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Records, parameterized constructors and guarded matching represent structured and recursive data.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Set operations provide immutable set values; the choice of physical representation is not inferred.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "partial",
+      "note": "Map is documented, but comparator/order/representation contracts were not qualified in this pass.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "Pinned runtime implements mutable/immutable arrays and selected checked index operations; full view/alias rules remain unreviewed.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "The List name and head/tail syntax do not establish its physical links.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.unicode_text"
+      ],
+      "support": "language",
+      "note": "Bytes and Text are distinct values; UTF-8 conversion is explicit at file boundaries. Grapheme/normalization guarantees remain unqualified.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Lexical functions are curried values; partial application and higher-order composition use ordinary function application.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "language",
+      "note": "Ability handlers receive resumptions for the remaining computation; this is delimited effect handling, not unrestricted call/cc parity.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "partial",
+      "note": "Delayed computations can defer work, but the documented ordinary List is eager, not an implicitly lazy sequence.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "language",
+      "note": "Immutable algebraic values and content-addressed definitions distinguish values from mutable runtime identities.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F11.properties",
+        "F03.record_update"
+      ],
+      "support": "tooling",
+      "note": "Record declarations generate accessor/update helpers; these are not a class inheritance mechanism.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "absent",
+      "note": "The FAQ excludes automatic Haskell-style type-class resolution in the reviewed design; passed records/abilities offer different abstractions.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Data/function parameters and inferred types combine with polymorphic ability requirements.",
+      "sources": [
+        "S2",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing",
+        "F16.structural_typing"
+      ],
+      "support": "language",
+      "note": "Structural type identity can be replaced by generated unique identity to prevent accidental domain interchange; this is not general structural subtyping.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F18.namespaces",
+        "F18.modules"
+      ],
+      "support": "tooling",
+      "note": "UCM projects/branches and namespaces map names to hashed definitions; Share privacy is a distribution policy, not private-constructor sealing.",
+      "sources": [
+        "S1",
+        "S6",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F20.failure_cleanup"
+      ],
+      "support": "partial",
+      "note": "The reviewed base bracket idiom acquires a file handle and closes it after work; masking and failing-release semantics were not established.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "partial",
+      "note": "The pinned GHC-hosted runtime stores managed closures, arrays and captured continuations; retention and collection timing are runtime-specific.",
+      "sources": [
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "partial",
+      "note": "Pinned libffi machinery handles typed fixed/variadic native calls and metadata lifetimes; callback and ABI-wide portability remain open.",
+      "sources": [
+        "S12",
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F33.c_abi"
+      ],
+      "support": "unknown",
+      "note": "The inspected libffi implementation establishes calls into C, not exported Unison libraries callable through a C ABI.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Optional/Either encode alternatives as ordinary data; they are distinct from the Exception ability.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers",
+        "F24.purity"
+      ],
+      "support": "language",
+      "note": "Ability requirements are inferred and checked; handlers interpret operations and resumptions. An ability-free expression is constrained by this type model, not OS sandboxing.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation"
+      ],
+      "support": "partial",
+      "note": "Pinned cancellation maps to killThread with runtime cleanup; a universal scoped-child/cleanup contract is not established.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.stm",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Runtime Fork, TVar/STM and MVar operations use host primitives; arbitrary foreign effects are not automatically transactional.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "partial",
+      "note": "Remote computation can transfer referenced code/data; authorization, scheduling and recovery require deployment-specific qualification.",
+      "sources": [
+        "S1",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F27.durable_workflow",
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Code mobility and content addressing do not prove durable replay or convergence from arbitrary faults.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.sockets",
+        "F30.processes",
+        "F30.time",
+        "F30.cryptography"
+      ],
+      "support": "standard_library",
+      "note": "Selected pinned builtins implement host files, sockets, processes, clocks and crypto; this is existence evidence, not complete security/protocol qualification.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F30.serialization"
+      ],
+      "support": "partial",
+      "note": "Release1.1.1 notes include Integer/Natural serialization changes; format stability and arbitrary-type compatibility remain separate questions.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "UCM/Share manage dependencies, releases, namespaces and guided upgrades without equating hosting privacy with semantic correctness.",
+      "sources": [
+        "S6",
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile"
+      ],
+      "support": "partial",
+      "note": "Hashed references fix dependency identity without a conventional text lockfile; reproducible external builds and artifact provenance do not follow.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl",
+        "F32.language_server"
+      ],
+      "support": "tooling",
+      "note": "UCM provides interactive checking/watches and editor integration; no measured latency or repair improvement is asserted.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm"
+      ],
+      "support": "tooling",
+      "note": "compile produces dependency-inclusive .uc bytecode consumed by UCM; this is not native machine code.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F33.jit",
+        "F33.aot_native"
+      ],
+      "support": "unknown",
+      "note": "The historical2022 JIT report does not qualify a current native backend.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F34.stable_identity"
+      ],
+      "support": "tooling",
+      "note": "Definition identity is content-addressed independently of display names, with transitive dependency references.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F34.semantic_edits"
+      ],
+      "support": "partial",
+      "note": "UCM identifies impacted definitions and supports repair branches; dependency awareness is not proof that edits preserve behavior.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F34.provider_independence"
+      ],
+      "support": "partial",
+      "note": "The documented MCP interface supports agent clients through an open protocol; provider-neutral behavior and comparable outcomes still need evaluation.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "unknown",
+      "note": "The source establishes immutable eager List values but not its persistent physical representation or structural-sharing contract.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F34.bounded_context"
+      ],
+      "support": "unknown",
+      "note": "Structured MCP search is documented; explicit context bounds with completeness/truncation semantics were not qualified.",
+      "sources": []
+    }
+  ]
+}

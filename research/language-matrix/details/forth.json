@@ -1,0 +1,361 @@
+{
+  "id": "forth",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Forth standard core/exception words plus explicitly named Gforth library facilities.",
+  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.",
+  "sources": [
+    {"id":"D5","title":"Forth IF","url":"https://forth-standard.org/standard/core/IF","inspected":"Compiled IF/ELSE/THEN tests zero versus nonzero flags; standalone interpretation is undefined.","limits":"Core specification inspected, not executed; no general interpreter claim."},
+    {"id":"D6","title":"Forth RECURSE","url":"https://forth-standard.org/standard/core/RECURSE","inspected":"Recursion execution semantics and factorial example.","limits":"No tail-call or runtime resource guarantee inferred."},
+    {"id":"D7","title":"Forth CONSTANT","url":"https://forth-standard.org/standard/core/CONSTANT","inspected":"Named constant definition pushes a captured cell value.","limits":"Not a general immutable lexical variable or deep-freeze mechanism."},
+    {"id":"D8","title":"Gforth local visibility","url":"https://gforth.org/manual/Where-are-locals-visible-by-name_003f.html","inspected":"Control-flow-dominated local visibility, SCOPE/ENDSCOPE and unusual-jump limitations.","limits":"Gforth-specific semantics; not a universal Forth guarantee."},
+    {"id":"D9","title":"Gforth array construction","url":"https://gforth.org/manual/Arrays-and-Records-Tutorial.html","inspected":"No standard array defining words; documented address-arithmetic construction.","limits":"Construction guidance, not supplied checked array API or runtime execution."},
+    {
+      "id": "D1",
+      "title": "Forth VARIABLE",
+      "url": "https://forth-standard.org/standard/core/VARIABLE",
+      "inspected": "Allocated cell address and undefined initial contents.",
+      "limits": "Documentation reviewed, not executed; no performance or target qualification."
+    },
+    {
+      "id": "D2",
+      "title": "Forth BEGIN",
+      "url": "https://forth-standard.org/standard/core/BEGIN",
+      "inspected": "Precondition/postcondition/unconditional loop combinations.",
+      "limits": "Documentation reviewed, not executed; no performance or target qualification."
+    },
+    {
+      "id": "D3",
+      "title": "Forth DO",
+      "url": "https://forth-standard.org/standard/core/DO",
+      "inspected": "Counted-loop run-time and compilation control-stack behavior.",
+      "limits": "Documentation reviewed, not executed; no performance or target qualification."
+    },
+    {
+      "id": "D4",
+      "title": "Gforth multiple loop exits",
+      "url": "https://gforth.org/manual/BEGIN-loops-with-multiple-exits.html",
+      "inspected": "LEAVE versus EXIT, multiple WHILE exits.",
+      "limits": "Documentation reviewed, not executed; no performance or target qualification."
+    }
+  ],
+  "claims": [
+    {"ids":["F01.conditionals"],"support":"language","note":"Compiled IF/ELSE/THEN selects code using a zero/nonzero flag; IF has no defined standalone interpretation semantics.","sources":["D5"]},
+    {"ids":["F01.recursion"],"support":"language","note":"RECURSE invokes the current definition; its use after DOES> is an ambiguous condition in the standard.","sources":["D6"]},
+    {"ids":["F01.immutable_binding"],"support":"partial","note":"CONSTANT creates a word returning its fixed cell value, not a general immutable lexical binding or deep-immutability guarantee.","sources":["D7"]},
+    {"ids":["F01.lexical_scope"],"support":"partial","note":"Gforth locals have compiler-determined control-flow visibility, restrictable with SCOPE/ENDSCOPE; unusual jumps differ from simple textual nesting.","sources":["D8"]},
+    {"ids":["F04.fixed_array"],"support":"constructible","note":"Gforth documents array construction through address arithmetic and defining words; no standard array API, checked indexing or type-level extent follows.","sources":["D9"]},
+{"ids":["F01.early_return"],"support":"language","note":"EXIT leaves the enclosing colon definition, not merely its nearest loop.","sources":["D4"]},
+{"ids":["F32.repl","F33.interpreter"],"support":"tooling","note":"Forth distinguishes interactive interpretation, compilation and execution states.","sources":["S1"]},
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "partial",
+      "note": "VARIABLE names a storage-cell address; ! mutates the cell rather than rebinding the word.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "absent",
+      "note": "VARIABLE initial cell contents are undefined until explicitly initialized.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Constant/colon defining words publish executable dictionary entries.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "BEGIN-WHILE-REPEAT, BEGIN-UNTIL and BEGIN-AGAIN construct different loop tests.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "DO/LOOP tracks indexed iteration; environmental integer limits still apply.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break"
+      ],
+      "support": "language",
+      "note": "LEAVE exits counted loops; EXIT leaves the enclosing word.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "standard_library",
+      "note": "Gforth structure fields carry size/alignment, without static field-type proofs.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "constructible",
+      "note": "Gforth structure tutorial embeds list-next in a node and supplies pointer traversal.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "ALLOCATE/RESIZE manage buffers; no complete vector invalidation API established.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "partial",
+      "note": "Address/length character sequences are provided; encoding depends on environment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.binary_float"
+      ],
+      "support": "partial",
+      "note": "Cell widths and optional floating word sets depend on documented environment.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.higher_order"
+      ],
+      "support": "partial",
+      "note": "Execution tokens can be passed/invoked; closure capture is not thereby established.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments"
+      ],
+      "support": "partial",
+      "note": "Stack conventions can consume variable counts; no checked variadic signature follows.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods",
+        "F12.interfaces",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "standard_library",
+      "note": "Gforth optional object packages provide classes/selectors/interfaces and overrides, not standard core.",
+      "sources": [
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "partial",
+      "note": "Execution tokens and object selectors dispatch at runtime without static conformance checking.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F17.gadts",
+        "F17.dependent_types"
+      ],
+      "support": "absent",
+      "note": "Standard cell/word model includes no dependent/GADT checker.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.namespaces"
+      ],
+      "support": "partial",
+      "note": "Dictionaries/search order organize names; not checked module-private access.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow"
+      ],
+      "support": "absent",
+      "note": "Standard addresses do not enforce borrow exclusivity/lifetime checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F20.cancellation_cleanup"
+      ],
+      "support": "partial",
+      "note": "Gforth critical-section helpers unlock on exceptions; generic heap cleanup remains explicit.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "partial",
+      "note": "Optional collectors are mentioned; not guaranteed by standard allocation words.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers",
+        "F22.explicit_layout"
+      ],
+      "support": "language",
+      "note": "Address arithmetic and environmental alignment expose low-level storage.",
+      "sources": [
+        "S1",
+        "S6",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "standard_library",
+      "note": "Optional CATCH/THROW restore stack depths, not necessarily previous slot contents.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "absent",
+      "note": "Stack-effect comments document contracts; the standard does not type-check them.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Gforth pthread tasks, semaphores and message queues are implementation facilities.",
+      "sources": [
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation",
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Immediate/defining words distinguish compilation from execution; not hygiene by implication.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger"
+      ],
+      "support": "partial",
+      "note": "Interactive runtime/tools depend on implementation and optional word sets.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm"
+      ],
+      "support": "partial",
+      "note": "Gforth threaded dispatch is not automatically a portable bytecode ISA.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F33.cross_compile"
+      ],
+      "support": "unknown",
+      "note": "Portable engine sources alone do not qualify a cross-compilation workflow.",
+      "sources": [
+        "S9"
+      ]
+    }
+  ]
+}

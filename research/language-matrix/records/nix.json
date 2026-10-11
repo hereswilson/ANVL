@@ -1,0 +1,340 @@
+{
+  "id": "nix",
+  "name": "Nix",
+  "version_scope": "Nix 2.34.9 reference; flake commands remain explicitly experimental in these documents.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language overview",
+      "url": "https://nix.dev/manual/nix/2.34/language/",
+      "inspected": "Domain, laziness, dynamic typing, functional values and data dependencies.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Syntax and semantics",
+      "url": "https://nix.dev/manual/nix/2.34/language/syntax",
+      "inspected": "Attributes, functions/defaults, assertions, recursive values, numeric and path literals.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Derivations",
+      "url": "https://nix.dev/manual/nix/2.34/language/derivations",
+      "inspected": "Builder/system/inputs/output closures and evaluation versus build process.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Configuration reference",
+      "url": "https://nix.dev/manual/nix/2.34/command-ref/conf-file.html",
+      "inspected": "Sandbox modes/platform defaults/fallback; pure/restricted evaluation; require-sigs, trusted caches/users and build/call-depth controls.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Flakes",
+      "url": "https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-flake.html",
+      "inspected": "Experimental status, locked input graph, NAR hashes and flake configuration approval.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Evaluation semantics",
+      "url": "https://nix.dev/manual/nix/2.34/language/evaluation.html",
+      "inspected": "Weak-head normalization, unspecified evaluation order, cycle detection versus call-depth failure.",
+      "limits": "Nix 2.34.9 documentation, not an executed evaluator audit."
+    },
+    {
+      "id": "S7",
+      "title": "Evaluator environment and profiling",
+      "url": "https://nix.dev/manual/nix/2.34/command-ref/env-common.html",
+      "inspected": "Conditional Boehm GC configuration, initial heap tradeoff, allocation/call statistics and environment inputs.",
+      "limits": "Documents configured builds; it does not establish this machine's build or a peak-process memory bound."
+    },
+    {
+      "id": "S8",
+      "title": "Built-in function reference",
+      "url": "https://nix.dev/manual/nix/2.34/language/builtins.html",
+      "inspected": "Text/regex operations, type/attribute inspection, fold/map, tryEval/deepSeq and import/input operations.",
+      "limits": "Selected built-ins, not every Nixpkgs library or third-party editor."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Let/functions/arithmetic/conditionals, with immutable bindings.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursive functions and mapping replace statement loops.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Attribute sets and destructuring; no statically exhaustive variants.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Lists and attribute sets provide immutable aggregate data.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Interpolation plus built-in match/split/replaceStrings; string context carries dependencies, not arbitrary binary/Unicode processing.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "64-bit signed integers and floats, not full numeric domains.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "First-class curried functions and closures.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Lazy values; lists are strict in length, unlike general infinite streams.",
+      "sources": [
+        "S1",
+        "S2",
+        "S6"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Attribute-pattern arguments support defaults and ellipsis.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Closures and callable attrsets support composition, not conventional encapsulated classes.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Closures and callable attrsets support composition, not conventional encapsulated classes.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Dynamic function/attribute protocols; no static interface conformance.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Dynamic function/attribute protocols; no static interface conformance.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Attribute merge/inherit is composition, not class implementation inheritance.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "absent",
+      "note": "Core dynamic typing provides no static generic/union/advanced-type checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "absent",
+      "note": "Core dynamic typing provides no static generic/union/advanced-type checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "absent",
+      "note": "Core dynamic typing provides no static generic/union/advanced-type checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "File imports and lexical attributes compose modules; package visibility is not a static module contract.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Immutable values prevent in-language mutation; no native borrow/lifetime contract.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "not_applicable",
+      "note": "Configuration expressions do not own ordinary application resource handles; builders are separate programs.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Configured evaluators can use Boehm GC; initial heap tuning trades memory for collection work. Store garbage collection is a separate subsystem.",
+      "sources": ["S7", "S4"]
+    },
+    "F22": {
+      "support": "not_applicable",
+      "note": "Raw-pointer/freestanding code belongs to described builders, not this configuration language.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Null/defaults and shallow tryEval results; deepSeq forces nested evaluation. This is not typed application failure or catch-all recovery.",
+      "sources": [
+        "S1",
+        "S2",
+        "S8"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Pure values and controlled build sandbox configuration; sandbox exceptions/defaults matter.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "not_applicable",
+      "note": "These application runtime contracts belong to builders/services, not Nix expression evaluation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "not_applicable",
+      "note": "These application runtime contracts belong to builders/services, not Nix expression evaluation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F27": {
+      "support": "not_applicable",
+      "note": "These application runtime contracts belong to builders/services, not Nix expression evaluation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Expressions generate build descriptions/text; not hygienic target-language AST macros.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "typeOf, isAttrs and attrNames inspect values; dynamic callable sets remain unchecked by a static shape system.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Store/file/build operations; general host APIs run in builder tools.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Flakes lock input graphs; non-content-addressed cache objects normally require trusted signatures. Trust overrides and content-address exceptions are distinct.",
+      "sources": [
+        "S5",
+        "S4"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "REPL/checks, assertion traces and allocation/call profiling; third-party editor/formatter behavior is not qualified.",
+      "sources": [
+        "S2",
+        "S5",
+        "S7"
+      ]
+    },
+    "F33": {
+      "support": "tooling",
+      "note": "Derivations select target system and builder/output closure; portability depends on those dependencies.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Inspectable immutable inputs support reproducible tool environments; not autonomous repair correctness.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "A lazy functional configuration language describes dependency graphs instead of sequencing application actions. It is a tooling comparator, not a substitute for ANVL's general-purpose runtime.",
+    "implementation": "Evaluation produces derivation descriptions; builders execute separately. Lazy weak-head evaluation detects self-demand cycles separately from excessive call depth [S3,S6]. Configured Boehm builds expose heap tuning and allocation/call statistics; disk-store GC is distinct [S7].",
+    "strengths": "Explicit dependency closure and reproducible tool identity directly address stale environments and agent-repair evidence drift.",
+    "tradeoffs": "Laziness delays type/error discovery. Pure expression semantics do not alone constrain arbitrary builder effects, and experimental CLI stability must be tracked.",
+    "boundary": "An attribute set can reach weak-head normal form while retaining a failing field, so shallow tryEval is not deep validation [S8]. A signature or content hash establishes a trust/identity condition, not permission to run arbitrary build behavior; trust overrides must be recorded [S4].",
+    "alternatives": "Compare a simpler manifest plus exact lockfile and sandboxed runner with full Nix evaluation; compare Dhall-style typed total configuration for bounded policy surfaces.",
+    "anvl_action": "B8/B9/B10: retain immutable tool/dependency identities and explicit environment closure as F31/F34 hypotheses. Do not add a new embedded configuration language merely to copy Nix.",
+    "experiment": "Unrun B8/B9 proposal: freeze a tiny tool closure, vary ambient PATH/network/locale, trusted-cache settings and an unlocked input; include shallow success with a failing nested field. Unexpected artifact/authority drift falsifies the contract. Use independent hashes/access logs, bounded process memory/time, and cold versus warm cost measurements.",
+    "ai_native": "Hypothesis: captured tool closures reduce irreproducible agent fixes; agents must not approve untrusted flake configuration or hide sandbox fallback.",
+    "open_questions": "Scoped documentary review now covers evaluation, memory controls and cache trust. Exact release source tag lookup failed; selected binaries, resource cutoffs, cross-platform builds and cache-security enforcement still require pinned execution. No universal package or hostile-input security audit is claimed."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

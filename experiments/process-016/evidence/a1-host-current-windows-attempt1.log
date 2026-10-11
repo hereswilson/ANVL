@@ -1,0 +1,25 @@
+Current host pins, exact v1-v2 delta and seven negative controls passed
+   Compiling anvl-native-host-bridge v0.0.0 (C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\host-bridge)
+error[E0277]: the trait bound `Array<u8, UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>>: LowerHex` is not satisfied
+  --> build.rs:65:43
+   |
+65 |     let historical_hash = format!("{:x}", Sha256::digest(historical.as_bytes()));
+   |                                    ----   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `LowerHex` is not implemented for `Array<u8, UInt<UInt<UInt<UInt<UInt<..., ...>, ...>, ...>, ...>, ...>>`
+   |                                    |
+   |                                    required by this formatting parameter
+   |
+   = help: the following other types implement trait `LowerHex`:
+             &T
+             &mut T
+             Saturating<T>
+             Wrapping<T>
+             i128
+             i16
+             i32
+             i64
+           and 9 others
+   = note: the full name for the type has been written to 'C:\Users\Wilson\dev\repos\AILang\target\native-backend-001\bridge\debug\build\anvl-native-host-bridge-c1df33ced3df15a8\build_script_build-c1df33ced3df15a8.long-type-17579843097600621414.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `anvl-native-host-bridge` (build script) due to 1 previous error

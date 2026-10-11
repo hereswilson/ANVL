@@ -1,0 +1,151 @@
+PROCESS-018 language research catalogue validation
+Date: 2026-09-29
+Scope: 34 language/family records and Lean companion; imported evidence and
+preceding targeted Gleam findings, not a new whole-language research campaign.
+Documentation-only, validation-first. No new behavioral TDD cycle, installations,
+compiler experiments, semantic approval, runtime qualification, commit or push.
+Initial stale-snapshot rejection is expected documentation drift detection.
+Existing compiler/evidence blockers and task status are unchanged.
+
+COMMAND:
+& ./tools/schema-check.ps1
+EXIT: 0
+OUTPUT:
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+
+COMMAND:
+& ./tools/development-check.ps1
+EXIT: 0
+OUTPUT:
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+
+COMMAND:
+& ./tools/status-check.ps1
+EXIT: 0
+OUTPUT:
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+COMMAND:
+& ./experiments/process-018/check-coverage.ps1
+EXIT: 0
+OUTPUT:
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+COMMAND:
+& ./tools/design-check.ps1
+EXIT: 1
+OUTPUT:
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+COMMAND:
+git diff --check
+EXIT: 0
+OUTPUT:
+(no output)
+
+COMMAND:
+$ErrorActionPreference = 'Stop'
+$inventory = Get-Content -Raw research/language-feature-inventory-2026.md
+$sourceBlock = ($inventory -split '## Source map:', 2)[1] -split '## ANVL evidence', 2 | Select-Object -First 1
+$expected = @([regex]::Matches($sourceBlock, '(?m)^\| ([^|:]+): ') | ForEach-Object { $_.Groups[1].Value.Replace(', additional comparator', '') } | Sort-Object)
+if ($expected.Count -ne 34 -or @($expected | Select-Object -Unique).Count -ne 34) { throw 'source inventory must contain 34 distinct languages/families' }
+$index = Get-Content -Raw research/languages/README.md
+function Assert-CatalogueIndex([string]$Text) {
+    $entries = @([regex]::Matches($Text, '(?m)^\| \[([^\]]+)\]\(([a-z0-9-]+\.md)\) \|'))
+    $names = @($entries | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+    if (($names -join ',') -cne ($expected -join ',')) { throw 'catalogue name coverage mismatch' }
+    return $entries
+}
+$entries = Assert-CatalogueIndex $index
+$controls = @(
+    ($index -replace '(?m)^\| \[Gleam\][^\r\n]*\r?\n', ''),
+    ($index -replace '(?m)^(\| \[Rust\][^\r\n]*)', ('$1' + [Environment]::NewLine + '$1'))
+)
+foreach ($badIndex in $controls) {
+    $caught = $false
+    try { $null = Assert-CatalogueIndex $badIndex } catch {
+        if ($_.Exception.Message -cne 'catalogue name coverage mismatch') { throw }
+        $caught = $true
+    }
+    if (-not $caught) { throw 'catalogue negative control survived' }
+}
+$expectedFiles = @(@('README.md', 'lean.md') + @($entries | ForEach-Object { $_.Groups[2].Value }) | Sort-Object)
+$actualFiles = @(Get-ChildItem research/languages -File | ForEach-Object Name | Sort-Object)
+if (($expectedFiles -join ',') -cne ($actualFiles -join ',')) { throw 'catalogue file coverage mismatch' }
+foreach ($entry in $entries) {
+    $page = Get-Content -Raw (Join-Path research/languages $entry.Groups[2].Value)
+    if (($page -split '\r?\n', 2)[0] -cne "# $($entry.Groups[1].Value)") { throw 'page title does not match index identity' }
+}
+Write-Output 'PASS: exact 34-language source/index/page coverage plus separate Lean record; no orphan pages; missing-Gleam and duplicate-Rust controls rejected.'
+$docs = @((Get-ChildItem research/languages -File -Filter '*.md').FullName) + @('research/language-feature-inventory-2026.md','research/feature-comparison-and-prospects-2026.md','research/feature-design-evidence-audit-2026.md','CONTRIBUTING.md','DESIGN.md')
+$linkCount = 0
+foreach ($doc in $docs) {
+    $body = Get-Content -Raw -LiteralPath $doc
+    $base = Split-Path -Parent (Resolve-Path -LiteralPath $doc).Path
+    foreach ($m in [regex]::Matches($body, '\[[^\]\r\n]+\]\(([^)\r\n]+)\)')) {
+        $link = $m.Groups[1].Value
+        if ($link -match '^(https?://|#)') { continue }
+        $relative = ($link -split '#', 2)[0]
+        if (-not (Test-Path -LiteralPath (Join-Path $base $relative) -PathType Leaf)) { throw "missing file link: $doc -> $link" }
+        $linkCount++
+    }
+    $tableWidth = 0
+    $insideFence = $false
+    foreach ($line in ($body -split '\r?\n')) {
+        if ($line -match '^```') { $insideFence = -not $insideFence; $tableWidth = 0; continue }
+        if ($insideFence) { continue }
+        if ($line -match '^\|') {
+            $width = [regex]::Matches($line, '(?<!\\)\|').Count
+            if ($tableWidth -and $width -ne $tableWidth) { throw "inconsistent Markdown table width: $doc" }
+            $tableWidth = $width
+        } else { $tableWidth = 0 }
+    }
+    if ($insideFence) { throw "unclosed fence: $doc" }
+}
+foreach ($doc in Get-ChildItem research/languages -File -Filter '*.md') {
+    $body = Get-Content -Raw -LiteralPath $doc.FullName
+    foreach ($m in [regex]::Matches($body, '\b([FPB])(\d{1,2})\b')) {
+        $prefix = $m.Groups[1].Value
+        $limit = @{ F=34; P=9; B=10 }[$prefix]
+        $n = [int]$m.Groups[2].Value
+        if ($n -lt 1 -or $n -gt $limit) { throw "unknown capability/batch ID in $($doc.Name): $($m.Value)" }
+    }
+}
+foreach ($entry in @(@{Path='tasks/PROCESS-018.json';Schema='spec/schemas/task.schema.json'},@{Path='evidence/agent/PROCESS-018.json';Schema='spec/schemas/evidence.schema.json'})) {
+    if (-not (Test-Json -LiteralPath $entry.Path -SchemaFile $entry.Schema)) { throw "schema failed: $($entry.Path)" }
+}
+Write-Output "PASS: $linkCount local file links in $($docs.Count) changed Markdown files; balanced fences/table widths; language F/P/B ranges; task/evidence schemas."
+Write-Output 'Limits: external URL availability, anchor targets, source truth, research adequacy and candidate performance are not validated.'
+
+EXIT: 0
+OUTPUT:
+PASS: exact 34-language source/index/page coverage plus separate Lean record; no orphan pages; missing-Gleam and duplicate-Rust controls rejected.
+PASS: 596 local file links in 41 changed Markdown files; balanced fences/table widths; language F/P/B ranges; task/evidence schemas.
+Limits: external URL availability, anchor targets, source truth, research adequacy and candidate performance are not validated.
+
+COMMAND:
+& ./tools/design-check.tests.ps1
+EXIT: 0
+OUTPUT:
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+
+COMMAND:
+& ./tools/design-check.ps1 -RecordReview
+EXIT: 0
+OUTPUT:
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 145 local references, 189 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+COMMAND:
+& ./tools/design-check.ps1
+EXIT: 0
+OUTPUT:
+Design handbook verified: 145 local references, 189 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.

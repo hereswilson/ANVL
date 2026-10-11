@@ -1,0 +1,13 @@
+
+running 1 test
+test decoder_cost_probe_w64 ... variant,engine,width,kind,units,sample,input_ns,run_ns,output_ns,requested_bytes,peak_extra_bytes,transitions,elements,logical_bytes,complete,limit
+FAILED
+
+failures:
+
+failures:
+    decoder_cost_probe_w64
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+
+

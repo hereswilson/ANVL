@@ -1,0 +1,432 @@
+{
+  "id": "ballerina",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Swan Lake guides; numeric/string detail scoped to 2023R1 specification; natural expressions are experimental 2201.13.0-m3+.",
+  "coverage_note": "Fresh basics inspection and source-qualified earlier record review. Linked-list construction is distinguished from built-in collections; JVM/native-image and experimental LLM profiles are not conflated. Unlisted subfeatures remain unqualified.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "2023R1 specifies lexical module/block scopes; overlapping block-scope declarations cannot reuse an identifier in the same symbol space.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.direct_functions",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Typed local variables can be assigned; functions have parameters and explicit returns.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "final prevents variable reassignment; readonly additionally constrains mutable values and is a separate concept.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "if tests boolean expressions; && and || skip an unneeded right operand.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "absent",
+      "note": "Assignment is a statement, not a value-producing expression in the reviewed basics.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "language",
+      "note": "while tests before its body; break and continue alter loop control.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "foreach traverses iterables including ranges; ..< excludes the upper endpoint, unlike ... . Loops can nest.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.destructuring",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Typed records/tuples and binding patterns include a recursive next-field record example.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "The guide builds LinkedList from a record containing value and optional next, then traverses it with while; this is user-defined, not a built-in List.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "The inspected singly linked example does not establish doubly linked or intrusive list facilities.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.fixed_array",
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Array types distinguish open and fixed lengths; checked index access can panic. This does not qualify allocation growth or iterator invalidation.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.ordered_map"
+      ],
+      "support": "partial",
+      "note": "map values provide string-keyed access and mutation; these sources do not establish hashing or sorted/order-preservation guarantees.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration"
+      ],
+      "support": "language",
+      "note": "The 2023R1 spec models strings as immutable Unicode scalar sequences; indexing is not byte indexing or grapheme segmentation.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.checked_arithmetic",
+        "F06.binary_float",
+        "F06.decimal"
+      ],
+      "support": "language",
+      "note": "2023R1 supplies signed64 int with overflow failure, binary64 float and decimal; these are distinct numeric contracts.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Function values and anonymous functions can capture lexical bindings; isolated functions impose additional capture restrictions.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension",
+        "F08.lazy_sequence"
+      ],
+      "support": "language",
+      "note": "Query expressions transform data; stream values generate elements and may end with an error. Not every query result is lazy.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread"
+      ],
+      "support": "language",
+      "note": "Calls support named/default/rest arguments and spreading, with ordering and included-record restrictions.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Classes initialize object state and methods; initialization can return an error.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance",
+        "F16.structural_typing"
+      ],
+      "support": "language",
+      "note": "Object compatibility checks required members structurally; distinct introduces a separate nominal boundary.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Calls on object values select their implemented methods; not an arbitrary stable plugin ABI.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "Type/interface inclusion does not supply implementation inheritance, which the advanced guide explicitly excludes.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Context and var infer types; this is not evidence of unrestricted user-defined generics.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing",
+        "F16.union_types",
+        "F16.nullability",
+        "F16.flow_narrowing"
+      ],
+      "support": "language",
+      "note": "distinct types, unions, optional nil and is tests express identity, alternatives and branch-sensitive narrowing.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F17.dependent_types"
+      ],
+      "support": "partial",
+      "note": "Selected typedesc-dependent returns are restricted; external ensureType does not establish a general dependent type calculus.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Imports name modules; public controls exposed declarations.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "readonly and isolated rules constrain shared mutation; they are not Rust-style borrows or general lifetime proofs.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "partial",
+      "note": "The JVM profile inherits host tracing collection; native-image still carries a runtime. No collector-latency qualification.",
+      "sources": [
+        "S11",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "partial",
+      "note": "Java interop maps handles and method signatures; null and exception mappings require explicit care.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result",
+        "F23.error_propagation",
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "Error union returns and check handle ordinary failure separately from panic; panic need not mean whole-process abort.",
+      "sources": [
+        "S2",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures",
+        "F25.cancellation"
+      ],
+      "support": "language",
+      "note": "start yields futures; wait and cancel exist, with repeat-wait and cancellation limitations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F26.isolation",
+        "F26.mutex",
+        "F26.data_race_checking"
+      ],
+      "support": "partial",
+      "note": "isolated functions/objects, transfer rules and lock constrain concurrent access; unsafe foreign code remains outside these assurances.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F30.http",
+        "F30.logging"
+      ],
+      "support": "standard_library",
+      "note": "Network client/listener and observability libraries provide these integrations; protocol configuration remains explicit.",
+      "sources": [
+        "S6",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "Central tooling records dependency resolution, but default upgrade policy is not fully frozen; sticky resolution changes update behavior.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "bal format and bal test are integrated commands.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F32.profiler",
+        "F32.repl"
+      ],
+      "support": "partial",
+      "note": "CLI documentation marks the profiler/shell experimental in the reviewed scope.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm",
+        "F33.aot_native"
+      ],
+      "support": "partial",
+      "note": "Default output is a JVM JAR; --graalvm creates a host-native image with a runtime and package-compatibility constraints.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "unknown",
+      "note": "Typed experimental natural-expression output is not measured agent-task success or semantic correctness evidence.",
+      "sources": []
+    }
+  ]
+}

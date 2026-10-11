@@ -1,0 +1,315 @@
+{
+  "id": "lua",
+  "name": "Lua",
+  "version_scope": "Lua 5.4 manual/readme; 5.4.9 lgc.c inspected; Programming in Lua chapter is historical and not a current API specification.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Reference manual",
+      "url": "https://www.lua.org/manual/5.4/manual.html",
+      "inspected": "Types/metatables, errors, GC, close variables, coroutines, function/module/library/C-API sections.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "About Lua",
+      "url": "https://www.lua.org/about.html",
+      "inspected": "Embedding goals and implementation portability, not independently measured performance.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "C API introduction",
+      "url": "https://www.lua.org/pil/24.html",
+      "inspected": "Historical host-versus-extension API design rationale.",
+      "limits": "Historical book edition; do not infer current API signatures."
+    },
+    {
+      "id": "S4",
+      "title": "Collector implementation",
+      "url": "https://www.lua.org/source/5.4/lgc.c.html",
+      "inspected": "5.4.9 generational/full collection mode transitions and workload heuristic comments.",
+      "limits": "Selected collector paths; not a whole-runtime correctness audit."
+    },
+    {
+      "id": "S5",
+      "title": "Build readme",
+      "url": "https://www.lua.org/manual/5.4/readme.html",
+      "inspected": "ISO C source distribution, interpreter/compiler/library outputs, platform and dynamic linking instructions.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "LuaRocks rockspec",
+      "url": "https://github.com/luarocks/luarocks/blob/main/docs/rockspec_format.md",
+      "inspected": "Version constraints, Lua/external/build dependencies, build command backend and test rules.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S7",
+      "title": "LuaRocks make implementation",
+      "url": "https://raw.githubusercontent.com/luarocks/luarocks/main/src/luarocks/cmd/make.lua",
+      "inspected": "Command options/help and opts dispatch for authoritative lockfile and --pin override.",
+      "limits": "Selected rolling source path, not an executed dependency resolver or pinned commit audit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Mutable lexical bindings and expressions form a dynamically typed sequential core.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "While/repeat/numeric-for/generic-for support repetition and explicit break/return exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tables/multiple returns; no checked algebraic exhaustiveness.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Tables supply indexed/associative storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Byte strings, UTF-8 and packing libraries.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Configurable integer/float widths; integer overflow wraps.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "First-class functions capture lexical upvalues for higher-order use.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Iterators and coroutines; not every comprehension form.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Varargs/multiple results; named arguments use table conventions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Tables hold object-like state while closures hide captured values; no class declaration is required.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Colon-call syntax supplies a receiver argument; metatable lookup provides property/method behavior.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Metamethod conventions supply dynamic protocols, not statically checked trait constraints.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Runtime table/metatable lookup selects behavior for heterogeneous values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Delegation through metatables can model inheritance; this is a library convention, not nominal class inheritance.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "absent",
+      "note": "Dynamically typed functions can be reused across values; no static generic parameter/inference system is supplied.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "absent",
+      "note": "Values have runtime types and nil; the core has no static structural/union narrowing declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "absent",
+      "note": "The reviewed dynamic core has no static associated-type/GADT/type-computation system.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Lexical scope and module loading; not static package visibility.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "absent",
+      "note": "Core references carry no static borrow checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Close variables support scope cleanup; suspended coroutines need care.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Incremental/generational collector manages shared object graphs.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Host C API/userdata; host code remains trusted.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Protected calls, error objects and nil.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Host-selected environment limits names, not complete effect isolation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Coroutines suspend/resume cooperatively; they do not imply native threads or structured child-task ownership.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Coroutines share the host execution context; parallel isolation and synchronization are host/library concerns.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Supervision/distributed upgrade framework not inspected.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Runtime load compiles code; hygienic compile-time macros not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "language",
+      "note": "Metatables and debug facilities enable dynamic introspection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "IO/OS/text libraries; network/database integrations are separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "LuaRocks rockspecs specify dependency ranges/build rules; make uses an existing luarocks.lock, while --pin deliberately recomputes it. Build commands execute host code.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Interpreter/debug library and LuaRocks test backends provide diagnostics and test execution; default Busted/script detection depends on project files.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "language",
+      "note": "ISO C library intended for embedding; build/link choices remain platform-specific.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Small host surface helps bounded integration; dynamic dispatch requires runtime evidence.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "A compact extension language delegates policy to its host instead of providing every application facility in the core. [S1,S2]",
+    "implementation": "The distributed source yields an interpreter, bytecode compiler and library. The inspected collector switches strategies when minor collections fail to reclaim enough relative to traversal; those heuristics are workload-specific. [S4,S5]",
+    "strengths": "The small embedding boundary is a useful ANVL baseline for startup, dependency count and in-process integration. [S2,S3]",
+    "tradeoffs": "Compact dynamic mechanisms shift obligations to host contracts. GC policy and foreign-resource lifetime are different concerns; collector tunability is not a real-time guarantee. [S1,S3,S4]",
+    "boundary": "An errored or permanently suspended coroutine can leave pending close variables until explicitly closed. A host API granting file or process access defeats a supposedly restricted script environment. Re-running LuaRocks with --pin is an update action, not frozen replay; a rockspec's command backend can execute arbitrary build/install commands. [S1,S3,S6,S7]",
+    "alternatives": "Compare a C-ABI embedding library with process isolation or Wasm for hostile extensions; do not equate a lighter embedding API with sandbox security.",
+    "anvl_action": "B5/B7/B10: keep F20/F22/F33 lifecycle and authority contracts explicit; investigate a small embeddable ANVL profile without adopting Lua's unchecked types.",
+    "experiment": "Unrun proposal: freeze host allocation/open-handle counters, yield/error/abandon schedules and denied-operation cases. Leak, double-close, unauthorized host access or unacceptable tail latency falsifies the embedding candidate.",
+    "ai_native": "Hypothesis: a small stable host vocabulary reduces agent API mistakes; dynamic metatables and runtime loading create counterexamples requiring actual traces and boundary validation. [S1,S3]",
+    "open_questions": "External supervision is not selected for F27. Lua 5.4 C API and inspected collector/build/package paths form the documentary scope; signing policy, target ABI and GC/latency remain future deployment qualification, not claims of a sandbox."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

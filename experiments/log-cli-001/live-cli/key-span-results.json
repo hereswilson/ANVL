@@ -1,0 +1,78 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "bounded_experiment_complete_candidate_deferred",
+  "plan": "experiments/log-cli-001/live-cli/key-span-plan.json",
+  "receipts": "experiments/log-cli-001/live-cli/key-span-receipts.json",
+  "candidate": "experiments/log-cli-001/live-cli/key-span-candidate.patch",
+  "decision": "Do not retain the cache now. Both primary numeric work/time/peak thresholds passed, but less charged work did not demonstrate an end-to-end speed or physical-memory benefit. Apply the preregistered ambiguity rule, preserve the candidate and restore the original parser. This is a conservative admission decision, not a failed numeric gate, statistical proof of regression or evidence that caches cannot help.",
+  "capability_gained": "No production capability or optimization adopted. Established actual reference-CLI counterevidence to the earlier SSA growth signal, preserved a reproducible candidate and added opt-in boundary fixtures and delivery measurements. The previously accepted runtime inout optimization remains intact.",
+  "method": {
+    "host": "Ubuntu WSL; logical W64; existing private reference worker and unmodified actual CLI",
+    "settings": "Unchanged private compilation ceilings, 256M charged elements, 1GiB logical bytes, default transitions; native 1GiB/60s/one task. No profile, accounting, dependency or default change.",
+    "order": "One baseline/candidate sample per four frozen workloads, then two more baseline/candidate pairs for the two primary workloads. Builds and measurements serial, no concurrent researchers or builds.",
+    "oracles": "Independent literal expected output and existing Python oracle for each supervised-worker input; actual CLI on the identical bytes must also return the literal exit/stdout/stderr. Existing worker helper checks validated completion, flush and reaping. Worker accounting/native peak and separate actual-CLI elapsed observations are not one invocation.",
+    "units": "value_elements/value_bytes are cumulative logical charges, not physical allocations. native_peak_bytes is cgroup peak for the paired supervised worker, not the separately timed CLI or isolated execution phase. No allocator instrumentation in this batch.",
+    "scope": "One candidate with fixed eight-entry per-object key spans and unchanged full-prefix-scan overflow. No hash/sort framework or cache-capacity search. No statistical significance or universal performance claim. Single/deep controls have one observation only."
+  },
+  "primary_measurements": [
+    {
+      "workload": "ordinary four records",
+      "baseline_value_elements": 160526797,
+      "candidate_value_elements": 142692937,
+      "charged_work_reduction_percent": 11.1096,
+      "baseline_cli_ns": [2151806522, 2746693153, 2726910526],
+      "candidate_cli_ns": [3765829016, 2783192376, 2868754311],
+      "baseline_cli_median_ns": 2726910526,
+      "candidate_cli_median_ns": 2868754311,
+      "median_elapsed_increase_percent_rounded": 5.20,
+      "baseline_native_peak_bytes": [234602496, 234594304, 234598400],
+      "candidate_native_peak_bytes": [235040768, 235036672, 234766336]
+    },
+    {
+      "workload": "one record with ignored 128-byte string value",
+      "baseline_value_elements": 124320449,
+      "candidate_value_elements": 90620540,
+      "charged_work_reduction_percent": 27.1073,
+      "baseline_cli_ns": [1693133576, 2084240676, 2236500541],
+      "candidate_cli_ns": [3128512006, 2092288725, 2264939815],
+      "baseline_cli_median_ns": 2084240676,
+      "candidate_cli_median_ns": 2264939815,
+      "median_elapsed_increase_percent_rounded": 8.67,
+      "baseline_native_peak_bytes": [234516480, 234520576, 234774528],
+      "candidate_native_peak_bytes": [234762240, 234782720, 235024384]
+    }
+  ],
+  "controls": {
+    "single_record": "Baseline/candidate: 43600315/39141850 charged elements, 1662364526/2894080976 CLI ns, 234512384/234770432 native peak bytes; exact output and completion pass. One observation, timing inconclusive.",
+    "eight_deep_array": "Baseline/candidate: 67712147/56828135 charged elements, 1704133791/3148759810 CLI ns, 234786816/234770432 native peak bytes; exact output and completion pass. Maximum continuations rise 205 to 229, maximum call frames remain 15. One observation, timing inconclusive.",
+    "semantic_fixtures": "Eight new literal cache-boundary/overflow/escaped-duplicate/nested-scope/deferred-Unicode cases pass on the ORIGINAL parser through the existing JSON test helper at W32/W64, zero/tail-offset spans and reference/SSA execution. Ubuntu release test 37.95s. This baseline result is NOT candidate semantic qualification.",
+    "performance_red": "Old worker intentionally fails key-span-gain: ordinary 160526797 > frozen ceiling 144474117. Candidate passes ordinary ceiling 144474117 and long-value ceiling 111888404. Exact output was required before checking work. This opt-in experiment target remains expected to fail after rollback; it is not a normal regression gate.",
+    "restored_positive": "After exact parser restoration and normal Linux rebuild, existing file-two-records supervised-worker control passes.",
+    "qualification_not_run": "Cache/overflow mutation faults, complete candidate JSON regressions and Windows/cross-host candidate qualification were not run after the candidate was deferred. Four delivery inputs do not establish full candidate correctness. No larger-stream/full-line acceptance, current A1/P03 or full-repository gates rerun."
+  },
+  "provenance": {
+    "archive_root": "target/key-span-part3",
+    "verified_receipts": 8,
+    "verified_archived_bindings": 3136,
+    "verification": "Initial seven archives verified once (2744 bindings); restored archive verified separately (392). See compact manifest for receipt hashes and metrics; raw archives remain local ignored target evidence, not committed or durable remote artifacts.",
+    "timing_repeat_binding": "Baseline-repeat1 and baseline-repeat2 selected the archived baseline executable while candidate kernel source stayed in the checkout. Their checkout snapshots therefore contain candidate source. Bind the executable's embedded baseline source to the initial baseline archive and identical baseline binary SHA256, NOT to repeat checkout source. Candidate repeats used the candidate binary. Identical repeated counters are supporting measurements, not a substitute for binary provenance.",
+    "baseline_and_restored_kernel_sha256": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+    "candidate_kernel_sha256": "18ae775562a42c1eea9958f9d67066a4b75387d6a7e965f21298314df87d81fc",
+    "baseline_and_rebuilt_linux_worker_sha256": "0084650f6434203a36132b28090f9252969a8f8e33d863a12e5ae481124d8175",
+    "candidate_linux_worker_sha256": "c393b2e40768b33dedd12b2e7bf59e95b89889b1c746d4cbc4a16fb953c5bea1",
+    "unchanged_windows_worker_sha256": "63f3e6aaf2c19c28787b58d0e401c63d788cbbf246ff92f38d371f2b3907d8c1",
+    "unchanged_runtime_sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+    "source_and_binary_copies": ["kernel-baseline.anvl", "kernel-candidate.anvl", "anvl-log-worker-baseline", "anvl-log-worker-candidate", "log003_kernel-tested.rs"]
+  },
+  "retained_test_cost": "New 38s boundary fixture test is opt-in ignored after rejecting the cache, so this exploratory work adds no ordinary CI execution cost. Existing ordinary duplicate tests remain active. The tested pre-ignore source is archived; the later ignore-attribute-only change passed rustfmt check but was not rerun. New Python experiment cases run only when explicitly selected.",
+  "reproduction": {
+    "location": "Ubuntu repository root; use fresh --evidence paths. Candidate needs its archived binary or a rebuild after deliberately applying the saved patch. Do not infer baseline/candidate from the working tree alone.",
+    "build": "cargo build --release --locked --offline -p anvl-host --example anvl-log-worker",
+    "delivery": "python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence target/key-span-part3/NEW --case key-span-delivery",
+    "repeat": "Use --case key-span-primary for the two primary inputs; --case key-span-gain adds the frozen charged-work criterion and intentionally rejects the original parser.",
+    "semantic_fixture": "cargo test --release --locked --offline -p anvl-elaborate --test log003_kernel json_key_cache_boundaries_preserve_identity_scope_and_precedence -- --exact --ignored --nocapture --test-threads=1",
+    "candidate_patch_check": "git apply --check experiments/log-cli-001/live-cli/key-span-candidate.patch passes on the restored kernel; patch remains unapplied."
+  },
+  "next": "Before further parser machinery, reuse existing phase-profiling tools to attribute current compilation/startup versus execution costs on the same reference-CLI workload. Current elapsed samples do not identify the cause. Reopen the cache only with a phase-supported hypothesis and then run its missing semantic/fault/cross-host gates if it survives. Stable-profile, larger/hostile-stream and final LOG005 qualification remain open.",
+  "tracking": "Source plan/results/evidence pointers updated. Derived PROGRESS/design snapshot cascade remains unrefreshed after the prior batch's two mapped-file-lock failures; do not claim synchronized generated views or repeat unchanged retries. No commit/push or live app-goal change; app goal still blocked, direct owner request authorized only this slice."
+}

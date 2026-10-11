@@ -1,0 +1,62 @@
+module main;
+
+use log_stream::write_chunk;
+use log_stream::WriteResult;
+
+// Private bounded helper: an invalid used count fails before any host call.
+// The authenticated host validates channels and responses. Flush belongs to the
+// caller; every I/O failure ends this helper without an implicit retry.
+fn write_all(channel: u8, bytes: [u8; 4096], used: usize) -> bool !{io, panic} {
+    if used > 4096_usize { false }
+    else {
+        var pending = bytes;
+        var remaining = used;
+        var request_size = 0_u32;
+        var divisor = 4096_usize;
+        var weight = 4096_u32;
+        // Both count types are bounded by 4096; no cast or per-byte conversion.
+        while divisor > 0_usize {
+            if (used / divisor) % 2_usize == 1_usize {
+                request_size = request_size + weight;
+            };
+            divisor = divisor / 2_usize;
+            weight = weight / 2_u32;
+        };
+        var success = true;
+        while success && request_size > 0_u32 {
+            let response = write_chunk(channel, pending, request_size);
+            let accepted = match response {
+                WriteResult::Accepted(count) => count,
+                _ => 0_u32,
+            };
+            if accepted == 0_u32 { success = false; }
+            else {
+                if accepted < request_size {
+                    var offset = 0_usize;
+                    var accepted_divisor = 4096_u32;
+                    var accepted_weight = 4096_usize;
+                    while accepted_divisor > 0_u32 {
+                        if (accepted / accepted_divisor) % 2_u32 == 1_u32 {
+                            offset = offset + accepted_weight;
+                        };
+                        accepted_divisor = accepted_divisor / 2_u32;
+                        accepted_weight = accepted_weight / 2_usize;
+                    };
+                    remaining = remaining - offset;
+                    // Allocate/copy only for a real partial write. The next
+                    // request has exactly the unaccepted suffix and zero tail.
+                    var suffix = [0_u8; 4096];
+                    var cursor = 0_usize;
+                    while cursor < remaining {
+                        let source_index = cursor + offset;
+                        suffix[cursor] = pending[source_index];
+                        cursor = cursor + 1_usize;
+                    };
+                    pending = suffix;
+                };
+                request_size = request_size - accepted;
+            };
+        };
+        success
+    }
+}

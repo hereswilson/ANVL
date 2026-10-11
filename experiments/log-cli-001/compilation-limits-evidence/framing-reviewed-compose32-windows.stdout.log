@@ -1,0 +1,12 @@
+
+running 1 test
+test framing::composition_w32 ... FAILED
+
+failures:
+
+failures:
+    framing::composition_w32
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.54s
+
+

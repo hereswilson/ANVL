@@ -1,0 +1,351 @@
+{
+  "id": "dafny",
+  "name": "Dafny",
+  "version_scope": "Dafny 4 language family; rolling reference/stdlib inspected 2026-10-03, with explicitly dated 2023 architecture rationale and version-limited integration examples. No compiler/solver/backend version newly executed.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Dafny reference",
+      "url": "https://dafny.org/dafny/DafnyRef/DafnyRef",
+      "inspected": "Traits/coinduction/Unicode; failure returns and full statement grammar; expect/extern/concurrent/audit; .doo artifacts, project configuration, translation metadata and backend feature table.",
+      "limits": "Selected current-reference sections, not every proof rule. Backend table is documentary evidence, not executed equivalence; target subsection prose includes legacy details."
+    },
+    {
+      "id": "S2",
+      "title": "Dafny getting started",
+      "url": "https://dafny.org/dafny/OnlineTutorial/guide",
+      "inspected": "Imperative methods, returns, contracts, loop reasoning and specification-versus-intent caveat.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Collection types",
+      "url": "https://dafny.org/dafny/OnlineTutorial/ValueTypes",
+      "inspected": "Value/heap distinction, sets/sequences/maps/multisets and sorting specifications.",
+      "limits": "Tutorial may lag reference; no obsolete set-cardinality claim adopted."
+    },
+    {
+      "id": "S4",
+      "title": "Verification optimization",
+      "url": "https://dafny.org/dafny/VerificationOptimization/VerificationOptimization",
+      "inspected": "Assertion isolation, solver variability, nonlinear arithmetic and opaque helper lemmas.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Dafny 4 release rationale",
+      "url": "https://dafny.org/blog/2023/03/03/dafny-4-released/",
+      "inspected": "Boogie/Z3 architecture, compiled versus ghost functions, host targets, audit, extern checks, IDE and compatibility.",
+      "limits": "Historical 4.0 claims only; not current solver pin or full standard-library assessment."
+    },
+    {
+      "id": "S6",
+      "title": "Dafny standard-library repository guide",
+      "url": "https://raw.githubusercontent.com/dafny-lang/dafny/master/Source/DafnyStandardLibraries/README.md",
+      "inspected": "Preverification, standard-libraries flag, translation duplication, target-specific FileIO, Unicode option compatibility and compiler-linked versioning.",
+      "limits": "Rolling master guide; inventory is not a full audit of every library implementation or every host target."
+    },
+    {
+      "id": "S7",
+      "title": "Dafny C# integration",
+      "url": "https://dafny.org/dafny/DafnyRef/integration-cs/IntegrationCS",
+      "inspected": "Extern shim declarations, instance sharing, library/executable generation and host calls.",
+      "limits": "Tutorial has stale/inconsistent type-table entries (including Java names); those entries are not adopted as an authoritative C# ABI mapping."
+    },
+    {
+      "id": "S8",
+      "title": "Dafny Python integration",
+      "url": "https://dafny.org/dafny/DafnyRef/integration-py/IntegrationPython",
+      "inspected": "Generated source/runtime packaging, module naming and separate Python-main integration.",
+      "limits": "Some limitations explicitly describe v3.9.1; do not extrapolate those historical import limitations to current implementations."
+    },
+    {
+      "id": "S9",
+      "title": "Dafny proof-dependency rationale",
+      "url": "https://dafny.org/blog/2023/10/27/proof-dependencies/",
+      "inspected": "Contradictory assumptions, redundant conditions, unspecified behavior, unsatisfiable-core implementation and overhead/false-negative limits.",
+      "limits": "Historical 4.4 introduction; diagnostic coverage is incomplete and its reported overhead is not a new local measurement."
+    },
+    {
+      "id": "S10",
+      "title": "Dafny diagnostic/compilation FAQ",
+      "url": "https://dafny.org/dafny/HowToFAQ/Errors",
+      "inspected": "Unsupported target features, executable versus ghost bodies, JSON diagnostics, runtime assumption-checking inability to inspect ghost state.",
+      "limits": "Selected diagnostic explanations; document mixes legacy and new CLI examples, so proposed runs must pin flags to the chosen release."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Imperative methods and pure functions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops and early returns.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Datatypes, tuples and patterns.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Arrays, immutable sequences, sets, maps and multisets.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Unicode strings and library Base64/JSON/Unicode utilities; regex coverage not reviewed and Unicode options constrain preverified-library compatibility.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Mathematical numbers plus fixed-width library types; executable representation/support varies by backend, especially C++.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Function values supported; complete capture rules unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Comprehensions, iterators and codatatypes; backend coverage and enforce-determinism restrictions differ.",
+      "sources": [
+        "S1",
+        "S3",
+        "S10"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Named/default parameters, multiple results.",
+      "sources": [
+        "S5",
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes, constructors and traits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Fields and methods; extension mechanism unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Traits define constrained interfaces.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Trait-based polymorphism; dynamic loading unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Trait inheritance, constrained body overrides.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic collections and inferred locals.",
+      "sources": [
+        "S3",
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nullable/reference distinction; structural unions unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Specifications express value relationships; not unrestricted dependent typing.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules and abstraction declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Reads/modifies frames; not ownership types.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F20": {
+      "support": "absent",
+      "note": "Inspected core statement grammar has no defer/finally/RAII cleanup construct; failure propagation returns explicitly. Host-resource wrappers need separate lifecycle contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Heap objects and shared references; collector depends on compilation target.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Extern declarations bind host implementations whose contracts are trusted; runtime assumption checks cannot evaluate ghost-only conditions.",
+      "sources": [
+        "S1",
+        "S7",
+        "S10"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Failure-compatible types with explicit propagation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Contracts, loop invariants and verification assumptions.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "absent",
+      "note": "Core is sequential; no native spawning/control. Host integration is distinct.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Concurrent annotation restricts shared mutable access; host scheduling.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No inspected built-in supervision/recovery.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Ghost code erased; unrestricted macros not established.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compilation/verification attributes; reflective runtime APIs unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Preverified collections/JSON and target-specific FileIO are supplied with the compiler; this is not a fully verified OS/network/database/crypto stack.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Project files and reusable .doo verification artifacts exist, with version/option compatibility checks; a general registry/resolver/publishing policy is not established.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Formatter/LSP, JSON diagnostics, verification-resource feedback and proof-dependency warnings; warnings can miss specification defects.",
+      "sources": [
+        "S4",
+        "S5",
+        "S9",
+        "S10"
+      ]
+    },
+    "F33": {
+      "support": "tooling",
+      "note": "Host-source compilation and library artifacts; documented target differences mean a verified source is not guaranteed supported on every backend.",
+      "sources": [
+        "S1",
+        "S7",
+        "S8",
+        "S10"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Machine-verifiable obligations and assumption auditing; intended specification still needs independent validation.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "Imperative code and mathematical values are connected by contracts, ghost state and framing [S2,S3]. Explicit failure returns differ from implicit exception unwinding [S1]. Compilation and proof obligations must be evaluated as separate capabilities [S10].",
+    "implementation": "Dafny translates proof obligations through Boogie/Z3 and erases ghost work [S5]. Preverified standard libraries ship with the compiler and some rely on target utilities [S6]. C#/Python interoperability adds generated runtime/module wiring, not merely same-spelled method names [S7,S8].",
+    "strengths": "Familiar loops/classes with solver-assisted contracts offer incremental assurance [S2,S5]. Proof-dependency diagnostics expose some vacuous or underspecified proofs [S9]; versioned verification artifacts support reuse without repeating every obligation [S1].",
+    "tradeoffs": "Solver variability and specification maintenance remain costs [S4]. Proof-dependency diagnostics add work and can miss defects because extracted cores need not be minimal [S9]. Standard-library translation can duplicate definitions across combined projects and availability varies by target [S6]. Core resource cleanup is not automatic [S1].",
+    "boundary": "Worked extern counterexample: a foreign Random returning -1 can satisfy only r < n despite a declared nat result; expose an int boundary and check 0 <= r < n with n > 0 [S1]. Separately, proving binary-search bounds does not prove its returned answer [S9]. Runtime checks cannot inspect ghost-only conditions [S10].",
+    "alternatives": "Compare SMT contracts with Lean's explicit proof terms and runtime property tests [S4,S5]. Compare checked host adapters against unrestricted extern declarations; compare manually verified resource protocols with a scoped-resource language mechanism [S1,S7]. These alternatives trade automation and reuse against trust boundaries and maintenance cost.",
+    "anvl_action": "B6/F24 and B10 should retain frozen obligations and assumption manifests; B7/F22 owns validation at raw host boundaries [S1,S10]. B9/F31 must distinguish .doo compatibility metadata from independently authenticated provenance; no adversarial-artifact guarantee was established [S1]. No language or backend adoption is authorized.",
+    "experiment": "Proposed B7/B10 probe freezes a raw foreign integer result contract and supplies -1, 0, n-1 and n for positive n, plus n=0 rejection; compare unchecked and checked adapters [S1,S10]. Separately mutate sorting/search preservation and return values to assess proof-dependency warnings versus independent properties [S3,S9]. B9 checks incompatible artifact/options; B5 checks release after failure return. No execution added.",
+    "ai_native": "Agents may propose code/lemmas, but must not weaken frozen contracts or add assumptions to make proofs pass [S2,S9]. Machine-readable diagnostics and assumption auditing can aid repair; a success code does not certify intended behavior or external implementations [S5,S10].",
+    "open_questions": "Documentary basics for cleanup, reusable libraries and backend/extern boundaries are now covered [S1,S6,S7,S8,S10]. Package registry/provenance and distributed recovery remain unqualified. Historical integration examples and inconsistent ABI-table entries require release-pinned confirmation before an executable adapter; this review does not promote them to current target guarantees."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

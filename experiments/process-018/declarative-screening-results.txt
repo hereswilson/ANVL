@@ -1,0 +1,59 @@
+PROCESS-018 declarative/reactive screening: existing ANVL analysis replay
+Date: 2026-09-29
+Scope: two serial offline Cargo invocations, six existing tests; no source/fixture edits.
+Frozen preregistration SHA256 before execution:
+9efc8d76b6449a8fc62d603b4d0a84b14064d7fa6d11d1293d5a149781d501b8
+
+Selected-source binding: 261 files from the recipe in declarative-screening.md.
+Before and after root:
+f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+Post-run recheck returned 261 and the identical root.
+This is not a hermetic input manifest or a clean working-tree claim.
+
+Command 1:
+cargo test --locked --offline -p anvl-resolve --test resolution -- --exact --test-threads=1 a_grounded_reexport_cycle_converges_and_preserves_identity diagnoses_missing_names_ungrounded_cycles_and_module_mismatch
+
+Registration SHA256: 9efc8d76b6449a8fc62d603b4d0a84b14064d7fa6d11d1293d5a149781d501b8
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-pc-windows-msvc
+release: 1.96.0
+LLVM version: 22.1.2
+   Compiling anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.99s
+     Running tests\resolution.rs (target\debug\deps\resolution-9003f384039102d4.exe)
+
+running 2 tests
+test a_grounded_reexport_cycle_converges_and_preserves_identity ... ok
+test diagnoses_missing_names_ungrounded_cycles_and_module_mismatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+
+Exit: 0 ElapsedSeconds: 1.3608793
+
+Command 2:
+cargo test --locked --offline -p anvl-type --test effect_contract_resource -- --exact --test-threads=1 omitted_private_effects_reach_a_recursive_least_fixed_point effect_work_uses_the_existing_operation_budget_without_partial_acceptance causal_diagnostics_obey_explanation_and_response_budgets explicit_callee_summaries_are_requirements_not_body_guesses
+
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.84s
+     Running tests\effect_contract_resource.rs (target\debug\deps\effect_contract_resource-3dba8c66a47cd41e.exe)
+
+running 4 tests
+test causal_diagnostics_obey_explanation_and_response_budgets ... ok
+test effect_work_uses_the_existing_operation_budget_without_partial_acceptance ... ok
+test explicit_callee_summaries_are_requirements_not_body_guesses ... ok
+test omitted_private_effects_reach_a_recursive_least_fixed_point ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
+
+Exit: 0 ElapsedSeconds: 4.4235693
+
+Interpretation: exactly 2 + 4 selected tests passed, 10 + 12 filtered, zero failed.
+One attempt per invocation; no repair/retry. Both finished within the preregistered
+180-second supervised stop budget. Elapsed times above are execution bookkeeping,
+not a speed comparison, performance qualification or hard resource-cap evidence.
+Negative cases are existing graph/budget/contract inputs, not fresh mutant scores.
+No Prolog, Souffle or Lustre execution, incremental-delete result, clock trace,
+physical timing, formal proof, new TDD cycle, production change, commit or push.

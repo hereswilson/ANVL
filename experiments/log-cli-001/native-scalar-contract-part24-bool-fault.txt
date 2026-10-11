@@ -1,0 +1,24 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 1 test
+test boolean_and_unit_words_must_be_canonical ... FAILED
+
+failures:
+
+---- boolean_and_unit_words_must_be_canonical stdout ----
+
+thread 'boolean_and_unit_words_must_be_canonical' (336276) panicked at crates\anvl-native\tests\scalar_contract.rs:153:9:
+assertion `left == right` failed
+  left: Ok([Bool(false)])
+ right: Err(NoncanonicalWord)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    boolean_and_unit_words_must_be_canonical
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-native --test scalar_contract`

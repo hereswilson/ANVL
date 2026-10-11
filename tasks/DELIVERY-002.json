@@ -1,0 +1,84 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "complete",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "TST-006",
+    "REPRO-001",
+    "AGENT-006",
+    "OP-001",
+    "EFF-001",
+    "DYN-004",
+    "BACKEND-001",
+    "WASM-001"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Freeze acceptance before behavioral implementation; capture an actual failing check, implement the smallest change, rerun that check, and retain independent expectations and negative controls. Planned work has no fabricated execution evidence."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "DELIVERY-002",
+  "objective": "Demonstrate a bounded telemetry-validation component written in ANVL source; connect the needed already-specified u8 comparisons and boolean short-circuit operations through checker-owned elaboration, reference execution, verified SSA and admitted Wasm.",
+  "non_goals": [
+    "No new source meaning, numeric type, syntax, runtime family, I/O service, general aggregates or public ABI. Obtain owner approval before widening a frozen execution/profile contract.",
+    "No hand-authored semantic graph as a substitute for the user-source path, safety-critical telemetry claim, or native backend implementation."
+  ],
+  "depends_on": [
+    "DELIVERY-001"
+  ],
+  "allowed_paths": [
+    "crates/anvl-elaborate/**",
+    "crates/anvl-ssa/**",
+    "crates/anvl-wasm/**",
+    "crates/anvl-host/tests/delivery_vertical.rs",
+    "crates/anvl-host/Cargo.toml",
+    "Cargo.lock",
+    "supply-chain/sbom.spdx.json",
+    "examples/telemetry-validation/**",
+    "examples/quickstart.executable-manifest.json",
+    "experiments/design-coverage-001/delivery-plan.md",
+    "experiments/delivery-vertical-001/**",
+    "experiments/core-ssa-001/results.json",
+    "experiments/wasm-validation-001/check.ps1",
+    "experiments/native-backend-001/layout-bridge/build.rs",
+    "experiments/native-backend-001/layout-live-inputs.json",
+    "experiments/native-backend-001/test-layout-record.py",
+    "experiments/native-backend-001/test-layout.py",
+    "experiments/native-backend-001/check-layout-bridge.ps1",
+    "experiments/native-backend-001/closeout/check.py",
+    "experiments/native-backend-001/closeout/test_check.py",
+    "experiments/native-backend-001/closeout/package.json",
+    "tasks/M3-GATE.json",
+    "tasks/DELIVERY-002.json",
+    "evidence/agent/DELIVERY-002.json",
+    "README.md",
+    "DESIGN.md",
+    "design-review.json",
+    "scripts/check.ps1",
+    "target/delivery-vertical-001/**"
+  ],
+  "acceptance": [
+    "Freeze a small useful contract: validity flags and inclusive u8 reading limits produce deterministic validity/outcome values; declare malformed-limit and short-circuit/failure behavior before implementation.",
+    "Record existing support, accepted normative rules, required execution-profile approval, alternatives and bounded primary research. Preserve the checked-fact and validated-TSG seam.",
+    "Fail-first source programs exercise each comparison, boolean truth table, precedence, nested calls, short-circuit skipped panic and taken panic; no duplicated type checker or eager boolean lowering.",
+    "The actual source program runs through reference, SSA and the supported Wasm path with complete observations, independent expected values, boundary enumeration, mutation controls and Windows/Ubuntu reproduction.",
+    "Publish one reproducible user command and exact supported/excluded constructs. M3 consumes these source fixtures later; no native support claim."
+  ],
+  "required_outputs": [
+    "examples/telemetry-validation",
+    "experiments/delivery-vertical-001/results.json",
+    "evidence/agent/DELIVERY-002.json"
+  ]
+}

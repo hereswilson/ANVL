@@ -1,0 +1,347 @@
+{
+  "id": "java",
+  "name": "Java",
+  "version_scope": "Java SE/JDK 25 specification and API; StructuredTaskScope explicitly preview in this version. Historical JDK 11 cleanup results remain inherited, not rerun.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "JLS types",
+      "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html",
+      "inspected": "Primitive/reference types, generic erasure and reifiable-type boundaries.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "JLS classes",
+      "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html",
+      "inspected": "Classes, members, inheritance and record-class rules.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "JLS statements",
+      "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html",
+      "inspected": "Loops, patterns and try-with-resources primary/suppressed failure policy.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "JLS threads and locks",
+      "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html",
+      "inspected": "Synchronization, happens-before and data-race limits.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "JDK 25 structured tasks",
+      "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/StructuredTaskScope.html",
+      "inspected": "Preview status, fork/join, timeout/cancellation and closure.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "java.base API",
+      "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/module-summary.html",
+      "inspected": "Collections, math, reflection, streams, foreign access, I/O, security and concurrency package responsibilities.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Arena native memory",
+      "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/Arena.html",
+      "inspected": "Confined/shared/global/automatic lifetime table, post-close rejection and thread confinement.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S8",
+      "title": "Maven dependency resolution",
+      "url": "https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html",
+      "inspected": "Transitive graph, nearest-definition/tie mediation and managed versions.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Akka Typed fault tolerance",
+      "url": "https://doc.akka.io/libraries/akka-core/current/typed/fault-tolerance.html",
+      "inspected": "2.10.23 default stop and explicit supervisor strategies; Scala/Java APIs.",
+      "limits": "Library behavior, not language guarantee or licensing recommendation."
+    },
+    {
+      "id": "S10",
+      "title": "String representation",
+      "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html",
+      "inspected": "UTF-16 code-unit indexing versus code-point operations and locale-independent default comparisons.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed locals, expressions and methods define ordinary imperative computation.",
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "For/enhanced-for/while and break/continue/return have specified scope and abrupt-completion behavior.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records and pattern-based control exist; not arbitrary algebraic variants/tuples.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "java.util collections and stream APIs complement language arrays; concrete mutability/cost contracts are library-specific.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String indexes count UTF-16 code units, not Unicode code points; code-point methods coexist with regex/encoding libraries.",
+      "sources": [
+        "S10",
+        "S6"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Primitive integral/floating types have defined ranges; java.math provides BigInteger/BigDecimal rather than changing primitive arithmetic.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Lambdas target functional interfaces; not unrestricted structural function types.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F08": {
+      "support": "library",
+      "note": "Streams support composed traversal; no general language generator claim.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Methods/varargs supported; this review does not establish named/default arguments.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Nominal classes contain constructors and access-controlled state; records provide a constrained data-class form.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Instance/static methods support overloads; record components have accessors, not a general property/extension-method syntax.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Implemented interfaces and generic bounds constrain nominal APIs; they are not Rust-style ownership traits.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Overridden instance methods dispatch on runtime receivers; generic erasure limits runtime type-argument distinctions.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Single class inheritance combines with interfaces; final/sealed/override rules constrain evolution rather than arbitrary mixin composition.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parameterized types and erasure supply generic reuse.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Reference null and pattern tests exist; not a universally non-null structural type system.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Bounds/intersection relations exist; no general dependent computation claim.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Module descriptors and service resolution exist; package-manager resolution is separate.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Foreign-memory arenas check temporal bounds/thread confinement dynamically; ordinary Java references are not affine borrows.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Try-with-resources closes in reverse and preserves suppressed failures.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "References and GC interaction APIs exist; collector latency/retention not established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Foreign-memory segments/arenas expose controlled native memory; native callees and restricted operations still require trust.",
+      "sources": [
+        "S7",
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions and checked propagation rules with explicit resource-failure policy.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Assertions provide selected runtime checks; no complete effect/authority typing established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "JDK 25 structured tasks are preview and cooperatively canceled.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Locks and atomic/concurrent libraries; not automatic actor isolation.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Akka Typed provides explicit supervision strategies; actors stop by default and durability/rolling upgrade are separate contracts.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Constant expressions and compiler-facing metadata exist; general hygienic compile-time macros are not established.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "java.lang.reflect and annotation APIs expose runtime metadata for adapters; erased generic information and module access constrain use.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "library",
+      "note": "I/O, networking, time and cryptographic APIs; database coverage outside java.base review.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Maven resolves transitive artifacts with nearest-definition mediation; package tooling is not part of Java semantics.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Versioned specifications/API and launcher tools; complete editor/test workflow not audited.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Runtime image and foreign integration documented; portable/native cost not measured.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Static APIs and exact dependency selection support tooling; stale declarations/foreign contracts still need runtime validation.",
+      "sources": [
+        "S1",
+        "S6",
+        "S8"
+      ]
+    }
+  },
+  "review": {
+    "design": "Java favors nominal object interfaces, class/module boundaries and platform portability. Records reduce value-object ceremony while retaining class semantics [S2]. Generic erasure preserves a different runtime contract from monomorphized systems [S1]. [S1,S2]",
+    "implementation": "The JLS specifies observable threading and exception behavior, not a single collector/JIT algorithm. JDK APIs extend that language with streams, foreign memory and preview structured tasks. Inherited 2026-09-29 B6 JDK 11 cleanup histories remain narrow prior evidence, not this pass. [S3,S4,S5,S6]",
+    "strengths": "Explicit synchronization rules, conventional interfaces, broad platform libraries and retained secondary cleanup errors support large evolving applications. [S2,S3,S4,S6]",
+    "tradeoffs": "Erasure limits some runtime type distinctions. Shared references require synchronization. Preview task APIs may change; cooperative cancellation is not a hard execution deadline. [S1,S4,S5]",
+    "boundary": "A body failure plus two close failures has one primary and ordered suppressed errors, not three interchangeable exceptions [S3]. An unresponsive subtask can prevent prompt scope closure [S5]. [S3,S5]",
+    "alternatives": "Compare ANVL explicit Result/completion records, Rust-like scoped ownership and Kotlin-style structured libraries. Compare generic dictionary dispatch against specialization using equal contracts.",
+    "anvl_action": "B4 evaluates generic/interface representation; B5/B6 preserve cancellation and primary/secondary failure distinctions; B7/B10 retain explicit foreign/runtime boundaries. Existing F owners absorb lessons without a parallel Java-inspired feature queue.",
+    "experiment": "Unrun expansion: raw/generic misuse and runtime plugin evolution alongside a blocked child and multi-close failures. Literal accepted-type, event and failure-order oracles precede throughput/artifact tests; erased-type confusion or leaked child invalidates claimed equivalence.",
+    "ai_native": "Hypothesis: explicit interfaces and standardized runtime/tool diagnostics aid agent changes. Test module evolution and cleanup repair, not generated lines; no current F34 comparative advantage claimed. [S2,S6]",
+    "open_questions": "Pin collector, package repository/plugin authority and deployment target for consumer qualification. Arena safety and Akka supervision now have direct sources; neither is a universal memory/recovery guarantee."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

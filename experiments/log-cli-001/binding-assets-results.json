@@ -1,0 +1,154 @@
+{
+  "task": "LOG-004",
+  "status": "binding_assets_scoped_two_host_pass",
+  "date": "2026-10-01",
+  "authority": "Accepted Decision0046's versioned asset preparation; Decision0047 nominal payload representation. No external declaration implementation, syntax change, host grant, stable ABI or budget change.",
+  "capability_ids": [
+    "F18",
+    "F30",
+    "F33"
+  ],
+  "summary": "Four source result/error types and a declarative three-operation catalog prepared. Six asset tests pass on Windows and Ubuntu at logical W32/W64; two shape faults detected per host. Static catalog check detects missing io and wrong channel type. Three envelopes with341 entries each reconciled. Compiler does not yet consume the function catalog.",
+  "assets": [
+    {
+      "path": "examples/log-analysis/log-stream-0.1/types.anvl",
+      "sha256": "8920f3a706be6911c87c82aa374673e85622a8b7a6c0ddbbc2473d5f24874cda"
+    },
+    {
+      "path": "examples/log-analysis/log-stream-0.1/bindings.json",
+      "sha256": "d1edcd05344328daa10afd5c61b8daf666725d222db2bf0c31982bead51b56b3"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+      "sha256": "1c95953ebcad52de5c644aeb5d469f87868b6012e0219f42d4641e8cca4a57e4"
+    },
+    {
+      "path": "experiments/log-cli-001/check-binding-assets.ps1",
+      "sha256": "b8eb23a1eae422d9d4b3b3cfede37fe49102fc642830ff6536151aaacae3f952"
+    }
+  ],
+  "test_map": {
+    "layer": "Existing source parser/resolver/type checker/semantic materializer and nominal value admission. Real cross-package type alias, not external-function source execution.",
+    "contracts": [
+      "Exact public names, enum variant order, parameter field widths and4096 array shape; all4 result/error types Copy on both logical widths.",
+      "16 valid result/error forms and11 malformed representations per width; actual admission must reject with TypeMismatch, not unrelated parse failure.",
+      "Four well-typed but protocol-invalid result values per width demonstrate that byte counts, zero tails and grants need separate live-dispatch checks.",
+      "Changed array capacity leaves resolver names/IDs equal but changes the complete nominal subject; resolver identity is not content authentication.",
+      "Wrong4095 capacity and swapped error ordering reach unchanged literal shape assertions; restored original succeeds after each. These are asset mutations, not production-compiler mutant coverage.",
+      "PowerShell static catalog check compares all3 operations against a literal contract and detects missing io and wrong channel width. This deliberately freezes property ordering too; it is not a general JSON schema or an untrusted loader."
+    ]
+  },
+  "chronology": [
+    "Validation-first static asset preparation; no changed production behavior or manufactured TDD semantic red.",
+    "Initial Windows run:4pass/2fail because the test helper packed unary variant payloads in a tuple. Accepted Decision0047 requires a direct single payload. Preserved first test source/binary and failed logs.",
+    "Corrected only the helper's unary packing; the literal expected types and results were unchanged. Corrected Windows and Ubuntu each pass all6 tests, including two intended shape-assertion controls.",
+    "Reconciled every339 source/tool input, binary and runner for all3 receipts against current files or the exact first/corrected test archives. Final tests/source unchanged after their passing receipts; adding the separate metadata script is not a compiler test dependency.",
+    "Scoped Clippy with -D warnings and workspace fmt --check pass both hosts; Rust1.96.0 ac68faa20, x86-64 Windows/Ubuntu. Metadata checker passes on Windows PowerShell7. No ignored tests."
+  ],
+  "metadata_validation": {
+    "command": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "experiments/log-cli-001/check-binding-assets.ps1"
+    ],
+    "exit_code": 0,
+    "observations": [
+      "detected catalog fault: missing-io",
+      "detected catalog fault: wrong-channel-type",
+      "binding catalog matches all three frozen operations; no live binding claimed"
+    ],
+    "limit": "Static consistency only; observed output recorded here, not a native-runner envelope. Script hash is separately bound above."
+  },
+  "research_reuse": "Reuse accepted Decisions0046/0047, existing module/alias/checker/materializer/admission APIs and prior host-boundary research. No new dependency, package loader, external-function grammar, dummy bodies or global prelude entries. No new external research question arose.",
+  "review": "Root integrator plus cli_profile_handoff bounded read-only review found no blocker to asset preparation. Agent confirmed literal shapes,16 valid/11 malformed/4 protocol-invalid forms and hash correspondence. No external-person review or certification.",
+  "remaining": [
+    "Owner-approved LOG004 path-scope extension to anvl-resolve, anvl-type and anvl-semantic for trusted external declarations remains pending. Decision0046 approved the logical API; task scope currently lacks those compiler layers.",
+    "On approval, feed the exact profile catalog into the existing compiler pipeline, retain pure routes, select pkg:cli/main explicitly, and prove a small aliased flush source witness with supplied responses before live effects. Verify missing io, wrong grants/identities, source impersonation and complete nominal content.",
+    "Source constructor/match lowering, authenticated live dispatch, bounded observation retention and contained handles remain unfinished. Asset hashes here are evidence, not yet production trust pins.",
+    "Startup Copy-array syntax proposal remains separately unapproved. Source-owned buffering/framing/line counts, error mapping, partial-write suffixes and successful flush must still be integrated.",
+    "LOG003/004 remain in_progress; LOG005 planned. Real-file/stdin CLI, full workloads, physical cost/resource tuning, blocked-I/O reaping, reproducibility and broad A1/P03/current-tree qualification remain open. Do not rerun unchanged blocked aggregate."
+  ],
+  "limits": [
+    "No new programmer-visible capability, support-label promotion, stable schema/ABI, portable/native backend, self-hosting, commit/push or release.",
+    "No runtime/allocation/RSS/throughput benchmark: this batch changes assets/tests only, with no installed runtime consumer. Test timings are not application performance evidence; real consumer measurements remain LOG005.",
+    "Raw transport's separate historical scoped qualification is retained in stream-transport-results.json; this batch neither reruns nor widens it. Evidence logs and exact source snapshots live in the repository; disposable binary archives remain under target."
+  ],
+  "rows": [
+    {
+      "label": "binding-assets-first-windows",
+      "classification": "test_fixture_error_not_semantic_red",
+      "passed": 4,
+      "failed": 2,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-first-windows.envelope.json",
+      "envelope_sha256": "394ac25018333597f3dc657b9e4614c662e2f72756f0c1aa0f0c92d17214d425",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-first-windows.inputs.json",
+      "inputs_sha256": "d9fccf1e792bf1ebdec2d99e15b15b9166f7b621135e056211b773fd9d3a8ceb",
+      "input_keys": 341,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-first-windows.stdout.log",
+      "stdout_sha256": "54d8e690f82bfa00511886e6cbcb9270fce2c5d401b63630b0d062662adb49b8",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-first-windows.stderr.log",
+      "stderr_sha256": "49e01671daa742bf4d0d5e126f5f46320f4a2f86b675b2015c50d1fd71986d39",
+      "binary_archive": "target/log-cli-001/binding-assets-first/windows.exe",
+      "binary_sha256": "3bb6f161e3d655e05be9aa80775fb1abeb1861f5c2d7bec25279dce3fa9c0822",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "test_source_archive": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-first-tests.rs",
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_bindings-edf48ae5fe7d8893.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101
+    },
+    {
+      "label": "binding-assets-corrected-windows",
+      "classification": "scoped_pass",
+      "passed": 6,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-corrected-windows.envelope.json",
+      "envelope_sha256": "1acdbf8fac6d354a24d083de189d26830e995f21b1801006c73889db5d9e6e39",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-corrected-windows.inputs.json",
+      "inputs_sha256": "75ffd7f0502804709773d6df8e076f8338426cc91e95f6ff7fab11a827f2c64c",
+      "input_keys": 341,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-corrected-windows.stdout.log",
+      "stdout_sha256": "58e40c272730a98cb63b2444a3c47fcf09c9382b348f16172e6bc17a280ebe1e",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-corrected-windows.stderr.log",
+      "stderr_sha256": "904d507fcdc606c312d4a5520e0c31cbd2f3f2d69a5b3f18e7f57798a0bbd893",
+      "binary_archive": "target/log-cli-001/binding-assets-corrected/windows.exe",
+      "binary_sha256": "848cfe9f2ee85bd976f06e2de9366c8ed90e9ba249813527183fecceed9fca25",
+      "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+      "test_source_archive": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-corrected-tests.rs",
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_bindings-edf48ae5fe7d8893.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "binding-assets-qualified-ubuntu",
+      "classification": "scoped_pass",
+      "passed": 6,
+      "failed": 0,
+      "envelope": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-qualified-ubuntu.envelope.json",
+      "envelope_sha256": "e5486e3a763641ed2a66ae9fcf8503e5d95abbfe81f5bd51b7c4bae5fd2fcdd9",
+      "inputs": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-qualified-ubuntu.inputs.json",
+      "inputs_sha256": "c14d27706a1e610b6052e0ac488c0c9652d336267c26b24b751a644c2a70408f",
+      "input_keys": 341,
+      "stdout": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-qualified-ubuntu.stdout.log",
+      "stdout_sha256": "029607d2df11f2e57c417fe9843c3653c534f72a7e0f41850c3494a3dc1623dc",
+      "stderr": "experiments/log-cli-001/compilation-limits-evidence/binding-assets-qualified-ubuntu.stderr.log",
+      "stderr_sha256": "190f0e61c950a4458fc642beadf425995f803f5f25d036a29542b4d578541061",
+      "binary_archive": "target/log-cli-001/binding-assets-qualified/ubuntu",
+      "binary_sha256": "7b89fa85feb556a703970d87954217c8830d013ed2fec297105c3ec6a3e3fd77",
+      "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+      "test_source_archive": "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_bindings-5a88ff0b29c6cb5a",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

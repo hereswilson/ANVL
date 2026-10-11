@@ -1,0 +1,13 @@
+
+running 1 test
+test equivalent_telemetry_sources_preserve_full_observations ... DELIVERY_SOURCE name=baseline bytes=479 target=W32 cases=1372 full_observations_equal=true
+DELIVERY_SOURCE name=baseline bytes=479 target=W64 cases=1372 full_observations_equal=true
+DELIVERY_SOURCE name=compact bytes=348 target=W32 cases=1372 full_observations_equal=true
+DELIVERY_SOURCE name=compact bytes=348 target=W64 cases=1372 full_observations_equal=true
+DELIVERY_SOURCE name=inline bytes=385 target=W32 cases=1372 full_observations_equal=true
+DELIVERY_SOURCE name=inline bytes=385 target=W64 cases=1372 full_observations_equal=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+

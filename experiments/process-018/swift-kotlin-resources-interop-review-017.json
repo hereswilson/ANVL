@@ -1,0 +1,571 @@
+{
+  "id": "swift-kotlin-resources-interop-review-017",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "017",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 22:41:00 UTC",
+  "ended_at_utc": "2026-10-03 22:52:01 UTC",
+  "elapsed_seconds": 661,
+  "time_basis": "Observed inclusive source research, drafting, owner edits and final read-only admission. Receipt/handoff is separately clocked; no runtime speed or productivity inference.",
+  "scope": {
+    "languages": [
+      "swift",
+      "kotlin"
+    ],
+    "families": [
+      "F19",
+      "F20",
+      "F21",
+      "F22"
+    ],
+    "exact_question_ids": [
+      "F19.affine_ownership",
+      "F19.alias_control",
+      "F19.copy_semantics",
+      "F19.exclusive_borrow",
+      "F19.inout",
+      "F19.lifetimes",
+      "F19.moves",
+      "F19.regions",
+      "F19.shared_borrow",
+      "F20.async_cleanup",
+      "F20.cancellation_cleanup",
+      "F20.defer",
+      "F20.destructors",
+      "F20.failure_cleanup",
+      "F20.finally",
+      "F20.resource_scope",
+      "F21.cycle_collection",
+      "F21.finalizers",
+      "F21.gc_controls",
+      "F21.pinning",
+      "F21.reference_counting",
+      "F21.tracing_gc",
+      "F21.weak_references",
+      "F22.atomics",
+      "F22.explicit_layout",
+      "F22.ffi",
+      "F22.ffi_callbacks",
+      "F22.freestanding",
+      "F22.inline_assembly",
+      "F22.raw_pointers",
+      "F22.unsafe_boundary",
+      "F22.volatile"
+    ],
+    "questions_per_language": 32,
+    "total_question_language_pairs": 64,
+    "scope_confirmation": "Both original owner byte hashes matched immutable baseline before editing. Exact F19-F22 IDs/counts confirmed; earlier accepted Swift/Kotlin packets end at F18, so no fresh-review overlap.",
+    "partitions": {
+      "new_classifications": 39,
+      "new_investigated_unknowns": 9,
+      "inherited_classifications_revalidated": 16,
+      "prior_unknown_resolutions": 0,
+      "inherited_label_corrections": 0
+    },
+    "per_language": {
+      "swift": {
+        "questions": 32,
+        "partition": {
+          "new_classified_ids": [
+            "F19.affine_ownership",
+            "F19.moves",
+            "F19.shared_borrow",
+            "F19.lifetimes",
+            "F19.regions",
+            "F19.copy_semantics",
+            "F20.destructors",
+            "F20.finally",
+            "F20.resource_scope",
+            "F20.failure_cleanup",
+            "F20.async_cleanup",
+            "F20.cancellation_cleanup",
+            "F21.tracing_gc",
+            "F21.pinning",
+            "F22.raw_pointers",
+            "F22.explicit_layout",
+            "F22.ffi_callbacks",
+            "F22.atomics",
+            "F22.freestanding",
+            "F22.unsafe_boundary"
+          ],
+          "new_unknown_ids": [
+            "F21.finalizers",
+            "F21.gc_controls",
+            "F22.inline_assembly",
+            "F22.volatile"
+          ],
+          "inherited_classified_ids": [
+            "F19.exclusive_borrow",
+            "F19.inout",
+            "F19.alias_control",
+            "F20.defer",
+            "F21.reference_counting",
+            "F21.cycle_collection",
+            "F21.weak_references",
+            "F22.ffi"
+          ],
+          "unknown_resolution_ids": [],
+          "inherited_label_corrections": []
+        },
+        "distinct_cited_ids": [
+          "D103",
+          "D104",
+          "D105",
+          "D106",
+          "D107",
+          "D108",
+          "D109",
+          "D110",
+          "D111",
+          "D112",
+          "D113",
+          "D114",
+          "D115",
+          "D116",
+          "D117",
+          "D118",
+          "D119",
+          "D120",
+          "D121",
+          "D19",
+          "D5",
+          "D7",
+          "D98",
+          "S13",
+          "S15",
+          "S4",
+          "S9"
+        ],
+        "distinct_cited_urls": 27,
+        "reused_ids": [
+          "D19",
+          "D5",
+          "D7",
+          "D98",
+          "S13",
+          "S15",
+          "S4",
+          "S9"
+        ],
+        "appended_ids": [
+          "D103",
+          "D104",
+          "D105",
+          "D106",
+          "D107",
+          "D108",
+          "D109",
+          "D110",
+          "D111",
+          "D112",
+          "D113",
+          "D114",
+          "D115",
+          "D116",
+          "D117",
+          "D118",
+          "D119",
+          "D120",
+          "D121"
+        ]
+      },
+      "kotlin": {
+        "questions": 32,
+        "partition": {
+          "new_classified_ids": [
+            "F19.shared_borrow",
+            "F19.exclusive_borrow",
+            "F19.lifetimes",
+            "F19.regions",
+            "F19.copy_semantics",
+            "F19.inout",
+            "F19.alias_control",
+            "F20.destructors",
+            "F20.defer",
+            "F20.finally",
+            "F20.failure_cleanup",
+            "F20.async_cleanup",
+            "F20.cancellation_cleanup",
+            "F21.reference_counting",
+            "F21.weak_references",
+            "F21.finalizers",
+            "F22.explicit_layout",
+            "F22.atomics",
+            "F22.unsafe_boundary"
+          ],
+          "new_unknown_ids": [
+            "F19.affine_ownership",
+            "F19.moves",
+            "F22.inline_assembly",
+            "F22.volatile",
+            "F22.freestanding"
+          ],
+          "inherited_classified_ids": [
+            "F20.resource_scope",
+            "F21.tracing_gc",
+            "F21.cycle_collection",
+            "F21.gc_controls",
+            "F21.pinning",
+            "F22.raw_pointers",
+            "F22.ffi",
+            "F22.ffi_callbacks"
+          ],
+          "unknown_resolution_ids": [],
+          "inherited_label_corrections": []
+        },
+        "distinct_cited_ids": [
+          "D118",
+          "D119",
+          "D120",
+          "D121",
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D15",
+          "D2",
+          "D6",
+          "S14",
+          "S6",
+          "S7",
+          "S9"
+        ],
+        "distinct_cited_urls": 19,
+        "reused_ids": [
+          "D15",
+          "D2",
+          "D6",
+          "S14",
+          "S6",
+          "S7",
+          "S9"
+        ],
+        "appended_ids": [
+          "D118",
+          "D119",
+          "D120",
+          "D121",
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129"
+        ]
+      }
+    }
+  },
+  "versions_and_layers": {
+    "swift": "Rolling book-main; implemented evolution markers Swift5.6 temporary allocation,5.9 noncopyable/consume/ownership,6.0 atomics,6.2 nonescape/span/strict-safety/safe-interop,6.4 async defer and cancellation shields. Compiler-main pointer/Unmanaged implementations are rolling, not a pinned release. Embedded Swift is experimental; MMIO is a separate Apple package; a September2026 pitch remains unimplemented evidence.",
+    "kotlin": "Current official guide and API selector2.4, expression spec1.9-rfc+0.1. Common AutoCloseable facilities since2.0; Native cleaner since1.9, weak reference since1.3, ExperimentalAtomicApi since2.1, Volatile since1.9. kotlinx.coroutines1.11.0 is first-party external. JDK21 read/write locks are JVM platform libraries. Native GC/C ABI/ARC/pinning do not imply cross-backend parity."
+  },
+  "source_accounting": {
+    "distinct_cited_primary_urls": 46,
+    "reused_source_ids_freshly_inspected": 15,
+    "appended_source_definitions": 31,
+    "swift": {
+      "cited_urls": 27,
+      "reused": 8,
+      "appended": 19
+    },
+    "kotlin": {
+      "cited_urls": 19,
+      "reused": 7,
+      "appended": 12
+    },
+    "method": "Selected consequential sections, not full documents or all cited package source trees. Reused definitions were not edited. Additional failed/routing reads do not earn positive evidence or increase the cited-URL count. No PDF or executable evaluation was needed."
+  },
+  "evidence_groups": [
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.alias_control",
+        "F19.copy_semantics",
+        "F19.inout",
+        "F19.lifetimes",
+        "F19.regions"
+      ],
+      "inspected": "Swift SE-0390/0366/0377/0446/0456/0322; MemorySafety, copy-in/copy-out and copy semantics. Kotlin function/data-copy/read-only collection examples, Native lifetime mechanisms, Mutex and actual JDK RWDictionary finally-unlock construction.",
+      "challenge": "At-most-once value consumption is not exactly-once external action; readonly views do not eliminate writable aliases. Cooperative locks answer dynamic exclusion but do not implement a static borrow checker. Temporary Swift storage is only a bounded buffer-region discipline, not a general arena."
+    },
+    {
+      "ids": [
+        "F20.destructors",
+        "F20.defer",
+        "F20.finally",
+        "F20.resource_scope",
+        "F20.failure_cleanup",
+        "F20.async_cleanup",
+        "F20.cancellation_cleanup"
+      ],
+      "inspected": "Swift file/defer-close construction, noncopyable discard-self failure example, class deinit, SE-0493 and SE-0504 runtime limits, cancellation handler concurrency. Kotlin AutoCloseable(action).use and suppressed close errors, finally and NonCancellable cleanup.",
+      "challenge": "Failure cleanup is not rollback. Swift defer cannot throw out; Kotlin use preserves the body error with suppressed close error, unlike unspecified cleaner failure. Swift6.4 implemented async-defer evidence takes precedence over older book restrictions, but runtime shielding is not back-deployable. Hung cleanup, process abort, forgotten registration and foreign retained ownership remain outside normal guarantees."
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.reference_counting",
+        "F21.cycle_collection",
+        "F21.weak_references",
+        "F21.finalizers",
+        "F21.gc_controls",
+        "F21.pinning"
+      ],
+      "inspected": "ARC weak/strong cycles, manual Unmanaged ownership and scoped implicit pointers; Native memory manager, ObjC ARC bridge, weak reference and cleaner APIs.",
+      "challenge": "Pure Kotlin cycles and mixed ARC cycles differ. Keeping an object alive does not pin its address. Scoped pointer validity can entail copying. Native GC controls do not promise bounded pauses; finalization cannot replace required timely resource release."
+    },
+    {
+      "ids": [
+        "F22.raw_pointers",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.inline_assembly",
+        "F22.atomics",
+        "F22.volatile",
+        "F22.freestanding",
+        "F22.unsafe_boundary"
+      ],
+      "inspected": "Swift unsafe-pointer implementation, explicit raw-buffer alignment, attributes/convention(c), manual retained context, experimental safe imports, atomics and strict-memory-safety. Kotlin CStructVar offsets, C interop/StableRef, ExperimentalForeignApi, AtomicInt, Volatile and target tiers.",
+      "challenge": "A foreign annotation is a trust assertion, not proof of foreign code. Explicit raw alignment does not fix arbitrary record packing. Callback registration requires an independent release/unregister lifetime. Volatile thread visibility is not device I/O, and an out-of-line shim is not inline assembly. Experimental reduced-runtime support does not qualify every target/library."
+    }
+  ],
+  "unknown_investigations": [
+    {
+      "language": "swift",
+      "ids": [
+        "F21.finalizers",
+        "F21.gc_controls"
+      ],
+      "attempts": [
+        "ARC/deinitialization semantics",
+        "Unmanaged ownership implementation"
+      ],
+      "gap": "No current nondeterministic finalization/resurrection contract or supported collector budget/pause-control interface qualified.",
+      "consequence": "B6/B7 cannot rely on prompt finalization or bounded pause time.",
+      "next_useful_check": "Pin the consumer runtime and inspect its finalization/allocator interface plus a failure/retention model; keep explicit release and bounded allocation baseline."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F22.inline_assembly"
+      ],
+      "attempts": [
+        "Official Embedded Swift overview",
+        "Primary module-map route and historical inline-assembly discussion"
+      ],
+      "gap": "No current Swift operand/clobber syntax contract inspected.",
+      "consequence": "Native/FORGE cannot assume an inline instruction escape hatch.",
+      "next_useful_check": "For a required instruction, inspect a pinned compiler test or supported intrinsic; compare an explicit C/assembly shim, without treating an old proposal as adopted."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F22.volatile"
+      ],
+      "attempts": [
+        "Apple swift-mmio README construction and GitHub source tree",
+        "Several raw volatile-header paths failed; package docs returned a shell",
+        "September2026 author pitch explicitly awaiting review"
+      ],
+      "gap": "Concrete register API identified, but current pinned volatile-access/barrier contract remains unqualified.",
+      "consequence": "No MMIO safety or ordering inference from package name or thread atomics.",
+      "next_useful_check": "Use a hardware consumer to pin a package commit and actual volatile implementation plus architecture/device barriers. Stop broad searching until that target exists."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves"
+      ],
+      "attempts": [
+        "Core function/reference rules",
+        "Native managed memory and foreign handle opt-in/disposal"
+      ],
+      "gap": "No inspected current static consumption/invalidation construction; manual disposal does not satisfy static ownership.",
+      "consequence": "B4/B6 must preserve explicit state/ownership checks.",
+      "next_useful_check": "A concrete provider/compiler witness must accept one use and reject duplicate/use-after-transfer; mere generic expressibility is not enough."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F22.inline_assembly",
+        "F22.freestanding"
+      ],
+      "attempts": [
+        "Native C-interop mechanisms and primary targeted inline-assembly search",
+        "Official supported target tiers and gc=noop runtime controls"
+      ],
+      "gap": "No inline compiler-constraint or freestanding startup/runtime-closure witness established.",
+      "consequence": "B9/native cannot infer runtime-free execution or a native asm escape hatch.",
+      "next_useful_check": "Pin an actual instruction or bare-metal consumer and inspect compiler/intrinsic/port startup, allocator and required runtime symbols; C shim remains an alternative."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F22.volatile"
+      ],
+      "attempts": [
+        "Volatile JVM/Native visibility contract",
+        "Native C interop and raw-pointer route"
+      ],
+      "gap": "No qualified observable device-access construction or barrier contract.",
+      "consequence": "Do not use happens-before field semantics as proof of MMIO behavior.",
+      "next_useful_check": "Inspect a target-specific C volatile wrapper and device barrier requirements against an independent register-access trace."
+    }
+  ],
+  "route_limits": [
+    "Fixed Swift pointer/Unmanaged release paths were unavailable; inspected compiler-main implementation is explicitly rolling.",
+    "Swift ABI design has historical assumptions. Only explicit raw allocation alignment is positively classified; no arbitrary Swift C-record packing claim.",
+    "Guessed Embedded Swift raw documentation paths failed; official indexed overview was inspected and its experimental status retained.",
+    "Swift MMIO raw header and dynamic directory/documentation routes did not expose checked implementation content; no absence claim or inferred volatile guarantee.",
+    "Initial apply_patch verification failed before mutation because source insertion followed later claim hunks; reordered patch applied. Later local patch formatting failed before mutation until its trailing-comma context was corrected. Baseline and old source objects were never repaired or refreshed.",
+    "Read-only matrix summary is owner/schema admission only; concurrent independent owners can change aggregate live counts. No campaign total is asserted from that output."
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "B4/B6 ownership and LOG acquire-transfer-release",
+      "baseline": "Explicit owner/state record with checked release and ordinary tagged failure; one serialized control path.",
+      "alternative": "Swift noncopyable/borrowed views versus Kotlin cooperative lock/use protocol; preserve manual foreign lifetime adapter.",
+      "oracle": "Independent state table and release log: each successful acquisition has exactly one permitted release after final use; rejected aliases cannot mutate protected state.",
+      "faults": [
+        "Duplicate consume or release",
+        "Writable alias bypasses lock",
+        "Throw after acquire before registration",
+        "Cancel before delivery",
+        "Retain foreign callback after unregister"
+      ],
+      "metrics": "Future accepted/rejected illegal clients, live handles, cleanup completion, lock waits and wrapper burden; none measured.",
+      "falsifier": "A successful double consume, a release before last use, a leaked acquired resource or bypass mutation invalidates the claimed ownership gain."
+    },
+    {
+      "consumer": "B6/B7 cancellation, memory and resource budgets",
+      "baseline": "Explicit try/finally or defer with bounded allocation and a cancellation-aware state machine; foreign cycles broken deliberately.",
+      "alternative": "Swift6.4 async defer plus shield or Kotlin NonCancellable cleanup; GC/ARC remains separate from resource commitment.",
+      "oracle": "Independent event trace for acquire/use/cancel/release and reachability graph, including a deliberately mixed strong cycle.",
+      "faults": [
+        "Repeated cancellation",
+        "Cleanup throws while body already failed",
+        "Blocking cleanup",
+        "Dropped closure registration",
+        "Pure versus mixed strong cycle",
+        "Process abort as an excluded negative control"
+      ],
+      "metrics": "Future retained bytes/handles, release multiplicity, peak memory and cancellation-to-completion latency, with timeout outcomes explicit.",
+      "falsifier": "No completion after a bounded cooperative release, incorrect error precedence or a cycle assumed reclaimed but retained defeats the claim; process-kill cleanup is never presumed."
+    },
+    {
+      "consumer": "B9/native/FORGE foreign adapter",
+      "baseline": "Pinned target C shim with explicit layout manifest, synchronous buffer lease and unregister-before-free protocol.",
+      "alternative": "Swift scoped aligned storage/safe-import wrappers versus Kotlin CStructVar/usePinned/StableRef; supported atomics separate from MMIO.",
+      "oracle": "Independent C ABI manifest (size/alignment/offsets), callback ownership ledger and architecture/device access model.",
+      "faults": [
+        "Misaligned buffer",
+        "Escaped pointer",
+        "Incorrect lifetime annotation",
+        "Late callback",
+        "Wrong target width",
+        "Atomic ordering mismatch",
+        "Device access optimized away"
+      ],
+      "metrics": "Future ABI mismatches, invalid accesses, wrapper/copy counts and memory/latency cost; no benchmark or compiler run here.",
+      "falsifier": "A layout mismatch, valid callback after release, dangling leased address or missing device transaction defeats the interop claim even if source types and opt-in annotations pass."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-017.json",
+      "sha256": "373564e65a4014bbfd479b691dd007d829cac7c5191e4b1ddd50cc14867b95f3"
+    },
+    "canonicalization": "UTF-8 compact sorted-key JSON; expanded cells retain all non-ids fields, including remaining. Arrays retain order.",
+    "owners": {
+      "swift": {
+        "outside_match": true,
+        "metadata_match": true,
+        "sha256": "d0288fd836f9f59a3252bf0145347d1ed890d45b1f5b7d4fefa00e9a07a2bbc2",
+        "old_sources": 102,
+        "outside_count": 204,
+        "ids_match": true,
+        "sources_sha256": "580660233aa133a61db18faf98c726e835e811419bf187f779e865e9ded4b2c9",
+        "outside_sha256": "afd922e83326596ff6181898d526e79ac851edc2e02c08060b4669ab008ed457",
+        "bad_refs": [],
+        "count": 32,
+        "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+        "sources_match": true,
+        "source_order_match": true
+      },
+      "kotlin": {
+        "outside_match": true,
+        "metadata_match": true,
+        "sha256": "7b7c47b29bf14870b5c20cde7ddfaf65ed2edabfc561ae423c4767777bfcba6d",
+        "old_sources": 117,
+        "outside_count": 200,
+        "ids_match": true,
+        "sources_sha256": "3e6660ea4bdcc445115a77bc783eaae0594edd6fe904b954054f674a020c9209",
+        "outside_sha256": "abc492fb226808c713e8faf9dde1bb27b5e1485a15ff56f43c1d36e1fae2a1db",
+        "bad_refs": [],
+        "count": 32,
+        "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+        "sources_match": true,
+        "source_order_match": true
+      }
+    }
+  },
+  "verification": {
+    "json_parse": "pass",
+    "exact_ids": "32 each, all refs resolve, no duplicate claim IDs",
+    "baseline_preservation": "404 outside expanded cells,219 original source objects/order and captured metadata match immutable017.",
+    "structural_summary": {
+      "command": "bundled Python -B tools/language_matrix.py --summary",
+      "exit_code": 0,
+      "scope": "Read-only schema admission, not source peer acceptance or full frozen cascade"
+    },
+    "whitespace": "scoped git diff --check passed before final receipt write; final readback repeated at handoff",
+    "not_executed": [
+      "runtime",
+      "compiler",
+      "tests",
+      "benchmarks",
+      "installation",
+      "generator writes",
+      "authority/adoption changes"
+    ]
+  },
+  "file_hashes": {
+    "research/language-matrix/details/swift.json": "d0288fd836f9f59a3252bf0145347d1ed890d45b1f5b7d4fefa00e9a07a2bbc2",
+    "research/language-matrix/details/kotlin.json": "7b7c47b29bf14870b5c20cde7ddfaf65ed2edabfc561ae423c4767777bfcba6d"
+  },
+  "finalization": {
+    "status": "frozen_for_independent_review",
+    "started_at_utc": "2026-10-03 22:52:01 UTC",
+    "ended_at_utc": "2026-10-03 22:52:55 UTC",
+    "elapsed_seconds": 54,
+    "limits": "Receipt drafting interval; final write, hash readback and dispatch occur afterward and are reported externally. Author proposal only; receipt SHA is external to avoid self-reference."
+  },
+  "peer_repairs": [
+    {
+      "finding": "Unqualified cancellation observations overstated Swift cancellation shields.",
+      "started_at_utc": "2026-10-03 22:55:40 UTC",
+      "ended_at_utc": "2026-10-03 22:55:58 UTC",
+      "elapsed_seconds": 18,
+      "time_scope": "Primary section reinspection, one owner-note correction and preservation replay. Receipt rebinding/readback/handoff afterward measured separately.",
+      "source": "Existing D108 SE-0504 Task handles and Debugging sections: contextual static checks respect shields; Task/UnsafeCurrentTask instance isCancelled exposes actual cancellation. No new source definition.",
+      "delta": "Only Swift F20.cancellation_cleanup note changed. Label, source IDs, all source objects/order, other claims, Kotlin and counts unchanged; baseline404outside/219oldsources/metadata replay passes.",
+      "before_owner_sha256": "7f688f63b2bd680fa170c507eb149a3b56cf6cdfade3defb8d328a4fd6abcb80",
+      "after_owner_sha256": "d0288fd836f9f59a3252bf0145347d1ed890d45b1f5b7d4fefa00e9a07a2bbc2",
+      "before_receipt_sha256": "8bb2e6b54e7489b341625ddc46851fa6abe835aac9eb07ddd7beae5a106142ab",
+      "status": "author_repaired_pending_independent_readback"
+    }
+  ]
+}

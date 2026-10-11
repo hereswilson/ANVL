@@ -1,0 +1,955 @@
+{
+  "$id": "https://anvl.dev/schemas/anvl-executable-semantic-graph/0.4.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "definitions": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ensures": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "parameters": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "binder": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "binder_ordinal": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "owner": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "algorithm": {
+                          "const": "sha256"
+                        },
+                        "digest": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        },
+                        "domain": {
+                          "enum": [
+                            "node-v1",
+                            "definition-v1",
+                            "recursive-component-v1",
+                            "definition-v2",
+                            "recursive-component-v2",
+                            "core0-source-interface-v1",
+                            "anvl-rule-set-v1",
+                            "anvl-semantic-configuration-v1",
+                            "agent-projection-v1"
+                          ]
+                        },
+                        "schema": {
+                          "const": "anvl-digest/1"
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "domain",
+                        "algorithm",
+                        "digest"
+                      ],
+                      "type": "object"
+                    },
+                    "scope_ordinal": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "owner",
+                    "scope_ordinal",
+                    "binder_ordinal"
+                  ],
+                  "type": "object"
+                },
+                "mode": {
+                  "enum": [
+                    "read",
+                    "inout",
+                    "take"
+                  ]
+                }
+              },
+              "required": [
+                "binder",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "requires": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "result_binder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "binder_ordinal": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "owner": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "algorithm": {
+                        "const": "sha256"
+                      },
+                      "digest": {
+                        "pattern": "^[0-9a-f]{64}$",
+                        "type": "string"
+                      },
+                      "domain": {
+                        "enum": [
+                          "node-v1",
+                          "definition-v1",
+                          "recursive-component-v1",
+                          "definition-v2",
+                          "recursive-component-v2",
+                          "core0-source-interface-v1",
+                          "anvl-rule-set-v1",
+                          "anvl-semantic-configuration-v1",
+                          "agent-projection-v1"
+                        ]
+                      },
+                      "schema": {
+                        "const": "anvl-digest/1"
+                      }
+                    },
+                    "required": [
+                      "schema",
+                      "domain",
+                      "algorithm",
+                      "digest"
+                    ],
+                    "type": "object"
+                  },
+                  "scope_ordinal": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "owner",
+                  "scope_ordinal",
+                  "binder_ordinal"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "subject": {
+            "additionalProperties": false,
+            "properties": {
+              "algorithm": {
+                "const": "sha256"
+              },
+              "digest": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "domain": {
+                "enum": [
+                  "node-v1",
+                  "definition-v1",
+                  "recursive-component-v1",
+                  "definition-v2",
+                  "recursive-component-v2",
+                  "core0-source-interface-v1",
+                  "anvl-rule-set-v1",
+                  "anvl-semantic-configuration-v1",
+                  "agent-projection-v1"
+                ]
+              },
+              "schema": {
+                "const": "anvl-digest/1"
+              }
+            },
+            "required": [
+              "schema",
+              "domain",
+              "algorithm",
+              "digest"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "subject",
+          "parameters",
+          "body",
+          "requires",
+          "ensures",
+          "result_binder"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "entry": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "nodes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "enum": [
+              "none",
+              "read",
+              "inout",
+              "take",
+              "initialize",
+              "assign",
+              "release"
+            ]
+          },
+          "canonical_type": {
+            "type": "array"
+          },
+          "effects": {
+            "items": {
+              "enum": [
+                "alloc",
+                "io",
+                "panic"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "operation": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "literal"
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "binder": {},
+                  "kind": {
+                    "const": "local_read"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "binder"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "binder": {},
+                  "kind": {
+                    "const": "local_write"
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "kind",
+                  "binder",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "block"
+                  },
+                  "statements": {},
+                  "tail": {}
+                },
+                "required": [
+                  "kind",
+                  "statements",
+                  "tail"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "affine": {},
+                  "binder": {},
+                  "body": {},
+                  "initializer": {},
+                  "kind": {
+                    "const": "let"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "binder",
+                  "initializer",
+                  "body",
+                  "affine"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "binary"
+                  },
+                  "left": {},
+                  "operator": {},
+                  "right": {}
+                },
+                "required": [
+                  "kind",
+                  "operator",
+                  "left",
+                  "right"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "unary"
+                  },
+                  "operand": {},
+                  "operator": {}
+                },
+                "required": [
+                  "kind",
+                  "operator",
+                  "operand"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "short_circuit"
+                  },
+                  "left": {},
+                  "operator": {},
+                  "right": {}
+                },
+                "required": [
+                  "kind",
+                  "operator",
+                  "left",
+                  "right"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "condition": {},
+                  "else": {},
+                  "kind": {
+                    "const": "if"
+                  },
+                  "then": {}
+                },
+                "required": [
+                  "kind",
+                  "condition",
+                  "then",
+                  "else"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "body": {},
+                  "kind": {
+                    "const": "loop"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "body"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "body": {},
+                  "condition": {},
+                  "kind": {
+                    "const": "while"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "condition",
+                  "body"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "break"
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "continue"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "arguments": {},
+                  "definition": {},
+                  "kind": {
+                    "const": "call"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "definition",
+                  "arguments"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "definition": {},
+                  "field_count": {},
+                  "fields_in_evaluation_order": {},
+                  "kind": {
+                    "const": "construct_record"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "definition",
+                  "field_count",
+                  "fields_in_evaluation_order"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "base": {},
+                  "field_ordinal": {},
+                  "kind": {
+                    "const": "project_field"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "base",
+                  "field_ordinal"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "definition": {},
+                  "kind": {
+                    "const": "construct_variant"
+                  },
+                  "payload": {},
+                  "variant_ordinal": {}
+                },
+                "required": [
+                  "kind",
+                  "definition",
+                  "variant_ordinal",
+                  "payload"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "arms": {},
+                  "kind": {
+                    "const": "match"
+                  },
+                  "scrutinee": {}
+                },
+                "required": [
+                  "kind",
+                  "scrutinee",
+                  "arms"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "elements": {},
+                  "kind": {
+                    "const": "tuple"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "elements"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "elements": {},
+                  "kind": {
+                    "const": "array"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "elements"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "base": {},
+                  "index": {},
+                  "kind": {
+                    "const": "index"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "base",
+                  "index"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "family": {},
+                  "kind": {
+                    "const": "propagate"
+                  },
+                  "operand": {}
+                },
+                "required": [
+                  "kind",
+                  "family",
+                  "operand"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "condition": {},
+                  "kind": {
+                    "const": "contract_check"
+                  },
+                  "ordinal": {},
+                  "phase": {},
+                  "proof_status": {}
+                },
+                "required": [
+                  "kind",
+                  "phase",
+                  "ordinal",
+                  "proof_status",
+                  "condition"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "condition": {},
+                  "kind": {
+                    "const": "assert"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "condition"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "arguments": {},
+                  "kind": {
+                    "const": "allocation"
+                  },
+                  "operation": {}
+                },
+                "required": [
+                  "kind",
+                  "operation",
+                  "arguments"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "copy"
+                  },
+                  "operand": {}
+                },
+                "required": [
+                  "kind",
+                  "operand"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "binder": {},
+                  "kind": {
+                    "const": "move"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "binder"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "binder": {},
+                  "kind": {
+                    "const": "drop"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "binder"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "binder": {},
+                  "kind": {
+                    "const": "replace_drop"
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "kind",
+                  "binder",
+                  "value"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "arguments": {},
+                  "capability": {},
+                  "kind": {
+                    "const": "host_call"
+                  },
+                  "operation": {}
+                },
+                "required": [
+                  "kind",
+                  "capability",
+                  "operation",
+                  "arguments"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "panic"
+                  },
+                  "payload": {}
+                },
+                "required": [
+                  "kind",
+                  "payload"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "panic_explicit"
+                  },
+                  "message": {}
+                },
+                "required": [
+                  "kind",
+                  "message"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "provenance": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ]
+          },
+          "subject": {
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
+              },
+              "structural_ordinal": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "owner",
+              "structural_ordinal"
+            ],
+            "type": "object"
+          },
+          "value_category": {
+            "enum": [
+              "value",
+              "place",
+              "never"
+            ]
+          }
+        },
+        "required": [
+          "subject",
+          "canonical_type",
+          "effects",
+          "value_category",
+          "access",
+          "provenance",
+          "operation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "runtime_nominals": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "alloc_error": {
+              "additionalProperties": false,
+              "properties": {
+                "algorithm": {
+                  "const": "sha256"
+                },
+                "digest": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "domain": {
+                  "enum": [
+                    "node-v1",
+                    "definition-v1",
+                    "recursive-component-v1",
+                    "definition-v2",
+                    "recursive-component-v2",
+                    "core0-source-interface-v1",
+                    "anvl-rule-set-v1",
+                    "anvl-semantic-configuration-v1",
+                    "agent-projection-v1"
+                  ]
+                },
+                "schema": {
+                  "const": "anvl-digest/1"
+                }
+              },
+              "required": [
+                "schema",
+                "domain",
+                "algorithm",
+                "digest"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "algorithm": {
+                  "const": "sha256"
+                },
+                "digest": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "domain": {
+                  "enum": [
+                    "node-v1",
+                    "definition-v1",
+                    "recursive-component-v1",
+                    "definition-v2",
+                    "recursive-component-v2",
+                    "core0-source-interface-v1",
+                    "anvl-rule-set-v1",
+                    "anvl-semantic-configuration-v1",
+                    "agent-projection-v1"
+                  ]
+                },
+                "schema": {
+                  "const": "anvl-digest/1"
+                }
+              },
+              "required": [
+                "schema",
+                "domain",
+                "algorithm",
+                "digest"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "result",
+            "alloc_error"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "schema": {
+      "const": "anvl-tsg-exec/0.2"
+    },
+    "target_pointer_width": {
+      "enum": [
+        32,
+        64
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "nodes",
+    "definitions",
+    "entry",
+    "runtime_nominals",
+    "target_pointer_width"
+  ],
+  "title": "anvl-executable-semantic-graph",
+  "type": "object"
+}

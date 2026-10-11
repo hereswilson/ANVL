@@ -1,0 +1,15 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 341,
+  "inputs_sha256": "3e3cf740ffbcf9961cc7d811d76f6c49bcbb19b007cebe2b38a6db2f09ff873b",
+  "stdout_sha256": "728789d6bfe08ebb36011e7c74a7d962c3077244aff1642036b3a49ac704a169",
+  "stderr_sha256": "489ffcc24389bbc6b8e6ca78ccec522b473d160ec19627ebf64db9bba452bf80",
+  "scope": "Final fixture-bound current M1F accounting/canonical replay. Actual separate streams normalized to UTF8/LF; no application/crash/clean-build campaign."
+}

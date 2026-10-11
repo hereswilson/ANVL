@@ -1,0 +1,43 @@
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.04s
+     Running tests\admission.rs (target\debug\deps\admission-cb361061c15b20e0.exe)
+
+running 4 tests
+test verified_legacy_link_does_not_acquire_checked_source_authority ... FAILED
+test source_pointer_width_must_match_the_selected_native_target ... ok
+test native_admission_cannot_reset_an_exhausted_caller_budget ... FAILED
+test checked_source_is_admitted_without_changing_entry_or_program ... FAILED
+
+failures:
+
+---- verified_legacy_link_does_not_acquire_checked_source_authority stdout ----
+
+thread 'verified_legacy_link_does_not_acquire_checked_source_authority' (890960) panicked at crates\anvl-native\tests\admission.rs:49:6:
+called `Result::unwrap()` on an `Err` value: Admission(ContextMismatch)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- native_admission_cannot_reset_an_exhausted_caller_budget stdout ----
+
+thread 'native_admission_cannot_reset_an_exhausted_caller_budget' (246188) panicked at crates\anvl-native\tests\admission.rs:62:5:
+assertion `left == right` failed
+  left: TargetPointerWidthMismatch
+ right: CheckedSsa(Admission(Limit(Nodes)))
+
+---- checked_source_is_admitted_without_changing_entry_or_program stdout ----
+
+thread 'checked_source_is_admitted_without_changing_entry_or_program' (241864) panicked at crates\anvl-native\tests\admission.rs:27:47:
+called `Result::unwrap()` on an `Err` value: TargetPointerWidthMismatch
+
+
+failures:
+    checked_source_is_admitted_without_changing_entry_or_program
+    native_admission_cannot_reset_an_exhausted_caller_budget
+    verified_legacy_link_does_not_acquire_checked_source_authority
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-native --test admission`

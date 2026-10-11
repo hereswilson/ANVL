@@ -1,0 +1,251 @@
+{
+  "id": "kaikai",
+  "name": "Kaikai",
+  "version_scope": "Official site and rolling repository read 2026-10-05; GitHub browser pages displayed release commit f7f69c01b01c00defdc4dac1410eda0531316603 (v0.130.0). The authoring study itself is dated April 26 and May 2, 2026; not a current-version rerun.",
+  "reviewed_on": "2026-10-05",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Kaikai project overview",
+      "url": "https://github.com/kaikailang-org/kaikai",
+      "inspected": "README design, self-host/bootstrap and native/C backend claims, toolchain and instability statement.",
+      "limits": "Author-reported landed state, not independently built or qualified. Some lower README sections retain older status; no full consistency audit."
+    },
+    {
+      "id": "S2",
+      "title": "Kaikai typed holes",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/main/docs/typed-holes.md",
+      "inspected": "Full document: expected types, reachable local context, optional full scope, bounded candidates, JSON schema, pattern holes and strict-holes behavior.",
+      "limits": "No compiler run. Local-first context is not a hard byte/token bound or proof of candidate intent. Build-default runtime panic differs from ANVL's build rejection."
+    },
+    {
+      "id": "S3",
+      "title": "Kaikai structured concurrency",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/main/docs/structured-concurrency.md",
+      "inspected": "Full document: nurseries, effect crossing, joining, cancellation, handle-brand checking limits, scheduler and copying, non-goals and non-typechecking sketches.",
+      "limits": "Author-described runtime/compiler behavior only. Opaque brand flows may warn; some race/timeout wrappers are documented as non-typechecking. No full isolation proof or scheduler/cancellation measurements."
+    },
+    {
+      "id": "S4",
+      "title": "Kaikai LLM authorship baseline and experiments",
+      "url": "https://github.com/kaikailang-org/kaikai/blob/main/docs/llm-authorship-baseline.md",
+      "inspected": "Full baseline and May 2 addendum: two small JSON-versus-text comparisons, instrumentation gaps and negative/null direction.",
+      "limits": "Historical author-reported, small/confounded comparisons; not independently reproduced or a general verdict against JSON. Git timestamps and lines/min are not reliable task productivity."
+    },
+    {
+      "id": "S5",
+      "title": "Kaikai official introduction",
+      "url": "https://kaikai-lang.org/",
+      "inspected": "Effects, Perceus/isolated-fiber positioning, units/regions/contracts and pipe-family overview.",
+      "limits": "Homepage claims only. No unit/refinement solver, region implementation or pipeline allocation audit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F02": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F03": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F04": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F05": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Units/kinds are advertised, but arithmetic equivalence and checking completeness were not reviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F07": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F09": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F10": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F11": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F12": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F15": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F18": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F19": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Nursery joining/cancellation cleanup described; panic is process-terminating and full resource guarantees unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Optimized reference counting and per-fiber isolation documented at overview level; cycles and actual retention unreviewed.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Effect rows and handlers documented, including spawn-boundary restrictions; no full effect-system proof or contract audit.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Scoped tasks, cooperative cancellation and joining described; wrapper and brand-flow limits are explicit.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "M:N scheduling and cross-thread copying described; not a demonstrated race-free or zero-copy implementation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Outside this focused screening; unknown is not absence or an investigated negative.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Integrated tool commands and typed-hole JSON documented; no toolchain run or overall quality qualification.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native LLVM and C bootstrap/comparison paths described; backend independence and portability unverified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Local-first context and bounded candidates plus small historical authoring comparisons. No demonstrated general AI advantage.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    }
+  },
+  "review": {
+    "design": "Combines effects, isolated tasks and optimized counting with human/agent tooling. These are shared prior-art mechanisms, not automatically unique inventions [S1,S5].",
+    "implementation": "Repository describes self-hosting with C bootstrap and LLVM/native plus C paths. A shared frontend can give both backends the same wrong answer; parity is not an independent semantic proof [S1].",
+    "strengths": "The hole protocol limits candidate depth and exposes additional context on demand. Concurrency documents concrete cross-scope and effect-boundary restrictions and limitations [S2,S3].",
+    "tradeoffs": "Counting can add churn/retention, isolation can copy payloads, cooperative cancellation depends on yield points, and effect composition adds checker/diagnostic cost. None is a cost-free substitute for ownership or tracing [S1,S3].",
+    "boundary": "Proposed checks: hole candidate fits the type but not the task; private name leaks; cancellation meets a non-yielding worker; a handle crosses a sibling nursery through an opaque helper. Distinguish warnings from rejected programs and stop requests from joined completion [S2,S3].",
+    "alternatives": "Reuse Koka/Perceus, actor and structured-concurrency evidence before new trials. Compare plain-text diagnostics and established ANVL context with a local-first expandable view; retain mandatory build rejection of unfinished holes [S2,S3,S4].",
+    "anvl_action": "research/languages/kaikai.md routes F20/F21/F24/F25/F26 to B5/B6, F32/F34 to B3/B8/P01 and bootstrap parity to B9/B10. No new semantics or LOG005 blocker [S1,S2,S3,S4].",
+    "experiment": "At an authorized consumer, compare equivalent correct-change tasks with independently graded tests, matched model/docs/budgets and recorded tool use; measure all tokens/time/repairs. For concurrency compare event/cleanup traces, copy/RC costs and latency tails, not just success counts [S2,S3,S4].",
+    "ai_native": "The two historical comparisons did not support a JSON-tooling productivity advantage on their tested slices. Runtime diagnostic tools and source inspection confounded outcomes. Preserve that contrary evidence; an untested slice remains untested [S4].",
+    "open_questions": "No compiler installed/run, no comprehensive memory/effect/stdlib audit and no current-version agent trial. Units/regions/refinements and pipe efficiency remain review candidates, not selected ANVL additions [S1,S3,S4,S5]."
+  },
+  "review_status": "partial_review",
+  "executed": false
+}

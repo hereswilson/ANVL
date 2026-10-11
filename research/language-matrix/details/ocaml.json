@@ -1,0 +1,518 @@
+{
+  "id": "ocaml",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "OCaml 5.4 language/standard library; opam and Dune remain separately scoped tools.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "OCaml Array",
+      "url": "https://ocaml.org/manual/5.4/api/Array.html",
+      "inspected": "Bounds, repetition aliasing, multidimensional construction, copying slices and iteration under mutation.",
+      "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    },
+    {
+      "id": "D2",
+      "title": "OCaml List",
+      "url": "https://ocaml.org/manual/5.4/api/List.html",
+      "inspected": "Nil/cons definition, iteration, optional indexing and tail-recursion caveats.",
+      "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    },
+    {
+      "id": "D3",
+      "title": "OCaml Dynarray",
+      "url": "https://ocaml.org/manual/5.4/api/Dynarray.html",
+      "inspected": "Resizable indexed arrays and mutation/invalidation contract.",
+      "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    }
+  ],
+  "claims": [
+    {"ids":["F02.for_each"],"support":"standard_library","note":"List.iter invokes a unit-returning callback in element order; this is library traversal rather than separate collection-FOR syntax.","sources":["D2"]},
+{"ids":["F07.continuations"],"support":"language","note":"Effect handlers capture one-shot continuations; repeated resumption is invalid.","sources":["S5"]},
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "LET binds values; LET REC supports restricted recursive definitions and lexical shadowing.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "partial",
+      "note": "Ordinary bindings do not reassign; refs and mutable record fields change stored contents.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "IF, short-circuit boolean operators and function definitions are specified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "partial",
+      "note": "Function expression/argument evaluation order is unspecified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "WHILE and inclusive TO/DOWNTO FOR loops are expressions returning unit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.pattern_guards",
+        "F03.or_patterns",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Expressions include records, constructors, ordered matches, guards and compatible alternative patterns.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "GADT/refutation checking diagnoses many missing cases but has documented inference limits.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array"
+      ],
+      "support": "standard_library",
+      "note": "Arrays have fixed extent; matrix construction uses nested arrays.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking",
+        "F04.array_repetition"
+      ],
+      "support": "standard_library",
+      "note": "Checked get/set raise Invalid_argument; Array.make repeats the same value and may alias mutable elements.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "Array.sub copies; it is not an aliasing slice view.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "standard_library",
+      "note": "Array.to_seq observes later mutations; operations spanning multiple elements are not atomic.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Dynarray supplies resizable indexed storage with its own traversal restrictions.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "Immutable Nil/Cons lists preserve prior tails; list elements can themselves be mutable.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Stdlib exports Hashtbl, Map and Set; detailed operation costs remain unmeasured.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "String is immutable bytes and Bytes mutable; indexing/substrings use byte offsets.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "UTF-8 is recommended and decoding APIs exist; arbitrary strings need not be valid UTF-8.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.wrapping_arithmetic",
+        "F06.binary_float",
+        "F06.complex"
+      ],
+      "support": "standard_library",
+      "note": "Machine int is modular; Int32/Int64 and binary64/Complex have separate APIs.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Curried lexical functions are first-class; captured refs permit shared mutation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "partial",
+      "note": "Lazy expressions and Seq defer work; replay/resource behavior depends on producer.",
+      "sources": [
+        "S1",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Labeled/optional parameters support defaults; call evaluation order remains unspecified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods",
+        "F14.single_inheritance",
+        "F14.multiple_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Objects/classes use inherited methods and explicit overrides with self-type restrictions.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Module signatures can hide type representations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F15.generic_constraints",
+        "F18.functors",
+        "F18.signature_files"
+      ],
+      "support": "language",
+      "note": "Signatures and parameterized module functors constrain implementations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Object method calls select behavior dynamically.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.global_inference"
+      ],
+      "support": "language",
+      "note": "Polymorphic inference/generalization has value-restriction and annotation boundaries.",
+      "sources": [
+        "S1",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing"
+      ],
+      "support": "language",
+      "note": "Object types use structural compatibility with documented coercion/self-type limits.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F17.gadts"
+      ],
+      "support": "language",
+      "note": "Indexed/existential constructors refine local equalities; annotations can be needed.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.separate_compilation"
+      ],
+      "support": "language",
+      "note": "Structures/signatures and compilation units support separate abstraction.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "Handler discontinuation and C callback-result wrappers enable cleanup; caller must apply them.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "Managed heap requires foreign roots and write-barrier discipline.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.raw_pointers"
+      ],
+      "support": "language",
+      "note": "External declarations/C stubs cross trusted ABI and domain-lock boundaries.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F22.atomics",
+        "F26.threads"
+      ],
+      "support": "standard_library",
+      "note": "Domains and atomics support parallel shared memory, not implicit race freedom.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Option and Result supply explicit alternatives.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F24.effect_handlers"
+      ],
+      "support": "language",
+      "note": "Exceptions and one-shot effect resumptions have distinct control behavior.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "absent",
+      "note": "OCaml 5 effects are not statically tracked in ordinary function types.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "constructible",
+      "note": "Manual scheduler example builds fibers with effect handlers.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros",
+        "F28.derivation"
+      ],
+      "support": "tooling",
+      "note": "PPX tools generate syntax from attributes/extension points; not proof-preserving automatically.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Obj inspects/mutates representation unsafely; typed GADT witnesses cover selected types.",
+      "sources": [
+        "S14",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.sockets",
+        "F30.time"
+      ],
+      "support": "standard_library",
+      "note": "Unix exposes these APIs with platform-dependent availability.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "opam manages packages/switches; Dune manages project/workspace builds.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner",
+        "F32.incremental_compilation"
+      ],
+      "support": "tooling",
+      "note": "Dune supplies tests and cached builds; test promotion needs independent review.",
+      "sources": [
+        "S8",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.bytecode_vm",
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "Native/bytecode runtime and C interfaces have distinct stub requirements.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

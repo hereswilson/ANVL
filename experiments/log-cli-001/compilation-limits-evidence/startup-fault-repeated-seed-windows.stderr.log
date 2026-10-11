@@ -1,0 +1,7 @@
+
+thread 'repeat_evaluates_seed_once_at_zero_one_and_many' (111300) panicked at crates\anvl-elaborate\tests\array_repeat.rs:84:5:
+assertion `left == right` failed
+  left: Some(Return(Unsigned { width: W32, value: 12 }))
+ right: Some(Return(Unsigned { width: W32, value: 11 }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

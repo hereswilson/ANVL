@@ -1,0 +1,135 @@
+{
+  "checkpoint": "part27",
+  "date_utc": "2026-10-06",
+  "state": "frozen_before_compact_layout_implementation",
+  "need": "Real log grouping requires compact Group[4096], usize[4096], byte buffers, nominal fields and aggregate call/copyback. Scalar emission does not support these; layout is its next dependency, not a substitute app.",
+  "owner": "main implementer; optional one bounded helper and read-only review",
+  "decision": "Compiler-private x86-64 Linux W64 little-endian natural layouts, derived from checked nominal declarations. u8/bool use1 byte, u32 uses4, u64/usize8, unit0/alignment1. Records preserve declared field order, per-field natural alignment and final padding. Arrays retain one element shape and length, stride=element padded size; never expand4096 elements into layout leaves. Non-generic records and fixed arrays only in this slice. No new stable/public ABI or semantic/accounting change.",
+  "private_version": "anvl-private-native-memory/1",
+  "grouping_entry": "fn main(inout groups:[Group;4096],inout order:[usize;4096],used:usize,bytes:[u8;256],length:usize,selected:bool,status:u8,duration:u64,maximum_groups:usize,counter_max:u64)->FoldResult !{panic} { fold_record(inout groups,inout order,used,SelectedRecord{status:status,selected:selected,length:length,bytes:bytes,level:1_u8,duration_ms:duration},maximum_groups,counter_max) }",
+  "layout_roots": "fn inspect_layouts(a:Group,b:ServiceKey,c:SelectedRecord,d:FoldResult,e:Decimal,groups:[Group;4096],order:[usize;4096],line:[u8;65536],chunk:[u8;4096],bytes:[u8;256]) {}",
+  "probe_scope": "Full unchanged kernel source with original main renamed decimal_entry, existing grouping entry and an additional unreachable typed layout-root collector. Collector exposes exact checked source types, not alternate application logic. LLVM probe is explicitly not source execution: query size/alignment/field offsets, return through existing private scalar test caller.",
+  "reuse": [
+    "native-delivery-plan.md",
+    "native-arithmetic-part26-results.json",
+    "live-cli/native-preflight-results.json",
+    "../../examples/log-analysis/kernel.anvl",
+    "../../crates/anvl-semantic/src/lib.rs",
+    "../native-backend-001/layout-emit.py",
+    "native-scalar-part25-runner.c"
+  ],
+  "research": {
+    "source": "https://llvm.org/docs/LangRef.html",
+    "checked": "2026-10-06",
+    "sections": [
+      "Data Layout",
+      "Structure Type",
+      "getelementptr and constant expressions"
+    ],
+    "lesson": "Memory sizes/alignment depend on the exact target. GEP computes addresses, not loads. Use non-inbounds null GEP only for bounded layout offset probes; inbounds offsets from null would introduce poison. Register scalar words and aggregate byte storage need not have identical representations.",
+    "limit": "Current documentation guides design, not LLVM23 qualification. Compare actual pinned O0/O2 layout probes with independent literal offsets/sizes."
+  },
+  "alternatives_counterevidence": "Reuse old layout query technique but reject old per-leaf flatten/copy model and16-leaf ceiling for real4096 rows. Widening byte fields to machine words wastes storage; packed records save small padding but change natural offsets and alignment. Layout-only evidence cannot qualify aggregate mutation/calls/snapshots, copy elision, speed or physical peak. Prior packing/conversion losses remain counterevidence.",
+  "literal_layouts": [
+    {
+      "name": "Group",
+      "size": 288,
+      "alignment": 8,
+      "offsets": [
+        0,
+        8,
+        264,
+        272,
+        280
+      ],
+      "stride": null
+    },
+    {
+      "name": "ServiceKey",
+      "size": 272,
+      "alignment": 8,
+      "offsets": [
+        0,
+        8,
+        16
+      ],
+      "stride": null
+    },
+    {
+      "name": "SelectedRecord",
+      "size": 288,
+      "alignment": 8,
+      "offsets": [
+        0,
+        1,
+        8,
+        16,
+        272,
+        280
+      ],
+      "stride": null
+    },
+    {
+      "name": "FoldResult",
+      "size": 16,
+      "alignment": 8,
+      "offsets": [
+        0,
+        8
+      ],
+      "stride": null
+    },
+    {
+      "name": "Decimal",
+      "size": 16,
+      "alignment": 8,
+      "offsets": [
+        0,
+        8
+      ],
+      "stride": null
+    },
+    {
+      "name": "groups",
+      "size": 1179648,
+      "alignment": 8,
+      "offsets": [],
+      "stride": 288
+    },
+    {
+      "name": "order",
+      "size": 32768,
+      "alignment": 8,
+      "offsets": [],
+      "stride": 8
+    },
+    {
+      "name": "line",
+      "size": 65536,
+      "alignment": 1,
+      "offsets": [],
+      "stride": 1
+    },
+    {
+      "name": "chunk",
+      "size": 4096,
+      "alignment": 1,
+      "offsets": [],
+      "stride": 1
+    },
+    {
+      "name": "bytes",
+      "size": 256,
+      "alignment": 1,
+      "offsets": [],
+      "stride": 1
+    }
+  ],
+  "limits": "Compiler-private emission subset: metadata depth64, layout nodes4096, array length<=65536, single value allocation size<=8MiB; caller-owned admission fuel is shared and never reset. These subset ceilings are not stable language profiles or changed runtime logical budgets. Overflow/budget/unknown/unsupported types reject before native code. SDK/caller/contained test ceilings reused.",
+  "checks": "Focused TDD on actual kernel declarations and literal layout math, compact tree node counts, zero-sized/zero-length storage, nested alignment, unsupported/context/nominal identity and exhausted shared budget. Actual complete grouping source admits with existing diagnostic compilation limits; derive needed shapes from its checked context. Use separate non-source LLVM layout probes at O0/O2 against independent literals. Native probe is not ANVL aggregate execution.",
+  "controls": "Valid-but-wrong LLVM widened-byte and packed-record variants must compile/execute cleanly and fail the independent size/offset oracle. Production layout code is unchanged by these artifact faults. Retain specific failures and reduce prerequisites, not broaden frontend or substitute smaller group arrays.",
+  "promotion": "Retain compact layout implementation only after focused checks and actual pinned LLVM agreement/fault controls. No application execution, speed, physical-memory, complete M3-001/M3/LOG005 or native Windows claim from this stage.",
+  "stop_reopen": "Implement internal prerequisites autonomously in current goal. Stop new installation/authority/public contract/semantic/default needs for owner direction. No unchanged full repository/matrix/SDK campaign. Record broader unsupported families instead of inventing layouts.",
+  "next": "Wire these layouts into real aggregate fields/bounds/updates and calls with snapshot-correct normal/panic inout copyback, then restricted hosts. Host/native transport needs separate qualified value validation, canonical padding/ownership/lifetime/admission; raw caller pointers are never guest source values. Original LOG005 gates remain.",
+  "review_amendment": "Before native probe production/execution, add direct scalar-kind/nominal-subject regressions and explicit array stride queries. Read-only review notes equal storage shapes cannot prove semantic identity; packing may change alignment without changing Group offsets."
+}

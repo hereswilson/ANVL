@@ -1,0 +1,1355 @@
+{
+  "LOG-004-current": {
+    "status": "in_progress",
+    "compact_buffer_part21_followup": {
+      "evidence": "experiments/log-cli-001/compact-buffer-part21-results.json",
+      "result": "Owner-approved larger identity comparison passes:128-record actualCLI25.953s->6.141s Windows/17.572s->3.823s Ubuntu, unchanged work/output. Separate compact-byte candidate fails predeclared10% wholeCLI benefit:7.38% slower Windows/1.15% faster Ubuntu despite strong helper allocation result; archived/reverted exactly.252 scoped Windows candidate checks, Linux actualCLI pairs;14 retained snapshot/inout checks and restored normal-limit controls per host.3252 archive and12 batch bindings verify. Normal worker source/binaries restored. Next actual-workload conversion/aggregate discriminator before new storage machinery. Full capacity/remaining LOG005 gates open; no support/counter/profile/goal change, commit or push."
+    },
+    "identity_storage_part20_followup": {
+      "evidence": "experiments/log-cli-001/identity-storage-part20-results.json",
+      "result": "Retained immutable identity sharing: runtime slots96->32 bytes, allocation-free clones,290 checks per host. Actual normal-limit two-record CLI screening improves44.64% Windows/73.22% Ubuntu; physical peak falls about63%, with unchanged output/counters/limits. Not packed buffers,128-record qualification orLOG005 closure. Auto-review blocked reuse of larger diagnostic counters; explicit owner approval pending. Normal worker source unchanged and binaries rebuilt. See evidence for reproduced/corrected stale affine-match assertion and remaining gates."
+    },
+    "accounting_part19_followup": {
+      "evidence": "experiments/log-cli-001/accounting-part19-results.json",
+      "result": "Owner-approved first accounting slice: explicit BorrowedIndexV1, legacy defaults preserved, retained two-pass preflight, exact/bounded scalar charges and actual8MiB streaming boundary checks. Actual128-record CLI passes both hosts, without demonstrated whole-CLI speedup.4096 groups now stop at32M transitions with7.654B elements, no output, clean reaping. This is still failed capacity acceptance; worst-case rendering/8MiB launcher and original LOG005 gates remain. See result record for scoped tests, physical measurements, source restoration and documentation outcome."
+    },
+    "documentation_part18_followup": {
+      "result": "Main plan Current execution and native-order/slice table reconciled to parts13-17 after a successful direct patch; prior plan-write failure is historical, not a currently reproduced blocker. LOG002 quality record confirms prior qualification was deliberately reopened for changed A1 inputs, so no narrow replay/task closure was substituted. No tests, profiling, authority, stable profile or task status changes. One documentation-only design-check -RecordReview cascade follows; its command result owns generated freshness. Owner native-direction and8MiB-candidate questions remain unanswered."
+    },
+    "output_boundary_part17_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/output-boundary-part17-results.json",
+      "result": "Two retained regression interactions: short-write plus clipped suffix, and exhausted shared cap after prior stdout flush. Nine distinct W64 in-memory source-adapter tests pass per host, strict lint/formatting; deliberate premature-cap fault fails on literal A versus AB and restored test passes. Two bounded archived pass receipts; production adapter and normal workers exact. Not whole CLI, maximum output/capacity qualification, profile approval or LOG005 completion. Part16 owner questions and documentation write condition remain pending."
+    },
+    "capacity_envelope_part16_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/capacity-envelope-part16-results.json",
+      "result": "Source-level lower bound: three preflight byte scans alone need40,069,321,800 reference elements on the saved4096-group fixture, exceeding32B before grouping. Independent review confirms; cancelled redundant ascending-order run. Two existing-oracle full-ceiling fixtures also expose1MiB output mismatch; conservative report+diagnostic bound6,750,271 bytes supports8MiB qualification proposal, not adoption. Requested owner direction on native prerequisites versus source/reference path, and separate bounded output-candidate permission. No ANVL execution, production change, new profile/support/task closure or full-gate claim; earlier measurements reused honestly."
+    },
+    "ceiling_part15_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/ceiling-part15-results.json",
+      "result": "One4096-group Ubuntu worker check fails accepted-capacity expectation: ValueElements near32B after45.732s supervisor elapsed,30.349M transitions,235380736-byte native peak, no deadline and reaped. No output/validated return. Candidate not stable-profile ready. Reused archived binary, no build or production changes. Fixture lexical-width red/green; six harness checks per host,404 archive bindings and saved completion rejection verified. Part14 smaller successes unchanged. Next scope work reduction from reused evidence; no automatic limit increase, M3 expansion, full gate rerun or LOG005 completion. Tracking write condition remains separately pending."
+    },
+    "qualification_part14_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/qualification-part14-results.json",
+      "result": "Part14 diagnostic candidate passes all80 CLI-representable vectors per host and16/64/128 reverse-order distinct-group worker/actual-CLI pairs. Physical peaks near-flat;128-group actualCLI9.761s Ubuntu/21.938s Windows, not millisecond performance. Five harness tests per host, six saved-checker native-exit faults, eight receipts/3216 archive bindings verified. Original worker source and both normal binaries restored exactly. Full ceilings/long streams, stable profile, current A1/P03/routes/clean/full gates remain; LOG005 not complete. Native branch remains stopped at part13 prerequisites. Tracking/generation freshness separate; no research counters, approvals, commit or push changed."
+    },
+    "post_cache_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/post-cache-results.json",
+      "result": "Part12 same-result Python oracle warm128 records1.110ms Linux/1.581ms Windows; batch/no ANVL containment, not whole-product speed ratio. Current Linux probe compile0.987s/run8.285s; runtime scans39.8%, COW26.9%, other selected copies0.3%, unassigned32.9%. Visits down92.6% versus dated part10 to457M; shape-cache hits97.23%.26 oracle tests/host,67 Linux runtime tests/final4 probe checks/strict lint and10 checker faults pass.808 worker/8 oracle archives verified; four sources/both normal binaries exact. No further optimization, profile/goal/counter change or fullLOG005 closure. Recommend bounded real-kernel optimized-path feasibility under existing gates, not repeated profiling. Documentation outcome separate."
+    },
+    "metadata_lifetime_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/metadata-lifetime-results.json",
+      "result": "Part11 retains shared-value metadata reuse. Actual128-record CLI44.625->14.250s Windows/30.986->7.714s Ubuntu, single-pair screening; near-flat native peak, unchanged output/work.82 ordinary/6 isolated checks per host, strict lint, two stale-fact fault kills and gate wiring. Six receipts/2408 archive bindings reconcile; original profile restored, normal binaries rebuilt and controls pass. Diagnostic larger-capacity comparison is not normal128 acceptance. Return to remaining LOG005 acceptance/profile/backend/A1/P03 gates; documentation outcome separate. No packed storage, authority/counter/goal change or fullLOG005 closure."
+    },
+    "runtime_attribution_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/runtime-attribution-results.json",
+      "result": "Part10 actual Linux reference-runtime attribution:128 records visit6.189B shape/target/affinity nodes,27.128s of33.042s instrumented runtime (82.1%); cache hits56.2%, selected ordinary aggregate copies0.033s, COW2.384s. Probe overhead substantial; no speedup claim. Two/128 baseline/probe output/work/return/flush/native/reaping match.64 Linux tests/strict lint,3 Windows checks, missing-hook reds and checker faults;806 archives verified. Four temporary sources/both normal binaries restore exactly; no optimization/profile/API/counter changes. Next bounded value-version metadata reuse with strict alias/mutation/target/budget guards, before packed storage. FullLOG005 remains open; documentation outcome separate."
+    },
+    "buffer_ablation_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/buffer-ablation-results.json",
+      "result": "Part9 full8-way isolated buffer prototype, not production interpreters:192 cells/1344 samples per host. AB lowest observed cold repeated-read median; packed family smallest resident payload and best mutation-heavy screen, but conversion doubles allocation versusAB and A overlapsC. No universalABC winner or whole-log speed claim.6 tests/strict lint per host,3 intended initial reds, caught/restored stale-cache fault and two checker controls.67 below-resolution Windows samples recorded after saved-data-only checker correction.714 bindings/358 shared archives verified. Runtime/worker and part8 moves unchanged. Next actual hot-path/cache-miss attribution before integration; all broader LOG005 gates open, counters unchanged."
+    },
+    "ownership_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/ownership-results.json",
+      "result": "Part8 retains owned input/final-inout moves after four-version comparison:65536-element inout requested allocation13.1115MB baseline,6.8200MB either single move,0.5286MB both. Exact outputs/accounting,80 ordinary/5 isolated checks per host, strict lint and original-profile two-record worker controls pass. No whole-log throughput claim: only small filter entry affected there. TDD guard catches either restored copy and joins existing gate. New archives2136 variant/798 worker bindings verified; part7 tracker patch reconciled, one documentation cascade. Current scope remains inner-run attribution and remaining LOG005 gates, not larger architecture/profile approval. Historical counters unchanged."
+    },
+    "traversal_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/traversal-results.json",
+      "result": "Part7 candidate rejected: flat affinity scratch requests524296->80 bytes but contained128-record worker28.479->31.283s, native peak unchanged;16 records also no benefit. Exact outputs/work/flush/reaping pass.60 Windows runtime/3 allocation controls; retained literal test catches skipped child and passes original both hosts. Runtime/profile/normal binaries restore exactly; allocation assertion archived with rejected patch, not enabled against original.1194 new bindings verified. No speedup/millisecond target achievement. Next actual metadata/copy-cost attribution; remaining hostile/profile/backend/fullLOG005 gates open."
+    },
+    "stream_growth_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/stream-growth-results.json",
+      "result": "Six fixed-capacity16/64/128 input/host pairs pass under one temporary32B-element/64B-byte/32M-transition profile with unchanged native bounds. Twelve worker/actual-CLI executions; exact outputs, cross-host work/input equality, native completion and reaping. Peak growth0.0821% Linux/0.3225% Windows; metrics are distinct and no arbitrary-stream proof.128-record actual CLI28.722s/35.329s exposes throughput risk. Windows general checker red/green and wrong-native-exit replay recorded. Eight receipts/3176 bindings verify; source/both normal executables restored exactly. Prior tracker write blockage resolved. Next remaining acceptance/hostile/group-distribution qualification; no permanent limits, broader backend/fullLOG005 closure or speedup claim."
+    },
+    "span_index_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/span-index-results.json",
+      "result": "Retained per-module syntax-span index: diagnostic compiler time down26.5-36.7%; actual CLI medians down18.7-23.0% on two workloads, three samples per variant. Allocation +0.13%, native peak roughly unchanged; tiny-program +85.8us disclosed.53 affected tests per host, strict lint, W32/W64 frozen graph witnesses on both hosts, caught/restored Ubuntu tie fault and scoped worker controls pass. Nine receipts/3566 bindings verify. Source/runtime limits and language semantics unchanged. Next owner-authorized bounded stream-growth/cross-host candidate-profile check; no stable-profile/fullLOG005 claim. Generated cascade awaits batch closure."
+    },
+    "phase_cost_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/phase-cost-results.json",
+      "result": "Bounded phase attribution complete, no production optimization. Same two primary inputs: compilation57.2%/74.2% of instrumented worker envelope; compiler subphases semantic52-53%, elaboration26%, type16-17%, parse<1%. Compiler allocation350893235 bytes exactly matches both marker layouts. Literal output, old work, return/flush/reaping and silent bypass pass; final checker replay accepts four archived positives and rejects work/label faults. Four receipts/1576 bindings verified. Four production files/Linux binary restored exactly; Windows/runtime/kernel unchanged; normal actual CLI primary and file controls pass. Next one semantic span-index candidate with priority/tie/identity/admission controls and measured costs; dominant function not yet proven. No stable profile, cross-host/fullLOG005 qualification, commit or push. Generated freshness awaits batch-boundary check."
+    },
+    "key_span_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/key-span-results.json",
+      "result": "One preregistered reference-CLI cache candidate deferred under ambiguity rule, not numeric gate failure: charged work falls11.1%/27.1%, actual CLI medians5.20%/8.67% slower with broad variability, native peak nearly unchanged. Four candidate delivery inputs pass; full semantic/fault/cross-host qualification not run. Eight new boundary fixtures pass baseline and remain opt-in, avoiding38s ordinary CI cost. Parser/Linux binary restored by exact hash; Windows/runtime unchanged, restored two-record control passes. Eight receipts/3136 bindings verified with explicit baseline-repeat binary/source distinction. Next phase attribution before more parser machinery; generated cascade still blocked by prior mapped-file lock. No permanent profile, completion, commit or push."
+    },
+    "layer_cost_part2": {
+      "evidence": "experiments/log-cli-001/live-cli/layer-cost-part2-results.json",
+      "result": "Current JSON probe restored with existing private compilation ceilings; T3007 response boundary141854/exact-minus-one proved, subsequent PropertyBytes stop retained. Ordinary readiness passes Windows/Ubuntu at W32/W64; Windows debug test costs10.91s. One bounded Ubuntu width run gives18 rows,15 complete and3 reference16 ValueElements stops. Completed SSA4->16 runtime18.71x/allocation7.55x; peak extra heap about6MiB.744 archived bindings verify. Next measure a scoped key-span-cache candidate with fallback and semantic/fault controls; no algorithm change, runtime/default increase, full CI or LOG005 closure."
+    },
+    "layer_cost_part1": {
+      "evidence": "experiments/log-cli-001/live-cli/layer-cost-results.json",
+      "result": "Explicit serial/release inout allocation tests now run through the existing repository gate; wiring controls and actual tests pass on Windows/Ubuntu, with unchanged runtime and bounds. Primary research grounds workload-specific growth/time/memory/tradeoff policy. One reused JSON-width probe failsT3007 before any measurements;375 input bindings verify. No auto-raised limit or stale-data promotion. Next reconcile compiler/probe readiness, then measure; all-layer and LOG005 qualification remain open."
+    },
+    "performance_pass_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/performance-pass-results.json",
+      "result": "Owner-approved bounded pass retains a minimal non-affine direct-local inout snapshot optimization. Linux2/16-record runtime allocations fall15.2%/16.1%; cgroup peak about324->224MiB. Exact independent output/logical counters and compiler allocations unchanged.61 regular+2 isolated checks pass per host, wrong-result fault caught/restored, refined discriminator red/green recorded with initial test-model corrections. Single-level mutation has4.7% more allocation in the microcontrol; no statistical speedup claim. Seven/full-line temporary-profile controls and3 restored-default controls pass.28 component receipts/10443 bindings and4 worker receipts/1563 bindings reconcile, including disclosed2 profiler-stderr fixture failures. Temporary source/hooks/limits exactly restored and normal binaries rebuilt. Next bounded larger-stream/cross-host profile qualification, not permanent limits or LOG005 completion."
+    },
+    "capacity_experiment_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/capacity-experiment-results.json",
+      "result": "Owner-approved three-run Linux capacity experiment passes all three frozen workloads with temporary32B elements/64B logical bytes/32M transitions and unchanged1GiB/60s native containment. Exact Unicode/grouping,16-record and65536-byte line outputs, typed0/flush/no boundary failure/reaping; supervisor2.966/4.241/3.674s, cgroup peaks about324MiB.1167 archive bindings and original source/binary restoration verified. No permanent profile or accounting change, Windows rerun, full80-vector corpus or LOG005 closure. Candidate-profile qualification is next; dated pending approvals below are superseded, not current requests."
+    },
+    "windows_acceptance_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/windows-acceptance-results.json",
+      "result": "Actual Windows corpus79/80 with exact dated Linux vector/expectation/exclusion match. Same valid361-byte/seven-record fixture fails125/no output; same-profile Windows diagnosis confirms ValueElements and identical consumed logical counters, no deadline/native reap. Windows diagnostic and affected Linux empty controls pass.1161 archived inputs,80 fixture inputs and160 stream hashes reconciled. Test-only helper branch; production/oracle/profile unchanged. Pending capacity approval now gates critical-path execution; frozen final gates cannot qualify this failed profile. Do not promote corpus observation to acceptance or narrow LOG005."
+    },
+    "windows_command_io_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/windows-command-io-results.json",
+      "result": "Three actual Windows command60s deadline cases, three released-pipe controls and one affected cleanup regression pass. Native124/reaped, launcher125, held process exits and EOF precede fixture cleanup; no completed worker receipt. Full stderr exercises ANVL encoding error, not invocation only. Forced release fails timeout oracle. Initial0/3 due to rejecting empty startup placeholders is retained; source-supported no-completed-data correction passes3/0. Five receipts/55 archived inputs reconcile. Test-only, no production/profile change or kernel syscall/capacity/LOG005 claim. Separate capacity approval and remaining gates unchanged."
+    },
+    "windows_launcher_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/windows-launcher-results.json",
+      "result": "Private Windows file/pipe command integrated:15 selected checks,5 distinct lifecycle failures and9 native supervisor regressions pass;15 affected Linux checks pass. Archived pre-fix bridge fails the new post-spawn close-error cleanup test; correction independently confirms helper/worker exit and pipe EOF before fixture cleanup with stderr full. One final cleanup replay is repeat confirmation. Literal native/worker matrices and ignored-flush call-boundary fault, real receipt-reparse and relative/Unicode/quoting cases pass.1953 archived inputs plus6 native bindings reconcile; old Linux scope label in Windows receipts is disclosed/preserved. Reuses fixed worker/C#supervisor with stdlib/Python/PowerShell; no Rust/profile/accounting/dependency change. File/pipe only, not interactive-console or universal-reaping qualification. Pending capacity proposal and full LOG005 gates unchanged; earlier followups retain their dated scopes."
+    },
+    "full_line_capacity_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/full-line-capacity-results.json",
+      "result": "One new unchanged-profile Linux worker regression at the accepted65536-byte line ceiling fails:Transitions first at1M, with77955786 charged elements, no output/flush/validated return, no timeout and confirmed reaping.380 archived bindings verified. Source-derived later framing/UTF8 element floors show why small parser cleanup alone cannot qualify current capacity. No production/profile/accounting changes. The results record proposes one owner-gated32B-element/64B-logical-byte/32M-transition diagnostic on the retained7-record,16-record and full-line fixtures, with native1GiB/60s/one-task/output1MiB unchanged, no automatic escalation and exact restoration. Proposal not executed or approved; no stable/fullLOG005 claim."
+    },
+    "query_profile_followup": {
+      "authority": "experiments/log-cli-001/live-cli/owner-approval-query-and-profiling.json",
+      "evidence": ["experiments/log-cli-001/live-cli/inout-stage-followup-results.json", "experiments/log-cli-001/live-cli/windows-worker-results.json"],
+      "result": "Both formerly pending requests approved October5. Paired2/16 comparison closes allocation question:23.8%/25.0% fewer execution-requested bytes, unchanged compiler/work/output; no speedup claim, temporary profile/hooks exactly restored. Windows64 private worker has15 distinct native checks plus one policy unit check; nine affected Linux checks pass. Real null/non-file stdout false completion fixed with no implicit console and safe owned File streams; query-only unsafe exception confined. Guard fault caught, restored positives and strict lint both hosts. Original7/16-record capacity, public Windows launcher, remaining hostile/blocked-I/O and all full LOG005 gates still open. Followups below retain their dated historical scopes; old pending approval wording is superseded here."
+    },
+    "acceptance_corpus_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/acceptance-cli-results.json",
+      "result": "Actual Linux CLI passes79/80 collected independent acceptance vectors; excluded model/fault seams are explicit. Valid361-byte/seven-record Unicode/grouping case fails125/no output. One same-budget worker diagnosis confirms ValueElements stop, not OOM/deadline; Unicode output remains unproven for that case.376 archived bindings/160 output hashes verified. No production/profile change or acceptance closure; resource/performance path is next priority."
+    },
+    "setup_diagnostics_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/setup-diagnostics-results.json",
+      "result": "Native systemd client-only null logging fixes observed raw52-byte error leak and blocked stderr write. Eight distinct actual CLI checks and11 supervisor regressions pass; final4/0 after test-cleanup review. Five archives/1865 bindings plus3 supervisor sources verified. Worker diagnostics/descriptors/defaults unchanged. Tested native error path only, not universal external-tool silence or LOG005 completion."
+    },
+    "launcher_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/launcher-results.json",
+      "result": "Private fixed-worker Linux diagnostic CLI:12 distinct checks pass,2 Windows validator/unsupported checks pass,11 supervisor regressions pass. Preserved reds fix caller-relative paths, invalid UTF8 argv and closed stdin; ignored-flush fault caught and correct source restored. Nine archives/3348 bindings plus3 supervisor sources verified. Original limits/16-record stop unchanged; not Windows live, stable profile or LOG005 completion. Systemd setup-diagnostic containment remains a qualification risk."
+    },
+    "stream_error_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/stream-error-results.json",
+      "result": "Four real Linux cases pass: directory read failure, broken stdout, preserved original error on broken ANVL stderr, empty success control. Fixture bypass is rejected. Initial stdout expectation corrected after source/buffering review; accepted11-byte prefix is not delivery and failed output never claims successful flush. Initial3/1 retained, final4/0;1107 archived bindings verified. Harness-only, no default/production change; Windows null-handle qualification added to its pending integration."
+    },
+    "blocked_io_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/blocked-io-results.json",
+      "result": "Three actual Linux worker checks pass with observed blocked stdin/stdout/invocation-stderr, native5s timeout and independent reaping. EOF-substitution negative correctly fails; empty positive passes. Two archives/736 input bindings verified. Test-only, unchanged worker/defaults; not blocked-flush, ANVL-runtime stderr, Windows or LOG005 qualification. Separate diagnostic/query approvals remain pending."
+    },
+    "inout_return_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/inout-return-results.json",
+      "result": "Private staged return-copy candidate:88 distinct regular tests plus1 isolated allocation check per host, nested-abort review gap closed, restoration-order fault caught. Extra seven-call allocation falls6216084->3463572 bytes with unchanged accounting. Eight original-limit Linux worker cases pass;16-record logical stop remains exact.44 component receipts plus2 new worker receipts reconcile; paired stage comparison deferred after permission-review rejection, separate owner request pending. No stable profile/publicCLI/Windows/LOG005 promotion."
+    },
+    "stage_profile_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/stage-profile-results.json",
+      "result": "Contained paired2/16-record stage probe identifies execution growth:requested allocations1.853GB->13.752GB, versus constant350893235-byte compilation. Both complete with independent output/exact prior work; bypass stays silent. Six bounded intervals include setup/teardown. Two receipts/729 archived bindings verified; all instrumentation removed and original binary restored. Next test a private inout-return move instead of clone-before-discard; not yet implemented or qualified."
+    },
+    "charge_growth_followup": {
+      "evidence": "experiments/log-cli-001/live-cli/charge-growth-results.json",
+      "result": "Original 16-record stop attributed to cumulative whole-array logical charges, not OOM. Temporary higher-work diagnostic variant completes 16/64/128 records with independent output; 128 takes34.348s with444211200-byte cgroup peak. Not a speed, stable-profile or arbitrary-stream memory qualification. Runtime/worker restored exactly; rebuilt baseline binary matches prior positive archive. No repeated unchanged campaign or production limit increase."
+    },
+    "linux_worker": {
+      "evidence": "experiments/log-cli-001/live-cli/worker-results.json",
+      "result": "Private actual W64/reference source worker:8 Linux cases pass;8 invocation tests per host;2 behavioral faults caught and restored. File/stdin, filtered output, redacted errors, bypass rejection and blocked selected opening have scoped evidence.16-record fixed-capacity workload fails cumulative ValueElements budget; no silent profile increase. Separate Windows native-query approval pending; no unsafe implementation yet. Not public CLI, stable profile or LOG005 closure."
+    },
+    "linux_supervisor_and_adapter": {
+      "evidence": "experiments/log-cli-001/live-cli/linux-adapter-results.json",
+      "result": "11 Linux synthetic checks and7 adapter tests per host pass;2 adapter faults caught per host and2 Linux enforcement faults caught. Native stop-post peak, control-failure cleanup and main/hook outcome regressions fixed.14 Linux/8 adapter receipts reconcile with disclosed archive/harness corrections. W64 in-memory reference adapter, not actual ANVL CLI/full-controller/profile qualification.",
+      "authority": "Owner approved the three existing semantic/resolve/type host dev edges; applied offline with lockfile/SBOM coherence, no external version change. Exact scope in live-cli/owner-approval-internal-dev-edges.json."
+    },
+    "windows_resource_supervisor": {
+      "evidence": "experiments/log-cli-001/live-cli/windows-supervisor-results.json",
+      "result": "Dated synthetic Windows worker slice:8 final checks,2 behavioral fault controls plus configured-limit rejection and suspended-child setup-failure cleanup. Review-found pseudo-handle regression fixed;10 receipts/55 bindings reconcile. Memory commit caps, selected distinct handles, blocked I/O termination and confirmed reaping have scoped evidence. Not ANVL CLI, Linux containment, stable profile or sandbox certification. Its then-pending dev edges are resolved by the subsequent owner approval recorded above."
+    },
+    "owner_approval_2026_10_01": {
+      "artifact": "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+      "statement": "Okay I give authorization for both",
+      "scope": "Exact Copy-only startup proposal and narrowly required authority/compiler work; resolve/type/semantic extension for already-approved trusted log-stream declarations. No new grants/default increases. Earlier pending-approval text is historical.",
+      "implementation": "Trusted source pipeline/flush replay, compact Copy-array execution and actual ANVL-owned workspace startup have scoped evidence. Live dispatch, full CLI startup/dataflow and whole-application qualification remain incomplete."
+    },
+    "checkpoint": "2026-10-04_two_host_trusted_source_live_boundary",
+    "evidence": "experiments/log-cli-001/decoder-evidence/source-live.json",
+    "result": "Trusted-source in-memory live execution:64 affected regular tests per host across eight suites,2 isolated faults caught per host, restored positives and25 reconciled receipts. Exact grant, current checked source/context, per-request/response validation and cumulative admission; separate actual-dispatch counts and failure phases. Bounded evidence/metrics and original return/inout survive output-validation failure without retry. All14 source-live tests and strict scoped lint/fmt pass. Raw live-dispatch.json remains dated evidence; no current file/stdin, physical containment/memory, throughput, stable-profile or full-repository claim.",
+    "prior_reference_snapshots": "experiments/log-cli-001/decoder-evidence/reference-snapshots.json retains70 regular tests/2 faults per host and49 receipts. Two-record W64 reference requested allocation4.226GB->2.208GB, peak440.7MB->434.3MB; not RSS or throughput. That scoped cost result was reused, not rerun for live dispatch.",
+    "prior_allocation": "experiments/log-cli-001/decoder-evidence/controller-allocation.json preserves the eight-run diagnostic-only terminal discriminator and the earlier thread-only OS feasibility findings; neither is live qualification.",
+    "prior_controller": "experiments/log-cli-001/decoder-evidence/controller-successor.json retains the approved frontend controls,62 affected tests and5 selected faults per host,16 controller tests/18 literal scenarios, restored positives and overflow-mapping-only caveat. That is frozen evidence, not a new full suite after the diagnostic harness extension.",
+    "prior_startup": "experiments/log-cli-001/decoder-evidence/startup-successor.json preserves the October2 two-host startup and measured requested-heap results. Its returning-Workspace shape is a scoped witness, not the live controller dataflow.",
+    "prior_repeat_execution": "experiments/log-cli-001/decoder-evidence/array-repeat-execution-successor.json preserves the179-test/3-control per-host compiler/admission/backend checkpoint. No compiler production change survives this startup slice; old evidence remains dated.",
+    "prior_frontend": "experiments/log-cli-001/decoder-evidence/array-repeat-frontend-successor.json preserves the169-test per-host frontend/constant/identity checkpoint and its temporary executable rejection. That rejection is now superseded, not rewritten in historical evidence.",
+    "prior_compiler": "experiments/log-cli-001/decoder-evidence/trusted-compiler-successor.json retains the earlier160-test resolver/checker checkpoint; not relabeled as a current whole-profile pass.",
+    "execution_refresh": "Owner cleared the prior goal; latest corrected LOG005 goal created active on October4 at1791135810. Existing acceptance, whole-workload limits and final gates remain intact, with bounded authorized model routing. Subsequent exact owner approval resolves the creation-time pending three internal dev edges. App state remains app-owned; goal creation/component checks do not complete milestones. No broad research restart, commit/push or new semantic/stable-profile approval.",
+    "allocation_followup": "Private snapshot optimization retained after scoped two-host behavior/fault/resource checks. Requested allocation falls materially;434MB peak remains substantial. In-memory source live admission is now scoped in source-live.json. Next selected-handle/transport and containment integration, then actual workloads. Do not rerun unchanged allocation experiments.",
+    "prior_transport": "experiments/log-cli-001/stream-transport-results.json retains eight transport tests plus ten existing host regressions per host and two Windows fault kills; no new transport run claimed.",
+    "remaining": "The approved three-run capacity experiment is complete and restored, not permanent profile qualification. Original-limit seven/16/full-line failures and dated Windows/Linux79/80 acceptance remain retained. Next scope candidate-profile qualification with original full acceptance on both hosts, larger/hostile whole-workload resource evidence and remaining I/O/backend exclusions. Stable numeric approval, build-from-empty and current A1/P03/full LOG005 gates remain. Query, internal dev edges, paired profiling and this capacity experiment are already approved/completed; do not request them again. Windows file/pipe CLI has scoped current evidence, not interactive-console/full-profile qualification. Preserve defaults/accounting and all original task acceptance.",
+    "prior_assets": {
+      "evidence": "experiments/log-cli-001/binding-assets-results.json",
+      "result": "Six source-type/admission tests per host at W32/W64; two intended asset-shape faults detected per host, plus two static catalog controls. Three envelopes/341 entries each reconciled. Initial fixture packing error retained, corrected using Decision0047; not a compiler defect or semantic TDD red. No installed function catalog or live binding."
+    },
+    "prior_semantic": "experiments/log-cli-001/decoder-evidence/trusted-semantic-successor.json preserves the prior97-test/6-kill per-host semantic campaign; its historical receipts are not relabeled current.",
+    "prior_execution": {
+      "evidence": "experiments/log-cli-001/decoder-evidence/trusted-execution-successor.json",
+      "result": "119 affected tests pass per host (one existing measurement ignored), including12 new executable/replay/boundary tests;3 intended assertion kills per host.35 receipts/25 source snapshots and344-346 source/tool inputs reconcile, including reconstructed pre-edit validator verified by its recorded hash. Both engines execute literal Done/Failed flush responses; complete profile/source binding, graph-owned operation identity and pre-execution nominal response checks reject malformed discarded results. Correct production restored; strict lint/fmt pass. Replay only, no live grant/CLI/physical-performance/full-gate claim."
+    }
+  },
+  "delivery_goal_2026_09_30": {
+    "status": "in_progress_source_parser",
+    "type_configuration_approval": "2026-09-30 owner: Okay do that. Approves adding existing TypeLimits to CompilationLimits and forwarding it through the shared source pipeline, with all defaults/accounting unchanged. Resolves the historical frontend approval block; does not complete or narrow the full LOG-005 objective. Production tuning remains deferred.",
+    "resolved_stage_blocked_audit": "September30: explicit elaboration/SSA configuration approval was pending across three consecutive goal turns; goal correctly blocked after independent operator/M1F/oracle work completed. Subsequent owner request 'Ok do that' resolves this authority boundary, preserving the full LOG005 objective. Historical failures remain retained.",
+    "stage_configuration_approval": "Owner approved making existing compiler limits configurable while keeping defaults/safeguards and deferring production numerical tuning. Additive APIs reuse the same source pipeline and private source-owned output path; no language or runtime accounting change.",
+    "prerequisite_approval": "2026-09-30 owner: Okay I approve. Covers the four exact M1F checker/accounting paths and explicit SemanticLimits source/reference APIs with defaults unchanged; historical measurements and 1800 ceiling remain fixed.",
+    "historical_blocked_audit": "Before the owner's subsequent approval, the same two prerequisites persisted for three consecutive goal turns. Work was correctly blocked; that approval boundary is now resolved. Full LOG-005 objective remains unchanged and incomplete.",
+    "owner_request": "Ok let's make that the goal then",
+    "endpoint": "Usable and qualified first ANVL log-analysis CLI through LOG-005 under existing accepted contracts; not the entire developer alpha or release.",
+    "execution_record": "experiments/log-cli-001/plan.md#current-execution",
+    "activation_batch": "Read-only triage selected ANVL line preflight as the next primary package, with bounded Core SSA canonical-artifact revalidation as supporting work. Pure source correctness development may use the unchanged diagnostic limits; whole-application profile qualification follows an implemented workload. No new implementation or qualification claimed by activation.",
+    "execution_policy": "TDD, bounded research and competing experiments where material, dependency-scoped evidence reuse, disjoint sub-agent ownership, one integrator, no competing benchmarks, explicit attempt/blocker/resume records and owner approval boundaries. No commit or push."
+  },
+  "LOG-003-current": {
+    "status": "in_progress",
+    "checkpoint": "2026-10-01_framing_scoped_two_host_pass",
+    "framing": {
+      "evidence": "experiments/log-cli-001/decoder-evidence/framing-successor.json",
+      "result": "27 checks per host,188 pairs/376 engine executions and10 intended assertion kills;75 receipts/340 source-tool keys reconcile. Framing contributes112 pairs. All54 final tests passed, including the repaired report-capacity regression. No source or test-executable archive exception; runner hashes verified, no separate runner archive.",
+      "capacity": "Measured framing4177/4121/4177 and processing4167/4111/4167 graph nodes/edges/provenance; exact and one-below pass both widths/hosts. Composition-only8192, shared/product/runtime/admission defaults and accounting unchanged.",
+      "limits": "Supplied-buffer framing/preflight/record composition and processing/report regressions, not live CLI, source-owned startup, full stream integration, physical-cost or full-gate qualification. All prior failures retained; later compiler/authority changes reopen affected broad input receipts.",
+      "next": "Both owner approvals received. Authenticated declarations and governed compact startup amendment; then public errors/write/flush/live I/O/containment and LOG005 actual workload/resource/broad qualification."
+    },
+    "line_processing": {
+      "status": "scoped_two_host_correctness_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/process-line-successor.json",
+      "result": "26 checks per host:12 ordinary composition tests,4 cursor regressions,2 exact-resource probes,8 compiler checks.76 paired observations/152 engine executions,6 intended assertion kills per host;38 final/45 total envelopes,334 source/tool keys and every executed binary/source variant reconciled. Four retained failures:executable stub,reference128M stop,twoSSA16M stops.",
+      "profile": "Only composition tests use measured reference256M/SSA32M diagnostic headroom. Exact reference128282969 and SSA20074230 element boundaries pass both widths/hosts. Existing helper callers, product defaults and accounting unchanged; no physical-memory/performance/stable-profile/full-gate claim.",
+      "next": "Real stream framing/public error and I/O orchestration, authenticated log-stream-0.1 adapter, source-owned startup and LOG005 resource/broad qualification. startup-proposal.md requests narrow Copy-only repeat-array syntax; no authority change implemented. Feature inventory unchanged: this batch composes existing source features."
+    },
+    "report_cursor": {
+      "status": "scoped_two_host_correctness_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/report-cursor-successor.json",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#report-cursor-successor-october-1",
+      "result": "25 tests per host on Windows/local WSL Ubuntu: 10 cursor, 6 renderer regressions, 1 explicit capacity probe and 8 compiler tests; one historical compiler probe remains ignored. 152 paired observations/304 engine executions and 8 intended unchanged-oracle assertion kills per host. 36 final envelopes and 45 overall reconcile across 333 source/tool keys, decoded logs and exact archived binaries/runner, with no archive exceptions.",
+      "behavior": "Sorted one-piece traversal, sticky failure, idempotent terminal and source-loop report assembly. Literal empty/two-row reports, reverse physical/sorted order, full 4096-row boundary states and valid-first/invalid-second-row loops pass; rejected loops retain only 77 JSON/57 human prefix bytes, without suffix or stale scratch. Producer owns sortedness/permutation; input must be valid before reporting and each chunk drained before the next call.",
+      "capacity": "Retained initial T3007 stop is not behavioral red. Stub needs 131146 type-response bytes; implemented wrapper needs 134811, with exact/one-below checks on both widths/hosts. Test-only 262144 replaces 131072; other limits, product defaults and accounting unchanged. Actual executable stub red and two cursor unchanged-oracle fault controls are retained. No compiler/runtime implementation change or new language feature.",
+      "limits": "Scoped diagnostic correctness only. No new physical memory/allocation or application throughput result, native backend, supported release or full repository gate. Historical campaigns below retain their own counts and then-current next steps; whole LOG-003 quality remains pending and LOG-004/005 remain planned.",
+      "next": "Stage-tagged ANVL process_line composition and first-failure sequence with no-summary-before-valid-EOF gate; then approved authenticated streaming bindings/live I/O, actual startup, whole-stream resources and broad A1/P03/current-tree qualification. Feature inventory unchanged for this private application helper."
+    },
+    "row_report_pieces": {
+      "status": "scoped_two_host_correctness_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/render-row-successor.json",
+      "result": "28 rendering tests per host:12 new row/edge and16 decimal/quote regressions.368 paired observations/736 engine executions,4 intended unchanged-oracle assertion kills per host.60 reconciled envelopes/332 source-tool keys. Actual stub reds, unsupported-unary stop and explicit intermediate-binary archive exception retained. Final binaries archived; defaults/accounting unchanged.",
+      "next": "ANVL sorted chunk traversal and fail-stop orchestration, composed processing, approved live I/O, actual startup and whole-application resources/broad qualification. Successful composition is not the real driver. Feature inventory unchanged: application helper implementation, not new language capability."
+    },
+    "quoted_service_and_reservations": {
+      "status": "scoped_two_host_correctness_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/render-quote-successor.json",
+      "result": "115 compiler tests and16 rendering tests per host.154 paired quoted-service observations and42 decimal pairs per host.68 envelopes/332 source-tool keys reconciled, with explicit failed-fixture archive exception. Genuine wrong-result/access reds; review-added usable-space no-write coverage and exact injected-fault substitutions pass. Private reservation transport fixes later-argument control flow without changing verifier, access timing or defaults.",
+      "next": "ANVL row/report-piece formatting and sorted traversal; LOG004 live adapter; LOG005 actual startup, composed streams, resources and broad A1/P03/current-tree qualification. No whole-report/live-I/O/performance/default-profile or new source-feature claim."
+    },
+    "decimal_rendering": {
+      "status": "scoped_two_host_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/render-decimal-successor.json",
+      "result": "6 tests/host,42 paired observations/84 engine executions per host,12 passing envelopes and one retained executable red. Literal u64/19-digit/20-digit/exact-capacity/invalid-start/full-buffer checks; two exact wrong-output controls bracketed by originals.332 source/tool hashes and logs/binaries/runner reconciled.",
+      "next": "ANVL owned-service escaping and complete rows/report pieces, then live I/O and whole-application/broad qualification. Not a completed report renderer, stable profile or performance claim."
+    },
+    "indexed_promotion": {
+      "status": "scoped_two_host_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/index-promotion-successor.json",
+      "result": "19 ordinary tests and1 compiler probe per host;40 passing receipts and1 retained compiler stop. Exact fold promotion, real u64 boundary tests and frozen linear comparison. Lifetime wrapper needs4140 executable nodes; exact/one-below tested and shared test-only8192 selected. Defaults/accounting unchanged.",
+      "next": "Decimal rendering passes the later scoped batch; service escaping/full reports/live I/O/whole-app and broad qualification remain."
+    },
+    "grouping_cost_comparison": {
+      "status": "scoped_two_host_comparison_reconciled",
+      "receipts": "experiments/log-cli-001/decoder-evidence/group-cost-successor.json",
+      "result": "48 verified bounded envelopes,329 source/tool inputs;768 raw rows including192 warmups. Indexed48/48 cells complete per host, linear30/48. Small reference regressions and substantial worst-insertion allocation traffic are disclosed; no universal speedup or whole-app qualification.",
+      "selection": "Provisional indexed production grouping; frozen linear experiment retained, no hybrid. Exact fold promotion passes affected replay and real u64 boundary coverage; see indexed_promotion.",
+      "next": "ANVL rendering, live I/O and actual startup/whole-stream/broad qualification. Defaults, logical accounting and authority unchanged."
+    },
+    "indexed_grouping_candidate": {
+      "status": "scoped_two_host_correctness_pass_cost_comparison_pending",
+      "receipts": "experiments/log-cli-001/decoder-evidence/index-successor.json",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#indexed-grouping-correctness-candidate",
+      "ordinary_tests_per_host": 14,
+      "successful_envelopes": 28,
+      "paired_observations_per_host": 80,
+      "engine_executions_per_host": 160,
+      "result": "Indexed ANVL grouping candidate passes14 distinct tests per host on Windows/local WSL Ubuntu:28 verified envelopes,80 paired observations/160 engine executions per host. Full4096 rows,256-byte names and4095-index shifts complete under unchanged reference128M/SSA16M test profiles. Actual stub red, inline SSA stop, source-only shift-helper fix, three exact wrong-result controls and reviewer insertion-overflow gate retained.328 input hashes plus exact archived binaries/runner reconciled across additive test revisions. Matched timing/allocation cost comparison and representation adoption remain pending; LOG003 rendering, LOG004 live I/O and LOG005 whole-workload/broad qualification are unfinished.",
+      "next": "Matched per-engine linear/indexed timing, logical work and allocation comparison including index maintenance; no benchmark superiority, stable resource profile or full-app claim."
+    },
+    "grouping_successor": {
+      "status": "scoped_two_host_pass_with_disclosed_diagnostic_limits",
+      "receipts": "experiments/log-cli-001/decoder-evidence/group-successor.json",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#linear-grouping-baseline",
+      "distinct_ordinary_tests_per_host": 31,
+      "distinct_opt_in_probes_per_host": 2,
+      "successful_envelopes": 58,
+      "result": "ANVL count/sum/max grouping on actual4096-row storage;16 new tests,7 old consumer tests,8 compiler checks per host.100 initial paired grouping observations/200 engine executions per host. Three exact wrong-result faults and state-carry sequence. Two review gaps fixed with6 targeted replays; no repeated coverage counted as new.",
+      "capacity": "Full-table linear reference lookup stops at128M cumulative elements; separate diagnostic8B/8GiB completes with4432783363 elements. Physical copying already optimized, accounting unchanged. Grouping-only admission8M/32K and property131072 are disclosed diagnostics, not production tuning or a speedup.",
+      "reconciliation": "All58 envelopes/logs,326 source/tool fingerprints and exact archived binaries/runner checked.52initial bind the frozen before-review tests,6 bind reviewed tests; all other inputs unchanged. Source from fn prepare_record onward matches previous owned checkpoint. All children terminal; Windows/Ubuntu builds and strict lint pass.",
+      "next": "Compact sorted-row-index experiment under identical aggregation rules; independent literals/faults, lookup plus insertion maintenance, same-engine logical/physical/timing comparison. Then rendering, LOG004 live adapter and LOG005 whole-app/broad qualification. No fullCLI/default-budget/production/native/release claim."
+    },
+    "owned_service_successor": {
+      "status": "scoped_two_host_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/owned-successor.json",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#owned-service-key-ordering-and-filtering-successor",
+      "ordinary_tests_per_host": 33,
+      "opt_in_compiler_probes_per_host": 1,
+      "successful_envelopes": 54,
+      "new_tests_per_host": 12,
+      "paired_owned_observations_per_host": 202,
+      "completed_owned_engine_executions_per_host": 404,
+      "result": "ANVL owned decoded service keys, unsigned prefix ordering, exact service/inclusive level filtering after complete validation, scratch/input lifetime isolation and fail-closed private decoder status6. Three executed stub reds; three exact wrong-result mutations bracketed by originals, plus forced-failure controls and reviewer boundary cases.13 record and8 compiler regression tests also pass both hosts.",
+      "capacity": "Record wrapper:2629 semantic nodes/provenance,2597 edges,3719 executable nodes,23 functions,1963 SSA instructions on both widths/hosts. Unchanged diagnostic/default budgets; old2048 stops still asserted. Counts are not RSS or whole-application capacity.",
+      "reconciliation": "All54 complete untruncated envelopes, decoded logs,326 common source/tool keys and actual binary/runner hashes checked. Exact green source/tests and four executed binaries preserved. Existing parser tail unchanged; older standalone helper and source-output/target campaigns retain their scoped historical evidence rather than being counted as fresh runs. All children terminal.",
+      "limits": "LOG003/004/005 remain incomplete: grouping/totals/rendering, live selected-file/stdin adapter, streaming resource/physical-memory/hostile-input and broad A1/P03/current-tree qualification. No compiler/runtime/default/accounting/authority change, production tuning, commit, push or release.",
+      "next": "ANVL grouping/count/sum/max, then rendering under the existing contract. Root owns integration; reviewer recommends whole-record indexed replacement and no unsupported indexed inout. Actual4096-row initialization/admission/copy costs must be measured, not assumed."
+    },
+    "record_successor": {
+      "status": "scoped_two_host_pass",
+      "receipts": "experiments/log-cli-001/decoder-evidence/record-successor.json",
+      "all_scoped_ordinary_tests_per_host": 52,
+      "opt_in_compiler_probes_per_host": 1,
+      "successful_envelopes": 84,
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#approved-configuration-and-executed-record-successor",
+      "compiler_report": "experiments/log-cli-001/compilation-limits-evidence/results.md",
+      "record_tests_per_host": 13,
+      "compiler_output_target_tests_per_host": 14,
+      "paired_literal_span_observations_per_host": 272,
+      "paired_fault_original_observations_per_host": 24,
+      "completed_record_engine_executions_per_host": 592,
+      "tdd": "Retained actual forwarding-stub red, failed first patch attempt and passing corrected successors. Record stub red preserved; four mutations must complete with exact wrong fields, bracketed by positive originals on both engines/widths/hosts. The above-old-ceiling configuration discriminator catches clamping to the default.",
+      "capacity": "Same record-entry wrapper on both widths/hosts:2256 semantic nodes/provenance,2231 child edges,3197 executable nodes,18 functions,1676 SSA instructions. Retained separate provenance/nodes/child-edge2048 stops; measured diagnostic allowances4096, type response131072. No production default or accounting change; not physical RSS or profile qualification.",
+      "replay": "All scoped tests pass. Retained60s number-grammar Ubuntu failure passes isolated unchanged; Windows/Ubuntu combined-preflight timeouts resolved by width partition, with UTF-8 also partitioned and all cases preserved. All326 source/tool keys and actual binary/runner hashes checked;72 earlier receipts differ only at the explicitly frozen test-only partition,12 match final inventory. No repinning or double counting; original binaries/harness retained. All children terminal.",
+      "limits": "Full LOG-003/004/005 remains incomplete. Service spans are line-local, not owned aggregation keys. No commit, push, release, stable production profile, performance improvement or broad aggregate qualification claimed.",
+      "next": "Owned decoded keys and ANVL filter/group/render under the existing contract. No new approval needed for the already-approved configuration."
+    },
+    "historical_required_record_candidate": {
+      "status": "written_behavioral_green_blocked_before_execution",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#required-field-record-candidate",
+      "candidate_sha256": "510df0fa030f34e8b110f16de152e09fe8d54b16677a74f2e47e49c1ca09f6ed",
+      "retained_attempts": "record-red-windows executes the stub and fails independent valid debug/zero fields. record-green-attempt1-windows exits101 with T3007 before execution. Neither is a successful validator run.",
+      "diagnosis": "record-frontend-followup-{windows,ubuntu} reproduce the original Windows checking-only finding on W32/W64: response65,536 fails,73,328 accepts,73,327 fails. All12 profiles/width outcomes and counters match hosts. Doubling operations or inference variables does not help. Canonical type-output accounting for the frozen whole kernel before the record-test entry wrapper, not log size or physical RSS. Application execution remains pending.",
+      "checking_receipts": [
+        "experiments/log-cli-001/compilation-limits-evidence/record-frontend-followup-windows.envelope.json",
+        "experiments/log-cli-001/compilation-limits-evidence/record-frontend-followup-ubuntu.envelope.json"
+      ],
+      "independent_followup": "Three review fixture gaps now covered in the written matrix, adding14 intended paired observations/28 engine executions, not passing tests. Both affected Rust targets build and pass strict Clippy on both hosts. All325 shared source/tool inputs and each actual binary/runner match the new checker receipts. Prior failures/hashes preserved; no compiler API/default/runtime or ANVL-source change.",
+      "approval": "Pending separate owner approval for TypeLimits in existing explicit compiler/source-reference configuration with defaults unchanged. Production-tuning deferral does not authorize this public API change.",
+      "blocked_audit": "Same owner-decision prerequisite persisted through initial diagnosis, deferral/status reconciliation and the independent two-host/fixture continuation. All commands/agents are terminal; independent safe work exhausted. Goal blocked pending this decision, with full LOG005 scope intact; not complete or a repeated-diagnostics loop.",
+      "next": "After configuration approval, default-preservation/forwarding/boundary TDD, then record literals, four exact wrong-result controls and two-host scoped replay. No stripped helpers, bypass compiler, automatic limit growth or unchanged aggregate rerun."
+    },
+    "internal_call_storage_successor": {
+      "status": "scoped_two_host_pass_keep_candidate",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#internal-call-storage-reuse",
+      "receipts": "experiments/log-cli-001/decoder-evidence/call-storage-successor.json",
+      "ordinary_tests_per_host": 290,
+      "opt_in_gates_and_measurements_per_host": 6,
+      "successful_envelopes": 134,
+      "result": "Private SSA calls reuse existing immutable storage; root packs once. Real allocation red plus independent copy isolation, three-frame logical-limit and nested abort witnesses; two exact wrong-result faults with restored positives. Both logical widths/hosts and strict lint pass. Reference engine, source, defaults and accounting unchanged.",
+      "measurement": "48 baseline call rows,96 candidate rows; W64 large call-specific requests202418592 to40864 bytes. Original JSON rerun144 rows:132 complete,12 identical reference stops; reference counters/requests unchanged. W64 SSA16-key requests15642110592 to102689200 bytes; execution medians4541.761 to537.887ms Windows and1672.656 to517.178ms Ubuntu.",
+      "reconciliation": "324 source/tool inputs;72 retained broad receipts differ only by a test-only lint cleanup, and the affected target was rebuilt/rerun on both hosts.62 final receipts match all324; actual binary/runner hashes checked. Original failures and historical fingerprints retained.",
+      "limits": "Instrumented allocator traffic/peak-extra, not RSS or production/full-line qualification. Application remains incomplete. Return to required-field validation; defer production tuning to LOG-005 without removing safeguards. No commit, push, release or full-repository-gate claim."
+    },
+    "recursive_json_successor": {
+      "status": "focused_two_host_pass_scaling_baseline_recorded",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#recursive-json-successor",
+      "receipts": "experiments/log-cli-001/decoder-evidence/json-successor.json",
+      "scaling": "experiments/log-cli-001/decoder-evidence/json-scaling-summary.json",
+      "scaling_rows": 144,
+      "incomplete_scaling_rows": 12,
+      "scaling_finding": "All16-key shared-prefix reference cells stop at128M ValueElements; all SSA and depth32 cells complete. W64 SSA16-key parse requests15,642,110,592 allocator bytes with13,141,348 peak-extra. Requests are traffic, not RSS. Diagnose repeated array handling and quadratic comparison before a targeted candidate; no default-limit increase or exact runtime attribution.",
+      "tests_per_host": 28,
+      "shared_unchanged_inputs": 324,
+      "paired_json_observations_per_host": 332,
+      "completed_json_engine_executions_per_host": 664,
+      "expected_reference_stops_per_host": 2,
+      "result": "Recursive ANVL JSON grammar, decoded same-object duplicate keys and deferred Unicode precedence; unknown values, span boundaries, depth32/33 and long keys covered. Five faults produce20 exact wrong-result executions with40 original controls per host. Three older matrices split by logical width without removing cases.",
+      "diagnostic_profile": "Semantic/provenance2048, elaboration4096, SSA compiler defaults. JSON reference-only128M cumulative elements; SSA16M; logical bytes1GiB and60s/1MiB per-process bounds. Old2048 elaboration and16M reference stops remain tested; production defaults/accounting unchanged.",
+      "retained_attempts": "Real no-progress red; pre-execution elaboration ceiling; valid52-byte reference stop; one unsupported fault-injection setup; combined decoder-matrix60s timeout. All remain retained, not counted as successful executions.",
+      "limits": "No required-field validation, complete log application, live I/O, full-line/stable profile, physical RSS or broad repository qualification. Production tuning explicitly deferred to LOG-005."
+    },
+    "number_grammar_successor": {
+      "status": "focused_two_host_pass",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#number-token-grammar-successor",
+      "receipts": "experiments/log-cli-001/decoder-evidence/number-successor.json",
+      "tests_per_host": 18,
+      "shared_unchanged_inputs": 323,
+      "literal_observations_per_host": 302,
+      "literal_engine_executions_per_host": 604,
+      "fault_control_engine_executions_per_host": 36,
+      "result": "RFC8259 number syntax in ANVL without magnitude conversion; literal statuses/cursors, bounded lookahead and three specific wrong-result faults with positive controls. Full source measures1254 semantic/provenance nodes,1782 executable nodes,11 functions and919 SSA instructions. All13 kernel and5 compiler-limit tests pass each host; strict lint passes.",
+      "retained_attempts": "No-progress stub behavioral red, missing-semicolon setup failure, then semantic Nodes1024 capacity failure. Explicit diagnostic semantic allowance2048; provenance/elaboration2048 and all runtime/production defaults unchanged. Old1024 stop remains a regression assertion.",
+      "limits": "No complete recursive JSON parser/record validation, full-token capacity, CLI, stable profile or broad current gate. Separate duration conversion remains restrictive; helper success is not complete JSON validation."
+    },
+    "key_equality_successor": {
+      "status": "focused_two_host_pass",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#decoded-key-equality",
+      "receipts": "experiments/log-cli-001/decoder-evidence/key-successor.json",
+      "tests_per_host": 17,
+      "shared_unchanged_inputs": 323,
+      "key_engine_executions_per_host": 246,
+      "expected_reference_stops_included": 2,
+      "result": "102 literal/span observations, eight long-key observations and two exact wrong-result faults bracketed by original controls. Includes all eleven kernel tests, five compiler-limit tests and frozen widening-domain check. Full source retained; 1007 semantic/provenance, 1455 executable nodes, ten functions and754 SSA instructions.",
+      "limits": "Long-key reference-only128M diagnostic elements, SSA16M; same-input16M reference stops asserted. Defaults/accounting unchanged. No complete JSON, full-line, stable profile, CLI or broad qualification."
+    },
+    "decoder_cost_comparison": {
+      "status": "measured_keep_simpler_loop",
+      "summary": "experiments/log-cli-001/decoder-evidence/cost-summary.json",
+      "measured_rows": 432,
+      "incomplete_rows": 24,
+      "result": "Unrolling adds238 source bytes,49 semantic nodes and76 executable nodes without material allocation/peak improvement. Timings mixed; three samples do not justify general speedup. Both variants pass2048 all-byte identity executions per host. All32-unit escaped reference cells stop at frozen16M ValueElements; SSA completes. Original source/harness snapshots and setup/lint failures retained.",
+      "limits": "Instrumented allocation requests/peak-extra, not RSS or throughput/product qualification. Repeated array handling warrants later diagnosis; no exact runtime attribution or optimization claimed."
+    },
+    "stage_configuration_successor": {
+      "status": "implemented_focused_two_host_pass",
+      "report": "experiments/log-cli-001/compilation-limits-evidence/results.md#current-stage-configuration-successor",
+      "receipts": "experiments/log-cli-001/compilation-limits-evidence/stage-successor.json",
+      "tests_per_host": 19,
+      "shared_unchanged_inputs": 320,
+      "tdd": "stage-red-windows: two executed failures against stubs ignoring explicit new fields; exact source/test snapshots retained. stage-green-windows passes five tests; final two-host replay adds zero-field rejection controls and passes all scoped tests.",
+      "measurement": "Whole kernel on both widths: 924 semantic nodes/provenance, 1345 executable nodes, nine functions, 713 total SSA instructions. Diagnostic elaboration2048 only; semantic diagnostic1024/2048 and SSA defaults unchanged.",
+      "preservation": "Original API signatures/defaults, one shared compiler, source-owned private output/context, frontend limits, runtime/admission/logical accounting and process deadlines unchanged. No dependency, automatic limit growth or production-profile claim.",
+      "review": "Read-only review found no concrete defect; prompted tests for all three zero elaboration fields. Strict Clippy on both hosts passed. No external review or full aggregate claim."
+    },
+    "decoded_unit_successor": {
+      "status": "literal_and_fault_control_replay_passes_both_hosts",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#current-executed-successor",
+      "literal_cases_per_host": 296,
+      "literal_engine_executions_per_host": 592,
+      "fault_control_engine_executions_per_host": 24,
+      "result": "Independent literal fields/cursors, original-byte sequence checks and both-width source-owned reference/SSA agreement. Two completed exact wrong-result faults with original controls before/after; eight faulty and16 original control executions per host. No kernel edit in this continuation.",
+      "limits": "Focused correctness only. Representative multi-unit costs, full-line memory, complete JSON/CLI and broader current qualification remain open. Test elapsed times are not throughput measurements."
+    },
+    "decoder_oracle_followup": {
+      "status": "permanent_acceptance_suite_extended_both_hosts_pass",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md#independent-acceptance-follow-up",
+      "tests_per_host": 26,
+      "added_tests": 3,
+      "coverage": "Seven precedence literals at first line and filtered second line; exact seven-record decoded identity/order/aggregate bytes; two specific completed wrong-result faults with restored positive controls. Oracle unchanged.",
+      "windows_receipt": "experiments/log-cli-001/decoder-evidence/oracle-acceptance-v2-windows.receipt.json",
+      "ubuntu_receipt": "experiments/log-cli-001/decoder-evidence/oracle-acceptance-v2-ubuntu.receipt.json",
+      "oracle_sha256": "f94dee49a567a32f2ed5c99f8af23b3d1e35949b9dbe4ae6ae9ebb6dbdbe8cb7",
+      "test_sha256": "8f631f91dfaacd9354116436d95272c7b7f251493e2ae44b041c98db27e2cf92",
+      "retained_setup_failure": "oracle-acceptance-windows failed during unittest.mock/asyncio Windows networking import before any test. Replaced unnecessary mock-module import with finally-restored direct fault injection; no oracle/runner policy change or behavioral-red claim.",
+      "limits": "Python model only; not ANVL decoder/parser, live I/O, full reproducibility, physical memory or LOG completion. This follow-up preceded the later stage-configuration approval."
+    },
+    "decoded_unit_attempt": {
+      "status": "historical_blocked_attempt_superseded_by_approved_stage_configuration",
+      "report": "experiments/log-cli-001/decoder-evidence/results.md",
+      "behavioral_red": "compilation-limits-evidence/decoder-red-windows.envelope.json: executed stub returns status0/next0/value0 for ASCII A instead of status0/next1/value65; child101.",
+      "unsuccessful_green": "compilation-limits-evidence/decoder-green-attempt1-windows.envelope.json: child101 before decoder execution, Source(LimitExceeded(\"nodes\")) from the separate fixed1024 executable elaboration limit. Explicit semantic profile unchanged; exact required executable count not established.",
+      "review": "Read-only agent found no concrete defect under prevalidated UTF-8/string-syntax contract. Added two unexecuted decomposed-accent sequences. No normalization, whole-key equality, full parser, fault-control or resource qualification claim.",
+      "limits": "No functions stripped, default limits raised or accounting changed. Decoder behavior/performance remains unqualified; earlier successful scanner receipts describe prior source. No aggregate rerun while this known failure is unchanged."
+    },
+    "operator_successor": {
+      "status": "focused_windows_and_ubuntu_passed",
+      "report": "experiments/process-016/operator-requalification-20260930/summary.json",
+      "result": "Two fixture routing changes only; evaluator and historical artifacts preserved. Independently authored18 cases, derived449 accepted/5437 rejected of5886, six exact corruption controls and nine Rust operator tests per host.141 scoped inputs unchanged; exact emitted/expected equality. Typing, not runtime execution or full aggregate evidence.",
+      "dependent_m1f": "Actual Windows/Ubuntu replay passes14 Python and3 Rust tests per host,320 unchanged inputs, byte-identical frozen canonical summaries. Current-accounting successor passes18 controls and standalone checker; prior record/logs preserved. See experiments/process-016/m1f-operator-requalification-20260930/replay-command.json. No blind rehash."
+    },
+    "evidence": "experiments/log-cli-001/alpha-checkpoint.json",
+    "research": "experiments/log-cli-001/alpha-research.md",
+    "measurements": {
+      "date": "2026-09-29",
+      "status": "baseline_and_isolated_candidates_measured_no_runtime_optimization",
+      "windows": "experiments/log-cli-001/metadata-evidence/summary-windows.json",
+      "ubuntu": "experiments/log-cli-001/metadata-evidence/summary-ubuntu.json",
+      "rows_per_host": 644,
+      "result": "All eight measurement processes per host completed inside 60-second per-process deadlines. Full 64KiB ASCII cells complete on both widths/hosts under frozen experimental limits, with predicted counters. W64 reference/SSA single samples: Windows 33.469/2.321 seconds; Ubuntu 16.722/2.188 seconds. Isolated cold metadata reuse reduces repeated-read helper cost about 29-35x, not an integrated interpreter speedup.",
+      "controls": "Allocation/counter gates unchanged and passing; literal shape red/green and undercharge fault detection; both-host kernel correctness and exact/one-below capacity replays pass. Strict lint and formatting pass after recorded guard-only harness corrections. Original measured harness snapshots retained.",
+      "limits": "Not profile, whole-application, RSS, current-receipt or optimized-runtime qualification. Single full-line samples are capacity observations, not throughput estimates. Cache lifecycle and its memory/maintenance cost remain unimplemented."
+    },
+    "correctness": "Literal UTF-8 boundary/rejection cases and existing decimal checks through admitted reference/SSA on both logical widths; unit results include exact updates and panic controls. No host decoder or complete application.",
+    "finding": "32-byte ASCII in the real 64KiB buffer still stops reference defaults but completes SSA; exact/one-below controls discriminate. The new separate-process measurement batch completes both widths/engines on Windows and Ubuntu under the previously fixed experimental cap, without profile or full-application qualification. The earlier interrupted combined survey remains historical in alpha-checkpoint.json; it is not reclassified as a pass.",
+    "metadata_reuse": {
+      "date": "2026-09-30",
+      "status": "implemented_scoped_tests_and_measured_gates_pass_broad_qualification_pending",
+      "report": "experiments/log-cli-001/metadata-reuse-results.md",
+      "windows": "experiments/log-cli-001/metadata-reuse-evidence/summary-windows.json",
+      "ubuntu": "experiments/log-cli-001/metadata-reuse-evidence/summary-ubuntu.json",
+      "tests_per_host": 293,
+      "capacity_tests_per_host": 1,
+      "rows_per_host": 644,
+      "result": "Private one-entry environment cache; all mutations invalidate matching entries. Five deliberate invalidation/target/undercharge faults detected and restored. Large repeated-read traffic falls 63491244 to 14731812 requested bytes, peak unchanged; old/new allocation and logical-counter gates pass. W64 full-line capacity single samples: Windows reference 0.864 s, Ubuntu 0.429 s; not a throughput estimate.",
+      "limits": "Defaults, logical charging and source semantics unchanged. Same default-budget stops remain; no whole-application, peak RSS, alpha-row or current broad-receipt qualification. Earlier measurements above are historical pre-cache results."
+    },
+    "preflight": {
+      "date": "2026-09-30",
+      "status": "implemented_scoped_both_host_checks_pass",
+      "specification_graph_sha256": "caf5a7c2b388e97d19e6939963472282cbeb03d8456c88cce34e569bcd96bd0b",
+      "windows_receipt": "experiments/log-cli-001/preflight-evidence/receipt-windows.json",
+      "ubuntu_receipt": "experiments/log-cli-001/preflight-evidence/receipt-ubuntu.json",
+      "integrity": "experiments/log-cli-001/preflight-evidence/integrity.json",
+      "cases_per_host": 204,
+      "engine_executions_per_host": 408,
+      "final_kernel_tests_per_host": 4,
+      "ignored_measurement_probes_per_host": 2,
+      "coverage": "Length/UTF-8/BOM/raw-CR/depth precedence, quote and backslash parity, malformed closing prefixes, exact/over depth, invalid spans/options and outside-span sentinels on logical W32/W64. Literal outcomes anchor full admitted reference/SSA observations.",
+      "tdd": "red-valid-windows.envelope.json records the constant-success stub failing the line-limit literal. green-supported-windows.envelope.json passes. mutant-quote and mutant-depth envelopes record distinct literal failures; both restored before final-windows/final-ubuntu replay. Initial signed signature and unary-negation setup failures remain separately recorded, not behavioral reds.",
+      "resource_control": "Representative reference runs pass exact budgets and stop one below each transition, value-element and value-byte limit. Observed counts: 403 transitions, 524601 elements, W32 524917/W64 525409 bytes. Characterization, not independent accounting-total proof or profile qualification.",
+      "review": "Read-only bounded sub-agent review of the frozen green source and test/oracle contracts found no concrete defect; integrator reviewed the source, literals, receipts and restored controls. Not external review.",
+      "lint": "Strict Clippy passes on Windows and Ubuntu; changed Rust test passes rustfmt check.",
+      "limits": "Passing preflight does not establish valid JSON. No complete parser, full-line preflight resource measurement, live CRLF consumption, default-budget or whole-application qualification. Diagnostic limits, language semantics and production defaults unchanged. Earlier measurement/test campaigns remain historical."
+    },
+    "approved_prerequisites": {
+      "status": "implemented_focused_two_host_checks_pass_aggregate_reaches_stale_operator_fixture",
+      "aggregate_exit_code": 1,
+      "aggregate_log": "experiments/log-cli-001/compilation-limits-evidence/aggregate.log",
+      "aggregate_first_failure": "semantics/independent/operator-model.ps1:12: Independent operator fixture uses stale authority. M1F and expanded anvl-elaborate package tests passed; workspace and downstream P03 gates not reached.",
+      "next_blocker_diagnosis": "Read-only: approved Decision0048 integer shift counts account for all registry drift. Model supports it; matrix independently changes 229/5657 to 449/5437 of5886 (220 extra accepted), ten existing cases unchanged. Preserve August15 pinned fixtures/expected; add current successors and focused cases, reuse model/Rust operator_typing two-host replay. No new semantics approval needed; repair not executed in this batch.",
+      "report": "experiments/log-cli-001/compilation-limits-evidence/results.md",
+      "tests_per_host": 16,
+      "scanner_cases_per_host": 284,
+      "scanner_engine_executions_per_host": 568,
+      "semantic_profile": "Diagnostic only: max_nodes 1024, max_provenance_records 2048; every other semantic limit and all original API defaults unchanged. Whole original kernel has 663 stored nodes/provenance on each width.",
+      "m1f_record": "experiments/independent-semantics-001/current-accounting.json",
+      "m1f_result": "1724/1800 lines, 18 accounting controls, 318 unchanged inputs, 14 Python and 3 Rust tests per host, exact frozen canonical equality; original 1714/TDD/performance campaigns preserved.",
+      "limits": "No stable resource policy, scanner/full-line memory qualification, completed JSON application, external review or full gate claim. Earlier failed attempts remain historical."
+    },
+    "string_scanner_attempt": {
+      "status": "historical_failed_attempt_superseded_by_approved_prerequisites_above",
+      "evidence_directory": "experiments/log-cli-001/string-scan-evidence",
+      "cases_intended_per_host": 284,
+      "engine_executions_intended_per_host": 568,
+      "behavioral_red": "red-windows.envelope.json: actual stub returns cursor zero instead of two for an empty quoted string; child exit 101.",
+      "unsuccessful_green": "green-windows.envelope.json: child exit 101, Source(LimitExceeded(ProvenanceRecords)) before scanner execution. Combined source is 8151 bytes; compiler materialization fixes nodes/provenance at 512. No runtime/admission/default limit changed.",
+      "review": "Bounded read-only source/literal inspection found no concrete defect; separate existing-API review recommends explicit SemanticLimits through one pipeline and its authentic source-owned adapter, leaving old defaults and private output construction unchanged. Neither review is execution, independent external review or qualification.",
+      "limits": "No scanner green, fault controls, resource or whole-application qualification. Whole source candidate remains in the worktree and currently fails default compilation; earlier preflight receipts describe the prior source. candidate-inputs.json is a post-attempt snapshot, not proof of unchanged inputs during the commands."
+    },
+    "pending_owner_input": [],
+    "deferred_production_limit_tuning": "LOG-005: choose and qualify supported numerical compilation/runtime profiles using the complete application and real workloads, including physical memory/deadline behavior. Retain all existing safeguards in the meantime; no unlimited compiler or stable capacity claim.",
+    "next": "Stage-tagged ANVL process_line composition and first-failure sequence under the frozen contract; no summary before valid EOF. Report traversal has the scoped successor above, not whole-application qualification. Historical JSON/storage/operator/M1F and renderer packages are preserved, not blindly repinned. Approved live I/O, actual startup, whole-stream resources, P03/current A1/full qualification and LOG-004/005 remain; full LOG-005 finish line unchanged.",
+    "historical_m1f_blocker_diagnosis": "1724 counted lines versus 1714 recorded, below unchanged 1800 ceiling; ten extra independent_semantics.rs lines are documented PROCESS-017 test hardening. Other counts 402/175/1062; bytes 92796 versus historical 92156. Model/tool hashes unchanged. That read-only diagnosis preceded the subsequently approved and now-passing additive repair recorded above.",
+    "decoder_handoff": "Existing RFC8259/3629 and whole-record oracle handoff reused. Syntax/duplicates precede Unicode rejection; no service-sized cap on arbitrary keys. Span decoder now passes current literal/fault replay, preserving lone surrogate code points and original byte cursors. No performance claim.",
+    "qualification": "Last aggregate stopped at the operator stale-authority guard, subsequently repaired with focused successor checks. Latest report-cursor campaign passes 25 scoped tests per host under explicit diagnostic limits; historical 19-test stage results remain their own checkpoint. No new aggregate, whole-LOG-003 quality pass or alpha-row promotion; changed inputs require later affected M1F/P03/A1 reconciliation with actual replay, not blind hash refresh."
+  },
+  "scope": "LOG-001 contract frozen; LOG-002/A1 were qualified on 2026-09-12 and later reopened for changed-input requalification; application delivery remains incomplete",
+  "developer_alpha_methodology": {
+    "date": "2026-09-09",
+    "status": "A0_scope_freeze_v1_recorded_planning_complete",
+    "required_rows": 12,
+    "fully_qualified_rows": 0,
+    "partial_rows": 8,
+    "no_complete_witness_rows": 4,
+    "second_workload": "Bounded two-column CSV-to-JSON Lines converter; exact contract in plan.md",
+    "plan": "experiments/log-cli-001/plan.md",
+    "owner_request": "Ok do that",
+    "next_checkpoint": "A1 qualified; next is A2/LOG-003 real ANVL log kernel. A4 second-workload task mapping remains required before that later implementation.",
+    "limits": "Documentation consolidation only; no implementation, test result, task completion, new semantic approval, execution-goal expansion or release claim. Existing tasks/evidence remain the tracking system."
+  },
+  "started_on": "2026-09-06",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "goal_status": "active",
+  "approved_decision": "0046",
+  "approval_record": "experiments/log-cli-001/owner-approval-0046.json",
+  "historical_initial_specification_graph_sha256": "3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c",
+  "historical_a1_specification_graph_sha256": "5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9",
+  "current_specification_graph_sha256": "caf5a7c2b388e97d19e6939963472282cbeb03d8456c88cce34e569bcd96bd0b",
+  "contract_status": "LOG-001_complete_acceptance_baseline_frozen",
+  "LOG-002": {
+    "status": "complete",
+    "current_checkpoint_2026_09_12": {
+      "status": "qualified",
+      "scope": "LOG-002 connects accepted source capabilities through the checked reference/SSA path. It does not implement the LOG-003 parsing application or expand the stop boundary to the future developer-alpha workloads.",
+      "capability_witnesses": [
+        {
+          "path": "crates/anvl-elaborate/tests/log002_batch.rs",
+          "coverage": "Combined byte scanning, while control, u32/u64 counters, fixed-array writes, Copy-record return/access and text comparison; overflow/bounds/malformed/read-only controls; And/Or both paths and RHS panic with an affine value live after the join."
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/log002_remaining.rs",
+          "coverage": "Bounded byte-key storage and whole Copy-record array replacement, unsigned decimal digit conversion/storage using existing arithmetic, and explicit rejection of direct record-field writes. Raw verification still rejects nominal array updates without checked context."
+        },
+        {
+          "path": "crates/anvl-elaborate/tests/source_records_text.rs",
+          "coverage": "Record/text construction, evaluation order, ownership, checked projections and failures; supplemented by source_arrays.rs, source_unsigned.rs and source_while.rs."
+        }
+      ],
+      "tdd_evidence": [
+        "target/process-016/batch-001-log-capabilities-baseline.log",
+        "target/process-016/batch-001-log-capabilities-green.log",
+        "target/process-016/batch-001-log-short-circuit-controls.log",
+        "target/process-016/batch-002-log-remaining-baseline.log",
+        "target/process-016/batch-002-log-remaining-final.log"
+      ],
+      "qualification": {
+        "capability_checkpoint": "Batch-001 combined source witnesses passed within the 235-test Windows/Ubuntu checkpoint recorded in experiments/process-016/results.json; batch-002 final focused record/numeric controls pass. Later A1 workspace runs include these source witnesses; they are not new parser-application tests.",
+        "output_matrix": {
+          "windows_log": "target/process-016/a1-final-output-matrix-windows.log",
+          "windows_sha256": "38d3a617f24f6f5c3056943bb7fbd781ec6af5b589f3b4dbc43824d6d8cea657",
+          "ubuntu_log": "target/process-016/a1-final-output-matrix-ubuntu.log",
+          "ubuntu_sha256": "5d5f82974fd4b712bb629d13bc250982803db9182c8af16e71f6409dcf501b5a",
+          "tests_each": 7
+        },
+        "unchanged_index_gate": {
+          "windows_log": "target/process-016/a1-live-budget-windows.log",
+          "windows_sha256": "1e2ed1be547fb2776964a35816429ca344da58686840bcb410872f28d0ddbf14",
+          "ubuntu_log": "target/process-016/a1-live-budget-ubuntu.log",
+          "ubuntu_sha256": "e01c8f683ec29619db1f9d1158a7cb5ec9766bd450f34392ec5ed67a01dabd1c",
+          "result": "Both pass <=10 percent growth per frozen allocation cell and large repeated SSA writes <=2x reference allocation traffic; requested allocation, not RSS or parser throughput."
+        },
+        "shared_boundary": "Current identity/admission, typed output, reservation-failure and actual allocation-outcome evidence is reconciled in experiments/process-016/results.json. Consuming-output measurements are structural-boundary evidence, not application performance.",
+        "limits": "Final aggregate and reviewed input-bound receipt remain pending at this checkpoint. The final Windows workspace attempt retained a host-worker assertion failure, subsequently corrected in its separate lane; do not relabel that failed log as a pass. Historical checkpoints below retain their original scopes."
+      },
+      "not_required_for_this_slice": [
+        "Dynamic text, casts and direct record-field writes are not prerequisites when bounded byte arrays, lengths and whole-record replacement satisfy the required operations.",
+        "JSON escape/UTF-8 algorithms, duplicate-key validation, complete JSONL behavior and profile-scale application storage/throughput require later LOG-003 application witnesses; existing microcases do not claim them.",
+        "Public/generic/affine source-boundary expansions and general loop-control additions require their own demonstrated need and authority; unsupported cases remain explicit."
+      ],
+      "closure": "Complete repository aggregate passes, with current input-bound LOG-002 receipt and unchanged acceptance; governing source_arrays rerun passes11tests. Earlier checkpoints/failures remain historical; standalone output checks are not application qualification."
+    },
+    "implemented_slices": [
+      "block-local scope and N2001 diagnostics",
+      "u32/u64/target-sized usize checked source facts and execution",
+      "fixed-array literals and one index projection",
+      "Copy-array parameters, returns and whole-value writes",
+      "independent SSA constant bounds proof under Decision 0026 V08",
+      "single-index Copy-array writes with checked SSA update and inout commits",
+      "interpreter-private shared immutable values and cached logical resource accounting",
+      "interpreter-private compact byte arrays, borrowed reads and shared entry-inout snapshots",
+      "private nongeneric Copy record construction/shorthand/single projections; decoded text literals, affine locals, explicit root moves and equality"
+    ],
+    "historical_remaining_before_A1": [
+      "nominal definition/field-shape validation and public interface metadata before widening record boundaries",
+      "nested/affine records, record function signatures, whole-record and field mutation",
+      "text parameters and required pure/allocating/fallible prelude operations",
+      "general loop control if needed",
+      "application-sized witness and full integration qualification",
+      "profile-driven remaining copying improvements only if application measurements require them"
+    ],
+    "remaining": [
+      "Reconcile final stable-input integration and current receipt after the shared PROCESS-016 prerequisite qualification; retain prior failures and external/hosted limits explicitly.",
+      "Finish task acceptance/evidence review, then close LOG-002 without starting LOG-003."
+    ],
+    "validation": "Historical first records/text checkpoint: 284 affected-crate tests passed on each OS; 16 additional semantic tests and strict lint passed on Windows. Ten records/text source tests included. Current qualification is recorded in current_checkpoint_2026_09_12; historical counts and allocation campaigns are not relabeled.",
+    "indexed_write_status": "Owner-approved extension implemented; see indexed-write-results.md and indexed-write-approval.json. Earlier rejection records are historical.",
+    "authority": "Existing source rules; narrow runtime/API extension explicitly approved. No new source syntax or host grant.",
+    "cli_limit": "Entry arguments remain u8/bool; wider values and arrays are exercised within source programs",
+    "measurement_report": "experiments/log-cli-001/index-qualification.md",
+    "measurement_summary_sha256": "d40449ca46f80433cd680fc8916893a42a53056cf94c697248cb352b5c88efb1",
+    "measurement_harness_sha256": "3ef0d3643a06b7977d037013d5ae7fdfb955233435956d9cd5e4ca4b328c68fa",
+    "measurement_runs": [
+      {
+        "environment": "Windows x86_64; release rustc 1.96.0",
+        "command": "target/release/examples/measure_index_writes.exe",
+        "exit_code": 0,
+        "samples": 168,
+        "archived_raw": "experiments/log-cli-001/index-measure-windows.csv",
+        "sha256": "67da495dd29322f0c27a33738349f5a79fbb658ef7a1bd17eb630504dfafb4cd"
+      },
+      {
+        "environment": "Ubuntu WSL2 x86_64; release rustc 1.96.0",
+        "command": "./target/release/examples/measure_index_writes",
+        "exit_code": 0,
+        "samples": 168,
+        "archived_raw": "experiments/log-cli-001/index-measure-ubuntu.csv",
+        "sha256": "6a7542c3429f99c2d0c4780cf05918e0b62698aa73c6c4ba6db8ee29ef23a3fa"
+      }
+    ],
+    "storage_optimization": {
+      "report": "experiments/log-cli-001/index-storage-results.md",
+      "summary": "experiments/log-cli-001/index-storage-measurements.json",
+      "summary_sha256": "d9fb496dce49e79ef5c3887dd3d06097e94f089ea2f0db866da138a1c28fa010",
+      "implementation_sha256": "60f239ac89c1b0872dcc76f9433554a2d20e3d010d0fe4a223c8e81cd3d51088",
+      "baseline_gate_red": {
+        "exit_code": 1,
+        "tool_output_chunk": "515d8e",
+        "result": "Original allocation traffic exceeds 25%-of-baseline ceiling"
+      },
+      "allocation_gate_green": {
+        "exit_code": 0,
+        "tool_output_chunk": "323170",
+        "result": "Both OS matrices: >=75% reduction for large repeated SSA writes; <=10% allocation regression elsewhere"
+      },
+      "performance_claim": "Instrumented private interpreter only; 88.5%/94.2% traffic reduction at 4096 elements,64 writes,0/4 snapshots. No native/production claim."
+    },
+    "compact_storage_optimization": {
+      "report": "experiments/log-cli-001/index-compact-results.md",
+      "summary": "experiments/log-cli-001/index-compact-measurements.json",
+      "summary_sha256": "b50de4d8edc32a7931118a4a3d58c3dba8e614bad149bceb10c6a927a132a1d4",
+      "implementation_sha256": "026b2b126a3568069bff43db83536aaa8a5234378687d984c3efa6e7512fb260",
+      "unchanged_harness_sha256": "3ef0d3643a06b7977d037013d5ae7fdfb955233435956d9cd5e4ca4b328c68fa",
+      "targets": {
+        "large_case_ratio_to_previous": 0.5,
+        "large_case_ratio_to_reference": 2,
+        "other_cell_ratio_to_previous": 1.1
+      },
+      "baseline_red": {
+        "exit_code": 1,
+        "tool_output_chunk": "ade30e"
+      },
+      "borrowed_candidate_red": {
+        "exit_code": 1,
+        "tool_output_chunk": "b929b9",
+        "requested_bytes_zero_four_snapshots": [
+          36043860,
+          36106356
+        ],
+        "qualification": "Windows exploratory allocation data only; overlapped tests"
+      },
+      "final_green": {
+        "exit_code": 0,
+        "tool_output_chunk": "5b92d0",
+        "environments": [
+          "Windows",
+          "Ubuntu WSL2"
+        ],
+        "samples": 336,
+        "requested_bytes_zero_four_snapshots": [
+          2626612,
+          2689108
+        ]
+      },
+      "known_limits": "Private byte-array specialization, not constant-time updates, general-array optimization, application/native qualification or a full integration gate."
+    },
+    "records_text": {
+      "report": "experiments/log-cli-001/records-text-results.md",
+      "status": "first_slice_implemented; LOG-002_in_progress",
+      "source_tests": "crates/anvl-elaborate/tests/source_records_text.rs",
+      "source_tests_sha256": "5c1ba3725d225ff34992f098d228f9787cb1c9627a20c6d990b7c6e01c470338",
+      "authority": [
+        "DYN-001",
+        "OWN-001",
+        "TXT-001",
+        "LIT-004",
+        "Decision 0026 V06"
+      ],
+      "implementation_files": [
+        [
+          "crates/anvl-type/src/lib.rs",
+          "1c70523b82ec6f5963a5cb8a400e1d57b6717cc7970bc9f6d6322e24af4be92d"
+        ],
+        [
+          "crates/anvl-type/src/pattern.rs",
+          "a367915489c27c316845999c0e6d8a73fea80a179bd12a4b560a1e79184ba713"
+        ],
+        [
+          "crates/anvl-type/src/effects.rs",
+          "537b41871744f5862ded41fb47a537cea9e154ec3d39f0d9a77d308f455c4c4e"
+        ],
+        [
+          "crates/anvl-type/src/ownership.rs",
+          "f47f380125ce1bad62d9efffd1e7455d7a886827174574d73f3984c6d3e143e1"
+        ],
+        [
+          "crates/anvl-elaborate/src/lib.rs",
+          "b65b1cd2dbfc18d88d5f6ee9fca94a5952fc3340f6c65a6e4ef833dc1f920fe2"
+        ],
+        [
+          "crates/anvl-elaborate/src/pipeline.rs",
+          "bf40b446913b6ceff1ecef80dba943952e97762db75942d894df237a0d44ddd0"
+        ]
+      ],
+      "fixes": [
+        "effect summaries at every repeated direct call site",
+        "owning-context checks for shorthand field roots",
+        "public nominal export guard until complete interface shapes"
+      ],
+      "validation": [
+        {
+          "log": "target/log-cli-001/records-text-windows-qualified.log",
+          "sha256": "6193d48ab161d822f0661103924017ea1e3cafbdbb0bb97928d5a52db6a24537",
+          "tests": 284
+        },
+        {
+          "log": "target/log-cli-001/records-text-ubuntu-qualified.log",
+          "sha256": "bbc219660f23352d3bb3c46ba6fdda2d393693264ac131254a309a34d88a9acd",
+          "tests": 284
+        },
+        {
+          "log": "target/log-cli-001/records-text-semantic-tests.log",
+          "sha256": "69f1e2ba790c9ad72f91d168a8d4d74061e8a3107a2101c45d8c5e5e8b0ad862",
+          "tests": 16
+        },
+        {
+          "log": "target/log-cli-001/records-text-clippy-scope.log",
+          "sha256": "dacf90da13e56af7fea75138a04fa8879815e2c3731622c25fed6a4e175a1934",
+          "tests": 0
+        },
+        {
+          "log": "target/log-cli-001/records-text-red.log",
+          "sha256": "583e499b3418768edad88ec3b5b2b975715aad3fa385dd2fcd6f9189cd03c983",
+          "tests": 0
+        },
+        {
+          "log": "target/log-cli-001/records-shorthand-red.log",
+          "sha256": "7573f576aa36b2383e808f4912323dc5844d3f6b6e1f2b09293bc12012bfd22c",
+          "tests": 0
+        },
+        {
+          "log": "target/log-cli-001/records-public-shape-red.log",
+          "sha256": "230f7277b431d0d1c4bc23ed079b92cfde6982fceb4b91d221cd6f9e418260d0",
+          "tests": 0
+        }
+      ],
+      "boundaries": "No new runtime operation, wire schema, host grant, full repository gate, production measurement or completion claim."
+    }
+  },
+  "contract_artifacts": {
+    "experiments/log-cli-001/contract_model.py": "sha256:6368731287f181a7b4c6471a63b8b277cd0026fb41e1b25168e457e7bb6ae389",
+    "experiments/log-cli-001/test_contract.py": "sha256:d966134ad648852cc96b65bb98a08caa9e613e6989ea0a7379b5c13273947e78",
+    "experiments/log-cli-001/oracle.py": "sha256:f94dee49a567a32f2ed5c99f8af23b3d1e35949b9dbe4ae6ae9ebb6dbdbe8cb7",
+    "experiments/log-cli-001/test_oracle.py": "sha256:32b9fde5a5e3dc0faf13fd9bf911f96186f811fcc1bfdee053a65cc9579298fb"
+  },
+  "source_while_artifacts": {
+    "crates/anvl-elaborate/src/lib.rs": "sha256:16a9d3545295fb6b765b175e4cf87db2ebbbbcea966cc27bd6afb46d38d07f81",
+    "crates/anvl-elaborate/tests/source_while.rs": "sha256:228079b5a3fac426028f8bfe5800de2f6f49aa3dfaa81c83930b6699548c62ba"
+  },
+  "progress": [
+    "Application-first priority recorded; accepted M3 internal sequence retained",
+    "LOG-001 through LOG-005 planned with development methods and acceptance criteria",
+    "JSONL application contract drafted using RFC 8259 and JSON Lines references",
+    "Existing compiler/runtime gaps mapped to F-IDs; first source loop regression prepared",
+    "LOG-001 in progress: dependency-free independent acceptance oracle, 18 test methods, explicit framing/type/limit policy",
+    "Corrected oracle numeric-token/string distinction and enforced resource ceilings after real red regressions",
+    "Expanded to 23 passing oracle tests on Windows and Ubuntu; CLI and host edge-case expectations documented",
+    "Decision 0046 accepted: separate bounded live-stream execution profile; owner approval in owner-approval-0046.json",
+    "Eventual ANVL-owned compiler/runtime/library/adapter implementation is required; Rust remains a replaceable bootstrap",
+    "Bounded prerequisite: source while and tail-less Unit blocks reuse existing reference/SSA execution; no LOG-002 completion claim",
+    "Early loop-local scope diagnostic gap discovered; whole checked pipeline rejects via SSA Signature; fix before LOG-002 completion",
+    "Acceptance baseline frozen: 14 contract-model and 23 oracle tests pass on Windows and Ubuntu; actual ANVL adapter qualification remains pending",
+    "LOG-001 complete after full Windows integration gate; reconciled live oracle/conformance/M1 graph references without widening claims or rewriting historical assessments",
+    "First records/text execution slice validated; nominal boundary/interface shape qualification explicitly precedes broader record support."
+  ],
+  "runs": [
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Ubuntu WSL2",
+      "exit_code": 0,
+      "tests_passed": 284,
+      "log": "target/log-cli-001/records-text-ubuntu-qualified.log",
+      "output_sha256": "bbc219660f23352d3bb3c46ba6fdda2d393693264ac131254a309a34d88a9acd"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 284,
+      "log": "target/log-cli-001/records-text-windows-qualified.log",
+      "output_sha256": "6193d48ab161d822f0661103924017ea1e3cafbdbb0bb97928d5a52db6a24537"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-ssa -p anvl-elaborate --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-compact-clippy-final.log",
+      "output_sha256": "32b9ecd235ecafa5a07bd2cbe793effe78c22d4786833a735ca47377c4c68d76"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Ubuntu WSL2",
+      "exit_code": 0,
+      "tests_passed": 274,
+      "log": "target/log-cli-001/index-compact-ubuntu-tests.log",
+      "output_sha256": "76826d6b3704621161f7dc2aa58c1b3e9fe729834ffa0eefc9df5a2411298732"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 274,
+      "log": "target/log-cli-001/index-compact-windows-tests.log",
+      "output_sha256": "92031fdac6efd569b40bbc9b731332f67d00a0d4f2d060e60db9bddda46dade1"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 272,
+      "log": "target/log-cli-001/index-storage-windows-tests.log",
+      "output_sha256": "e7891b2ef1d5724b9f8e9b1c3d3e44d11027fc736ebf40dde5394cde4f23e5d9"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm && cargo build --release --locked --offline -p anvl-elaborate --example measure_index_writes",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 272,
+      "log": "target/log-cli-001/index-storage-ubuntu-validation.log",
+      "output_sha256": "a6309d5317a665b0213a6f7d6f04b3da1f639e23d5a77083bfa0bc0df5cf8641"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-ssa -p anvl-elaborate --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-storage-clippy.log",
+      "output_sha256": "c133926cccd474b75d1780a24884c3529cbc42da39f6f98f60bbd69071201449"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate -p anvl-wasm",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 71,
+      "log": "target/log-cli-001/index-adversarial-windows.log",
+      "output_sha256": "65d3c50afcffec65a063ca4d5e134812223a32fe6b90693783286f3bbe3562aa"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate -p anvl-wasm",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 71,
+      "log": "target/log-cli-001/index-adversarial-ubuntu.log",
+      "output_sha256": "db6470e58e6e83931af54cf4edef6e360c534bca32a5079931c1f1b05885407b"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-elaborate -p anvl-wasm --all-targets -- -D warnings",
+      "exit_code": 101,
+      "result": "Example's debug-build refusal used a constant assertion; replaced with normal exit, no production change",
+      "log": "target/log-cli-001/index-adversarial-clippy.log",
+      "output_sha256": "972ea52cadb9a23e497cdb255262a4f7712d14bc4423089983fdef17a50717cc"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-elaborate -p anvl-wasm --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-adversarial-clippy-final.log",
+      "output_sha256": "91a020f5098dbf28105e06f6b282bda0c30ec1014b0ae8577ad158b7a7daa4b6"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays source_indexed_writes",
+      "exit_code": 101,
+      "log": "target/log-cli-001/index-write-approved-red.log",
+      "output_sha256": "2d0caefdddbfd16ff18706f360ce562c961c552816597ac97649c12879f3fddd"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays source_indexed_writes",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-write-first-implementation.log",
+      "output_sha256": "2b819247c2a752ca27ee15ae42990d5d36e327998c0bdfec001b0d05007575eb"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test inout indexed_updates",
+      "exit_code": 101,
+      "result": "Index-call bounds effect wrongly attributed to callee caused SSA Signature rejection",
+      "log": "target/log-cli-001/index-write-inout.log",
+      "output_sha256": "b584b6689ad16d58f241c0a3d02c94962b84f3c489a642952fe6d4aa79e8cd57"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test inout indexed_updates",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-write-inout-green.log",
+      "output_sha256": "c1664dbc54900ec400e6822c5e47f331c365d179ad649ddc848ab7041b1b25ce"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 267,
+      "log": "target/log-cli-001/index-write-final-windows.log",
+      "output_sha256": "d2ad858bc6073c6ebeb21cc5ef4f3541e844160f1e18d7304db7279af4bdf0b9"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 267,
+      "log": "target/log-cli-001/index-write-final-ubuntu.log",
+      "output_sha256": "7513dc91074ed9e701f95bd3fc50be2f2eafc3250a77adfe74eabbebd4d818d8"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-type -p anvl-elaborate -p anvl-runtime -p anvl-ssa -p anvl-wasm --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-write-final-clippy.log",
+      "output_sha256": "44f60b3ed677b5befba32aca16f6af890925af67e1fac03c467e125814661969"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type --test type_checking indexed_assignment_requires_panic_unless_bounds_are_proved",
+      "exit_code": 101,
+      "result": "Actual red: out-of-bounds assignment accepted without panic effect",
+      "log": "target/log-cli-001/index-write-effects-red.log",
+      "output_sha256": "a35a4b5f55c858e739e475ecf0db10a6052fd5b7c349d4e0566cb4952ba43d97"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type --test type_checking indexed_assignment_requires_panic_unless_bounds_are_proved",
+      "exit_code": 0,
+      "tests_passed": 1,
+      "log": "target/log-cli-001/index-write-effects-green.log",
+      "output_sha256": "832682fc2d32788794191e9de274ae14de9b97bcf122fc7cbd1709cc207eb033"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays source_indexed_writes",
+      "exit_code": 101,
+      "result": "Execution red: Unsupported(assignment_place). Subsequently explicitly ignored pending runtime extension approval; no green execution claim",
+      "log": "target/log-cli-001/index-write-red.log",
+      "output_sha256": "7b0dd5c8d38654a8c4d8d4a34a98f964437d0637d7be08d42261ff930e3754fb"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 205,
+      "tests_ignored": 1,
+      "log": "target/log-cli-001/index-write-effects-regressions.log",
+      "output_sha256": "9dc4220518d8e1a171cf5cc7336b90fe1822cc7591ae14467324aec5a84eadc2"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 205,
+      "tests_ignored": 1,
+      "log": "target/log-cli-001/index-write-effects-ubuntu.log",
+      "output_sha256": "74d289e4ff4ad2778439eb34a7a47ef105260416c1c569c37de122f160de0c9a"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "target/log-cli-001/index-write-effects-clippy.log",
+      "output_sha256": "944508c73ce623899e96196286f539c553e94a3f028cd04cdf1e54cbd1b71730"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays",
+      "exit_code": 101,
+      "result": "Actual aggregate red: Unsupported(signature)",
+      "log": "target/log-cli-001/aggregate-red.log",
+      "output_sha256": "16edfdf6315e751f5ea8eba4ec09cf194bfcbb686de132d75c6a30fd6e19625b"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays",
+      "exit_code": 101,
+      "result": "First implementation failed SSA Effect for a provably safe pure read; filename is not a green claim",
+      "log": "target/log-cli-001/aggregate-green.log",
+      "output_sha256": "8af56c834bd4c5c6cc5f2de0b3bef09409f753111fcf6efde956275cebed5e5c"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays",
+      "exit_code": 0,
+      "tests_passed": 5,
+      "log": "target/log-cli-001/aggregate-proof.log",
+      "output_sha256": "91e2b81b885fffed0e579ef0db9e227b72874cbfc6ecf4bdb5ec49539f2bb5ca"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa",
+      "exit_code": 101,
+      "result": "New tampering test used nonexistent SsaLimits::default; corrected to the existing bounded constructor",
+      "log": "target/log-cli-001/aggregate-regressions.log",
+      "output_sha256": "42628b5bd11ce99d05d4f64bf87b6df5ec4a7734e11ab5339a67d6e4b1590e25"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 204,
+      "log": "target/log-cli-001/aggregate-regressions-final.log",
+      "output_sha256": "11741ca1bc9e28337d2015bb01e0863cc54b06dd2e1a2ad9b05c3332d7ea8641"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 204,
+      "log": "target/log-cli-001/aggregate-ubuntu.log",
+      "output_sha256": "425da639a31d8feccbf54b3032894a55d915d9687ae8c2788dabdb9f32164d7e"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-type -p anvl-elaborate -p anvl-ssa --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "target/log-cli-001/aggregate-clippy.log",
+      "output_sha256": "c9bc668d56972a80ef5c6fb1ff5328dee049d8804d4a600a981c176f3c86c7c9"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type --test type_checking source_block_locals_do_not_escape_their_lexical_scope",
+      "environment": "Windows",
+      "exit_code": 101,
+      "result": "Actual scope red: escaped loop local incorrectly build-accepted",
+      "log": "target/log-cli-001/scope-red.log",
+      "output_sha256": "8b3820ba9ccda3854a19642ea23acc0df786714404a59f78d3c26b0fb61353cc"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type --test type_checking source_block_locals_do_not_escape_their_lexical_scope",
+      "environment": "Windows",
+      "exit_code": 0,
+      "log": "target/log-cli-001/scope-green.log",
+      "output_sha256": "f6ccf4c0cab1b5ad695ed635179c5bb884dd1e9d8af133b7f0997f11fad37936"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate",
+      "environment": "Windows",
+      "exit_code": 101,
+      "result": "Unsupported-pattern test assumed frontend acceptance of an unresolved name. Retained unsupported-pattern rejection with independent scalar tail, rather than relying on the unresolved read.",
+      "log": "target/log-cli-001/scope-regressions.log",
+      "output_sha256": "4c9cb880e31e23d30e4fa1c47c8c2f3ad499b483b1db266aeff006370b63e44e"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate",
+      "environment": "Windows",
+      "exit_code": 101,
+      "result": "Invalid match pattern produced secondary N2001 for its unestablished binding; fixed by skipping dependent guard/body after primary pattern failure. Original diagnostic expectation retained.",
+      "log": "target/log-cli-001/scope-regressions-green.log",
+      "output_sha256": "24a8e3fd0767446591448286979c86870549547d96449f7cb15d0d3d47f6d942"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_unsigned",
+      "environment": "Windows",
+      "exit_code": 101,
+      "result": "u32/u64 signature unsupported; oversized literal rejection occurs in lexical or type frontend, so negative test now recognizes both frontend stages",
+      "log": "target/log-cli-001/unsigned-red.log",
+      "output_sha256": "634ffb12cc12f0830e253d0fa8beffe5294d66b0537f1889ab40623e0f1e6b51"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_unsigned",
+      "environment": "Windows",
+      "exit_code": 0,
+      "log": "target/log-cli-001/unsigned-green.log",
+      "output_sha256": "00bc03749b978a87de0a5a9f14b2da703c28199f45203c9ea5e1241b117b172e"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays",
+      "environment": "Windows",
+      "exit_code": 101,
+      "result": "Array literals unsupported; target-overflow usize literal lacked early T3002",
+      "log": "target/log-cli-001/arrays-red.log",
+      "output_sha256": "22c3a284cea9f96cb0bf76a3fa6ad514aa06ebb1306ce736eeb6efa4573bdeaf"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_arrays",
+      "environment": "Windows",
+      "exit_code": 0,
+      "log": "target/log-cli-001/arrays-first-implementation.log",
+      "output_sha256": "a55cebca7cf58fe8b4fbc830535cc0beb548721e35cb4a049b06715514935054"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-type -p anvl-elaborate",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 142,
+      "log": "target/log-cli-001/log002-arrays-windows.log",
+      "output_sha256": "34822e40717b5e87001e648d86bf858c579d0c0420d2d530ec1109c762506a5b"
+    },
+    {
+      "command": "wsl -d Ubuntu -- bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-type -p anvl-elaborate'",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 142,
+      "log": "target/log-cli-001/log002-arrays-ubuntu.log",
+      "output_sha256": "9cdf765eb29bfaa1c0080fd4bd73971054c778ff11009b78e2b9989f40d4a87b"
+    },
+    {
+      "command": "cargo clippy --locked --offline -p anvl-type -p anvl-elaborate --all-targets -- -D warnings",
+      "environment": "Windows",
+      "exit_code": 0,
+      "log": "target/log-cli-001/log002-clippy.log",
+      "output_sha256": "6567b1ff10c6d4a45878a856822b22aa95b401694889b995185089b323f58c51"
+    },
+    {
+      "command": "pwsh -NoProfile -File scripts/check.ps1",
+      "environment": "Windows",
+      "exit_code": 1,
+      "result": "Intermediate attempt rejected stale design snapshot after concurrent progress edits; refreshed snapshot, then held inputs unchanged",
+      "log": "target/log-cli-001/integration-closeout.log",
+      "output_sha256": "40d47ce033ce6a2d43f6681bf1a4792d86c00d6336e4060feaa343326765a534"
+    },
+    {
+      "command": "pwsh -NoProfile -File scripts/check.ps1",
+      "environment": "Windows",
+      "exit_code": 1,
+      "result": "Oracle migration passed; next stale current graph reference detected in conformance manifests. Following focused M1 reconciliation check also detected its stale live envelope; historical assessment unchanged by repair.",
+      "log": "target/log-cli-001/integration-final.log",
+      "output_sha256": "71139fdf4b70420b2e51ee7bacfd89e57a81d785cf9b6ef7c638df36efd31bd0"
+    },
+    {
+      "command": "pwsh -NoProfile -File scripts/check.ps1",
+      "environment": "Windows",
+      "exit_code": 0,
+      "result": "Full repository gate passed: workspace tests, formatting/lint, current conformance, authority/schema, historical evidence and task/evidence checks. Historical evidence-only stages do not constitute new external engine campaigns. Final status-only edits validated separately.",
+      "log": "target/log-cli-001/integration-requalified.log",
+      "output_sha256": "1a0dbc4efd6c351467b1fad0ea8e32f453750a696cf4e1be41f29b5addc11909"
+    },
+    {
+      "command": "pwsh -NoProfile -File scripts/check.ps1",
+      "environment": "Windows",
+      "exit_code": 1,
+      "result": "Integration red: current oracle-check still selected Decision-0045 corpus/expected envelopes after approved graph advanced to 0046. Workspace tests and formatting passed before authority mismatch.",
+      "tool_output_chunk": "77c6cd"
+    },
+    {
+      "command": "pwsh -NoProfile -File tools/oracle-check.ps1",
+      "environment": "Windows",
+      "exit_code": 0,
+      "result": "Added current 0046 envelopes; historical originals/0045 unchanged. Four arithmetic cases and ten checks, including unchanged rules/results and stale-authority rejection, pass.",
+      "output_sha256": "d11bc23e2ff2e0a1126aa782f43aad5f882588a460b9b0a7f72b7aa149c09aae",
+      "log": "target/log-cli-001/oracle-authority-green.log"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_contract.py",
+      "environment": "Windows, bundled Python",
+      "exit_code": 1,
+      "result": "Initial red: contract_model module absent before implementation",
+      "output_sha256": "d766555e1e8c5fd5b936a635a6387aee19d49445b02d7e0e02674abd9de0b4cf",
+      "log": "target/log-cli-001/contract-red.log"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_contract.py",
+      "environment": "Windows, bundled Python",
+      "exit_code": 1,
+      "result": "Refinement red: missing exact error renderer and unnecessary five-character numeric-option restriction",
+      "output_sha256": "72b792dd7463ad39e34b26288c3112886eed3872c8471c0e055631c85cfb102e",
+      "log": "target/log-cli-001/contract-refinement-red.log"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_contract.py",
+      "environment": "Windows, bundled Python",
+      "exit_code": 0,
+      "tests_passed": 14,
+      "output_sha256": "5ec124a329b30fc6c6ef7b920e6ae29f32567816c42e3aa11562884190231dcd",
+      "log": "target/log-cli-001/contract-refinement-green.log"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "environment": "Windows, bundled Python",
+      "exit_code": 0,
+      "tests_passed": 23,
+      "output_sha256": "9d335dc074505bbf397299a103fa43d4cdf90323f1c1c2c24bced1d786f5f1cc",
+      "log": "target/log-cli-001/oracle-contract-closeout.log"
+    },
+    {
+      "command": "wsl -d Ubuntu -- bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/log-cli-001/test_contract.py && python3 -B experiments/log-cli-001/test_oracle.py'",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 37,
+      "output_sha256": "55f9dc14987bb487c95d30fff20ebc6b63031b42086c281bfd175e2ad11983c0",
+      "log": "target/log-cli-001/contracts-final-ubuntu.log"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_while",
+      "environment": "Windows",
+      "exit_code": 101,
+      "tests_failed": 5,
+      "result": "Actual red before implementation: Unsupported(while_expression). Also exposed overly strong test assumption that the source checker already diagnoses escaped loop locals.",
+      "log": "target/log-cli-001/while-red.log",
+      "output_sha256": "4d3dbf22ba9fe3c1f07205e717506389b40e8475966866674201c50b00e964a6"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_while",
+      "environment": "Windows",
+      "exit_code": 101,
+      "tests_passed": 4,
+      "tests_failed": 1,
+      "result": "Minimal while lowering passes behavioral tests; scope test fails because rejection happens at SSA Signature, not source checker. Split out pipeline rejection control and tracked the diagnostic gap; did not claim checker fixed.",
+      "log": "target/log-cli-001/while-first-implementation.log",
+      "output_sha256": "f40da9a579b93271be6c71c2bf07089e16e8bc2b517996229289379b6c1206b3"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test source_while",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 6,
+      "log": "target/log-cli-001/while-green.log",
+      "output_sha256": "80a9d561a5acbfe973afdb3a632729afba65b335f90f49f8105cfdf768210bb7"
+    },
+    {
+      "command": "cargo test --locked --offline -p anvl-elaborate",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 26,
+      "log": "target/log-cli-001/elaborate-regression.log",
+      "output_sha256": "9eb0faf682da9cb624fa4e597496ede457cf4f68a1737f343a2311823462dd69"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_source.py target/debug/anvl.exe",
+      "environment": "Windows, bundled Python",
+      "exit_code": 0,
+      "tests_passed": 2,
+      "result": "Original smoke returns 42; source while returns 3",
+      "log": "target/log-cli-001/source-green.log",
+      "output_sha256": "fc2820c561874df4607eab0206124aa2dff1bd6a50d4a26e1f7e7204d653de50"
+    },
+    {
+      "command": "wsl -d Ubuntu -- bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-elaborate --test source_while'",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 6,
+      "log": "target/log-cli-001/while-ubuntu.log",
+      "output_sha256": "e8088a584a2dd6109dfddccce642780a583f314b77d16e8ad9d5822583fe961a",
+      "tool_output_chunk": "40128b"
+    },
+    {
+      "command": "tools/schema-check.ps1; tools/development-check.ps1; git diff --check",
+      "environment": "Windows; separate read-only validation commands",
+      "exit_code": 0,
+      "result": "Authority schemas, development methods and whitespace pass; no whole-repository gate claim"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 23,
+      "tool_output_chunk": "f15b64"
+    },
+    {
+      "command": "wsl -d Ubuntu -- bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && python3 -B experiments/log-cli-001/test_oracle.py'",
+      "environment": "Ubuntu via WSL",
+      "exit_code": 0,
+      "tests_passed": 23,
+      "log": "target/log-cli-001/oracle-23-ubuntu.log",
+      "output_sha256": "2ce8d65e51ac38a83a531c302ccdb38ed4ebf980e59d9be724723c8509b8b981"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "exit_code": 1,
+      "result": "Initial red: oracle module did not exist before implementation",
+      "tool_output_chunk": "c8f48b"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "exit_code": 1,
+      "result": "Regression red: numeric service incorrectly accepted as a string",
+      "tool_output_chunk": "b171fc"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "environment": "Windows and Ubuntu; before resource-ceiling regression",
+      "exit_code": 0,
+      "tests_per_environment": 18,
+      "tool_output_chunk": "e65e4c"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "environment": "Windows",
+      "exit_code": 1,
+      "result": "Resource-ceiling red: options could raise negotiated ceilings",
+      "log": "target/log-cli-001/oracle-ceilings-red.log",
+      "output_sha256": "ddeae0d1ce5f30b65e4ba479ff7de78b73c78d2dd8c33dafd54475299278d4f5"
+    },
+    {
+      "command": "python -B experiments/log-cli-001/test_oracle.py",
+      "environment": "Windows",
+      "exit_code": 0,
+      "tests_passed": 18,
+      "log": "target/log-cli-001/oracle-ceilings-green.log",
+      "output_sha256": "33d5c4eaac49aa5e8dec6917cf1a25b4c78e6d6dab3bcc4f46d75f9868d7a281"
+    },
+    {
+      "environment": "Windows local working tree",
+      "command": "cargo build --locked --offline -p anvl-elaborate --bin anvl",
+      "exit_code": 0,
+      "result": "Existing compiler built successfully"
+    },
+    {
+      "environment": "Windows local working tree; bundled Python",
+      "command": "python experiments/log-cli-001/test_source.py target/debug/anvl.exe",
+      "exit_code": 1,
+      "tests_run": 2,
+      "passed": 1,
+      "failed": 1,
+      "result": "Existing smoke returns 42; source loop fails with Unsupported(while_expression)",
+      "classification": "Expected red baseline; no loop implementation or green claim",
+      "tool_output_chunk": "490c56"
+    },
+    {
+      "command": "tools/development-check.ps1",
+      "exit_code": 0,
+      "result": "Planned task development and completion-dependency checks pass"
+    }
+  ],
+  "pending": [
+    "After the current stop boundary, LOG-003 must implement the real application and replay frozen expectations; source capability tests do not inherit model application qualification.",
+    "Later LOG-004: implement and qualify Decision 0046 trusted bindings and streaming profile; approval is not implementation.",
+    "Later application-sized Windows/Ubuntu behavior and performance qualification; not a hidden prerequisite to closing the present LOG-002 capability slice."
+  ],
+  "claims": {
+    "application_implemented": false,
+    "new_semantics_approved": false,
+    "native_execution_qualified": false,
+    "application_performance_measured": false
+  },
+  "A1": {
+    "status": "qualified",
+    "date": "2026-09-12",
+    "tasks": [
+      "PROCESS-015",
+      "PROCESS-016",
+      "LOG-002"
+    ],
+    "evidence": "experiments/process-016/results.json",
+    "next": "LOG-003 source-written log parsing kernel; stop boundary reached, not implemented in this batch",
+    "limits": "A0's12row baseline and later workload/profile gates are not silently promoted. No application/native/throughput/self-hosting claim."
+  }
+}

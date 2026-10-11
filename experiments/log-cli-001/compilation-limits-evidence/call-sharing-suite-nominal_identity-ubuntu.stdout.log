@@ -1,0 +1,50 @@
+
+running 44 tests
+test affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers ... ok
+test aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits ... ok
+test allocation_admission_checks_all_six_operation_type_relationships ... ok
+test allocation_and_aggregate_operands_follow_take_and_read_contracts ... ok
+test call_operation_admission_uses_trusted_types_modes_effects_and_fuel ... ok
+test cfg_edges_cannot_revive_consumed_affine_values ... ok
+test checked_array_reads_require_exact_element_and_usize_index_types ... ok
+test checked_context_handle_survives_executable_and_ssa_lowering ... ok
+test checked_inout_call_admission_accepts_source_and_rejects_wrong_callee_type ... ok
+test checked_internal_admission_rejects_copy_marked_text ... ok
+test checked_signature_admission_rejects_forged_parameter_ownership ... ok
+test checked_ssa_signatures_require_exact_types_and_explicit_shared_fuel ... ok
+test closed_copy_classification_uses_stored_fields_and_shared_limits ... ok
+test consuming_text_match_is_explicitly_unsupported_in_source_lowering ... ok
+test function_argument_admission_uses_the_checked_signature ... ok
+test generic_record_operations_use_checked_substitution_and_shared_fuel ... ok
+test instructions_cannot_read_stale_affine_ids_after_transfer ... ok
+test nominal_identity_changes_with_declared_shape ... ok
+test nominal_identity_ignores_comments_and_whitespace ... ok
+test nominal_identity_ignores_declaration_order ... ok
+test nominal_identity_propagates_leaf_shape_changes_transitively ... ok
+test pattern_trees_validate_aggregates_generics_literals_and_shared_limits ... ok
+test raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context ... ok
+test record_operation_admission_checks_identity_ordinals_and_field_types ... ok
+test recursive_nominal_admission_visits_every_finite_payload ... ok
+test relinking_checked_functions_cannot_strip_or_replace_their_context ... ok
+test returning_a_dropped_affine_value_is_rejected ... ok
+test returning_an_affine_result_cannot_duplicate_its_inout_value ... ok
+test runtime_allocation_subjects_require_exact_checked_builtins_before_linking ... ok
+test signature_admitting_link_shares_fuel_across_functions ... ok
+test source_array_read_and_update_run_through_explicit_checked_admission ... ok
+test source_text_control_flow_runs_through_checked_linking_and_input ... ok
+test source_text_lowering_has_checked_affine_ownership ... ok
+test ssa_internal_admission_rejects_unregistered_nominal_types ... ok
+test standalone_variant_tests_require_checked_metadata_even_without_projection ... ok
+test typed_argument_admission_shares_fuel_and_checks_the_complete_vector ... ok
+test typed_machine_input_is_shared_by_both_interpreters_and_rejects_before_transcripts ... ok
+test typed_machine_input_validates_aggregate_arguments_across_execution ... ok
+test usize_constant_admission_requires_the_checked_target_width ... ok
+test validated_boxes_use_checked_builtin_identity_and_validate_the_contents ... ok
+test validated_nested_generic_fields_use_one_budget_and_exact_context ... ok
+test validated_records_preserve_generic_identity_and_reject_malformed_fields ... ok
+test validated_variants_check_identity_ordinal_payload_and_generic_type ... ok
+test variant_payload_projection_requires_the_matching_true_edge ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+

@@ -1,0 +1,55 @@
+{
+  "checkpoint": "part26",
+  "date_utc": "2026-10-06",
+  "status": "scoped_source_native_checked_unsigned_execution_passed",
+  "goal_status": "active",
+  "plan": "experiments/log-cli-001/native-arithmetic-part26-plan.json",
+  "plan_sha256": "9940a94dbccf0b64d95845b5cd149ae801e090531a2fedf3cfbe69b6882bae87",
+  "capability": "Existing real ANVL unsigned source operations now lower through admitted SSA to native LLVM: checked add/sub/mul/div/rem/shifts, equality and unsigned order, checked edge projections and cyclic control flow. Immutable artifact-owned PanicInfo binds each bounded result index to exact definition/node/payload. This is a Linux correctness prototype, not the log application, production execution admission or general native runtime.",
+  "reuse": "Extend existing emitter/codec/LLVM tool adapter; reuse part25 freestanding IO-only C caller, start.s and pinned NativeTools/bwrap/seccomp. No new dependency, frontend expansion, installation, grant/profile/accounting/default/semantic change. No unchanged broad research, SDK qualification, old native baseline or full repository gate rerun.",
+  "research": "Official https://llvm.org/docs/LangRef.html checked2026-10-06. Exact-width unsigned overflow intrinsics; safe actual denominator/count before LLVM division/remainder/shift, not output selection after UB. Existing ANVL/runtime/SSA/Decision0048 semantics remain authoritative. Current reference is not pinned-version proof; actual LLVM23 O0/O2 results provide scoped execution evidence.",
+  "tdd": {
+    "initial_red": {"path":"experiments/log-cli-001/native-arithmetic-part26-red.txt","sha256":"b82fb683b7590a8e9a0f0fa919819d090207770063036433f87bade9e17bc444","exit_code":101,"result":"Checked emitter positive fails as intended; pure fixture also exposes unsupported source bitwise operator. Failure retained, not treated as emitter evidence."},
+    "corrected_red": {"path":"experiments/log-cli-001/native-arithmetic-part26-corrected-red.txt","sha256":"93f6f137d9f70d17bccc1a6d02f07ded671e76e803e540b7fcbbc8b8e0caf3eb","exit_code":101,"result":"Both intended existing-source emission positives fail before implementation, on UnsupportedType and unsupported comparison emission."},
+    "green": {"path":"experiments/log-cli-001/native-arithmetic-part26-green.txt","sha256":"d4595935557a34113e5c902fb36f8434a2c015db55f01f29ccc5e7f740b5b4a7","exit_code":0,"tests_passed":2},
+    "later_regressions": "Artifact decoder own-table/source distinction, invalid status/index/reserved words; full frozen source-template regression. These later tests are regressions, not separate claimed red-green cycles.",
+    "source_shape_failure": {"path":"experiments/log-cli-001/native-arithmetic-part26-produce.txt","sha256":"4a1a1ae311544b555aa155a4a9f829d53b8796e3cd8fc362226620df65986010","exit_code":101,"result":"First producer rejects else-if at current frontend if_shape before native fixture production. Fresh corrected directory uses equivalent nested else blocks; source fixture amendment and complete-template regression retain the limit. No expected-result or frontend change."}
+  },
+  "tests": {
+    "windows": {"path":"experiments/log-cli-001/native-arithmetic-part26-windows.txt","sha256":"8b03d4aca331798872910450f9f2b5ea9c7886c55ed624df0c8df48cdd36fd74","exit_code":0,"tests_passed":29},
+    "windows_full_fixture": {"path":"experiments/log-cli-001/native-arithmetic-part26-source-shape.txt","sha256":"50dbc733dab5bb2380973e20d2703e85ac2b4c28b82799388486d896e6c13267","exit_code":0,"tests_passed":4},
+    "ubuntu": {"path":"experiments/log-cli-001/native-arithmetic-part26-linux.txt","sha256":"65c18a3a23b30052f2d003e28734cf2b7089a8a2c98ab38f611f41a8d5228743","exit_code":0,"tests_passed":31},
+    "ubuntu_full_fixture": {"path":"experiments/log-cli-001/native-arithmetic-part26-rebuild-linux.txt","sha256":"0edc04dc6a852e7853d62126e3f515bb72a8921ddc6876ab8996f58475bed155","exit_code":0,"tests_passed":4},
+    "distinct_total": {"windows":30,"ubuntu":32,"limit":"All-target runs plus one later added full-fixture test per host, not two fresh final all-target reruns. Existing three arithmetic checks rerun are not counted twice. Same physical machine. Ignored old literal SDK smoke and zero-test example builds do not count. No native Windows target inference."}
+  },
+  "actual_native": {
+    "producer_output": {"path":"experiments/log-cli-001/native-arithmetic-part26-produce-corrected.txt","sha256":"81ba733e3464229f4cee6c460c1422131b05c05e788a3e75c48dc874a710a969","exit_code":0},
+    "execution_output": {"path":"experiments/log-cli-001/native-arithmetic-part26-execute.txt","sha256":"013c1001492ac8565fc727167670a857d457b528f477112ff2eb674fa0e8803c","exit_code":0},
+    "fixture": {"path":"target/native-toolchain-tests/part26-source-02/fixture.json","sha256":"1e43fb0d177b527b176bd2cd1c2febb9f5b931cc398531788a6168ecca2b85f3"},
+    "execution": {"path":"target/native-toolchain-tests/part26-source-02/execution.json","sha256":"659c7ac7055c3e05a7346542ac86e9f14f48b2479e97a5d170a196410731afb6"},
+    "journal": {"path":"target/native-backend-001/scalar-3zzwq7u3/commands.json","sha256":"1704b5a27c95be29c7194585aef7f418ed1b2f10e0a36857fac388f324853136"},
+    "producer_binary_sha256": "8bbc661c71aeb7aad13ecba5067c74a699239f4681a7bd0133031ef39d63aa2e",
+    "valid_source_reference_ssa_rows": 120,
+    "native_normal_artifacts": 8,
+    "native_normal_rows": 256,
+    "normal_result": "Four30-row source fixtures: u8/u32/u64/usize. Exact independent return/payload expectations and full source-reference/admitted-SSA complete observations agree, including empty invalid/limit/host/allocation/inout fields. O0/O2 native full words and source-owned PanicInfo agree on all valid and eight invalid-input rows (twice128 rows). Narrow input one-past-max and opcode256 are not filtered by C caller. Checked loop result and loop-body overflow source site are observable.",
+    "faults": [
+      {"name":"overflow-fault","level":2,"exit":0,"discriminator_index":1,"killed":true,"result":"Ignoring first addition overflow returns wrapped word instead of source PanicInfo."},
+      {"name":"signed-fault","level":2,"exit":0,"discriminator_index":18,"killed":true,"result":"Signed less-than misorders full-u64 maximum versus1."},
+      {"name":"panic-site-fault","level":2,"exit":0,"discriminator_index":1,"killed":true,"result":"Valid original Overflow slot from a different source site fails full PanicInfo despite unchanged payload."}
+    ],
+    "limit": "Actual native values/status/PanicInfo observed; no-effect fields follow restricted admitted subset, not a general effect collector. Prototype table/provenance trusts Rust producer; private SSA debug snapshots are not canonical serialization or independent producer proof. Local artifacts/journals under ignored target are not release bundles. Part25 denial/framing evidence reused honestly; no new production containment/accounting/reaping/partial-IO qualification."
+  },
+  "selected_sources": {
+    "crates/anvl-native/src/emit.rs":"e9b1d219f4fb3599247d4914b3850bcb56d16790a0d90d017a077edaaf85848c",
+    "crates/anvl-native/tests/scalar_emit.rs":"6e63055532ca41ae48f4e86c7f9c83ae01a552443b84f2ee8e1f294b2e5a1a63",
+    "crates/anvl-native/tests/scalar_arithmetic.rs":"4561cf0222186de453e0854ab1a55cfe2dc03937ad3446f2ea50966eaa8bd006",
+    "crates/anvl-native/examples/scalar_arithmetic.rs":"8ca2ea496ac63f9212781ea31af846fbd41908a0a9f684ae934c35240abf9e46",
+    "experiments/log-cli-001/native-arithmetic-part26.py":"9efabfe49ae821e7ac8d7695d0010ad5495348033ad1a69ef6aa9bcf8bcaecb1"
+  },
+  "review": "One existing gpt-6.1-sol/high implementation helper owns only Python controller and runs no builds. Separate bounded read-only same-model review finds no concrete arithmetic/edge/panic defect; main reads complete helper and runs serial native/build commands to terminal completion. Agent agreement is not independent-person/formal proof.",
+  "validation": "Strict focused Windows clippy and native-package fmt check pass. Task/evidence schemas and14 selected final source/output/artifact/journal bindings pass. Existing development-method check passes:72 enforced tasks. No dependencies changed or repeated SBOM/full repository gate; whole task quality remains pending.",
+  "documentation_refresh": "Primary plan/contract/task evidence/quality/research-delivery checkpoint updated. One progress.ps1 -Write attempt fails at line225 because PROGRESS.md has a user-mapped section open. No force replacement, retry, write workaround or full matrix generation. Independent traceability.ps1 -Write completes once:397 research files,10 routes,271 code files,8 inherited stale watchpoints; link coverage is not behavior qualification. Generated progress dashboard/full-design freshness is not established; failure is auxiliary, not an implementation blocker.",
+  "remaining": "Mixed-width unsigned shifts appear supported but this batch qualifies same-width counts only. Bitwise/unary source operators and else-if remain current frontend gaps, not newly supported language features. Needed static panic/assert, compact aggregates/calls/alias-safe normal/panic copyback and restricted host effects remain; production artifact admission/reproducibility/accounting/default-limit/runtime containment and original LOG005 gates remain. No speed, physical memory, capacity, full M3-001/M3/LOG005 or native Windows claim.",
+  "next": "Reuse the real log-app source/SSA inventory to select smallest next required aggregate/call/panic vertical and freeze its private layouts/observations. Maintain original staged delivery queue; no unchanged native baselines or broad matrix campaign."
+}

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\log-cli-001\check_read_budget.py", line 50, in <module>
+    print(json.dumps(compare(*sys.argv[1:3]), indent=2))
+                     ~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\log-cli-001\check_read_budget.py", line 38, in compare
+    raise ValueError(f"frozen read-copy ceiling: {key}")
+ValueError: frozen read-copy ceiling: ('reference', '32', '65536', '32')

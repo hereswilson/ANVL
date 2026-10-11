@@ -11,11 +11,29 @@ try {
         throw "Representative semantic graph does not satisfy the generated fail-closed schema."
     }
     $representative = Get-Content -Raw -LiteralPath $temporary | ConvertFrom-Json
-    $expected = Get-Content -Raw -LiteralPath (Join-Path $repoRoot "semantics/independent/fixtures/semantic-identity.expected.json") | ConvertFrom-Json
+    $expected = & (Join-Path $repoRoot "semantics/independent/semantic-identity-v2-model.ps1") | ConvertFrom-Json
     if ($representative.nodes[0].content_hash.digest -cne $expected.node -or
         $representative.definitions[0].component.digest -cne $expected.component -or
         $representative.definitions[0].subject.digest -cne $expected.definition) {
-        throw "Rust semantic identity disagrees with the independent frozen vector."
+        throw "Rust semantic identity disagrees with the independent v2 vector (historical v1 checked separately)."
+    }
+
+    foreach ($slot in @("subject", "component")) {
+        foreach ($domain in @("definition-v1", "recursive-component-v1", "node-v1", "unknown-v3")) {
+            $downgrade = $representative | ConvertTo-Json -Depth 100 | ConvertFrom-Json
+            $downgrade.definitions[0].$slot.domain = $domain
+            if (Test-Json -Json ($downgrade | ConvertTo-Json -Depth 100 -Compress) -SchemaFile $schema -ErrorAction SilentlyContinue) {
+                throw "Current graph accepted invalid $slot domain $domain."
+            }
+        }
+    }
+    $digestSchema = Join-Path $repoRoot "spec/schemas/semantic-digest.schema.json"
+    foreach ($domain in @("definition-v1", "recursive-component-v1", "definition-v2", "recursive-component-v2")) {
+        $descriptor = $representative.definitions[0].subject | ConvertTo-Json | ConvertFrom-Json
+        $descriptor.domain = $domain
+        if (-not (Test-Json -Json ($descriptor | ConvertTo-Json -Compress) -SchemaFile $digestSchema)) {
+            throw "Generic digest decoder rejected recognized domain $domain."
+        }
     }
 
     $mutated = Get-Content -Raw -LiteralPath $temporary | ConvertFrom-Json

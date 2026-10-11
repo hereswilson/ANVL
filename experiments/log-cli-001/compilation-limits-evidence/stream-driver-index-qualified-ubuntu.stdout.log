@@ -1,0 +1,16 @@
+
+running 10 tests
+test empty_output_succeeds_without_a_write_or_flush ... ok
+test every_io_failure_is_terminal_without_an_implicit_retry_or_flush ... ok
+test failure_after_an_accepted_prefix_stops_without_repeating_committed_bytes ... ok
+test full_4096_byte_output_includes_the_final_byte_once ... ok
+test full_buffer_partial_write_preserves_the_single_last_byte ... ok
+test measure_long_suffix_replay_profiles ... ignored, isolated long-suffix budget/allocation investigation; not a production profile
+test one_byte_acceptance_retries_long_suffix_with_explicit_reference_test_allowance ... ok
+test partial_write_retries_only_the_unaccepted_suffix_on_each_channel ... ok
+test reference_default_long_suffix_budget_stops_before_the_second_write ... ok
+test repeated_short_writes_advance_the_remaining_suffix_not_the_original_buffer ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+

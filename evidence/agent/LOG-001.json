@@ -1,0 +1,33 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-001",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {"system":"OpenAI Codex desktop","model":"runtime-managed","policy":"Approved application-first goal; independent reference oracle only; no source semantics or host authority expansion."},
+  "inputs": {"spec_rules":["GOV-001","GOV-002","TST-001","TST-003","REPRO-001"],"context_hash":"sha256:3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c"},
+  "changes": {"files":["tasks/LOG-001.json","experiments/log-cli-001/plan.md","experiments/log-cli-001/results.json","experiments/log-cli-001/test_oracle.py","experiments/log-cli-001/oracle.py","experiments/log-cli-001/test_contract.py","experiments/log-cli-001/contract_model.py","DESIGN.md","evidence/agent/LOG-001.json","design-review.json","tools/oracle-check.ps1","semantics/independent/fixtures/checked-i8-add-0046.json","semantics/independent/fixtures/checked-i8-add.expected-0046.json","conformance/cases/index.json","conformance/implementations/stage0.json","experiments/m1-closure-001/reconciliation.json"],"semantic_change":false},
+  "commands": [
+    {"argv":["python","-B","experiments/log-cli-001/test_oracle.py"],"exit_code":1,"output_hash":"sha256:ddeae0d1ce5f30b65e4ba479ff7de78b73c78d2dd8c33dafd54475299278d4f5"},
+    {"argv":["python","-B","experiments/log-cli-001/test_oracle.py"],"exit_code":0,"output_hash":"sha256:33d5c4eaac49aa5e8dec6917cf1a25b4c78e6d6dab3bcc4f46d75f9868d7a281"},
+    {"argv":["python","-B","experiments/log-cli-001/test_contract.py"],"exit_code":1,"output_hash":"sha256:72b792dd7463ad39e34b26288c3112886eed3872c8471c0e055631c85cfb102e"},
+    {"argv":["python","-B","experiments/log-cli-001/test_contract.py"],"exit_code":0,"output_hash":"sha256:5ec124a329b30fc6c6ef7b920e6ae29f32567816c42e3aa11562884190231dcd"},
+    {"argv":["python","-B","experiments/log-cli-001/test_oracle.py"],"exit_code":0,"output_hash":"sha256:9d335dc074505bbf397299a103fa43d4cdf90323f1c1c2c24bced1d786f5f1cc"},
+    {"argv":["pwsh","-NoProfile","-File","scripts/check.ps1"],"exit_code":0,"output_hash":"sha256:1a0dbc4efd6c351467b1fad0ea8e32f453750a696cf4e1be41f29b5addc11909"}
+  ],
+  "development": {
+    "strategy":"tdd",
+    "red":{"argv":["python","-B","experiments/log-cli-001/test_contract.py"],"exit_code":1,"output_hash":"sha256:72b792dd7463ad39e34b26288c3112886eed3872c8471c0e055631c85cfb102e","expected_failure":"Exact error rendering is absent and valid leading-zero decimal options are unnecessarily rejected before the refinement."},
+    "green":{"argv":["python","-B","experiments/log-cli-001/test_contract.py"],"exit_code":0,"output_hash":"sha256:5ec124a329b30fc6c6ef7b920e6ae29f32567816c42e3aa11562884190231dcd"}
+  },
+  "external_validations": [],
+  "results":{"tests_passed":37,"tests_failed":0,"schema_valid":true},
+  "known_limits":[
+    "LOG-001 contract-preparation complete: 23 oracle and 14 contract tests pass on Windows and Ubuntu; full Windows repository gate passes. This is not ANVL application or adapter qualification. Final status-only edits receive focused validation.",
+    "Oracle reads whole fixtures and uses Python JSON; it is independent of the future ANVL implementation, not an independent human review or production streaming application.",
+    "Output hashes cover captured PowerShell Tee-Object logs under target/log-cli-001. The python command used the bundled absolute interpreter path; commands use its concise name.",
+    "Earlier missing-module and numeric-service red runs, and Windows/Ubuntu 18-test replay before the final ceiling change, are retained by tool chunk references in results.json.",
+    "The model uses prefix bytes and admission booleans, not authenticated production bindings or padded record layouts. Actual adapter replay, stderr failure handling, bounded live observation retention and ANVL resource containment remain LOG-004/005 work.",
+    "The initial source loop red has been resolved by bounded prerequisite work recorded separately in results.json; the early scope diagnostic gap remains for LOG-002."
+  ],
+  "review":{"reviewer":"implementing agent","status":"Application-contract and fixture review only; not independent approval."}
+}

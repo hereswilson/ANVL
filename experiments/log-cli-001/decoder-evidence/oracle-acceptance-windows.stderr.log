@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\log-cli-001\test_oracle.py", line 3, in <module>
+    from unittest.mock import patch
+  File "C:\Users\Wilson\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 26, in <module>
+    import asyncio
+  File "C:\Users\Wilson\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\__init__.py", line 43, in <module>
+    from .windows_events import *
+  File "C:\Users\Wilson\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\asyncio\windows_events.py", line 8, in <module>
+    import _overlapped
+OSError: [WinError 10106] The requested service provider could not be loaded or initialized
+

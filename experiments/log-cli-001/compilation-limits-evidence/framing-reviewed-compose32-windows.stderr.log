@@ -1,0 +1,5 @@
+
+thread 'framing::composition_w32' (77500) panicked at crates\anvl-elaborate\tests\support\framing.rs:577:92:
+called `Result::unwrap()` on an `Err` value: Source("LimitExceeded(ProvenanceRecords)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

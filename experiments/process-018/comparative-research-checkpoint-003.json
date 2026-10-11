@@ -1,0 +1,187 @@
+{
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "checkpoint": "003",
+  "status": "validated_documentary_research_goal_active",
+  "validated_on": "2026-10-03",
+  "scope": "Go F01-F04 (68), Python F03/F04 plus sixteen inherited basics (56), JavaScript/TypeScript F03/F04 (80), and six historical assurance concepts. Prior pilot/basic cells not recounted. No new compiler/runtime qualification.",
+  "checks": [
+    {
+      "command": "pwsh -NoProfile -File tools/schema-check.ps1",
+      "result": "pass",
+      "observed": "22 schemas, 110 checks, 3 registries, 22 experiment manifests, 49 decision reviews, 34 frontier triggers."
+    },
+    {
+      "command": "pwsh -NoProfile -File tools/development-check.ps1",
+      "result": "pass",
+      "observed": "71 enforced tasks, 13 method checks, 43 completion-classified tasks, 8 dependency checks."
+    },
+    {
+      "command": "pwsh -NoProfile -File experiments/process-018/check-coverage.ps1",
+      "result": "pass",
+      "observed": "F34/P9/B10, 14 dimensions, HC19/RI51/RX13/AI11/frontier34 and task metadata; missing/duplicate F04 negative controls rejected."
+    },
+    {
+      "command": "Read-only packet/count/frozen-scope reconciliation using existing helpers and exact SHA256 checks",
+      "result": "pass",
+      "observed": "204 distinct fresh IDs, no overlap with previous136. Final four receipts and five detail/historical owners match acceptance hashes. Frozen roster/questions and all broader JSON unit IDs match; eleven Markdown scope owners reconcile using declared amendments. All nineteen HC dispositions match the available baseline, whose hash matches the historical receipt."
+    },
+    {
+      "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand <existing bundled Python>",
+      "result": "pass",
+      "observed": "Initial and corrective matrix/progress/traceability/snapshot assertions passed with identical structural totals: 200 local references, 438 Markdown files, 49 decisions, 83 task states. Correction changes reviewer source count only."
+    },
+    {
+      "command": "git diff --check before cascade",
+      "result": "pass",
+      "limits": "Tracked whitespace only, not review of all unrelated dirty/untracked files."
+    }
+  ],
+  "retained_validation": {
+    "receipt": "experiments/process-018/comparative-research-checkpoint-002.json",
+    "not_rerun": [
+      "17 matrix-tool tests",
+      "Ubuntu matrix freshness check",
+      "six-case loop-transfer probe"
+    ],
+    "reason": "No tool/probe/platform code changed in this documentary batch. Existing dated evidence is retained rather than recounted as new execution. Full generator/checker cascade did validate current research inputs."
+  },
+  "cascade_elapsed_seconds": 71.748,
+  "timing_boundary": "One planned full integration, then one corrective full refresh after the final audit changed the historical reviewer source count from nine to eight. Both actual costs are retained; this checkpoint did not meet its one-cascade target. No competing benchmark. Different inputs preclude a performance improvement claim.",
+  "current_counts": {
+    "comparators": {
+      "subjects": 62,
+      "questions": 365,
+      "cells": 22630,
+      "classified": 4079,
+      "explicit_unknown": 136,
+      "unreviewed": 18415,
+      "total_unknown": 18551
+    },
+    "accepted_this_checkpoint": {
+      "comparator_questions_reviewed": 204,
+      "new_classifications": 107,
+      "new_investigated_unknowns": 8,
+      "inherited_classifications_revalidated": 89,
+      "inherited_classification_labels_corrected": 9,
+      "new_label_corrections_during_peer_review": 2,
+      "historical_concepts_reconciled": 6
+    },
+    "campaign_totals": {
+      "comparator_cells_reviewed": 340,
+      "new_classifications": 160,
+      "new_investigated_unknowns": 13,
+      "inherited_classifications_revalidated": 167,
+      "anvl_questions_reviewed": 68,
+      "broader_units_substantively_reconciled": 6,
+      "accepted_comparator_probes": 1
+    },
+    "anvl": {
+      "explicit_dispositions": 157,
+      "without_individual_disposition": 208,
+      "current": {
+        "bounded": 36,
+        "specified": 40,
+        "unassessed": 51,
+        "deferred": 28,
+        "excluded": 2
+      },
+      "new_runtime_qualifications": 0
+    },
+    "traceability": {
+      "research_files": 381,
+      "routes": 10,
+      "code_files": 238,
+      "stale_watchpoints": 8
+    },
+    "meaning": "Recorded states are not fresh review counts or implementation scores. Fresh campaign comparison now covers F01-F04 for five subjects; other questions/subjects and most broader lanes remain open. Partial classifications retain their unresolved contract; investigated unknown is not absence."
+  },
+  "independent_agent_reviews": [
+    {
+      "packet": "python-collections-review-003",
+      "reviewer": "campaign_js_ts_basics",
+      "result": "accepted",
+      "scope": "All56 fresh claim/question pairs and full receipt; thirteen primary pages sampled; no material correction. Pilot IDs/statuses and receipt hash reconcile. Pre-edit owner unavailable to reviewer, so author's exact twelve-pilot/sixty-nine-outside object-preservation comparison was not independently replayed.",
+      "elapsed_observed_seconds": 231,
+      "timing_limit": "Includes interleaved JS/TS peer-correction/refreeze, not isolated labor."
+    },
+    {
+      "packet": "js-ts-collections-review-003",
+      "reviewer": "campaign_rust_basics",
+      "result": "accepted_after_corrections",
+      "scope": "All80 claim/question pairs and receipt; eleven primary pages sampled. Two D3 exact-binary-search labels narrowed to partial; four sort/search notes clarify inherited indexed properties. Final outcomes/source preservation and hashes checked.",
+      "elapsed_observed_seconds": 235
+    },
+    {
+      "packet": "go-basics-review-003",
+      "reviewer": "root",
+      "result": "accepted",
+      "scope": "All68 claim/question pairs and receipt; nine primary pages independently sampled. Pre-freeze zero-initialization challenge avoided a misleading downgrade. Actual provider/construction/tooling and documentation limits retained; final hashes verified.",
+      "elapsed_observed_seconds": null,
+      "timing_limit": "Review overlapped coordination; no isolated timing available."
+    },
+    {
+      "packet": "historical-assurance-review-003",
+      "reviewer": "campaign_anvl_basics_audit",
+      "result": "accepted_after_correction",
+      "scope": "All six concepts/receipt, eight primary foundations/metadata pages and selected local code/test/evidence witnesses. Remaining inherited universal LCF assumptions/test/failure wording narrowed consistently. Final hashes verified.",
+      "elapsed_observed_seconds": 229
+    },
+    {
+      "packet": "integration003",
+      "reviewer": "campaign_anvl_basics_audit",
+      "result": "passed_read_only_reconciliation",
+      "scope": "Existing summary/expansion helpers; current totals, exact packet sets, no duplicate prior cells, ANVL unchanged, all nineteen historical IDs/dispositions, final JS/TS hash/outcome match.",
+      "elapsed_observed_seconds": 165
+    }
+  ],
+  "input_sha256": {
+    "experiments/process-018/comparative-research-campaign.md": "502b339f0ea8951be38002399ddbfc24650e5c00e57dc84b6bb082b71ffe1b3e",
+    "experiments/process-018/comparative-research-progress.json": "33cf066bed4b48294950e2f08d022553e0dc5892bbe13b4405811d27ffdf81ce",
+    "experiments/process-018/go-basics-review-003.json": "b2e3d9380106158d63db62c9d786acc5027c306e1bfe44ff521ee56dcf83320c",
+    "experiments/process-018/python-collections-review-003.json": "abf25fedb55d6d6cdc5aac0aff5eff774c2729f1793274eb18bd3b5fb9bc6043",
+    "experiments/process-018/js-ts-collections-review-003.json": "0976283eb9629231cee83b931234ace4d9cda13b8520f61b29cedf19766c3bed",
+    "experiments/process-018/historical-assurance-review-003.json": "676e5f6b0cd17ab4540479073494353249732f7cbf7c6d5c1bb07b659c234fda",
+    "research/language-matrix/details/go.json": "2fcc5c86f7e64f31801b1c45b8e7861d31d5a65a0039da673b359347886aa01b",
+    "research/language-matrix/details/python.json": "e0ba7be11ba962ec6710dd3e8c919f05545da933fbd37fbda2e55034ae4f6c16",
+    "research/language-matrix/details/javascript.json": "5ea1ded86820e2913e557574e1e5e6cd3d62860a10df18d77ac85ca21b3898b0",
+    "research/language-matrix/details/typescript.json": "8ca05fa98b1799a63dcdd125de205f37d5cf1d2e581f8f102e4604ed8424996b",
+    "research/language-matrix/anvl-details.json": "9a7a86821d923098d143add753f98313dcf52c085c05f4f01181ed5a3748347a",
+    "research/historical-concepts-2026.json": "4ac73eaa436903c11a862d93473e92ae43b42ca9333770a4fd0d67d420f952b0",
+    "research/feature-comparison-and-prospects-2026.md": "9b9841ee4867e724a681e1104f630f9ea22b3496c19af45587257725f8a3ca97",
+    "research/language-matrix/roster.json": "c67312c5e93103a42fff9c1ce3d98bdd742fd2067d55c1b689e50b1b3ec4d7d3",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "tasks/PROCESS-018.json": "cb9ab110b60b6cfe998d8a2390c9a888df5f2346ac51935b7f8154343c03560c",
+    "design-review.json": "27b65b3a6ec3d833c066b8b3e0313abd550c65e972fb7653caf1f8b84e3244b7"
+  },
+  "monitoring_checkpoint": {
+    "manual_review": "Accepted204 fresh comparator questions plus six broader concepts. Review corrected misleading exact-search classifications and universal-kernel wording; no uncontrolled scope expansion or authority changes. Source-sharing across JS/TS and retained prior evidence reduced duplicated work.",
+    "automation": "anvl-research-progress-review",
+    "scheduled_run": "No run observed yet; existing four-hour read-only monitor unchanged.",
+    "efficiency": "Go559s, Python702s and JS/TS882s author-observed windows overlap and differ in included work; not comparable speeds or an ETA. Three workers had disjoint files and froze before integration. Broad combined outputs caused some truncation; later reads used selected fields/sections. One incorrectly inferred reviewer source count required a corrective snapshot refresh; no source conclusion or feature count changed. No repeated failed-source search, installation, unchanged runtime rerun or competing benchmark.",
+    "next_adjustment": "Continue coherent text/numeric questions with matching ANVL and broader-consumer reconciliation. Review all assigned claims but risk-sample primary sources; root need not duplicate complete peer reviews. Copy numeric review coverage only from the reviewer's explicit report, otherwise omit precision, and settle metadata before freezing. Prefer narrow new-agent context when accumulated history is no longer useful; per-packet token/cost remains unavailable.",
+    "not_complete": "Most of22,630 comparator cells and365 ANVL questions remain outside fresh review; only six broader units reconciled. Eight inherited stale-evidence watchpoints and external review/release gates are unchanged, not repaired by documentation generation."
+  },
+  "post_record_verification": {
+    "status": "pass",
+    "command": "Assert-DesignReview, recorded-input SHA256 verification and git diff --check after receipt serialization",
+    "observed": "Current snapshot matches 200 references and 438 Markdown files; all seventeen recorded input hashes match. This receipt is deliberately not a bound input to its own snapshot; recording this result changes no bound input."
+  },
+  "goal": "active",
+  "cascade_runs": [
+    {
+      "phase": "initial_frozen_integration",
+      "result": "pass",
+      "elapsed_seconds": 75.497,
+      "ledger_sha256": "1c9786eef1469a4272fbc989f76dc070fbab1632d32c040efa43a0e906e251b8",
+      "snapshot_sha256": "d04992bdfb9690b54828b30060ddf10380706e3db01b705b0788841195fb9679"
+    },
+    {
+      "phase": "corrected_review_source_count",
+      "result": "pass",
+      "elapsed_seconds": 71.748,
+      "ledger_sha256": "33cf066bed4b48294950e2f08d022553e0dc5892bbe13b4405811d27ffdf81ce",
+      "snapshot_sha256": "27b65b3a6ec3d833c066b8b3e0313abd550c65e972fb7653caf1f8b84e3244b7"
+    }
+  ],
+  "total_cascade_elapsed_seconds": 147.245
+}

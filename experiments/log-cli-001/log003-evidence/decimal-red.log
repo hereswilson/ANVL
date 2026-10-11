@@ -1,0 +1,22 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.85s
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... FAILED
+
+failures:
+
+---- decimal_tokens_execute_in_anvl_without_coercion_or_overflow stdout ----
+
+thread 'decimal_tokens_execute_in_anvl_without_coercion_or_overflow' (8676) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:51:152:
+called `Result::unwrap()` on an `Err` value: Input(Admission(TypeMismatch))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    decimal_tokens_execute_in_anvl_without_coercion_or_overflow
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test log003_kernel`

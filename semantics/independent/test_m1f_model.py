@@ -92,6 +92,25 @@ class IndependentModelTests(unittest.TestCase):
         self.assertFalse(check_capacity_certificate(mutant))
         self.assertEqual(valid["allocator_cursor"], {"before": 0, "after": 0})
 
+    def test_k04_certificate_cursor_counts_are_integers(self) -> None:
+        from hashlib import sha256
+        from semantics.independent.m1f_certificate import check_capacity_certificate, produce_capacity_certificate
+
+        for left, right, width in ((1, 2, 32), ((1 << 32) - 1, 1, 32), (1, 2, 64)):
+            valid = produce_capacity_certificate(left, right, width)
+            self.assertTrue(check_capacity_certificate(valid))
+            for field in ("before", "after"):
+                count = valid["allocator_cursor"][field]
+                for replacement in (bool(count), float(count), str(count), None):
+                    with self.subTest(width=width, capacity=valid["capacity"], field=field, replacement=replacement):
+                        forged = json.loads(json.dumps(valid))
+                        forged["allocator_cursor"][field] = replacement
+                        core = {key: value for key, value in forged.items() if key != "claim_hash"}
+                        encoded = json.dumps(core, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+                        forged["claim_hash"] = "sha256:" + sha256(encoded).hexdigest()
+                        self.assertFalse(check_capacity_certificate(forged))
+            self.assertTrue(check_capacity_certificate(valid))
+
     def test_shared_adapter_smoke_fixture(self) -> None:
         root = Path(__file__).resolve().parents[2]
         fixture = json.loads((root / "experiments/independent-semantics-001/adapter-smoke.json").read_text(encoding="utf-8"))
@@ -124,6 +143,67 @@ class IndependentModelTests(unittest.TestCase):
 
         shift = dict(add, type="i32", operator="shift_left", left=literal("i32", 1), right=literal("i32", 32))
         self.assertEqual(observe(program(shift, result_type="i32", effects=["panic"]))["outcome"]["panic"]["payload"], "InvalidShift")
+
+    def test_decision_0048_fixed_width_shifts(self) -> None:
+        cases = (
+            ("u8", 128, "u8", 1, "shift_left", 0),
+            ("i8", 127, "i8", 1, "shift_left", -2),
+            ("i8", -128, "u64", 7, "shift_right", -1),
+            ("u8", 255, "u16", 7, "shift_right", 1),
+            ("i8", 1, "u64", 7, "shift_left", -128),
+            ("u8", 3, "usize", 1, "shift_left", 6),
+            ("u8", 1, "i8", -1, "shift_left", None),
+            ("u8", 1, "u64", (1 << 32) + 1, "shift_left", None),
+            ("u8", 1, "u16", 256, "shift_right", None),
+        )
+        for target in (32, 64):
+            for left_type, left, count_type, count, operation, expected in cases:
+                with self.subTest(target=target, left_type=left_type, count_type=count_type, count=count, operation=operation):
+                    body = {"op": "binary", "type": left_type, "effects": ["panic"], "operator": operation,
+                            "left": literal(left_type, left), "right": literal(count_type, count)}
+                    case = program(body, result_type=left_type, effects=["panic"])
+                    case["target_width"] = target
+                    result = observe(case)
+                    self.assertEqual(result["status"], "complete")
+                    if expected is None:
+                        self.assertIn("panic", result["outcome"])
+                        self.assertEqual(result["outcome"]["panic"]["payload"], "InvalidShift")
+                    else:
+                        self.assertEqual(result["outcome"], {"return": {"kind": "signed" if left_type.startswith("i") else "unsigned",
+                                                                   "width": left_type, "value": expected}})
+                    self.assertEqual(result["host_events"], [])
+                    self.assertEqual(result["allocation_events"], [])
+                    self.assertEqual(result["inout_outputs"], [])
+
+    def test_mixed_arithmetic_and_noninteger_shift_counts_stay_invalid(self) -> None:
+        for operation, right in (("add", literal("u64", 1)), ("shift_left", literal("bool", True))):
+            body = {"op": "binary", "type": "u8", "effects": ["panic"], "operator": operation,
+                    "left": literal("u8", 1), "right": right}
+            result = observe(program(body, result_type="u8", effects=["panic"]))
+            self.assertEqual((result["status"], result["invalid"]), ("invalid", "TypeMismatch"))
+            self.assertEqual(result["host_events"], [])
+            self.assertEqual(result["allocation_events"], [])
+
+    def test_signed_minimum_division_and_remainder_overflow(self) -> None:
+        for target in (32, 64):
+            for bits in (8, 16, 32, 64, 128):
+                ty, minimum = f"i{bits}", -(1 << (bits - 1))
+                for operation, left, right, expected in (("divide", minimum, -1, None), ("remainder", minimum, -1, None),
+                                                         ("remainder", minimum, 1, 0), ("remainder", minimum + 1, -1, 0)):
+                    with self.subTest(target=target, ty=ty, operation=operation, left=left, right=right):
+                        body = {"op": "binary", "type": ty, "effects": ["panic"], "operator": operation,
+                                "left": literal(ty, left), "right": literal(ty, right)}
+                        case = program(body, result_type=ty, effects=["panic"])
+                        case["target_width"] = target
+                        result = observe(case)
+                        self.assertEqual(result["status"], "complete")
+                        if expected is None:
+                            self.assertIn("panic", result["outcome"])
+                            self.assertEqual(result["outcome"]["panic"]["payload"], "Overflow")
+                        else:
+                            self.assertEqual(result["outcome"], {"return": {"kind": "signed", "width": ty, "value": expected}})
+                        self.assertEqual(result["allocation_events"], [])
+                        self.assertEqual(result["host_events"], [])
 
     def test_order_and_short_circuit_are_observable(self) -> None:
         left = {"op": "host_call", "type": "i8", "effects": ["io"], "capability": "test", "operation": "left", "arguments": []}

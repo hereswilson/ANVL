@@ -1,0 +1,55 @@
+PROCESS-018 recovery/live-system screening: scoped documentation validation
+Date: 2026-09-29
+
+New research records: Common Lisp, Scheme, Interlisp, Self, Oberon.
+C1 9/50; catalogue 40 languages/families plus Lean; C3 0/10.
+Documentation validation is not scientific adequacy or behavioral TDD.
+The six-test service replay is separately retained in interactive-screening-results.txt.
+
+CHECK: tools/schema-check.ps1; Test-Json for PROCESS-018 task and evidence
+Exit: 0
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+True
+True
+
+CHECK: experiments/process-018/check-coverage.ps1
+Exit: 0
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+CHECK: tools/development-check.ps1; tools/status-check.ps1; git diff --check
+Exit: 0
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+CHECK: tools/design-check.ps1 (expected stale input snapshot before review recording)
+Exit: 1
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+CHECK: one-off read-only exact census, missing/duplicate controls, focused-row counts and changed-document link/table/fence checks
+Exit: 0
+PASS: exact 40-language index/page census plus Lean; missing-Self and duplicate-Rust controls rejected.
+PASS: exact 20 focused source/comparison rows in both maps.
+PASS: 276 local file links, 24 simple pipe tables and balanced fences across 11 changed Markdown files.
+Limits: no external URL/fragment or visual-layout certification; record coverage is not research adequacy.
+
+CHECK: tools/design-check.tests.ps1; tools/design-check.ps1 -RecordReview; tools/design-check.ps1
+Exit: 0
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 146 local references, 198 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+Design handbook verified: 146 local references, 198 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+Manual reconciliation: every new record contains inspected scope/limits, source-backed strengths and contrary evidence, overlap, a falsifier and simpler baseline, disposition, existing owner/consumer, approval boundary and reopen trigger. Shared outlines are expressly unexecuted, not frozen preregistrations. No support status or accepted semantics changed. Five new pages are indexed and represented in both source/comparison maps; campaign counts and incremental handoff agree. The historical input roster and earlier dated logs remain unchanged.
+
+Limitations: no whole-corpus prose re-audit, external URL/fragment or render certification, whole-application/full-aggregate qualification, human authentication, foreign runtime or cost comparison. The status check reports coarse milestone status, not current LOG readiness. Unrelated prior blockers remain open. No commit or push.
+
+Setup observations: an initial inline orchestration snippet had a JavaScript template-string quoting error before the structural check executed; corrected without repository/test changes. A local .cargo/config.toml read found no such repository file; no config was created. Neither is behavioral red evidence. The stale review was the expected documentation drift rejection.
+

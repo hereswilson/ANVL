@@ -1,0 +1,98 @@
+(* ANVL Core-0 normative grammar, version 0.3.4, 2026-10-01. *)
+source-file      = [module-decl], {use-decl}, {item}, EOF ;
+module-decl      = "module", path, ";" ;
+use-decl         = ["pub"], "use", path, [("as", identifier) | ("::", "{", use-item, {",", use-item}, [","], "}")], ";" ;
+use-item         = identifier, ["as", identifier] ;
+path             = identifier, {"::", identifier} ;
+qualified-path   = identifier, "::", identifier, {"::", identifier} ;
+
+item             = ["pub"], (struct-decl | enum-decl | type-alias | const-decl | function-decl) ;
+struct-decl      = "struct", identifier, [generic-params], "{", {field-decl}, "}" ;
+field-decl       = ["pub"], identifier, ":", type, "," ;
+enum-decl        = "enum", identifier, [generic-params], "{", {variant-decl}, "}" ;
+variant-decl     = identifier, ["(", type-list, [","], ")" | "{", {field-decl}, "}"], "," ;
+type-alias       = "type", identifier, [generic-params], "=", type, ";" ;
+const-decl       = "const", identifier, ":", type, "=", expression, ";" ;
+
+function-decl    = "fn", identifier, [generic-params], "(", [parameter-list], ")",
+                   ["->", type], [effect-clause], {contract-clause}, block ;
+generic-params   = "<", identifier, {",", identifier}, [","], ">" ;
+parameter-list   = parameter, {",", parameter}, [","] ;
+parameter        = [access-mode], identifier, ":", type ;
+access-mode      = "read" | "inout" | "take" ;
+effect-clause    = "!", "{", [effect-name, {",", effect-name}, [","]], "}" ;
+effect-name      = "io" | "alloc" | "panic" ;
+contract-clause  = ("requires" | "ensures"), contract-expression, ";" ;
+
+block            = "{", {statement}, [expression], "}" ;
+statement        = let-statement | var-statement | assignment-statement | expression-statement |
+                   return-statement | break-statement | continue-statement ;
+let-statement    = "let", pattern, [":", type], "=", expression, ";" ;
+var-statement    = "var", pattern, [":", type], "=", expression, ";" ;
+assignment-statement = place, "=", expression, ";" ;
+expression-statement = expression, ";" ;
+return-statement = "return", [expression], ";" ;
+break-statement  = "break", [expression], ";" ;
+continue-statement = "continue", ";" ;
+
+expression       = if-expression | match-expression | loop-expression | while-expression | logical-or ;
+if-expression    = "if", expression, block, ["else", (block | if-expression)] ;
+match-expression = "match", expression, "{", {match-arm}, "}" ;
+match-arm        = pattern, ["if", expression], "=>", expression, "," ;
+loop-expression  = "loop", block ;
+while-expression = "while", expression, block ;
+logical-or       = logical-and, {"||", logical-and} ;
+logical-and      = equality, {"&&", equality} ;
+equality         = comparison, {("==" | "!="), comparison} ;
+comparison       = bit-or, {("<" | "<=" | ">" | ">="), bit-or} ;
+bit-or           = bit-xor, {"|", bit-xor} ;
+bit-xor          = bit-and, {"^", bit-and} ;
+bit-and          = shift, {"&", shift} ;
+shift            = additive, {("<<" | ">>"), additive} ;
+additive         = multiplicative, {("+" | "-"), multiplicative} ;
+multiplicative   = unary, {("*" | "/" | "%"), unary} ;
+unary            = {("!" | "-" | "~" | "take")}, postfix ;
+postfix          = primary, {call-suffix | field-suffix | index-suffix | try-suffix} ;
+call-suffix      = "(", [argument-list], ")" ;
+argument-list    = argument, {",", argument}, [","] ;
+argument         = ["inout"], expression ;
+field-suffix     = ".", identifier ;
+index-suffix     = "[", expression, "]" ;
+try-suffix       = "?" ;
+primary          = literal | path-primary | tuple-or-group | array-expression |
+                   block | "assert", "(", expression, ")" | "panic", "(", expression, ")" | typed-hole ;
+path-primary     = path, [record-initializer] ;
+record-initializer = "{", [field-init, {",", field-init}, [","]], "}" ;
+field-init       = identifier, [":", expression] ;
+tuple-or-group   = "(", ")" | "(", expression, ")" |
+                   "(", expression, ",", [expression, {",", expression}, [","]], ")" ;
+array-expression = "[", [expression, {",", expression}, [","]], "]" | array-repeat-expression ;
+array-repeat-expression = "[", expression, ";", integer-literal, "]" ;
+typed-hole       = "?", [identifier] ;
+
+pattern          = "_" | identifier | literal | tuple-pattern | variant-pattern | record-pattern ;
+tuple-pattern    = "(", ")" | "(", pattern, ",", [pattern, {",", pattern}, [","]], ")" ;
+variant-pattern  = qualified-path, ["(", [pattern, {",", pattern}, [","]], ")"] ;
+record-pattern   = path, "{", [record-pattern-elements], "}" ;
+record-pattern-elements = "..", [","] | field-pattern, {",", field-pattern}, [",", record-rest-pattern], [","] ;
+record-rest-pattern = ".." ;
+field-pattern    = identifier, [":", pattern] ;
+place            = identifier, {(".", identifier) | ("[", expression, "]")} ;
+
+type             = function-type | primary-type ;
+function-type    = "fn", "(", [parameter-type-list], ")", "->", type, [effect-clause] ;
+parameter-type-list = parameter-type, {",", parameter-type}, [","] ;
+parameter-type   = [access-mode], type ;
+primary-type     = path, [type-arguments] | tuple-type | array-type | "_" ;
+type-arguments   = "<", type, {",", type}, [","] , ">" ;
+tuple-type       = "(", ")" | "(", type, ",", [type, {",", type}, [","]], ")" ;
+array-type       = "[", type, ";", integer-literal, "]" ;
+type-list        = type, {",", type} ;
+contract-expression = logical-or ;
+literal          = integer-literal | float-literal | text-literal | char-literal | "true" | "false" ;
+identifier       = ? Unicode XID identifier, NFC-normalized, excluding keywords ? ;
+integer-literal  = ? decimal, binary, octal, or hexadecimal integer with optional type suffix ? ;
+float-literal    = ? decimal floating literal with optional exponent and f32/f64 suffix ? ;
+text-literal     = ? UTF-8 text literal with specified escapes ? ;
+char-literal     = ? exactly one Unicode scalar value with specified escapes ? ;
+EOF              = ? end of input ? ;

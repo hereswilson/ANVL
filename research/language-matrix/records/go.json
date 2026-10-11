@@ -1,0 +1,334 @@
+{
+  "id": "go",
+  "name": "Go",
+  "version_scope": "Rolling specification headed go1.27; memory-model heading 2022; GC implementation guide and historical 2014 pipeline article are independently scoped.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Go specification",
+      "url": "https://go.dev/ref/spec",
+      "inspected": "Types, packages, calls, generic constraints, range, goroutines, channels and defer.",
+      "limits": "Selected specification sections; standard-library completeness separate."
+    },
+    {
+      "id": "S2",
+      "title": "Go memory model",
+      "url": "https://go.dev/ref/mem",
+      "inspected": "Race-free execution and synchronization; incorrect synchronization.",
+      "limits": "Not static race prevention."
+    },
+    {
+      "id": "S3",
+      "title": "GC guide",
+      "url": "https://go.dev/doc/gc-guide",
+      "inspected": "Collector cost model, memory limit and non-runtime memory.",
+      "limits": "Implementation/version-scoped; not hard total memory cap."
+    },
+    {
+      "id": "S4",
+      "title": "Pipelines and cancellation",
+      "url": "https://go.dev/blog/pipelines",
+      "inspected": "Early exit, blocked senders and explicit cancellation.",
+      "limits": "Historical worked design, not current benchmark."
+    },
+    {
+      "id": "S5",
+      "title": "Managing dependencies",
+      "url": "https://go.dev/doc/modules/managing-dependencies",
+      "inspected": "Module versions, checksums, updates and graph workflows.",
+      "limits": "Not supply-chain correctness proof."
+    },
+    {
+      "id": "S6",
+      "title": "cgo documentation",
+      "url": "https://pkg.go.dev/cmd/cgo",
+      "inspected": "Pointer pinning/retention and host interface.",
+      "limits": "Tool/runtime restrictions; not safe arbitrary C."
+    },
+    {
+      "id": "S7",
+      "title": "Inherited Go dossier",
+      "url": "../../languages/go.md",
+      "inspected": "Prior iter and concurrency comparison routes.",
+      "limits": "No Go execution; Rust host comparisons inherited."
+    },
+    {
+      "id": "S8",
+      "title": "Standard library index",
+      "url": "https://pkg.go.dev/std",
+      "inspected": "Package families for text, collections, math, files, network, crypto and database interfaces.",
+      "limits": "Availability inventory, not every package implementation."
+    },
+    {
+      "id": "S9",
+      "title": "Reflection",
+      "url": "https://pkg.go.dev/reflect",
+      "inspected": "Type/Value inspection, construction and runtime validity constraints.",
+      "limits": "Reflection operations can panic on invalid kinds; not dynamic source eval."
+    },
+    {
+      "id": "S10",
+      "title": "Gopls",
+      "url": "https://go.dev/gopls/",
+      "inspected": "Language-server analysis/navigation/diagnostics and editor integration.",
+      "limits": "Tool availability not agent correctness."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings/operators/branches/functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "for/range, break/continue.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structs/multiple returns; checked variants unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays/slices/maps; set API separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings/bytes/runes; complete text library unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed numeric types/complex; big/decimal external to syntax.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions and capturing literals.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Range-over-function; broader lazy API library-based.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Variadic calls; no named/default arguments established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Composition/export rules; constructors conventional.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Methods/embedding; property syntax unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Structural interfaces/type-set constraints.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Interface dispatch; plugin lifecycle unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Embedding/delegation, not class inheritance.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic types/functions and inference.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Interfaces/type switches/nil; typed-nil caveats remain.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Type sets; GADTs/dependent types unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Packages/imports/export rules.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Pointers with cgo restrictions; no general borrow checker.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "Function-scoped defer; not arbitrary process-exit guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Tracing garbage collection; policy implementation-specific.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "cgo and atomics; pointer/target restrictions remain.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Error values/panic/recover; typed result variants unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Synchronization obligations; static effects/authority unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Goroutines; structured cancellation is API discipline.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Channels/select and explicit synchronization.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Distributed supervision/upgrade not examined in these sources.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Constant expressions; general staged metaprogramming unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "library",
+      "note": "Type/Value reflection with runtime validity checks.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F30": {
+      "support": "library",
+      "note": "Standard file/process/network/time/crypto and database interfaces.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Modules, dependency versions/checksums and update workflow.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Go toolchain plus gopls diagnostics/navigation.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native integration with cgo target constraints.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Language-server structure available; safe agent repair unproved.",
+      "sources": [
+        "S10"
+      ]
+    }
+  },
+  "review": {
+    "design": "Compact static core and packages combine with concurrency primitives; explicit lifecycle rules remain necessary [S1,S4].",
+    "implementation": "The GC trades CPU for memory, and its limit does not cover every process allocation. cgo enforces a separate pointer-retention contract [S3,S6].",
+    "strengths": "Interfaces, range and channels support small reusable APIs, while module tools track dependency identities [S1,S5].",
+    "tradeoffs": "GC reduces manual reclamation but cannot release blocked work automatically. Race-free memory behavior does not prove application histories correct [S2,S4].",
+    "boundary": "Worked case: a consumer reads one pipeline item then returns. An upstream unbuffered send can block forever, retaining a goroutine and its data; adding a guessed buffer only moves the failure threshold [S4].",
+    "alternatives": "B5 compares sequential ownership, explicit cancellation channels and a scope-bound API against identical accepted-work histories [S7].",
+    "anvl_action": "F07/F12/F20/F25/F26/F31 route to B3/B4/B5/B9. Prefer lifecycle conventions and library-first comparisons over adopting a scheduler or collector immediately [S7].",
+    "experiment": "Before shared-runtime decisions inject full queues, early exit and cancellation, then measure retained tasks/bytes and throughput only after matching delivery semantics. Unrun Go comparison [S7].",
+    "ai_native": "Simple source and integrated tools are hypotheses for review/repair efficiency, not a demonstrated ANVL or Go productivity result. B8 should measure whole verified-task cost, including cancellation repairs [S7].",
+    "open_questions": "Scoped language, GC, memory, foreign and tooling mechanisms are documented. Individual driver correctness, production recovery, debugger integration and model productivity still require consumer evidence; no Go execution occurred [S6,S8-S10]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

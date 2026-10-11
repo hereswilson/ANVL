@@ -1,0 +1,324 @@
+{
+  "id": "hylo",
+  "name": "Hylo",
+  "version_scope": "Rolling Hylo specification/tour, 2022 mutable-value-semantics paper, former compiler and active hylo-new README/generics/ABI/projection notes retrieved 2026-10-03. Specification, implementation design and experimentally verified delivery remain separate.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Hylo project/design overview",
+      "url": "https://hylo-lang.org/",
+      "inspected": "Mutable value semantics, generic programming, projection example and compiler state.",
+      "limits": "Experimental project; no production/benchmark qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Language specification",
+      "url": "https://hylo-lang.org/docs/reference/specification/",
+      "inspected": "Bindings/types, traits, declarations, access, loops, captures, projections, async/await consuming rules and buffer/map literal grammar.",
+      "limits": "Rolling specification; runtime and implementation completeness are unresolved."
+    },
+    {
+      "id": "S3",
+      "title": "Functions and methods tour",
+      "url": "https://hylo-lang.org/docs/user/language-tour/functions-and-methods/",
+      "inspected": "Calling conventions, method variants and argument use.",
+      "limits": "Tour examples are not tested compiler behavior here."
+    },
+    {
+      "id": "S4",
+      "title": "Bindings tour",
+      "url": "https://hylo-lang.org/docs/user/language-tour/bindings/",
+      "inspected": "Value independence and mutable versus immutable bindings.",
+      "limits": "Not a complete unsafe/FFI model."
+    },
+    {
+      "id": "S5",
+      "title": "Mutable Value Semantics",
+      "url": "https://www.jot.fm/issues/issue_2022_02/article2.pdf",
+      "inspected": "Semantics, implementation choices, stack/value representation and copy-on-write motivation.",
+      "limits": "2022 research paper; author experiments not reproduced."
+    },
+    {
+      "id": "S6",
+      "title": "Former Hylo compiler repository",
+      "url": "https://github.com/hylo-lang/hylo",
+      "inspected": "README identifies this as former implementation and directs current development to hylo-new; old compiler/build/backend context.",
+      "limits": "Historical implementation, not proof of rewritten compiler capabilities."
+    },
+    {
+      "id": "S7",
+      "title": "Active Hylo compiler README",
+      "url": "https://raw.githubusercontent.com/hylo-lang/hylo-new/main/README.md",
+      "inspected": "Swift 6.3.2 and LLVM 23 prerequisites, Swift Package Manager build, clang and cache-root setup.",
+      "limits": "Build instructions establish toolchain scope, not delivered language features or a Hylo package registry."
+    },
+    {
+      "id": "S8",
+      "title": "Hylo-new state of generics",
+      "url": "https://github.com/hylo-lang/hylo-new/blob/main/Docs/State-of-Generics.md",
+      "inspected": "Contextual witnesses, local conformances, associated types, implicit resolution and limitations on generic type definitions.",
+      "limits": "Rolling implementation-design note; not every specification feature or ABI/lifetime lowering."
+    },
+    {
+      "id": "S9",
+      "title": "Hylo-new ABI design",
+      "url": "https://raw.githubusercontent.com/hylo-lang/hylo-new/main/Docs/ABI.md",
+      "inspected": "Complete document: small direct values, indirect parameters/results, zero-size erasure and indirect C FFI thunk convention; closure representation TODO.",
+      "limits": "Web fetches failed; approved read-only direct HTTP retrieval recovered the body. Rolling design, not compiled conformance or stable ABI. FFI layout equality is assumed."
+    },
+    {
+      "id": "S10",
+      "title": "Hylo-new subscript decomposition",
+      "url": "https://raw.githubusercontent.com/hylo-lang/hylo-new/main/Docs/SubscriptDecomposition.md",
+      "inspected": "Complete document: ramp/slide/plateau transformation, dominance/reachability regions, LLVM lowering and stack environments/capture filtering.",
+      "limits": "Recovered by approved direct public HTTP read after web fetch failures. Explicit implementation strategy, not specification; illustrative high-level transformation is illegal Hylo. Slide-return example/text differ, so pin and verify source before ABI claims."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, operators and functions in specification.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "while/for, return/break/continue specified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Products/tuples/patterns; exhaustive delivery unverified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Buffer/array and map literals specified; implementation and collection-library breadth unresolved.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings/Unicode literals; library behavior unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Int/Float64 literal rules; broad numerics unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Functions/capture lists; runtime coverage unresolved. Active ABI note still leaves general closure representation TODO.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Iterable filtering/projections, not lazy generators guaranteed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Labels/default arguments; variadics unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Product construction, private/public access specified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods/properties/extensions specified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Traits/conformances specified; active generics design uses contextual witnesses and permits local conformances.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Existential types specified; dispatch implementation unresolved.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Trait refinement; class inheritance not established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Generic functions/witness resolution documented; current note disallows constraints on parameters of generic type definitions.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Existentials/conditional bindings; delivery unresolved.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Associated types can depend on conformance witnesses; higher-kinded parameters described, not full dependent typing.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules, namespaces and imports specified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Mutable value semantics and exclusive projections.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Projection lowering schedules a slide after the projected value's last use and can write changes back; arbitrary failure/cancellation cleanup is not established.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Copy-on-write implementation strategy; general cycles unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Active ABI describes extern_c_indirect thunks passing nonzero-sized arguments/results via pointers; matching host type layout is assumed, not automatically proved. General atomics/freestanding support remains unestablished.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Complete failure/unwinding semantics not established.",
+      "sources": []
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Access conventions constrain mutation, not ambient authority.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Async/await and consuming await specified; runtime scheduling/cancellation delivery unresolved.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "Thread/actor memory contract not established.",
+      "sources": []
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Durable supervision/upgrade not established.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Generic specialization research; macros unestablished.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "General reflection not established.",
+      "sources": []
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "Service standard-library coverage unresolved.",
+      "sources": []
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Package resolution/publishing contract unresolved.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Former compiler and active rewrite have separate build contexts; new README documents toolchain/cache setup, not mature IDE/diagnostic coverage.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Former implementation uses LLVM; active rewrite requires LLVM 23 and clang. Target/embedding compatibility not established.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Agent editing/recovery evidence not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Mutable value semantics aims to preserve understandable independent values while permitting efficient localized mutation; traits supply generic abstraction [S1,S4,S5].",
+    "implementation": "Former implementation and active hylo-new rewrite are separate [S6,S7]. Current generics uses contextual witnesses [S8]. The ABI mixes small direct values with indirect storage and omits zero-sized parameters [S9]. Projection lowering uses ramp/slide/plateau functions and pointer environments to avoid heap allocation; dominance/reachability governs extracted regions and loop back edges [S10].",
+    "strengths": "Explicit let/inout/sink conventions make read, mutation and consumption distinguishable. Projections can hide representation while maintaining a local mutation interface [S3,S4]. The projection strategy aims to handle nonlexical/overlapping lifetimes with stack storage, a concrete alternative to allocating suspended frames [S10].",
+    "tradeoffs": "Value independence trades copying/uniqueness checks against alias reasoning [S5]. Local conformance witnesses provide flexibility but associated types are no longer globally determined solely by the nominal type [S8]. Lowering uses unsafe internal constructs where the illustrative high-level closure rewrite would violate access rules; compiler correspondence becomes part of trust [S10]. C thunks simplify one boundary but require truthful layouts and lifetime management [S9].",
+    "boundary": "Worked projection case: converted-property writeback must survive nested access without leaking its temporary beyond the owner [S1,S2]. Worked generic boundary: a constrained generic struct is presently disallowed; two local conformances for the same type cannot silently be assumed identical across call sites [S8]. Additional falsifier: a projection ends in different branches or overlaps a second projection without nesting. The slide must execute at the correct last-use boundary without an escaping stack pointer or unintended loop unrolling. This is a source-derived test obligation, not a reproduced compiler failure [S10].",
+    "alternatives": "Compare explicit borrowing or copy-in/copy-out for projections [S3,S5]. Compare globally coherent conformances against explicitly passed witnesses where local implementations are essential [S8]. These are alternatives to test, not new ANVL policy.",
+    "anvl_action": "F11/F19/F20 route B2/B4/B5/B7 without reopening approved access decisions automatically [S3,S5]. F12/F15/F17 route B4 witness/coherence comparisons; B8 distinguishes specification claims from active implementation evidence [S6,S8]. B5/B7 compare projection decomposition against the existing explicit access/copy baseline only at the consumer gate; B10 must check the unsafe lowering preserves source access rules [S9,S10].",
+    "experiment": "B5 tests nested projections, overlap, consumption and writeback against explicit copies [S3,S5]. B4 passes competing local witnesses through a generic boundary and checks ambiguity/selection; B8 invalidates stale conformance facts after edits [S8]. Add branch-dependent last use, overlapping projections, loop back edges, zero-sized and large-return C thunks; use independent writeback/event traces and clean-rebuild comparisons, measuring peak stack/heap and generated code size [S9,S10].",
+    "ai_native": "Readable access modes are an unmeasured editing hypothesis [S3,S4]. P02/P09 must pin compiler generation and witness scope; old-spec summaries cannot safely imply current delivery [S6,S7,S8]. Revision-bound context must distinguish language rules from one lowering strategy and incomplete ABI design [S9,S10].",
+    "open_questions": "The blocked ABI/projection bodies were recovered, closing the material documentary gap. This is a bounded design/implementation-architecture review, not a delivered-feature checklist. Closure representation is TODO; slide return example/text disagree; full unwinding, FFI layout/lifetime conformance, concurrency, services and packages need pinned consumer-specific review/experiments. No current compiler was executed [S6,S8,S9,S10]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -31,74 +31,100 @@
         "additionalProperties": false,
         "properties": {
           "component": {
-            "additionalProperties": false,
-            "properties": {
-              "algorithm": {
-                "const": "sha256"
+            "allOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
               },
-              "digest": {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              },
-              "domain": {
-                "enum": [
-                  "node-v1",
-                  "definition-v1",
-                  "recursive-component-v1",
-                  "core0-source-interface-v1",
-                  "anvl-rule-set-v1",
-                  "anvl-semantic-configuration-v1",
-                  "agent-projection-v1"
-                ]
-              },
-              "schema": {
-                "const": "anvl-digest/1"
+              {
+                "properties": {
+                  "domain": {
+                    "const": "recursive-component-v2"
+                  }
+                }
               }
-            },
-            "required": [
-              "schema",
-              "domain",
-              "algorithm",
-              "digest"
-            ],
-            "type": "object"
+            ]
           },
           "ordinal": {
             "minimum": 0,
             "type": "integer"
           },
           "subject": {
-            "additionalProperties": false,
-            "properties": {
-              "algorithm": {
-                "const": "sha256"
+            "allOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "algorithm": {
+                    "const": "sha256"
+                  },
+                  "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "domain": {
+                    "enum": [
+                      "node-v1",
+                      "definition-v1",
+                      "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
+                      "core0-source-interface-v1",
+                      "anvl-rule-set-v1",
+                      "anvl-semantic-configuration-v1",
+                      "agent-projection-v1"
+                    ]
+                  },
+                  "schema": {
+                    "const": "anvl-digest/1"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "domain",
+                  "algorithm",
+                  "digest"
+                ],
+                "type": "object"
               },
-              "digest": {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              },
-              "domain": {
-                "enum": [
-                  "node-v1",
-                  "definition-v1",
-                  "recursive-component-v1",
-                  "core0-source-interface-v1",
-                  "anvl-rule-set-v1",
-                  "anvl-semantic-configuration-v1",
-                  "agent-projection-v1"
-                ]
-              },
-              "schema": {
-                "const": "anvl-digest/1"
+              {
+                "properties": {
+                  "domain": {
+                    "const": "definition-v2"
+                  }
+                }
               }
-            },
-            "required": [
-              "schema",
-              "domain",
-              "algorithm",
-              "digest"
-            ],
-            "type": "object"
+            ]
           },
           "symbol": {
             "pattern": "^s:sha256:[0-9a-f]{64}$",
@@ -163,6 +189,8 @@
                       "node-v1",
                       "definition-v1",
                       "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
                       "core0-source-interface-v1",
                       "anvl-rule-set-v1",
                       "anvl-semantic-configuration-v1",
@@ -297,6 +325,8 @@
                       "node-v1",
                       "definition-v1",
                       "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
                       "core0-source-interface-v1",
                       "anvl-rule-set-v1",
                       "anvl-semantic-configuration-v1",
@@ -546,6 +576,8 @@
                       "node-v1",
                       "definition-v1",
                       "recursive-component-v1",
+                      "definition-v2",
+                      "recursive-component-v2",
                       "core0-source-interface-v1",
                       "anvl-rule-set-v1",
                       "anvl-semantic-configuration-v1",
@@ -579,6 +611,7 @@
                 "enum": [
                   "tuple",
                   "array",
+                  "array_repeat",
                   "record",
                   "variant",
                   "field",
@@ -739,6 +772,8 @@
             "node-v1",
             "definition-v1",
             "recursive-component-v1",
+            "definition-v2",
+            "recursive-component-v2",
             "core0-source-interface-v1",
             "anvl-rule-set-v1",
             "anvl-semantic-configuration-v1",
@@ -775,6 +810,8 @@
             "node-v1",
             "definition-v1",
             "recursive-component-v1",
+            "definition-v2",
+            "recursive-component-v2",
             "core0-source-interface-v1",
             "anvl-rule-set-v1",
             "anvl-semantic-configuration-v1",

@@ -1,0 +1,5 @@
+
+thread 'truncated_utf8_at_eof_wins_over_raw_cr_on_the_second_line' (925) panicked at crates/anvl-elaborate/tests/log_application.rs:276:13:
+W32/Reference: invalid=Some(HostRequestMismatch), limit=None, events=2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

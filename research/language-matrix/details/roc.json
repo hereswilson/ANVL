@@ -1,0 +1,287 @@
+{
+  "id": "roc",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Current main/new Zig compiler documentation, explicitly pre-0.1; not the older alpha4 language.",
+  "coverage_note": "Fresh new-compiler tutorial review. Missing implementation/platform pieces and differences from older Roc remain visible. No runtime conformance or comparison benchmark was executed.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "The new-compiler tutorial iterates the inclusive range 1..=10 with for; counted traversal is distinct from a value-producing expression.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "$-prefixed mutable variables are reassigned only within their defining function.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.direct_functions",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Ordinary bindings are immutable; functions use lexical names and return.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Conditional/match forms include exhaustiveness checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "for traverses collection values in the new tutorial.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.tail_calls"
+      ],
+      "support": "unknown",
+      "note": "This pass did not establish these loop forms or a guaranteed tail-call contract for the new compiler.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.variants",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Structural records, tag unions and record updates are documented.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "List operations are documented; allocation growth/invalidation remain unqualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "List's name does not establish a node-linked representation.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Functions/lambdas capture lexical values and can be passed around.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "absent",
+      "note": "An inner closure cannot mutate an outer $ variable in the documented new-compiler model.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "Function types and polymorphic parameters are inferred.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing",
+        "F16.union_types"
+      ],
+      "support": "language",
+      "note": "Records and tag unions provide structural alternatives.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F17.higher_kinded",
+        "F17.dependent_types"
+      ],
+      "support": "absent",
+      "note": "The FAQ excludes higher-kinded/dependent-type systems from its design scope; not a statement about every future experiment.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Module declarations and exposed imports organize APIs; wildcard imports are deliberately excluded.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes"
+      ],
+      "support": "absent",
+      "note": "The FAQ excludes user-written ownership/lifetime annotations; this does not prove all runtime aliasing safe.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result",
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "Try/Ok/Err and propagation represent ordinary failure explicitly.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "Effectful functions are distinguished; this is not arbitrary algebraic-handler parity.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "A single selected platform supplies host effects and allocation; its native implementation is trusted.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.distributed_execution"
+      ],
+      "support": "unknown",
+      "note": "Platform scheduling discussion includes missing pieces; no completed concurrent/distributed execution guarantee is inferred.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.http"
+      ],
+      "support": "partial",
+      "note": "Host facilities belong to the chosen platform, not a universal built-in I/O implementation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F31.artifact_integrity"
+      ],
+      "support": "partial",
+      "note": "Platform selection can include exact version/hash identity; hashes identify bytes, not trustworthiness or reproducible builds.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter",
+        "F32.test_runner",
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "Tutorial CLI includes formatting, tests and REPL.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.structured_diagnostics"
+      ],
+      "support": "unknown",
+      "note": "Human checker feedback alone does not establish a stable machine-readable diagnostic schema.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "partial",
+      "note": "Native compilation is a project target with platform-specific host integration; new compiler remains pre-release.",
+      "sources": [
+        "S2",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F34.replayable_evidence"
+      ],
+      "support": "unknown",
+      "note": "The tutorial allows running reachable code despite some type errors; use checking as a separate gate, not an assumed execution precondition.",
+      "sources": []
+    }
+  ]
+}

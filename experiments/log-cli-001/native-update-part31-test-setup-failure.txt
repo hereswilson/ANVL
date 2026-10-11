@@ -1,0 +1,6 @@
+2026-10-06; test setup compile failure after adding the retained unsupported Unit negative.
+Command: cargo test --offline --locked -p anvl-native --test array_update
+Exit1. No new native tool/object/guest execution. Not governing intended red.
+error[E0277]: anvl_elaborate::Compilation doesn't implement Debug
+Cause: unwrap_err() unnecessarily required Debug for the successful Compilation.
+Correction: destructure Err(error) explicitly; compiler behavior/expectations unchanged.

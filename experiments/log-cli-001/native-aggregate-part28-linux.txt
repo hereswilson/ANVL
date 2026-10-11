@@ -1,0 +1,7 @@
+Command: wsl -d Ubuntu --cd /mnt/c/Users/Wilson/dev/repos/AILang -- bash -lc 'CARGO_TARGET_DIR=/mnt/c/Users/Wilson/dev/repos/AILang/target/runtime-attribution-part10/linux-build cargo test --offline --locked -p anvl-native --all-targets'
+Observed terminal exit_code: 0
+Native crate: 15 unit checks, 4 admission, 9 aggregate_read, 5 layout,
+4 scalar_arithmetic, 6 scalar_contract, 3 scalar_emit = 46 passed.
+One old literal SDK smoke ignored. Example builds have zero tests and do not count.
+This is a bounded result receipt, not a complete byte-for-byte transcript.
+Same physical machine as Windows. No native aggregate execution from these tests.

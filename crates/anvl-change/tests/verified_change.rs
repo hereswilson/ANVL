@@ -5,6 +5,69 @@ use anvl_change::{
     ValidationReceipt, apply, approve, propose, replay, revoke, validate,
 };
 
+#[test]
+fn admitted_proposal_propagates_real_exhaustion_without_publishing_a_proposal() {
+    use anvl_change::propose_with_admission;
+    use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimit, AdmissionLimits};
+    let task = ChangeTask::new("admitted-proposal", ChangeClass::TypedHole, 42).unwrap();
+    let base = b"module task; fn main() -> u8 !{panic} { ?answer }";
+    let candidate = source("40 + 2", true);
+    let mut tiny = AdmissionBudget::new(AdmissionLimits::new(1, 1, 1).unwrap());
+    assert!(matches!(
+        propose_with_admission(
+            &task,
+            ChangeMode::SemanticCapsule,
+            1,
+            base,
+            &candidate,
+            "agent",
+            ["workspace.write:task.anvl"],
+            &mut tiny
+        ),
+        Err(ChangeError::Admission(AdmissionError::Limit(_)))
+    ));
+    let mut budget = AdmissionBudget::new(AdmissionLimits::new(10000, 10000, 128).unwrap());
+    let admitted = propose_with_admission(
+        &task,
+        ChangeMode::SemanticCapsule,
+        1,
+        base,
+        &candidate,
+        "agent",
+        ["workspace.write:task.anvl"],
+        &mut budget,
+    )
+    .unwrap();
+    let legacy = propose(
+        &task,
+        ChangeMode::SemanticCapsule,
+        1,
+        base,
+        &candidate,
+        "agent",
+        ["workspace.write:task.anvl"],
+    )
+    .unwrap();
+    assert_eq!(admitted.encode_private(), legacy.encode_private());
+    // Exhaust the same caller-owned budget; no reset may be hidden in proposal.
+    while budget.charge(1, false).is_ok() {}
+    assert!(matches!(
+        propose_with_admission(
+            &task,
+            ChangeMode::SemanticCapsule,
+            1,
+            base,
+            &candidate,
+            "agent",
+            ["workspace.write:task.anvl"],
+            &mut budget
+        ),
+        Err(ChangeError::Admission(AdmissionError::Limit(
+            AdmissionLimit::Nodes
+        )))
+    ));
+}
+
 fn scratch(name: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
         "anvl-change-{name}-{}-{}",
@@ -16,6 +79,101 @@ fn scratch(name: &str) -> PathBuf {
     }
     fs::create_dir(&path).unwrap();
     path
+}
+
+#[test]
+fn admitted_validation_and_replay_preserve_errors_and_share_fuel() {
+    use anvl_change::{replay_with_admission, validate_with_admission};
+    use anvl_semantic::{AdmissionBudget, AdmissionError, AdmissionLimits};
+    let fresh = |nodes| AdmissionBudget::new(AdmissionLimits::new(nodes, 10000, 128).unwrap());
+    let task = ChangeTask::new(
+        "admitted-stages",
+        ChangeClass::SemanticsPreservingRefactor,
+        42,
+    )
+    .unwrap();
+    let base = source("40 + 2", true);
+    let candidate = source("42", true);
+    let proposal = propose(
+        &task,
+        ChangeMode::SemanticCapsule,
+        1,
+        &base,
+        &candidate,
+        "agent",
+        ["workspace.write:task.anvl"],
+    )
+    .unwrap();
+    let legacy = validate(&task, 1, &base, &proposal, 100000).unwrap();
+    assert!(legacy.accepted());
+    let approval = approve(&proposal, &legacy, "owner", ["workspace.write:task.anvl"]).unwrap();
+    let root = scratch("admitted-stages");
+    let output = root.join("generation.anvl");
+    let applied = apply(&base, &proposal, &legacy, &approval, &output).unwrap();
+    assert!(matches!(
+        validate_with_admission(&task, 1, &base, &proposal, 100000, &mut fresh(1)),
+        Err(ChangeError::Admission(AdmissionError::Limit(_)))
+    ));
+    assert!(matches!(
+        replay_with_admission(
+            &task,
+            &base,
+            &proposal,
+            &legacy,
+            &approval,
+            &applied,
+            &mut fresh(1)
+        ),
+        Err(ChangeError::Admission(AdmissionError::Limit(_)))
+    ));
+    let admitted =
+        validate_with_admission(&task, 1, &base, &proposal, 100000, &mut fresh(10000)).unwrap();
+    assert_eq!(admitted.encode_private(), legacy.encode_private());
+    assert_eq!(
+        replay_with_admission(
+            &task,
+            &base,
+            &proposal,
+            &admitted,
+            &approval,
+            &applied,
+            &mut fresh(10000)
+        )
+        .unwrap(),
+        42
+    );
+    // Validation requires base+candidate work; replay requires that validation
+    // plus another candidate execution. Locate the exact validation boundary.
+    let (mut low, mut high) = (1, 10000);
+    while low < high {
+        let mid = low + (high - low) / 2;
+        match validate_with_admission(&task, 1, &base, &proposal, 100000, &mut fresh(mid)) {
+            Ok(value) => {
+                assert!(value.accepted());
+                high = mid;
+            }
+            Err(ChangeError::Admission(AdmissionError::Limit(_)))
+            | Err(ChangeError::PostExecution {
+                reason: anvl_runtime::OutputValidationError::Admission(AdmissionError::Limit(_)),
+                ..
+            }) => low = mid + 1,
+            other => panic!("unexpected validation: {other:?}"),
+        }
+    }
+    assert!(matches!(
+        replay_with_admission(
+            &task,
+            &base,
+            &proposal,
+            &admitted,
+            &approval,
+            &applied,
+            &mut fresh(low)
+        ),
+        Err(ChangeError::Admission(AdmissionError::Limit(_)))
+    ));
+    assert_eq!(fs::read(&output).unwrap(), candidate);
+    eprintln!("exact validation node budget: {low}; insufficient for full replay");
 }
 
 fn source(expression: &str, panic: bool) -> Vec<u8> {
@@ -286,18 +444,14 @@ fn private_records_round_trip_and_fail_closed_on_trailing_data() {
         application
     );
 
-    for mut bytes in [
-        proposal_bytes,
-        validation_bytes,
-        approval_bytes,
-        application_bytes,
-    ] {
+    fn reject_trailing<T>(mut bytes: Vec<u8>, decode: fn(&[u8]) -> Result<T, ChangeError>) {
         bytes.push(0);
-        assert_eq!(
-            Proposal::decode_private(&bytes),
-            Err(ChangeError::InvalidRecord)
-        );
+        assert_eq!(decode(&bytes).err(), Some(ChangeError::InvalidRecord));
     }
+    reject_trailing(proposal_bytes, Proposal::decode_private);
+    reject_trailing(validation_bytes, ValidationReceipt::decode_private);
+    reject_trailing(approval_bytes, ApprovalGrant::decode_private);
+    reject_trailing(application_bytes, ApplicationReceipt::decode_private);
 
     let valid = proposal.encode_private();
     let mut bad_magic = valid.clone();
@@ -529,10 +683,73 @@ fn ordinary_cli_runs_the_complete_stage_sequence() {
     fs::write(&candidate, source("42_u8", false)).unwrap();
 
     let run = |arguments: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_anvl-change"))
-            .args(arguments)
+        let admitted = matches!(arguments[1], "propose" | "validate" | "replay");
+        let snapshot = || {
+            let mut files = fs::read_dir(&root)
+                .unwrap()
+                .map(|entry| {
+                    let entry = entry.unwrap();
+                    (entry.file_name(), fs::read(entry.path()).unwrap())
+                })
+                .collect::<Vec<_>>();
+            files.sort();
+            files
+        };
+        if admitted {
+            for budget in [None, Some("0,1,1"), Some("1,1,1"), Some("1,2,3,4")] {
+                let before = snapshot();
+                let mut process = Command::new(env!("CARGO_BIN_EXE_anvl-change"));
+                process.args(&arguments[..2]);
+                if let Some(value) = budget {
+                    process.args(["--admission-budget", value]);
+                }
+                let result = process.args(&arguments[2..]).output().unwrap();
+                assert!(
+                    !result.status.success(),
+                    "missing/invalid/exhausted budget accepted"
+                );
+                assert!(result.stdout.is_empty());
+                assert_eq!(snapshot(), before, "failed admission changed stage files");
+                let error = String::from_utf8_lossy(&result.stderr);
+                assert!(
+                    error.contains(if budget == Some("1,1,1") {
+                        "Admission(Limit"
+                    } else {
+                        "admission-budget"
+                    }),
+                    "{error}"
+                );
+            }
+        }
+        let before = snapshot();
+        let mut malformed = Command::new(env!("CARGO_BIN_EXE_anvl-change"));
+        malformed.args(&arguments[..2]);
+        if admitted {
+            malformed.args(["--admission-budget", "100000,10000,128"]);
+        }
+        let malformed = malformed
+            .args(&arguments[2..])
+            .arg("unexpected")
             .output()
             .unwrap();
+        assert_eq!(malformed.status.code(), Some(2));
+        assert_eq!(
+            snapshot(),
+            before,
+            "invalid CLI invocation published stage files"
+        );
+        assert!(
+            malformed.stdout.is_empty(),
+            "invalid CLI invocation emitted a stage result"
+        );
+        assert!(String::from_utf8_lossy(&malformed.stderr).contains("unexpected argument"));
+
+        let mut process = Command::new(env!("CARGO_BIN_EXE_anvl-change"));
+        process.args(&arguments[..2]);
+        if admitted {
+            process.args(["--admission-budget", "100000,10000,128"]);
+        }
+        let output = process.args(&arguments[2..]).output().unwrap();
         assert!(
             output.status.success(),
             "{}",
@@ -608,5 +825,11 @@ fn ordinary_cli_runs_the_complete_stage_sequence() {
         application.to_str().unwrap(),
     ]);
     assert_eq!(String::from_utf8(replayed).unwrap().trim(), "42");
+    assert!(
+        String::from_utf8(run(&["change", "inspect", proposal.to_str().unwrap()]))
+            .unwrap()
+            .contains("mode=SemanticCapsule")
+    );
+    assert!(run(&["change", "context", validation.to_str().unwrap()]).starts_with(b"module task;"));
     assert_eq!(fs::read(output).unwrap(), fs::read(candidate).unwrap());
 }

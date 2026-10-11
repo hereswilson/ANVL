@@ -1,0 +1,57 @@
+[
+  {
+    "name": "model",
+    "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "argv": [
+      "-NoProfile",
+      "-File",
+      "semantics/independent/operator-model.ps1"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "e5ef72cbcdb8f884fd6c5e85f2ff5563f9bbf31f4907df42486d3688fc0e7237",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "emitted-model",
+    "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "argv": [
+      "-NoProfile",
+      "-File",
+      "semantics/independent/operator-model.ps1",
+      "-Emit"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "c5ef54df0264f090762392a745a65b6e2a0005f530cc7f1065ab50259fa333b1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "controls",
+    "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "argv": [
+      "-NoProfile",
+      "-File",
+      "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-016\\operator-requalification-20260930\\controls.ps1",
+      "-RunRoot",
+      "C:\\Users\\Wilson\\dev\\repos\\AILang\\experiments\\process-016\\operator-requalification-20260930\\windows\\controls"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "a19e92dc78ca90f6743dd35b2d04e1cbeb2002976f463835ae97f0bfd108d1c6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "rust-operator-typing",
+    "executable": "C:\\Users\\Wilson\\.cargo\\bin\\cargo.exe",
+    "argv": [
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "anvl-type",
+      "--test",
+      "operator_typing"
+    ],
+    "exit_code": 0,
+    "stdout_sha256": "9a4f5b24833bdeab38fdf95b2de49d03c25a06a1c99e13f027289dc28a2740ea",
+    "stderr_sha256": "838ba965c15c9bf69d2afd63663f42782141dc98309ac2174498f15232d46b74"
+  }
+]

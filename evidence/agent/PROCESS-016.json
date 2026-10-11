@@ -1,0 +1,231 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-016",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Evidence-backed reconciliation, fail-first process enforcement, preserve authority and historical receipts; Ponytail-guided stdlib reuse."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "AGENT-006",
+      "TST-003"
+    ],
+    "context_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9"
+  },
+  "changes": {
+    "files": [
+      ".github/workflows/ci.yml",
+      "CONTRIBUTING.md",
+      "crates/anvl-change/src/lib.rs",
+      "crates/anvl-change/tests/verified_change.rs",
+      "crates/anvl-elaborate/examples/measure_output_boundary.rs",
+      "crates/anvl-elaborate/examples/measure_records_text.rs",
+      "crates/anvl-elaborate/examples/nominal_boundary_probe.rs",
+      "crates/anvl-elaborate/examples/nominal_layout_identity_probe.rs",
+      "crates/anvl-elaborate/src/bin/anvl.rs",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-elaborate/tests/cli.rs",
+      "crates/anvl-elaborate/tests/authority_clarifications.rs",
+      "crates/anvl-elaborate/tests/nominal_identity.rs",
+      "crates/anvl-elaborate/tests/output_abort.rs",
+      "crates/anvl-elaborate/tests/output_boundary.rs",
+      "crates/anvl-elaborate/tests/output_identity.rs",
+      "crates/anvl-elaborate/tests/source_arrays.rs",
+      "crates/anvl-elaborate/tests/source_output.rs",
+      "crates/anvl-elaborate/tests/source_records_text.rs",
+      "crates/anvl-host/src/engines.rs",
+      "crates/anvl-host/tests/worker_protocol.rs",
+      "crates/anvl-runtime/src/admission.rs",
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-semantic/src/identity_vectors.rs",
+      "crates/anvl-semantic/src/lib.rs",
+      "crates/anvl-semantic/tests/semantic_graph.rs",
+      "crates/anvl-spec/src/generated.rs",
+      "crates/anvl-ssa/src/interpreter.rs",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-ssa/tests/ssa_execution.rs",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/pattern.rs",
+      "crates/anvl-type/tests/type_checking.rs",
+      "crates/anvl-wasm/src/main.rs",
+      "crates/anvl-wasm/tests/cli_admission.rs",
+      "design-review.json",
+      "evidence/agent/PROCESS-016.json",
+      "experiments/log-cli-001/alpha-checkpoint.json",
+      "evidence/quality/LOG-002.json",
+      "evidence/quality/PROCESS-015.json",
+      "evidence/quality/PROCESS-016.json",
+      "evidence/quality/RELEASE-001.json",
+      "experiments/core-ssa-001/results.json",
+      "experiments/design-coverage-001/ledger.json",
+      "experiments/design-coverage-001/results.json",
+      "experiments/m1-closure-001/reconciliation.json",
+      "experiments/native-backend-001/check-bridge.ps1",
+      "experiments/native-backend-001/check-host-bridge.ps1",
+      "experiments/native-backend-001/closeout/package.json",
+      "experiments/native-backend-001/host-bridge/build.rs",
+      "experiments/native-backend-001/host-live-inputs.json",
+      "experiments/native-backend-001/layout-live-inputs.json",
+      "experiments/native-backend-001/p03-current-results.json",
+      "experiments/native-backend-001/test-host-current.py",
+      "experiments/native-backend-001/test-p03-current.py",
+      "experiments/process-016/branch-ownership-results.md",
+      "experiments/process-016/ssa-requalification-20260930/replay.ps1",
+      "experiments/process-016/ssa-requalification-20260930/receipt-windows.json",
+      "experiments/process-016/ssa-requalification-20260930/receipt-ubuntu.json",
+      "experiments/process-016/ssa-requalification-20260930/incident-replay.json",
+      "experiments/process-016/ssa-requalification-20260930/core-check.log",
+      "experiments/process-016/ssa-requalification-20260930/integrity-check.log",
+      "experiments/process-016/check-admission-artifacts.py",
+      "experiments/process-016/current-linux-oracle-pilot.py",
+      "experiments/process-016/current-oracle-pilot.ps1",
+      "experiments/process-016/feature-audit.md",
+      "experiments/process-016/layout-reconciliation.json",
+      "experiments/process-016/match-ownership-results.md",
+      "experiments/process-016/nominal-authority-patch-draft.md",
+      "experiments/process-016/nominal-boundary-findings.md",
+      "experiments/process-016/nominal-context-proposal.md",
+      "experiments/process-016/nominal-contract-revision-evidence.md",
+      "experiments/process-016/nominal_contract_model.py",
+      "experiments/process-016/owner-approval-0047.json",
+      "experiments/process-016/owner-approval-followthrough.json",
+      "experiments/process-016/plan.md",
+      "experiments/process-016/process-015-pre-0047-receipt.json",
+      "experiments/process-016/process-015-receipt-green.txt",
+      "experiments/process-016/records-text-measurements.md",
+      "experiments/process-016/results.json",
+      "experiments/process-016/test-ci-log.ps1",
+      "experiments/process-016/test_nominal_contract.py",
+      "scripts/check.ps1",
+      "semantics/independent/fixtures/checked-i8-add-0047.json",
+      "semantics/independent/fixtures/checked-i8-add.expected-0047.json",
+      "semantics/independent/fixtures/semantic-identity-v2.expected.json",
+      "semantics/independent/semantic-identity-v2-model.ps1",
+      "spec/checksums.sha256",
+      "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+      "spec/spec-graph.json",
+      "tasks/PROCESS-016.json",
+      "tools/oracle-check.ps1",
+      "tools/quality-cutover.json",
+      "tools/semantic-schema-check.ps1",
+      "tools/slice_receipt.py",
+      "tools/specgen.ps1",
+      "tools/task_closure.py",
+      "tools/test_slice_receipt.py",
+      "tools/test_task_closure.py"
+    ],
+    "semantic_change": true
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:ae6d2faa94363d3c822a576f91add5f43aaeb7826ff62b891e38e6909b498383"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/time -f \"elapsed_seconds=%e\" python3 -B tools/task_closure.py && python3 -B tools/test_task_closure.py && python3 -B tools/test_slice_receipt.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:2f973476899e99e1662357c89ddfd208a504b5842e32119a15f6c5963c01b9c9"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "output_abort",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:760335f266476c62670ac71813b90fd931e54a89401b059e29af3fa919bab471"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:307dff0b0e4add958e65f3e50c850a3deee35fbef1fd1979f53263b5c10dba92"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "output_abort",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:00cb0850ab2d7fdb99363feaccacde76cdb9d555d7299b77a27a22ef43950abc",
+      "expected_failure": "Actual checked allocation graph failed SSA admission with Verification(Invalid(Ownership)); text allocation lowering omitted continuing-path temporary drops. Earlier fixture/compiler setup failures are separately classified."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "output_abort",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:760335f266476c62670ac71813b90fd931e54a89401b059e29af3fa919bab471"
+    }
+  },
+  "results": {
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "2026-09-30 SSA repair checkpoint: core-ssa-001/check.ps1 now exits 0 after current replay and the one live binding update. Original frozen inputs/models and all nine production bindings verify; six deliberately altered canonical-observation controls reject. Exact output hashes are recorded in PROCESS-016 results. This clears only the former first aggregate blocker; the repository aggregate is not run by this supporting package and later consumer gates remain open.",
+    "2026-09-30 current SSA-only successor: fresh locked/offline Windows and Ubuntu replay passes 34 core tests, seven approved-shift tests and one exact incident-diagnostic test per host, plus the actual canonical executable against the unchanged frozen fixture. Scoped receipts bind 242 before/after-unchanged dependency inputs; they do not bind earlier regression processes or the entire concurrently edited worktree. Core SSA live implementation binding alone changes from 980567dd3b86885c8f34a526db8976146aa1b3b7ed564b29a50b326cf10463ad to d7ec79a25203e773ff32b180451e7b80023d8be9ab33eb25a82564ff1f50761a after review. Other eight production bindings and original campaigns/counts remain historical and unchanged. Exact commands, receipts, provenance limits and remaining P03/M1F/A1 consumers are in experiments/process-016/results.json. Full aggregate remains the integrator's next checkpoint; no task completion, new authority, performance claim, commit or push.",
+    "2026-09-29 successor: actual omitted/explicit unit return execution now passes source-owned reference and admitted SSA, with exact inout order/panic and wrong-update oracle control. TDD logs are linked by experiments/log-cli-001/alpha-checkpoint.json. Only the unit-result signature whitelist changes; indexed inout and general unit parameter/aggregate support are not added. Current quality receipts remain pending; September 12 records below are historical.",
+    "Qualified A1 closure2026-09-12: unchanged task acceptance, required outputs/dependency, final aggregate and current input-bound receipt reviewed. Results count1 is only the fresh governing regression, not a language-feature or full-aggregate total. Older evidence is preserved in experiments/process-016/process-016-pre-a1-evidence.json; earlier commands/failures remain historical. Governing retained logs are experiments/process-016/evidence/output-abort-checked.log and experiments/process-016/evidence/a1-qualified-process016-green.log. Complete batch and consumer evidence is in PROCESS-016 results.",
+    "Approved Decision0047 nominal identity, whole-program typed admission, output preservation and current consumers are implemented. The requirement/test and consumer scope mappings are in plan.md. Structural output validation is not proof of authentic execution. Arbitrary raw reference graphs remain untrusted; source-owned reference execution and privately admitted SSA are the bounded origin paths.",
+    "Real allocation transcript tests exposed missing continuing-path drops for temporary affine text operands. The existing cleanup helper fixes text allocation, excluding consuming Box/TryBox. Real denied allocation exits before continuing-path cleanup; no external rollback, automatic retry or real OS OOM recovery promise.",
+    "Windows workspace qualification initially exposed an asynchronous host cancellation/fuel race. Test-only corrections separate actual received cancellation precedence from legitimate race winners; exact single-final sequence/EOF and acknowledged-effect cancellation remain checked. No production protocol, fuel limit or timing guarantee changed.",
+    "Final schema integration exposed omitted v1-to-v2 inspection schema migration. Generated schemas and Rust bindings now follow accepted0047, including exact v2 domain roles and independent framing. Historical v1 vectors and original arithmetic corpora remain unchanged; current0047 fixtures prove unchanged arithmetic under the current authority.",
+    "Measured move-vs-clone output preparation and production reservation failures passed on Windows/Ubuntu at both widths. Requested allocation traffic is not RSS; small samples on one physical machine do not establish universal speed superiority. Existing frozen <=10% per-cell allocation ceilings and <=2x large-write SSA/reference limit remain unchanged.",
+    "Consumer controls include real Wasm engines, Component binding/resource/WIT rejection and layout source/replay/fault checks. LinuxRuntime means Windows producer with a pinned runtime through Ubuntu, not a native Linux compiler. Layout requalification does not rerun frozen native machine-code campaigns.",
+    "Original frozen agent-usability oracle scripts were restored byte-for-byte. Separate current-budget pilots pass unscored checks; no historical score, model study or productivity claim is relabeled.",
+    "Owner-approved seven-day CI log retention passed local wrapper controls. No hosted upload, timeout sufficiency, branch-protection or remote-run claim. External independent review remains at RELEASE-001.",
+    "Task/receipt enforcement checks declared input freshness and closure, not proof of execution chronology, exhaustive dependency inference or independent review. Governing receipt red/green is a real defect regression; other batch TDD evidence and post-implementation controls retain their separate classification. A1 stops before LOG-003 and does not qualify all alpha acceptance rows."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "Bounded A1 task acceptance and final integration reviewed against current implementation, retained failures, cross-platform qualification and input-bound receipt. No independent external review, hosted CI, application delivery, release or optimality claim."
+  }
+}

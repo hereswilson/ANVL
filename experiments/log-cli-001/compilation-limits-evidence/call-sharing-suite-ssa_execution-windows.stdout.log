@@ -1,0 +1,29 @@
+
+running 23 tests
+test alpha_rename_dead_pure_let_and_branch_shape_are_metamorphic ... ok
+test block_arguments_bind_in_parallel_on_both_diamond_paths ... ok
+test checked_array_index_agrees_on_success_and_bounds_panic ... ok
+test direct_ssa_switch_executes_cases_and_default ... ok
+test explicit_return_runs_ensures_with_the_result_binder ... ok
+test failing_ensure_observes_final_inout_state ... ok
+test fallible_allocation_success_failure_and_nominal_result_agree ... ok
+test frame_and_value_limits_are_explicit_and_deterministic ... ok
+test host_request_mismatch_is_invalid_not_agreement ... ok
+test host_request_response_and_event_order_agree ... ok
+test host_response_target_mismatch_is_invalid_not_a_value_limit ... ok
+test infallible_allocation_failure_is_an_immediate_resource_abort ... ok
+test match_transfers_outer_affine_text_to_exclusive_arms ... ok
+test nested_byte_array_inout_survives_resource_abort_in_active_leaf ... ok
+test nested_inout_updates_propagate_through_panic_unwind ... ok
+test nonpanicking_inout_call_returns_result_and_updated_place ... ok
+test read_and_take_calls_agree_for_affine_text ... ok
+test requires_execute_in_declared_ordinal_order ... ok
+test resource_abort_preserves_committed_entry_inout_state_across_active_call ... ok
+test source_and_ssa_agree_when_inout_mutates_before_panic ... ok
+test target_pointer_width_mismatch_is_rejected_by_both_engines ... ok
+test transition_limit_is_explicit_and_deterministic ... ok
+test while_loop_zero_one_and_many_iterations_agree ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

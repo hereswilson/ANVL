@@ -1,0 +1,150 @@
+{
+  "date": "2026-09-29",
+  "status": "source_batch_implemented_alpha_incomplete_qualification_pending",
+  "tasks": [
+    "PROCESS-016",
+    "LOG-002",
+    "LOG-003"
+  ],
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "dirty-working-tree",
+  "scope": "Unit function results and ANVL UTF-8 spans; no new language semantics, dependencies, resource defaults, host parser, commit or push.",
+  "inputs": {
+    "scope": "Selected changed source and authority hashes, not a complete transitive qualification inventory.",
+    "sha256": {
+      "crates/anvl-elaborate/src/lib.rs": "2839121ab501fd4a82a1ebb42d28eceb6421ae74097401912de60d85fad3674f",
+      "crates/anvl-elaborate/tests/authority_clarifications.rs": "983ca43ed481b33f03f5aa47a4492a9e2d45ca89830221bd4cb8d8d0b92437a5",
+      "crates/anvl-elaborate/tests/log003_kernel.rs": "c8ff9dc404983571f225c27e2a6a9161ec3def7e0eb3961062fbc698a0fbb620",
+      "examples/log-analysis/kernel.anvl": "4f9a9ef83db33d841580021b33d8faf22f076d3eb6cf281b487c511f19d72fbe",
+      "spec/spec-graph.json": "caf5a7c2b388e97d19e6939963472282cbeb03d8456c88cce34e569bcd96bd0b",
+      "Cargo.lock": "4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af",
+      "rust-toolchain.toml": "fb0a56ca2fc09db10159f6983e9d747f4afeb64e1d6d941dc36a3c20bf3a5749"
+    }
+  },
+  "toolchain": "rustc 1.96.0 (ac68faa20 2026-05-25), locked offline cached dependencies; one physical Windows machine plus WSL Ubuntu, logical W32/W64",
+  "retained_output_sha256": {
+  "alpha-2026-09-29/aggregate.log": "5539f89edb0433657d0a190878977b2d573de9560bdfb8866810fe0ba0209cb5",
+  "alpha-2026-09-29/capacity-final-windows.log": "216ba31a689dd556bb9813fd15088449ac469e713352dd228272fadd232cae77",
+  "alpha-2026-09-29/capacity-full-interrupted.log": "4cd152f10a649fd6c49eb0fabe08d5736b17d7297e4362c0d6a356507b18640d",
+  "alpha-2026-09-29/capacity-initial.log": "20c66f13eab68e3e33fc3d076a6835c7a5e3e554b11a4d193d8be8fc560b96e5",
+  "alpha-2026-09-29/capacity-stop-snapshot.log": "f90d8c555fc6119b47b18e57efa6bd63d9dcd46c0f2971ee2d5beb2a96833444",
+  "alpha-2026-09-29/ubuntu-affected-initial.log": "b9a9e66ee960638446ab14bab3f87dd5c171d29778e853683c4f048840f2c201",
+  "alpha-2026-09-29/ubuntu-index-lint.log": "097bf5e6b60d261f991307a26bacb241ba39e2daab0af48222796564910ac358",
+  "alpha-2026-09-29/ubuntu-kernel-capacity-final-tail.log": "31103daf5b1615787af55838a06bd10edbba974cb69c6904f2d841065ed2c5dc",
+  "alpha-2026-09-29/unit-fault.log": "d163bc5e3e7d675309749e0c4b59ec6be625dbd256344ccf181f0490dd9d1079",
+  "alpha-2026-09-29/unit-green.log": "134431fd213b9e2e183ef0604633c3ac30c9c48544e22770a29f3c7267a4e9ee",
+  "alpha-2026-09-29/unit-red.log": "41812e147e3bc3e5e95ba02b4e382124ccfae8f677324b4cbcf0ba3224836c46",
+  "alpha-2026-09-29/utf8-fault.log": "54dd4b4184fb0c97497dea8f66d178ec785dd0c60d1eea873c7193bc15106746",
+  "alpha-2026-09-29/utf8-green-initial.log": "7a5fa22c6fde674223eee9e6163cd34d7b4605259adef44f2c0f0f702f40c5a4",
+  "alpha-2026-09-29/utf8-red.log": "18f62ff3c17880cf565e5762dcd04f1c57175897f69d6db2888dcf4ffae634f0",
+  "alpha-2026-09-29/windows-affected-final-tail.log": "2bbe298170036ae91192e756f62fcddd7aad0c327c94d7089feacd6ae7b6133c"
+},
+  "unit_results": {
+    "root_cause": "preflight_function accepted Copy/Text results but excluded already-checked Unit. Added Unit only to the result whitelist.",
+    "red": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test authority_clarifications unit -- --test-threads=1",
+      "exit_code": 1,
+      "log": "alpha-2026-09-29/unit-red.log",
+      "result": "2 pass, 3 fail: Unsupported signature before execution."
+    },
+    "green": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test authority_clarifications -- --test-threads=1",
+      "exit_code": 0,
+      "log": "alpha-2026-09-29/unit-green.log",
+      "result": "10 pass, 1 ignored indexed-inout execution gap. Windows and Ubuntu affected suites also pass."
+    },
+    "oracle": "Unit result and literal 42/21 updates; ordered doubling then increment distinguishes reverse order 22, omission and duplicate execution. Divide-by-zero preserves 21 and does not run later assignment99; T3001 rejects nonunit tails/use.",
+    "control": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test authority_clarifications omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates -- --exact --test-threads=1",
+      "exit_code": 1,
+      "log": "alpha-2026-09-29/unit-fault.log",
+      "fault": "Temporary ANVL fixture writes41 with oracle42 unchanged; intended equality fails. Restored42 before final checks.",
+      "classification": "post-implementation oracle discrimination, not a production mutation campaign"
+    },
+    "limits": "No general Unit parameters/aggregate extension. Indexed inout remains ignored/unsupported and was excluded by the indexed-write runtime approval."
+  },
+  "utf8": {
+    "source": "examples/log-analysis/kernel.anvl",
+    "function": "valid_utf8",
+    "test": "crates/anvl-elaborate/tests/log003_kernel.rs",
+    "research": {
+      "source": "https://www.rfc-editor.org/rfc/rfc3629",
+      "section": "4",
+      "reviewed": "2026-09-29",
+      "basis": "Literal scalar boundary byte sequences, overlong/surrogate/above-range/truncation rejection. Not a whole-Unicode conformance claim."
+    },
+    "red": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test log003_kernel utf8_spans -- --test-threads=1",
+      "exit_code": 1,
+      "log": "alpha-2026-09-29/utf8-red.log",
+      "result": "false stub fails valid empty-span expectation."
+    },
+    "green": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test log003_kernel -- --test-threads=1",
+      "exit_code": 0,
+      "log": "alpha-2026-09-29/utf8-green-initial.log",
+      "result": "Initial 2 pass; final file 2 pass and 2 deliberately ignored measurement functions on each host."
+    },
+    "oracle": "31 literal byte cases at 3 offsets including buffer end, plus 3 invalid spans; each logical width/reference/SSA. 384 UTF-8 executions per host plus 76 existing decimal executions. Full observations compared, literal outcomes anchored independently; no host decoder generates expected results.",
+    "control": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test log003_kernel utf8_spans -- --test-threads=1",
+      "exit_code": 1,
+      "log": "alpha-2026-09-29/utf8-fault.log",
+      "fault": "Temporary ED second-byte ceiling159->191 admits surrogate ED A0 80; expectedfalse unchanged; intended assertion fails. Restored159."
+    },
+    "limits": "Short spans in full-size input arrays under explicitly diagnostic limits. UTF-8 BOM is valid encoding; application framing must reject BOM separately. No JSON escapes, encoding API, stream split or full-log behavior claim."
+  },
+  "validation": {
+    "windows": "Final affected suite 46 pass, 3 ignored (indexed inout plus 2 measurements); strict clippy and rustfmt checks pass.",
+    "ubuntu": "Initial affected suite44 pass/1 ignored, final kernel2 pass/2 measurements ignored, index-accounting2 pass. These overlap; 46 distinct passing cases, not their sum.",
+    "logs": [
+      "alpha-2026-09-29/ubuntu-affected-initial.log",
+      "alpha-2026-09-29/windows-affected-final-tail.log",
+      "alpha-2026-09-29/ubuntu-kernel-capacity-final-tail.log"
+    ],
+    "output_retention": "Files labelled tail retain only the final tool-output fragment; no complete current qualification receipt is claimed.",
+    "aggregate": "Final source batch offline aggregate exits1 at Production artifact hash is stale: crates/anvl-ssa/src/lib.rs, after schema/design and earlier historical experiments pass; downstream workspace/resource stages not reached. No historical hashes refreshed. Retained in alpha-2026-09-29/aggregate.log.",
+    "lint_ubuntu": "Strict clippy -p anvl-elaborate --tests -- -D warnings passes; index-accounting2 pass, retained in alpha-2026-09-29/ubuntu-index-lint.log.",
+    "documentation": "Originating plans/results, agent evidence, pending receipt, feature inventory/comparison and DESIGN reviewed. README's existing current-plan link remains accurate; no new public CLI command to add. Design snapshot and development-method checks pass before aggregate; final result-only reconciliation gets a fresh snapshot/check below.",
+    "setup_failure": "Capacity harness first failed compilation because ValidatedValue is intentionally not Clone. Fixed harness to freshly validate raw arguments; this setup error is not behavioral TDD evidence."
+  },
+  "capacity": {
+    "protocol": "experiments/log-cli-001/plan.md, active source batch. Fixed budgets and spans recorded before each trial.",
+    "command": "cargo test --locked --offline -p anvl-elaborate --test log003_kernel utf8_capacity_probe -- --ignored --exact --nocapture --test-threads=1",
+    "initial_log": "alpha-2026-09-29/capacity-initial.log",
+    "final_fast_log": "alpha-2026-09-29/capacity-final-windows.log",
+    "finding": "On both widths: reference8-byte ASCII uses590292 cumulative elements and614 transitions; 32-byte uses2164500/2390. 32-byte default reference stops at ValueElements, default SSA completes. Reference exact/one-below cumulative element controls pass for completed small cells.",
+    "diagnostic_full_span": "Reference65536-byte ASCII stops at ValueElements with15938814 elements and17932 transitions; not a valid result.",
+    "larger_cap": {
+      "elements": 4400000000,
+      "logical_bytes": 4400000000,
+      "transitions": 6000000,
+      "other_limits": "unchanged",
+      "command": "cargo test --release --locked --offline -p anvl-elaborate --test log003_kernel utf8_capacity_probe -- --ignored --exact --nocapture --test-threads=1",
+      "historical_harness": "This command used the preregistered combined harness before slow/fast separation; use utf8_full_line_probe for future explicit full-line runs.",
+      "exit_code": 1,
+      "log": "alpha-2026-09-29/capacity-full-interrupted.log",
+      "result": "W32 full reference and SSA complete true; reference4849686 transitions,4298702868 elements,4302045229 logical bytes match prediction. Whole process deliberately stopped before W64 full-line result; no complete matrix pass.",
+      "process_cpu_seconds_at_stop": 145.765625,
+      "working_set_snapshot_bytes": 32002048,
+      "measurement_limit": "Whole test process includes multiple cells and exact/one-below replays. Snapshot is not peak RSS; no per-engine timing or throughput claim.",
+      "final_harness": "Fast survey separated from slow ignored full-line probe; no triple reference full-line replay. Revised slow probe not rerun."
+    },
+    "next": "Instrument/compare repeated target/shape traversal and bounded metadata reuse while preserving all logical counters, snapshot/evaluation order and invalidation/target checks. Then qualify explicit per-engine app profiles, not silently larger defaults.",
+    "policy": "No changes to global limits or resource semantics. 64-bit host counters do not establish a physical32-bit deployment. SSA exact/one-below and full app physical/performance measurements remain open."
+  },
+  "alpha_progress": {
+    "fully_qualified_rows": 0,
+    "total_required_rows": 12,
+    "new_end_user_cli": false,
+    "partial_capability": "R04 UTF-8 validation, LR17 Unit results",
+    "next_order": [
+      "buffer metadata cost and engine-profile qualification",
+      "ANVL JSON strings/parser/filter/group/render",
+      "trusted bounded streaming adapter",
+      "shared source modules and CSV converter with explicit task mapping",
+      "both-host end-to-end alpha qualification and runnable workflow"
+    ],
+    "approvals": "No new approval needed for current scoped repairs. Indexed-inout runtime extension, changed cost semantics/defaults or other new language choices require their own authority review. No approval inferred from research."
+  }
+}

@@ -104,7 +104,7 @@ On this Windows development host (using the already installed M2-GATE tools):
 ```powershell
 pwsh -NoProfile -File experiments/wasm-emitter-001/check.ps1
 pwsh -NoProfile -File experiments/wasm-emitter-001/check.ps1 -LinuxRuntime
-cargo run --release -p anvl-wasm -- build examples/m2-arithmetic.anvl target/my-new-artifact
+cargo run --release -p anvl-wasm -- build examples/m2-arithmetic.anvl target/my-new-artifact --admission-budget 100000,10000,128
 ```
 
 The last directory must not exist. It contains payload (raw Wasm) and its

@@ -1,14 +1,14 @@
 {
-  "core_source_semantics": "0.3.2",
+  "core_source_semantics": "0.3.4",
   "diagnostic_count": 55,
   "edition": "core0-2026",
   "generation": {
     "decision_hash": "sha256:8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
     "serializer": "anvl-canonical-json/1",
     "source_rendering": "anvl_unified_development_guide_v0_4.md",
-    "source_rendering_hash": "sha256:2bd1a79aac6bb4205992245401b3de808a4ba8789829a8b491db482179091780",
+    "source_rendering_hash": "sha256:933237d71c0650cde987d3406900b19b28751abdabbfd56d6369c6f6dedb53fb",
     "tool": "tools/specgen.ps1",
-    "tool_hash": "sha256:5828752d391db9cf0ced14e156f5f347dabc9a7a3f0a8b0ea2f896e0c4a681d6"
+    "tool_hash": "sha256:d4ec66514b27667d85b1657439d7749daa0b223029dd1d405f50bbec137b5393"
   },
   "known_limits": [
     "The v0.4 guide is a mechanically checked migration rendering; full graph-to-guide regeneration is not yet implemented.",
@@ -242,12 +242,42 @@
     {
       "kind": "decision",
       "path": "spec/decisions/0042-capability-sealed-restricted-host.md",
-      "sha256": "sha256:652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77"
+      "sha256": "sha256:45808aa1a6b5e348be5eb707bde8ecf7d2a64a573fda834eab2eb303818c314e"
     },
     {
       "kind": "decision",
       "path": "spec/decisions/0043-native-second-isa-portability.md",
       "sha256": "sha256:4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0044-reversible-direct-llvm-native-baseline.md",
+      "sha256": "sha256:72b4a4e78a97e6125485fc39887d109e7583d7e330676f6208254f7f9abf6bc7"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0045-bounded-service-session-state.md",
+      "sha256": "sha256:550e35517e5e9b7c4138f95abfea9d760acb2af36df59730b6a373893edde851"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+      "sha256": "sha256:80ad464fb7181589d834cbba85a0026811aed2233104af27f2ebfbfef6978095"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+      "sha256": "sha256:70eefae0bc9eda3b3e746e43382a92afcda16407239cc02ccd8f1d7814d5598c"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0048-checked-count-fixed-width-shifts.md",
+      "sha256": "sha256:b60463f4744acecbf5d7ef1c4eea5dbed20998f28f644a114fdaab2d6d36331e"
+    },
+    {
+      "kind": "decision",
+      "path": "spec/decisions/0049-copy-array-repetition.md",
+      "sha256": "sha256:825f8d1859617130825fed95d888065b24851b22191f19244d4334fc07495c2c"
     },
     {
       "kind": "registry",
@@ -257,7 +287,7 @@
     {
       "kind": "grammar",
       "path": "spec/grammar/core0.ebnf",
-      "sha256": "sha256:54eb4d03b16fdcdbd32babd30270a0cec52601a38260badef7ccb0d1f5c79b61"
+      "sha256": "sha256:80add1d568f527e240a9cd3e842ff402f2124ed3c4b19027b2f81024d9b77983"
     },
     {
       "kind": "registry",
@@ -267,7 +297,7 @@
     {
       "kind": "registry",
       "path": "spec/operators.json",
-      "sha256": "sha256:d830f1b53825fafe3f8d474ac1e10a928c60b47266a6bf15fc570c21da7d01ca"
+      "sha256": "sha256:6ded788114185201967c75e11324bf48dbefadc3a82212e2b41309c8110723cc"
     },
     {
       "kind": "registry",
@@ -278,6 +308,11 @@
       "kind": "registry",
       "path": "spec/prelude.json",
       "sha256": "sha256:543a556b2ed4f6bdaaaafb06e2b67139dccc28b46b488a2d2c70d78f749993c9"
+    },
+    {
+      "kind": "registry",
+      "path": "spec/protocol-methods-v2.json",
+      "sha256": "sha256:fff102e9cfef9ac0c5b47d06b29be403229485543be1668eeff04e6bb47fe60e"
     },
     {
       "kind": "registry",
@@ -292,22 +327,22 @@
     {
       "kind": "registry",
       "path": "spec/rule-coverage.json",
-      "sha256": "sha256:2b0f0f74d2a0a897d84ff1bf979d59b7282ff0286d7e405349b522e603c1ea6d"
+      "sha256": "sha256:dffe7cd62dcdaa229c190754fd31f317bf430b3a22e7ffcb867158ec1ccaa41d"
     },
     {
       "kind": "registry",
       "path": "spec/rule-obligations.json",
-      "sha256": "sha256:37da8e83aa953f699fdd7e96e6a2e3ae8e8ca64e52f0a15dc9e6fdb471cf72e9"
+      "sha256": "sha256:cf349c1008507964c78028ad8609b9ad78d1434d00dc65eceac076e1981dfec6"
     },
     {
       "kind": "registry",
       "path": "spec/rules.json",
-      "sha256": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314"
+      "sha256": "sha256:452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76"
     },
     {
       "kind": "registry",
       "path": "spec/runtime-model.json",
-      "sha256": "sha256:13cb618bcceeef2deff8f6e4222e3385ebfebe1415168deac33c8f2b2116c0db"
+      "sha256": "sha256:3b173133efef645fe23cb69324d0ea015b279361f687e2fd4c8780b23f82ffee"
     },
     {
       "kind": "schema",
@@ -397,7 +432,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/executable-semantic-graph.schema.json",
-      "sha256": "sha256:2e2e897356a9e9b90887f8ebe44106ca9602695344733472f38306c91032f2e5"
+      "sha256": "sha256:aab5b5134e68009f414cb3a0c339ed75bcddcf49b946699e615f3ad384a62a39"
     },
     {
       "kind": "schema",
@@ -517,7 +552,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/parser-conformance-case.schema.json",
-      "sha256": "sha256:7eedd9c05c1009439a1901b6047813871003fc4247bbc894d1e389fc1d258183"
+      "sha256": "sha256:04e5a728a347855086dfb10c159551f272be89e19c8c4a05a4deb9860625876a"
     },
     {
       "kind": "schema",
@@ -531,6 +566,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/protocol-context-0.4.2.schema.json",
+      "sha256": "sha256:3105f370b66dbbdf6e91995cbd801c49f61c794f5e3bacdf7968789c177ba42d"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/protocol-context.schema.json",
       "sha256": "sha256:8ed087ea471f3b5dddd0c7184b797cce3e2de7ad8cc476b0a33a72c394657aba"
     },
@@ -538,6 +578,11 @@
       "kind": "schema",
       "path": "spec/schemas/protocol-error.schema.json",
       "sha256": "sha256:1a9349a8902381e1b60001ae9f74f52be96688396aefdc35e16b5b08f4ee7de7"
+    },
+    {
+      "kind": "schema",
+      "path": "spec/schemas/protocol-limits-v2.schema.json",
+      "sha256": "sha256:0cb85b69f5563851eec4d566e7e3f4b6ee7597b32187b96b363c17d239e80328"
     },
     {
       "kind": "schema",
@@ -551,13 +596,23 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/protocol-methods-v2.schema.json",
+      "sha256": "sha256:83aaa8ad1afc88bb7fee84ce2687c99c63ccedd8c3f8d16ed0a78efec78814e7"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/protocol-methods.schema.json",
       "sha256": "sha256:7bf1d9488a0a447690c40f76ec13261925451b67cb33a8bf957b7e05ab699dcf"
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/protocol-payloads-v2.schema.json",
+      "sha256": "sha256:6a43f7240ab49aa4dadd773d8f0982a9aa4faf9f4a9eb2738eb313f504a732b1"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/protocol-payloads.schema.json",
-      "sha256": "sha256:6bc1e9b094a9132d4fa09f7d1e09a010ea1ad4869aad928acebe632d8dd69670"
+      "sha256": "sha256:f878164256f3688687e1c1e73f1ce679ea1a41d096fd46cbd7e4a00e39cf55f7"
     },
     {
       "kind": "schema",
@@ -582,7 +637,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/rule-registry.schema.json",
-      "sha256": "sha256:7836968397e38950646937a6cc6c9505ba2e4d00785bcebe0c665fd5b62cc04e"
+      "sha256": "sha256:8ab0916d55914a6c014a7f720b146a8816119415d37e6d17b4f4355a00b1f0d1"
     },
     {
       "kind": "schema",
@@ -612,22 +667,22 @@
     {
       "kind": "schema",
       "path": "spec/schemas/semantic-digest.schema.json",
-      "sha256": "sha256:7290b47021887acb91cae99effd5fd08626174350a0c8880f40ead1c7bac9e40"
+      "sha256": "sha256:0d165c004c65a0feb8e5a4a27464331c9025311276024e7a7051f6997b769849"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/semantic-graph.schema.json",
-      "sha256": "sha256:a4a00d74bcb47da932a69749d8fe6c7380eac86bba838e5d207dd833ae334d71"
+      "sha256": "sha256:b5d4fcc895488e89b455402b47c23ea759427d2e9745a7281570096599e92d32"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/semantic-interface.schema.json",
-      "sha256": "sha256:40a95609d451debb9c8f964f371b55a53fee25b101650433cd1fd8195ccbaa63"
+      "sha256": "sha256:f5d7ef630eab5056c5cd6ed057891efa10cd5262430bf9daf80e3385be3a155b"
     },
     {
       "kind": "schema",
       "path": "spec/schemas/semantic-node.schema.json",
-      "sha256": "sha256:01fb76141c56faf770165d6f28e2721fe93b5100efe83e05b847e56f5c5bc024"
+      "sha256": "sha256:9da858b5fc9d65812ebc0b538b9010eab4552008b650255d03ee0fe1559542c9"
     },
     {
       "kind": "schema",
@@ -662,7 +717,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/spec-graph.schema.json",
-      "sha256": "sha256:146d727bea2c47aee5052b7bac83b9f74e8a7a94caf6357c82c901ca1f187f75"
+      "sha256": "sha256:dc89f51fff6486df70736032557a2232c69712d00bfcf69494a23fe1d0ac21d7"
     },
     {
       "kind": "schema",
@@ -701,6 +756,11 @@
     },
     {
       "kind": "schema",
+      "path": "spec/schemas/transaction-proposal-v3.schema.json",
+      "sha256": "sha256:7530f44fae1eb489c66d1ce2e53f8244f273904c76f062921ff8b395ad102b88"
+    },
+    {
+      "kind": "schema",
       "path": "spec/schemas/transaction-proposal.schema.json",
       "sha256": "sha256:c8b16c49c23b60c20f81ff7b471c550ae0b5aed5f27ce6f5235d0d14625449bd"
     },
@@ -717,7 +777,7 @@
     {
       "kind": "schema",
       "path": "spec/schemas/tree-conformance-case.schema.json",
-      "sha256": "sha256:ab4d2f86305d8ffa87e27a72e3bd1dbc099b6540738f8938e13f2938a8e10645"
+      "sha256": "sha256:f371e2c58e2fc98ff82da2d57bca9216fbf0439438101d19315ff6938fc2dad7"
     },
     {
       "kind": "schema",
@@ -727,7 +787,7 @@
     {
       "kind": "registry",
       "path": "spec/semantic-config.json",
-      "sha256": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717"
+      "sha256": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
     },
     {
       "kind": "registry",
@@ -737,7 +797,7 @@
     {
       "kind": "registry",
       "path": "spec/syntax-kinds.json",
-      "sha256": "sha256:9bd4f4ebfc43416e1b72837e4ac56755897b67e18487477eb0152d584d5a728b"
+      "sha256": "sha256:38391482470be5f8545ce714ccbf97c9d377a7cb2c02b4afbd01dd1052cfaf01"
     },
     {
       "kind": "data",
@@ -750,10 +810,10 @@
       "sha256": "sha256:24c7fed1195c482faaefd5c1e7eb821c5ee1fb6de07ecdbaa64b56a99da22c08"
     }
   ],
-  "obligation_count": 311,
+  "obligation_count": 312,
   "release_date": "2026-07-27",
-  "rule_count": 311,
-  "rule_set_hash": "sha256:9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
+  "rule_count": 312,
+  "rule_set_hash": "sha256:452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76",
   "schema": "anvl-spec-graph/0.4.1",
   "schema_ids": [
     "https://anvl.dev/schemas/anvl-authority-context/0.4.1",
@@ -798,11 +858,15 @@
     "https://anvl.dev/schemas/anvl-patch-envelope/0.4.1",
     "https://anvl.dev/schemas/anvl-profile/0.4.1",
     "https://anvl.dev/schemas/anvl-protocol-context/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-context/0.4.2",
     "https://anvl.dev/schemas/anvl-protocol-error/0.4.1",
     "https://anvl.dev/schemas/anvl-protocol-limits/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-limits/2",
     "https://anvl.dev/schemas/anvl-protocol-method-availability/0.4.1",
     "https://anvl.dev/schemas/anvl-protocol-methods/0.4.1",
+    "https://anvl.dev/schemas/anvl-protocol-methods/0.4.2",
     "https://anvl.dev/schemas/anvl-protocol-payloads/1",
+    "https://anvl.dev/schemas/anvl-protocol-payloads/2",
     "https://anvl.dev/schemas/anvl-protocol-snapshot/0.4.1",
     "https://anvl.dev/schemas/anvl-repair-claim/1",
     "https://anvl.dev/schemas/anvl-resolver-conformance-case/0.4.1",
@@ -835,12 +899,13 @@
     "https://anvl.dev/schemas/anvl-transaction-approval-grant/0.4.1",
     "https://anvl.dev/schemas/anvl-transaction-proposal-v2/0.4.1",
     "https://anvl.dev/schemas/anvl-transaction-proposal/0.4.1",
+    "https://anvl.dev/schemas/anvl-transaction-proposal/3",
     "https://anvl.dev/schemas/anvl-transaction-validation-receipt-v2/0.4.1",
     "https://anvl.dev/schemas/anvl-transaction-validation-receipt/0.4.1",
     "https://anvl.dev/schemas/anvl-tree-conformance-case/0.4.1",
     "https://anvl.dev/schemas/anvl-type-conformance-case/0.4.1"
   ],
-  "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+  "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e",
   "specification_version": "0.4.1",
   "status": "development_candidate_authority_bootstrap"
 }

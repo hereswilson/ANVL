@@ -1,0 +1,35 @@
+Command: cargo test --locked --offline -p anvl-elaborate --test inout --test source_output --test output_abort
+Exit: 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+running 12 tests
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\output_abort.rs (target\debug\deps\output_abort-496566e02f05795b.exe)
+
+running 1 test
+test denied_text_allocation_executes_abort_then_preserves_output_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_output.rs (target\debug\deps\source_output-40b59896e52de19e.exe)
+
+running 2 tests
+test source_owned_reference_output_preserves_return_and_panic ... ok
+test source_compile_input_and_output_failures_keep_phase_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

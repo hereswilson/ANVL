@@ -1,9 +1,11 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use anvl_resolve::{ModuleInput, ResolveLimits, resolve_graph};
 use anvl_spec::PRELUDE_INTEGER_CONSTANTS;
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
-use anvl_type::{CheckMode, ConstConfig, ConstLimit, TypeLimits, check_modules};
+use anvl_type::{
+    CanonicalType, CheckMode, ConstConfig, ConstLimit, PrimitiveType, TypeLimits, check_modules,
+};
 
 fn type_limits() -> TypeLimits {
     TypeLimits::new(128, 2_000_000, 1_024, 1_024, 1_024, 1_024, 1 << 20).unwrap()
@@ -150,6 +152,42 @@ fn evaluates_typed_scalars_generated_boundaries_and_short_circuiting() {
 }
 
 #[test]
+fn grouped_aggregate_constants_keep_their_value_and_tuple_shape() {
+    for target in [32, 64] {
+        let (checked, symbols) = check(
+            &[(
+                "main",
+                "module main; const array: [u8; 2] = ([1, 2]); const tuple: ([u8; 2],) = (([3, 4]),); const unit: unit = (); const scalar: u8 = (5_u8); const singleton: (u8,) = (6_u8,);",
+            )],
+            ConstConfig::core0(target).unwrap(),
+        );
+        assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+        for (name, kind) in [
+            ("array", "array"),
+            ("tuple", "tuple"),
+            ("unit", "unit"),
+            ("scalar", "unsigned"),
+            ("singleton", "tuple"),
+        ] {
+            assert_eq!(
+                checked
+                    .constant(&symbols[&format!("main::{name}")])
+                    .unwrap()
+                    .kind(),
+                kind
+            );
+        }
+        assert_eq!(
+            checked
+                .constant(&symbols["main::scalar"])
+                .unwrap()
+                .as_unsigned(),
+            Some(5)
+        );
+    }
+}
+
+#[test]
 fn evaluates_copy_aggregates_and_all_variant_shapes() {
     let (checked, symbols) = check(
         &[(
@@ -163,11 +201,44 @@ fn evaluates_copy_aggregates_and_all_variant_shapes() {
         "diagnostics: {:?}",
         checked.diagnostics()
     );
-    for name in ["tuple", "array", "pair", "none", "some", "named"] {
+    let nominal = |name: &str| CanonicalType::Nominal {
+        symbol: symbols[&format!("main::{name}")].clone().into(),
+        arguments: Box::new([]),
+    };
+    let u8_type = CanonicalType::Primitive(PrimitiveType::U8);
+    let expected = [
+        (
+            "tuple",
+            "tuple",
+            CanonicalType::Tuple(
+                vec![
+                    u8_type.clone(),
+                    CanonicalType::Primitive(PrimitiveType::Bool),
+                ]
+                .into(),
+            ),
+        ),
+        (
+            "array",
+            "array",
+            CanonicalType::Array {
+                element: Box::new(u8_type),
+                length: 2,
+            },
+        ),
+        ("pair", "record", nominal("Pair")),
+        ("none", "variant", nominal("Choice")),
+        ("some", "variant", nominal("Choice")),
+        ("named", "variant", nominal("Choice")),
+    ];
+    assert_eq!(checked.constant_count(), 6);
+    // Exact aggregate payloads are checked by const_eval's private unit test.
+    for (name, kind, ty) in expected {
         let constant = checked
             .constant(&symbols[&format!("main::{name}")])
             .unwrap();
-        assert!(constant.ty().is_some());
+        assert_eq!(constant.ty(), Some(&ty), "{name}");
+        assert_eq!(constant.kind(), kind, "{name}");
         assert!(constant.is_aggregate());
     }
 }
@@ -327,16 +398,52 @@ fn target_width_and_each_deterministic_limit_are_explicit() {
 }
 
 #[test]
-fn every_generated_integer_boundary_is_target_checked() {
+fn every_generated_integer_boundary_matches_independent_bounds() {
     for pointer_width in [32, 64] {
-        let declarations = PRELUDE_INTEGER_CONSTANTS
+        // Rust fixed-width bounds are independent of the ANVL generated table.
+        // Never use the host's usize bounds to predict another target's usize.
+        let signed = [
+            ("i8", i128::from(i8::MIN), i128::from(i8::MAX)),
+            ("i16", i128::from(i16::MIN), i128::from(i16::MAX)),
+            ("i32", i128::from(i32::MIN), i128::from(i32::MAX)),
+            ("i64", i128::from(i64::MIN), i128::from(i64::MAX)),
+            ("i128", i128::MIN, i128::MAX),
+        ];
+        let unsigned = [
+            ("u8", u128::from(u8::MIN), u128::from(u8::MAX)),
+            ("u16", u128::from(u16::MIN), u128::from(u16::MAX)),
+            ("u32", u128::from(u32::MIN), u128::from(u32::MAX)),
+            ("u64", u128::from(u64::MIN), u128::from(u64::MAX)),
+            ("u128", u128::MIN, u128::MAX),
+            (
+                "usize",
+                0,
+                if pointer_width == 32 {
+                    u128::from(u32::MAX)
+                } else {
+                    u128::from(u64::MAX)
+                },
+            ),
+        ];
+        let types = signed
             .iter()
-            .enumerate()
-            .map(|(index, constant)| {
-                format!(
-                    "const boundary_{index}: {} = {};",
-                    constant.ty, constant.path
-                )
+            .map(|(ty, _, _)| *ty)
+            .chain(unsigned.iter().map(|(ty, _, _)| *ty));
+        let paths = types
+            .clone()
+            .flat_map(|ty| [format!("{ty}::MIN"), format!("{ty}::MAX")])
+            .collect::<BTreeSet<_>>();
+        assert_eq!(PRELUDE_INTEGER_CONSTANTS.len(), 22);
+        assert_eq!(
+            PRELUDE_INTEGER_CONSTANTS
+                .iter()
+                .map(|binding| binding.path.to_owned())
+                .collect::<BTreeSet<_>>(),
+            paths
+        );
+        let declarations = types
+            .map(|ty| {
+                format!("const {ty}_min: {ty} = {ty}::MIN; const {ty}_max: {ty} = {ty}::MAX;")
             })
             .collect::<Vec<_>>()
             .join(" ");
@@ -350,20 +457,29 @@ fn every_generated_integer_boundary_is_target_checked() {
             "target {pointer_width}: {:?}",
             checked.diagnostics()
         );
-        assert_eq!(checked.constant_count(), PRELUDE_INTEGER_CONSTANTS.len());
-        for (index, binding) in PRELUDE_INTEGER_CONSTANTS.iter().enumerate() {
-            let constant = checked
-                .constant(&symbols[&format!("main::boundary_{index}")])
-                .unwrap();
-            let expected = if pointer_width == 32 {
-                binding.value_32
-            } else {
-                binding.value_64
-            };
-            if expected.starts_with('-') || binding.ty.starts_with('i') {
-                assert_eq!(constant.as_signed(), expected.parse().ok());
-            } else {
-                assert_eq!(constant.as_unsigned(), expected.parse().ok());
+        assert_eq!(checked.constant_count(), 22);
+        for (ty, minimum, maximum) in signed {
+            for (suffix, expected) in [("min", minimum), ("max", maximum)] {
+                let constant = checked
+                    .constant(&symbols[&format!("main::{ty}_{suffix}")])
+                    .unwrap();
+                assert_eq!(
+                    constant.as_signed(),
+                    Some(expected),
+                    "{ty}::{suffix}, target {pointer_width}"
+                );
+            }
+        }
+        for (ty, minimum, maximum) in unsigned {
+            for (suffix, expected) in [("min", minimum), ("max", maximum)] {
+                let constant = checked
+                    .constant(&symbols[&format!("main::{ty}_{suffix}")])
+                    .unwrap();
+                assert_eq!(
+                    constant.as_unsigned(),
+                    Some(expected),
+                    "{ty}::{suffix}, target {pointer_width}"
+                );
             }
         }
     }

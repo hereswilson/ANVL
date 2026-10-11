@@ -1,0 +1,203 @@
+{
+  "checkpoint": "2026-09-30 decoded-key focused replay",
+  "scope": "Five compiler-limit tests, one frozen widening-domain test and eleven whole-kernel tests per host; not a workspace gate or production profile.",
+  "shared_source_inputs": 323,
+  "tests_per_host": {
+    "ubuntu": 17,
+    "windows": 17
+  },
+  "runs": [
+    {
+      "envelope": "key-final-arbitrary_keys_do_not_inherit_service_name_length_cap-ubuntu.envelope.json",
+      "envelope_sha256": "d4618e309ad0a935dd660af7197d061d024e54d4acd545fb636dd290027e9078",
+      "inputs": "key-final-arbitrary_keys_do_not_inherit_service_name_length_cap-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-arbitrary_keys_do_not_inherit_service_name_length_cap-windows.envelope.json",
+      "envelope_sha256": "5d4db10699ac81b888111d2b4c98d8de3ef773b48a850235ab138b22223cd5b3",
+      "inputs": "key-final-arbitrary_keys_do_not_inherit_service_name_length_cap-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.envelope.json",
+      "envelope_sha256": "119f3255e427d8d7d57e7e2b770e7803f5e8cfed2f2df50ba3c4d680a2c38c1d",
+      "inputs": "key-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.envelope.json",
+      "envelope_sha256": "78707082769371be5c748dd49e0a16479e802a8a4bdba6bafed54b2a83aaee0a",
+      "inputs": "key-final-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-ubuntu.envelope.json",
+      "envelope_sha256": "46610ffc053d820e721251529a91a8082cf993335e977061bce57ac8ec023b00",
+      "inputs": "key-final-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-windows.envelope.json",
+      "envelope_sha256": "253dc6f44cedf344a319edd2e38c72f1a63cbd21ede01562c348e12a10375656",
+      "inputs": "key-final-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "7694d81696bbd06900afb83ec50b473277e4adec4e92f9061c03ceb07523fc15",
+      "inputs": "key-final-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decoded_unit_fault_controls_require_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "1d1bf49e60261d45fc89d4e21d544d160157a21aa906da99f61ef74e4c079d9b",
+      "inputs": "key-final-decoded_unit_fault_controls_require_specific_wrong_results-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-ubuntu.envelope.json",
+      "envelope_sha256": "5bc67ca65e72ada6a0eaa40b07bd97067721b86d02b17ffb00751a3e97c3583f",
+      "inputs": "key-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-windows.envelope.json",
+      "envelope_sha256": "ea24e5db6593ee4eda54cf1a4746fc741c7dec85e6c3a029335f6fba4f246b1f",
+      "inputs": "key-final-decoded_units_preserve_codepoints_original_bytes_and_exact_cursors-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-ubuntu.envelope.json",
+      "envelope_sha256": "7e374f698491df3b6cb83c648bc1883373ea59cd9d54f87363364d5b69b2b9c2",
+      "inputs": "key-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-windows.envelope.json",
+      "envelope_sha256": "52213a237f9db2857fdbf72147604638fb4b81ddcd717c7691ea4f4b6aead4f9",
+      "inputs": "key-final-json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-key_equality_faults_return_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "4683fbe60311fb26397331a6a904efcb5b467d26ab524cef6a195e22d57ea074",
+      "inputs": "key-final-key_equality_faults_return_specific_wrong_results-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-key_equality_faults_return_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "86c025c78ec89438e2d7bbf016abfe5f0f99a80ac00e102fdd857e5b99a1ec7b",
+      "inputs": "key-final-key_equality_faults_return_specific_wrong_results-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.envelope.json",
+      "envelope_sha256": "5cf353612c51b1908229b47f44ea014af75b363b5081717f47f43586990751a0",
+      "inputs": "key-final-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.envelope.json",
+      "envelope_sha256": "7396b9fd50cd99ff4379302ea71340ee4478fc6e53172ec9738e1fc12a04941a",
+      "inputs": "key-final-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.envelope.json",
+      "envelope_sha256": "4236f5e82bfca7c0591564f961413dfb4c0f263adc64f6526f02c4c15ece0ea7",
+      "inputs": "key-final-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-line_preflight_preserves_error_precedence_and_lexical_depth-windows.envelope.json",
+      "envelope_sha256": "3f51a753ab9f91dcc8c755fc6271e160a7e1285f00b9fa9d9cd5365ee95d3d0c",
+      "inputs": "key-final-line_preflight_preserves_error_precedence_and_lexical_depth-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-stage-ubuntu.envelope.json",
+      "envelope_sha256": "8f14b540fbdb37a96f93428b724f823fe61d17303e8ba976a262d37f08d2d6f1",
+      "inputs": "key-final-stage-ubuntu.inputs.json",
+      "inputs_sha256": "791a639468222222ca007d7d642fbbe5208f72a29bdc7d631fd1a714a4af2342",
+      "passed": 5
+    },
+    {
+      "envelope": "key-final-stage-windows.envelope.json",
+      "envelope_sha256": "35ccff3b2bc8cb9c417fe8b1a93178dd8729b2b71bd98c227c3b66bf4163333b",
+      "inputs": "key-final-stage-windows.inputs.json",
+      "inputs_sha256": "173204acf257337f154c33d1b0a30aeb62ca31c686913dee748a36151f79f5d9",
+      "passed": 5
+    },
+    {
+      "envelope": "key-final-string_scan_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "40eadf7e89e60463212178b3a1c94ac3930f4b6e5333c26383c7e1fcaba0a957",
+      "inputs": "key-final-string_scan_fault_controls_require_specific_wrong_results-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-string_scan_fault_controls_require_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "70dbb99d7ff579bcff716f16d72b3d616317c0f88dfb25e61f17bc2a86db2f68",
+      "inputs": "key-final-string_scan_fault_controls_require_specific_wrong_results-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-ubuntu.envelope.json",
+      "envelope_sha256": "6d4eb09e0537f1d9be2bf971e5b5679a15b0d105d540bcd1197e205d88b1f4b5",
+      "inputs": "key-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-ubuntu.inputs.json",
+      "inputs_sha256": "93a78d65ac451cc3b2717bf82fdd1821aec1f6bac365e2462e2ce7713a924cf8",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-windows.envelope.json",
+      "envelope_sha256": "0ded09115fd2449d6debdba8afc4f2e1467fdcf9da9efc9a5b755cc16e85d3c2",
+      "inputs": "key-final-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes-windows.inputs.json",
+      "inputs_sha256": "14cecc8477ba3330678f137b9f7f3cd14c3c97fe6db8c5ad2f9d95a86211d658",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-widening-ubuntu.envelope.json",
+      "envelope_sha256": "d5d513d79ce272e5ffd3d8af5319e3c761096fbcec85c6cee527b2007883d2ea",
+      "inputs": "key-final-widening-ubuntu.inputs.json",
+      "inputs_sha256": "e70ec826352fd8a2945cbeb0965f067c2c5efe681170fed86b162c0af248030a",
+      "passed": 1
+    },
+    {
+      "envelope": "key-final-widening-windows.envelope.json",
+      "envelope_sha256": "2d24c325049e00aca12f9a63b7796b7de53c8d287292f5a770748d7317935391",
+      "inputs": "key-final-widening-windows.inputs.json",
+      "inputs_sha256": "43801041067218f0858dfb3d4b35f2699b41e4eacbc4f47253711a74f32bc70a",
+      "passed": 1
+    }
+  ],
+  "key_comparison": {
+    "literal_observations_per_host": 102,
+    "literal_engine_runs_per_host": 204,
+    "long_key_observations_per_host": 8,
+    "long_key_engine_runs_per_host": 16,
+    "fault_control_engine_runs_per_host": 24,
+    "reference_expected_stops_per_host": 2,
+    "reference_long_key_elements": 128000000,
+    "ssa_elements": 16000000
+  }
+}

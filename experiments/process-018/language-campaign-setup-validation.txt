@@ -1,0 +1,69 @@
+PROCESS-018 language campaign goal setup
+Date: 2026-09-29
+Scope: goal activation, finite census, phased research/validation/handoff plan,
+and navigation/task/evidence integration. No new language screening/deep review,
+compiler experiment, runtime change, dependency install, commit or push.
+Initial stale snapshot is expected drift detection, not behavioral TDD red.
+Prior checker regression evidence remains in language-records-validation.txt;
+those 21 controls were not rerun for this plan-only checkpoint.
+
+Additional read-only inline PowerShell scope/link/schema check:
+PASS: 351 local file links in five changed Markdown documents; exact fifteen-candidate census, six checkpoints and twelve interactions; task/evidence schemas.
+Limits: structural planning validation only; no research adequacy, external URL/anchor or experiment-result validation.
+
+COMMAND:
+& ./tools/schema-check.ps1
+EXIT: 0
+OUTPUT:
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+
+COMMAND:
+& ./tools/development-check.ps1
+EXIT: 0
+OUTPUT:
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+
+COMMAND:
+& ./tools/status-check.ps1
+EXIT: 0
+OUTPUT:
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+COMMAND:
+& ./experiments/process-018/check-coverage.ps1
+EXIT: 0
+OUTPUT:
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+COMMAND:
+& ./tools/design-check.ps1
+EXIT: 1
+OUTPUT:
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+COMMAND:
+git diff --check
+EXIT: 0
+OUTPUT:
+(no output)
+
+COMMAND:
+& ./tools/design-check.ps1 -RecordReview
+EXIT: 0
+OUTPUT:
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 146 local references, 190 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+COMMAND:
+& ./tools/design-check.ps1
+EXIT: 0
+OUTPUT:
+Design handbook verified: 146 local references, 190 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.

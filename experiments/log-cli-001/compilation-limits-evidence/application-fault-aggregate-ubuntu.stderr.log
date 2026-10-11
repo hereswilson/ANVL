@@ -1,0 +1,7 @@
+
+thread 'trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations' (856) panicked at crates/anvl-elaborate/tests/compilation_limits.rs:146:17:
+assertion `left == right` failed
+  left: None
+ right: Some("LimitExceeded(InputBytes)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

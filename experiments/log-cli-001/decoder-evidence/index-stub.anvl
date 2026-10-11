@@ -1,0 +1,3 @@
+fn fold_record(inout groups: [Group; 4096], inout order: [usize; 4096], used: usize, record: SelectedRecord, maximum_groups: usize, counter_max: u64) -> FoldResult !{panic} {
+    FoldResult { status: 9_u8, used: used }
+}

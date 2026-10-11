@@ -1,0 +1,26 @@
+{
+  "owner": "hereswilson",
+  "date": "2026-10-01",
+  "approval_text": "Okay I give authorization for both",
+  "status": "approved_for_implementation_and_validation",
+  "task": "LOG-004",
+  "startup": {
+    "proposal": "experiments/log-cli-001/startup-proposal.md",
+    "proposal_sha256": "6d770a77f0fbade2a727623e94dd6140be3ff651dc2c708efbf28167b003a75a",
+    "contract": "Copy-only fixed [seed; literalN]; seed evaluated exactly once including N=0; independent value semantics; existing contextual typing and effect/failure rules; complete expanded logical-value accounting including nested and zero-byte values. No default-limit increase.",
+    "authority_gate": "Prepare and validate the governed syntax/semantic amendment, including explicit construction charges and failure boundaries, before implementation promotion. Regenerate affected authority assets; preserve historical revisions and unsupported-route rejection.",
+    "scope": "Narrowly required grammar/rules/obligations/semantic assets/generators, syntax/type/constant checking, semantic/elaboration/runtime/SSA construction and verification, affected conformance/independent expectations, task/evidence and navigation updates. Required graph schema/identity changes must be governed and regenerated, not hand-edited."
+  },
+  "trusted_bindings": {
+    "existing_decision": "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+    "preparation": "experiments/log-cli-001/binding-assets-results.json",
+    "preparation_sha256": "32f1271b846174bf32176f40ad46f3abb0cfa93eb7ecd8ba8cde045de83c3d9d",
+    "catalog": "examples/log-analysis/log-stream-0.1/bindings.json",
+    "catalog_sha256": "d1edcd05344328daa10afd5c61b8daf666725d222db2bf0c31982bead51b56b3",
+    "scope_extension": ["crates/anvl-resolve/**", "crates/anvl-type/**", "crates/anvl-semantic/**"],
+    "contract": "Install the already-approved versioned read_chunk/write_chunk/flush signatures through the existing checked pipeline. Authenticate binding content, retain exact effect/grant checks and pure routes; reject source impersonation. No dummy executable bodies, global prelude or name-only privilege."
+  },
+  "implementation_status_at_approval": "Startup syntax and trusted external declaration integration not implemented. Existing raw transport and binding assets have separately scoped evidence.",
+  "qualification_status_at_approval": "Pending; approval does not establish complete CLI correctness, resource safety or full-repository qualification.",
+  "exclusions": "No new I/O permissions, general filesystem/network APIs, stable ABI, product-limit increase, automatic replay, native/Wasm profile promotion, self-hosting, release, commit or push."
+}

@@ -1,0 +1,27 @@
+// Appended to kernel.anvl by the log-analysis source assembly.
+// These values are constructed by ANVL, never supplied as host arguments.
+struct Workspace {
+    line: [u8; 65536],
+    output: [u8; 4096],
+    service: [u8; 256],
+    filter: [u8; 256],
+    groups: [Group; 4096],
+    order: [usize; 4096],
+}
+
+fn start_workspace() -> Workspace !{} {
+    Workspace {
+        line: [0_u8; 65536],
+        output: [0_u8; 4096],
+        service: [0_u8; 256],
+        filter: [0_u8; 256],
+        groups: [Group {
+            length: 0_usize,
+            bytes: [0_u8; 256],
+            count: 0_u64,
+            sum: 0_u64,
+            maximum: 0_u64
+        }; 4096],
+        order: [0_usize; 4096]
+    }
+}

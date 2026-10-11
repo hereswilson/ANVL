@@ -1,0 +1,73 @@
+{
+  "schema": "anvl-copy-array-repeat-conformance/1",
+  "decision": "0049",
+  "scope": "Existing Core-0 source/type/constant/admission and reference/SSA repetition on logical W32/W64. Wasm source CLI rejection is a separate fail-closed boundary, not execution support. No native or full LOG-005/application/resource-lifecycle qualification.",
+  "suites": [
+    {
+      "rust_tests": [
+        "repeat_context_and_inference_cover_zero_one_many_and_literal_spellings",
+        "nested_record_tuple_variant_and_unit_copy_seeds_are_accepted",
+        "repeat_rejects_affine_seeds_even_at_zero_and_one",
+        "repeat_rejects_context_length_and_element_mismatches",
+        "repeat_length_is_target_sized_without_materializing_the_array",
+        "repeat_length_is_a_literal_not_an_expression_or_runtime_value",
+        "constant_repeat_matches_independent_explicit_values",
+        "zero_length_does_not_hide_seed_effects_or_constant_ineligibility",
+        "structural_affine_seeds_are_rejected_instead_of_moved_into_repetition",
+        "constant_repeat_shape_walk_has_exact_bounded_operation_cost",
+        "constant_repeat_evaluates_failing_seed_even_when_empty",
+        "constant_repeat_charges_expanded_nodes_at_literal_boundaries",
+        "huge_zero_byte_constant_repeats_fail_before_materialization"
+      ],
+      "crate": "anvl-type",
+      "target": "array_repeat"
+    },
+    {
+      "rust_tests": [
+        "structural_copy_proof_accepts_primitives_and_nested_values_at_every_length",
+        "zero_or_one_length_does_not_bypass_affine_or_unproved_nominal_types",
+        "shape_and_target_rejections_distinguish_mismatch_from_valid_large_lengths",
+        "structural_admission_has_literal_node_and_depth_boundaries",
+        "admission_fuel_is_shared_across_calls_and_graph_repeat_nodes",
+        "legacy_finish_rejects_repeat_while_explicit_budget_admits_it",
+        "forged_copy_facts_cannot_repeat_an_affine_payload_even_at_zero"
+      ],
+      "crate": "anvl-runtime",
+      "target": "array_repeat_admission"
+    },
+    {
+      "rust_tests": [
+        "repeat_evaluates_seed_once_at_zero_one_and_many",
+        "zero_repeat_preserves_seed_failure_and_suppresses_later_effects",
+        "repeated_nested_values_preserve_siblings_and_original",
+        "repeated_records_with_array_fields_preserve_each_sibling_and_original",
+        "compact_repeat_and_explicit_lists_match_independent_literal_values",
+        "real_source_buffer_sizes_construct_without_expanding_source_nodes",
+        "repeat_result_preflight_counts_seed_and_expanded_tree_once",
+        "zero_byte_and_nested_results_obey_expanded_limits",
+        "raw_repeat_seed_return_and_break_preserve_terminal_flow",
+        "raw_affine_seed_cannot_hide_behind_copy_metadata_even_at_zero",
+        "raw_nominal_payload_cannot_smuggle_affine_fields_into_repeat",
+        "impossible_layout_is_rejected_before_reservation_and_after_ssa_locals",
+        "ssa_repeat_preflight_includes_suspended_caller_bindings",
+        "malformed_ssa_repeat_arity_length_and_ownership_are_rejected"
+      ],
+      "crate": "anvl-elaborate",
+      "target": "array_repeat"
+    },
+    {
+      "rust_tests": [
+        "accepted_repeat_source_cannot_escape_through_a_cli_backend_route",
+        "source_commands_require_admission_before_output_or_execution"
+      ],
+      "crate": "anvl-wasm",
+      "target": "cli_admission"
+    }
+  ],
+  "oracle_roles": [
+    "Type/constant tests use fixed diagnoses and literal arrays; no acceptance inferred from checker metadata alone.",
+    "Elaboration tests execute both engines and independently assert concrete arrays, ordered inout effects, seed failure and exact/one-below logical limits; engine agreement alone is insufficient.",
+    "Runtime admission tests reject affine/unproved Copy payloads, malformed shapes and exhausted literal node/depth budgets.",
+    "Wasm CLI controls use a supported scalar signature with accepted repeat source, require backend unsupported rejection and no output; no Component deep-stack probe."
+  ]
+}

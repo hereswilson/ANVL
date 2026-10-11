@@ -1,0 +1,5 @@
+
+thread 'rejects_both_profile_mismatches_on_identical_pure_inputs' (158160) panicked at crates\anvl-semantic\tests\trusted_log_stream.rs:129:13:
+crossed profiles must fail before materialization at W32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

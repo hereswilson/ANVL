@@ -1,0 +1,306 @@
+PROCESS-018 B2 bounded-grouping experiment, Windows 2026-09-29
+Preregistered in array-screening.md before implementation/outcomes.
+C:\Users\Wilson\dev\repos\AILang\experiments\process-018\array-screening.md 2fcfc83f9c7ed2476ac22d826398307e816d49de26f859dcc2c6c1903b044ea7
+C:\Users\Wilson\dev\repos\AILang\experiments\process-018\bounded-grouping.rs 46f175ea80872675a3388b452e4a8c6f8fcf31532c0adaf3f71812e2ae2907b1
+
+Final candidate source SHA256 085264ee939ed293bb51442846974ff15e1c9bce9def5df5f4c271faeae62f9d
+Allocator SHA256 774822a5ae7d18ba93bc3e7b1a87bb21fdbd6dcef1940f64d1ba84d7a9dd3e19
+
+=== RED ===
+Command:
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force -Path target/process-018 | Out-Null
+& rustc --edition=2024 --test experiments/process-018/bounded-grouping.rs -o target/process-018/bounded-grouping-tests.exe
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& ./target/process-018/bounded-grouping-tests.exe --test-threads=1 --nocapture
+exit $LASTEXITCODE
+Exit code: 101
+
+running 4 tests
+test allocation_accounting ... ok
+test hash_contract ... 
+thread 'hash_contract' (34180) panicked at experiments/process-018/bounded-grouping.rs:30:5:
+assertion `left == right` failed: sorted-values
+  left: Ok([])
+ right: Ok([("a", Stats { count: 1, sum: 2, max: 2 }), ("z", Stats { count: 2, sum: 10, max: 7 })])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test sorted_contract ... 
+thread 'sorted_contract' (2668) panicked at experiments/process-018/bounded-grouping.rs:30:5:
+assertion `left == right` failed: sorted-values
+  left: Ok([])
+ right: Ok([("a", Stats { count: 1, sum: 2, max: 2 }), ("z", Stats { count: 2, sum: 10, max: 7 })])
+FAILED
+test tree_contract ... 
+thread 'tree_contract' (30792) panicked at experiments/process-018/bounded-grouping.rs:30:5:
+assertion `left == right` failed: sorted-values
+  left: Ok([])
+ right: Ok([("a", Stats { count: 1, sum: 2, max: 2 }), ("z", Stats { count: 2, sum: 10, max: 7 })])
+FAILED
+
+failures:
+
+failures:
+    hash_contract
+    sorted_contract
+    tree_contract
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== GREEN ===
+Command:
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force -Path target/process-018 | Out-Null
+& rustc --edition=2024 --test experiments/process-018/bounded-grouping.rs -o target/process-018/bounded-grouping-tests.exe
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& ./target/process-018/bounded-grouping-tests.exe --test-threads=1 --nocapture
+exit $LASTEXITCODE
+Exit code: 0
+
+running 4 tests
+test allocation_accounting ... ok
+test hash_contract ... ok
+test sorted_contract ... ok
+test tree_contract ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== FAULT CONTROLS ===
+Command:
+$ErrorActionPreference = 'Stop'
+& rustc --edition=2024 -O --cfg early_capacity experiments/process-018/bounded-grouping.rs -o target/process-018/bounded-grouping-early-capacity.exe
+if ($LASTEXITCODE -ne 0) { throw 'Capacity fault failed to compile; not a semantic rejection' }
+$capacityOutput = @(& ./target/process-018/bounded-grouping-early-capacity.exe 2>&1 | ForEach-Object { "$_" })
+$capacityExit = $LASTEXITCODE
+$capacityOutput
+if ($capacityExit -eq 0 -or ($capacityOutput -join "`n") -notmatch 'sorted-values' -or ($capacityOutput -join "`n") -notmatch 'line: 3, kind: "groups"') { throw 'Capacity fault not rejected for intended reason' }
+"PASS: early-capacity fault rejected at existing z on line 3, exit=$capacityExit."
+& rustc --edition=2024 -O --cfg reverse_output experiments/process-018/bounded-grouping.rs -o target/process-018/bounded-grouping-reverse-output.exe
+if ($LASTEXITCODE -ne 0) { throw 'Output fault failed to compile; not a semantic rejection' }
+$reverseOutput = @(& ./target/process-018/bounded-grouping-reverse-output.exe 2>&1 | ForEach-Object { "$_" })
+$reverseExit = $LASTEXITCODE
+$reverseOutput
+if ($reverseExit -eq 0 -or ($reverseOutput -join "`n") -notmatch 'sorted-values' -or ($reverseOutput -join "`n") -notmatch 'left: Ok\(\[\("z"') { throw 'Output fault not rejected for intended reason' }
+"PASS: reversed output rejected by sorted-values literal, exit=$reverseExit."
+
+Exit code: 0
+
+thread 'main' (10840) panicked at experiments/process-018/bounded-grouping.rs:96:5:
+assertion `left == right` failed: sorted-values
+  left: Err(Failure { line: 3, kind: "groups" })
+ right: Ok([("a", Stats { count: 1, sum: 2, max: 2 }), ("z", Stats { count: 2, sum: 10, max: 7 })])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+PASS: early-capacity fault rejected at existing z on line 3, exit=101.
+
+thread 'main' (38120) panicked at experiments/process-018/bounded-grouping.rs:96:5:
+assertion `left == right` failed: sorted-values
+  left: Ok([("z", Stats { count: 2, sum: 10, max: 7 }), ("a", Stats { count: 1, sum: 2, max: 2 })])
+ right: Ok([("a", Stats { count: 1, sum: 2, max: 2 }), ("z", Stats { count: 2, sum: 10, max: 7 })])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+PASS: reversed output rejected by sorted-values literal, exit=101.
+
+=== MEASUREMENT ===
+Command:
+$ErrorActionPreference = 'Stop'
+if ((Get-FileHash experiments/process-018/bounded-grouping.rs).Hash.ToLowerInvariant() -ne '085264ee939ed293bb51442846974ff15e1c9bce9def5df5f4c271faeae62f9d') { throw 'Candidate source changed before measurement' }
+if ((Get-FileHash crates/anvl-elaborate/examples/support/admission_alloc.rs).Hash.ToLowerInvariant() -ne '774822a5ae7d18ba93bc3e7b1a87bb21fdbd6dcef1940f64d1ba84d7a9dd3e19') { throw 'Allocator changed' }
+& rustc --edition=2024 -O experiments/process-018/bounded-grouping.rs -o target/process-018/bounded-grouping.exe
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$groupingClock = [Diagnostics.Stopwatch]::StartNew()
+& ./target/process-018/bounded-grouping.exe measure
+$groupingExit = $LASTEXITCODE
+$groupingClock.Stop()
+"MeasurementElapsedSeconds=$($groupingClock.Elapsed.TotalSeconds.ToString('F3',[Globalization.CultureInfo]::InvariantCulture)) Exit=$groupingExit"
+exit $groupingExit
+Exit code: 0
+groups,key_bytes,rounds,sample,mode,ns,requested,peak,retained
+1,12,1,1,Tree,200,604,604,60
+1,12,1,1,HashThenSort,300,416,416,204
+1,12,1,1,Sorted,100,204,204,204
+1,12,1,2,HashThenSort,300,416,416,204
+1,12,1,2,Sorted,200,204,204,204
+1,12,1,2,Tree,200,604,604,60
+1,12,1,3,Sorted,100,204,204,204
+1,12,1,3,Tree,200,604,604,60
+1,12,1,3,HashThenSort,300,416,416,204
+1,12,1,4,Tree,200,604,604,60
+1,12,1,4,HashThenSort,300,416,416,204
+1,12,1,4,Sorted,100,204,204,204
+1,12,1,5,HashThenSort,300,416,416,204
+1,12,1,5,Sorted,200,204,204,204
+1,12,1,5,Tree,200,604,604,60
+1,12,8,1,Tree,300,604,604,60
+1,12,8,1,HashThenSort,400,416,416,204
+1,12,8,1,Sorted,100,204,204,204
+1,12,8,2,HashThenSort,400,416,416,204
+1,12,8,2,Sorted,100,204,204,204
+1,12,8,2,Tree,300,604,604,60
+1,12,8,3,Sorted,200,204,204,204
+1,12,8,3,Tree,200,604,604,60
+1,12,8,3,HashThenSort,300,416,416,204
+1,12,8,4,Tree,300,604,604,60
+1,12,8,4,HashThenSort,400,416,416,204
+1,12,8,4,Sorted,100,204,204,204
+1,12,8,5,HashThenSort,300,416,416,204
+1,12,8,5,Sorted,200,204,204,204
+1,12,8,5,Tree,200,604,604,60
+1,256,1,1,Tree,300,848,848,304
+1,256,1,1,HashThenSort,300,660,660,448
+1,256,1,1,Sorted,100,448,448,448
+1,256,1,2,HashThenSort,300,660,660,448
+1,256,1,2,Sorted,200,448,448,448
+1,256,1,2,Tree,200,848,848,304
+1,256,1,3,Sorted,100,448,448,448
+1,256,1,3,Tree,300,848,848,304
+1,256,1,3,HashThenSort,300,660,660,448
+1,256,1,4,Tree,200,848,848,304
+1,256,1,4,HashThenSort,200,660,660,448
+1,256,1,4,Sorted,100,448,448,448
+1,256,1,5,HashThenSort,300,660,660,448
+1,256,1,5,Sorted,200,448,448,448
+1,256,1,5,Tree,200,848,848,304
+1,256,8,1,Tree,200,848,848,304
+1,256,8,1,HashThenSort,700,660,660,448
+1,256,8,1,Sorted,100,448,448,448
+1,256,8,2,HashThenSort,600,660,660,448
+1,256,8,2,Sorted,200,448,448,448
+1,256,8,2,Tree,300,848,848,304
+1,256,8,3,Sorted,200,448,448,448
+1,256,8,3,Tree,300,848,848,304
+1,256,8,3,HashThenSort,700,660,660,448
+1,256,8,4,Tree,300,848,848,304
+1,256,8,4,HashThenSort,700,660,660,448
+1,256,8,4,Sorted,200,448,448,448
+1,256,8,5,HashThenSort,700,660,660,448
+1,256,8,5,Sorted,200,448,448,448
+1,256,8,5,Tree,300,848,848,304
+32,12,1,1,Tree,5100,4736,4736,1920
+32,12,1,1,HashThenSort,4600,8076,5084,1920
+32,12,1,1,Sorted,2700,3264,1920,1920
+32,12,1,2,HashThenSort,4300,8076,5084,1920
+32,12,1,2,Sorted,2300,3264,1920,1920
+32,12,1,2,Tree,4300,4736,4736,1920
+32,12,1,3,Sorted,2400,3264,1920,1920
+32,12,1,3,Tree,3900,4736,4736,1920
+32,12,1,3,HashThenSort,4400,8076,5084,1920
+32,12,1,4,Tree,3800,4736,4736,1920
+32,12,1,4,HashThenSort,4300,8076,5084,1920
+32,12,1,4,Sorted,2400,3264,1920,1920
+32,12,1,5,HashThenSort,6000,8076,5084,1920
+32,12,1,5,Sorted,2100,3264,1920,1920
+32,12,1,5,Tree,4000,4736,4736,1920
+32,12,8,1,Tree,11100,4736,4736,1920
+32,12,8,1,HashThenSort,7000,8076,5084,1920
+32,12,8,1,Sorted,10200,3264,1920,1920
+32,12,8,2,HashThenSort,6800,8076,5084,1920
+32,12,8,2,Sorted,9500,3264,1920,1920
+32,12,8,2,Tree,23000,4736,4736,1920
+32,12,8,3,Sorted,15700,3264,1920,1920
+32,12,8,3,Tree,26500,4736,4736,1920
+32,12,8,3,HashThenSort,11900,8076,5084,1920
+32,12,8,4,Tree,14500,4736,4736,1920
+32,12,8,4,HashThenSort,9200,8076,5084,1920
+32,12,8,4,Sorted,13900,3264,1920,1920
+32,12,8,5,HashThenSort,8800,8076,5084,1920
+32,12,8,5,Sorted,12300,3264,1920,1920
+32,12,8,5,Tree,13400,4736,4736,1920
+32,256,1,1,Tree,6600,12544,12544,9728
+32,256,1,1,HashThenSort,10600,15884,12880,9728
+32,256,1,1,Sorted,4000,11072,9728,9728
+32,256,1,2,HashThenSort,9700,15884,12880,9728
+32,256,1,2,Sorted,3800,11072,9728,9728
+32,256,1,2,Tree,6000,12544,12544,9728
+32,256,1,3,Sorted,4000,11072,9728,9728
+32,256,1,3,Tree,5600,12544,12544,9728
+32,256,1,3,HashThenSort,11300,15884,12880,9728
+32,256,1,4,Tree,5700,12544,12544,9728
+32,256,1,4,HashThenSort,9600,15884,12880,9728
+32,256,1,4,Sorted,3500,11072,9728,9728
+32,256,1,5,HashThenSort,9600,15884,12880,9728
+32,256,1,5,Sorted,3300,11072,9728,9728
+32,256,1,5,Tree,5300,12544,12544,9728
+32,256,8,1,Tree,16200,12544,12544,9728
+32,256,8,1,HashThenSort,22800,15884,12880,9728
+32,256,8,1,Sorted,17100,11072,9728,9728
+32,256,8,2,HashThenSort,22500,15884,12880,9728
+32,256,8,2,Sorted,16600,11072,9728,9728
+32,256,8,2,Tree,16200,12544,12544,9728
+32,256,8,3,Sorted,16600,11072,9728,9728
+32,256,8,3,Tree,15300,12544,12544,9728
+32,256,8,3,HashThenSort,22100,15884,12880,9728
+32,256,8,4,Tree,16000,12544,12544,9728
+32,256,8,4,HashThenSort,21900,15884,12880,9728
+32,256,8,4,Sorted,16600,11072,9728,9728
+32,256,8,5,HashThenSort,21900,15884,12880,9728
+32,256,8,5,Sorted,16500,11072,9728,9728
+32,256,8,5,Tree,15200,12544,12544,9728
+4096,12,1,1,Tree,1265700,568704,568704,245760
+4096,12,1,1,HashThenSort,897800,1048572,647184,245760
+4096,12,1,1,Sorted,2888100,442176,245760,245760
+4096,12,1,2,HashThenSort,925900,1048572,647184,245760
+4096,12,1,2,Sorted,2961100,442176,245760,245760
+4096,12,1,2,Tree,1297000,568704,568704,245760
+4096,12,1,3,Sorted,2857700,442176,245760,245760
+4096,12,1,3,Tree,1293800,568704,568704,245760
+4096,12,1,3,HashThenSort,907100,1048572,647184,245760
+4096,12,1,4,Tree,1285200,568704,568704,245760
+4096,12,1,4,HashThenSort,917000,1048572,647184,245760
+4096,12,1,4,Sorted,2946700,442176,245760,245760
+4096,12,1,5,HashThenSort,920400,1048572,647184,245760
+4096,12,1,5,Sorted,2976800,442176,245760,245760
+4096,12,1,5,Tree,1294400,568704,568704,245760
+4096,12,8,1,Tree,4584100,568704,568704,245760
+4096,12,8,1,HashThenSort,1388600,1048572,647184,245760
+4096,12,8,1,Sorted,6329400,442176,245760,245760
+4096,12,8,2,HashThenSort,1514700,1048572,647184,245760
+4096,12,8,2,Sorted,6309500,442176,245760,245760
+4096,12,8,2,Tree,4658700,568704,568704,245760
+4096,12,8,3,Sorted,6320300,442176,245760,245760
+4096,12,8,3,Tree,4559100,568704,568704,245760
+4096,12,8,3,HashThenSort,1336900,1048572,647184,245760
+4096,12,8,4,Tree,4670100,568704,568704,245760
+4096,12,8,4,HashThenSort,1633800,1048572,647184,245760
+4096,12,8,4,Sorted,6371100,442176,245760,245760
+4096,12,8,5,HashThenSort,1449700,1048572,647184,245760
+4096,12,8,5,Sorted,6358200,442176,245760,245760
+4096,12,8,5,Tree,4536100,568704,568704,245760
+4096,256,1,1,Tree,1970800,1568128,1568128,1245184
+4096,256,1,1,HashThenSort,1682600,2047996,1646608,1245184
+4096,256,1,1,Sorted,3288100,1441600,1245184,1245184
+4096,256,1,2,HashThenSort,1631600,2047996,1646608,1245184
+4096,256,1,2,Sorted,3343300,1441600,1245184,1245184
+4096,256,1,2,Tree,1960900,1568128,1568128,1245184
+4096,256,1,3,Sorted,3436000,1441600,1245184,1245184
+4096,256,1,3,Tree,1833600,1568128,1568128,1245184
+4096,256,1,3,HashThenSort,1679700,2047996,1646608,1245184
+4096,256,1,4,Tree,1878900,1568128,1568128,1245184
+4096,256,1,4,HashThenSort,1852400,2047996,1646608,1245184
+4096,256,1,4,Sorted,3572000,1441600,1245184,1245184
+4096,256,1,5,HashThenSort,1787700,2047996,1646608,1245184
+4096,256,1,5,Sorted,4162000,1441600,1245184,1245184
+4096,256,1,5,Tree,1931500,1568128,1568128,1245184
+4096,256,8,1,Tree,7399200,1568128,1568128,1245184
+4096,256,8,1,HashThenSort,3735200,2047996,1646608,1245184
+4096,256,8,1,Sorted,8770200,1441600,1245184,1245184
+4096,256,8,2,HashThenSort,3619100,2047996,1646608,1245184
+4096,256,8,2,Sorted,8827700,1441600,1245184,1245184
+4096,256,8,2,Tree,7504100,1568128,1568128,1245184
+4096,256,8,3,Sorted,10006400,1441600,1245184,1245184
+4096,256,8,3,Tree,7498700,1568128,1568128,1245184
+4096,256,8,3,HashThenSort,3903500,2047996,1646608,1245184
+4096,256,8,4,Tree,7517500,1568128,1568128,1245184
+4096,256,8,4,HashThenSort,4910900,2047996,1646608,1245184
+4096,256,8,4,Sorted,9069300,1441600,1245184,1245184
+4096,256,8,5,HashThenSort,5435500,2047996,1646608,1245184
+4096,256,8,5,Sorted,8963700,1441600,1245184,1245184
+4096,256,8,5,Tree,7755100,1568128,1568128,1245184
+MeasurementElapsedSeconds=0.454 Exit=0
+
+Result parsing: exact 180 CSV rows; 12 workloads x 3 candidates x 5 retained samples.
+Exact key-set comparison rejected removed-row and duplicate-for-missing-row controls.
+Every output/limit/release assertion executed in the probe before printing its row.
+No retry or repair; expected stub red and two semantic faults retained above.
+Allocation metrics are requested bytes, not RSS; timings are instrumented, single-host.
+No ANVL map/decoder/host implementation or application qualification is established.

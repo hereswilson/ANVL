@@ -1,0 +1,327 @@
+//! Own the mutation boundary so cached metadata cannot outlive its value version.
+use std::{collections::BTreeMap, rc::Rc};
+
+use super::{
+    BinderId, InvalidInput, RuntimeValue, TargetPointerWidth, ValueShape,
+    runtime_value_matches_target,
+};
+
+/// Private snapshots; public runtime values remain owned and independently mutable.
+#[derive(Clone, Debug)]
+pub(super) enum StoredValue {
+    Owned(RuntimeValue),
+    Shared(Rc<RuntimeValue>),
+}
+
+impl From<RuntimeValue> for StoredValue {
+    fn from(value: RuntimeValue) -> Self {
+        Self::Owned(value)
+    }
+}
+
+impl StoredValue {
+    fn value(&self) -> &RuntimeValue {
+        match self {
+            Self::Owned(value) => value,
+            Self::Shared(value) => value,
+        }
+    }
+
+    pub(super) fn into_owned(self) -> RuntimeValue {
+        match self {
+            Self::Owned(value) => value,
+            Self::Shared(value) => Rc::unwrap_or_clone(value),
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Environment {
+    values: BTreeMap<BinderId, StoredValue>,
+    // ponytail: one entry bounds retained metadata; alternating buffers may miss.
+    // Add per-binding storage only if a measured multi-buffer workload needs it.
+    indexed: Option<(BinderId, TargetPointerWidth, ValueShape)>,
+}
+
+impl Environment {
+    pub(super) fn get(&self, binder: &BinderId) -> Option<&RuntimeValue> {
+        self.values.get(binder).map(StoredValue::value)
+    }
+
+    pub(super) fn contains_key(&self, binder: &BinderId) -> bool {
+        self.values.contains_key(binder)
+    }
+
+    pub(super) fn len(&self) -> usize {
+        self.values.len()
+    }
+
+    pub(super) fn values(&self) -> impl Iterator<Item = &RuntimeValue> {
+        self.values.values().map(StoredValue::value)
+    }
+
+    pub(super) fn insert(
+        &mut self,
+        binder: BinderId,
+        value: impl Into<StoredValue>,
+    ) -> Option<StoredValue> {
+        self.invalidate(&binder);
+        self.values.insert(binder, value.into())
+    }
+
+    pub(super) fn remove(&mut self, binder: &BinderId) -> Option<StoredValue> {
+        self.invalidate(binder);
+        self.values.remove(binder)
+    }
+
+    pub(super) fn get_mut(&mut self, binder: &BinderId) -> Option<&mut RuntimeValue> {
+        // Invalidate before exposing any mutable reference, even a failed write.
+        self.invalidate(binder);
+        match self.values.get_mut(binder)? {
+            StoredValue::Owned(value) => Some(value),
+            StoredValue::Shared(value) => Some(Rc::make_mut(value)),
+        }
+    }
+
+    /// Caller has checked read-mode/non-affine eligibility and charged the value.
+    pub(super) fn snapshot(&mut self, binder: &BinderId) -> Option<StoredValue> {
+        let slot = self.values.get_mut(binder)?;
+        if let StoredValue::Owned(value) = slot {
+            let value = std::mem::replace(value, RuntimeValue::Unit);
+            *slot = StoredValue::Shared(Rc::new(value));
+        }
+        let StoredValue::Shared(value) = slot else {
+            unreachable!()
+        };
+        // Logical value version is unchanged, so cached metadata remains valid.
+        Some(StoredValue::Shared(Rc::clone(value)))
+    }
+
+    fn invalidate(&mut self, binder: &BinderId) {
+        if self
+            .indexed
+            .as_ref()
+            .is_some_and(|(cached, _, _)| cached == binder)
+        {
+            self.indexed = None;
+        }
+    }
+
+    pub(super) fn indexed_shape(
+        &mut self,
+        binder: &BinderId,
+        target: TargetPointerWidth,
+    ) -> Result<ValueShape, InvalidInput> {
+        if let Some((cached, cached_target, shape)) = &self.indexed
+            && cached == binder
+            && *cached_target == target
+        {
+            return Ok(*shape);
+        }
+        let value = self.get(binder).ok_or(InvalidInput::UnknownBinder)?;
+        if !runtime_value_matches_target(value, target) {
+            return Err(InvalidInput::TypeMismatch);
+        }
+        let shape = value
+            .checked_shape()
+            .ok_or(InvalidInput::ValueSizeOverflow)?;
+        // Cache only successful validation, never a budget decision or a value.
+        self.indexed = Some((binder.clone(), target, shape));
+        Ok(shape)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::IntegerWidth;
+    use anvl_semantic::DigestDescriptor;
+
+    fn binder(index: u32) -> BinderId {
+        BinderId::new(
+            DigestDescriptor::parse("anvl-digest/1", "definition-v2", "sha256", &"a".repeat(64))
+                .unwrap(),
+            index,
+            0,
+        )
+    }
+
+    fn text(value: &str) -> RuntimeValue {
+        RuntimeValue::Array(vec![RuntimeValue::Text(value.into())].into())
+    }
+
+    fn shape(bytes: usize) -> ValueShape {
+        ValueShape {
+            bytes,
+            elements: 2,
+            maximum_depth: 2,
+        }
+    }
+
+    #[test]
+    fn replacement_and_restoration_recompute_the_current_shape() {
+        let mut env = Environment::default();
+        let key = binder(0);
+        env.insert(key.clone(), text("a"));
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(1))
+        );
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(1))
+        );
+        let previous = env.insert(key.clone(), text("longer")).unwrap();
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(6))
+        );
+        env.insert(key.clone(), previous);
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(1))
+        );
+    }
+
+    #[test]
+    fn mutable_access_invalidates_shape_and_target_facts() {
+        let mut env = Environment::default();
+        let key = binder(0);
+        env.insert(key.clone(), text("a"));
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Ok(shape(1))
+        );
+        let RuntimeValue::Array(values) = env.get_mut(&key).unwrap() else {
+            panic!("array")
+        };
+        values[0] = RuntimeValue::Unsigned {
+            width: IntegerWidth::Pointer64,
+            value: 0,
+        };
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Err(InvalidInput::TypeMismatch)
+        );
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(8))
+        );
+        // Target changes must not reuse a fact established on another width.
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Err(InvalidInput::TypeMismatch)
+        );
+        *env.get_mut(&key).unwrap() = RuntimeValue::Array(vec![text("abc")].into());
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Ok(ValueShape {
+                bytes: 3,
+                elements: 3,
+                maximum_depth: 3
+            })
+        );
+    }
+
+    #[test]
+    fn removal_drops_the_entry_and_reinsertion_is_not_a_hit() {
+        let mut env = Environment::default();
+        let key = binder(0);
+        env.insert(key.clone(), text("a"));
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(1))
+        );
+        assert_eq!(
+            env.remove(&key).map(StoredValue::into_owned),
+            Some(text("a"))
+        );
+        assert!(env.indexed.is_none());
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Err(InvalidInput::UnknownBinder)
+        );
+        env.insert(key.clone(), text("restored"));
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(8))
+        );
+    }
+
+    #[test]
+    fn held_snapshot_survives_mutation_shadow_and_shape_invalidation() {
+        let mut env = Environment::default();
+        let key = binder(0);
+        let pointer =
+            |width| RuntimeValue::Array(vec![RuntimeValue::Unsigned { width, value: 1 }].into());
+        env.insert(key.clone(), pointer(IntegerWidth::W8));
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Ok(shape(1))
+        );
+        let snapshot = env.snapshot(&key).unwrap();
+        // Mutating with a captured alias must split storage and invalidate the
+        // caller's cached shape/target facts without changing the captured value.
+        let RuntimeValue::Array(values) = env.get_mut(&key).unwrap() else {
+            panic!("array")
+        };
+        values[0] = RuntimeValue::Unsigned {
+            width: IntegerWidth::Pointer64,
+            value: 7,
+        };
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Err(InvalidInput::TypeMismatch)
+        );
+        assert_eq!(snapshot.value(), &pointer(IntegerWidth::W8));
+        let saved = env.insert(key.clone(), snapshot).unwrap();
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Ok(shape(1))
+        );
+        env.insert(key.clone(), saved);
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W32),
+            Err(InvalidInput::TypeMismatch)
+        );
+        assert_eq!(
+            env.indexed_shape(&key, TargetPointerWidth::W64),
+            Ok(shape(8))
+        );
+        let restored = env.snapshot(&key).unwrap().into_owned();
+        let RuntimeValue::Array(values) = restored else {
+            panic!("array")
+        };
+        assert_eq!(
+            values[0],
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::Pointer64,
+                value: 7
+            }
+        );
+    }
+
+    #[test]
+    fn cache_is_single_entry_and_unrelated_scalar_writes_preserve_it() {
+        let mut env = Environment::default();
+        let first = binder(0);
+        let second = binder(1);
+        let scalar = binder(2);
+        env.insert(first.clone(), text("a"));
+        env.insert(second.clone(), text("bb"));
+        env.indexed_shape(&first, TargetPointerWidth::W64).unwrap();
+        env.insert(scalar.clone(), RuntimeValue::Bool(false));
+        *env.get_mut(&scalar).unwrap() = RuntimeValue::Bool(true);
+        env.remove(&scalar);
+        assert_eq!(env.indexed.as_ref().map(|(key, _, _)| key), Some(&first));
+        assert_eq!(
+            env.indexed_shape(&second, TargetPointerWidth::W64),
+            Ok(shape(2))
+        );
+        assert_eq!(env.indexed.as_ref().map(|(key, _, _)| key), Some(&second));
+        assert_eq!(
+            env.indexed_shape(&first, TargetPointerWidth::W64),
+            Ok(shape(1))
+        );
+    }
+}

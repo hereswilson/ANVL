@@ -1,0 +1,378 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "DELIVERY-002",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Approved implementation-closure goal; existing source semantics and admitted Wasm instructions; fail-first source, CLI and reduced verifier regression; no authority expansion."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "TST-006",
+      "REPRO-001",
+      "AGENT-006",
+      "OP-001",
+      "EFF-001",
+      "DYN-004",
+      "BACKEND-001",
+      "WASM-001"
+    ],
+    "context_hash": "sha256:0089783db068ddaac21777fdb2d66d6768331ecffc9ed577c3bf402da6fff53c"
+  },
+  "changes": {
+    "files": [
+      "tasks/DELIVERY-002.json",
+      "evidence/agent/DELIVERY-002.json",
+      "examples/telemetry-validation/validator.anvl",
+      "examples/telemetry-validation/README.md",
+      "experiments/delivery-vertical-001/README.md",
+      "experiments/delivery-vertical-001/results.json",
+      "experiments/design-coverage-001/delivery-plan.md",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/bin/anvl.rs",
+      "crates/anvl-elaborate/tests/cli.rs",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-wasm/src/lib.rs",
+      "crates/anvl-wasm/tests/delivery_vertical.rs",
+      "crates/anvl-host/Cargo.toml",
+      "crates/anvl-host/tests/delivery_vertical.rs",
+      "Cargo.lock",
+      "supply-chain/sbom.spdx.json",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json",
+      "crates/anvl-elaborate/tests/source_elaboration.rs",
+      "examples/quickstart.executable-manifest.json",
+      "experiments/core-ssa-001/results.json",
+      "experiments/wasm-validation-001/check.ps1",
+      "experiments/native-backend-001/layout-bridge/build.rs",
+      "experiments/native-backend-001/layout-live-inputs.json",
+      "experiments/native-backend-001/test-layout.py",
+      "experiments/native-backend-001/test-layout-record.py",
+      "experiments/native-backend-001/check-layout-bridge.ps1",
+      "experiments/native-backend-001/closeout/check.py",
+      "experiments/native-backend-001/closeout/test_check.py",
+      "experiments/native-backend-001/closeout/package.json",
+      "tasks/M3-GATE.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:947cb051d9e9f4474b66412ae8db00eb4cd377532b3fb65682e8d1f55c308301"
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/native-backend-001/check-layout-bridge.ps1"],
+      "exit_code": 0,
+      "output_hash": "sha256:44e125843987b7347f9c91b04f7725cc75bd83aa7170496471c7e15cd632a812"
+    },
+    {
+      "argv": ["wsl", "-d", "Ubuntu", "--cd", "/mnt/c/Users/Wilson/dev/repos/AILang", "--", "bash", "-lc", "pwsh -NoProfile -File experiments/native-backend-001/check-layout-bridge.ps1 -Python python3"],
+      "exit_code": 0,
+      "output_hash": "sha256:facf469c7b775f9ca6b34d317b0850bddcf503ff165975da859c78fecdd13462"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:ad5e49c806d9cd061bb7ea9153a91745de344724d969168bf484858b04caf210"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8c064d67d6a01416bb0ff0d2616c723e69f266b59bd200b183bc24750073c623"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical",
+        "zero_argument_panicking_calls_are_not_misclassified_as_legacy_ssa"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:b667e5b1453e7d915b98a48ed49815aafa43ed28d341d6702988b87e03755b85"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical",
+        "zero_argument_panicking_calls_are_not_misclassified_as_legacy_ssa"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:81c261adfda654ade7da62cc2f833d4923126d98af006bdce7664e248b91f0ca"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "cli"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:2092179d9dada3f05f69b605bedef977fc8d8dffe9244b45b54e054a8f100777"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "cli"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:32ab139024930f409de9f0b3dea17ebbc386ae19a82356ce877c173df628bdec"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-host",
+        "--test",
+        "delivery_vertical",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:df7bff777f35d3e8441fe07764a41e887a34d04ce2ca4de0692797d8036cdf03"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-host --test delivery_vertical -- --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c28ff9340ecf96e3351b7b8ded112f8efcce0d7724727a8679c72fc583fa40e0"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f59e92ec74dcf297e01edba9509bf740ba95f39593895ed237ff27a93387bbed"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-elaborate -p anvl-ssa -p anvl-wasm"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:51404f6ca2028f9a4b6679a96a2dc7436ddd3a33bbb3010fdd5cd26f7b216e66"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "cli"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6d7e9973c73241d44664313b4945d3b36cfebfb8dcd734919fc3f9d78d8b5667"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--cd",
+        "/mnt/c/Users/Wilson/dev/repos/AILang",
+        "--",
+        "bash",
+        "-lc",
+        "CARGO_TARGET_DIR=/home/wilson/.cache/anvl-m2-target cargo test --locked --offline -p anvl-elaborate --test cli"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:094bd9703966d60b22914e727235a8dc1cd0577f888b02d60c9b832067d8e136"
+    },
+    {
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "-p",
+        "anvl-ssa",
+        "-p",
+        "anvl-wasm",
+        "-p",
+        "anvl-host",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:1b3c76abf5520e6b24d9ca3acbbd704c573c412fd64d3adccee2e4704552684e"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:38dda50ad6b19639cd430213852d5631c777f5efe64662d86d2dd6cca48ff3cb"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:f006543bbf90f2a0590261bf2ae810aa7137ea8972bdee4619d9ad2621f591a6"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1",
+        "-RecordedEvidenceOnly"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:c4b124c6e7bf9f67f9aa3c7cd2d6074c764692b300fcc60e35a16d8f4268a706"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/wasm-validation-001/check.ps1",
+        "-RecordedEvidenceOnly"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:724a788b18a12e556afc1ddb509e8a0e3a8d6269498fa73ca7f48a209f9e73e1"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:ad5e49c806d9cd061bb7ea9153a91745de344724d969168bf484858b04caf210",
+      "expected_failure": "Three actual source tests fail with Unsupported(operator) before comparison and lazy-boolean elaboration/emission exists."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-wasm",
+        "--test",
+        "delivery_vertical"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8c064d67d6a01416bb0ff0d2616c723e69f266b59bd200b183bc24750073c623"
+    }
+  },
+  "results": {
+    "tests_passed": 111,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Native layout current-input qualification passes on both environments: 18 frozen cells, 306 complete observations, 18 exact replays, 40 transport faults, three process rejections, two codec/emission tests and 54 mutation texts. Original campaigns, producer identities, owner approval packet and 78 historical malformed-SSA controls are unchanged. Historical hashes use immutable Git content, reconstructing the one explicitly identified CRLF corpus checkout. Fifteen closeout tests include eight current-input rejection controls; retained red/green cycles are in the result ledger.",
+    "DELIVERY-002 complete: focused production/engine validation passed in Windows and Ubuntu/WSL on one machine; full-gate-4.log passed the complete Windows repository gate. Earlier aggregate failures caught live SSA hash drift, a historical-inventory defect and the frozen native layout origin binding. All are corrected without relabeling failed logs or changing frozen campaigns. Final status/prose bookkeeping uses separate record/freshness checks; production code remains the aggregate-tested version.",
+    "111 unique focused regression tests per environment: 108 in the three compiler crates after the final CLI addition, plus three host-engine tests. Two pre-existing measurement tests remain ignored. This count does not include aggregate repository assertions or multiply by input tuples.",
+    "Both engines passed 786432 exhaustive u8 comparison invocations, 10648 telemetry invocations and 30 lazy/call/panic observations, detecting 18 binary-valid wrong-code controls and rejecting 66 invalid foreign arguments. Matching stream digests and the 711-byte semantic Core/1347-byte Component are recorded in results.json.",
+    "Current typed Component packaging/admission is checked, but new execution observations cover the exact semantic Core, not a fresh complete Canonical-ABI runtime campaign. CLI runs reference/SSA, not Wasm. The pure fixture does not widen the restricted host or prove whole-process containment.",
+    "Real fail-first source, reduced zero-argument-call and scalar CLI cycles remain in target/delivery-vertical-001. The initial pure-admission helper mismatch, test-harness compile errors, old lazy-operator exclusion and all failed aggregate attempts are disclosed in the result ledger.",
+    "Core-SSA live implementation hash was refreshed after the new verifier regression and two-environment tests, preserving its prior hash and original campaign as historical. M2-003 historical closure now enumerates the exact recorded Git revision, not today's added test files; its separate fail-first cycle and five stale/missing/incomplete/revision controls passed.",
+    "Only test dependency edges changed. No new external package/version or normal dependency was added. The 130-package SPDX SBOM and live quickstart lock hash have been regenerated; existing pinned Wasmtime and Wasmi are reused.",
+    "Unary operators, loops, aggregates and other previously excluded source forms remain outside this bounded execution slice. No source semantics, public profile/schema, instruction allowlist, capability or ABI changed.",
+    "DELIVERY-003 through DELIVERY-005 remain incomplete; no productivity, runtime superiority, independent human review, hardware portability, native production or release claim. No commit or push."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "complete_at_bounded_scope_not_independent"
+  },
+  "external_validations": []
+}

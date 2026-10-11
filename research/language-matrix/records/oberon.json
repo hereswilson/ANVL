@@ -1,0 +1,295 @@
+{
+  "id": "oberon",
+  "name": "Oberon",
+  "version_scope": "Oberon-07 report revised 2013/2016; Project Oberon implementation account. Not Oberon-2 or teaching Oberon-0.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Oberon-07 report",
+      "url": "https://people.inf.ethz.ch/wirth/Oberon/Oberon07.Report.pdf",
+      "inspected": "Complete 17-page Oberon-07 core report: types/control, records/extensions, procedure values and final returns, declaration/expression/statement grammar, imports/exports and SYSTEM.",
+      "limits": "Core-language absence claims are scoped to this complete Oberon-07 grammar, not Oberon-2 or every library; report intentionally leaves implementation choices."
+    },
+    {
+      "id": "S2",
+      "title": "Wirth project history",
+      "url": "https://people.inf.ethz.ch/wirth/projects.html",
+      "inspected": "Type extension and complete-system simplicity rationale.",
+      "limits": "Participant history, not causal productivity evidence."
+    },
+    {
+      "id": "S3",
+      "title": "Project Oberon system",
+      "url": "https://people.inf.ethz.ch/wirth/ProjectOberon/PO.System.pdf",
+      "inspected": "Module loading, memory reclamation, file roots and drivers.",
+      "limits": "Concrete historical system, not all Oberon implementations."
+    },
+    {
+      "id": "S4",
+      "title": "Project Oberon compiler/applications",
+      "url": "https://people.inf.ethz.ch/wirth/ProjectOberon/PO.Applications.pdf",
+      "inspected": "Compiler phases/code patterns, imported-object relocation and type layout.",
+      "limits": "Implementation explanation, no current execution."
+    },
+    {
+      "id": "S5",
+      "title": "Inherited Oberon screening",
+      "url": "../../languages/oberon.md",
+      "inspected": "Abstraction/unsafe-import comparisons and gates.",
+      "limits": "Earlier source review only."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, scalar operations, functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "while/repeat/for; procedure-final return, not arbitrary early-return statements.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records/type cases; algebraic variants unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Fixed/open arrays and bounded integer sets.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character arrays/strings; Unicode/regex unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer/real/byte; broad numerics unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Procedure values exclude nested local procedures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "absent",
+      "note": "Oberon-07 expression/statement grammar has no generator or comprehension construct.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Positional/VAR parameters; defaults/variadics unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Private fields, modules and composition.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "absent",
+      "note": "Oberon-07 declaration grammar has no receiver methods/properties/extensions; free procedures and record extension are separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "absent",
+      "note": "Oberon-07 has no trait/interface or constrained-generic declarations; record subtyping is recorded separately.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Type extension/guards; dynamic plugins require system contracts.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Record extension, not full class inheritance.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "absent",
+      "note": "Oberon-07 type/procedure grammar has no generic parameterization or generic inference.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "NIL and type guards; failures can abort.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "absent",
+      "note": "Oberon-07 has no associated-type, GADT or type-computation declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Explicit imports/exports and initialization.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "VAR aliasing; ownership checking unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "absent",
+      "note": "Oberon-07 defines no destructor/defer construct; explicit cleanup calls and system GC are separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Project-system tracing GC; policy not universal.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "SYSTEM bypasses typing, implementation-dependent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Checks/assertions abort; recoverable hierarchy unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "ASSERT; general effect/authority contracts unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "absent",
+      "note": "Oberon-07 source grammar has no async/tasks or structured cancellation; system task facility is separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "System task mechanism; source concurrency not established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this source review; see open_questions before relying on this capability.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Constant expressions, not general macros.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Runtime type tags; general reflection unestablished.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Project files/drivers; full service suite unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Module identity/loading; dependency solver unestablished.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Integrated compiler/system commands.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native RISC implementation; cross-target costs unqualified.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "AI repair or authority workflow not studied.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "A small module-based language with type extension targets a comprehensible whole system, not maximum isolated feature count [S1,S2].",
+    "implementation": "The compiler separates scanning, symbols, parsing and code generation; loader relocation handles imported objects [S4]. The concrete system uses tracing collection [S3].",
+    "strengths": "Explicit visibility and compact compiler structure make dependencies inspectable; type extension supports incremental data designs [S2,S4].",
+    "tradeoffs": "Restricted procedure values and result shapes simplify implementation but constrain APIs. Small language size can shift effort into libraries or unsafe system modules [S1,S4].",
+    "boundary": "Worked case: exporting a read-only pointer variable does not make its reachable record immutable; importing SYSTEM can bypass types rather than grant safe containment. Module-load effects must be accounted separately [S1].",
+    "alternatives": "Compare records/free functions, checked interfaces and type extension for two providers. Prefer composition if it preserves client behavior after representation changes [S5].",
+    "anvl_action": "F10/F13/F18/F22/F31 route B4/B7/B9; B10 assesses total compiler plus application complexity, not compiler lines alone [S5].",
+    "experiment": "Change provider representation and initialization effects; reject private-state leaks and undeclared host authority, then measure compiler/client/adapter costs. Proposed, unrun [S5].",
+    "ai_native": "Compact syntax is not proof of low repair cost. B8/P09 should compare source plus exact module/initialization summaries and test stale facts [S5].",
+    "open_questions": "Modern ecosystem packaging, deployment profiles and AI results remain unknown; historical GC/compiler mechanisms are not portability, realtime or security qualifications [S3,S4]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

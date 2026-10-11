@@ -37,11 +37,15 @@ pub fn admit_restricted_host_core(bytes: &[u8]) -> Result<RestrictedCoreResource
         host_imports: 0,
     };
     let mut imports = Vec::new();
+    let mut trace_signature = false;
     let mut exports = Vec::new();
     let mut memories = 0;
     let mut code_bodies = 0;
     for payload in Parser::new(0).parse_all(bytes) {
         let payload = payload.map_err(|error| error.to_string())?;
+        if let Payload::TypeSection(reader) = &payload {
+            precheck_core_types(bytes, reader, 128)?;
+        }
         let valid = validator
             .payload(&payload)
             .map_err(|error| error.to_string())?;
@@ -52,8 +56,12 @@ pub fn admit_restricted_host_core(bytes: &[u8]) -> Result<RestrictedCoreResource
                 ..
             } => {}
             Payload::TypeSection(reader) => {
-                for ty in reader.clone().into_iter_err_on_gc_types() {
+                for (index, ty) in reader.clone().into_iter_err_on_gc_types().enumerate() {
                     let ty = ty.map_err(|error| error.to_string())?;
+                    if index == 0 {
+                        trace_signature = ty.params() == [wasmparser::ValType::I32]
+                            && ty.results() == [wasmparser::ValType::I32];
+                    }
                     if ty.params().len() > 128
                         || ty.results().len() != 1
                         || !ty.params().iter().chain(ty.results()).all(|ty| {
@@ -69,6 +77,9 @@ pub fn admit_restricted_host_core(bytes: &[u8]) -> Result<RestrictedCoreResource
                     let import = import.map_err(|error| error.to_string())?;
                     if !matches!(import.ty, TypeRef::Func(0)) {
                         return Err("non-function restricted Core import".into());
+                    }
+                    if !trace_signature {
+                        return Err("invalid restricted Core trace import signature".into());
                     }
                     imports.push((import.module.to_owned(), import.name.to_owned()));
                 }
@@ -138,6 +149,12 @@ fn inspect_restricted_body(
     resources: &mut RestrictedCoreResources,
 ) -> Result<()> {
     let mut function = function.into_validator(Default::default());
+    precheck_core_locals(
+        &body,
+        function.len_locals(),
+        4096 - resources.total_function_locals,
+        "restricted Core local budget exceeded",
+    )?;
     function
         .read_locals(&mut body.get_binary_reader())
         .map_err(|error| error.to_string())?;

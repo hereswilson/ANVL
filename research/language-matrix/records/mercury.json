@@ -1,0 +1,350 @@
+{
+  "id": "mercury",
+  "name": "Mercury",
+  "version_scope": "Official doc-release reference and library, fetched 2026-10-03; runtime grade/backend distinctions retained",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Determinism categories",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Determinism-categories.html",
+      "inspected": "Solution-count/failure lattice, mode examples and optimization consequences.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Destructive update",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Destructive-update.html",
+      "inspected": "Unique/dead insts and ui/uo/di modes; backtracking caveat.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Discriminated unions",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Discriminated-unions.html",
+      "inspected": "Named union types, field selectors, polymorphism, phantom and existential parameters.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Modules",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/The-module-system.html",
+      "inspected": "Interface/implementation sections, abstract types, imports and library facilities.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Higher-order programming",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Higher_002dorder.html",
+      "inspected": "Closures/currying/lambdas capture one procedure mode, not every mode.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Impurity",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Impurity.html",
+      "inspected": "Explicit impure definitions/calls and purity promises.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "C data passing",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/C-data-passing-conventions.html",
+      "inspected": "Numeric/string/tuple ABI mappings and float/word conversion obligations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "C memory management",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Memory-management-for-C.html",
+      "inspected": "Boehm versus no-GC grades, visible roots, malloc and interior-pointer limits.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Threads",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_library/thread.html",
+      "inspected": "Spawn results, channels/futures, grade-dependent parallelism and native-thread rationale.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S10",
+      "title": "Module finalization",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Module-finalisation.html",
+      "inspected": "Ordering and uncaught-exception cases that skip finalizers.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S11",
+      "title": "Declarative debugger",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_user_guide/Declarative-debugging.html",
+      "inspected": "Intended-interpretation oracle model; implementation limitations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S12",
+      "title": "Type classes",
+      "url": "https://www.mercurylang.org/information/doc-release/mercury_ref/Type-classes.html",
+      "inspected": "Constrained polymorphism overview.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed functions/predicates, unification and branching.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Recursive relations and backtracking; imperative early-exit family not reviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Discriminated unions, records/field selectors and constructors.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Standard lists, maps, sets, queues, bags and related containers.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character/string ABI; complete Unicode/regex library unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed and pointer-width integers/floats; big/decimal/vector libraries unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Currying, closures and lambda procedures.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Multiple-solution procedures; stream/lazy API not inspected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Higher-order partial application; named/default arguments unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Abstract types behind module interfaces.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Generated field access/update functions; OO dispatch not established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Type classes support constrained polymorphism.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Existentially typed constructors; dynamic plugins not inspected.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Class inheritance/mixin mechanisms not inspected.",
+      "sources": []
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parametric union types and type-class constraints.",
+      "sources": [
+        "S3",
+        "S12"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Named union types; structural subtype/narrowing surface unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Phantom/existential parameters encode relationships; full dependent types unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Explicit module interface/implementation and imports.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Unique/dead modes constrain aliasing and permit destructive reuse.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Module finalizers can be skipped after uncaught exceptions; not unconditional scope cleanup.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Conservative GC grade supports managed sharing; foreign root rules apply.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C foreign types/ABI; exact memory representation is grade-dependent.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Deterministic/semidet/multi/nondet failure distinctions plus exceptions.",
+      "sources": [
+        "S1",
+        "S10"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Purity and mode/determinism assertions; purity promises are trust obligations.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Thread spawn and grade-specific scheduling; structured cancellation not reviewed.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Channel/future/mvar/semaphore families; backend support differs.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Distributed supervision/restart protocols not inspected.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Cross-module higher-order specialization; macros not established.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compiler pragmas/foreign declarations; complete reflection not reviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "IO, paths and randomness standard libraries; network/database/crypto unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Reusable module libraries; package solver/publishing unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Trace/declarative debugging with an intended-behavior oracle.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "C/C#/Java-related runtime grades; cross-target parity requires qualification.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Mode/purity diagnostics and declarative debugging expose obligations; AI repairs still need independent intent.",
+      "sources": [
+        "S1",
+        "S6",
+        "S11"
+      ]
+    }
+  },
+  "review": {
+    "design": "Mercury combines logic programming with static types, modes and determinism. The same relation can expose several input/output modes, while a higher-order value selects one procedure mode [S1,S5].",
+    "implementation": "Unique modes allow storage reuse only where aliases/backtracking permit it. C memory management varies by grade, and foreign references must remain visible to its collector [S2,S8]. Parallel execution likewise depends on backend/grade [S9].",
+    "strengths": "Output cardinality and purity are explicit engineering information, not just prose. Phantom parameters distinguish compiler identifier domains without needing runtime payload differences [S1,S3,S6].",
+    "tradeoffs": "Annotations and multiple execution modes add learning and debugging complexity. A det declaration concerns returning calls, not total termination. Purity promises and foreign ABI conversions remain trusted obligations [S1,S6,S7].",
+    "boundary": "A value needed for a later backtracking branch cannot be destructively consumed as unique. Also, a C malloc block holding the only pointer to a Mercury allocation may not keep it alive; source-level uniqueness does not solve foreign rooting [S2,S8].",
+    "alternatives": "Compare explicit mode/cardinality annotations with Rust ownership, Prolog dynamic search and ordinary Result/Option APIs. Separate the useful analysis facts from wholesale adoption of relational execution [S1,S2].",
+    "anvl_action": "B4/F17 and B6/F24: trial typed identifier domains and machine-readable outcome cardinality. B5/F20 requires unconditional cleanup tests rather than assuming module finalizers suffice [S3,S10].",
+    "experiment": "Implement a bounded bidirectional relation plus a one-shot buffer transformation. Freeze all permitted modes and independent answer sets; deliberately reuse consumed aliases and vary foreign-root placement. Compare rejected errors, generated code size and repair cost. Declarative-debugging oracle answers must come from a separate specification, not implementation output [S1,S2,S11].",
+    "ai_native": "Modes can tell an agent which arguments must already exist and how many results to expect. Never classify nontermination or skipped finalization as success simply because a predicate is det [S1,S10].",
+    "open_questions": "Current package policy and full structured cancellation are not established. Documentary mechanisms are broadly covered, but execution/ABI grades require a pinned discriminating trial before ANVL adoption."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

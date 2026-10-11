@@ -1,0 +1,9 @@
+{
+  "owner": "hereswilson",
+  "date": "2026-09-07",
+  "approval_text": "Ok I approve the recommendation",
+  "decision": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+  "proposal": "experiments/process-016/nominal-authority-patch-draft.md",
+  "proposal_sha256": "dd762fabf33da47beac94029bc4406a33af51891629ca0665ed275d747939cca",
+  "scope": "Exact revised nominal identity/context/value/admission contract and required migration/testing; not completed qualification, arbitrary performance costs, public release, commit or push."
+}

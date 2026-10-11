@@ -1,0 +1,9 @@
+
+running 3 tests
+test decoder_cost_probe_w32 ... ignored, bounded instrumented measurements, not normal correctness or production qualification
+test decoder_cost_probe_w64 ... ignored, bounded instrumented measurements, not normal correctness or production qualification
+test widening_candidates_cover_all_byte_values ... ok
+
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+

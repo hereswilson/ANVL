@@ -1,0 +1,9 @@
+    Checking anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+    Checking anvl-syntax v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-syntax)
+    Checking anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+    Checking anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Checking anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Checking anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Checking anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Checking anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.71s

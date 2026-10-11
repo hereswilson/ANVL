@@ -1,0 +1,216 @@
+{
+  "schema": "anvl-native-batch-development/1",
+  "task_id": "M3-GATE",
+  "date": "2026-09-05",
+  "status": "focused_checks_passed_broad_matrix_pending",
+  "workflow": "Owner-approved batch implementation with focused TDD, then broad validation and failure-driven iteration. No architecture or production authorization.",
+  "cycles": [
+    {
+      "id": "p04-controller",
+      "red": {
+        "path": "target/native-backend-001/p04-unit-red.log",
+        "sha256": "0b5ca147ef8e4602317126d4a198b11815a70ce7b5a8e19c86543de799d75b00",
+        "exit_code": 1,
+        "reason": "Missing P04 implementation"
+      },
+      "green": {
+        "path": "target/native-backend-001/p04-unit-windows-green.log",
+        "sha256": "b203bd49f2e28d057e3609898ea7dc53264ba7bb1df9c252c4e7aa4f2b87274a",
+        "exit_code": 0
+      },
+      "scope": "Historical first controller unit cycle; subsequent regressions below."
+    },
+    {
+      "id": "p04-execution",
+      "red": {
+        "path": "target/native-backend-001/p04-qualification-red.log",
+        "sha256": "277d4f07c9c865409369f775e74292b3abb5020ec2cf411f48d962607f0865e6",
+        "exit_code": 1,
+        "reason": "Qualification execution not implemented"
+      },
+      "green": {
+        "path": "target/native-backend-001/p04-qualification-attempt-2.log",
+        "sha256": "85d3167361f2b5a98ae8f97b5efa974e0bbefb0c12bae91ad2d9fa8bad85e580",
+        "exit_code": 0
+      },
+      "scope": "44 actual qualification cells after stacktrace fix; replay under final wrapper revision remains in batch."
+    },
+    {
+      "id": "p04-source",
+      "red": {
+        "path": "target/native-backend-001/p04-source-red.log",
+        "sha256": "8638f0736ddea579e6f2880bfd0ba9b34d82e19e167b24874b99b5e55b5c7c3d",
+        "exit_code": 1,
+        "reason": "Source-derived execution not implemented"
+      },
+      "green": null,
+      "scope": "Full campaign remains required; first implemented attempt failed after 594 comparisons and 90 wrong-oracle controls."
+    },
+    {
+      "id": "p04-stacktrace",
+      "red": {
+        "path": "target/native-backend-001/p04-stacktrace-red.log",
+        "sha256": "c7b16ed09673b449ff870599f8b7d1c87feb3f75a9b84b8542d684dec0cfe9de",
+        "exit_code": 1,
+        "reason": "Actual LLVM stacktrace-prefixed UB/resource diagnostics were misclassified"
+      },
+      "green": {
+        "path": "target/native-backend-001/p04-stacktrace-windows-green.log",
+        "sha256": "b203bd49f2e28d057e3609898ea7dc53264ba7bb1df9c252c4e7aa4f2b87274a",
+        "exit_code": 0
+      },
+      "scope": "Same unit checks also pass on Linux; original unsuccessful qualification attempt retained."
+    },
+    {
+      "id": "p04-wrapper-memory",
+      "red": {
+        "path": "target/native-backend-001/p04-memory-unit-red.log",
+        "sha256": "8de073ca9c938ae83870c578117d155dfc6f952807bdfa46b639363a70ac4375",
+        "exit_code": 1,
+        "reason": "128 per-case allocas instead of two reused buffers"
+      },
+      "execution_red": {
+        "path": "target/native-backend-001/p04-memory-execution-red.log",
+        "sha256": "be0477afca39cda23ef57419e249e481f23c78a42599a7de69fd005256a929fa",
+        "exit_code": 1,
+        "reason": "64-case helper exhausted the fixed interpreter memory limit"
+      },
+      "green": {
+        "path": "target/native-backend-001/p04-memory-unit-windows-green.log",
+        "sha256": "f984a941ffa523ade05e4de03871abaaa0f9ff227fe13884d75254e41b41c8a4",
+        "exit_code": 0
+      },
+      "execution_green": {
+        "path": "target/native-backend-001/p04-memory-execution-green.log",
+        "sha256": "4ea769146445f5cd18c2555b75028002393f89c1494fe9be92f0f1b74ab569fd",
+        "exit_code": 0
+      },
+      "scope": "Both buffers reset per case, all 64 cases and 8256 word comparisons retained, unchanged 65536-byte budget. Unit checks pass on both hosts."
+    },
+    {
+      "id": "batch-modules",
+      "red": {
+        "path": "target/native-backend-001/batch-modules-red.log",
+        "sha256": "e888ee11e939317a5e8f478a1efd6003e8a3cdffe4273ef8091bc48f2fdf6a38",
+        "exit_code": 1,
+        "reason": "Missing P05-P08 modules and dependency controller"
+      },
+      "green": {
+        "path": "target/native-backend-001/batch-modules-final-windows-green.log",
+        "sha256": "267694316f61029314340ae2fd52f44cb85f24747b5a567a500614aef4fbeded",
+        "exit_code": 0
+      },
+      "linux_green": {
+        "path": "target/native-backend-001/batch-modules-final-linux-green.log",
+        "sha256": "8a0ead1a9fa7cac9f152a93cdd36e715344ae841760dd366b7f9129193998d29",
+        "exit_code": 0
+      },
+      "scope": "Six focused test methods per host cover object identities, debug text, metrics/checksum, translation receipts, replay bindings and independent/shared failure scheduling. Not actual P05-P08 campaign evidence."
+    }
+  ],
+  "failed_attempts": [
+    {
+      "path": "target/native-backend-001/p04-qualification-attempt-1.log",
+      "sha256": "619e4c9b6187c8cfbb31dfb847840a1872a4bba76796e43eb7a5dd8b4089cd2a",
+      "exit_code": 1,
+      "artifact_directory": "target/native-backend-001/scalar-8gjpypua",
+      "cause": "Classifier assumed diagnostic begins stderr, but LLVM first emits a stacktrace.",
+      "controller_snapshots": [
+        "p04.py",
+        "test-p04.py"
+      ]
+    },
+    {
+      "path": "target/native-backend-001/p04-source-attempt-1.log",
+      "sha256": "e1a68dd515669bbee3c292f6cbbfcfd67b8907dc4a5d33a04c99cd33e244aba1",
+      "exit_code": 1,
+      "artifact_directory": "target/native-backend-001/scalar-6ir_7y_m",
+      "cause": "The 33-case usize64-add wrapper exhausted its interpreter memory allowance on output buffer 31; no ANVL compiler miscompile demonstrated.",
+      "controller_snapshots": [
+        "p04.py",
+        "test-p04.py"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "path": "target/native-backend-001/p04-unit-red.log",
+      "sha256": "0b5ca147ef8e4602317126d4a198b11815a70ce7b5a8e19c86543de799d75b00"
+    },
+    {
+      "path": "target/native-backend-001/p04-unit-windows-green.log",
+      "sha256": "b203bd49f2e28d057e3609898ea7dc53264ba7bb1df9c252c4e7aa4f2b87274a"
+    },
+    {
+      "path": "target/native-backend-001/p04-qualification-red.log",
+      "sha256": "277d4f07c9c865409369f775e74292b3abb5020ec2cf411f48d962607f0865e6"
+    },
+    {
+      "path": "target/native-backend-001/p04-source-red.log",
+      "sha256": "8638f0736ddea579e6f2880bfd0ba9b34d82e19e167b24874b99b5e55b5c7c3d"
+    },
+    {
+      "path": "target/native-backend-001/p04-qualification-attempt-1.log",
+      "sha256": "619e4c9b6187c8cfbb31dfb847840a1872a4bba76796e43eb7a5dd8b4089cd2a"
+    },
+    {
+      "path": "target/native-backend-001/p04-qualification-attempt-2.log",
+      "sha256": "85d3167361f2b5a98ae8f97b5efa974e0bbefb0c12bae91ad2d9fa8bad85e580"
+    },
+    {
+      "path": "target/native-backend-001/p04-source-attempt-1.log",
+      "sha256": "e1a68dd515669bbee3c292f6cbbfcfd67b8907dc4a5d33a04c99cd33e244aba1"
+    },
+    {
+      "path": "target/native-backend-001/p04-stacktrace-red.log",
+      "sha256": "c7b16ed09673b449ff870599f8b7d1c87feb3f75a9b84b8542d684dec0cfe9de"
+    },
+    {
+      "path": "target/native-backend-001/p04-stacktrace-windows-green.log",
+      "sha256": "b203bd49f2e28d057e3609898ea7dc53264ba7bb1df9c252c4e7aa4f2b87274a"
+    },
+    {
+      "path": "target/native-backend-001/p04-stacktrace-linux-green.log",
+      "sha256": "b203bd49f2e28d057e3609898ea7dc53264ba7bb1df9c252c4e7aa4f2b87274a"
+    },
+    {
+      "path": "target/native-backend-001/p04-memory-unit-red.log",
+      "sha256": "8de073ca9c938ae83870c578117d155dfc6f952807bdfa46b639363a70ac4375"
+    },
+    {
+      "path": "target/native-backend-001/p04-memory-execution-red.log",
+      "sha256": "be0477afca39cda23ef57419e249e481f23c78a42599a7de69fd005256a929fa"
+    },
+    {
+      "path": "target/native-backend-001/p04-memory-unit-windows-green.log",
+      "sha256": "f984a941ffa523ade05e4de03871abaaa0f9ff227fe13884d75254e41b41c8a4"
+    },
+    {
+      "path": "target/native-backend-001/p04-memory-unit-linux-green.log",
+      "sha256": "f984a941ffa523ade05e4de03871abaaa0f9ff227fe13884d75254e41b41c8a4"
+    },
+    {
+      "path": "target/native-backend-001/p04-memory-execution-green.log",
+      "sha256": "4ea769146445f5cd18c2555b75028002393f89c1494fe9be92f0f1b74ab569fd"
+    },
+    {
+      "path": "target/native-backend-001/batch-modules-red.log",
+      "sha256": "e888ee11e939317a5e8f478a1efd6003e8a3cdffe4273ef8091bc48f2fdf6a38"
+    },
+    {
+      "path": "target/native-backend-001/batch-modules-final-windows-green.log",
+      "sha256": "267694316f61029314340ae2fd52f44cb85f24747b5a567a500614aef4fbeded"
+    },
+    {
+      "path": "target/native-backend-001/batch-modules-final-linux-green.log",
+      "sha256": "8a0ead1a9fa7cac9f152a93cdd36e715344ae841760dd366b7f9129193998d29"
+    }
+  ],
+  "remaining": [
+    "Execute the complete P04-P08 batch, preserve and resolve failures or scientific negative findings.",
+    "Validate exact recorded evidence and rerun affected/final repository gates.",
+    "Finish comparison, sensitivity, recommendation, ordered M3 slices and owner Decision0044."
+  ],
+  "scratch_before_batch_bytes": 7916672407,
+  "scratch_limit_bytes": 12884901888
+}

@@ -1,0 +1,512 @@
+{
+  "schema": 1,
+  "checkpoint": 14,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F30"
+    ],
+    "exact_ids_each": [
+      "F30.files",
+      "F30.processes",
+      "F30.sockets",
+      "F30.http",
+      "F30.json",
+      "F30.database",
+      "F30.time",
+      "F30.randomness",
+      "F30.cryptography",
+      "F30.configuration",
+      "F30.logging",
+      "F30.serialization",
+      "F30.buffered_io",
+      "F30.paths",
+      "F30.directory_walk",
+      "F30.temporary_files",
+      "F30.atomic_file_replace",
+      "F30.file_watching",
+      "F30.cli_arguments",
+      "F30.subprocess_pipes",
+      "F30.tcp",
+      "F30.udp",
+      "F30.dns",
+      "F30.url_processing",
+      "F30.tls",
+      "F30.http_client",
+      "F30.http_server",
+      "F30.http_streaming",
+      "F30.http_pooling",
+      "F30.http_timeouts",
+      "F30.http_redirects",
+      "F30.http_cookies",
+      "F30.websockets",
+      "F30.csv",
+      "F30.xml",
+      "F30.toml",
+      "F30.compression",
+      "F30.archives",
+      "F30.database_driver_api",
+      "F30.embedded_database",
+      "F30.database_transactions",
+      "F30.monotonic_clock",
+      "F30.calendar_timezones",
+      "F30.secure_random",
+      "F30.hashing",
+      "F30.metrics"
+    ],
+    "pairs": 92,
+    "write_owners": [
+      "research/language-matrix/details/c.json",
+      "research/language-matrix/details/cpp.json",
+      "experiments/process-018/c-cpp-library-review-014.json"
+    ],
+    "boundary": "Documentary API/provider research only; no adoption, implementation, execution, security certification or performance claim."
+  },
+  "counts": {
+    "pairs": 92,
+    "new_explicit_classifications": 89,
+    "prior_unknown_resolutions": 0,
+    "new_classifications_including_resolutions": 89,
+    "new_investigated_unknowns": 0,
+    "inherited_classified_reviewed": 3,
+    "inherited_label_corrections": 0,
+    "per_language": {
+      "c": {
+        "pairs": 46,
+        "new_explicit_classifications": 44,
+        "inherited_classified_reviewed": [
+          "F30.files",
+          "F30.time"
+        ],
+        "partial_ids": [
+          "F30.http_server",
+          "F30.cli_arguments",
+          "F30.metrics"
+        ],
+        "support_counts": {
+          "standard_library": 4,
+          "third_party": 35,
+          "platform_api": 4,
+          "partial": 3
+        }
+      },
+      "cpp": {
+        "pairs": 46,
+        "new_explicit_classifications": 45,
+        "inherited_classified_reviewed": [
+          "F30.files"
+        ],
+        "partial_ids": [
+          "F30.http_server"
+        ],
+        "support_counts": {
+          "standard_library": 9,
+          "third_party": 34,
+          "platform_api": 2,
+          "partial": 1
+        }
+      }
+    },
+    "partition_rule": "New explicit IDs are exact scope minus listed inherited IDs. No unknown/resolution IDs. Partial is a classification with stated limits. Inherited C files/time group was split and separately reviewed; no child coverage inferred from a parent."
+  },
+  "versions": {
+    "standards": "C23 N3096 April 2023 selected draft clauses and fixed C++23 N4950 HTML clause mirror, not final ISO texts or later rolling C++ drafts. PDF skill read. C PDF text clauses inspected; screenshot calls did not yield viewed pixels, so no visual PDF verification claimed.",
+    "providers": "OpenSSL 3.5 LTS policy; zlib 1.3.1 manual; libuv rolling 1.x; GLib rolling APIs with since-version limits; libcurl rolling manuals with 8.13/8.16 changes. Other upstream pages unpinned unless source specifies otherwise. ODBC 3.x API under SQL Server v17 documentation is not an installed driver. SQLite engine version/source ID is deployment-specific.",
+    "important_limits": "Historical libmicrohttpd 0.9.71 snippets and protobuf-c 1.3.3 documentation do not qualify current production versions. C metrics provider is archived. tomlc17 documents TOML 1.1; toml++ documents 1.0 plus opt-in unreleased features. Nlohmann rolling API qualifies strict NUL handling. TLS backend/roots, resolver policy and actual time-zone data remain deployment facts."
+  },
+  "source_accounting": {
+    "c": {
+      "appended": 69,
+      "ids": "D187-D255",
+      "reused": 2,
+      "reused_ids": [
+        "S6",
+        "D180"
+      ],
+      "cited_url_units": 71
+    },
+    "cpp": {
+      "appended": 72,
+      "ids": "D247-D318",
+      "reused": 1,
+      "reused_ids": [
+        "D242"
+      ],
+      "cited_url_units": 73
+    },
+    "new_objects": 141,
+    "reused_bindings": 3,
+    "cited_bindings": 144,
+    "unique_cited_primary_urls": 89,
+    "scope": "Selected sections, not entire manuals; shared C APIs read once for both languages with identical provider limits. Additional routing reads included superseded tomlc99 and libarchive index. No installed provider, generator, runtime or benchmark.",
+    "reused_fresh_scopes": {
+      "c": [
+        {
+          "id": "S6",
+          "url": "https://open-std.org/jtc1/sc22/wg14/www/docs/n3096.pdf",
+          "title": "C23 N3096 library clauses",
+          "inspected": "7.23.4-5, 7.23.8; 7.24.2; 7.29.1-2: files, buffering/failure, PRNG and clocks.",
+          "limits": "April 2023 working draft, not final ISO text. Selected PDF text clauses, not visual page verification. Optional draft time bases not a final-standard claim."
+        },
+        {
+          "id": "D180",
+          "url": "https://protobuf-c.github.io/protobuf-c/gencode.html",
+          "title": "protobuf-c generated messages",
+          "inspected": "init/pack/unpack/free, caller-sized buffers and allocator ownership.",
+          "limits": "Provider documentation labels 1.3.3; no new generator/runtime compatibility qualification."
+        }
+      ],
+      "cpp": [
+        {
+          "id": "D242",
+          "url": "https://protobuf.dev/reference/cpp/cpp-generated/",
+          "title": "Protobuf C++ generated messages",
+          "inspected": "ParseFromString/SerializeToString, false leaves valid but unspecified message; lite versus full runtime.",
+          "limits": "Rolling official generated-code guide; actual generated/runtime versions not installed."
+        }
+      ]
+    }
+  },
+  "source_groups": [
+    {
+      "name": "Filesystem, processes, network transports and clocks",
+      "scope": "Short IO/failure and handle lifetime, explicit close, nonrecursive lossy watching, atomic name versus durable storage, wall/steady/civil clocks.",
+      "sources": {
+        "c": [
+          "S6",
+          "D187",
+          "D188",
+          "D216",
+          "D190",
+          "D191",
+          "D217",
+          "D218",
+          "D189",
+          "D198",
+          "D209",
+          "D211",
+          "D212",
+          "D213",
+          "D210"
+        ],
+        "cpp": [
+          "D250",
+          "D282",
+          "D252",
+          "D253",
+          "D283",
+          "D284",
+          "D251",
+          "D278",
+          "D279",
+          "D280",
+          "D277",
+          "D248",
+          "D275",
+          "D249",
+          "D276",
+          "D273",
+          "D274",
+          "D247",
+          "D263",
+          "D262",
+          "D264"
+        ]
+      }
+    },
+    {
+      "name": "HTTP client/server, URL and TLS",
+      "scope": "Defaults, connect/total versus phase waits, paused buffering, abandonment/reuse, idle reuse check, credential forwarding, backend roots and historical server limits. The 10 MB pause example assumes the default window, not a universal memory cap; larger windows and decompressed-chunk caching can retain more.",
+      "sources": {
+        "c": [
+          "D192",
+          "D193",
+          "D226",
+          "D225",
+          "D224",
+          "D223",
+          "D232",
+          "D231",
+          "D220",
+          "D233",
+          "D234",
+          "D227",
+          "D229",
+          "D219",
+          "D222",
+          "D236",
+          "D237",
+          "D228",
+          "D235",
+          "D221",
+          "D194",
+          "D230"
+        ],
+        "cpp": [
+          "D254",
+          "D255",
+          "D292",
+          "D291",
+          "D290",
+          "D289",
+          "D298",
+          "D297",
+          "D286",
+          "D299",
+          "D300",
+          "D293",
+          "D295",
+          "D285",
+          "D288",
+          "D302",
+          "D303",
+          "D294",
+          "D301",
+          "D287",
+          "D256",
+          "D296"
+        ]
+      }
+    },
+    {
+      "name": "Formats and configuration/CLI",
+      "scope": "Numeric/malformed-input policy, schema evolution versus ABI, cumulative resource budgets, opt-in extraction/entity guards, typed getter errors and incomplete C subcommand qualification.",
+      "sources": {
+        "c": [
+          "D195",
+          "D238",
+          "D239",
+          "D240",
+          "D241",
+          "D242",
+          "D243",
+          "D180",
+          "D206",
+          "D214",
+          "D215",
+          "D203",
+          "D204",
+          "D207",
+          "D208"
+        ],
+        "cpp": [
+          "D257",
+          "D258",
+          "D259",
+          "D304",
+          "D305",
+          "D306",
+          "D307",
+          "D308",
+          "D309",
+          "D242",
+          "D272",
+          "D281",
+          "D269",
+          "D270"
+        ]
+      }
+    },
+    {
+      "name": "Database, time zones, crypto and observability",
+      "scope": "Driver installation distinction, BUSY/interrupt/transaction state, gaps/folds and database revision, CSPRNG failure versus engines, fatal logging and cardinality/exporters.",
+      "sources": {
+        "c": [
+          "D197",
+          "D244",
+          "D196",
+          "D246",
+          "D245",
+          "D247",
+          "D248",
+          "D249",
+          "D199",
+          "D250",
+          "D251",
+          "D200",
+          "D201",
+          "D202",
+          "D252",
+          "D205",
+          "D253",
+          "D254",
+          "D255"
+        ],
+        "cpp": [
+          "D261",
+          "D310",
+          "D260",
+          "D312",
+          "D311",
+          "D313",
+          "D314",
+          "D315",
+          "D266",
+          "D267",
+          "D268",
+          "D316",
+          "D265",
+          "D271",
+          "D317",
+          "D318"
+        ]
+      }
+    }
+  ],
+  "gaps_and_failed_routes": [
+    {
+      "ids": [
+        "c:F30.http_server",
+        "cpp:F30.http_server"
+      ],
+      "attempts": "Primary GNU manual full HTML/PDF retrieval timed out; split HTML failed too. Indexed primary excerpts supplied start-daemon/URI callback, memory/connection/inactivity options and completion notifications.",
+      "result": "Historical partial mechanism, not current production/security qualification.",
+      "consequence": "No server deployment decision from this witness alone.",
+      "next_check": "Bind a supported release and complete request limits/TLS/shutdown/security documentation for an approved HTTP consumer."
+    },
+    {
+      "ids": [
+        "c:F30.cli_arguments"
+      ],
+      "attempts": "GNU argp overview/composition plus parser callback/key/error contract.",
+      "result": "Options, positionals, help/errors witnessed; composition does not establish full subcommand dispatch.",
+      "consequence": "Partial classification leaves subcommand requirement unqualified.",
+      "next_check": "Inspect concrete primary argp dispatch example or separately maintained C parser before LOG/FORGE CLI selection."
+    },
+    {
+      "ids": [
+        "c:F30.metrics"
+      ],
+      "attempts": "Repository archive banner/collector/exporter README, counter header, active C++ alternative and Prometheus cardinality guidance.",
+      "result": "Concrete provider archived 2026-06-17.",
+      "consequence": "No currently maintained production-provider recommendation.",
+      "next_check": "Qualify maintained replacement or explicitly own archived implementation when observability is authorized."
+    },
+    {
+      "ids": [
+        "c:F30.atomic_file_replace",
+        "cpp:F30.atomic_file_replace"
+      ],
+      "attempts": "Open Group route inaccessible; Linux rename/fsync manuals and fixed C++23 clause supply bounded alternative.",
+      "result": "Linux/POSIX-style scope, not universal durable replacement.",
+      "consequence": "Network filesystem and crash protocol remain unqualified.",
+      "next_check": "Bind actual filesystem/mount/storage and fault model before durability testing."
+    },
+    {
+      "ids": [
+        "c:F30.time",
+        "c:F30.calendar_timezones",
+        "cpp:F30.calendar_timezones",
+        "cpp:F30.monotonic_clock"
+      ],
+      "attempts": "Fixed clock clauses compared with libuv/GLib APIs; wrong C++ subclause URLs resolved through parent pages.",
+      "result": "Suspend accounting, cross-process epoch and deployed zone-data revision not inferred.",
+      "consequence": "Do not persist or compare elapsed ticks across unsupported domains.",
+      "next_check": "Record clock backend and tzdb revision for target."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "route": "Existing B4/B6/B7 and LOG/FORGE filesystem/process owners",
+      "alternatives": "Hosted streams/std::filesystem versus libuv or explicit Linux/POSIX APIs; explicit descriptor/path ownership versus wrappers.",
+      "falsifier": "Short IO, flush/close failure, EXDEV, symlink substitution, watch overflow and saturated child pipes must defeat unconditional durability, complete observation or process-tree cleanup claims."
+    },
+    {
+      "route": "Existing B6/B7 service/authority and FORGE transfer owners",
+      "alternatives": "libcurl with selected backend versus target-native client; historical server witness is not adoption.",
+      "falsifier": "Slow resolver, absent deadlines, paused multiplexed bodies with larger windows or automatic decompression, abandoned response, redirected host/address, absent PSL and unwritable cookie jar test separate time/memory bounds, cleanup, credentials and destination policy."
+    },
+    {
+      "route": "Existing B4/B6/B9 data and LOG ingestion owners",
+      "alternatives": "Schema-generated protobuf versus JSON/TOML trees; restricted archive/XML/CSV options versus permissive defaults; SQLite versus ODBC plus installed driver.",
+      "falsifier": "Large integer round-trip, unfinished CSV quote, entity expansion, dotdot/symlink archive, reused protobuf field number, COMMIT BUSY and interrupt-after-completion challenge precision, bounded resources and rollback assumptions."
+    },
+    {
+      "route": "Existing B6/B7/B9 native and observability owners",
+      "alternatives": "Simulation PRNG versus CSPRNG, wall versus monotonic clock, explicit gap/fold policy, counters versus backend rates with bounded labels.",
+      "falsifier": "Entropy failure, zone revision mismatch, suspension, unbounded labels and fatal ERROR logging challenge unconditional secret generation, stable conversions, fixed memory and nonfatal logging."
+    }
+  ],
+  "consumer_boundary": "All falsifiers are proposed checks only, routed to existing owners. No parser, database, crypto, subprocess, watcher, server, generator, runtime or network request test executed; no feature/authority adoption.",
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-014.json",
+    "baseline_sha256": "82d257277317bfd6281b4c920b167b8f5c63d01a7493a4b60d3d9fa20308b234",
+    "canonicalization": "Baseline helper: ordinal-sorted-key compact UTF-8 JSON, relaxed JSON escaping, no newline; expanded claims omit ids and source arrays preserve order. Explicit UTF-8 reads; baseline not refreshed.",
+    "c": {
+      "outside_cells": 299,
+      "outside_sha256": "e3840b85eae708308973a03dde280a403a08ff8f1e027587ab056d823d7c8f93",
+      "old_sources": 186,
+      "old_sources_sha256": "afef7b6860748777f36646db5a7f8b37a049c7000f32203acfe88cab8a1d04c9"
+    },
+    "cpp": {
+      "outside_cells": 299,
+      "outside_sha256": "1a6a5ef6d82b6c0347695899e583fddea27994a41661dad2b887be82b933dd86",
+      "old_sources": 246,
+      "old_sources_sha256": "6e8fff0af8bf2a243676cc7b1d0cedfa2e76ecb20da9da1d9afa70e2b9f6ebff"
+    },
+    "result": "All 598 outside cells and 432 pre-existing source objects/order replay-match. Other owner fields retained."
+  },
+  "input_hashes": {
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/records/c.json": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+    "research/language-matrix/records/cpp.json": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501",
+    "experiments/process-018/comparative-research-campaign.md": "9a8fedf5139c4a91544cb3fdad931f54461eb0c95a778446df3697256dfa3883",
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d"
+  },
+  "owner_sha256": {
+    "research/language-matrix/details/c.json": "314996ad11cdc6e2904bba48da7c007af44c61643c839bfdb4f91a527768358f",
+    "research/language-matrix/details/cpp.json": "eb009ad0cfa4c9bae8cff31fce5b2c8493f5cb0d8035763d753453efe625e447"
+  },
+  "admission": {
+    "checks": [
+      "46 exact F30 IDs per owner, no duplicate expanded IDs or source IDs, all references resolve.",
+      "Canonical outside/source-order replay and immutable baseline hash pass.",
+      "Read-only language_matrix.py --summary exits 0; no generator/write mode.",
+      "JSON parses; git diff --check exits 0, but these pre-existing untracked owner files require the explicit JSON/preservation checks rather than reliance on tracked diff."
+    ],
+    "operational_notes": "Initial PowerShell check report had a pipeline parse error and did not run; corrected read-only command passed. python was not on PATH; existing bundled Python ran only authorized -B --summary. Ordinary apply_patch succeeded. One in-memory receipt assembly syntax error made no file change before corrected assembly.",
+    "concurrent_owner_errors": "None observed in successful summary admission."
+  },
+  "timing": {
+    "author_start_utc": "2026-10-03 21:05:41 UTC",
+    "initial_source_pass_end_utc": "2026-10-03 21:18:01 UTC",
+    "initial_source_pass_seconds": 740,
+    "continued_drafting_and_targeted_checks_end_utc": "2026-10-03 21:25:01 UTC",
+    "continued_drafting_and_targeted_checks_seconds": 420,
+    "owner_edit_and_preservation_end_utc": "2026-10-03 21:26:34 UTC",
+    "owner_edit_and_preservation_seconds": 93,
+    "admission_end_utc": "2026-10-03 21:27:52 UTC",
+    "admission_seconds": 78,
+    "author_through_admission_seconds": 1331,
+    "receipt_start_utc": "2026-10-03 21:28:11 UTC",
+    "receipt_draft_end_utc": "2026-10-03 21:30:19 UTC",
+    "clock_boundary": "Final receipt serialization/readback/hash handoff follows the draft-end clock and is reported separately; elapsed documentary time is not runtime performance."
+  },
+  "independent_review_repair": {
+    "finding": "The original two F30.http_streaming notes and newly appended pause-source inspected strings could imply a universal 10 MB cap. curl_easy_pause Multiplexed gives a default-window example; Memory use permits a 64 MB window and potentially large automatic-decompression chunk caching.",
+    "source": "https://curl.se/libcurl/c/curl_easy_pause.html",
+    "changed_claims": [
+      "c:F30.http_streaming",
+      "cpp:F30.http_streaming"
+    ],
+    "changed_new_sources": [
+      "c:D227.inspected",
+      "cpp:D293.inspected"
+    ],
+    "unchanged": "All labels, source references, other claims and original baseline source objects/order; counts and 89 cited URLs unchanged.",
+    "inspection_start_utc": "2026-10-03 21:33:09 UTC",
+    "inspection_complete_utc": "2026-10-03 21:33:13 UTC",
+    "edit_start_utc": "2026-10-03 21:34:42 UTC",
+    "owner_repair_and_preservation_end_utc": "2026-10-03 21:34:59 UTC",
+    "owner_edit_validation_seconds": 17,
+    "receipt_repair_draft_end_utc": "2026-10-03 21:35:49 UTC",
+    "timing_limits": "Interval includes waiting for reviewer to complete remaining samples before edits. This repair is after the separate Java/C# peer interval, not counted in that review; final receipt patch/readback/hash follows.",
+    "operational_note": "First receipt patch used nonascending hunk order and was rejected; readback verified original receipt hash unchanged. Ascending hunks used on retry."
+  },
+  "acceptance": "Frozen author proposal pending independent review of all 92 exact pairs and consequential primary sections; no author self-acceptance."
+}

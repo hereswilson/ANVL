@@ -1,0 +1,8 @@
+
+thread 'invalid_second_line_stops_before_more_reads_or_any_summary' (36660) panicked at crates\anvl-elaborate\tests\log_application.rs:113:13:
+W32/Reference: invalid=None, limit=Some(ValueElements), events=1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report' (123028) panicked at crates\anvl-elaborate\tests\log_application.rs:113:13:
+W32/Reference: invalid=None, limit=Some(ValueElements), events=2
+

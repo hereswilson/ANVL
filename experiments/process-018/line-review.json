@@ -1,0 +1,2596 @@
+{
+  "schema": "anvl-document-reading-checkpoint/1",
+  "task_id": "PROCESS-018",
+  "date": "2026-09-26",
+  "status": "reading_complete_findings_open",
+  "scope": "Repository-authored Markdown inventory only, not a whole-repository code/schema audit, fresh literature review or independent certification.",
+  "inventory_basis": "rg --files -g '*.md' -g '!target/**' -g '!vendor/**'; ordinal path sort; original physical ReadAllLines counts and SHA-256 before this pass's edits. Baseline hashes are not current qualification bindings.",
+  "counts": {
+    "files": 145,
+    "baseline_physical_lines": 22675,
+    "read_complete": 145,
+    "partial": 0,
+    "unread": 0,
+    "complete_file_baseline_lines": 22675,
+    "guide_lines_read": 4345
+  },
+  "reading_rule": "Complete means every baseline line was read to EOF, rereading truncated output. The main agent integrated three bounded read-only agent reviews; edits and additions are separately recorded. Reading and local witness concordance are not independent empirical verification, implementation qualification or certification.",
+  "verification_status": "All original Markdown and 47 decisions read; selected consequential claims reconciled to local task/authority/result witnesses, including raw records/text measurements and retained aggregate logs. External literature and every historical empirical claim were not freshly revalidated. Governing wording/presentation repairs and P03 current-input qualification remain open.",
+  "edited_documents_reviewed": [
+    "README.md",
+    "DESIGN.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "examples/telemetry-validation/README.md",
+    "experiments/log-cli-001/plan.md",
+    "experiments/process-016/plan.md",
+    "research/feature-design-evidence-audit-2026.md",
+    "experiments/dependency-upgrade-001/README.md",
+    "experiments/agent-workflow-closure-001/README.md",
+    "experiments/memory-model-001/concurrency-comparison-plan.md",
+    "experiments/portable-contract-001/README.md",
+    "experiments/process-audit-015.md",
+    "experiments/recovery-closure-001/README.md",
+    "research/feature-comparison-and-prospects-2026.md"
+  ],
+  "execution": {
+    "lr14_owner_approval": {
+      "date": "2026-09-26",
+      "owner": "hereswilson",
+      "approval_text": "I do approve",
+      "record": "experiments/process-018/owner-approval-lr14.json",
+      "selected": "checked_integer",
+      "authority_migration": "pending",
+      "production_implementation": "pending",
+      "qualification": "pending",
+      "scope": "Exact compared count policy; usize literal context and left result type unchanged. Not a new left-shift bit-loss policy or backend/source subset expansion.",
+      "consumer_review": {
+        "reviewer": "/root/shift_consumer_review",
+        "mode": "bounded_read_only",
+        "builds_run": false,
+        "finding": "Runtime and SSA require same-type arithmetic dispatch; checked SSA rejects unequal operands; source/ANVL emitters do not currently implement shifts. Literal-context, constant, admission and evaluator paths require coordinated migration.",
+        "unresolved_question": "Existing constant left-shift masking vs runtime/SSA Overflow behavior; retain separately and reconcile authority before full shift-conformance claims."
+      }
+    },
+    "validation_followthrough": {
+      "date": "2026-09-26",
+      "scope": "Validation-first LR12/LR17 checks and proposal-only LR14 model; no production implementation or authority patch.",
+      "reviewer": "Main agent plus /root/shift_policy_trial comparison author and bounded read-only test reviewer; not external review.",
+      "tests": {
+        "windows": {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 2,
+          "output": "experiments/process-018/clarification-checks-windows.txt"
+        },
+        "ubuntu_wsl": {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 2,
+          "output": "experiments/process-018/clarification-checks-linux.txt"
+        },
+        "logical_targets": [
+          32,
+          64
+        ],
+        "explicit_gap_replay": {
+          "host": "Windows",
+          "passed": 0,
+          "failed": 2,
+          "output": "experiments/process-018/clarification-open-probes.txt",
+          "first_layer": "W32 reference elaboration; unsupported omitted-unit signature and indexed inout place. Remaining targets/engines and explicit-unit execution not reached."
+        },
+        "initial_output": "experiments/process-018/clarification-initial-failures.txt",
+        "neighboring_windows": {
+          "passed": 15,
+          "failed": 0,
+          "output": "experiments/process-018/clarification-neighbors.txt"
+        },
+        "source": "crates/anvl-elaborate/tests/authority_clarifications.rs",
+        "source_sha256": "1f887f82e43386e596e7736948cdbf835b4124b57b7721fc158fb495c2549e8a"
+      },
+      "shift_policy": {
+        "cases": 35,
+        "modeled_outcomes": 210,
+        "faults_rejected": 10,
+        "report": "experiments/process-018/shift-policy-review.md",
+        "results": "experiments/process-018/shift-policy-results.json",
+        "output": "experiments/process-018/shift-policy-check.txt",
+        "selection": "approved_by_owner_after_comparison",
+        "recommendation": "Directly checked integer counts retaining usize literal context; exact usize remains compatibility alternative."
+      },
+      "limits": "Shared compilation, no host I/O or skipped later effectful-argument evidence. Checked unit is not executable unit qualification. Ignored probes remain source capability work for PROCESS-016/A1, not waived acceptance or green TDD. Model is not compiler, performance, human/AI usability or all-primitive corpus coverage. Full aggregate, P03 and governed repairs remain open."
+    },
+    "story_map_followup": {
+      "date": "2026-09-26",
+      "scope": "Owner-requested outcome/story map in existing CLI delivery plan; mixed work types, WIP, priority, batch review and future real-user checkpoint. Documentation only, validation-first, not a new whole-reading attestation or feature implementation.",
+      "reviewer": "Main agent plus /root/story_map_review bounded read-only review; not external review.",
+      "frozen_sections": {
+        "A0_unchanged": true,
+        "LOG_contract_unchanged": true
+      },
+      "validation_output": "experiments/process-018/story-map-validation.txt",
+      "limits": "Five story rows and twelve R-row references checked with missing-story/missing-R11 controls; 212 local links and 13 simple tables across three edited documents. Structure/record checks do not prove story value, demand or executed application behavior."
+    },
+    "owner_followup": {
+      "date": "2026-09-26",
+      "owner_message": "Okay those recs sound good.",
+      "scope": "Retain LR12 and LR17 subject to focused validation; pressure-test LR14 before shift-policy approval. No blanket rule change, completion, commit or push.",
+      "record": "experiments/process-018/audit-closeout.md"
+    },
+    "reviewers": "Main agent plus /root/audit_dossiers_a, b and c, bounded read-only internal reviews explicitly authorized by the owner. Not independent external review.",
+    "cli": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test cli -- --nocapture --test-threads=1",
+      "exit_code": 0,
+      "passed": 6,
+      "failed": 0,
+      "host": "Windows",
+      "output": "experiments/process-018/line-review-cli.txt",
+      "limits": "Existing regression tests; no new red cycle, Ubuntu replay, full application, performance campaign or full aggregate."
+    },
+    "structure": {
+      "command": "$ErrorActionPreference = 'Stop'\n$root=(Get-Location).Path\n$problems=@()\n$docs=@(rg --files -g '*.md' -g '!target/**' -g '!vendor/**')\nforeach($doc in $docs) {\n    $fence=$false; $width=0; $row=0\n    foreach($line in [IO.File]::ReadAllLines((Join-Path $root $doc))) {\n        $row++\n        if($line -match '^\\s*\\x60{3}' -or $line -match '^\\s*~{3}') {$fence=-not $fence; $width=0; continue}\n        if($fence){continue}\n        if($line -match '^\\|') {\n            $count=[regex]::Matches($line,'(?<!\\\\)\\|').Count\n            if($width -eq 0){$width=$count}\n            elseif($count -ne $width){$problems += [pscustomobject]@{path=$doc.Replace('\\','/');line=$row;kind='table-width';expected_pipes=$width;actual_pipes=$count;text=$line}}\n        } else {$width=0}\n    }\n    if($fence){$problems += [pscustomobject]@{path=$doc.Replace('\\','/');line=$row;kind='fence';text='Unbalanced simple fence count; inspect manually'}}\n}\n[pscustomobject]@{files=$docs.Count;problems=$problems} | ConvertTo-Json -Depth 4 -Compress",
+      "output": "experiments/process-018/line-review-structure.json",
+      "limits": "Heuristic scan, not a general GFM parser, visual-render QA or reading proof. Two detected issues were manually checked against primary GFM rules."
+    },
+    "inout": {
+      "command": "cargo test --locked --offline -p anvl-elaborate --test inout -- --test-threads=1",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0,
+      "host": "Windows",
+      "logical_targets": [
+        32,
+        64
+      ],
+      "output": "experiments/process-018/decision-reading-inout.txt",
+      "limits": "Existing source-to-reference/SSA observation regressions using legacy raw entry points. Not a new TDD red cycle, complete admitted-boundary test, Ubuntu replay, performance or full aggregate qualification."
+    },
+    "decision_checkpoint_validation": {
+      "output": "experiments/process-018/decision-reading-validation.txt",
+      "scope": "Inventory consistency, current decision/guide graph bindings, unchanged authority files, local links/tables/fences, existing coverage/schema/status/development/closure/quality checks. Not proof that all claims are true."
+    },
+    "prior_development_record": {
+      "strategy": "validation_first",
+      "red": null,
+      "green": {
+        "argv": [
+          "pwsh",
+          "-NoProfile",
+          "-Command",
+          "$ErrorActionPreference = 'Stop'\n$record = Get-Content -Raw experiments/process-018/line-review.json | ConvertFrom-Json\n$paths = @($record.files.path | Sort-Object)\n$live = @(rg --files -g '*.md' -g '!target/**' -g '!vendor/**' | ForEach-Object { $_.Replace('\\','/') } | Sort-Object)\nif ($paths.Count -ne 145 -or ($paths -join \"\\n\") -cne ($live -join \"\\n\") -or @($paths | Select-Object -Unique).Count -ne 145) { throw 'reading inventory drift' }\n$full = @($record.files | Where-Object reading -eq 'read_complete')\n$partial = @($record.files | Where-Object reading -eq 'partial')\n$unread = @($record.files | Where-Object reading -eq 'unread')\nif ($full.Count -ne 59 -or $partial.Count -ne 1 -or $unread.Count -ne 85) { throw 'reading count' }\nif (($full | Measure-Object baseline_lines -Sum).Sum -ne 9330) { throw 'full reading line count' }\n$guideLineCount = 0\nforeach ($entry in $record.files) {\n    $previous = 0\n    foreach ($range in $entry.read_ranges) {\n        if ($range.Count -ne 2 -or $range[0] -le $previous -or $range[1] -lt $range[0] -or $range[1] -gt $entry.baseline_lines) { throw \"bad reading range $($entry.path)\" }\n        $previous = $range[1]\n        if ($entry.path -eq 'anvl_unified_development_guide_v0_4.md') { $guideLineCount += $range[1] - $range[0] + 1 }\n    }\n    if ($entry.reading -eq 'read_complete' -and ($entry.read_ranges.Count -ne 1 -or $entry.read_ranges[0][0] -ne 1 -or $entry.read_ranges[0][1] -ne $entry.baseline_lines)) { throw \"missing full range $($entry.path)\" }\n}\nif ($guideLineCount -ne 107) { throw 'guide range count' }\n$bound = @($record.files | Where-Object { $_.path -like 'spec/decisions/*' -or $_.path -eq 'anvl_unified_development_guide_v0_4.md' })\nforeach ($entry in $bound) {\n    if ((Get-FileHash -LiteralPath $entry.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $entry.baseline_sha256) { throw \"changed authority input $($entry.path)\" }\n}\nif ($bound.Count -ne 48) { throw 'authority input count' }\n$graph = Get-Content -Raw spec/spec-graph.json | ConvertFrom-Json\n$decisions = @($graph.normative_assets | Where-Object kind -eq 'decision')\nforeach ($entry in $decisions) {\n    if (('sha256:' + (Get-FileHash -LiteralPath $entry.path -Algorithm SHA256).Hash.ToLowerInvariant()) -cne $entry.sha256) { throw \"stale authority binding $($entry.path)\" }\n}\nif ($decisions.Count -ne 47 -or @($full | Where-Object path -like 'spec/decisions/*').Count -ne 47) { throw 'decision coverage' }\nif (('sha256:' + (Get-FileHash -LiteralPath $graph.generation.source_rendering -Algorithm SHA256).Hash.ToLowerInvariant()) -cne $graph.generation.source_rendering_hash) { throw 'guide source binding' }\n'PASS: record consistency: 59 complete, 1 partial, 85 unread; 9330 full-file baseline lines and 107 guide lines. Metadata is not proof of reading or claims.'\n'PASS: 47 accepted decisions and guide unchanged from audit baseline and bound by current graph; no authority repair or coherence certification implied.'\n\n$ErrorActionPreference = 'Stop'\n$docRoot = (Get-Location).Path\n$docs = @('README.md','DESIGN.md','CONTRIBUTING.md','research/feature-design-evidence-audit-2026.md','research/language-feature-inventory-2026.md','research/feature-comparison-and-prospects-2026.md','experiments/memory-model-001/concurrency-comparison-plan.md','experiments/log-cli-001/plan.md','experiments/process-016/plan.md','examples/telemetry-validation/README.md','SECURITY.md','experiments/dependency-upgrade-001/README.md')\n$links = 0\n$tables = 0\nforeach ($doc in $docs) {\n    $path = Join-Path $docRoot $doc\n    $content = Get-Content -Raw -LiteralPath $path\n    foreach ($link in [regex]::Matches($content, '\\[[^\\]\\r\\n]+\\]\\(([^)\\r\\n]*)\\)')) {\n        $target = $link.Groups[1].Value\n        if ($target -match '^https?://|^#') { continue }\n        $full = [IO.Path]::GetFullPath((Join-Path (Split-Path $path -Parent) $target))\n        if (-not $full.StartsWith($docRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw \"escaped link $doc -> $target\" }\n        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { throw \"missing link $doc -> $target\" }\n        $links++\n    }\n    $fence = $false\n    $width = 0\n    $lineNo = 0\n    foreach ($line in $content -split '\\r?\\n') {\n        $lineNo++\n        if ($line -match '^\\x60{3}') { $fence = -not $fence; $width = 0; continue }\n        if ($fence) { continue }\n        if ($line -match '^\\|') {\n            $count = [regex]::Matches($line,'(?<!\\\\)\\|').Count\n            if ($width -eq 0) { $width = $count; $tables++ }\n            if ($count -ne $width) { throw ('table column mismatch {0}:{1}: expected {2} pipes, found {3}' -f $doc,$lineNo,$width,$count) }\n        } else { $width = 0 }\n    }\n    if ($fence) { throw \"unclosed code fence: $doc\" }\n}\n\"PASS: $links local link occurrences, $tables pipe tables and balanced code fences across $($docs.Count) reader-path documents.\"\n$readmeText = Get-Content -Raw README.md\n$depth = 0\n$sections = 0\n$outside = [Text.StringBuilder]::new()\nforeach ($line in $readmeText -split '\\r?\\n') {\n    if ($line -ceq '<details>') { $depth++; $sections++; if ($depth -ne 1) { throw 'nested README history' }; continue }\n    if ($line -ceq '</details>') { $depth--; if ($depth -ne 0) { throw 'unbalanced README history' }; continue }\n    if ($depth -eq 0) { $null = $outside.AppendLine($line) }\n}\nif ($depth -ne 0 -or $sections -ne 3) { throw 'README history block inventory' }\nforeach ($heading in @('## Documentation and current work','## Status','## Local foundation check','## Five-minute quickstart','## Deterministic command runner','## Independent semantics','## Governance')) {\n    if (-not $outside.ToString().Contains($heading,[StringComparison]::Ordinal)) { throw \"hidden or missing entry section $heading\" }\n}\nif ($readmeText.IndexOf('## Five-minute quickstart') -gt $readmeText.IndexOf('<details>')) { throw 'quickstart follows milestone history' }\n'PASS: three balanced README history blocks; quickstart precedes history and entry/status/commands/governance stay visible. Structural review, not visual-render QA.'\nif (-not (Test-Json -LiteralPath tasks/PROCESS-018.json -SchemaFile spec/schemas/task.schema.json)) { throw 'task schema' }\nif (-not (Test-Json -LiteralPath evidence/agent/PROCESS-018.json -SchemaFile spec/schemas/evidence.schema.json)) { throw 'evidence schema' }\n& ./experiments/process-018/check-coverage.ps1\n& ./tools/development-check.ps1\n& ./tools/status-check.ps1\n& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B tools/task_closure.py\nif ($LASTEXITCODE -ne 0) { throw 'task closure' }\n& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B tools/slice_receipt.py\nif ($LASTEXITCODE -ne 0) { throw 'quality policy' }\ngit diff --check -- README.md CONTRIBUTING.md\nif ($LASTEXITCODE -ne 0) { throw 'diff whitespace' }\n'PASS: scoped documentation validation. No new full integration, experimental winner or language behavior is claimed.'"
+        ],
+        "exit_code": 0,
+        "output_hash": "sha256:9d88e616e5013b0870e876fca64e75a30285dc1815434428fba1a4a2ce4d1731"
+      }
+    },
+    "parallel_reviews": [
+      {
+        "reviewer": "/root/audit_dossiers_a",
+        "files": 26,
+        "lines": 2215,
+        "scope": "Component/Core SSA/delivery/diagnostic/independent semantics/log reports; important counts and scoped witnesses checked."
+      },
+      {
+        "reviewer": "/root/audit_dossiers_b",
+        "files": 26,
+        "lines": 2953,
+        "scope": "Mechanization/native/portable/early nominal reports; accepted proposal bindings and selected count arrays reconciled."
+      },
+      {
+        "reviewer": "/root/audit_dossiers_c",
+        "files": 25,
+        "lines": 3032,
+        "scope": "Later nominal/output/process/protocol/recovery/interpreter/SSA/Wasm reports; records/text raw CSV measurements and selected retained logs checked."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "LR01",
+      "status": "corrected",
+      "path": "README.md",
+      "subject": "Admission budget exhaustion can happen during output validation after execution.",
+      "witnesses": [
+        "crates/anvl-elaborate/src/bin/anvl.rs",
+        "crates/anvl-elaborate/tests/cli.rs::cli_compilation_input_and_output_share_one_budget"
+      ],
+      "disposition": "Document pre-execution versus late failure, no result publication and no automatic replay."
+    },
+    {
+      "id": "LR02",
+      "status": "corrected",
+      "path": "README.md",
+      "subject": "Original bootstrap Core 0.3.1 was conflated with current Core 0.3.2.",
+      "witnesses": [
+        "spec/decisions/0001-authority-bootstrap.md",
+        "spec/spec-graph.json"
+      ],
+      "disposition": "Separate original authority selection from later amendments."
+    },
+    {
+      "id": "LR03",
+      "status": "corrected",
+      "path": "CONTRIBUTING.md",
+      "subject": "Allocation-gate wording could imply one invocation validates both operating systems.",
+      "witnesses": [
+        "experiments/log-cli-001/check-live-budget.ps1",
+        "scripts/check.ps1"
+      ],
+      "disposition": "Each invocation checks the invoking host; Windows and Linux qualification need separate runs."
+    },
+    {
+      "id": "LR04",
+      "status": "corrected",
+      "path": "SECURITY.md",
+      "subject": "Weekly dependency updates could imply changes are applied automatically.",
+      "witnesses": [
+        ".github/dependabot.yml"
+      ],
+      "disposition": "Describe configured weekly update checks, not automatic acceptance or live service verification."
+    },
+    {
+      "id": "LR05",
+      "status": "corrected",
+      "path": "examples/telemetry-validation/README.md",
+      "subject": "Offline commands omitted their cache prerequisite.",
+      "witnesses": [
+        "README.md",
+        "examples/telemetry-validation/README.md"
+      ],
+      "disposition": "State root/toolchain/cache prerequisites and retaining --locked for an authorized initial download."
+    },
+    {
+      "id": "LR06",
+      "status": "corrected",
+      "path": "examples/telemetry-validation/README.md",
+      "subject": "No allocation was ambiguous between ANVL effects and compiler/runtime memory.",
+      "witnesses": [
+        "examples/telemetry-validation/validator.anvl"
+      ],
+      "disposition": "Describe no declared allocation effect, not zero host allocation."
+    },
+    {
+      "id": "LR07",
+      "status": "corrected",
+      "path": "experiments/log-cli-001/plan.md",
+      "subject": "Current gap map still called the streaming API/profile unapproved.",
+      "witnesses": [
+        "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+        "experiments/log-cli-001/owner-approval-0046.json",
+        "tasks/LOG-004.json"
+      ],
+      "disposition": "Approval exists; actual live adapter implementation and qualification remain."
+    },
+    {
+      "id": "LR08",
+      "status": "corrected",
+      "path": "experiments/process-016/plan.md",
+      "subject": "Old same-level Current/Active headings looked like current instructions despite the historical section above.",
+      "witnesses": [
+        "experiments/process-016/plan.md",
+        "experiments/log-cli-001/plan.md",
+        "tasks/LOG-003.json"
+      ],
+      "disposition": "Date the old goal/integration/approval headings and label original work-package rules; preserve historical outcomes and accepted contracts."
+    },
+    {
+      "id": "LR09",
+      "status": "open_authority_presentation",
+      "path": "spec/decisions/0011-unicode-17-lossless-lexer.md",
+      "baseline_lines": [
+        70,
+        71
+      ],
+      "subject": "Six header cells and seven delimiter cells prevent a valid GFM table.",
+      "witnesses": [
+        "https://github.github.com/gfm/#tables-extension-",
+        "spec/spec-graph.json"
+      ],
+      "disposition": "Narrow governed formatting repair, unchanged semantic content, then regenerate/requalify dependent authority bindings. Not changed in this pass."
+    },
+    {
+      "id": "LR10",
+      "status": "open_authority_presentation",
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "baseline_lines": [
+        1020,
+        1021
+      ],
+      "subject": "TYP-007 hash-concatenation pipes are unescaped inside an inline-code table cell.",
+      "witnesses": [
+        "https://github.github.com/gfm/#tables-extension-",
+        "tools/specgen.ps1"
+      ],
+      "disposition": "Inspect table extraction before editing; preserve the actual canonical hash expression. Do not blindly escape normative text or refresh frozen evidence."
+    },
+    {
+      "id": "LR11",
+      "status": "reconciled",
+      "path": "tasks/LOG-004.json",
+      "subject": "owner_decision remains an external dependency although Decision 0046 explicitly approves implementation.",
+      "witnesses": [
+        "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+        "experiments/log-cli-001/owner-approval-0046.json"
+      ],
+      "disposition": "LOG-004 agent_executable is true under accepted Decision 0046. Preserve external owner_decision and require the existing repository-owner attestation in completion evidence; no new approval, wider scope or activation inferred."
+    },
+    {
+      "id": "LR12",
+      "status": "open_authority_wording",
+      "path": "spec/decisions/0025-bounded-second-class-access.md",
+      "baseline_lines": [
+        96,
+        100
+      ],
+      "subject": "Call rule 7 includes a failure/panic inside a call but then says the failed call does not execute; ACC-003 repeats phase-ambiguous no-execution wording.",
+      "witnesses": [
+        "anvl_unified_development_guide_v0_4.md:1140",
+        "spec/rules.json:37",
+        "spec/rule-obligations.json",
+        "spec/decisions/0031-explicit-executable-core-ssa.md",
+        "crates/anvl-elaborate/tests/inout.rs::panic_copies_back_all_completed_nested_mutations_with_original_panic_site"
+      ],
+      "disposition": "Proposed governed clarification only: argument/place preparation failure prevents callee entry; after-entry panic preserves completed effects and committed inout updates under existing panic/access rules. Earlier argument effects are not rolled back. Preserve separate ResourceAbort/incomplete contracts. Repair source rule, decision wording and bindings together with targeted controls and consumer qualification; not applied here. On 2026-09-26 the owner endorsed retaining this recommendation subject to focused validation; the governed patch and consumer checks remain outstanding, not completed.",
+      "validation": "Fresh 2026-09-26: three admitted source-reference/SSA call-phase tests pass on Windows and Ubuntu, logical W32/W64, with literal outcomes; 15 neighboring Windows tests pass. Indexed inout probe fails before execution, retained ignored and explicitly replayed; host effects and skipped later effectful arguments remain untested. See execution.validation_followthrough. Not complete LR12 qualification."
+    },
+    {
+      "id": "LR13",
+      "status": "corrected",
+      "path": "experiments/dependency-upgrade-001/README.md",
+      "subject": "Dated upgrade report used current/fresh and M3-GATE may now start without an explicit historical frame.",
+      "witnesses": [
+        "tasks/UPGRADE-001.json",
+        "experiments/dependency-upgrade-001/results.json",
+        "DESIGN.md"
+      ],
+      "disposition": "Identify 2026-09-04 and exact implementation revision; date the handbook link and disclaim later working-tree, GitHub and advisory qualification. Preserve historical observations and original sequence."
+    },
+    {
+      "id": "LR14",
+      "status": "implemented_pending_current_input_qualification",
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "subject": "INT-003 describes conversion of typed integer shift counts while the operator matrix requires exact usize; TYP-002 prohibits implicit conversion but does not forbid multi-type operator admission.",
+      "witnesses": [
+        "spec/rules.json:1547",
+        "spec/operators.json",
+        "spec/rule-obligations.json:1082"
+      ],
+      "disposition": "Decision0048 records both approvals and reconciles authority at semantics0.3.3. Fresh TDD implements type/constant, reference/SSA and the existing unsigned source subset; final Windows workspace593 tests and Ubuntu focused22 tests pass with explicit ignored/unsupported limits. Other findings, P03 and aggregate/current-input qualification remain open. Frozen model/approval unchanged; no commit/push, performance superiority or external review."
+    },
+    {
+      "id": "LR15",
+      "status": "corrected_navigation_with_preserved_corrigenda",
+      "path": "experiments/agent-workflow-closure-001/README.md",
+      "subject": "Opening says no fresh participants ran and status is in progress, but later sections record a completed pilot and DELIVERY-003; component-contract and affine-flow notes also use pre-approval/implementation status without a dated current-navigation frame.",
+      "witnesses": [
+        "experiments/agent-workflow-closure-001/pilot-results.json",
+        "tasks/DELIVERY-003.json",
+        "tasks/M2-004.json",
+        "tasks/M1B-006.json"
+      ],
+      "disposition": "Updated unbound agent-workflow/recovery/portable/process navigation. Other bound reports remain unchanged with current interpretations and follow-up checkpoints in audit-closeout.md."
+    },
+    {
+      "id": "LR16",
+      "status": "documented_current_navigation",
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "subject": "The accumulated guide retains historical next-M0/M1 statements, old schema/task examples and an MLIR-first diagram superseded by later decisions. It is not a current command catalog or live completion checklist.",
+      "witnesses": [
+        "DESIGN.md",
+        "spec/decisions/0044-reversible-direct-llvm-native-baseline.md",
+        "spec/decisions/0045-bounded-service-session-state.md"
+      ],
+      "disposition": "DESIGN now explicitly identifies historical checklists, illustrative schemas and future commands and links the closeout. Guide bytes preserved."
+    },
+    {
+      "id": "LR17",
+      "status": "open_authority_wording",
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "subject": "TYP-005 requires explicit return types, while grammar permits omission and the checker defaults it to unit.",
+      "witnesses": [
+        "spec/grammar/core0.ebnf:18",
+        "spec/rules.json:3037",
+        "crates/anvl-type/src/lib.rs:3409"
+      ],
+      "disposition": "Owner clarification proposed: omitted return annotation denotes unit, never inference from body. Alternative is requiring -> unit and rejecting currently accepted forms. Add exact positive/negative controls and regenerate/requalify consumers only after approval. On 2026-09-26 the owner endorsed retaining this recommendation subject to focused validation; the governed patch and consumer checks remain outstanding, not completed.",
+      "validation": "Fresh checker tests prove omitted/explicit unit type and T3001 nonunit rejection at logical W32/W64. Executable equivalence probe fails at first W32 reference elaboration because the source-subset signature guard excludes unit; explicit-unit exclusion is inspected, not reached. Retained ignored expected-success probe routes to PROCESS-016/A1 before support claims; no production fix or qualification."
+    },
+    {
+      "id": "LR18",
+      "status": "documented_corrigendum",
+      "path": "experiments/component-projection-001/README.md",
+      "subject": "RecordedEvidenceOnly is described as live input checking but validates the recorded evidence revision using git show.",
+      "witnesses": [
+        "experiments/component-projection-001/check.ps1:9",
+        "experiments/component-projection-001/results.json"
+      ],
+      "disposition": "Preserve bound report; audit-closeout.md corrects its interpretation and routes a prose correction to next governed evidence revision. No current working-tree or fresh engine qualification inferred."
+    },
+    {
+      "id": "LR19",
+      "status": "open_next_use_repair",
+      "path": "tools/change-review.ps1",
+      "subject": "Historical reproduction helper omits now-required admission budgets, names the optional context command incorrectly in its packet, and deletes its optional-context artifact before return.",
+      "witnesses": [
+        "experiments/verified-change-001/review-packet.md:8",
+        "tools/change-review.ps1:32",
+        "tools/change-review.ps1:42",
+        "crates/anvl-change/src/main.rs:44"
+      ],
+      "disposition": "Frozen review packet preserved; current navigation warns helper is incompatible. Repair and qualify helper before next use under a bounded implementation task; no current reproduction claimed or script executed here."
+    },
+    {
+      "id": "LR20",
+      "status": "documented_corrigendum",
+      "path": "experiments/process-016/nominal-boundary-findings.md",
+      "subject": "Old definition-v1 probes and next-work directions predate accepted Decision 0047 and A1 implementation.",
+      "witnesses": [
+        "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+        "experiments/process-016/results.json",
+        "crates/anvl-ssa/src/lib.rs:1037"
+      ],
+      "disposition": "Preserve bound reports/proposal; current closeout routes readers to the historical revision/evidence and current A1 requalification, not replay of old observations on current code."
+    },
+    {
+      "id": "LR21",
+      "status": "documented_corrigendum",
+      "path": "experiments/independent-semantics-001/overlap-and-assumptions.md",
+      "subject": "Original dossier requires independent external review before M1F completion; accepted Amendment 2 moved it to RELEASE-001.",
+      "witnesses": [
+        "spec/decisions/0036-independent-executable-core-semantics.md:120",
+        "tasks/RELEASE-001.json",
+        "tasks/M1F-001.json"
+      ],
+      "disposition": "Keep unchanged external-review packet; current closeout identifies the accepted timing change. External review remains pending before public release."
+    }
+  ],
+  "preserved": "Accepted authority, frozen proposals/results/review packets, compiler/runtime implementation and historical measurements remain unchanged. LOG-004 metadata reconciles existing approval without removing its external attestation class. Documentation checker behavior changed under TDD. No commit or push.",
+  "next": [
+    "Complete the remaining LR12/LR17 and presentation repairs and reconcile current-input qualification after Decision0048; the approved shift slice is implemented, not a new full qualification.",
+    "Preserve old LR14 proposal/model/approval bytes and qualify successor consumers against semantics0.3.3. The bit-loss question is resolved by the owner's later approval and Decision0048.",
+    "PROCESS-016/A1 owns failing unit-return and indexed-inout source probes. Resolve contracts, implement under TDD and remove ignores before support claims; host-effect coverage remains separate.",
+    "Repair the historical change-review helper before its next advertised use; preserve its old frozen packet and measurements.",
+    "Requalify current A1/P03 inputs at the existing application integration gate. Documentation reading completion does not close those checks.",
+    "Use CONTRIBUTING's existing batch upkeep checklist and strengthened design-check; new document/code changes require their own review."
+  ],
+  "files": [
+    {
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "baseline_lines": 4345,
+      "baseline_sha256": "2bd1a79aac6bb4205992245401b3de808a4ba8789829a8b491db482179091780",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          4345
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "baseline_lines": 286,
+      "baseline_sha256": "7ae79163699592c22eb66753cdbb404342d2221d0a0111a795f01ad9a76b2b6b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          286
+        ]
+      ]
+    },
+    {
+      "path": "DESIGN.md",
+      "baseline_lines": 439,
+      "baseline_sha256": "92c8ff4b39c9fa50634382c18eb86a3f51359203a8a9ce036ffea69c0328437c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          439
+        ]
+      ]
+    },
+    {
+      "path": "examples/telemetry-validation/README.md",
+      "baseline_lines": 39,
+      "baseline_sha256": "66ac89b1cf7491e6a430412144cbfb38033da6d24e73353e975a8377954985b5",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          39
+        ]
+      ]
+    },
+    {
+      "path": "experiments/access-model-001/README.md",
+      "baseline_lines": 36,
+      "baseline_sha256": "55bb699ecfc04f8e1ed23ecd9b9794485bdd9f75fdc93ff7b6b9e6623e25857d",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          36
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/affine-flow-001/README.md",
+      "baseline_lines": 29,
+      "baseline_sha256": "a384c3232ffc1d0c837554d4648afe55ba8655c19083b3b8594507204f4cca78",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          29
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/agent-usability-001/proposal.md",
+      "baseline_lines": 168,
+      "baseline_sha256": "ad385582d4805523b0da627b2dadf269c179288a6323d62b498a4ebde83bae65",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          168
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/agent-usability-001/review-packet.md",
+      "baseline_lines": 78,
+      "baseline_sha256": "e958583daeb5d0741d8fa3175ef8ac8da05f748e3da5a76a433e52d4becddaa2",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          78
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/pilot-plan.md",
+      "baseline_lines": 73,
+      "baseline_sha256": "4f8a4d342b9f51d9b8a6c6ecb26568c47acee6e19d75b1b939444a6f8c8187fa",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          73
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/README.md",
+      "baseline_lines": 224,
+      "baseline_sha256": "676ac430db41ff5a3d6cad5af4c9a6f1a95b379903a826528014ba30befc40ac",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          224
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/component-contract-001/proposal.md",
+      "baseline_lines": 151,
+      "baseline_sha256": "deac5724d83b711cd08546bad84f92318524f0f40f0b04b97597594299254865",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          151
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/component-contract-001/README.md",
+      "baseline_lines": 41,
+      "baseline_sha256": "78871d2fc9a75fcb7dc9045ed211c5dd218dcd0ce8d3e202d568e0640c979909",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          41
+        ]
+      ],
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/component-projection-001/host-research.md",
+      "baseline_lines": 76,
+      "baseline_sha256": "1e9b3028125aa2f680f4768e4d8b3098c08cf9ae42e46603f7ee05f7abfd151a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          76
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/component-projection-001/implementation.md",
+      "baseline_lines": 126,
+      "baseline_sha256": "c6c910455576ca85b7ff242c729d526522cb055487f9149d314458f9655eb213",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          126
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/component-projection-001/README.md",
+      "baseline_lines": 170,
+      "baseline_sha256": "1fdb1838774e70ced9f9cc93ca8036635b769e8d1995cec3504fde1d1e91f5ae",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          170
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/core-ssa-001/proposal.md",
+      "baseline_lines": 59,
+      "baseline_sha256": "bd28788ed87da21d3dc44f96e2bf9eb660d570ab56b15e298f1611f59ab28b89",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          59
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/core-ssa-001/review-packet.md",
+      "baseline_lines": 38,
+      "baseline_sha256": "7e1d05910954279c06aeae20287b2774c2f9a06078f1a90b6020fb2828202b81",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          38
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/delivery-closure-001/applied-memory-plan.md",
+      "baseline_lines": 20,
+      "baseline_sha256": "cae735c3d0d6267fe4f578fa9406e43c7fd3b7e39b21d91448889faa26c71821",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          20
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/delivery-closure-001/closure-audit.md",
+      "baseline_lines": 63,
+      "baseline_sha256": "56e509f381853c0a5c298d3663bfce7d25b6af42d6c2564ca1c999003e97d130",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          63
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/delivery-closure-001/measurement-plan.md",
+      "baseline_lines": 49,
+      "baseline_sha256": "5a3ae3b44b8f489f63760bf28d1d4c50246ffc505f5d066d5d091f797e18d40a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          49
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/delivery-closure-001/source-comparison-plan.md",
+      "baseline_lines": 25,
+      "baseline_sha256": "c2985407ae703677e320f0b5fcc9126597196d3f0697b3372ed984b34c743787",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          25
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/delivery-vertical-001/README.md",
+      "baseline_lines": 57,
+      "baseline_sha256": "fd7146878e71ad64054cf0a0a742b6e248c0f243b206dd2c5ad20ae9ff61f4f6",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          57
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/dependency-upgrade-001/README.md",
+      "baseline_lines": 104,
+      "baseline_sha256": "9ce4f71d4eb13a216b88707e4eb97207aae06e7ad74af67c563d0f21db2241cb",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          104
+        ]
+      ]
+    },
+    {
+      "path": "experiments/design-coverage-001/delivery-plan.md",
+      "baseline_lines": 107,
+      "baseline_sha256": "e3ed2498cf33fe6b4ef0108e8548c578a15dc84d1fcef2cc3974310780d2e54e",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          107
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/diagnostic-envelope-001/proposal.md",
+      "baseline_lines": 311,
+      "baseline_sha256": "b3624729db0e20d999ac1b39ad62f2401fdabf9d155764e17ab5bc80a2fc04d0",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          311
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/diagnostic-envelope-001/review-packet.md",
+      "baseline_lines": 91,
+      "baseline_sha256": "893f89cc07c7f7fef9f147b29020fd85207217df83c81215dc6219c4b81b0c70",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          91
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/independent-semantics-001/amendment-004-review.md",
+      "baseline_lines": 42,
+      "baseline_sha256": "3a10fe00d30d879255ed24752fd2f96e22622b139a64f9ccf43fc35b1f840e6b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          42
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/independent-semantics-001/overlap-and-assumptions.md",
+      "baseline_lines": 46,
+      "baseline_sha256": "83c5c93d5aa811f9951c486d20e55ff5f6d91da4c0495c4503275327d166ffec",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          46
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/independent-semantics-001/proposal.md",
+      "baseline_lines": 104,
+      "baseline_sha256": "5ae4570f0a7308384856c0aa1a08832657979a94b672aca20db0199e3e49251c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          104
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/independent-semantics-001/review-packet.md",
+      "baseline_lines": 57,
+      "baseline_sha256": "97d3d7defb5ba92abc6fd2ccae4712d251503d2ce8a00027ba352728d7b109ca",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          57
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/decision-0046.md",
+      "baseline_lines": 122,
+      "baseline_sha256": "b7f789adfed6b8bff1601f24895e0c79ad1734ae0790786b3fe6b5a9b82fa239",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          122
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/index-compact-results.md",
+      "baseline_lines": 90,
+      "baseline_sha256": "62393c16fa71215db08ca9cfca77c1051d48642c1a8bad3f61c40daea7778602",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          90
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/index-qualification.md",
+      "baseline_lines": 108,
+      "baseline_sha256": "93f2f66bbfffa659dc3f191399f50e80f1ef1c51fd20f848cc59867852f586b0",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          108
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/index-read-results.md",
+      "baseline_lines": 126,
+      "baseline_sha256": "55f02483b71b8b59fc5663419a3d38b7dee1f7295a772551a94f6c2a7d906f0f",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          126
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/index-storage-results.md",
+      "baseline_lines": 81,
+      "baseline_sha256": "899673664ce1d7a2a9d85cf052ffaca2a23702bd907362584c744756b99fd14b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          81
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/indexed-write-proposal.md",
+      "baseline_lines": 62,
+      "baseline_sha256": "318c89180c4b99af8b3a4d9fa99b78044a2f3470d3d666fe7c864b36e5cf5714",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          62
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/indexed-write-results.md",
+      "baseline_lines": 42,
+      "baseline_sha256": "e5bae009647b9422d9d646457de5d07ee39ade3f1ff481683312f1d9309c2a15",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          42
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/log003-decimal-results.md",
+      "baseline_lines": 46,
+      "baseline_sha256": "a14f33fbd5f319ade219e1d17b8f2ca02c5bf1b7afef4bc4b097298a86ad885e",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          46
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/log-cli-001/plan.md",
+      "baseline_lines": 580,
+      "baseline_sha256": "e2e6eebf472acc297716bb3f5fbfeb61794d1371f1f41ba23f6192092f4cc205",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          580
+        ]
+      ]
+    },
+    {
+      "path": "experiments/log-cli-001/records-text-results.md",
+      "baseline_lines": 97,
+      "baseline_sha256": "ec38f13dd6949c2001398c8501e8bba1ae8a47b9e123f95c86039da63ea6b471",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          97
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_a"
+    },
+    {
+      "path": "experiments/mechanized-assurance-001/proposal.md",
+      "baseline_lines": 62,
+      "baseline_sha256": "c44fc69a0c79cd41b21bfdd86e591a689647d996d0ccbecf7523d8ff6fa455b3",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          62
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/mechanized-assurance-001/toolchain.md",
+      "baseline_lines": 26,
+      "baseline_sha256": "b00222118a85e22cb04adb3ba3720b021ae4f9cad2d096e9e0db42316ab0335f",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          26
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/memory-model-001/concurrency-comparison-plan.md",
+      "baseline_lines": 217,
+      "baseline_sha256": "95ded7dec06697086cf21d658536a4be9f48ebd7bbad0cc7f9ddfe148c75740b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          217
+        ]
+      ]
+    },
+    {
+      "path": "experiments/native-backend-001/batch-plan.md",
+      "baseline_lines": 45,
+      "baseline_sha256": "148c923e5ac27163cce864ee8331ab39575fcfdb9a8099e01df691b52ef1249a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          45
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/batch-review.md",
+      "baseline_lines": 105,
+      "baseline_sha256": "52ea5ac5f58bffdc6576de076896f563f3f295cdfe6ebd7b2fbb9b34189fe89b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          105
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/closeout/decision-0044.md",
+      "baseline_lines": 70,
+      "baseline_sha256": "205db42e7e52ddfedf62d9c211080b638a05cc4d84cbe21c9ec85c6acdc717ff",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          70
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/closeout/plan.md",
+      "baseline_lines": 39,
+      "baseline_sha256": "d3586ce2c7a512ee306d9c6d92db8d3044cfbbaa553fd993d08304d4ad64ff5d",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          39
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/closeout/research.md",
+      "baseline_lines": 219,
+      "baseline_sha256": "669efd037cfcca11bdbc517764befc0476160005b2de943d88053414ba59f95b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          219
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/fixture-clarifications.md",
+      "baseline_lines": 33,
+      "baseline_sha256": "8319f07a2b7cdb4d41556c830ecaf3be11f330d33a7ae86dcac491535a864657",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          33
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/p03-contract.md",
+      "baseline_lines": 82,
+      "baseline_sha256": "f566554c4d32d86047a760c4dbc7962b859d83850ffde9cae4cee2283fe78ef9",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          82
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/p03-host-amendments.md",
+      "baseline_lines": 14,
+      "baseline_sha256": "f821b1345e3df6b7c00551d05d6389313bb4dbe3e2dbd5cab0919029a313bcc5",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          14
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/p04-review.md",
+      "baseline_lines": 86,
+      "baseline_sha256": "c0a7217f3fd7ca489f2d5080ee55c5768737c9c11ac7a4d34296bf2588d54322",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          86
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/proposal.md",
+      "baseline_lines": 190,
+      "baseline_sha256": "05c8281fa57c3e1318d4625b1b7e9b98b13ab16b24d513d21d6b677d732df9d1",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          190
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/README.md",
+      "baseline_lines": 481,
+      "baseline_sha256": "5e3ebc0f657bb29e2f9cfec19cd01a2c54dfe346cb0b6924b9c1f42f8549b007",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          481
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/research-review.md",
+      "baseline_lines": 295,
+      "baseline_sha256": "cad7e286bfbaa2a7a7fe4dd4bdcfeff2c8023f80a63c1e79892e71fade90ce23",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          295
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/scalar-contract-amendments.md",
+      "baseline_lines": 17,
+      "baseline_sha256": "db7c52af4a585771447a519ea8dae0458744308ed9917f00c3f9c7d84fc813c7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          17
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/native-backend-001/seam-audit.md",
+      "baseline_lines": 58,
+      "baseline_sha256": "3f2591da48176099db5c3c7c3bd2f18955cf59390caefd8deb632e1e5c0d06ca",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          58
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/portable-backend-001/proposal.md",
+      "baseline_lines": 68,
+      "baseline_sha256": "06b937d809069ff66e622d7e81a30109abb2954fee397d9f0a3c0b7c28f1d1ac",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          68
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/portable-contract-001/README.md",
+      "baseline_lines": 171,
+      "baseline_sha256": "28f424ca692e7512830e680efbcf2beef4412f3e3523798eca92905dd3a124ba",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          171
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/portable-hardware-001/proposal.md",
+      "baseline_lines": 188,
+      "baseline_sha256": "71ffe80f658a3f2eeafed8255984b9c5a210529cc4039b605736a61a6195f2be",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          188
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/branch-ownership-results.md",
+      "baseline_lines": 61,
+      "baseline_sha256": "bdd9c54bba98eaf9ba5298248c9d1ca5179450e09c8c06b4f581176baacd20d7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          61
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/feature-audit.md",
+      "baseline_lines": 74,
+      "baseline_sha256": "bbf2da87386fe96e1768bc4f2f95d5d9a6bb15fed91237772c5bb3727df3f1b1",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          74
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/match-ownership-results.md",
+      "baseline_lines": 73,
+      "baseline_sha256": "0d0b853730fcf8c5d4accdc0c0736153e46a78aafb3c42eb5e777fc034a17261",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          73
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/nominal-authority-patch-draft.md",
+      "baseline_lines": 225,
+      "baseline_sha256": "dd762fabf33da47beac94029bc4406a33af51891629ca0665ed275d747939cca",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          225
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/nominal-boundary-findings.md",
+      "baseline_lines": 106,
+      "baseline_sha256": "3aaea11855692fe1426af5f97a9f6731b4c0c93c9c4adf5743d98fd834848caf",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          106
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/nominal-context-proposal.md",
+      "baseline_lines": 100,
+      "baseline_sha256": "d357380aa8eacd0c1671928edbdae478f8a9d82eff27c718afd30c3726316ba6",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          100
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/nominal-contract-revision-evidence.md",
+      "baseline_lines": 65,
+      "baseline_sha256": "ef866bda41a279682e5d86608c35ce881796b1505c4e793c51a1743c2b916fb2",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          65
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_b"
+    },
+    {
+      "path": "experiments/process-016/plan.md",
+      "baseline_lines": 937,
+      "baseline_sha256": "32193a6ce7466a82859d38fa84f4f42740e5219bf840620134bb14e5bdd04e4a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          937
+        ]
+      ]
+    },
+    {
+      "path": "experiments/process-016/records-text-measurements.md",
+      "baseline_lines": 91,
+      "baseline_sha256": "9e0344444f65ccafd8c15a261cf4f0b4edf10dba6575bc91ec83d0d230efc732",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          91
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/process-016/storage-reachability-repair.md",
+      "baseline_lines": 55,
+      "baseline_sha256": "20c00f1a4ecb2c14f8c5a594b1e182acdd74b95bafe0a2b55abd172bffcbae27",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          55
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/process-016/typed-output-boundary-proposal.md",
+      "baseline_lines": 81,
+      "baseline_sha256": "a8e6bef84af1b563e1e9a5f127befa72f84f5846fe361adee45794be674965f0",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          81
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/process-016/typed-output-boundary-review.md",
+      "baseline_lines": 130,
+      "baseline_sha256": "ab1e9f296b44bafdbfcd6db83e05a657cdbc6ed53c6ab5667a12cc83aeb75b82",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          130
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/process-016/variant-payload-representation-proposal.md",
+      "baseline_lines": 81,
+      "baseline_sha256": "b67acdfe57fcd362c291c4bc591348c77889dfa900b1bca9940982e8223b9aea",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          81
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/process-017/audit.md",
+      "baseline_lines": 105,
+      "baseline_sha256": "1527c5060b0ab99ade6cf6705aa843983141bd7fdde702db6d57bca1565d600c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          105
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/process-audit-015.md",
+      "baseline_lines": 89,
+      "baseline_sha256": "098afaaf9b9fd6e1cbbddaef68840adc524b7289456dc81be0768f22c54f36c5",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          89
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/protocol-service-001/proposal.md",
+      "baseline_lines": 385,
+      "baseline_sha256": "818ee064b8792c3a6c0b7e91832217e6ed213e82d342df8a94dd4eab4ffa2fdf",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          385
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/protocol-service-001/review-packet.md",
+      "baseline_lines": 157,
+      "baseline_sha256": "a7e8d73d4d057feafe417b7d19b7890ffba17e7490013cdebe69c51acd79c958",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          157
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/recovery-closure-001/acceptance-audit.md",
+      "baseline_lines": 33,
+      "baseline_sha256": "c2a04b7a2c272b4b039fad173da911644c0ceb81807f842f67817688b8df6a08",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          33
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/recovery-closure-001/decision-0045.md",
+      "baseline_lines": 115,
+      "baseline_sha256": "b429b02eaf252d871920cf3dc23f61c9359132499a9888c06dc0fbb18ae82ea0",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          115
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/recovery-closure-001/README.md",
+      "baseline_lines": 119,
+      "baseline_sha256": "f91bd7c13888bc9e7235d25cd389e04697ff3423e77e67e1f14e09d72ad467a0",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          119
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/reference-interpreter-001/proposal.md",
+      "baseline_lines": 147,
+      "baseline_sha256": "b0b6e583e6443696ecfe6dfb9047817d782ec78a2783afa4576186db10f6dec7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          147
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/restricted-host-001/proposal.md",
+      "baseline_lines": 232,
+      "baseline_sha256": "dfa71bb55bad20d09aaddc3f7d303cbdf8a179a25faf8b74d8a29d2eae4d2e69",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          232
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/semantic-graph-001/proposal.md",
+      "baseline_lines": 66,
+      "baseline_sha256": "bfbad19baba230476480d01909ca5d37399c00314ec22ffe08873f4c93fb5051",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          66
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/semantic-transaction-001/proposal.md",
+      "baseline_lines": 198,
+      "baseline_sha256": "d6e71d06d71bea8e57f36eab9ff45f2f251a59d06b13062284ced5bfaaef06e2",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          198
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/semantic-transaction-001/review-packet.md",
+      "baseline_lines": 62,
+      "baseline_sha256": "6f48366d6615c5d4045c49ff1f0b087b2b9ee789f81ce33f54729638cce12dbc",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          62
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/source-lowering-001/proposal.md",
+      "baseline_lines": 219,
+      "baseline_sha256": "bf545082b6a2f23c15912485e6acd97b04fdd2444d279b1123b52f944745e5e8",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          219
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/source-vertical-001/proposal.md",
+      "baseline_lines": 20,
+      "baseline_sha256": "2f526259424775bc8d2b01d38d2d870efebd4acc947a143b5d89e7c0526541ed",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          20
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/ssa-execution-001/proposal.md",
+      "baseline_lines": 209,
+      "baseline_sha256": "ae5d9068de278c80f4859ca3b9d9bba381fc0e4fe6036c82115b1f3e50631415",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          209
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/ssa-execution-001/review-packet.md",
+      "baseline_lines": 70,
+      "baseline_sha256": "4d85e30d40afff5772c5b30f0dd1e2375660e310bd96b947ac596b4e945eabfd",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          70
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/verified-change-001/proposal.md",
+      "baseline_lines": 52,
+      "baseline_sha256": "40b8055ae53f1939237a626925dc984ee99b99d5a2d2c21c6ef3debb8b1f31b6",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          52
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/verified-change-001/review-packet.md",
+      "baseline_lines": 50,
+      "baseline_sha256": "36922154153e87397aef8a7ced1f6bf93921d119b6f090e5860d6a8e2ca08c6a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          50
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/wasm-emitter-001/README.md",
+      "baseline_lines": 124,
+      "baseline_sha256": "722099787682ec8b4d57d214d9e6406d50a35afa42c042f1d641f2b4976c2ce7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          124
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "experiments/wasm-validation-001/README.md",
+      "baseline_lines": 142,
+      "baseline_sha256": "8f7400599124153a13934b9999faa913ee65733b6d6cb659866a948967afd310",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          142
+        ]
+      ],
+      "read_date": "2026-09-26",
+      "reviewer": "/root/audit_dossiers_c"
+    },
+    {
+      "path": "README.md",
+      "baseline_lines": 686,
+      "baseline_sha256": "887b74fde468599f4a47d17fb84d8af23a020dbdccf0820c4b5a0a4a0abd3636",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          686
+        ]
+      ]
+    },
+    {
+      "path": "research/feature-comparison-and-prospects-2026.md",
+      "baseline_lines": 233,
+      "baseline_sha256": "1fc5b1d8fd56ac74ec80bc0d5cc110bde68d6fcecbc8e30548f713b5f06eb654",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          233
+        ]
+      ]
+    },
+    {
+      "path": "research/feature-design-evidence-audit-2026.md",
+      "baseline_lines": 229,
+      "baseline_sha256": "926d03d8b70b181508f6c9481a0582c8ec3294a81f2bfb9e2ed1c8feac45eb9a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          229
+        ]
+      ]
+    },
+    {
+      "path": "research/language-feature-inventory-2026.md",
+      "baseline_lines": 266,
+      "baseline_sha256": "d330ab7fe915e57e616d571cb3df38a6037baa18a0df3ce30e41989eb0d98df6",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          266
+        ]
+      ]
+    },
+    {
+      "path": "SECURITY.md",
+      "baseline_lines": 21,
+      "baseline_sha256": "2f0f8bc2833bc666602c0ebe09bcbcecf6e2090ff121c471d102eabaab6e9300",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          21
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0001-authority-bootstrap.md",
+      "baseline_lines": 21,
+      "baseline_sha256": "8e491034010e26e4140dbd23bebde2577af26c580e6fa5405805a952ec2e969f",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          21
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0002-source-encoding-diagnostics.md",
+      "baseline_lines": 26,
+      "baseline_sha256": "2cb17e54971c5727bac4757ce845b0d3583251ecd4052685351e04bfba8b2453",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          26
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0003-implementation-neutral-obligations.md",
+      "baseline_lines": 25,
+      "baseline_sha256": "06a4cafd523b62aae7bf50fff288e3bac385da647e3be49fb1917f2522690f73",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          25
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0004-source-coordinate-conventions.md",
+      "baseline_lines": 24,
+      "baseline_sha256": "49db768ebc2b45015d8cf2b52c3d57ccb992280a70b6f4d372148e93ccf76d83",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          24
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0005-development-method-enforcement.md",
+      "baseline_lines": 27,
+      "baseline_sha256": "6ce87ac04f3594bc693b5b819cda906276f3a28cf777f9ce116379dbf0df972e",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          27
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0006-staged-verification-gates.md",
+      "baseline_lines": 84,
+      "baseline_sha256": "ee1c449503452cbed2e71651f279cae073e4ea5709f3ec2b40f87046661a3dad",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          84
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0007-separate-artifact-interface-transport.md",
+      "baseline_lines": 36,
+      "baseline_sha256": "814c00e344bd725e4b5347bbcb54deead8ddf8c62c37ba24716c8f2ad1ff8d0c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          36
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0008-cross-build-publication-contract.md",
+      "baseline_lines": 41,
+      "baseline_sha256": "72a4284762d9410309ce04a14adee4f0e28b13bd06404b5c1e47a32ef4dabe4e",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          41
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0009-lifecycle-wide-agent-plane.md",
+      "baseline_lines": 45,
+      "baseline_sha256": "6071ab794c5733073062e861ba9ee32c556945cbcf3e40102b5ebf28151f0a07",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          45
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0010-staged-proof-application-portfolio.md",
+      "baseline_lines": 45,
+      "baseline_sha256": "9ae6c13a39c1083cabac6a3cc6685c714a64686b46ea23a567618b9585ddc0e1",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          45
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0011-unicode-17-lossless-lexer.md",
+      "baseline_lines": 113,
+      "baseline_sha256": "ad4e6b23748d34cf2f3230e90f3f0bc87ccc1d500a0b01a00c845c2ba6855ce4",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          113
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0012-safe-stdlib-full-fidelity-trees.md",
+      "baseline_lines": 79,
+      "baseline_sha256": "dd8e11bf949473a6aad1a637d64c855d967dd29ff78c83c3f3e932ceae90986d",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          79
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0013-deterministic-recursive-descent-parser.md",
+      "baseline_lines": 81,
+      "baseline_sha256": "1fa153482e1834fac3dc0e3080f0a85d2c3b63a0658f814ca3e3982f7bc0ec3c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          81
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0014-canonical-formatting-and-reuse-aware-reparse.md",
+      "baseline_lines": 93,
+      "baseline_sha256": "43136a3c5adc780910834be66c6eb478f8deb977f0bbce04f190feaafa672c8c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          93
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0015-hermetic-module-resolution.md",
+      "baseline_lines": 115,
+      "baseline_sha256": "1889912e82f1047df4b83cfebdf9da865b693a605bf5f4bfd3eb29ddf06218e7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          115
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0016-layered-module-package-frontier.md",
+      "baseline_lines": 236,
+      "baseline_sha256": "1862f158ebfefc60a8f2eb4cd8d4383594c54c73bf7581ca7f6a765df12016e4",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          236
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0017-risk-tiered-design-review-triggers.md",
+      "baseline_lines": 191,
+      "baseline_sha256": "aa0891dc4eefdcb7d48487517fecda1577ec4a3aac12dbc8f609c41bc235018f",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          191
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0018-bounded-bidirectional-type-frontier.md",
+      "baseline_lines": 269,
+      "baseline_sha256": "b4dce5984a0b3bd6cb42ccece2d6756b57d4906e06191174cd8d5c7bcc07cc26",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          269
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0019-verified-semantic-transactions-and-early-innovation-gates.md",
+      "baseline_lines": 176,
+      "baseline_sha256": "e5f8f1ffc3ca1598dc2a00f3060261168c988dc26b11b94d96f4ef574dee1f73",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          176
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0020-layered-obligations-and-dual-semantic-identity.md",
+      "baseline_lines": 245,
+      "baseline_sha256": "4e14af002ed3bf6bc56dead074c73a1839ebd25c31332525765104e74d81abbd",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          245
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0021-finite-target-aware-constant-engine.md",
+      "baseline_lines": 157,
+      "baseline_sha256": "7cdbeed5797eb62023b36f17aceeec14dc49721ae414d88f6abd2b9a22ccfae8",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          157
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0022-bounded-typed-pattern-usefulness.md",
+      "baseline_lines": 105,
+      "baseline_sha256": "6773cee3ac429c1dbfb5735099667c6f21c2b4b3ba000df924263c1c4e0aecc1",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          105
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "baseline_lines": 159,
+      "baseline_sha256": "40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          159
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0024-bounded-root-place-affine-flow.md",
+      "baseline_lines": 170,
+      "baseline_sha256": "f19054929b0d005825b7aadb49dbb95cab7d5cd2bc309bb9e839c37d9285e502",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          170
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0025-bounded-second-class-access.md",
+      "baseline_lines": 288,
+      "baseline_sha256": "b622973a5a9cf060b2f8c3d552ca77ec28ddf54fa939e65e879c3196fa9ad46a",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          288
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0026-bounded-closed-effects-contracts-resources.md",
+      "baseline_lines": 214,
+      "baseline_sha256": "46d172384848b9e41fe126877d9d1c8247b9dfa50467052e0208ba858617d2f6",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          214
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0027-layered-typed-semantic-graph-identities.md",
+      "baseline_lines": 221,
+      "baseline_sha256": "c3981c030619e20989b1cf333e3022aa664c6020d77f3fdfc7a04db28ad2957d",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          221
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0028-executable-semantic-ops-reference-machine.md",
+      "baseline_lines": 149,
+      "baseline_sha256": "0014699686b11912d99440226fb3a92ab932bc800d33b6084554c0edb4dd4ff2",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          149
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0029-immutable-verified-change-capsules.md",
+      "baseline_lines": 109,
+      "baseline_sha256": "5059377ffc3d5f0b514bba47296877432108b54306b13bc5be6fcc1b650a1b41",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          109
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0030-bounded-block-argument-core-ssa.md",
+      "baseline_lines": 121,
+      "baseline_sha256": "1992a104fe8c1abbc6a910a33a0a008c74527eda006e19b337ffaaa0fcc1c606",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          121
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0031-explicit-executable-core-ssa.md",
+      "baseline_lines": 104,
+      "baseline_sha256": "5f57e5b54bf37329effe566ba45a15dd96ac1d0bfc9d4ab2812b5edc184663c3",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          104
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0032-bounded-diagnostic-reports-and-verified-repair-claims.md",
+      "baseline_lines": 105,
+      "baseline_sha256": "036dca96e95cd8a8c5c29b178c078eb811c53c3c19481fc1569ecfdb927f5c3c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          105
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0033-self-describing-compiler-service.md",
+      "baseline_lines": 97,
+      "baseline_sha256": "5e73e00af80a3c40478537de54aab489d5935165e05fab0b871d821b2cf1a938",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          97
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0034-bounded-semantic-transactions.md",
+      "baseline_lines": 153,
+      "baseline_sha256": "cb673d91f8687b1a852a6059637c32229b20c78130b5d6261b606d640c1ea077",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          153
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0035-causal-agent-benchmark.md",
+      "baseline_lines": 188,
+      "baseline_sha256": "30dde4c9549dfc0c2305d4b7e8b744b33347c160c3a9147572c88e001b2e1381",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          188
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0036-independent-executable-core-semantics.md",
+      "baseline_lines": 180,
+      "baseline_sha256": "de688ee15e6c4fc8e7b6ba17b0e0654f5a764f5271b36ede48c34b48842a58ca",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          180
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0037-bounded-mechanized-assurance-bridge.md",
+      "baseline_lines": 54,
+      "baseline_sha256": "7ea9ad52a96721ea9949dafd0264a9fbbc4dae7071e4959eeb6211410abd3271",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          54
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0038-dedicated-checked-source-elaboration.md",
+      "baseline_lines": 67,
+      "baseline_sha256": "39059be3252b6a29a9001b6f7aaa8caa29a7db4510c4c96586ab269cd596396e",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          67
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0039-pre-m2-authority-closure.md",
+      "baseline_lines": 91,
+      "baseline_sha256": "ae22111db0463a1b76674d2e2ae6b24f58716b47432de4e8e66406ae56e839b7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          91
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0040-portable-backend-architecture.md",
+      "baseline_lines": 102,
+      "baseline_sha256": "6c26538e034b599b71dc2119bd80908bc361526594e943d19a090b451266646d",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          102
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0041-bounded-typed-component-projection.md",
+      "baseline_lines": 90,
+      "baseline_sha256": "f9a9b7d256dc086cdefd0d92903117e7522481d3549a74a75888e80f3f38663b",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          90
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0042-capability-sealed-restricted-host.md",
+      "baseline_lines": 65,
+      "baseline_sha256": "652aa43fb942d11cef1b0d1fe9685106b8b409c3ac2ee44e3ed3eba7656a5f77",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          65
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0043-native-second-isa-portability.md",
+      "baseline_lines": 61,
+      "baseline_sha256": "4df9844efb2f7a98e5b7564404aeac3ce7a179f7f017d6ad3b3e618720f262c1",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          61
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0044-reversible-direct-llvm-native-baseline.md",
+      "baseline_lines": 74,
+      "baseline_sha256": "72b4a4e78a97e6125485fc39887d109e7583d7e330676f6208254f7f9abf6bc7",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          74
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0045-bounded-service-session-state.md",
+      "baseline_lines": 67,
+      "baseline_sha256": "550e35517e5e9b7c4138f95abfea9d760acb2af36df59730b6a373893edde851",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          67
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0046-bounded-streaming-host-and-anvl-bootstrap.md",
+      "baseline_lines": 55,
+      "baseline_sha256": "80ad464fb7181589d834cbba85a0026811aed2233104af27f2ebfbfef6978095",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          55
+        ]
+      ]
+    },
+    {
+      "path": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+      "baseline_lines": 75,
+      "baseline_sha256": "70eefae0bc9eda3b3e746e43382a92afcda16407239cc02ccd8f1d7814d5598c",
+      "reading": "read_complete",
+      "read_ranges": [
+        [
+          1,
+          75
+        ]
+      ]
+    }
+  ],
+  "decision_reconciliation": [
+    {
+      "earlier": "0020 rename-only metadata assertion",
+      "controlling": "0027 Exact identity and recursion",
+      "result": "Explicitly superseded: declaration rename changes exact subject; local binder alpha-renaming is distinct."
+    },
+    {
+      "earlier": "0027 v1 nominal definition/component identities",
+      "controlling": "0047 adopted nominal proposal",
+      "result": "Shape-complete v2 required for current builds; old versions remain historical."
+    },
+    {
+      "earlier": "0033 incomplete-base exclusion",
+      "controlling": "0034 sealed-hole transition",
+      "result": "Narrow exact incomplete-base repair needs complete validated candidate; no incomplete execution."
+    },
+    {
+      "earlier": "0035 12000 input-token ceiling",
+      "controlling": "0035 Amendment 2",
+      "result": "128000 for accepted no-key campaign, unchanged other budgets; no general budget or scored calibration claim."
+    },
+    {
+      "earlier": "0037 M1F independent-person review reference",
+      "controlling": "0036 Amendment 2 approved 2026-09-02",
+      "result": "Genuine independent review at RELEASE-001 before public release, not removed or replaced by agent/owner review."
+    }
+  ],
+  "continuation_checkpoints": [
+    {
+      "date": "2026-09-26",
+      "previous_counts": {
+        "files": 145,
+        "baseline_physical_lines": 22675,
+        "read_complete": 59,
+        "partial": 1,
+        "unread": 85,
+        "complete_file_baseline_lines": 9330,
+        "guide_lines_read": 107
+      },
+      "scope": "Main agent completed the guide and eight experiment documents; audit still in progress. No new implementation or qualification."
+    },
+    {
+      "date": "2026-09-26",
+      "previous_current_inventory": {
+        "date": "2026-09-26",
+        "files": 148,
+        "physical_lines": 23752,
+        "basis": "Original Markdown plus reviewed edits and three additions, including shift-policy-review.md. Current bytes are bound by design-review.json; not a new whole-reading or empirical qualification."
+      },
+      "scope": "Decision0048 and shift implementation/evidence reviewed separately: fresh TDD and internal adversarial follow-up; not rereading/requalifying every historical document."
+    }
+  ],
+  "current_inventory": {
+    "date": "2026-09-26",
+    "files": 150,
+    "physical_lines": 23949,
+    "basis": "Original Markdown plus reviewed cumulative edits and five additions, including Decision0048 and shift-implementation.md; current bytes bound by design-review.json, not a new whole-reading or full empirical qualification."
+  },
+  "additions": [
+    {
+      "path": "experiments/process-018/audit-closeout.md",
+      "lines": 258,
+      "sha256": "49a3f6c9289389287b5b91728544ad14a439aecec9fa52da30570eba5f00ce03",
+      "is_addition": true,
+      "reading": "read_complete",
+      "reviewer": "/root",
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/process-018/migration-lessons.md",
+      "lines": 134,
+      "sha256": "fceff3f1666defa4601e2e5617ec840e4cf06eae5c70d19aba68550f8fd665c3",
+      "is_addition": true,
+      "reading": "read_complete",
+      "reviewer": "/root",
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "experiments/process-018/shift-policy-review.md",
+      "lines": 140,
+      "sha256": "e9c31c1a8792be546311c656354de92aa570656f41f16d97118cdc0bcf45ce67",
+      "is_addition": true,
+      "reading": "read_complete",
+      "reviewer": "/root",
+      "read_date": "2026-09-26"
+    },
+    {
+      "path": "spec/decisions/0048-checked-count-fixed-width-shifts.md",
+      "lines": 77,
+      "sha256": "b60463f4744acecbf5d7ef1c4eea5dbed20998f28f644a114fdaab2d6d36331e",
+      "scope": "Approved shift policy/bit-loss clarification separately reviewed."
+    },
+    {
+      "path": "experiments/process-018/shift-implementation.md",
+      "lines": 93,
+      "sha256": "0931b011fec7c44785d614a5ae5f3dbd5feb656cf6d2037c05a42d417bd68cf7",
+      "scope": "New shift implementation report reviewed with exact executed results and explicit qualification limits."
+    }
+  ],
+  "current_edited_reviews": [
+    {
+      "path": "CONTRIBUTING.md",
+      "lines": 476,
+      "sha256": "d76809e5bb57e44a359c7f8dce5b14014e1fe1256e1363c0f151a25b192aa4bc",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "DESIGN.md",
+      "lines": 469,
+      "sha256": "d115b32c6e053a1a3827616ea47b112b915603503e1ebe237f02f682243c9eaa",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "README.md",
+      "lines": 697,
+      "sha256": "a616f5902af8fc02d282a96e0b5174dda20e7fc1998d36440080f557934b9429",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "SECURITY.md",
+      "lines": 21,
+      "sha256": "487fd97d81e2ae8dfe17829e106dd48c9a35cbd84be6e8e673282b949404dc77",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "examples/telemetry-validation/README.md",
+      "lines": 44,
+      "sha256": "065fc650339495703620748604d058655b3c667f9185877da854860fc4d2241c",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/agent-workflow-closure-001/README.md",
+      "lines": 231,
+      "sha256": "00edf495bcc520cc0d39c3745d8d5f933f0cedff0f5e05e489a67985dfbfc033",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/dependency-upgrade-001/README.md",
+      "lines": 111,
+      "sha256": "dc04409878fcce2f142444e18d536e368b2a076bc4021420c7c37a1f02db9850",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/log-cli-001/plan.md",
+      "lines": 682,
+      "sha256": "3c8d103df6de533706a89859f30702ae905a60b083bb8e85f0e7976e2bcea044",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/memory-model-001/concurrency-comparison-plan.md",
+      "lines": 237,
+      "sha256": "daae9cac8fdaf8d74ab36d79a6be0c687ba747a98f1526f5c5531e8aa2d4c402",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/portable-contract-001/README.md",
+      "lines": 177,
+      "sha256": "a4fec4842f1fe9ce9344bebaa3ae07a6e830448c4db45465c7a043c7d64fcc92",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/process-016/plan.md",
+      "lines": 950,
+      "sha256": "0c72bf459727cfeef341ae9edb67dcb4234e1d896df1b1a39420cb82534baddd",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/process-audit-015.md",
+      "lines": 90,
+      "sha256": "25bb351af5cf6f2ff5d66e012626b7f081c5e2a7ca832f410a1e141722ab32dd",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "experiments/recovery-closure-001/README.md",
+      "lines": 124,
+      "sha256": "3931394e36500e41b85ad658a9e4d87852172e62755a36610f8736d96b3308d8",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "research/feature-comparison-and-prospects-2026.md",
+      "lines": 281,
+      "sha256": "33bc04733760da060c1f1b69bcaea9e7ec06e24fb4468d58bee7c9598225aa57",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "research/feature-design-evidence-audit-2026.md",
+      "lines": 356,
+      "sha256": "a45d39a888f3fb0580d62f24180f87334366f809a8d422548a95a74d791e1575",
+      "is_addition": false,
+      "scope": "Original baseline read plus separately reviewed cumulative edits; not a new empirical qualification."
+    },
+    {
+      "path": "anvl_unified_development_guide_v0_4.md",
+      "lines": 4345,
+      "sha256": "8cbcd7b83e0e15053a0d6584ede3e989b814b3b0a070c31d19ec57d42f7c1ce7",
+      "is_addition": false,
+      "scope": "Separately reviewed shift migration edits/addition."
+    },
+    {
+      "path": "experiments/process-018/audit-closeout.md",
+      "lines": 258,
+      "sha256": "49a3f6c9289389287b5b91728544ad14a439aecec9fa52da30570eba5f00ce03",
+      "is_addition": false,
+      "scope": "Separately reviewed shift migration edits/addition."
+    },
+    {
+      "path": "spec/decisions/0048-checked-count-fixed-width-shifts.md",
+      "lines": 77,
+      "sha256": "b60463f4744acecbf5d7ef1c4eea5dbed20998f28f644a114fdaab2d6d36331e",
+      "is_addition": true,
+      "scope": "Separately reviewed shift migration edits/addition."
+    },
+    {
+      "path": "experiments/process-018/shift-implementation.md",
+      "lines": 93,
+      "sha256": "0931b011fec7c44785d614a5ae5f3dbd5feb656cf6d2037c05a42d417bd68cf7",
+      "scope": "New shift implementation report reviewed with exact executed results and explicit qualification limits.",
+      "is_addition": true
+    }
+  ]
+}

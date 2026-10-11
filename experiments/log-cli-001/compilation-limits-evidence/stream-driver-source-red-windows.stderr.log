@@ -1,0 +1,19 @@
+
+thread 'empty_output_succeeds_without_a_write_or_flush' (294264) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:142:5:
+assertion `left == right` failed
+  left: Some(Return(Bool(false)))
+ right: Some(Return(Bool(true)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'every_io_failure_is_terminal_without_an_implicit_retry_or_flush' (207776) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:126:59:
+write_all stopped: invalid=Some(ExtraHostResponse), limit=None, events=0
+
+thread 'failure_after_an_accepted_prefix_stops_without_repeating_committed_bytes' (140048) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:126:59:
+write_all stopped: invalid=Some(ExtraHostResponse), limit=None, events=0
+
+thread 'full_4096_byte_output_includes_the_final_byte_once' (88272) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:126:59:
+write_all stopped: invalid=Some(ExtraHostResponse), limit=None, events=0
+
+thread 'partial_write_retries_only_the_unaccepted_suffix_on_each_channel' (253384) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:126:59:
+write_all stopped: invalid=Some(ExtraHostResponse), limit=None, events=0
+

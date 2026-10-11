@@ -1,0 +1,392 @@
+{
+  "id": "koka",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Koka v3.2.8 rolling book/tour/core docs; historical Perceus results remain implementation-scoped.",
+  "coverage_note": "Subfeatures cite specific contracts; missing entries remain unknown and broad support is never copied into them. S sources reuse the broad dossier, D sources add narrow references. Research prototypes, conditional proofs and backend-specific behavior are not general production guarantees.",
+  "sources": [
+    {"id":"D3","title":"Koka core numeric iteration","url":"https://koka-lang.github.io/koka/doc/std_core.html","inspected":"Core for and range/for endpoints, empty ranges and effect-polymorphic callbacks.","limits":"Rolling documentation inspected without execution; no backend timing guarantee."},
+    {
+      "id": "D1",
+      "title": "Koka core lists",
+      "url": "https://koka-lang.github.io/koka/doc/std_core_list.html",
+      "inspected": "Functional-list traversal, early-stop callbacks and conversion interfaces.",
+      "limits": "Documentary source review; no compiler execution, benchmarks or production guarantee."
+    },
+    {
+      "id":"D2","title":"Koka primitive types","url":"https://koka-lang.github.io/koka/doc/std_core_types.html","inspected":"Nil/Cons representation, primitive byte/text/numeric types, short-circuit operators, effects and constructor contexts.","limits":"Current generated API documentation; no backend execution or performance qualification."
+    }
+  ],
+  "claims": [
+    {"ids":["F02.for_counted"],"support":"standard_library","note":"Core for visits [0,n), while range/for includes both endpoints; reversed ranges perform no callback. These are functions, not native FOR statements.","sources":["D3"]},
+    {"ids":["F01.short_circuit"],"support":"language","note":"Boolean conjunction/disjunction are compiled specially to skip unneeded second operands.","sources":["D2"]},
+    {"ids":["F05.byte_string"],"support":"standard_library","note":"BYTES is an immutable byte sequence distinct from Unicode character values.","sources":["D2"]},
+    {"ids":["F01.early_return"],"support":"language","note":"RETURN exits the enclosing function; distinct from future-reserved loop BREAK.","sources":["S1"]},
+    {"ids":["F07.continuations"],"support":"language","note":"Handlers capture/resume effect continuations with operation-specific control clauses.","sources":["S4"]},
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "VAL/VAR, lexical functions and conditional expressions are provided.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_each"
+      ],
+      "support": "standard_library",
+      "note": "Looping/traversal uses library functions and callbacks, not dedicated loop grammar.",
+      "sources": [
+        "S1",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "absent",
+      "note": "BREAK/CONTINUE are reserved for future use in the reviewed grammar.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.pattern_matching",
+        "F03.destructuring",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Structs/algebraic constructors and MATCH express structured recursive values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "standard_library",
+      "note": "Immutable Nil/Cons lists permit shared tails; runtime reuse is an implementation optimization.",
+      "sources": [
+        "D2",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "String/Char primitives exist; normalization and malformed-input boundaries remain unqualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "partial",
+      "note": "Integer primitives are documented; all representation/backend edge behavior is not audited.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lexical higher-order functions and closures retain definition environments; partial-call sugar unqualified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F08.lazy_sequence"
+      ],
+      "support": "partial",
+      "note": "Yield handlers/lazy constructors support deferred computation, not universal cleanup/replay guarantees.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Named/optional arguments and trailing lambdas are supported.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Public/abstract declarations control module representation exposure.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F11.extension_methods",
+        "F11.methods"
+      ],
+      "support": "partial",
+      "note": "Dot notation is function application, not virtual receiver dispatch.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "absent",
+      "note": "INTERFACE is future-reserved; current overloading is a different mechanism.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "partial",
+      "note": "Effect handlers dynamically supply operations; not a stable object/plugin ABI.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "Reviewed core grammar contains no class implementation inheritance.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.global_inference"
+      ],
+      "support": "language",
+      "note": "Type/effect polymorphism and inference preserve constrained effects across functions.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability",
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Optional algebraic values represent absence; not an unchecked null convention.",
+      "sources": [
+        "S2",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F17.higher_kinded"
+      ],
+      "support": "partial",
+      "note": "Kinds and scoped heap/effect parameters exist; complete kind inference unqualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Modules/imports and public/abstract declarations organize definitions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.moves"
+      ],
+      "support": "partial",
+      "note": "Perceus inserts ownership/borrowing optimizations internally; no Rust-style surface borrow checker.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope"
+      ],
+      "support": "standard_library",
+      "note": "Handler finalization and scoped helper functions exist; foreign handles still need explicit contracts.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "tooling",
+      "note": "Perceus precise reference counting/reuse is a documented compiler/runtime mechanism.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "Historical Perceus mutable-cycle restriction prevents claiming universal cycle collection.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks"
+      ],
+      "support": "language",
+      "note": "Extern C/JS declarations cross trusted backend-specific boundaries.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers"
+      ],
+      "support": "language",
+      "note": "Inferred effect rows and handlers track exception/state/divergence effects.",
+      "sources": [
+        "S3",
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "partial",
+      "note": "Total/pure effect distinctions depend on declared extern contracts.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "partial",
+      "note": "Book describes initial async support; cancellation/lifetime policy unqualified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "support": "unknown",
+      "note": "Compiler specialization is not evidence of a general user constant-evaluation contract.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.sockets"
+      ],
+      "support": "partial",
+      "note": "Core IO effect subdivisions name filesystem/network operations; full API safety breadth unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "partial",
+      "note": "Book describes package management as immature; not a qualified unified package workflow.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.language_server"
+      ],
+      "support": "tooling",
+      "note": "Language service supplies hover/inlay/documentation information.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "C generation is documented; current cross-target semantics/performance remain unmeasured.",
+      "sources": [
+        "S1"
+      ]
+    }
+  ]
+}

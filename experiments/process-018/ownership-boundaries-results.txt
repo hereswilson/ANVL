@@ -1,0 +1,657 @@
+PROCESS-018 B5 transfer/composition witnesses, 2026-09-29
+Preregistration: memory-concurrency-review.md, follow-through section.
+Before implementation: dossier SHA256 5d636d1f3cd68833feef9cb59c21bec9472f35e29bb8ecb88245131d82b4d8bf.
+Stub source SHA256 4c6f71d751830a138fad876dc64623c444e95640f0ba058f7f573f5d5af2e432.
+Final source SHA256 3c787ecc21c76fa3e632e8a2a16d3b9dfac6476e38ceb16665ce33be9c26daaf.
+Toolchain rustc 1.96.0 ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96,
+x86_64-pc-windows-msvc, LLVM 22.1.2. Same local host as cache experiment.
+No install, network execution, production edit, commit or push.
+Commands are bounded; outer harness exit 0 for expected negative outcomes is not
+a claim that the contained test/client passed. Inner exits are preserved.
+
+=== TDD stubs COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/ownership-boundaries.rs','-o','target/process-018/cache/boundary-red.exe') 60
+if($script:probeExit -ne 0){throw 'Compile failure is not red evidence'}
+Run-Bounded 'target/process-018/cache/boundary-red.exe' @('--test-threads=1') 20
+if($script:probeExit -ne 101){throw 'Expected test rejection'}
+Get-FileHash experiments/process-018/ownership-boundaries.rs,experiments/process-018/memory-concurrency-review.md | ForEach-Object {"$($_.Path) $($_.Hash.ToLowerInvariant())"}
+
+
+=== TDD stubs OUTPUT; outer exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-red.exe
+EXIT 0
+
+COMMAND target/process-018/cache/boundary-red.exe --test-threads=1
+EXIT 101
+
+running 13 tests
+test tests::abandonment_literal ... FAILED
+test tests::cancellation_before_commit ... FAILED
+test tests::cancellation_request_is_not_completion ... FAILED
+test tests::circular_wait_ingredients ... FAILED
+test tests::commit_survives_lost_acknowledgement ... FAILED
+test tests::delivery_literal ... FAILED
+test tests::phase_owner_releases_indexed_cycle ... FAILED
+test tests::poisoning_does_not_repair ... FAILED
+test tests::runtime_protocol_checks_terminal_states ... FAILED
+test tests::strong_cycle_retains_until_explicit_break ... FAILED
+test tests::transfer_edges_literal ... FAILED
+test tests::typed_protocol_valid_clients ... FAILED
+test tests::weak_back_edge_releases_payloads ... FAILED
+
+failures:
+
+---- tests::abandonment_literal stdout ----
+
+thread 'tests::abandonment_literal' (35504) panicked at experiments/process-018/ownership-boundaries.rs:22:41:
+not yet implemented: abandoned_queue
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::cancellation_before_commit stdout ----
+
+thread 'tests::cancellation_before_commit' (46064) panicked at experiments/process-018/ownership-boundaries.rs:23:61:
+not yet implemented: cancel_checkpoint
+
+---- tests::cancellation_request_is_not_completion stdout ----
+
+thread 'tests::cancellation_request_is_not_completion' (44076) panicked at experiments/process-018/ownership-boundaries.rs:23:61:
+not yet implemented: cancel_checkpoint
+
+---- tests::circular_wait_ingredients stdout ----
+
+thread 'tests::circular_wait_ingredients' (16440) panicked at experiments/process-018/ownership-boundaries.rs:25:34:
+not yet implemented: circular_wait
+
+---- tests::commit_survives_lost_acknowledgement stdout ----
+
+thread 'tests::commit_survives_lost_acknowledgement' (29328) panicked at experiments/process-018/ownership-boundaries.rs:24:39:
+not yet implemented: lost_ack
+
+---- tests::delivery_literal stdout ----
+
+thread 'tests::delivery_literal' (43372) panicked at experiments/process-018/ownership-boundaries.rs:20:42:
+not yet implemented: delivery
+
+---- tests::phase_owner_releases_indexed_cycle stdout ----
+
+thread 'tests::phase_owner_releases_indexed_cycle' (36548) panicked at experiments/process-018/ownership-boundaries.rs:29:38:
+not yet implemented: phase_graph
+
+---- tests::poisoning_does_not_repair stdout ----
+
+thread 'tests::poisoning_does_not_repair' (32972) panicked at experiments/process-018/ownership-boundaries.rs:26:40:
+not yet implemented: partial_panic
+
+---- tests::runtime_protocol_checks_terminal_states stdout ----
+
+thread 'tests::runtime_protocol_checks_terminal_states' (43264) panicked at experiments/process-018/ownership-boundaries.rs:36:80:
+not yet implemented: runtime_commit
+
+---- tests::strong_cycle_retains_until_explicit_break stdout ----
+
+thread 'tests::strong_cycle_retains_until_explicit_break' (24284) panicked at experiments/process-018/ownership-boundaries.rs:27:43:
+not yet implemented: strong_cycle
+
+---- tests::transfer_edges_literal stdout ----
+
+thread 'tests::transfer_edges_literal' (38556) panicked at experiments/process-018/ownership-boundaries.rs:21:37:
+not yet implemented: transfer_edges
+
+---- tests::typed_protocol_valid_clients stdout ----
+
+thread 'tests::typed_protocol_valid_clients' (38980) panicked at experiments/process-018/ownership-boundaries.rs:42:60:
+not yet implemented: typed_commit
+
+---- tests::weak_back_edge_releases_payloads stdout ----
+
+thread 'tests::weak_back_edge_releases_payloads' (26056) panicked at experiments/process-018/ownership-boundaries.rs:28:42:
+not yet implemented: weak_graph
+
+
+failures:
+    tests::abandonment_literal
+    tests::cancellation_before_commit
+    tests::cancellation_request_is_not_completion
+    tests::circular_wait_ingredients
+    tests::commit_survives_lost_acknowledgement
+    tests::delivery_literal
+    tests::phase_owner_releases_indexed_cycle
+    tests::poisoning_does_not_repair
+    tests::runtime_protocol_checks_terminal_states
+    tests::strong_cycle_retains_until_explicit_break
+    tests::transfer_edges_literal
+    tests::typed_protocol_valid_clients
+    tests::weak_back_edge_releases_payloads
+
+test result: FAILED. 0 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+C:\Users\Wilson\dev\repos\AILang\experiments\process-018\ownership-boundaries.rs 4c6f71d751830a138fad876dc64623c444e95640f0ba058f7f573f5d5af2e432
+C:\Users\Wilson\dev\repos\AILang\experiments\process-018\memory-concurrency-review.md 5d636d1f3cd68833feef9cb59c21bec9472f35e29bb8ecb88245131d82b4d8bf
+
+
+=== Implemented native witnesses COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','experiments/process-018/ownership-boundaries.rs','-o','target/process-018/cache/boundary-green.exe') 60
+if($script:probeExit -ne 0){throw 'Compile failure'}
+Run-Bounded 'target/process-018/cache/boundary-green.exe' @('--test-threads=1','--nocapture') 20
+if($script:probeExit -ne 0){throw 'Green failed'}
+Get-FileHash experiments/process-018/ownership-boundaries.rs | ForEach-Object {"$($_.Path) $($_.Hash.ToLowerInvariant())"}
+
+
+=== Implemented native witnesses OUTPUT; outer exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-green.exe
+EXIT 0
+
+COMMAND target/process-018/cache/boundary-green.exe --test-threads=1 --nocapture
+EXIT 0
+
+running 13 tests
+test tests::abandonment_literal ... OBS abandon (0, 1)
+ok
+test tests::cancellation_before_commit ... OBS cooperative (0, 1)
+ok
+test tests::cancellation_request_is_not_completion ... OBS uncooperative (1, 1)
+ok
+test tests::circular_wait_ingredients ... OBS opposite-locks [true, true]
+ok
+test tests::commit_survives_lost_acknowledgement ... OBS lost-ack (1, 1, true)
+ok
+test tests::delivery_literal ... OBS delivery [(1, 0), (1, 1), (0, 0), (0, 1)] drops=4
+ok
+test tests::phase_owner_releases_indexed_cycle ... OBS phase-graph ([2, 1], 2)
+ok
+test tests::poisoning_does_not_repair ... OBS partial-panic ((1, 0), true)
+ok
+test tests::runtime_protocol_checks_terminal_states ... OBS runtime-protocol effects=1 drops=2 invalid-transitions=4
+ok
+test tests::strong_cycle_retains_until_explicit_break ... OBS strong-cycle (0, true, 2)
+ok
+test tests::transfer_edges_literal ... OBS transfer [0, 1, 2, 2, 3]
+ok
+test tests::typed_protocol_valid_clients ... OBS typed-protocol effects=1 drops=2
+ok
+test tests::weak_back_edge_releases_payloads ... OBS weak-graph ([2, 1], 2, false)
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+thread '<unnamed>' (11412) panicked at experiments/process-018/ownership-boundaries.rs:131:9:
+registered partial-update panic
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+C:\Users\Wilson\dev\repos\AILang\experiments\process-018\ownership-boundaries.rs 3c787ecc21c76fa3e632e8a2a16d3b9dfac6476e38ceb16665ce33be9c26daaf
+
+
+=== Behavioral faults and invalid clients COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+foreach($fault in 'duplicate_delivery','omit_cleanup'){
+ Run-Bounded (Get-Command rustc).Source @('--edition=2024','--test','--cfg',$fault,'experiments/process-018/ownership-boundaries.rs','-o',"target/process-018/cache/boundary-$fault.exe") 60
+ if($script:probeExit -ne 0){throw 'Fault compile failure is not behavioral evidence'}
+ Run-Bounded "target/process-018/cache/boundary-$fault.exe" @('--test-threads=1','--nocapture') 20
+ if($script:probeExit -ne 101){throw "Fault survived: $fault"}
+}
+Run-Bounded (Get-Command rustc).Source @('--edition=2024','experiments/process-018/ownership-boundaries.rs','-o','target/process-018/cache/boundary-valid.exe') 60
+if($script:probeExit -ne 0){throw 'Valid client rejected'}
+Run-Bounded 'target/process-018/cache/boundary-valid.exe' @() 20
+if($script:probeExit -ne 0){throw 'Valid client failed'}
+foreach($item in @(@('bad_reuse','E0382'),@('bad_cancel','E0599'),@('bad_send','E0277'),@('bad_escape','E0515'))){
+ $output=Run-Bounded (Get-Command rustc).Source @('--edition=2024','--cfg',$item[0],'experiments/process-018/ownership-boundaries.rs','-o',"target/process-018/cache/boundary-$($item[0]).exe") 60
+ $output
+ if($script:probeExit -eq 0 -or ($output -join "\n") -notmatch ([regex]::Escape('error['+$item[1]+']'))){throw "Wrong compile control: $($item[0])"}
+ "CONTROL $($item[0]) rejected with $($item[1])"
+}
+
+
+=== Behavioral faults and invalid clients OUTPUT; outer exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test --cfg duplicate_delivery experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-duplicate_delivery.exe
+EXIT 0
+
+COMMAND target/process-018/cache/boundary-duplicate_delivery.exe --test-threads=1 --nocapture
+EXIT 101
+
+running 13 tests
+test tests::abandonment_literal ... OBS abandon (0, 1)
+ok
+test tests::cancellation_before_commit ... OBS cooperative (0, 1)
+ok
+test tests::cancellation_request_is_not_completion ... OBS uncooperative (1, 1)
+ok
+test tests::circular_wait_ingredients ... OBS opposite-locks [true, true]
+ok
+test tests::commit_survives_lost_acknowledgement ... OBS lost-ack (1, 1, true)
+ok
+test tests::delivery_literal ... OBS delivery [(0, 0), (0, 0), (0, 1), (1, 0), (1, 1)] drops=4
+FAILED
+test tests::phase_owner_releases_indexed_cycle ... OBS phase-graph ([2, 1], 2)
+ok
+test tests::poisoning_does_not_repair ... OBS partial-panic ((1, 0), true)
+ok
+test tests::runtime_protocol_checks_terminal_states ... OBS runtime-protocol effects=1 drops=2 invalid-transitions=4
+ok
+test tests::strong_cycle_retains_until_explicit_break ... OBS strong-cycle (0, true, 2)
+ok
+test tests::transfer_edges_literal ... OBS transfer [0, 1, 2, 2, 3]
+ok
+test tests::typed_protocol_valid_clients ... OBS typed-protocol effects=1 drops=2
+ok
+test tests::weak_back_edge_releases_payloads ... OBS weak-graph ([2, 1], 2, false)
+ok
+
+failures:
+
+failures:
+    tests::delivery_literal
+
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+thread 'tests::delivery_literal' (17612) panicked at experiments/process-018/ownership-boundaries.rs:236:9:
+assertion `left == right` failed
+  left: [(0, 0), (0, 0), (0, 1), (1, 0), (1, 1)]
+ right: [(0, 0), (0, 1), (1, 0), (1, 1)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (36204) panicked at experiments/process-018/ownership-boundaries.rs:131:9:
+registered partial-update panic
+
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --test --cfg omit_cleanup experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-omit_cleanup.exe
+EXIT 0
+
+COMMAND target/process-018/cache/boundary-omit_cleanup.exe --test-threads=1 --nocapture
+EXIT 101
+
+running 13 tests
+test tests::abandonment_literal ... OBS abandon (0, 1)
+ok
+test tests::cancellation_before_commit ... OBS cooperative (0, 0)
+FAILED
+test tests::cancellation_request_is_not_completion ... OBS uncooperative (1, 0)
+FAILED
+test tests::circular_wait_ingredients ... OBS opposite-locks [true, true]
+ok
+test tests::commit_survives_lost_acknowledgement ... OBS lost-ack (1, 1, true)
+ok
+test tests::delivery_literal ... OBS delivery [(0, 0), (0, 1), (1, 0), (1, 1)] drops=4
+ok
+test tests::phase_owner_releases_indexed_cycle ... OBS phase-graph ([2, 1], 2)
+ok
+test tests::poisoning_does_not_repair ... OBS partial-panic ((1, 0), true)
+ok
+test tests::runtime_protocol_checks_terminal_states ... OBS runtime-protocol effects=1 drops=2 invalid-transitions=4
+ok
+test tests::strong_cycle_retains_until_explicit_break ... OBS strong-cycle (0, true, 2)
+ok
+test tests::transfer_edges_literal ... OBS transfer [0, 1, 2, 2, 3]
+ok
+test tests::typed_protocol_valid_clients ... OBS typed-protocol effects=1 drops=2
+ok
+test tests::weak_back_edge_releases_payloads ... OBS weak-graph ([2, 1], 2, false)
+ok
+
+failures:
+
+failures:
+    tests::cancellation_before_commit
+    tests::cancellation_request_is_not_completion
+
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+thread 'tests::cancellation_before_commit' (46396) panicked at experiments/process-018/ownership-boundaries.rs:252:9:
+assertion `left == right` failed
+  left: (0, 0)
+ right: (0, 1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tests::cancellation_request_is_not_completion' (14748) panicked at experiments/process-018/ownership-boundaries.rs:256:9:
+assertion `left == right` failed
+  left: (1, 0)
+ right: (1, 1)
+
+thread '<unnamed>' (42556) panicked at experiments/process-018/ownership-boundaries.rs:131:9:
+registered partial-update panic
+
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-valid.exe
+EXIT 0
+
+COMMAND target/process-018/cache/boundary-valid.exe 
+EXIT 0
+
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --cfg bad_reuse experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-bad_reuse.exe
+EXIT 1
+error[E0382]: use of moved value: `p`
+   --> experiments/process-018/ownership-boundaries.rs:208:34
+    |
+205 |     let p=Pending(Resource::new(1,&drops));
+    |         - move occurs because `p` has type `Pending`, which does not implement the `Copy` trait
+206 |     let done=p.commit(&effects);
+    |                ---------------- `p` moved due to this method call
+207 |     assert_eq!(done.id(),1);
+208 |     #[cfg(bad_reuse)] let _again=p.commit(&effects);
+    |                                  ^ value used here after move
+    |
+note: `Pending::commit` takes ownership of the receiver `self`, which moves `p`
+   --> experiments/process-018/ownership-boundaries.rs:194:15
+    |
+194 |     fn commit(self, effects: &AtomicUsize) -> Committed {
+    |               ^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+
+CONTROL bad_reuse rejected with E0382
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --cfg bad_cancel experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-bad_cancel.exe
+EXIT 1
+error[E0599]: no method named `cancel` found for struct `Committed` in the current scope
+   --> experiments/process-018/ownership-boundaries.rs:209:29
+    |
+192 | struct Committed(Resource);
+    | ---------------- method `cancel` not found for this struct
+...
+209 |     #[cfg(bad_cancel)] done.cancel();
+    |                             ^^^^^^ method not found in `Committed`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+
+CONTROL bad_cancel rejected with E0599
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --cfg bad_send experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-bad_send.exe
+EXIT 1
+error[E0277]: `Rc<u8>` cannot be sent between threads safely
+   --> experiments/process-018/ownership-boundaries.rs:218:23
+    |
+218 |         thread::spawn(move || { std::hint::black_box(wrapped); }).join().unwrap();
+    |         ------------- -------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         |             |
+    |         |             `Rc<u8>` cannot be sent between threads safely
+    |         |             within this `{closure@experiments/process-018/ownership-boundaries.rs:218:23: 218:30}`
+    |         required by a bound introduced by this call
+    |
+    = help: within `{closure@experiments/process-018/ownership-boundaries.rs:218:23: 218:30}`, the trait `Send` is not implemented for `Rc<u8>`
+note: required because it appears within the type `Wrapper<Rc<u8>>`
+   --> experiments/process-018/ownership-boundaries.rs:216:16
+    |
+216 |         struct Wrapper<T>(T);
+    |                ^^^^^^^
+note: required because it's used within this closure
+   --> experiments/process-018/ownership-boundaries.rs:218:23
+    |
+218 |         thread::spawn(move || { std::hint::black_box(wrapped); }).join().unwrap();
+    |                       ^^^^^^^
+note: required by a bound in `spawn`
+   --> /rustc/ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96/library\std\src\thread\functions.rs:125:0
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+
+CONTROL bad_send rejected with E0277
+COMMAND C:\Users\Wilson\.cargo\bin\rustc.exe --edition=2024 --cfg bad_escape experiments/process-018/ownership-boundaries.rs -o target/process-018/cache/boundary-bad_escape.exe
+EXIT 1
+error[E0515]: cannot return value referencing local variable `values`
+   --> experiments/process-018/ownership-boundaries.rs:223:13
+    |
+223 |             &values[0]
+    |             ^------^^^
+    |             ||
+    |             |`values` is borrowed here
+    |             returns a value referencing data owned by the current function
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0515`.
+
+CONTROL bad_escape rejected with E0515
+
+
+=== Inspected existing ANVL replays COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$cases=@(
+ @('anvl-type','affine_flow','affine_named_owning_positions_require_take_and_reject_reuse'),
+ @('anvl-type','affine_flow','copy_derivation_is_structural_and_alias_transparent'),
+ @('anvl-type','access_checking','shared_accesses_overlap_but_every_copy_read_conflicts_with_inout'),
+ @('anvl-type','access_checking','normalized_places_distinguish_fields_and_known_fixed_indices'),
+ @('anvl-type','access_checking','affine_values_cannot_leave_read_or_inout_accesses'),
+ @('anvl-type','type_checking','source_storage_cycles_follow_actual_fields_after_alias_expansion'),
+ @('anvl-elaborate','inout','indexed_updates_commit_only_after_rhs_and_bounds_success'),
+ @('anvl-elaborate','inout','panic_copies_back_all_completed_nested_mutations_with_original_panic_site')
+)
+foreach($case in $cases){
+ Run-Bounded (Get-Command cargo).Source @('test','--locked','--offline','-p',$case[0],'--test',$case[1],$case[2],'--','--exact','--test-threads=1') 60
+ if($script:probeExit -ne 0){throw "ANVL replay failed: $($case[2])"}
+}
+
+
+=== Inspected existing ANVL replays OUTPUT; outer exit=0 ===
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test affine_flow affine_named_owning_positions_require_take_and_reject_reuse -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test affine_named_owning_positions_require_take_and_reject_reuse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.03s
+
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running tests\affine_flow.rs (target\debug\deps\affine_flow-7a21d200a9ccc12a.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test affine_flow copy_derivation_is_structural_and_alias_transparent -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test copy_derivation_is_structural_and_alias_transparent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\affine_flow.rs (target\debug\deps\affine_flow-7a21d200a9ccc12a.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test access_checking shared_accesses_overlap_but_every_copy_read_conflicts_with_inout -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test shared_accesses_overlap_but_every_copy_read_conflicts_with_inout ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running tests\access_checking.rs (target\debug\deps\access_checking-6816853ece883d35.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test access_checking normalized_places_distinguish_fields_and_known_fixed_indices -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test normalized_places_distinguish_fields_and_known_fixed_indices ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests\access_checking.rs (target\debug\deps\access_checking-6816853ece883d35.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test access_checking affine_values_cannot_leave_read_or_inout_accesses -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test affine_values_cannot_leave_read_or_inout_accesses ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\access_checking.rs (target\debug\deps\access_checking-6816853ece883d35.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-type --test type_checking source_storage_cycles_follow_actual_fields_after_alias_expansion -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test source_storage_cycles_follow_actual_fields_after_alias_expansion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-elaborate --test inout indexed_updates_commit_only_after_rhs_and_bounds_success -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.05s
+
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+COMMAND C:\Users\Wilson\.cargo\bin\cargo.exe test --locked --offline -p anvl-elaborate --test inout panic_copies_back_all_completed_nested_mutations_with_original_panic_site -- --exact --test-threads=1
+EXIT 0
+
+running 1 test
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.04s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+
+
+Scope and qualification:
+13/13 stubs failed; 13/13 implemented checks passed. Duplicate-delivery fault:
+12 passed/1 intended failure. Omitted-cleanup fault:11 passed/2 intended failures.
+One valid typed client ran; four invalid clients rejected with expected diagnostic
+codes E0382,E0599,E0277,E0515. No unintended compiler or execution failure, repair,
+deadline, retry or dropped output. The registered worker panic is an expected
+observation inside a passing poison/invariant test, not an unexplained failure.
+Two forget-fault cases each retain one synthetic payload counter owner until
+test-process exit; no file, socket or OS resource is intentionally leaked.
+Actual tests use at most main plus two worker threads and four delivered payloads.
+Barrier/handshake order is controlled; native scheduling is not fully explored.
+Cancellation witnesses use one atomic effect counter and one owned payload.
+They do not implement cancellation of an arbitrary async task, rollback, durable
+receipts, a GC, a Region API, hard deadlines or production memory/performance.
+Strong cycle:0 drops before edge repair, both weak observations live,2 after.
+Weak-back and indexed-owner cases each read [2,1], then release2 payloads. They
+have different ownership/retention contracts, not general interchangeable graphs.
+Six ANVL checker tests and two source/reference/SSA tests passed. The checker
+Box-indirection acceptance is not executable source heap allocation evidence.
+Source inout tests use W32/W64, literal outputs/panic, completion/resource checks,
+and reference/SSA agreement. No source concurrency, native or Wasm replay here.
+Read-only source lookup initially guessed nonexistent ownership.rs; corrected to
+affine_flow.rs/access_checking.rs. This was not a compiler/test failure.
+Pinned Tokio Permit and typed-arena source pages were inaccessible; no source
+implementation claim made for them. Documented arena API is not execution.
+
+Bound existing inputs:
+crates/anvl-type/tests/affine_flow.rs c230a7436572acd1554a06a16cb6300e37729b121df5b26a2a48a6e39f47daed
+crates/anvl-type/tests/access_checking.rs 99545da728d1f1a00f9fb5c8c1165f24dcff268e83cecf0976136c0f0c8c483a
+crates/anvl-type/tests/type_checking.rs 61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4
+crates/anvl-elaborate/tests/inout.rs f8f5c5439ea46a4756792b10abc1af9eeb91d613f4bf43d5caecaade4f3f7afa
+crates/anvl-elaborate/src/lib.rs 53b4a808c184a57be9600b6ba964b810be6dfdac28af7545863f90d7b8dd2b24
+crates/anvl-elaborate/tests/nominal_identity.rs 1912da0fedb594dc9c4ba160493b7cf94f50ec900db1d76dd661145f51662515
+261-path compiler/spec root f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e remains unchanged.

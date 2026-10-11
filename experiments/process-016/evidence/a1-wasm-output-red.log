@@ -1,0 +1,23 @@
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.38s
+     Running tests\cli_admission.rs (target\debug\deps\cli_admission-c9c6378a8705f12f.exe)
+
+running 1 test
+test source_commands_require_admission_before_output_or_execution ... FAILED
+
+failures:
+
+---- source_commands_require_admission_before_output_or_execution stdout ----
+
+thread 'source_commands_require_admission_before_output_or_execution' (7320) panicked at crates\anvl-wasm\tests\cli_admission.rs:67:5:
+anvl-wasm: source admission failed: Link(Admission(Limit(Nodes)))
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_commands_require_admission_before_output_or_execution
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+error: test failed, to rerun pass `-p anvl-wasm --test cli_admission`

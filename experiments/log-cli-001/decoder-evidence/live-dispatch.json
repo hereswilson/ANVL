@@ -1,0 +1,63 @@
+{
+  "status": "scoped_raw_runtime_boundary_validated_trusted_source_next",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-004 admitted live dispatch before LOG-005 file/stdin qualification",
+  "authority": "Decisions0046-0049; private Rust bootstrap implementation, unchanged defaults/accounting/grants/dependencies. No OS effects in this batch.",
+  "baseline": "controller-archive/live-dispatch-1 contains exact pre-edit runtime/admission/semantic/source snapshots and the original preregistration.snapshot. Prior allocation work is reused, not rerun.",
+  "implementation": {
+    "summary": "One opt-in reference Interpreter::run_with_host callback seam; unchanged replay path. LiveObservation exposes outcome, numeric metrics and fixed-size summary, not conversion to an empty-history replay observation. All existing host/allocation/drop/temporary-drop retention sites use counters/digest in live mode. No trusted-source API or OS transport is exposed by this slice.",
+    "hashing": "Reuse existing sha2 via a narrow BootstrapSha256 helper in anvl-semantic. Private event encoding is one byte tag plus SHA256 of streamed Rust Debug payload; fixed framing, no formatted String. Not a semantic domain, stable wire format, authentication or cross-build canonical digest. Large/deep raw response formatting is omitted explicitly, with omission count/category; callback acceptance is retained before cumulative value accounting.",
+    "source_sha256": {
+      "crates/anvl-runtime/src/lib.rs": "51f7cc066777a2fe5397405d4f803b3cd90e71837be4453272aacbf9b0e7d55f",
+      "crates/anvl-runtime/src/live.rs": "78bae468eb2a1082ddcddac56b1e3fd4786decad4f18c09827340139fe694d3a",
+      "crates/anvl-runtime/tests/live_dispatch.rs": "2aa7f02faac62aee36910e4cf6581c707876d1fda9c7fa808ed412507a9e7837",
+      "crates/anvl-semantic/src/lib.rs": "885a3efc0aced033f7621c2bb4f4b95ad9245da45b9af1f3243eb84117119ea3"
+    }
+  },
+  "validation": {
+    "regular_unique_tests_per_host": 69,
+    "suite_counts": {"runtime_lib": 12, "live_dispatch": 6, "reference_interpreter": 5, "limits_and_metamorphics": 9, "core0_machine": 16, "log_stream_execution": 18, "log_stream_source_boundary": 3},
+    "red": "Windows compiled compatibility stub: all four initial tests fail real callback/limit assertions, exit101. No Ubuntu baseline red is claimed.",
+    "green": "All seven affected suites pass on Windows/Ubuntu. New tests exercise both logical pointer widths except the internal SHA/overflow unit checks. One preexisting metadata microexperiment stays ignored. Repeat runs are not additional unique tests.",
+    "oracles": "Literal callback counts/order/ordinals/outcome/limits, preserved nonempty-transcript rejection, deterministic/order-sensitive/rejection-sensitive digest, SHA256 abc and independently computed .NET framing vector. 1 and4096 callbacks/scope drops leave all four private history arrays empty. Box allocation plus panic counts1 allocation and2 temporary drops and agrees with unchanged replay. Seeded u64 MAX stops before callback.",
+    "review_added": "Final six-test harness expands the value-budget test to both zero per-response capacity (one response, one omission) and cumulative capacity1 (two Bool responses, zero omissions, then ValueElements). Final harness/source archives and restored runs include this; no extra fail-first claim.",
+    "faults": [
+      "Isolated scratch copy skips only live trace ceiling: both hosts exit101 with3 callbacks versus expected0.",
+      "Isolated scratch copy also retains live scope drops while preserving counters: both hosts exit101 at the literal empty-drop-history assertion."
+    ],
+    "restoration": "Production runtime byte-identical to candidate1 throughout executed faults. Scratch restored byte-identically; six live and12 runtime unit tests pass again on both hosts, with final cumulative-budget case. Restored scratch contents equal their production counterparts.",
+    "strict_checks": "cargo fmt --all -- --check passes; cargo clippy -p anvl-runtime -p anvl-semantic --lib --test live_dispatch --release --offline --locked -- -D warnings passes on Windows/Ubuntu.",
+    "setup_and_safety": "One added unit test initially needed an explicit borrowed HostRequest callback type; compile failure, not behavioral red. An attempted in-place fault command was rejected because it did not guarantee restoration in that operation. No faulty binary ran; original cap was immediately restored and hash-verified. Auto-review then approved isolated-copy fault testing; no bypass or production safeguard weakening during runs."
+  },
+  "receipts": {
+    "prefix": "experiments/log-cli-001/compilation-limits-evidence/live-dispatch-",
+    "count": 24,
+    "source_and_tool_entries": 359,
+    "entries_per_regular_run_including_binary_runner": 361,
+    "entries_per_isolated_run": 712,
+    "isolated_sources": 351,
+    "source_archive_files_including_preregistration": 17,
+    "distinct_source_and_binary_archive_hashes": 40,
+    "binary_archive_prefix": "target/log-application-evidence/live-dispatch-1-",
+    "reconciliation": "All24 envelopes exited without truncated streams; exit101 only original red and four intended fault runs. Decoded stdout matches logs; every source/tool binding matches current input or an exact archived variant; every executed binary is archived and runner hashes match. Scratch source bindings are additional, not substitutions for production inputs.",
+    "reproduce": "Build cargo test -p anvl-runtime --lib --test live_dispatch --test reference_interpreter --test limits_and_metamorphics --test core0_machine --release --offline --locked --no-run; separately build anvl-elaborate log_stream_execution and log_stream_source_boundary. Run each printed binary through existing compilation-limits-evidence/run.ps1 with -Platform windows|ubuntu -Binary exact_path -Label unique_label. Faults compile only target/live-dispatch-fault-1/Cargo.toml with --target-dir target/live-dispatch-fault-build, and pass all scratch files as AdditionalInputs. Archived fault snapshots are not production code."
+  },
+  "review": {
+    "agent": "/root/live_boundary_review",
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "scope": "Retained read-only assignment, no edits/builds/research; initial boundary review and focused implementation/test followups. Root integrates and executes serial checks.",
+    "result": "No concrete replay/count/limit/framing defect found. Requested digest/retention/overflow/transcript and cumulative-accounting tests are implemented. Not owner approval, external-person review or formal proof. Per-worker usage unavailable."
+  },
+  "limits": "Raw callback results are still trusted by this lower-level API. validate_input_value scans the whole raw response and checked_shape can allocate pending entries proportional to wide values; omission bounds formatting, not response preprocessing. Trusted per-operation admission and actual OS containment remain required. No current file/stdin CLI, physical memory/throughput/profile, full controller rerun, A1/P03/build-empty or full-repository qualification claim.",
+  "requirement": "Reuse the reference interpreter with a callback boundary, preserving replay while retaining only fixed-size audit counters/digest for live observations, including drops and allocation events.",
+  "sequence": [
+    "Compile a compatibility stub and independent callback/count/budget tests; record a behavioral failure, not a missing-API compile failure.",
+    "Implement bounded runtime observation and dispatch, keeping replay unchanged. Check explicit host/trace ceilings before callbacks, retain accepted effects if later value accounting stops execution, and stop on callback rejection.",
+    "Qualify focused tests on Windows/Ubuntu with deliberate fault and restored controls; archive executed variants and binaries.",
+    "Then add trusted-source per-operation grant/request/response and output validation, preserving bounded history on post-dispatch failure. This remains open until separately tested."
+  ],
+  "oracles": "Literal request order/ordinal, callback counts, returned values and limits; existing replay suites unchanged; deterministic and order-sensitive digest; internal fixed-history-storage assertions. SHA-256 uses the existing semantic dependency, not a new algorithm/domain or Cargo edge.",
+  "stop_reopen": "Stop for an unapproved semantic/accounting/authority change. Reopen this slice on an affected source change or discriminating failure; do not repeat unchanged campaigns. Raw in-memory dispatch is not trusted source admission or OS containment.",
+  "open": ["trusted source dispatch validation", "bounded output-validation failure envelope", "selected handles and containment", "full workloads and physical resource qualification", "stable-profile approval", "A1/P03/build-empty/full LOG-005 gates"]
+}

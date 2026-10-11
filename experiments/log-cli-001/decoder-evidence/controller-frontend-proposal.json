@@ -1,0 +1,91 @@
+{
+  "status": "owner_approved_frontend_validated_application_qualification_pending",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-003/LOG-004 complete ANVL-source read/process/report loop; LOG-005 remains the finish line.",
+  "decision": "Expose explicit finite source-byte, resolver-input-byte and declaration limits in CompilationLimits, forwarding through the existing shared source pipeline without altering defaults or accounting.",
+  "reason": "Current assembled controller is 68366 UTF-8 bytes and has 61 application declarations plus four trusted enums and three injected host functions (68 total). Earlier frozen stub reached the fixed64 declaration rejection; complete source also exceeds fixed65536 source bytes. Existing authority approved semantic/elaboration/SSA/TypeLimits configuration, explicitly leaving other frontend controls separate.",
+  "current_candidate_files": [
+    "examples/log-analysis/application.anvl",
+    "crates/anvl-elaborate/tests/log_application.rs",
+    "crates/anvl-elaborate/src/pipeline.rs",
+    "crates/anvl-elaborate/tests/compilation_limits.rs"
+  ],
+  "defaults": {
+    "max_source_bytes": 65536,
+    "max_resolution_input_bytes": 65536,
+    "max_declarations": 64
+  },
+  "candidate_behavior": [
+    "Per-source byte check before SourceText allocation; same bound forwarded to lexer and tree text storage.",
+    "Separate aggregate resolver input bound continues to include source, both module/package identities, trusted type source and authenticated catalog.",
+    "Declaration bound continues to include three injected host functions as well as source declarations.",
+    "No changes to parser element/depth/operation bounds, resolver module/import grants, type/semantic/runtime accounting, source semantics, diagnostics or dependencies.",
+    "All old entrypoints use identical numerical defaults. Narrow explicit bounds reject; there is no automatic growth or unbounded mode."
+  ],
+  "diagnostic_only": {
+    "max_source_bytes": 131072,
+    "max_resolution_input_bytes": 131072,
+    "max_declarations": 128,
+    "semantic_definitions": 128,
+    "reference_value_elements": 256000000,
+    "ssa_value_elements": 32000000,
+    "logical_value_bytes": 1073741824,
+    "meaning": "Finite probe allowances. Runtime numbers reuse existing composition diagnostics and differ in cumulative/reference versus live/SSA units; not a proposed stable profile or a physical-memory guarantee."
+  },
+  "alternatives": [
+    {
+      "option": "Explicit controls with unchanged defaults",
+      "recommendation": true,
+      "benefit": "Complete source can be measured through the same checked pipeline; exact/narrow-boundary tests preserve fail-closed behavior.",
+      "cost": "More configuration to validate and qualify; it does not solve runtime amplification or choose production numbers."
+    },
+    {
+      "option": "Keep fixed controls",
+      "benefit": "No compiler API extension.",
+      "cost": "Current full source cannot compile through this pipeline. Splitting execution/multi-module elaboration would be a distinct, larger design; shortening comments or dropping functions does not establish sustainable full-application capacity."
+    },
+    {
+      "option": "Raise all defaults",
+      "benefit": "No per-run override needed.",
+      "cost": "Changes shared resource policy before whole-workload measurements; not recommended or authorized."
+    }
+  ],
+  "reused_evidence": [
+    "experiments/log-cli-001/compilation-limits-evidence/plan.md: approved preceding configuration work and its Rust/Clang primary-source research; reused, no new literature search.",
+    "experiments/log-cli-001/compilation-limits-evidence/application-controller-behavior-red-windows.envelope.json: fixed declaration failure.",
+    "experiments/log-cli-001/compilation-limits-evidence/application-frontend-red-windows.envelope.json: fields ignored by forwarding stub; exact explicit capacity fails.",
+    "experiments/log-cli-001/compilation-limits-evidence/application-frontend-green3-windows.envelope.json: ordinary source exact/one-below byte, resolver-input and declaration boundaries pass on both pointer widths."
+  ],
+  "research_followup": {
+    "date_utc": "2026-10-04",
+    "sources": [
+      "https://doc.rust-lang.org/reference/attributes/limits.html",
+      "https://clang.llvm.org/docs/UsersManual.html#controlling-implementation-limits",
+      "https://gcc.gnu.org/onlinedocs/cpp/Implementation-limits.html",
+      "https://llvm.org/docs/Security.html#what-is-considered-a-security-issue"
+    ],
+    "finding": "Rust and Clang support explicit compiler-work controls, not these ANVL numbers. GCC CPP intentionally avoids many arbitrary size limits; small bootstrap defaults are not permanent language restrictions. LLVM warns that compiler inputs are not a hardened trust boundary; logical counters do not replace physical containment.",
+    "decision": "Reuse the existing three controls with unchanged defaults, qualify their forwarding/accounting, and measure complete workloads before proposing stable numbers. No new limit framework or dependency is needed.",
+    "stop": "This resolves mechanism choice. Reopen only for failed accounting/boundary checks, unacceptable measured cost, or a new threat model; do not repeat broad compiler research."
+  },
+  "acceptance_before_promotion": [
+    "Owner approves this configuration scope only, not stable numeric profiles.",
+    "Add trusted-profile exact/one-below accounting tests including catalog/type/identity bytes and host declarations; preserve invalid-source and old default rejections.",
+    "Rerun affected compiler/replay/controller tests on Windows and Ubuntu with archived red/green/negative controls and unchanged literal oracles.",
+    "Address independent controller review gaps: split/truncated UTF-8, other error categories and competing first-error cases.",
+    "Qualify real host dispatch/containment and whole-workload physical memory/work/deadlines separately before LOG-005 completion."
+  ],
+  "stop": "Configuration scope is approved; qualification remains pending. Do not promote experimental numeric allowances to a stable application profile without measurements and a separate owner decision.",
+  "reopen": "Reconsider the design if explicit limit forwarding changes default failure phases, trusts uncharged inputs, cannot remain physically bounded, or forces a new semantic/authority contract.",
+  "approval": {
+    "status": "approved",
+    "owner_response": "Okay let's do all that",
+    "date_utc": "2026-10-04",
+    "scope": "Three explicit compiler-limit fields and forwarding, with current defaults/accounting unchanged; focused TDD/cross-host qualification. No stable profile, grant, ABI, release, commit or push approval."
+  },
+  "qualification": {
+    "frontend_controls": "Exact/one-below, unchanged-default and invalid-source tests pass on Windows/Ubuntu; all three selected forwarding faults are caught on both hosts with unchanged expectations.",
+    "application": "Expanded bounded replay passes, but live CLI/containment and stable numeric profiles remain unqualified. Requested-heap measurements expose substantial allocation cost; no permanent defaults chosen.",
+    "evidence": "experiments/log-cli-001/decoder-evidence/controller-successor.json"
+  }
+}

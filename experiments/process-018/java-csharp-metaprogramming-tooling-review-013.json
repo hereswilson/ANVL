@@ -1,0 +1,580 @@
+{
+  "id": "java-csharp-metaprogramming-tooling-review-013",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "013",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 20:34:21 UTC",
+  "ended_at_utc": "2026-10-03 20:48:27 UTC",
+  "elapsed_seconds": 846,
+  "time_basis": "Observed inclusive author interval: research, drafting, context handling, scoped apply_patch and read-only admission. Not a source-search speed benchmark. Receipt assembly and handoff are separated below.",
+  "phases": {
+    "research_and_drafting": {
+      "started_at_utc": "2026-10-03 20:34:21 UTC",
+      "ended_at_utc": "2026-10-03 20:47:22 UTC",
+      "elapsed_seconds": 781
+    },
+    "owner_edits_and_admission": {
+      "started_at_utc": "2026-10-03 20:47:22 UTC",
+      "ended_at_utc": "2026-10-03 20:48:27 UTC",
+      "elapsed_seconds": 65
+    }
+  },
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F28",
+      "F29",
+      "F31",
+      "F32"
+    ],
+    "exact_question_ids": [
+      "F28.const_evaluation",
+      "F28.text_macros",
+      "F28.hygienic_macros",
+      "F28.procedural_macros",
+      "F28.derivation",
+      "F28.staging",
+      "F28.compile_time_limits",
+      "F28.build_authority",
+      "F28.conditional_compilation",
+      "F29.runtime_reflection",
+      "F29.annotations",
+      "F29.dynamic_eval",
+      "F29.dynamic_members",
+      "F29.serialization_metadata",
+      "F29.stack_inspection",
+      "F29.typed_holes",
+      "F31.package_manager",
+      "F31.lockfile",
+      "F31.workspace",
+      "F31.reproducible_build",
+      "F31.artifact_integrity",
+      "F31.offline_build",
+      "F31.vulnerability_audit",
+      "F31.build_sandbox",
+      "F32.formatter",
+      "F32.linter",
+      "F32.test_runner",
+      "F32.property_testing",
+      "F32.fuzzing",
+      "F32.debugger",
+      "F32.profiler",
+      "F32.language_server",
+      "F32.structured_diagnostics",
+      "F32.incremental_compilation",
+      "F32.repl"
+    ],
+    "questions_per_language": 35,
+    "cells": 70,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-metaprogramming-tooling-review-013.json"
+    ],
+    "limits": "Documentary research only. No install, build/runtime/probe/test/benchmark, full generator/cascade, shared-file changes, semantic authority changes, commits or push. Only the authorized read-only matrix --summary ran."
+  },
+  "counts": {
+    "freshly_researched_pairs": 70,
+    "new_classifications": 59,
+    "new_explicit_classifications": 58,
+    "new_explicit_unknowns": 3,
+    "investigated_unknown_pairs": 3,
+    "inherited_classifications": 8,
+    "inherited_unknown_resolutions": 1,
+    "inherited_support_label_corrections": 2,
+    "partition": "70 = 59 new classifications (58 new explicit + one prior unknown resolved) + 3 investigated unknowns + 8 inherited classes. Resolution is informational, not an extra pair.",
+    "by_language": {
+      "java": {
+        "pairs": 35,
+        "inherited_ids": [
+          "F29.runtime_reflection",
+          "F29.annotations",
+          "F31.package_manager"
+        ],
+        "new_explicit_classification_ids": [
+          "F28.const_evaluation",
+          "F28.text_macros",
+          "F28.procedural_macros",
+          "F28.derivation",
+          "F28.staging",
+          "F28.compile_time_limits",
+          "F28.build_authority",
+          "F28.conditional_compilation",
+          "F29.dynamic_eval",
+          "F29.dynamic_members",
+          "F29.serialization_metadata",
+          "F29.stack_inspection",
+          "F29.typed_holes",
+          "F31.lockfile",
+          "F31.workspace",
+          "F31.reproducible_build",
+          "F31.artifact_integrity",
+          "F31.offline_build",
+          "F31.vulnerability_audit",
+          "F31.build_sandbox",
+          "F32.formatter",
+          "F32.linter",
+          "F32.test_runner",
+          "F32.property_testing",
+          "F32.fuzzing",
+          "F32.debugger",
+          "F32.profiler",
+          "F32.language_server",
+          "F32.structured_diagnostics",
+          "F32.incremental_compilation",
+          "F32.repl"
+        ],
+        "investigated_unknown_ids": [
+          "F28.hygienic_macros"
+        ],
+        "inherited_unknown_resolution_ids": [],
+        "inherited_support_label_corrections": [
+          {
+            "id": "F29.annotations",
+            "from": "standard_library",
+            "to": "language"
+          }
+        ],
+        "support_counts": {
+          "language": 2,
+          "tooling": 20,
+          "unknown": 1,
+          "partial": 7,
+          "standard_library": 5
+        }
+      },
+      "csharp": {
+        "pairs": 35,
+        "inherited_ids": [
+          "F29.runtime_reflection",
+          "F29.dynamic_eval",
+          "F31.package_manager",
+          "F32.formatter",
+          "F32.test_runner"
+        ],
+        "new_explicit_classification_ids": [
+          "F28.const_evaluation",
+          "F28.text_macros",
+          "F28.procedural_macros",
+          "F28.derivation",
+          "F28.staging",
+          "F28.compile_time_limits",
+          "F28.build_authority",
+          "F28.conditional_compilation",
+          "F29.annotations",
+          "F29.dynamic_members",
+          "F29.serialization_metadata",
+          "F29.stack_inspection",
+          "F31.lockfile",
+          "F31.workspace",
+          "F31.reproducible_build",
+          "F31.offline_build",
+          "F31.vulnerability_audit",
+          "F31.build_sandbox",
+          "F32.linter",
+          "F32.property_testing",
+          "F32.fuzzing",
+          "F32.debugger",
+          "F32.profiler",
+          "F32.language_server",
+          "F32.structured_diagnostics",
+          "F32.incremental_compilation",
+          "F32.repl"
+        ],
+        "investigated_unknown_ids": [
+          "F28.hygienic_macros",
+          "F29.typed_holes"
+        ],
+        "inherited_unknown_resolution_ids": [
+          "F31.artifact_integrity"
+        ],
+        "inherited_support_label_corrections": [
+          {
+            "id": "F29.runtime_reflection",
+            "from": "partial",
+            "to": "standard_library"
+          }
+        ],
+        "support_counts": {
+          "language": 3,
+          "tooling": 20,
+          "unknown": 2,
+          "partial": 6,
+          "standard_library": 4
+        }
+      }
+    }
+  },
+  "source_accounting": {
+    "cited_primary_urls": 70,
+    "cited_source_bindings": 71,
+    "appended_source_records": 63,
+    "reused_source_records": 8,
+    "by_language": {
+      "java": {
+        "cited_primary_urls": 35,
+        "cited_source_ids": [
+          "D5",
+          "D125",
+          "D123",
+          "D124",
+          "D126",
+          "D127",
+          "D152",
+          "D77",
+          "D129",
+          "D131",
+          "D130",
+          "D132",
+          "D62",
+          "D128",
+          "D133",
+          "D134",
+          "D103",
+          "D135",
+          "D151",
+          "S8",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D140",
+          "D141",
+          "D142",
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150"
+        ],
+        "new_source_ids": [
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D130",
+          "D131",
+          "D132",
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D140",
+          "D141",
+          "D142",
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150",
+          "D151",
+          "D152"
+        ],
+        "reused_source_ids": [
+          "D5",
+          "D77",
+          "D62",
+          "D103",
+          "S8"
+        ]
+      },
+      "csharp": {
+        "cited_primary_urls": 36,
+        "cited_source_ids": [
+          "D7",
+          "D163",
+          "D170",
+          "D164",
+          "D165",
+          "D175",
+          "D166",
+          "S5",
+          "D167",
+          "D168",
+          "D169",
+          "D171",
+          "D172",
+          "D173",
+          "D174",
+          "D176",
+          "D177",
+          "D178",
+          "D179",
+          "D180",
+          "D181",
+          "D182",
+          "D183",
+          "D184",
+          "D185",
+          "D186",
+          "D102",
+          "D187",
+          "D195",
+          "D188",
+          "D189",
+          "D190",
+          "D191",
+          "D192",
+          "D193",
+          "D194"
+        ],
+        "new_source_ids": [
+          "D163",
+          "D164",
+          "D165",
+          "D166",
+          "D167",
+          "D168",
+          "D169",
+          "D170",
+          "D171",
+          "D172",
+          "D173",
+          "D174",
+          "D175",
+          "D176",
+          "D177",
+          "D178",
+          "D179",
+          "D180",
+          "D181",
+          "D182",
+          "D183",
+          "D184",
+          "D185",
+          "D186",
+          "D187",
+          "D188",
+          "D189",
+          "D190",
+          "D191",
+          "D192",
+          "D193",
+          "D194",
+          "D195"
+        ],
+        "reused_source_ids": [
+          "D7",
+          "S5",
+          "D102"
+        ]
+      }
+    },
+    "meaning": "Unique final cited URLs across both owners; the shared Dockerfile page counts once. Relevant primary sections were inspected, not every line/implementation. Search hits and failed routes are not counted as established support.",
+    "inspected_groups": [
+      {
+        "ids": "F28",
+        "sections": "Java25 JLS15.29; Processor rounds and Filer paths; JCP7.3.0 directives and AutoValue factory; JavaCompiler string source; javac -J / java -Xmx; retired SecurityManager. C#12.26 constants, VS2022 T4 and MSBuild Exec.Timeout, Roslyn incremental attribute/AdditionalFiles recipes, Expression<TDelegate> restrictions, LeMP construction, conditional symbols. BuildKit host controls are separate."
+      },
+      {
+        "ids": "F29",
+        "sections": "Java25 Class, JLS9.6/9.7 retention, JavaCompiler/ToolProvider, Serialization Architecture1.7/1.10/1.12/1.13, StackWalker/Throwable and JShell recoverable states. .NET Type/metadata, C#23 attributes, Roslyn scripting, ExpandoObject net10, System.Text.Json generated JsonTypeInfo, StackTrace net10 and Roslyn missing-token recovery. Native AOT dynamic-code limits remain explicit."
+      },
+      {
+        "ids": "F31",
+        "sections": "Maven transitive mediation and reproducibility guide; Gradle9.8.0 locking, verification bootstrap/trust, offline cache and multi-project contracts; OWASP CPE/NVD matching. NuGet PackageReference/lock/central versions/trusted signatures/audit, SDK no-restore, deterministic csc input list and MSBuild trust. Network-off execution is a host control rather than a dependency-resolver promise."
+      },
+      {
+        "ids": "F32",
+        "sections": "google-java-format, javac Xlint, JUnit6.1.3, jqwik1.10.1, Jazzer, jdb/jcmd25, JDT LS, Diagnostic25 and Gradle Java incremental rules. SDK format/analyzers/test, FsCheck C# generation/shrinking, SharpFuzz current harness plus author2019 IL coverage design, VS debugger, current dotnet-trace profiles, C# LSP extension, Roslyn4.13 Diagnostic/SARIF, MSBuild timestamps and CSI FAQ."
+      }
+    ]
+  },
+  "versions_and_tool_routes": {
+    "java": "JLS/JavaSE/JDK25. Gradle current pages display9.8.0, JCP example7.3.0, JUnit6.1.3 and jqwik1.10.1. AutoValue/format/Jazzer/JDT LS/Maven/Dependency-Check are rolling author-document snapshots; Java runtime minimums stated where inspected, not universal compatibility claims. Babylon is a separate research branch, not released Java25 evidence.",
+    "csharp": "Rolling C# language specification; .NET10 API views; SDK10 test selection and NuGet7/net10 audit defaults; VS2022/MSBuild pages; Roslyn Diagnostic4.13.0. NuGet signature claim deliberately uses documented Windows4.9+/VS15.9 route. Roslyn/LeMP/FsCheck/SharpFuzz/extension/Interactive repositories are rolling snapshots. SharpFuzz2019 article only establishes the inspected instrumentation mechanism; no historic benchmark renewed.",
+    "dotnet_inspect": "Required skill read in full. dotnet-inspect executable unavailable; no dnx fetch/install attempted. Official language/API/provider documents used instead.",
+    "failed_and_alternative_routes": "OpenJDK Babylon article routes failed; author repository establishes the separate incubating branch only, while JavaCompiler documents actual string-source compilation. Initial JShell forward-reference page and incorrect SharpFuzz2018 blog route failed; JShell status API and the linked correct2019 author article succeeded. Old Roslyn generator cookbook explicitly points to incremental generators; current recipe inspected, experimental pre-compilation APIs excluded. Targeted hygiene/typed-hole searches are recorded as gaps, not absence proofs."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F28.procedural_macros",
+        "F28.derivation",
+        "F28.hygienic_macros",
+        "F28.staging"
+      ],
+      "finding": "Source generation, declaration-derived implementations, binding hygiene and staged type checking are distinct. JavaCompiler validates generated source at the later stage; C# compiler-created expression trees have a restricted typed front end. Neither emitted source strings nor LeMP quoted nodes alone establish capture avoidance.",
+      "counterevidence": "Duplicate Filer output paths fail; C# statement/async lambdas cannot be converted by the expression-tree front end. A well-typed generator can still emit ill-typed Java source. Normal Roslyn incremental recipes do not imply the new experimental cross-generator pre-compilation phase."
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits",
+        "F28.build_authority",
+        "F31.offline_build",
+        "F31.build_sandbox"
+      ],
+      "finding": "Compiler heap limits, an external task timeout, dependency-cache offline mode and host authority isolation answer different questions.",
+      "counterevidence": "-Xmx is not whole-process memory/fuel; Exec.Timeout is not an in-process generator budget. Build/restore/format may execute supplied code. Host network denial alone does not prove that every file or child-process access is forbidden."
+    },
+    {
+      "ids": [
+        "F29.annotations",
+        "F29.dynamic_eval",
+        "F29.serialization_metadata",
+        "F29.stack_inspection",
+        "F29.typed_holes"
+      ],
+      "finding": "Attribute/annotation metadata can be retained, generated or instantiated under different rules; staged/runtime code remains authority-bearing. Shape discovery is provider-specific.",
+      "counterevidence": "C# attribute instantiation can throw or run code. AOT constraints differ from ordinary managed reflection. Stack traces can lose calls, and missing syntax tokens do not imply typed-hole semantics."
+    },
+    {
+      "ids": [
+        "F31.lockfile",
+        "F31.reproducible_build",
+        "F31.artifact_integrity",
+        "F31.vulnerability_audit",
+        "F32.incremental_compilation"
+      ],
+      "finding": "A resolved graph, authenticated artifact, reproducible output, advisory match and valid incremental cache are independent contracts.",
+      "counterevidence": "Changing modules can retain coordinates; verification bootstrap can trust already-compromised content; advisory matching can miss packages; MSBuild input-list changes alone need not invalidate targets and misdeclared processor inputs can produce stale generated code."
+    },
+    {
+      "ids": [
+        "F32.test_runner",
+        "F32.property_testing",
+        "F32.fuzzing",
+        "F32.profiler",
+        "F32.structured_diagnostics"
+      ],
+      "finding": "Named tool workflows are supplied but not executed here. Input generation/shrinking differs from feedback-guided fuzz search; diagnostics and profiling carry provider-specific units and omissions.",
+      "counterevidence": "Shrinking need not find a global minimum. Managed sampled-thread time is not on-CPU time. Java Diagnostic codes may be null/implementation-dependent; tool-version pinning is required for code-based consumers."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "language": "java",
+      "id": "F28.hygienic_macros",
+      "routes": [
+        "JDK25 Processor/Filer generated-file/element contracts",
+        "JCP7.3.0 literal substitutions plus targeted Java hygienic macro/provider search"
+      ],
+      "gap": "No inspected provider algorithm establishes capture-avoiding definition/use binding identity. Generated code and Java expressibility are insufficient.",
+      "consequence": "Do not infer a B9 hygienic expansion primitive; retain explicit generated-name validation.",
+      "next_check": "Inspect a concrete Java provider with binder identities and a nested same-name free-variable/capture witness; compare fully qualified names and explicit fresh-name generation as narrower alternatives."
+    },
+    {
+      "language": "csharp",
+      "id": "F28.hygienic_macros",
+      "routes": [
+        "Roslyn incremental source-text/attribute recipe",
+        "LeMP author lexical macro/quoted LNode examples and targeted LeMP hygiene search"
+      ],
+      "gap": "The inspected actual macro constructions do not specify an automatic binding-hygiene guarantee; no ecosystem-wide absence is claimed.",
+      "consequence": "Do not treat Roslyn AddSource or LeMP quoting as proof of capture avoidance for B9.",
+      "next_check": "Require provider-version semantics for definition-site/use-site binding and a collision counterexample; compare plain source generation with explicit naming discipline."
+    },
+    {
+      "language": "csharp",
+      "id": "F29.typed_holes",
+      "routes": [
+        "Roslyn missing/skipped-token recovery primary documentation",
+        "Targeted C# typed-hole/provider search and semantic-feedback alternatives"
+      ],
+      "gap": "Syntactic recovery is established; expression holes retaining a useful typing environment or execution semantics are not.",
+      "consequence": "B8/B9 must not label parse recovery as a typed-hole contract.",
+      "next_check": "Inspect a named semantic hole API/provider with expected-type and local-binding feedback for an intentionally missing expression; use ordinary diagnostics/LSP as the baseline meanwhile."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "Existing B4/B9 generated representation and staging boundary",
+      "baseline": "Handwritten type implementation or explicit source template, compiled normally.",
+      "alternative": "AutoValue/annotation processing, restricted typed expression trees or Roslyn generators only where repeated workload structure warrants them.",
+      "falsifier": "Bind a free name x, introduce another x around the expansion, and emit a deliberately ill-typed generated expression. Compare expected binding identity and diagnostic stage independently of successful generator execution.",
+      "decision": "No automatic ANVL adoption; generator typing does not certify output or hygiene."
+    },
+    {
+      "consumer": "Existing B6/B9 build effects and B10 bootstrap/deployment",
+      "baseline": "Trusted pinned toolchain and explicit input list; ordinary serial full build.",
+      "alternative": "Host-isolated step plus declared generation inputs, resource budget and artifact verification.",
+      "falsifier": "Have a dependency hook attempt an outbound request, an undeclared file read and a subprocess after offline resolution succeeds. Check independent host-denial evidence for each authority, not just resolver logs or an exit label.",
+      "decision": "Proposed discriminator, not executed; do not equate network denial with all authority denial."
+    },
+    {
+      "consumer": "Existing B8 freshness/replay, B9 diagnostics and LOG artifact consumers",
+      "baseline": "Fresh full compilation and explicit schema/tag validation.",
+      "alternative": "Incremental dependency graph, generated serialization metadata and version-pinned structured diagnostics.",
+      "falsifier": "Change an undeclared generator input without changing timestamps, remove one input from the list, then reorder/rename a generated schema member. Compare against a separately rebuilt full snapshot and an independent expected schema/error-location oracle.",
+      "decision": "Cache hashes and successful parsing alone cannot certify semantic freshness."
+    },
+    {
+      "consumer": "Existing B8/B10 evidence and resource comparisons",
+      "baseline": "Finite hand-chosen boundary tests with exact expected outputs and a fixed input corpus.",
+      "alternative": "jqwik/FsCheck shrinking or Jazzer/SharpFuzz feedback-guided search; JFR/EventPipe for a declared workload.",
+      "falsifier": "Include NaN, a hanging input and a crash filtered by the harness; run shrinking under a finite budget and distinguish blocked time from on-CPU samples in the planned comparison.",
+      "decision": "Future consumer work only; no fresh test, benchmark or runtime qualification in this packet."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-013.json",
+    "baseline_sha256": "f58b235362cc2f27671f451be106585528715dd3cb0689c02d89635a3566bf9b",
+    "method": "Read-only canonical expanded per-ID claims excluding ids; ordinal-key compact JSON digests, original source objects as a prefix in their original order. Baseline was not refreshed.",
+    "results": {
+      "java": {
+        "scoped_count": 35,
+        "outside_count": 268,
+        "outside_sha256": "e1aa373d0f0f9621958b3579a1ab499b2ad0774855a0ae486ceff2bab296016d",
+        "outside_matches": true,
+        "old_source_count": 122,
+        "old_sources_sha256": "e2d84b7af9e4baea4e9b8ef64adbb267ed817f6694d7e2995697b04b8d13161a",
+        "old_sources_match": true,
+        "old_source_order_matches": true,
+        "missing_ids": [],
+        "duplicate_ids": [],
+        "invalid_source_refs": [],
+        "sha256": "d2b728cefa282f2dc4a6add16fc9062c853bd96c761dab49e647c2b544af7003"
+      },
+      "csharp": {
+        "scoped_count": 35,
+        "outside_count": 266,
+        "outside_sha256": "d9156acfb31fd47eb038333708c42a715d2efe6a3fc45d607004ef2a9a3f85a1",
+        "outside_matches": true,
+        "old_source_count": 162,
+        "old_sources_sha256": "4f20546d2ab0710868a710c0717152b0703f8567a7920f19b45834f6cd58d25c",
+        "old_sources_match": true,
+        "old_source_order_matches": true,
+        "missing_ids": [],
+        "duplicate_ids": [],
+        "invalid_source_refs": [],
+        "sha256": "7a589ba0034d831c26206e367a442d26e36399aa4480c1bae77be510981bd8a3"
+      }
+    }
+  },
+  "verification": {
+    "exact_scope": "Both owners contain all35 scoped questions exactly once, with valid source references.",
+    "outside": "534 outside expanded cells and284 original source objects/order match immutable baseline013.",
+    "admission": "Read-only tools/language_matrix.py --summary passed, exit0. PATH python was unavailable; the installed bundled Python executable was used with -B. This did not generate files, verify source truth or certify generated-view freshness.",
+    "source_review": "70 final unique cited primary URLs /71 language-local source bindings; selected sections and alternative-route limits, not full library/source review.",
+    "independent_review": "Pending C/C++ peer; author proposal is not self-accepted.",
+    "execution": "No build, language runtime, tests, probes, benchmarks, installs or full generators executed."
+  },
+  "finalization": {
+    "started_at_utc": "2026-10-03 20:48:27 UTC",
+    "meaning": "Receipt assembly interval; apply_patch and immediate hash/readback follow the recorded endpoint and are reported separately at handoff.",
+    "ended_at_utc": "2026-10-03 20:49:48 UTC",
+    "elapsed_seconds": 81
+  },
+  "file_hashes": {
+    "research/language-matrix/details/java.json": "d2b728cefa282f2dc4a6add16fc9062c853bd96c761dab49e647c2b544af7003",
+    "research/language-matrix/details/csharp.json": "7a589ba0034d831c26206e367a442d26e36399aa4480c1bae77be510981bd8a3"
+  }
+}
+

@@ -1,0 +1,352 @@
+{
+  "id": "erlang",
+  "name": "Erlang",
+  "version_scope": "OTP 29.1.1 / erts 17.1 primary docs; historical actor findings dated 2026-09-29 retained. Native records explicitly experimental in OTP 29.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Data types",
+      "url": "https://www.erlang.org/doc/system/data_types.html",
+      "inspected": "Terms, containers, binaries and tuple/native record distinction.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Processes",
+      "url": "https://www.erlang.org/doc/system/ref_man_processes.html",
+      "inspected": "Signal ordering/loss, aliases, exits and directly visible resource lifetime.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Supervisors",
+      "url": "https://www.erlang.org/doc/system/sup_princ.html",
+      "inspected": "Restart strategies, escalation and configurable intensity.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Code loading",
+      "url": "https://www.erlang.org/doc/system/code_loading.html",
+      "inspected": "Compilation/module loading and current/old code transition.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Garbage collector",
+      "url": "https://www.erlang.org/doc/apps/erts/garbagecollection.html",
+      "inspected": "Process heap/copying and generational implementation tradeoffs.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Native functions",
+      "url": "https://www.erlang.org/doc/apps/erts/erl_nif.html",
+      "inspected": "Native interface and whole-VM corruption/crash warning.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Expressions",
+      "url": "https://www.erlang.org/doc/system/expressions.html",
+      "inspected": "List/bitstring/map comprehensions, strict and zip generators and guard/control surface.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S8",
+      "title": "Type specifications",
+      "url": "https://www.erlang.org/doc/system/typespec.html",
+      "inspected": "Dynamic runtime versus type notation, parameterized/union/opaque/nominal types and Dialyzer interpretation.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Functions",
+      "url": "https://www.erlang.org/doc/system/ref_man_functions.html",
+      "inspected": "Clause selection, fixed function arity, pattern/guard dispatch and tail recursion.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Rebar3 workflow",
+      "url": "https://www.rebar3.org/docs/basic_usage/",
+      "inspected": "Dependency compile, test profiles, lock exception and relx runtime closure.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Distribution over TLS",
+      "url": "https://www.erlang.org/doc/apps/ssl/ssl_distribution.html",
+      "inspected": "Default TCP versus inet_tls, certificate/CA options and bootstrap limitations.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Single-assignment terms and function clauses support expression-based computation with pattern/guard selection.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Tail recursion and receive-driven loops replace conventional imperative repetition; comprehensions cover collection traversal.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tuples/tagged terms and traditional records; OTP29 native records experimental.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "language",
+      "note": "Lists, maps and tuples provide structural containers; binaries/bitstrings carry separate representation contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character lists and UTF-8 binaries are distinct representations; encoding-specific construction is explicit.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer and floating-point terms have distinct arithmetic behavior; decimal/vector facilities are library-specific.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Fun values support callable programming.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "Comprehensions construct lists, bitstrings and maps; strict/zip generators are OTP28+ and map comprehensions OTP26+.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Functions use name/arity and clause pattern/guard dispatch; explicit alternative arities are not named/default/variadic parameters.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Modules/exported functions and privately held process state encapsulate behavior without requiring classes.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Module:function calls and pattern-selected clauses provide APIs rather than class properties/extensions.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Exported functions and message conventions define protocols; typespecs assist checking but do not enforce runtime interfaces.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Runtime-selected module functions and process destinations support interchangeable implementations with explicit message contracts.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Modules/process composition supplies reuse, not the class-inheritance/overriding model used by Java.",
+      "sources": [
+        "S2",
+        "S9"
+      ]
+    },
+    "F15": {
+      "support": "tooling",
+      "note": "Parameterized typespecs express reusable type relationships for tools; dynamically typed execution is not monomorphized checked generic code.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "tooling",
+      "note": "Typespec unions, singleton terms, map fields and parameterized types support analysis; Dialyzer success typing is not runtime boundary validation.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Exported opaque and OTP28 nominal types express abstraction identities for type tools; no general dependent/GADT contract is established.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules and exported functions with explicit loading identity.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Immutable term/process isolation reduces alias hazards; NIFs cross that boundary.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Process teardown releases stated runtime resources, not arbitrary external effects/native work.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Managed per-process heaps with generational copying and shared off-heap cases.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "NIF native interface is trusted unsafe code, not safe freestanding support.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Process exits/errors and monitors support failure handling; recoverable application results need protocols.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Pattern/guard/type contracts and configured TLS protect distinct boundaries; node cookies alone are not equivalent to authenticated encrypted transport.",
+      "sources": [
+        "S8",
+        "S11"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Processes run independently; links/exits/timeouts are not equivalent to lexical structured-task cancellation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Asynchronous messages, links, monitors and aliases govern process interaction and failure notification.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F27": {
+      "support": "library",
+      "note": "OTP supervision and module upgrades; neither establishes durable exactly-once effects.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Compilation/code-loading facilities exist; a checked hygienic macro/staging contract is not established by these sources.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Runtime module loading tracks current and old code versions, making generation-sensitive adaptation explicit.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Runtime/OTP host access exists through native/library interfaces; full suite not audited.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Rebar3 handles dependencies/build profiles and release assembly; the documented test-profile-only dependency is not added to rebar.lock.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Rebar3 compile/EUnit/Common Test and compiler/typespec feedback integrate the workflow; test-profile dependency closure needs explicit capture.",
+      "sources": [
+        "S10",
+        "S8"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "BEAM and NIF deployment rely on runtime/platform closure.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Observable process/module boundaries are useful context; safe-edit/productivity evidence remains unmeasured.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    }
+  },
+  "review": {
+    "design": "Erlang centers immutable terms, isolated process state and explicit messages to make independent failures manageable. OTP turns restart/escalation policy into reusable library behavior rather than magic recovery. [S1,S2,S3]",
+    "implementation": "BEAM collection is process-oriented and trades scanning/copying memory for throughput. Module loading admits current/old versions simultaneously; NIFs deliberately escape VM safety. No runtime was run in this pass. [S4,S5,S6]",
+    "strengths": "Explicit fault containment, supervision strategies, inspectable message histories and live code replacement provide rich service-operation lessons. [S2,S3,S4]",
+    "tradeoffs": "Copy/retention and mailbox pressure require measurement; message arrival, handling, cancellation and durable commit are different events. Native calls weaken isolation. [S2,S5,S6]",
+    "boundary": "A distribution link failure can lose a signal while the remote process remains alive. Loading a third code version can terminate processes still executing old code. A crashing NIF can crash the entire VM. Rebar3's example test-only dependency is outside rebar.lock, so a default-profile lock is insufficient evidence of a frozen test environment. [S2,S4,S6,S10]",
+    "alternatives": "Compare sequential owner, structured tasks and supervised process owners; use immutable shared snapshots for in-process reads rather than assuming all actors always win.",
+    "anvl_action": "B5/B6/B7 retain accepted/committed/replied distinctions and native authority boundaries; B9 tests code/state migration; B10 measures runtime closure. Reuse HC-SELF-STABILIZATION without claiming supervision proves convergence.",
+    "experiment": "Unrun: lost acknowledgement after committed effect, stale reply, partition/live peer and upgrade with an old-generation worker. Independent operation/event ledger must reject duplicate effects, stale authority and illegal generation overlap before latency/retention comparisons.",
+    "ai_native": "Hypothesis: explicit histories and restart graphs make agent diagnosis auditable. Automatically restarting arbitrary corrupted state is not permitted; model narratives must agree with durable evidence. [S2,S3,S4]",
+    "open_questions": "OTP 29 native records and modern nominal types need exact compiler qualification before adoption. Default transport, TLS boot closure and test-profile lock exceptions are now documented; timeout/restart/FFI behavior remains an unrun validation target."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

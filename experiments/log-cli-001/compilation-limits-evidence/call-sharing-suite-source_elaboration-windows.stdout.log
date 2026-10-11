@@ -1,0 +1,13 @@
+
+running 7 tests
+test source_elaboration_assurance_alpha_and_trivia_are_structural ... ok
+test source_elaboration_assurance_distinct_scopes_branches_and_forward_calls ... ok
+test source_elaboration_assurance_exact_graph_and_result ... ok
+test source_elaboration_assurance_excluded_forms_and_limits_fail_closed ... ok
+test source_elaboration_assurance_runtime_and_checked_ssa_agree ... ok
+test source_elaboration_rejects_a_semantic_graph_from_another_snapshot ... ok
+test source_elaboration_rejects_a_target_different_from_checked_facts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

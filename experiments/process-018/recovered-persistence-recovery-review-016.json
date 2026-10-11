@@ -1,0 +1,213 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "016",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-PERSISTENT-STRUCTURES",
+      "RI-ORTHOGONAL-PERSISTENCE",
+      "RI-MVCC",
+      "RI-ARIES-RECOVERY"
+    ],
+    "clarified_source_ids": [
+      "RI-S32",
+      "RI-S33",
+      "RI-S39",
+      "RI-S43"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only; original dispositions, RX gates and production authority unchanged.",
+  "baseline": "experiments/process-018/comparative-research-baseline-016.json",
+  "sources": [
+    {
+      "id": "RI-S32",
+      "url": "https://www.cs.cmu.edu/~sleator/papers/making-data-structures-persistent.pdf",
+      "local_temporary": "tmp/pdfs/campaign-016/persistent-structures.pdf",
+      "sha256": "71f7770e1b0ecc76fe76fe99ec0d15e5da25dc27b1cee9299a70375c8b567a68",
+      "pages": 39,
+      "visual_pages": [
+        4,
+        8
+      ],
+      "inspected": "Selected original partial/full persistence and transformation assumptions, physical1,2,4,5,8. Not all proofs or fresh performance measurements."
+    },
+    {
+      "id": "RI-S33",
+      "url": "https://era.ed.ac.uk/bitstreams/90ffd42a-a643-43ea-8e8c-b0c096e26afb/download",
+      "local_temporary": "tmp/pdfs/campaign-016/cockshott-thesis.pdf",
+      "sha256": "dcdd08682b556c804edb89e8e8a0ea6e81eb4ffea9fb1347aebbb0b1df0fe08f",
+      "pages": 120,
+      "visual_pages": [
+        1
+      ],
+      "inspected": "Original title page and institutional metadata only: Paul Cockshott,1982. Existing source mixed this thesis with a separate1983 paper; citation correction preserves historical metadata."
+    },
+    {
+      "id": "RI-S33-related-paper",
+      "url": "https://archive.cs.st-andrews.ac.uk/papers/download/ABC%2B83a.pdf",
+      "local_temporary": "tmp/pdfs/campaign-016/persistent-programming.pdf",
+      "sha256": "afcd55b8b8329a4deb3e0bfc98c506d840757bcf5d21e237e07c723b6b889964",
+      "pages": 12,
+      "visual_pages": [
+        4,
+        5,
+        9
+      ],
+      "inspected": "An Approach to Persistent Programming,1983,author-hosted reflowed reproduction. Selected roots,open.database/read-write modes,commit,types and implementation sections; Oxford bibliography confirms ComputerJournal26(4)360-365. Not whole thesis or modern security proof."
+    },
+    {
+      "id": "RI-S39",
+      "url": "https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-205.pdf",
+      "local_temporary": "tmp/pdfs/campaign-016/reed-thesis.pdf",
+      "sha256": "b4c70fc1cf9d99013a60ee42e810f16d588cf98719cd87857c81fcf5e412dc63",
+      "pages": 187,
+      "visual_pages": [
+        3,
+        5,
+        6,
+        7,
+        54,
+        61,
+        62,
+        71,
+        73,
+        88,
+        91,
+        150,
+        165,
+        166
+      ],
+      "inspected": "Original September1978 TR205 scan: cover/abstract/contents and printed52,59-60,69,71,86,89,148,163-164. Image-only,visually read; not full thesis or distinct1979 catalog edition. Physical2/4 rendered incidentally,not evidence credit."
+    },
+    {
+      "id": "RI-S43",
+      "url": "https://cs-people.bu.edu/mathan/reading-groups/papers-classics/aries.pdf",
+      "local_temporary": "tmp/pdfs/campaign-016/aries.pdf",
+      "sha256": "a1a659b0ccdce57af80386d336bb8d0bcae666ea8fc733924844c04963e48b56",
+      "pages": 69,
+      "visual_pages": [
+        16,
+        18,
+        19
+      ],
+      "inspected": "Original March1992 ACM TODS17(1)94-162 cross-checked with IBM record. Selected physical1,3,4,6,13,16-19; WAL stable-log ordering,redo history,CLRs,conditional bounded logging. Not a recovery implementation."
+    },
+    {
+      "id": "contemporary-consistency-challenge",
+      "url": "https://www.postgresql.org/docs/18/transaction-iso.html",
+      "visual_pages": [],
+      "inspected": "Table13.1,repeatable-read/serializable sections and complete two-class sum anomaly. Version18; no installation,benchmark or attribution of this anomaly to Reed's different protocol."
+    },
+    {
+      "id": "contemporary-retention-challenge",
+      "url": "https://www.postgresql.org/docs/18/routine-vacuuming.html",
+      "visual_pages": [],
+      "inspected": "Standard/full vacuum,old versions still visible to transactions,long-running transaction limits. Selected sections only; no operational changes."
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 4,
+    "new_source_ids": 0,
+    "related_or_challenge_documents": 3,
+    "metadata_crosschecks": [
+      "https://academic.oup.com/comjnl/article-abstract/26/4/360/377438",
+      "https://archive.cs.st-andrews.ac.uk/papers/",
+      "https://era.ed.ac.uk/handle/1842/13436",
+      "https://www.mit.edu/~Saltzer/theses.html",
+      "https://research.ibm.com/publications/aries-a-transaction-recovery-method-supporting-fine-granularity-locking-and-partial-rollbacks-using-write-ahead-logging"
+    ],
+    "failed_or_limited": [
+      "Some original PDF web reads failed or exceeded web extraction limits; direct public downloads and selected page rendering used instead.",
+      "Reed TR205 has no extractable text; scanned pages read visually. No installation or OCR assumption.",
+      "One related paper mirror route failed; St Andrews institutional author copy and Oxford bibliography supplied the bounded evidence."
+    ],
+    "followup": "Algorithm/proof reproduction and platform durability qualification belong to the existing consumer gate,not this documentary review."
+  },
+  "concrete_lessons": [
+    "In-memory persistence,uniform durable APIs,concurrency control and crash recovery are separate claims.",
+    "Do not infer serializability from MVCC or automatic write authority from orthogonal persistence.",
+    "Bounded/amortized results require explicit unit,degree,undo and fault-model assumptions.",
+    "Preserve the existing simple baseline until a named workload demonstrates benefit including retention,retry,reclamation and recovery cost."
+  ],
+  "consumer_inspection": [
+    {
+      "path": "tasks/M1E-003.json",
+      "scope": "Objective/non-goals/acceptance: one atomic in-memory document/exact admission; no multi-document crash transaction or persistent incremental database."
+    },
+    {
+      "path": "experiments/semantic-transaction-001/controlled-comparisons.json",
+      "scope": "Initially inspected three selected objects: invalidation,persistent_snapshots,example_and_structure. Peer caught wording implying only three existed; final readback covered all five,including protocol_state and explicit_ambiguity. Promotion requires measured benefit and explicit retention/current authority."
+    },
+    {
+      "path": "experiments/semantic-transaction-001/results.json",
+      "scope": "Selected controlled-comparison result boundary: current single-snapshot baseline retained; not fresh execution."
+    },
+    {
+      "path": "spec/decisions/0010-staged-proof-application-portfolio.md",
+      "scope": "Full44lines; database follows prerequisites,correctness/durability/security/resources before performance."
+    },
+    {
+      "path": "crates/anvl-change/tests/verified_change.rs",
+      "scope": "Selected stale_budget_authority_stage_and_output_failures_do_not_apply body,stale identity/budget/self-approval/capability rejection. Not complete file or rerun."
+    },
+    {
+      "path": "crates/anvl-change/src/lib.rs",
+      "scope": "Complete publish_create_only helper: create_new temporary,write,sync_all,hard_link final,remove temporary. No parent-directory sync in this helper alone; not a whole-platform defect claim or durable transaction qualification."
+    }
+  ],
+  "handoff": "Reuse M1E-003 controlled-comparisons and RX-INCREMENTAL-SEMANTIC-TRUTH/RX-MEMORY-PORTFOLIO first when triggered; M7/RX-VERSIONED-DATA-RUNTIME/RX-REVERSIBLE-RECEIPTS after Decision0010 prerequisites. Four campaign_review fields define alternatives,independent oracles,negative controls,metrics and falsifiers. No duplicate harness or new feature authority.",
+  "preservation": {
+    "hashes": {
+      "research/recovered-ideas-portfolio-2026.json": "1db9c4d420d04f68cf88f7e45043ceb8c02351e74439bb2bb2964ac1d60db736",
+      "tasks/M1E-003.json": "441cc6da5014e9f631326aa70db66b7fe42bcf644e083aa3f24303cb4e0d47de",
+      "experiments/semantic-transaction-001/controlled-comparisons.json": "e66c504f55e943bb678b1a84f0b8688d5746fdfb73389656e4189f0a91f4ac03",
+      "experiments/semantic-transaction-001/results.json": "04d5f5dfc0f4c3fabdce1dd92ef27cf49130fd9883a343cc7ab2a7f7b3eb1e79",
+      "spec/decisions/0010-staged-proof-application-portfolio.md": "9ae6c13a39c1083cabac6a3cc6685c714a64686b46ea23a567618b9585ddc0e1",
+      "crates/anvl-change/src/lib.rs": "7fa04f56a10549fb6cfd99881b52cfa32490f732779d4910574b9ca47d30dcfa",
+      "crates/anvl-change/tests/verified_change.rs": "8397182a9598247bcbc007a48bc4f2b9a4619babfbccc66a51fb9072b60b9dce",
+      "experiments/process-018/comparative-research-baseline-016.json": "b06c603231d85fe797ecb1b6ac7c663bd9bbb5f9d5d4878b910e2a04d57b69ea"
+    },
+    "status": "pass",
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "dispositions": true,
+      "original_scoped_fields": true
+    },
+    "outside_ideas": 47,
+    "unchanged_sources": 49,
+    "source_order": 53,
+    "dispositions": 51,
+    "experiments": 13,
+    "disciplines": 10
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary clarification only; proposed comparisons are not execution evidence."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 22:09:33 UTC",
+    "author_finished_utc": "2026-10-03 22:23:31 UTC",
+    "author_elapsed_seconds": 838,
+    "limitation": "Includes source latency,visual checks,scope coordination and preservation; receipt finalization separate. Not CPU time,comparable per-language ranking or an ETA; token/dollar cost unavailable."
+  },
+  "workflow_repairs": [
+    "Exact question-count check repaired two comparator scope overlaps before edits via immutable amendment; rootRI scope unchanged.",
+    "Six Reed front pages were rendered twice while a delayed download batch completed. Same inputs,no extra evidence credit; remove both scratch copies after review.",
+    "Read-only process diagnostic was denied; not retried or used as a blocker. One guessed local test path resolved via rg to existing anvl-change witness.",
+    "RI-S33 mixed citation corrected and historical causal/risk fields explicitly qualified,without changing original idea dispositions."
+  ],
+  "scratch_policy": "After independent review remove exactly five task-downloaded public PDFs and31rendered PNGs under tmp/pdfs/campaign-016; retain URLs/hashes,no full copyrighted paper copies in deliverables.",
+  "claim_boundary": "Four documentary idea reviews and four source clarifications; not complete theorem audits,newly passing runtime tests or ANVL feature adoption."
+}

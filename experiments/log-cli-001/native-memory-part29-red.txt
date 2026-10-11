@@ -1,0 +1,25 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+     Running tests\memory_storage.rs (target\debug\deps\memory_storage-a66f78da6a479dd6.exe)
+
+running 1 test
+test full_shape_and_loop_snapshots_use_memory_not_wide_array_values ... FAILED
+
+failures:
+
+---- full_shape_and_loop_snapshots_use_memory_not_wide_array_values stdout ----
+
+thread 'full_shape_and_loop_snapshots_use_memory_not_wide_array_values' (564288) panicked at crates\anvl-native\tests\memory_storage.rs:18:9:
+assertion `left == right` failed: "record"
+  left: None
+ right: Some("anvl-private-native-storage/1")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    full_shape_and_loop_snapshots_use_memory_not_wide_array_values
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-native --test memory_storage`
+

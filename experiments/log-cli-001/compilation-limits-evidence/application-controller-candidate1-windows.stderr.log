@@ -1,0 +1,11 @@
+
+thread 'empty_input_requires_read_report_and_flush' (108752) panicked at crates\anvl-elaborate\tests\log_application.rs:102:99:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"match_pattern\")"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'invalid_second_line_stops_before_more_reads_or_any_summary' (108440) panicked at crates\anvl-elaborate\tests\log_application.rs:102:99:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"match_pattern\")"
+
+thread 'short_reads_crlf_and_final_unterminated_record_produce_one_sorted_report' (209952) panicked at crates\anvl-elaborate\tests\log_application.rs:102:99:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"match_pattern\")"
+

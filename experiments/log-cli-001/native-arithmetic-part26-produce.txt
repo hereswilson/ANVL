@@ -1,0 +1,4 @@
+
+thread 'main' (343) panicked at crates/anvl-native/examples/scalar_arithmetic.rs:88:10:
+called `Result::unwrap()` on an `Err` value: Source("Unsupported(\"if_shape\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

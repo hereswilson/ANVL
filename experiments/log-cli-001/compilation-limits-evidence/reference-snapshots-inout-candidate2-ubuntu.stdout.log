@@ -1,0 +1,27 @@
+
+running 21 tests
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test internal_call_sharing_does_not_deduplicate_logical_limits ... ok
+test internal_calls_keep_caller_parameter_and_mutated_copy_distinct ... ok
+test later_branch_and_loop_arguments_preserve_pending_access ... ok
+test later_checked_argument_preserves_inout_on_success_and_panic ... ok
+test later_nested_call_keeps_mutation_order_and_skips_outer_body_on_failure ... ok
+test later_overlapping_argument_is_still_rejected ... ok
+test multiple_pending_accesses_distinguish_argument_and_callee_panics ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test reservations_precede_later_arithmetic_and_release_in_reverse_order ... ok
+test short_circuit_argument_releases_or_preserves_access_on_each_path ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+

@@ -1,0 +1,7 @@
+
+thread 'replay_rejects_semantically_impossible_read_and_write_counts_and_read_padding' (855) panicked at crates/anvl-elaborate/tests/log_stream_execution.rs:890:17:
+assertion failed: matches!(stream_replay(source, target, arguments.clone(), vec![entry.clone()],
+    engine),
+    Err(SourceExecutionError::Input(TypedInputError::Invalid(InvalidInput::HostRequestMismatch))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

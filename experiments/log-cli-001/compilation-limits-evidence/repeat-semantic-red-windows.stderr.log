@@ -1,0 +1,5 @@
+
+thread 'repeat_identity_is_explicit_and_does_not_capture_nested_seed_calls' (322772) panicked at crates\anvl-semantic\tests\semantic_graph.rs:631:9:
+repeat must have its own semantic kind
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

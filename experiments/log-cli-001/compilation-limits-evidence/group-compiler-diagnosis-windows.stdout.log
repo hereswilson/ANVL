@@ -1,0 +1,11 @@
+
+running 1 test
+test grouping_compilation_capacity_probe ... group compiler W32: original property65536 => Source("LimitExceeded(PropertyBytes)")
+group compiler W32 executable_limit=4096: nodes=2809, edges=2774, provenance=2809, executable=3978, functions=24, SSA instructions=2093
+group compiler W64: original property65536 => Source("LimitExceeded(PropertyBytes)")
+group compiler W64 executable_limit=4096: nodes=2809, edges=2774, provenance=2809, executable=3978, functions=24, SSA instructions=2093
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 1.33s
+
+

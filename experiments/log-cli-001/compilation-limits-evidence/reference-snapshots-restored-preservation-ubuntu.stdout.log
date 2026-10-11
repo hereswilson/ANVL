@@ -1,0 +1,11 @@
+
+running 5 tests
+test earlier_argument_captures_a_value_not_a_live_binding ... ok
+test raw_later_move_consumes_the_binding_but_preserves_the_captured_value ... ok
+test read_call_charges_are_cumulative_not_deduplicated ... ok
+test repeated_read_calls_do_not_recopy_large_payloads ... ignored, isolated allocation discriminator; run release with one test thread
+test shared_recursive_parameter_restores_its_caller_version ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+

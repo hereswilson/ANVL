@@ -44,7 +44,7 @@ function MustReject([scriptblock]$Action, [string]$Reason) {
 $first = Join-Path $RunRoot 'component-artifact-first'
 $second = Join-Path $RunRoot 'component-artifact-second'
 foreach ($directory in @($first, $second)) {
-    & $Producer component (Join-Path $repoRoot 'examples/m2-arithmetic.anvl') $directory
+    & $Producer component (Join-Path $repoRoot 'examples/m2-arithmetic.anvl') $directory --admission-budget '100000,10000,128'
     if ($LASTEXITCODE -ne 0) { throw 'Actual Component artifact production failed.' }
     $files = @(Get-ChildItem -File -LiteralPath $directory | ForEach-Object Name | Sort-Object)
     $expectedFiles = @($roles + 'manifest.json' | Sort-Object)
@@ -67,7 +67,7 @@ foreach ($file in Get-ChildItem -File -LiteralPath $first) {
     }
 }
 $before = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $first 'manifest.json')).Hash
-& $Producer component (Join-Path $repoRoot 'examples/m2-arithmetic.anvl') $first 2>&1 | Out-String | Write-Host
+& $Producer component (Join-Path $repoRoot 'examples/m2-arithmetic.anvl') $first --admission-budget '100000,10000,128' 2>&1 | Out-String | Write-Host
 if ($LASTEXITCODE -eq 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $first 'manifest.json')).Hash -cne $before) {
     throw 'Create-only Component producer overwrote a completed artifact.'
 }

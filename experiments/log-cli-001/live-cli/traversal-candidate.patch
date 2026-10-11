@@ -1,0 +1,178 @@
+diff --git a/crates/anvl-runtime/src/lib.rs b/crates/anvl-runtime/src/lib.rs
+index 176ac78..9fdb61d 100644
+--- a/crates/anvl-runtime/src/lib.rs
++++ b/crates/anvl-runtime/src/lib.rs
+@@ -210,8 +210,7 @@ impl RuntimeValue {
+ 
+     fn checked_shape(&self) -> Option<ValueShape> {
+         let mut shape = ValueShape::default();
+-        let mut pending = vec![(self, 1_usize)];
+-        while let Some((value, depth)) = pending.pop() {
++        for (value, depth) in runtime_values(self) {
+             shape.elements = shape.elements.checked_add(1)?;
+             shape.maximum_depth = shape.maximum_depth.max(depth);
+             let bytes = match value {
+@@ -224,26 +223,11 @@ impl RuntimeValue {
+                 Self::Float32(_) => 4,
+                 Self::Float64(_) => 8,
+                 Self::Text(text) => text.len(),
+-                Self::Tuple(values) | Self::Array(values) => {
+-                    let next = depth.checked_add(1)?;
+-                    pending.extend(values.iter().map(|value| (value, next)));
+-                    0
+-                }
+-                Self::Record { fields, .. } => {
+-                    let next = depth.checked_add(1)?;
+-                    pending.extend(fields.iter().map(|value| (value, next)));
+-                    0
+-                }
+-                Self::Variant { payload, .. } => {
+-                    if let Some(value) = payload {
+-                        pending.push((value, depth.checked_add(1)?));
+-                    }
+-                    0
+-                }
+-                Self::LogicalBox { value, .. } => {
+-                    pending.push((value, depth.checked_add(1)?));
+-                    0
+-                }
++                Self::Tuple(_)
++                | Self::Array(_)
++                | Self::Record { .. }
++                | Self::Variant { .. }
++                | Self::LogicalBox { .. } => 0,
+             };
+             shape.bytes = shape.bytes.checked_add(bytes)?;
+         }
+@@ -251,6 +235,34 @@ impl RuntimeValue {
+     }
+ }
+ 
++/// Reverse-child preorder, as with extend/pop, without a width-sized worklist.
++/// Stack length is the current depth: no recursion or depth arithmetic overflow.
++fn runtime_values(root: &RuntimeValue) -> impl Iterator<Item = (&RuntimeValue, usize)> {
++    let mut pending = vec![std::slice::from_ref(root).iter()];
++    std::iter::from_fn(move || {
++        loop {
++            let depth = pending.len();
++            let siblings = pending.last_mut()?;
++            if let Some(value) = siblings.next_back() {
++                let children = match value {
++                    RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => values.as_ref(),
++                    RuntimeValue::Record { fields, .. } => fields.as_ref(),
++                    RuntimeValue::Variant { payload, .. } => {
++                        payload.as_deref().map(std::slice::from_ref).unwrap_or(&[])
++                    }
++                    RuntimeValue::LogicalBox { value, .. } => std::slice::from_ref(value.as_ref()),
++                    _ => &[],
++                };
++                if !children.is_empty() {
++                    pending.push(children.iter());
++                }
++                return Some((value, depth));
++            }
++            pending.pop();
++        }
++    })
++}
++
+ #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+ struct ValueShape {
+     bytes: usize,
+@@ -1372,8 +1384,7 @@ fn valid_runtime_value(root: &RuntimeValue) -> bool {
+ }
+ 
+ fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth) -> bool {
+-    let mut pending = vec![root];
+-    while let Some(value) = pending.pop() {
++    for (value, _) in runtime_values(root) {
+         match value {
+             RuntimeValue::Unsigned {
+                 width: IntegerWidth::Pointer32,
+@@ -1383,14 +1394,6 @@ fn runtime_value_matches_target(root: &RuntimeValue, target: TargetPointerWidth)
+                 width: IntegerWidth::Pointer64,
+                 ..
+             } if target != TargetPointerWidth::W64 => return false,
+-            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
+-                pending.extend(values.iter());
+-            }
+-            RuntimeValue::Record { fields, .. } => pending.extend(fields.iter()),
+-            RuntimeValue::Variant { payload, .. } => {
+-                pending.extend(payload.iter().map(Box::as_ref));
+-            }
+-            RuntimeValue::LogicalBox { value, .. } => pending.push(value),
+             _ => {}
+         }
+     }
+@@ -4277,31 +4280,12 @@ impl<'graph, 'host> Machine<'graph, 'host> {
+ 
+ /// Payload defense for raw execution; this is not a declaration-aware Copy proof.
+ pub fn runtime_value_is_affine(root: &RuntimeValue) -> bool {
+-    let mut pending = vec![root];
+-    while let Some(value) = pending.pop() {
+-        match value {
+-            RuntimeValue::Text(_) | RuntimeValue::LogicalBox { .. } => return true,
+-            RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
+-                pending.extend(values.iter());
+-            }
+-            RuntimeValue::Record { fields, .. } => {
+-                pending.extend(fields.iter());
+-            }
+-            RuntimeValue::Variant { payload, .. } => {
+-                if let Some(value) = payload.as_deref() {
+-                    pending.push(value);
+-                }
+-            }
+-            RuntimeValue::Unit
+-            | RuntimeValue::Bool(_)
+-            | RuntimeValue::Character(_)
+-            | RuntimeValue::Signed { .. }
+-            | RuntimeValue::Unsigned { .. }
+-            | RuntimeValue::Float32(_)
+-            | RuntimeValue::Float64(_) => {}
+-        }
+-    }
+-    false
++    runtime_values(root).any(|(value, _)| {
++        matches!(
++            value,
++            RuntimeValue::Text(_) | RuntimeValue::LogicalBox { .. }
++        )
++    })
+ }
+ 
+ enum Step {
+diff --git a/crates/anvl-elaborate/tests/reference_inout_return.rs b/crates/anvl-elaborate/tests/reference_inout_return.rs
+index 1f72009..0e92f48 100644
+--- a/crates/anvl-elaborate/tests/reference_inout_return.rs
++++ b/crates/anvl-elaborate/tests/reference_inout_return.rs
+@@ -21,6 +21,29 @@ fn array(values: &[u128]) -> RuntimeValue {
+     RuntimeValue::Array(values.iter().copied().map(byte).collect())
+ }
+ 
++#[test]
++#[ignore = "isolated allocation discriminator; release with one test thread"]
++fn flat_value_validation_does_not_allocate_a_width_sized_worklist() {
++    if cfg!(debug_assertions) {
++        panic!("release diagnostic only");
++    }
++    allocation::self_check();
++    for length in [16, 65_536] {
++        let value = RuntimeValue::Array(vec![byte(7); length].into());
++        let base = allocation::reset();
++        let affine = anvl_runtime::runtime_value_is_affine(std::hint::black_box(&value));
++        let [requests, peak] = allocation::requests_and_peak(base);
++        assert!(!affine);
++        eprintln!("FLAT_WALK_COST,length={length},requests={requests},peak={peak}");
++        // Depth is two at both widths. Allow ample iterator-stack overhead,
++        // but reject even one pointer per child of the large array.
++        assert!(
++            requests <= 4096 && peak <= 4096,
++            "width={length}: requests={requests}, peak={peak}; expected depth-bounded metadata"
++        );
++    }
++}
++
+ #[test]
+ fn recursive_permuted_copyback_preserves_both_callers_on_all_exits() {
+     for (name, inner, outer, expected, panic, stopped) in [

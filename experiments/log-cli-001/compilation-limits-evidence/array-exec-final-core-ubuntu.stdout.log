@@ -1,0 +1,22 @@
+
+running 16 tests
+test arithmetic_nan_is_positive_canonical ... ok
+test call_arguments_bind_parameters_by_mode ... ok
+test calls_and_returns_use_explicit_frames ... ok
+test checked_index_reports_bounds_without_host_panic ... ok
+test checked_integer_overflow_is_structured_panic ... ok
+test contracts_execute_even_when_statically_discharged ... ok
+test definition_contracts_wrap_the_body_and_can_read_the_result ... ok
+test exact_transcripts_reject_mismatch_and_extra_entries ... ok
+test executable_graph_rejects_unknown_schema_and_expression_cycles ... ok
+test false_match_guard_skips_its_body_and_selects_the_next_arm ... ok
+test integer_division_remainder_and_shift_rules_are_exact ... ok
+test loops_break_without_using_the_rust_call_stack ... ok
+test move_prevents_a_second_read_and_avoids_a_second_drop ... ok
+test propagation_returns_failure_and_unwraps_success ... ok
+test record_fields_and_variant_patterns_use_declaration_ordinals ... ok
+test short_circuit_does_not_consume_the_unselected_effect ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 318,
+  "inputs_sha256": "158b87971ed0231192d625154209e2687f903f18c5998a5284ebc197971b5c67",
+  "stdout_sha256": "54c99a85dc292b6db2445fc59d40619fd25e2598fc12c41c0f1394344e565bc7",
+  "stderr_sha256": "0c2902357cd0a7007d83900595eafbe4650c3c3ca30073b93659794c2381dcf4"
+}

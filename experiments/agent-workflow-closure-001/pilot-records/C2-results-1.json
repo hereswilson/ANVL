@@ -1,0 +1,77 @@
+[
+  {
+    "result": {
+      "exit_code": 0,
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "diagnostics": [
+        "checked: main"
+      ]
+    },
+    "index": 1,
+    "name": "anvl_check"
+  },
+  {
+    "result": {
+      "exit_code": 1,
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": false,
+      "diagnostics": [
+        "anvl: program rejected: [TypeDiagnostic { code: \"E5001\", expression: \"main:00000000000000000039:00000000000000000048\", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some(\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: Some(\"declared_upper_bound\"), effect_detail: Some(EffectDiagnosticDetail { excess: [Panic], causal_path: [\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\", \"main:00000000000000000039:00000000000000000048\"] }) }]"
+      ]
+    },
+    "index": 2,
+    "name": "anvl_check"
+  },
+  {
+    "result": {
+      "exit_code": 1,
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": false,
+      "diagnostics": [
+        "anvl: source rejected: []"
+      ]
+    },
+    "index": 3,
+    "name": "anvl_check"
+  },
+  {
+    "result": {
+      "exit_code": 0,
+      "scope": "current source-to-checked-SSA CLI profile",
+      "build_accepted": true,
+      "diagnostics": [
+        "checked: main"
+      ]
+    },
+    "index": 4,
+    "name": "anvl_check"
+  },
+  {
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\"base\":{\"content_hash\":\"sha256:47618dca0a1a2d571967dc75dc50136d2f3420f15c13311bd201ce78b7c11a98\",\"document\":\"untitled:anvl/benchmark/main.anvl\",\"schema\":\"anvl-protocol-snapshot/1\",\"version\":1},\"id\":\"sha256:46a98702ce90610e7bc94d4bbc6d8d5de7755da1db8f5d85483c746945148059\",\"proposal_handle\":\"proposal:1\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "base": {
+            "content_hash": "sha256:47618dca0a1a2d571967dc75dc50136d2f3420f15c13311bd201ce78b7c11a98",
+            "document": "untitled:anvl/benchmark/main.anvl",
+            "schema": "anvl-protocol-snapshot/1",
+            "version": 1
+          },
+          "id": "sha256:46a98702ce90610e7bc94d4bbc6d8d5de7755da1db8f5d85483c746945148059",
+          "proposal_handle": "proposal:1"
+        }
+      }
+    },
+    "index": 5,
+    "name": "anvl_patch_propose"
+  }
+]

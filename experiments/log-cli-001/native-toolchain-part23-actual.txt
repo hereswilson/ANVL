@@ -1,0 +1,30 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling base64 v0.23.1
+   Compiling syn v3.0.4
+   Compiling serde_derive v1.0.229
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.71s
+     Running unittests src/lib.rs (target/runtime-attribution-part10/linux-build/debug/deps/anvl_native-d1931bfc72389a8d)
+
+running 1 test
+
+thread 'toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels' (1262) panicked at crates/anvl-native/src/toolchain/tests.rs:211:85:
+called `Result::unwrap()` on an `Err` value: RuntimeResolution
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels ... FAILED
+
+failures:
+
+failures:
+    toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 19.22s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

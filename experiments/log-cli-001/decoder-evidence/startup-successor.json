@@ -1,0 +1,1200 @@
+{
+  "schema": "anvl-log-source-startup-evidence/1",
+  "date": "2026-10-02",
+  "started_on": "2026-10-01",
+  "task": "LOG-004",
+  "status": "scoped_source_owned_workspace_pass_live_cli_and_profile_pending",
+  "decision": "spec/decisions/0049-copy-array-repetition.md",
+  "owner_approval": "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+  "prior": "experiments/log-cli-001/decoder-evidence/array-repeat-execution-successor.json",
+  "implementation": [
+    "examples/log-analysis/startup.anvl defines Workspace and start_workspace using approved Copy repetition: line65536, output4096, service256, filter256, Group4096 and usize order4096. No host-provided application values, new compiler semantics, defaults, dependency or grant.",
+    "The test assembles the entire existing kernel with the startup fragment and a zero-argument entry returning Workspace. It uses the checked source compiler, admitted program/input, reference or SSA execution, and structural output validation. The returned workspace is inspected completely.",
+    "Runtime and SSA production files were changed only for deliberate controls and restored byte-identically. The permanent code delta in this slice is ANVL startup plus tests/measurement support."
+  ],
+  "tests": {
+    "basis": "Decision0049 once-only/independent Copy contract and the approved LOG buffer/group capacities. Exact literal values and lengths, not two implementations agreeing or a checksum generated from the program.",
+    "final_tests_per_host": 16,
+    "suites": {
+      "array_repeat": 14,
+      "log_startup": 2
+    },
+    "separately_run_ignored_measurements_per_host": 1,
+    "source_routes": "Both engines, logical W32/W64, Windows and local WSL Ubuntu. These are logical target-width tests on the current machine, not native32 or independent hardware qualification.",
+    "additions": [
+      "Every element of all four byte buffers, all five fields of all4096 Group records, and all4096 order entries is independently required to be zero with the correct width and length; no host arguments/events or allocations in the language transcript.",
+      "Default1,000,000-element limit rejects actual source-owned startup with ValueElements, no invalid-input substitution. Explicit8,000,000 startup test allowance succeeds; default64MiB logical bytes and all other machine defaults remain unchanged.",
+      "Record/array sibling and original independence: repeat and explicit list, two updates, literal12-field expected result [40,2,50,2,9,7,6,2,8,2,2,5].",
+      "Repeat/list equivalence separately anchored to literal output trees for lengths0/1/3 and nested arrays, both engines/widths.",
+      "Raw Return/Break seed writes inout7, exits with42 and skips later99 for N0/1/3, both engines/widths. Explicit raw graph admission; source Return/Break statements remain unsupported. Validation-first, not an original implementation TDD claim."
+    ],
+    "startup_tdd": {
+      "red": "startup-red-{windows,ubuntu}: both tests fail at compilation with InvalidCanonicalType because Workspace/start_workspace do not exist yet. Retained placeholder source and red binaries.",
+      "green": "startup-attempt1-{windows,ubuntu}: unchanged two tests pass after implementing the ANVL initializer.",
+      "governing_argv": "The same target/log-cli-001/startup/windows.exe or startup/ubuntu command path and arguments are retained from red through final green. The measurement was added afterward and is ignored in ordinary runs."
+    },
+    "controls": [
+      {
+        "fault": "initial-value",
+        "production": "examples/log-analysis/startup.anvl",
+        "test": "actual_anvl_workspace_initializes_without_host_arguments",
+        "actual": "W64 maximum1",
+        "expected": "W64 maximum0"
+      },
+      {
+        "fault": "repeated-seed",
+        "production": "crates/anvl-runtime/src/lib.rs",
+        "test": "repeat_evaluates_seed_once_at_zero_one_and_many",
+        "actual": "N3 returns12",
+        "expected": "returns11",
+        "mechanism": "An extra existing Block continuation evaluates the seed twice."
+      },
+      {
+        "fault": "sibling",
+        "production": "crates/anvl-ssa/src/interpreter.rs",
+        "test": "repeated_records_with_array_fields_preserve_each_sibling_and_original",
+        "mechanism": "Array/record replacement is written to every sibling. This is a sibling-write-through simulation, not actual introduction of mutable shared storage."
+      }
+    ],
+    "control_result": "All3 faults reach the unchanged intended assertion and exit101 on each host. This excludes compile/setup failures. Correct startup/runtime/SSA files restored byte-identically; final16-test matrix replayed successfully on each host.",
+    "static_checks": "cargo fmt --all --check; release/offline/locked Clippy -D warnings for both changed elaborate test targets pass on Windows and Ubuntu. git diff --check passes.",
+    "review": "Root integrator reviewed and executed disjoint tests from cli_evidence_triage. One build/measurement coordinator; no competing measurements. Not independent external review."
+  },
+  "measurements": {
+    "harness": "crates/anvl-elaborate/tests/log_startup.rs::measure_source_owned_startup",
+    "allocation_helper": "crates/anvl-elaborate/examples/support/admission_alloc.rs",
+    "toolchain": "rustc1.96.0(ac68faa20 2026-05-25), release/offline/locked on both hosts",
+    "method": "One isolated test child per host,60s deadline/1MiB capture. Existing System allocator accounting self-check; sample0 warm-up then3 samples; alternate candidate/engine order. All72 rows per host validated. compile_admit measures full compile plus admission; execute_validate includes input setup, interpreter and structural output validation. Source assembly precedes allocation reset. Positive literal oracle runs after each timed sample.",
+    "caution": "Timings are instrumented observations from one machine. Requested heap bytes and incremental live peaks are not RSS, total process memory, language logical charges, an uninstrumented performance guarantee, or whole-stream budgets. The test materializes a returned Workspace; the eventual live driver has not been measured.",
+    "diagnostic_profile": "Existing whole-kernel compiler composition profile: type operations100000/output262144; semantic nodes/edges/provenance8192, property131072; elaboration8192. Admission limits are16M nodes,10000 instantiations,depth128: AdmissionLimits::new(16000000,10000,128) in the harness. Machine elements8M, remaining generous defaults unchanged. Finite test allowances, not measured minima or stable policy.",
+    "graph_dimensions": {
+      "workspace": {
+        "source_bytes": 57470,
+        "semantic_nodes": 4070,
+        "executable_nodes": 5841,
+        "ssa_instructions": 3262
+      },
+      "repeat256": {
+        "source_bytes": 55,
+        "semantic_nodes": 3,
+        "executable_nodes": 2,
+        "ssa_instructions": 2
+      },
+      "list256": {
+        "source_bytes": 1325,
+        "semantic_nodes": 258,
+        "executable_nodes": 257,
+        "ssa_instructions": 257
+      }
+    },
+    "medians": [
+      {
+        "host": "windows",
+        "case": "list256",
+        "target": "W32",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 28988300,
+        "requested_bytes": 18312693,
+        "peak_delta_bytes": 917930,
+        "retained_bytes": 351592,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "list256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 77000,
+        "requested_bytes": 70680,
+        "peak_delta_bytes": 31040,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "list256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 250800,
+        "requested_bytes": 166112,
+        "peak_delta_bytes": 132464,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "list256",
+        "target": "W64",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 27033300,
+        "requested_bytes": 18312693,
+        "peak_delta_bytes": 917930,
+        "retained_bytes": 351592,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "list256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 60600,
+        "requested_bytes": 70680,
+        "peak_delta_bytes": 31040,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "list256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 239700,
+        "requested_bytes": 166112,
+        "peak_delta_bytes": 132464,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "repeat256",
+        "target": "W32",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 400200,
+        "requested_bytes": 229199,
+        "peak_delta_bytes": 56613,
+        "retained_bytes": 11163,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "repeat256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 33900,
+        "requested_bytes": 33200,
+        "peak_delta_bytes": 30016,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "repeat256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 28600,
+        "requested_bytes": 52552,
+        "peak_delta_bytes": 27056,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "repeat256",
+        "target": "W64",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 409700,
+        "requested_bytes": 229199,
+        "peak_delta_bytes": 56613,
+        "retained_bytes": 11163,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "repeat256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 17400,
+        "requested_bytes": 33200,
+        "peak_delta_bytes": 30016,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "repeat256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 25500,
+        "requested_bytes": 52552,
+        "peak_delta_bytes": 27056,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "workspace",
+        "target": "W32",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 983787300,
+        "requested_bytes": 286511245,
+        "peak_delta_bytes": 13122083,
+        "retained_bytes": 7112983,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "workspace",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 132603500,
+        "requested_bytes": 118242491,
+        "peak_delta_bytes": 111594832,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "workspace",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 308167300,
+        "requested_bytes": 448717815,
+        "peak_delta_bytes": 326050348,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "workspace",
+        "target": "W64",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 970779500,
+        "requested_bytes": 286527461,
+        "peak_delta_bytes": 13121739,
+        "retained_bytes": 7112639,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "workspace",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 132143800,
+        "requested_bytes": 118242491,
+        "peak_delta_bytes": 111594832,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "windows",
+        "case": "workspace",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 308405000,
+        "requested_bytes": 448717815,
+        "peak_delta_bytes": 326050348,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "list256",
+        "target": "W32",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 23390579,
+        "requested_bytes": 18312693,
+        "peak_delta_bytes": 917930,
+        "retained_bytes": 351592,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "list256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 64522,
+        "requested_bytes": 70680,
+        "peak_delta_bytes": 31040,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "list256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 259338,
+        "requested_bytes": 166112,
+        "peak_delta_bytes": 132464,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "list256",
+        "target": "W64",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 22991578,
+        "requested_bytes": 18312693,
+        "peak_delta_bytes": 917930,
+        "retained_bytes": 351592,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "list256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 72635,
+        "requested_bytes": 70680,
+        "peak_delta_bytes": 31040,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "list256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 252515,
+        "requested_bytes": 166112,
+        "peak_delta_bytes": 132464,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "repeat256",
+        "target": "W32",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 392756,
+        "requested_bytes": 229199,
+        "peak_delta_bytes": 56613,
+        "retained_bytes": 11163,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "repeat256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 28109,
+        "requested_bytes": 33200,
+        "peak_delta_bytes": 30016,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "repeat256",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 21637,
+        "requested_bytes": 52552,
+        "peak_delta_bytes": 27056,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "repeat256",
+        "target": "W64",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 446101,
+        "requested_bytes": 229199,
+        "peak_delta_bytes": 56613,
+        "retained_bytes": 11163,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "repeat256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 19398,
+        "requested_bytes": 33200,
+        "peak_delta_bytes": 30016,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "repeat256",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 21618,
+        "requested_bytes": 52552,
+        "peak_delta_bytes": 27056,
+        "retained_bytes": 24576,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "workspace",
+        "target": "W32",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 840558192,
+        "requested_bytes": 286511245,
+        "peak_delta_bytes": 13122083,
+        "retained_bytes": 7112983,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "workspace",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 103501310,
+        "requested_bytes": 118242491,
+        "peak_delta_bytes": 111594832,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "workspace",
+        "target": "W32",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 218694909,
+        "requested_bytes": 448717815,
+        "peak_delta_bytes": 326050348,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "workspace",
+        "target": "W64",
+        "phase": "compile_admit",
+        "engine": "shared",
+        "median_ns": 846993195,
+        "requested_bytes": 286527461,
+        "peak_delta_bytes": 13121739,
+        "retained_bytes": 7112639,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "workspace",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "reference",
+        "median_ns": 104630264,
+        "requested_bytes": 118242491,
+        "peak_delta_bytes": 111594832,
+        "retained_bytes": 110543520,
+        "n": 3
+      },
+      {
+        "host": "ubuntu",
+        "case": "workspace",
+        "target": "W64",
+        "phase": "execute_validate",
+        "engine": "ssa",
+        "median_ns": 201790914,
+        "requested_bytes": 448717815,
+        "peak_delta_bytes": 326050348,
+        "retained_bytes": 110543520,
+        "n": 3
+      }
+    ],
+    "conclusion": "Compact repetition reduces the bounded256-element comparator's source/graph size and measured compilation/allocation cost. Full source-owned workspace startup succeeds. SSA requests448717815 bytes and peaks326050348 above baseline versus reference118242491/111594832; both retain110543520 bytes. This exposes a meaningful application-dataflow/memory cost to explain or improve before profile selection, not evidence to silently raise defaults."
+  },
+  "reconciliation": {
+    "receipt_count": 20,
+    "passing_receipts": 12,
+    "failing_receipts": 8,
+    "shared_inputs_per_receipt": 352,
+    "source_snapshot_count": 12,
+    "source_and_stream_integrity": "Every source variant and decoded retained stream reconciles to recorded hashes. Runner hashes verified; all runs exited without truncated output. Both final suites, both measurement binaries and all fault/red/initial-green binaries have matching archives.",
+    "historical_binary_exception": [
+      "startup-constructor-review-windows binary 2050d43d5027290d9a3f98f0cdd5758a525668bcf380844db8cf675831add4a9"
+    ],
+    "reconstruction": "The early13-test executables were overwritten before archival. Rebuilding exact snapshotted source reproduced the Ubuntu SHA25640a0e7d5f2939eb342b2f771f9cd00b79b972df3c61907d2ee53889aaafc1175. The single Windows reconstruction differed: a349c27e29e2cd9b4d9052607719c1995973986b1ae571f432f6cc436f2c5a6b versus original2050d43d5027290d9a3f98f0cdd5758a525668bcf380844db8cf675831add4a9. Preserve that exception; do not claim an exact Windows reconstruction. The later archived14-test suite includes and passes all13 earlier tests.",
+    "snapshots": [
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+        "sha256": "add4556417c2c9ffae82b2d08b630972a511e677aeaa6b9aae6bbb74bb61a87a"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor14-test.snapshot",
+        "sha256": "c0825bb7190c0e0951fd1a7885db99bdcdbb7f90b4a10b21c5ce856cc008855a"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/correct-runtime.snapshot",
+        "sha256": "971f9341a2ce0667468ff1f1138f4b88e06bf3ecae3a618e3eb3a0e35842d448"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/correct-ssa-interpreter.snapshot",
+        "sha256": "e060de1db4419e3c4243a0baaff1bf41e66b7b1c68404863b4cef70d8995d6f5"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-initial-value.snapshot",
+        "sha256": "5268d75f62afd9fc68bf3760c24328a58ba9bfa2fa81f4bdb497b63fea6683a8"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-repeated-seed.snapshot",
+        "sha256": "8853c2957363087b03a66a9848d532643729aeb726a7f4daf40de122a34aee37"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-sibling.snapshot",
+        "sha256": "d6d00dd85c522028dbc472de6a6ddba9fbeec4c15707685669025b0572848a58"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/green-startup.snapshot",
+        "sha256": "5d04959428e0008a5f0cd6c1466c27a6ddfc4a92a24e7e70baf2637537c3e205"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/log004-agent-before.snapshot",
+        "sha256": "d6f384afdb16c49cad6431a954341369570aa5f036db0988d581203d11d84047"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/measured-test.snapshot",
+        "sha256": "9bea65e2773fd0834663c905a02d96aad8bb6281d93ef1f50e23278573f5f4e5"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/red-startup.snapshot",
+        "sha256": "812f9adda72740db124666d4873610c46a2b37f8b58f1c7ee4caf0abcfd7acb5"
+      },
+      {
+        "path": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot",
+        "sha256": "bba1d086c014008945a34c84a85a2e527c1c37fd109d97488c21089e679165cb"
+      }
+    ],
+    "receipts": [
+      {
+        "label": "startup-attempt1-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-ubuntu.envelope.json",
+        "envelope_sha256": "4f2f3cfac18da26f46f8550734ff858994ca094b275b811ee2a4cadef56f6e1b",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-ubuntu.inputs.json",
+        "inputs_sha256": "ae27848c738bc592d03c7f7e9e133d826bc3872588b0cd393d72a1c4db1bfded",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+          "crates/anvl-elaborate/tests/log_startup.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/attempt1/ubuntu",
+        "binary_sha256": "b6c1077e8fe075120db7e6ad242bcbbf702c807e88acb211fa21e0eb1fb739db",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-ubuntu.stdout.log",
+        "stdout_sha256": "9cbd2f1dad39144c5d0bfcf548d3a8212d4316e64dcc2786e608b89c99861f3e",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-attempt1-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-windows.envelope.json",
+        "envelope_sha256": "db6ede7049c3642740529e9351bdd9f15a89e50865d38dc647151c4c64d06ec3",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-windows.inputs.json",
+        "inputs_sha256": "079506993a43d75e7fc7084fac57a0f72985332b4589bed9cba73f59f749a7ae",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+          "crates/anvl-elaborate/tests/log_startup.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/attempt1/windows.exe",
+        "binary_sha256": "dca5f8989e2ab4d83888576b82334ddf159f667c8486ff1c45b5db27f2ec118a",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-windows.stdout.log",
+        "stdout_sha256": "69299bd71e83ebc697312fb2629c320ebe71198e822129bd272ed6304ca757c4",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-attempt1-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-constructor-review-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 13,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/array_repeat-a9928461faf70b9d",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-ubuntu.envelope.json",
+        "envelope_sha256": "c75baa3505e3c9edd5a56420489fae3aaa2883414eb6ce230c8cbc9015ea446a",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-ubuntu.inputs.json",
+        "inputs_sha256": "27fa6d8c950751997a3969b2cb64a666bd408b216ddd255a44cde0cebd3bf551",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+          "crates/anvl-elaborate/tests/log_startup.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot",
+          "examples/log-analysis/startup.anvl": "experiments/log-cli-001/decoder-evidence/startup-archive/red-startup.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/reconstructed13/ubuntu",
+        "binary_sha256": "40a0e7d5f2939eb342b2f771f9cd00b79b972df3c61907d2ee53889aaafc1175",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-ubuntu.stdout.log",
+        "stdout_sha256": "63941f3c82428a8a20ece9feb9cf12cf86b145402668e875a94a78e30024c3f0",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-constructor-review-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 13,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\array_repeat-800d003e3442d5c0.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-windows.envelope.json",
+        "envelope_sha256": "ccf2d29c97546bee8d4a89aabf1dee3a7a59d0016dbd08307f56d968b9108bfd",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-windows.inputs.json",
+        "inputs_sha256": "9661eca996a6f1bad6717d06ddce408398136203086b10bbeef07a0117deaeae",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+          "crates/anvl-elaborate/tests/log_startup.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot",
+          "examples/log-analysis/startup.anvl": "experiments/log-cli-001/decoder-evidence/startup-archive/red-startup.snapshot"
+        },
+        "binary": null,
+        "binary_sha256": "2050d43d5027290d9a3f98f0cdd5758a525668bcf380844db8cf675831add4a9",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-windows.stdout.log",
+        "stdout_sha256": "63941f3c82428a8a20ece9feb9cf12cf86b145402668e875a94a78e30024c3f0",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-constructor-review-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-fault-initial-value-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/fault-initial-value/ubuntu",
+          "actual_anvl_workspace_initializes_without_host_arguments",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-ubuntu.envelope.json",
+        "envelope_sha256": "7bae5841334aa0e96b1162d55f63c33c589b9fb5f97737f19e0e2afc9bf7879b",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-ubuntu.inputs.json",
+        "inputs_sha256": "2ea9f9815d19f71ab0a7fd407a1722248497146655ae292d22cd79ded7cbd824",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "examples/log-analysis/startup.anvl": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-initial-value.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/fault-initial-value/ubuntu",
+        "binary_sha256": "376f039caf23ddcca612711e38f4b318f5c45f28c42302283e915f8beaf50543",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-ubuntu.stdout.log",
+        "stdout_sha256": "e038a2671e24e86af26b9dd789ff65f459712f6d1d24820683cd1013114aa0e2",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-ubuntu.stderr.log",
+        "stderr_sha256": "bcc4c2a01950b08f73d9eea1e781f2055594be1b9b18e71562261107db4ceddc"
+      },
+      {
+        "label": "startup-fault-initial-value-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\fault-initial-value\\windows.exe",
+          "actual_anvl_workspace_initializes_without_host_arguments",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-windows.envelope.json",
+        "envelope_sha256": "112f038f70a6e0fcf268527fcac7468a4a8a47310720e9ac0d8579016fc3d786",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-windows.inputs.json",
+        "inputs_sha256": "bd374a2c3397579721c9c09430f5b91c08d69edf7147d019c75bed70fac7836a",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "examples/log-analysis/startup.anvl": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-initial-value.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/fault-initial-value/windows.exe",
+        "binary_sha256": "f2e198a1cd33911b6d9b51daa0a7828406aea59435ddbb90553188a261d5f37e",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-windows.stdout.log",
+        "stdout_sha256": "c0bc776bff77776ad3ea1bfb985a1ed1e9d89f8c19f5f7c9e0ef778445e9ce91",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-initial-value-windows.stderr.log",
+        "stderr_sha256": "6aef60c0d4a780528a9b898f6246f9c2ae14685d341c195e9eeac7a80dafdc23"
+      },
+      {
+        "label": "startup-fault-repeated-seed-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/fault-repeated-seed/ubuntu",
+          "repeat_evaluates_seed_once_at_zero_one_and_many",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-ubuntu.envelope.json",
+        "envelope_sha256": "95ec65f45e4954fe2fa9a6b7af84c99c19f85d2887c20b3ee273cab223150193",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-ubuntu.inputs.json",
+        "inputs_sha256": "a0b660f149b8bdb8af32c716812ee001e2741f646bb0aabdd947c73c017e895b",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-repeated-seed.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/fault-repeated-seed/ubuntu",
+        "binary_sha256": "a692cc750ad02198220fdd481f2349809ffdb402b7eceb1c3c2d3dca870097e1",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-ubuntu.stdout.log",
+        "stdout_sha256": "d863ff3d7983a2fb963de4e53b110293ba1d8a99d92a05a977841ebd46ecf43e",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-ubuntu.stderr.log",
+        "stderr_sha256": "3b5c333fab8d998fb869aa33d3b2840e490490c056b1fa80648cee6fa855fc16"
+      },
+      {
+        "label": "startup-fault-repeated-seed-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\fault-repeated-seed\\windows.exe",
+          "repeat_evaluates_seed_once_at_zero_one_and_many",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-windows.envelope.json",
+        "envelope_sha256": "374cc45ec688d586cfe7a99c21541699208fa15658e6bfef7359d03735e6205c",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-windows.inputs.json",
+        "inputs_sha256": "b78f9fbd8eb35cb78315a0c62b6b9a594ecb0b0e1bed024e67f279601f748222",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-runtime/src/lib.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-repeated-seed.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/fault-repeated-seed/windows.exe",
+        "binary_sha256": "632c2a684533762770072277503bf527d9487b6f8ecf2ecb67688f3dea454be6",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-windows.stdout.log",
+        "stdout_sha256": "e52cd6452cdeab898862a05df43712d7e81d6e63de83783da95d81af3dee8b77",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-repeated-seed-windows.stderr.log",
+        "stderr_sha256": "a9fe6c43360f85dab5ea5a590fed8f66d145995d901396d5e69f0a53c6923973"
+      },
+      {
+        "label": "startup-fault-sibling-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/fault-sibling/ubuntu",
+          "repeated_records_with_array_fields_preserve_each_sibling_and_original",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-ubuntu.envelope.json",
+        "envelope_sha256": "85a370efc71adfa047d0ad7f7f089abe1ac8d26b01fc6dc5fc248ef34d35df24",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-ubuntu.inputs.json",
+        "inputs_sha256": "a7f3e1dc56232e7c2dda8844ce03a121f8a0c4afdee6994b9517b82551167596",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-ssa/src/interpreter.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-sibling.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/fault-sibling/ubuntu",
+        "binary_sha256": "a1493241b2b0815473ec21006f73645a8635ae4de2ac7e1a82f9b69b94a15097",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-ubuntu.stdout.log",
+        "stdout_sha256": "7d31a1b513fa83297dcc891d406102e0fc5b1528d43885cb79a409b7b0f7822c",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-ubuntu.stderr.log",
+        "stderr_sha256": "89e83cd19e861369132793ba20386151d46731cdd179c317a696a82207f2d226"
+      },
+      {
+        "label": "startup-fault-sibling-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 1,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\fault-sibling\\windows.exe",
+          "repeated_records_with_array_fields_preserve_each_sibling_and_original",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-windows.envelope.json",
+        "envelope_sha256": "eff749b1b15f08f55ad8e3902c4c4c6053c1cbf5a351f5c06c7fca9b546439b6",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-windows.inputs.json",
+        "inputs_sha256": "efd76d2920e81efd38c653b23b50af02db4d9abaf5efd6a0b8be6ac3aa3bf49d",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-ssa/src/interpreter.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/fault-sibling.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/fault-sibling/windows.exe",
+        "binary_sha256": "47ecf51264fa2e64adc340c4abd3b587a2ae661204caf9bddb27af2a32858f7d",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-windows.stdout.log",
+        "stdout_sha256": "8f5f2db68e0f5244282fd668ef51bb0e416c3dea3f594128a39a30369f8ddd67",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-fault-sibling-windows.stderr.log",
+        "stderr_sha256": "609ee11f55cb7c2e930903626587bf5df6e1cce660066c672a398c3d247120fe"
+      },
+      {
+        "label": "startup-final-constructor-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/final/constructor-ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-ubuntu.envelope.json",
+        "envelope_sha256": "6708ca8c5ece1a7613815c0e281bd3adc8617da21b3e5404dcfcec74a9dfe325",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-ubuntu.inputs.json",
+        "inputs_sha256": "0fd5a4284a4afc9871afc8d85009b8264fdf149115b2425133fec1874e2bf0f8",
+        "shared_input_count": 352,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/startup/terminal-review/ubuntu",
+        "binary_sha256": "3f66a1e4fe0d6631fd3eb2ef1ce935df38a614f78f5a87154bd7b744521e278b",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-ubuntu.stdout.log",
+        "stdout_sha256": "72048511b9342be924c80bcc6b3a183cc89f1a79ab0c825f909313f2b23cd598",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-final-constructor-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\final\\constructor-windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-windows.envelope.json",
+        "envelope_sha256": "8ef8ea0ab705cac5b6982c13920648fcdcd8649ca2220b4bb3b165da67c8d4fd",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-windows.inputs.json",
+        "inputs_sha256": "221ecdd7357a109d1faa78147b01de0d44b4541466cb14e8bbf028d14dfff3d7",
+        "shared_input_count": 352,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/startup/final/constructor-windows.exe",
+        "binary_sha256": "6df58d656a4efe7f3f0c9ebe9e3e8e5dc6b8e91ce53e19c298b6909a471e2e79",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-windows.stdout.log",
+        "stdout_sha256": "72048511b9342be924c80bcc6b3a183cc89f1a79ab0c825f909313f2b23cd598",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-final-constructor-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-final-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 2,
+        "failed": 0,
+        "ignored": 1,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-final-ubuntu.envelope.json",
+        "envelope_sha256": "ec81c961bada6d89d29898f6e3bf2f105b64319dc94a065913f337c0bfdd0739",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-final-ubuntu.inputs.json",
+        "inputs_sha256": "48ab31c78beb255e1629a131f669281b72e2cbf89fdbce64ee44d3cde7d9d53b",
+        "shared_input_count": 352,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/startup/measured/ubuntu",
+        "binary_sha256": "b9853bcecc084b4b455b13d104f8bab47e851e26a8e49205cbe2c2c8625b08f1",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-final-ubuntu.stdout.log",
+        "stdout_sha256": "9a3362906843564f46c3df2eaeba672dcd1760cb3529e17c4994402fb8843381",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-final-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-final-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 2,
+        "failed": 0,
+        "ignored": 1,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-final-windows.envelope.json",
+        "envelope_sha256": "d700b9c429843e8949c549b87a09db5b11d46700b56439e47499f8a0b2be5f47",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-final-windows.inputs.json",
+        "inputs_sha256": "c938e2b28b8fe5ca49284daebddd3f2928ee4e777463aa14c12a80817b06eab1",
+        "shared_input_count": 352,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/startup/final/startup-windows.exe",
+        "binary_sha256": "9d2f1c447506b493e154fadb8fc20c650791335354040fe89a6fe926b17eca47",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-final-windows.stdout.log",
+        "stdout_sha256": "46cb31e471ce5e2b8b9629c67171d0f8f62a41279de484f4ffd9917424a9a622",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-final-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-measure-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/ubuntu",
+          "measure_source_owned_startup",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-ubuntu.envelope.json",
+        "envelope_sha256": "880118a5668da552cd021aaaecc6e6e3141868b0a349ac040b35b79acb6059e1",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-ubuntu.inputs.json",
+        "inputs_sha256": "0334802e8d428e881dead4640399618f46609d40deef370d12e60d428037e562",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/measured/ubuntu",
+        "binary_sha256": "b9853bcecc084b4b455b13d104f8bab47e851e26a8e49205cbe2c2c8625b08f1",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-ubuntu.stdout.log",
+        "stdout_sha256": "686a55cc91bf255cb917be52e5cda18bbb3c2fc54d697980ac603c0d4e5c2f9f",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-measure-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+          "measure_source_owned_startup",
+          "--exact",
+          "--ignored",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-windows.envelope.json",
+        "envelope_sha256": "75849914f08ce20ee2d9e1751ebb8a6df869b15807bcdd8f6926e4dbedb996b7",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-windows.inputs.json",
+        "inputs_sha256": "25a945ff052cbcbe356a78e2d942d6c99e72a7b04d28d5e1abe5904e84066e0e",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/measured/windows.exe",
+        "binary_sha256": "98bd2daa9f60e6cada366824b5f8cb79d35f9c1a33f8e57493f3e6c5a44a9d53",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-windows.stdout.log",
+        "stdout_sha256": "ac0885f9bb1fe9513f533f8dabab1d89a4d4003a0cf657d933f31186454ad819",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-measure-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-red-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 2,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-red-ubuntu.envelope.json",
+        "envelope_sha256": "6b2c4a8423fa3f54b036a2983ea5234c221b66139dd97385dbc8ba52b32305be",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-red-ubuntu.inputs.json",
+        "inputs_sha256": "861ce73a1ef43ea4e577ce7c99786ebdcb64d49a91cf5d4e0d1a37dec2677789",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+          "crates/anvl-elaborate/tests/log_startup.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot",
+          "examples/log-analysis/startup.anvl": "experiments/log-cli-001/decoder-evidence/startup-archive/red-startup.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/red/ubuntu",
+        "binary_sha256": "708268bcc6ba336d35c3e39516b4110f72593bf37296df03493a2614c032d869",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-red-ubuntu.stdout.log",
+        "stdout_sha256": "67db73e2cf2befc73d97eaf2b2ebe87fd1702008b1130e90c214b6b2b02c155e",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-red-ubuntu.stderr.log",
+        "stderr_sha256": "1787b234d28bb47c695a27519610b89ad6d78c79a345d0c6eb3569d4dca0f735"
+      },
+      {
+        "label": "startup-red-windows",
+        "platform": "windows",
+        "exit_code": 101,
+        "passed": 0,
+        "failed": 2,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-red-windows.envelope.json",
+        "envelope_sha256": "d7d76284237358a5ddffaa629220d9aadff0269831207352855c4f3547253cfb",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-red-windows.inputs.json",
+        "inputs_sha256": "8399d5c69a8af8ec69918fd12aedd9c96753f95dedd4ff0849b0d68c5bc133be",
+        "shared_input_count": 352,
+        "source_overrides": {
+          "crates/anvl-elaborate/tests/array_repeat.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/constructor13-test.snapshot",
+          "crates/anvl-elaborate/tests/log_startup.rs": "experiments/log-cli-001/decoder-evidence/startup-archive/red-test.snapshot",
+          "examples/log-analysis/startup.anvl": "experiments/log-cli-001/decoder-evidence/startup-archive/red-startup.snapshot"
+        },
+        "binary": "target/log-cli-001/startup/red/windows.exe",
+        "binary_sha256": "9192043a3433aa5757f3c29fdbeaa1b766ce4b7eb96d7c1c40fd76bc609ad9e7",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-red-windows.stdout.log",
+        "stdout_sha256": "a1b7d04922a00e1345b9af66bd67a195a819d5d5b4e0a23942da26f72ff473f3",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-red-windows.stderr.log",
+        "stderr_sha256": "4c7946c6cee03a41b811493874aae7c46a172722b2c563ba540826e10816634e"
+      },
+      {
+        "label": "startup-terminal-review-ubuntu",
+        "platform": "ubuntu",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/startup/terminal-review/ubuntu",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-ubuntu.envelope.json",
+        "envelope_sha256": "f69e6b849ed98f5eaaa79b07f9de9bfb80004f5ee827f9a01ef71f4a7c1dfa2f",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-ubuntu.inputs.json",
+        "inputs_sha256": "0fd5a4284a4afc9871afc8d85009b8264fdf149115b2425133fec1874e2bf0f8",
+        "shared_input_count": 352,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/startup/terminal-review/ubuntu",
+        "binary_sha256": "3f66a1e4fe0d6631fd3eb2ef1ce935df38a614f78f5a87154bd7b744521e278b",
+        "runner": "target/release/anvl-runner",
+        "runner_sha256": "d3a2aa2f73546181570fcb499496228691850e19477b152c8b56eb9522109ba8",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-ubuntu.stdout.log",
+        "stdout_sha256": "3d9d5243d307ec9eb57d872a3e4868bace6e7c021710aa08228ffa3f2a3c0532",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-ubuntu.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "label": "startup-terminal-review-windows",
+        "platform": "windows",
+        "exit_code": 0,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0,
+        "argv": [
+          "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\startup\\terminal-review\\windows.exe",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "envelope": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-windows.envelope.json",
+        "envelope_sha256": "39aceb4a151d64a2ca353495a0323b2f5c5e3d1a584d398b9aad9e6f2216fb06",
+        "inputs": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-windows.inputs.json",
+        "inputs_sha256": "d28cb271d1d00691716f0edcd10d8fecdba6b84abf134fcc041b2d31b9623b76",
+        "shared_input_count": 352,
+        "source_overrides": {},
+        "binary": "target/log-cli-001/startup/terminal-review/windows.exe",
+        "binary_sha256": "7502738c66e0efb45daab3f9d2a00057e505b2494aea4b1402a3bf982f7660f2",
+        "runner": "target/release/anvl-runner.exe",
+        "runner_sha256": "267978ff7e16b64f2b28ad9ca24902aad41ce950e390706d208115cd90cea4de",
+        "stdout": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-windows.stdout.log",
+        "stdout_sha256": "398f435db1b348581451f97e44de51422bd9556a176d382d2de6700c91049291",
+        "stderr": "experiments/log-cli-001/compilation-limits-evidence/startup-terminal-review-windows.stderr.log",
+        "stderr_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      }
+    ]
+  },
+  "process_review": {
+    "outcome": "Closes real source-owned workspace initialization and the remaining constructor comparison/terminal/representative-control cases at scoped test level. Does not close LOG004 or LOG005.",
+    "research_reuse": "F04 fixed-array and LOG003/004 delivery scope; no new unresolved language choice. Reused the approved startup proposal/Decision0049 and existing repeat execution, compiler profile, allocator helper, runner and literal-oracle test conventions. No redundant outside research campaign or new dependency.",
+    "attempts": "Initial Rust harness compile errors (wrong typed-output API, borrowed program consumption, limit reference, SSA block accessor) were corrected before respective runs; not semantic reds or intended fault kills. One archival omission caused one reconstruction build per host. Subsequent final/fault binaries were archived before overwrite. These are process costs, not productivity improvements.",
+    "archival_rule": "Archive every executed binary before its next build overwrites the Cargo path, including validation-first supporting suites. Reconstruction may be attempted once but must match the original hash to be claimed exact.",
+    "unchanged_scope": "No compiler production change survives. Prior179-test/compiler/authority campaigns stay dated rather than being blindly rerun or relabeled. Newly added tests and ANVL startup are bound to current scoped runs.",
+    "document_checks": "Authority schemas110 checks and development71-task checks pass, including the actual same-command red/green record. The final reviewed documentation/progress/traceability cascade is maintained by tools/design-check.ps1; not a full integration or application qualification result."
+  },
+  "remaining": [
+    "Finish ANVL-owned public error/line-number and read/write/partial-suffix/flush orchestration, admitted live dispatch under existing grants, bounded observations and blocked-I/O containment, actual file/stdin CLI.",
+    "Measure actual driver dataflow and explain/improve the observed runtime memory amplification before application-profile qualification. The current Workspace-return test is not the final CLI's memory measurement; stable numerical policy still requires the proper approval.",
+    "LOG005 build-from-empty, real commands/hostile streams, physical resource/deadline containment and reproducibility on Windows/WSL; current A1/P03 and full repository gates.",
+    "No source Return/Break promotion, Wasm repetition support, total host-OOM containment, native backend, self-hosting, second application, commit/push or release claim."
+  ]
+}

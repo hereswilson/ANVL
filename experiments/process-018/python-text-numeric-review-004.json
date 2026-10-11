@@ -1,0 +1,395 @@
+{
+  "id": "python-text-numeric-review-004",
+  "campaign": "PROCESS-018",
+  "checkpoint": "004",
+  "status": "author-source-packet-frozen-pending-separate-review",
+  "scope": {
+    "language": "python",
+    "writer": "campaign_python_text_numeric",
+    "separate_review": "Root assigns another agent; author cannot accept this packet.",
+    "fresh_question_count": 30,
+    "families": "All 16 F05 and 14 F06 questions, including seven inherited answers.",
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "method": "research/language-matrix/README.md",
+    "owner_files": [
+      "research/language-matrix/details/python.json",
+      "experiments/process-018/python-text-numeric-review-004.json"
+    ],
+    "not_claimed": [
+      "whole-language or campaign completion",
+      "runtime/checker/provider qualification",
+      "ANVL implementation or semantic adoption",
+      "new execution, benchmark or dependency installation"
+    ]
+  },
+  "time": {
+    "started_at_utc": "2026-10-03T15:40:22Z",
+    "owner_edit_end_utc": "2026-10-03T15:46:58Z",
+    "focused_validation_start_utc": "2026-10-03T15:47:22Z",
+    "focused_validation_end_utc": "2026-10-03T15:47:26Z",
+    "focused_validation_wall_seconds": 4,
+    "source_confirmation_end_utc": "2026-10-03T15:48:58Z",
+    "receipt_readback_check_utc": "2026-10-03T15:49:19Z",
+    "elapsed_seconds_to_receipt_readback": 537,
+    "basis": "Observed clock timestamps, not model effort or CPU-time estimates. Final freeze follows a punctuation-only version-list correction; all claim/source objects were unchanged after the focused validation.",
+    "model_tokens": null,
+    "model_cost": null,
+    "source_fetch_duration_seconds": null
+  },
+  "counts": {
+    "fresh_reviewed": 30,
+    "inherited_revalidated": 7,
+    "inherited_support_retained": 7,
+    "inherited_support_corrected": 0,
+    "inherited_scope_notes_strengthened": 7,
+    "new_classifications": 21,
+    "new_investigated_unknowns": 2,
+    "scope_before": {
+      "classified": 7,
+      "missing": 23,
+      "explicit_unknown": 0
+    },
+    "scope_after": {
+      "classified": 28,
+      "missing": 0,
+      "explicit_unknown": 2,
+      "by_support": {
+        "language": 8,
+        "standard_library": 13,
+        "third_party": 4,
+        "partial": 3,
+        "unknown": 2
+      }
+    },
+    "python_before": {
+      "expanded": 125,
+      "classified": 123,
+      "unknownIncludingMissing": 242,
+      "detailSources": 34
+    },
+    "python_after": {
+      "expanded": 148,
+      "classified": 144,
+      "unknownIncludingMissing": 221,
+      "detailSources": 58
+    },
+    "new_source_definitions": 24,
+    "reused_source_ids": 3,
+    "taxonomy_questions": 365
+  },
+  "reviewed": {
+    "inherited": [
+      {
+        "id": "F05.byte_string",
+        "before": "language",
+        "after": "language"
+      },
+      {
+        "id": "F05.unicode_text",
+        "before": "language",
+        "after": "language"
+      },
+      {
+        "id": "F05.scalar_iteration",
+        "before": "partial",
+        "after": "partial"
+      },
+      {
+        "id": "F06.big_integer",
+        "before": "language",
+        "after": "language"
+      },
+      {
+        "id": "F06.binary_float",
+        "before": "language",
+        "after": "language"
+      },
+      {
+        "id": "F06.decimal",
+        "before": "standard_library",
+        "after": "standard_library"
+      },
+      {
+        "id": "F06.complex",
+        "before": "language",
+        "after": "language"
+      }
+    ],
+    "newly_classified_ids": [
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.rational",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "investigated_unknown_ids": [
+      "F06.saturating_arithmetic",
+      "F06.simd"
+    ],
+    "exact_scope_check": "The three groups are disjoint and equal all thirty frozen F05/F06 IDs, checked against subfeatures.json."
+  },
+  "source_review": {
+    "new_ids": [
+      "D35",
+      "D36",
+      "D37",
+      "D38",
+      "D39",
+      "D40",
+      "D41",
+      "D42",
+      "D43",
+      "D44",
+      "D45",
+      "D46",
+      "D47",
+      "D48",
+      "D49",
+      "D50",
+      "D51",
+      "D52",
+      "D53",
+      "D54",
+      "D55",
+      "D56",
+      "D57",
+      "D58"
+    ],
+    "new_sections": "Exact URLs, inspected sections and limits live once in owner sources D35-D58. Definitions count documentary pages, not independent evidence or feature completion.",
+    "reused": [
+      {
+        "id": "D16",
+        "sections": "str/bytes/bytearray and common sequences; find/index/split/join; bitwise shifts/to_bytes; CPython integer-string conversion limit. Appended these sections to the existing definition."
+      },
+      {
+        "id": "S1",
+        "sections": "3.2.4 numeric types: unbounded integers, machine doubles and complex parts; existing broad owner remains unchanged."
+      },
+      {
+        "id": "S10",
+        "sections": "Decimal context precision/rounding, DefaultContext, constructor float/string distinction, sticky flags/traps and malformed input. Existing broad owner remains unchanged."
+      }
+    ],
+    "versions": "Python pages displayed 3.14.8; unicodedata is UCD 16.0.0. NumPy rolling manual displayed 2.5. Versioned regex 2026.9.29 provider description states Unicode 18.0.0 and targets CPython, with a non-ASCII PyPy caveat. This is not an installed toolchain inventory.",
+    "layers": "Core str/int/float/complex semantics, named standard-library APIs, host C/POSIX locale and libm behavior, and separately installed NumPy/regex providers are distinguished. No optional checker is claimed to enforce these runtime contracts.",
+    "implementation_evidence": "CPython libm wrapper/exception note, CPython int/text conversion limits, NumPy scalar versus reduction error contracts and current SIMD dispatch layers were inspected. NEP 38 supplies historical rationale, not contemporary benchmark results.",
+    "retrieval_limits": [
+      {
+        "route": "https://docs.python.org/3.14/library/cmath.html",
+        "observed": "One Internal Error.",
+        "alternative": "https://docs.python.org/3/library/cmath.html succeeded and displayed Python 3.14.8; conversion and branch-cut sections inspected.",
+        "consequence": "Fallback is a rolling path; displayed version is recorded, not silently assumed."
+      }
+    ],
+    "efficiency": "Shared numeric, text and provider sections cover multiple exact questions; no per-cell search requirement, runtime installation or probe. Existing sources preserved instead of replaced."
+  },
+  "preservation": {
+    "outside_scope_claim_objects_unchanged": 87,
+    "outside_scope_expanded_cells_unchanged": 118,
+    "comparison": "Readback equals the intended JSON. Every outside-F05/F06 claim object including its grouped IDs, note, support and source references compares equal to the pre-edit in-memory read. No mixed-scope claim needed splitting.",
+    "old_source_ids_retained": 34,
+    "old_source_definitions_unchanged": 33,
+    "old_source_change": "D16.inspected only appends checkpoint-004 sections; its original prefix, ID/title/URL/limits remain unchanged.",
+    "historical_receipts": "python-collections-review-003.json and prior receipts were read only; no ledger, generated Markdown, authority, tests or code edited.",
+    "skill": "write-page guidance kept existing repository ownership, surgical scope, source limits and final-state wording; no Page created."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.text_slicing"
+      ],
+      "finding": "Code-point iteration is retained as partial, not promoted to scalar validity. Grapheme provider Unicode 18.0.0 and normalization UCD 16.0.0 are deliberately separate. Slice/normalization boundaries do not become equivalent."
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion",
+        "F06.big_integer",
+        "F06.decimal",
+        "F06.rational"
+      ],
+      "finding": "Unbounded integer arithmetic can succeed while subsequent decimal rendering fails its CPython digit limit. Decimal/Fraction construction from a float preserves an already-rounded binary value; display rounding does not restore decimal intent."
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic"
+      ],
+      "finding": "NumPy scalar seterr raise and integer prod modular behavior are not one overflow mode. Range-checking pack/to_bytes is conversion, not checked arithmetic. Post-wrap clipping is an invalid saturation inference."
+    },
+    {
+      "ids": [
+        "F05.formatting",
+        "F05.regex",
+        "F05.encoding_conversion",
+        "F05.binary_packing"
+      ],
+      "finding": "Formatting, regex replacement and codec error handlers can execute callbacks; buffer packing can mutate aliases. Returned immutable text/bytes does not promise callback rollback, bounded work or transactional destination writes."
+    },
+    {
+      "ids": [
+        "F06.binary_float",
+        "F06.complex",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "finding": "Machine doubles, operation-specific exceptions, signed-zero branch cuts, sample/population conventions and NaN/mixed-type warnings prevent a universal exactness/IEEE/error claim."
+    }
+  ],
+  "unresolved": [
+    {
+      "ids": [
+        "F06.saturating_arithmetic"
+      ],
+      "routes": [
+        "S1 unbounded-int semantics and D48 fixed-width overflow counterexample.",
+        "D51 clip API and minimum/maximum equivalence, unchecked endpoint order and out alias."
+      ],
+      "gap": "No complete named overflow-safe saturation construction or arithmetic API established.",
+      "consequence": "Unknown, not absent; do not classify a guessed min/max wrapper as documented construction or silently use post-overflow clip.",
+      "next_action": "At an actual B2 numerical consumer, select an exact provider or published widened/unbounded-intermediate recipe and specify input bounds, narrowing, endpoint order and failure policy before a probe.",
+      "stop_reason": "Core numeric semantics and the plausible provider API answer different contracts. Further broad searching has lower value than a selected consumer/provider; current LOG contract needs no saturating semantics."
+    },
+    {
+      "ids": [
+        "F06.simd"
+      ],
+      "routes": [
+        "D52 current NumPy kernel/build/runtime-dispatch documentation.",
+        "D57 NEP 38 C intrinsic design, fallback and diagnostics/reuse sections."
+      ],
+      "gap": "A stable Python-exposed lane type, lane width and operation contract was not established; implementation acceleration is known.",
+      "consequence": "Unknown for the exact lane-exposure question, not a denial of Python ecosystem SIMD acceleration.",
+      "next_action": "At B2/B7/B10's real numeric workload, select a documented lane-level extension/JIT interface, then pin target/features and arithmetic/order contract before execution.",
+      "stop_reason": "Current API overview plus design boundary establish why automatic acceleration cannot supply this exact answer; do not pursue installations or an ecosystem-wide absence search."
+    },
+    {
+      "ids": [
+        "F05.locale_collation"
+      ],
+      "routes": [
+        "D42 C/POSIX provider, named-locale selection and strcoll/strxfrm."
+      ],
+      "gap": "Host locale and collation database version not pinned.",
+      "consequence": "Partial; no reproducible cross-host order claim and no mutation of current process locale.",
+      "next_action": "Record actual host/locale/data versions or inspect a pinned collation provider only when user-facing locale ordering becomes a consumer requirement."
+    },
+    {
+      "ids": [
+        "F05.regex",
+        "F05.split_join",
+        "F05.binary_packing",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "routes": [
+        "Named owner API sections and documented warning/exception boundaries."
+      ],
+      "gap": "Portable work/allocation bounds, destination-after-failure behavior and full numeric accuracy envelopes are not established.",
+      "consequence": "Availability remains source-backed within explicit limits, not qualified production behavior.",
+      "next_action": "Freeze concrete APIs/inputs/host and add boundary probes only at the relevant consumer gate."
+    }
+  ],
+  "consumer_handoffs_unexecuted": [
+    {
+      "owners": [
+        "F05",
+        "B2",
+        "B7",
+        "LOG-003",
+        "LOG-004",
+        "LOG-005"
+      ],
+      "existing_owners_read": [
+        "research/feature-comparison-and-prospects-2026.md#B2 review disposition (2026-09-29)",
+        "experiments/log-cli-001/plan.md"
+      ],
+      "disposition": "Retain library-first bounded UTF-8/JSON and owned retained-key baseline; no implicit normalization or float coercion. This packet does not reopen completed startup/framing evidence or cure default-budget gaps.",
+      "alternatives": "Explicit byte/scalar validation versus selected codec adapter; retain byte identity unless consumer explicitly chooses normalization.",
+      "independent_controls": "Literal C3 A9 split at each byte; terminal C3 must fail strict finalization; ED A0 80 surrogate encoding must fail scalar-valid UTF-8 admission. U+00E9 versus U+0065 U+0301 distinguishes code-point identity from optional normalization. Validate malformed bytes before filtering and retain owned keys across buffer reuse.",
+      "measure_if_admitted": "Equal accepted/rejected bytes and first-error order; then output/retained/requested bytes, whole-line limits and actual host time. Negative control: ignore/replace or missing final flush must not pass the strict corpus.",
+      "reopen": "Actual decoder API/copy-cost problem; new policy/provider/dependency requires existing approval."
+    },
+    {
+      "owners": [
+        "F05",
+        "B3",
+        "B5",
+        "B6"
+      ],
+      "existing_owners_read": [
+        "research/feature-comparison-and-prospects-2026.md#B3 callable and iteration disposition (2026-09-29)"
+      ],
+      "disposition": "Preserve once-only source order, first-error and cleanup contracts before choosing convenient formatting/regex/codec APIs.",
+      "alternatives": "Explicit bounded parsing/formatting versus callbacks or a separately configured regex provider.",
+      "independent_controls": "Callback logs distinguish zero/one/many calls and first failing conversion; reject changed effect order or continued callbacks after an escaping error. Aliased pack_into destination must be observed after forced conversion failure rather than assumed unchanged. Adversarial regex lengths challenge work budgets without assuming a timeout rolls back callback effects.",
+      "measure_if_admitted": "Literal result/error/effect traces first, then total time, retained state and output bytes with explicit stop bounds.",
+      "reopen": "A real callback or search consumer; no new source callable, cancellation, exception or timeout semantics chosen here."
+    },
+    {
+      "owners": [
+        "F06",
+        "B1",
+        "B2",
+        "B6",
+        "B7",
+        "B10",
+        "P07"
+      ],
+      "existing_owners_read": [
+        "research/feature-comparison-and-prospects-2026.md#array numerical disposition (2026-09-29)"
+      ],
+      "disposition": "Retain numeric/order/alias contracts and defer decimal/bigint/regex/array syntax adoption until an unmet consumer. No NumPy or regex installation recommended by capability count.",
+      "alternatives": "Existing checked integers/explicit scaled-decimal code versus Decimal/Fraction or dtype-specific provider APIs; scalar loops versus SIMD-backed array paths only under the same arithmetic contract.",
+      "independent_controls": "Mathematical 127+1=128 separates signed-i8 checked rejection, modular -128 and hypothetical saturation 127; choose one policy, never compare unlike results as optimizations. Decimal text 0.1 versus float-derived 0.1, positive/negative ties, NaNs, empty/singleton statistics, N versus N-1, endian truncation and dtype-promotion controls discriminate contracts.",
+      "measure_if_admitted": "Exact output/failure order first; requested memory, conversion/setup/transfer/retention cost and total runtime/compile/binary-size costs separately. SIMD ablation must preserve admitted accuracy and order bounds.",
+      "reopen": "A concrete numerical/foreign API or observed mismatch. New arithmetic policy, ABI or dependency requires approval; no new alpha prerequisite."
+    }
+  ],
+  "validation": {
+    "performed": [
+      "Parsed owner JSON and read it back equal to intended content.",
+      "Matched fresh IDs exactly to all thirty current F05/F06 questions.",
+      "Checked expanded IDs unique and source references resolve to existing S1-S10 or owner D definitions.",
+      "Compared all 87 outside-scope claim objects and 118 expanded cells to baseline.",
+      "Checked old source definitions: 33 unchanged; only D16 inspected suffix appended."
+    ],
+    "not_run": [
+      "language_matrix generator or tests",
+      "repository test suite",
+      "Python semantic probes",
+      "NumPy/regex installation",
+      "benchmarks",
+      "platform/Unicode/locale conformance"
+    ],
+    "generated_views": "Root-owned integration remains pending; no generated view changed by this writer.",
+    "peer_acceptance": "Pending separate reviewer/root disposition."
+  },
+  "hashes": {
+    "owner_before_sha256": "E0BA7BE11BA962EC6710DD3E8C919F05545DA933FBD37FBDA2E55034AE4F6C16",
+    "owner_after_sha256": "365B82DC5105BAF3AAB524410392580B87BE5E998087AAC7D2B521393C6BE468",
+    "taxonomy_sha256": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+    "prior_python003_receipt_sha256": "ABF25FEDB55D6D6CDC5AAC0AFF5EFF774C2729F1793274EB18BD3B5FB9BC6043",
+    "receipt_self_hash": "Reported externally after writing; deliberately not self-referential."
+  }
+}

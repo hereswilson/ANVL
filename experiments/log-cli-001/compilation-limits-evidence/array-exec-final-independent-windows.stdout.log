@@ -1,0 +1,9 @@
+
+running 3 tests
+test source_and_ssa_match_the_frozen_production_corpus ... ok
+test source_and_ssa_match_the_independent_smoke_observations ... ok
+test source_to_ssa_read_to_take_mutation_is_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+

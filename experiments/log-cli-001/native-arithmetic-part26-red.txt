@@ -1,0 +1,29 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.04s
+     Running tests\scalar_arithmetic.rs (target\debug\deps\scalar_arithmetic-0f7acb2f11f5ac4c.exe)
+
+running 2 tests
+test real_source_typed_pure_operations_and_checked_loop_are_supported ... FAILED
+test actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects ... FAILED
+
+failures:
+
+---- real_source_typed_pure_operations_and_checked_loop_are_supported stdout ----
+
+thread 'real_source_typed_pure_operations_and_checked_loop_are_supported' (267196) panicked at crates\anvl-native\tests\scalar_arithmetic.rs:10:10:
+called `Result::unwrap()` on an `Err` value: Source("Unsupported(\"operator\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects stdout ----
+
+thread 'actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects' (362900) panicked at crates\anvl-native\tests\scalar_arithmetic.rs:19:50:
+called `Result::unwrap()` on an `Err` value: UnsupportedType
+
+
+failures:
+    actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects
+    real_source_typed_pure_operations_and_checked_loop_are_supported
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-native --test scalar_arithmetic`

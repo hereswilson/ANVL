@@ -1,0 +1,14 @@
+
+running 1 test
+test record_frontend_capacity_probe ... frontend current: accepted=false metrics=TypeMetrics { operations: 35963, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 65532 }
+declaration=Some("scan_value") diagnostic=TypeDiagnostic { code: "T3007", expression: "type-check", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some("s:sha256:3d82427a9a17aa6cd78a9024ffa764fab024a889472f157530474e568563bd2a"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }
+frontend operations: accepted=false metrics=TypeMetrics { operations: 35963, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 65532 }
+declaration=Some("scan_value") diagnostic=TypeDiagnostic { code: "T3007", expression: "type-check", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some("s:sha256:3d82427a9a17aa6cd78a9024ffa764fab024a889472f157530474e568563bd2a"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }
+frontend variables: accepted=false metrics=TypeMetrics { operations: 35963, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 65532 }
+declaration=Some("scan_value") diagnostic=TypeDiagnostic { code: "T3007", expression: "type-check", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some("s:sha256:3d82427a9a17aa6cd78a9024ffa764fab024a889472f157530474e568563bd2a"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }
+frontend response: accepted=true metrics=TypeMetrics { operations: 42970, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 73328 }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.26s
+
+

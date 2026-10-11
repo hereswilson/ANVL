@@ -1,0 +1,11 @@
+{
+  "status": "preregistered",
+  "date_utc": "2026-10-05",
+  "requirement": "Finish the missing whole-workload allocation comparison for the existing inout-return optimization; LOG-005 is not closed by this diagnostic.",
+  "authority": "owner-approval-query-and-profiling.json",
+  "reuse": "stage-profile-batch/results.json, inout-return-batch/results.json, growth-profile-2.json, archived six-stage wrapper and current worker_tests.stage_profile independent outputs and frozen logical counters. Reuse prior missing-marker red and allocator self-check; no repeated literature or unchanged component tests.",
+  "question": "Does the implemented callee inout move reduce whole-execution allocation traffic at two and 16 records, with unchanged compiler requests, logical work and outputs?",
+  "method": "Root owns edits and serial builds/measurements. Snapshot current production inputs and baseline executable before temporary hooks. Restore archived safe stage callback and fixed-size wrapper, preserving library unsafe forbids. Run silent direct/forged bypass plus the two existing stage cases once with unchanged native caps. Compare to dated original stage measurements, not a fresh randomized timing benchmark. Archive source, plan, binary and results before restoring exact originals. No other optimization in this batch.",
+  "counterevidence": "Savings may be too small or confined to synthetic tests; stage markers or instrumentation may alter work; source/binary drift may invalidate comparison. Original-limit seven-record Unicode acceptance and 16-record capacity remain failures even if this diagnostic completes.",
+  "stop_reopen": "Stop on an output/work mismatch, containment failure, missing stage or new resource ceiling; preserve evidence and restore originals without further escalation. If comparison passes, record allocation deltas and limits, then proceed to Windows qualification and resource-profile decisions. No capacity fix or stable-profile approval is inferred."
+}

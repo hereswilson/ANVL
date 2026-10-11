@@ -76,6 +76,9 @@ pub fn admit_component(
 
     for payload in Parser::new(0).parse_all(bytes) {
         let payload = payload.map_err(|error| error.to_string())?;
+        if let Payload::TypeSection(reader) = &payload {
+            precheck_core_types(bytes, reader, 128)?;
+        }
         let valid = validator
             .payload(&payload)
             .map_err(|error| error.to_string())?;
@@ -426,6 +429,12 @@ fn inspect_body(
     resources: &mut ComponentResources,
 ) -> Result<()> {
     let mut function = function.into_validator(Default::default());
+    precheck_core_locals(
+        &body,
+        function.len_locals(),
+        4096,
+        "Component local budget exceeded",
+    )?;
     function
         .read_locals(&mut body.get_binary_reader())
         .map_err(|error| error.to_string())?;

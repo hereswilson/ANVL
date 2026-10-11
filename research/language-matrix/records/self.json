@@ -1,0 +1,300 @@
+{
+  "id": "self",
+  "name": "Self",
+  "version_scope": "Handbook 2024.1 with historical 1991/1992 optimization papers; stale embedded VM examples distinguished.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language reference",
+      "url": "https://handbook.selflanguage.org/2024.1/langref.html",
+      "inspected": "Blocks, non-local returns, slots, assignment, delegation and lookup.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "VM reference",
+      "url": "https://handbook.selflanguage.org/2024.1/vmref.html",
+      "inspected": "Error classes, snapshots, proxies, glue conversion and stale-version warnings.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Dynamic deoptimization",
+      "url": "https://bibliography.selflanguage.org/_static/dynamic-deoptimization.pdf",
+      "inspected": "Source reconstruction, invalidation and tail-call/debug tradeoff; historical experiment.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Polymorphic inline caches",
+      "url": "https://bibliography.selflanguage.org/_static/pics.pdf",
+      "inspected": "Guarded receiver caches and benchmark limitations; no current speed transfer.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Morphic",
+      "url": "https://handbook.selflanguage.org/2024.1/morphic.html",
+      "inspected": "Live graphical object environment; no UI execution.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Self world",
+      "url": "https://handbook.selflanguage.org/2024.1/selfwrld.html",
+      "inspected": "Library organization, collections, mirrors, processes and foreign objects.",
+      "limits": "The unavailable objects.html link was corrected on 2026-10-03 to the official Self World chapter map, selfwrld.html. Narrow linked control/collection pages are cited in the granular record; this map alone is not proof of every subfeature. No compiler execution or performance qualification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Messages, scalar objects and method bodies.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Block-driven control and returns; iteration library breadth unreviewed.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Objects/slots; algebraic matching not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Collection prototypes and vectors; exact capacity contracts unreviewed.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings/byte vectors; Unicode/regex suite unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer/float prototypes; broad numeric policy unreviewed.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Lexical blocks cannot outlive enclosing activation in this reference.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete lazy/generator traversal family in the inspected scope.",
+      "sources": []
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Keyword messages; not arbitrary named/default function arguments.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Prototype construction and composition.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Uniform data/method slot access.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Behavioral protocols by messages, not static conformance.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Runtime message dispatch.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Parent-slot delegation and dynamic inheritance.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "JIT receiver specialization, not source static generics.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Dynamic object shape/protocols, not static narrowing.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete advanced type relations family in the inspected scope.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "World/module organization; separate static abstraction not established.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Block extent and proxy liveness checks; no general borrow checker.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete resource cleanup family in the inspected scope.",
+      "sources": []
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Managed object world; current collector cycles unqualified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C/C++ glue and typed foreign proxies; freestanding/atomics unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Message/primitive failures; some process errors nonrecoverable.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete contracts/effects/authority family in the inspected scope.",
+      "sources": []
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Processes/scheduler present; structured cancellation unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Process facilities; full race/isolation contract unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Snapshot/restart facilities are not distributed recovery guarantees.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete staging family in the inspected scope.",
+      "sources": []
+    },
+    "F29": {
+      "support": "language",
+      "note": "Mirrors and slot annotations support reflection.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "IO/Unix/foreign library mechanisms; broad ecosystem unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete packages family in the inspected scope.",
+      "sources": []
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Live object inspection, debugger and optimization-aware reconstruction.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "VM and foreign glue; historical platform details require requalification.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Live semantic inspection helps context; safe authorized edits remain separate.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "Uniform messages cover stored and computed properties; parent slots express delegation [S1]. Dynamic behavior is a deliberate model, not a static trait system.",
+    "implementation": "Inline caches specialize observed receiver shapes with fallback; deoptimization reconstructs source-level state [S3,S4]. Foreign proxies contain seals and explicit liveness [S2].",
+    "strengths": "Interactive objects and debugger reconstruction preserve meaningful development feedback even with optimized execution [S3,S5].",
+    "tradeoffs": "Blocks have extent limits; historical debugging retained frames instead of eliminating tail calls [S1,S3]. Cache evidence excluded important megamorphic coverage, so no universal dispatch win follows [S4].",
+    "boundary": "Snapshot restore kills foreign proxies because the referenced external objects were not restored. Reusing a saved file/socket pointer as if the world were unchanged must fail [S2].",
+    "alternatives": "Rebuild/restart and identity-bound incremental rebuild are ANVL controls; static dispatch and tagged provider dispatch are controls for speculative caches.",
+    "anvl_action": "B7/B8/P06 preserve revocation of external handles across recovery; B4/B10 compare dispatch only for a real polymorphic consumer. Do not adopt mutable live native code by implication.",
+    "experiment": "Change an inlined provider and restore a snapshot with stale foreign handles. Independent expected values and denied-handle operations must hold in warm/cold paths; measure invalidation, memory and repair cost after correctness.",
+    "ai_native": "Observed receiver shapes are incomplete evidence, not a closed type universe. Tooling should expose snapshot identity and invalidation rather than let agents extrapolate authority [S2,S3,S4].",
+    "open_questions": "Current VM target support, collector implementation, package deployment and production hot-upgrade behavior need pinned follow-up. Fresh documentary review reuses no historical speedup as an ANVL estimate."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

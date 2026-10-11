@@ -1,0 +1,16 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "batch_documentation_cascade_passed_with_existing_watchpoints",
+  "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+  "exit_code": 0,
+  "log": "target/stream-growth-part6/documentation-refresh.log",
+  "log_sha256": "6f93f30ba534386037a68146268a85666c273ccce06c6c1b3ce49e25892eab71",
+  "checks": ["Language matrix structure/freshness", "Progress dashboard", "Traceability view", "Recorded documentation snapshot", "Design handbook snapshot verification"],
+  "counts": {"design_references":204,"markdown_files":448,"decisions":49,"task_states":83,"trace_research_files":397,"trace_routes":10,"trace_code_files":254,"stale_watchpoints":8},
+  "outputs": [
+    {"path":"design-review.json","sha256":"f41cfba475ee1db33f44b7688f3dfcc4a867b64bb62b8879e512230702a7c9c2"},
+    {"path":"PROGRESS.md","sha256":"c80044fa81009cba2802e869afa3e9cc3ca7c6726a058690f7c0e2aff9011b43"},
+    {"path":"experiments/process-018/traceability.json","sha256":"8d326ce746af5c22fa553a21fae20a1a4b7b4a0c61999153802e432c10f84f87"}
+  ],
+  "limits": "One batch refresh only. Previously failing in-place source-owner and design snapshot writes now succeed without forced replacement. Eight stale traceability watchpoints remain disclosed; generated link/snapshot freshness does not prove their behavior, research adequacy, prose correctness, completed approvals or LOG005 closure. No support labels, research classifications or task completion states were promoted by this slice."
+}

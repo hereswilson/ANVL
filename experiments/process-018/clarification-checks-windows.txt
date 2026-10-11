@@ -1,0 +1,17 @@
+Command: cargo test --locked --offline -p anvl-elaborate --test authority_clarifications
+Host: Windows; logical targets W32/W64. No production fix made.
+Exit: 0
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 7 tests
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ignored, LR17 open execution gap: unit return signatures are unsupported; run explicitly to reproduce
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+test successful_preparation_enters_callee ... ok
+
+test result: ok. 5 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.04s

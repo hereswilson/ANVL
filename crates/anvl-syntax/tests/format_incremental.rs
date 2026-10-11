@@ -242,6 +242,15 @@ fn formatter_rejects_non_buildable_trees_and_is_deterministically_bounded() {
         format(&parsed, FormatLimits::new(100_000, 5)),
         Err(FormatError::LimitExceeded)
     );
+    let expected = "const x: i32 = 1;\n";
+    assert_eq!(
+        format(&parsed, FormatLimits::new(100_000, expected.len())).unwrap(),
+        expected
+    );
+    assert_eq!(
+        format(&parsed, FormatLimits::new(100_000, expected.len() - 1)),
+        Err(FormatError::LimitExceeded)
+    );
 }
 
 #[test]

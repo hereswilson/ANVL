@@ -1,0 +1,31 @@
+2026-09-28 PROCESS-018 quality-metrics documentation integration
+Scope: documentation/metadata validation, not a measurement pilot or compiler qualification.
+
+> pwsh -NoProfile -File tools/schema-check.ps1
+Exit: 0
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+
+> pwsh -NoProfile -File tools/development-check.ps1
+Exit: 0
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+
+> pwsh -NoProfile -File tools/status-check.ps1
+Exit: 0
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+> pwsh -NoProfile -File tools/design-check.tests.ps1
+Exit: 0
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+
+> pwsh -NoProfile -File tools/design-check.ps1 -RecordReview
+Exit: 0
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 143 local references, 152 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+> pwsh -NoProfile -File tools/design-check.ps1
+Exit: 0
+Design handbook verified: 143 local references, 152 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+Additional read-only checks: 200 file links across the four changed Markdown files resolved; git diff --check passed. External URLs/anchor targets were not re-fetched by that local-link check.
+
+No compiler tests, resource benchmarks, metric measurements or new mutation campaign were run for this documentation-only checkpoint. Existing pending qualification was not waived.

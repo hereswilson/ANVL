@@ -1,0 +1,19 @@
+{
+  "scope": "M1F input bindings after approved operator successor migration",
+  "subject_unchanged_through_checker": true,
+  "input_count": 320,
+  "added_inputs": [
+    "semantics/independent/fixtures/operators.current-0048.expected.json",
+    "semantics/independent/fixtures/operators.current-0048.json"
+  ],
+  "changed_inputs": [
+    "semantics/independent/operator-model.ps1"
+  ],
+  "current_record_sha256": "f4e0439b3be189c2f82fec631c27a362850f0bdfb6a241846d43bcf6bf8991cd",
+  "archived_record_sha256": "347cfba76e714f1f1a94d1867a3c5b664ec9424333b024190b5f94df6dffd4a4",
+  "checker_exit_code": 0,
+  "checker_log_sha256": "6b3c56e73c8bd81dca2a862573a521c673d089e5fe9b72748ddf542b26324213",
+  "unchanged_checker_sha256": "0f67a902841a75efc67fa35ffa9d173c575e6416206eb01489a81c79bda96e5c",
+  "unchanged_accounting_validator_sha256": "07286928239b293f94aa3a4fb51bb3f1f45b1b34c0aae01e75b1386568474296",
+  "unchanged_accounting_controls_sha256": "ba4666309052ea9427740144f9f3e2727cbfa0c785f6e70841ffc94ba91469f8"
+}

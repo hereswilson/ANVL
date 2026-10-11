@@ -1,0 +1,20 @@
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.49s
+     Running tests/index_read_optimization.rs (target/debug/deps/index_read_optimization-7b318c3138acdc1e)
+
+running 2 tests
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+    Checking anvl-spec v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-spec)
+    Checking anvl-diagnostic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-diagnostic)
+    Checking anvl-syntax v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-syntax)
+    Checking anvl-resolve v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-resolve)
+    Checking anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+    Checking anvl-semantic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-semantic)
+    Checking anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+    Checking anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+    Checking anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.84s

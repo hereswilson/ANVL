@@ -1,0 +1,162 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "013",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-TYPED-STAGING",
+      "RI-CERTIFIED-LOWERING",
+      "RI-DATAFLOW-IR"
+    ],
+    "clarified_source_ids": [
+      "RI-S17",
+      "RI-S18",
+      "RI-S19",
+      "RI-S28"
+    ],
+    "broader_units_reviewed": 3,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only. Existing dispositions, RX experiments, ANVL intent, Decisions0037/0044 and all implementation/proof authority unchanged.",
+  "baseline": "experiments/process-018/comparative-research-baseline-013.json",
+  "sources": [
+    {
+      "id": "RI-S17",
+      "url": "https://www.cs.tufts.edu/comp/150FP/archive/walid-taha/thesis.pdf",
+      "local_temporary": "tmp/pdfs/campaign-013/taha1999.pdf",
+      "sha256": "7942419275114b6bd769b56f0e3fa37ee5502a44b805a398e1a62ec5bb16062b",
+      "pages": 182,
+      "visual_pages": [
+        76,
+        77,
+        78,
+        109
+      ],
+      "inspected": "Selected1999 thesis sections4.4/5.10, introduction/search context. Later primary correction, not1997original or whole thesis/proof."
+    },
+    {
+      "id": "RI-S18",
+      "url": "https://www.cs.tufts.edu/comp/150CMP/papers/necula97pcc.pdf",
+      "local_temporary": "tmp/pdfs/campaign-013/pcc1997.pdf",
+      "sha256": "c3ab8f7f0e70773a65a7385e319a71f3addf49f20618bcded0abea0529b97e87",
+      "pages": 14,
+      "visual_pages": [
+        2,
+        8,
+        9
+      ],
+      "inspected": "POPL1997preprint; policy/interface diagram, small historical quantitative example and generation/scaling discussion. Selected policy/VC text, not complete appendices."
+    },
+    {
+      "id": "RI-S19",
+      "url": "https://web.cs.ucla.edu/~palsberg/course/cs239/reading/MorrisettWalkerCraryGlew99.pdf",
+      "local_temporary": "tmp/pdfs/campaign-013/tal1999.pdf",
+      "sha256": "710ece967b42a49338e2ae43261b351eaf74270b1489990ffaa9870679bcc722",
+      "pages": 41,
+      "visual_pages": [
+        3,
+        29,
+        30
+      ],
+      "inspected": "Original1999paper introduction/pipeline text; type-safety boundary, TALx86 assembler/linker, stack/GC and remaining work. No complete type-preservation proof recheck."
+    },
+    {
+      "id": "RI-S28",
+      "url": "https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TM-061.pdf",
+      "local_temporary": "tmp/pdfs/campaign-013/dennis1975.pdf",
+      "sha256": "4a042260cc617d37af145cf3e0ff094e4df26d5cd3c7593c298f6f2ed2541813",
+      "pages": 22,
+      "visual_pages": [
+        1,
+        2,
+        3,
+        4,
+        19,
+        20,
+        22
+      ],
+      "inspected": "May1975revisedreport cover, publication lineage, elementary graph model, immutable procedures and open extensions; scannedPDF has no extractable text."
+    }
+  ],
+  "source_routes": {
+    "identities": [
+      "https://web.cecs.pdx.edu/~sheard/course/stagedcomp/papers.html",
+      "https://people.eecs.berkeley.edu/~necula/papers.html",
+      "https://dspace.mit.edu/entities/publication/728d8925-9eb0-4cb5-911f-6d5cba4ea4c8"
+    ],
+    "failed": [
+      "Staging1997DOI unavailable; author PostScript unsupported/cache miss; author-uploadPDF cache miss. No PDF converter installed or installed for this task.",
+      "PCC publisher403, authorPostScript/derivedPDF reader failure; Tuftsprimarypreprint succeeded.",
+      "MIT webPDF failed and DSpacebitstream405; directCSAILdownload succeeded."
+    ],
+    "primary_alternative_limit": "Do not equate later thesis with inspected1997fulltext, or1975revision with original1974proceedings. Preserve these publication distinctions.",
+    "followup": "Retrieve1997stagingoriginal and recheck a current implementation only if staging approaches selection; existing deferred comparison can proceed from the explicitly scoped later primary correction."
+  },
+  "concrete_lessons": [
+    "Staging acceptance requires capture/closedness and stage-escape controls, not just typed quotation labels.",
+    "Separate safety-policy admission, translation equivalence and whole deployed-artifact assumptions; a well-typed wrong result is a discriminating control.",
+    "Data dependencies expose possible parallelism but do not settle effects, retained state, failure order or scheduling cost."
+  ],
+  "consumer_inspection": [
+    {
+      "path": "research/language-matrix/anvl-details.json",
+      "scope": "OnlyF28current dispositions consulted; no repeated365-question audit or evidence upgrade."
+    },
+    {
+      "path": "crates/anvl-ssa/src/lib.rs",
+      "scope": "verify/verify_with_context entry and final ownership/effect checks around5178-5250,5580-5635; read-only code, no execution."
+    },
+    {
+      "path": "experiments/native-backend-001/p07.py",
+      "scope": "Closed-template checker, receipt/input binding and rare/equivalent-spelling control implementation read; not executed."
+    },
+    {
+      "path": "experiments/process-018/backend-assurance-review.md",
+      "scope": "ExistingB10historical results, native drift prerequisite and approved proof/backend boundaries; no freshness or runtime renewal."
+    }
+  ],
+  "handoff": "ExistingB4/B5/B6/B9/B10 and RX-CERTIFIED-COMPILER-EVIDENCE/RX-BOUNDED-SPECIALIZATION retain ownership. Owner campaign_review fields supply alternatives, negative controls, independent oracle, total-cost measurements and falsifiers. Current native requalification precedes fresh native claims; no language mechanism is implemented by this review.",
+  "preservation": {
+    "status": "pass",
+    "outside_ideas": 48,
+    "unchanged_sources": 49,
+    "source_order": 53,
+    "dispositions": 51,
+    "experiments": 13,
+    "disciplines": 10,
+    "hashes": {
+      "research/recovered-ideas-portfolio-2026.json": "317eb9b14c4908faa5548d49edabd915399a05b01a4a8301ad02acc84abf38cb",
+      "crates/anvl-ssa/src/lib.rs": "b0cc0ece269d931a0ec9ddecd61a72b1be0d36c27f5d2ec997223128195e0c5e",
+      "experiments/native-backend-001/p07.py": "ec0c1b43c0e6539d072838fbd6fb4f408c04ffdca36e38eda3b5bc0f10011a48",
+      "experiments/process-018/backend-assurance-review.md": "e21fb189bd3192be1d6592d83ca518a73a2dd4ab8f6dd1c7c695020415796f66",
+      "research/language-matrix/anvl-details.json": "8017e607a85555702d57e62d5fb5bd7195003b0f93cb423a7262900f9dbc1a57",
+      "experiments/process-018/comparative-research-baseline-013.json": "f58b235362cc2f27671f451be106585528715dd3cb0689c02d89635a3566bf9b"
+    }
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "No code/probe changed. Stronger proof, staging or dataflow trials retain prerequisites and authority. Existing probes/results are not rerun or refreshed by documentary research."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 20:33:03 UTC",
+    "author_finished_utc": "2026-10-03 20:41:17 UTC",
+    "author_elapsed_seconds": 494,
+    "receipt_started_utc": "2026-10-03 20:41:17 UTC",
+    "receipt_finished_utc": "2026-10-03 20:42:14 UTC",
+    "receipt_elapsed_seconds": 57,
+    "limitation": "Wall interval overlaps assignment/coordination and source latency; not isolated analysis CPU time or campaign ETA. Token/dollar accounting unavailable."
+  },
+  "workflow_repairs": [
+    "Initial unfiltered registry read truncated; narrowed to scoped fields.",
+    "InitialPDFtext output hit console Unicode encoding; ASCIIJSON repaired read-only extraction.",
+    "Firstscopedpatch omitted surrounding indentation/comma and was rejected without changes; corrected exact-span patch succeeded.",
+    "Renderwarnings for unavailableSymbol/ArialUnicode fonts; selected visible pages inspected rather than treating tool exit as proof."
+  ],
+  "scratch_policy": "Retain four downloaded PDFs and17selected rendered pages until peer inspection, then remove only these exact task-created files. Public URLs and hashes retained; no user originals.",
+  "claim_boundary": "Three documentary ideas and source clarifications; not full-paper coverage, mathematical proof validation, current target qualification or overall research completion."
+}

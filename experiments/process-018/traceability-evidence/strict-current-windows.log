@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\traceability.ps1:192
+Line |
+ 192 |  … d.Count }).Count) { throw 'trace evidence requires requalification' }
+     |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | trace evidence requires requalification

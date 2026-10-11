@@ -1,0 +1,7 @@
+
+running 1 test
+test json_faults_expose_duplicate_scope_skip_and_error_precedence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 20.25s
+
+

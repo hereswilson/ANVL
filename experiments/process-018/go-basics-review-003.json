@@ -1,0 +1,596 @@
+{
+  "id": "go-basics-review-003",
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "status": "frozen_for_separate_agent_cross_review",
+  "writer": "/root/campaign_anvl_basics_audit",
+  "designated_reviewer": "/root; separate-agent source challenge, not external expert review",
+  "first_observed_clock_utc": "2026-10-03T15:10:30Z",
+  "receipt_prepared_at_utc": "2026-10-03T15:19:49Z",
+  "elapsed_observed_seconds": 559,
+  "time_basis": "Measured clock interval from first Go-task clock through receipt preparation. Excludes final receipt write/hash/readback and subsequent separate review; no model-token or compiler timing inference.",
+  "scope": {
+    "language": "go",
+    "families": [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    "frozen_questions": 68,
+    "work": "Every exact question revisited against source sections, including all 40 inherited child classifications. Detail owner alone owns feature truth; this receipt records review/disposition, limits and handoff rather than duplicate per-question answers.",
+    "owned_files": [
+      "research/language-matrix/details/go.json",
+      "experiments/process-018/go-basics-review-003.json"
+    ],
+    "excluded": "No runtime/compiler/verifier/probe execution, installation, implementation/support/authority edits, generated views/full cascade, commits or pushes. All 53 outside-packet child claims preserved semantically, including original sources. Earlier checkpoint history untouched. Not whole-language completion or ANVL adoption."
+  },
+  "versions": {
+    "spec": "Rolling Go specification headed go1.27 (May 26, 2026).",
+    "standard_library": "slices, container/list, container/heap, sort and context pages each display go1.27.1; observed 2026-10-03 UTC. Repeat and iterator collection methods declare Go 1.23 introduction; integer range and per-iteration binding changes are Go 1.22.",
+    "historical": "Go 1.24 map implementation account is not a go1.27 layout mandate. Tail proposal #22624 opened 2017, currently closed; current spec grammar checked independently.",
+    "external": [
+      {
+        "provider": "benbjohnson/immutable",
+        "scope": "Displayed v0.4.3; List snapshots and SortedMap, no source-layout audit."
+      },
+      {
+        "provider": "samber/lo",
+        "scope": "Displayed v1.53.0; Tuple2/T2/Unpack and FilterReject; tagged FilterReject implementation inspected."
+      },
+      {
+        "provider": "gVisor ilist",
+        "scope": "Displayed February 24, 2026 pseudo-version ending 573d5e7; source links select revision 573d5e7127a8; ownership/build gaps retain partial."
+      },
+      {
+        "provider": "nishanths/exhaustive",
+        "scope": "Displayed v0.13.0; separate analyzer, not ordinary Go compiler."
+      },
+      {
+        "provider": "wangjohn/quickselect",
+        "scope": "Displayed September 3, 2024 pseudo-version ending 6fa78e8; no tagged release/installation or execution."
+      },
+      {
+        "provider": "Gobra",
+        "scope": "Rolling master tutorial/README; prototype verifier, no release or proof run qualified."
+      },
+      {
+        "provider": "PhakornKiong/go-pattern-match",
+        "scope": "Rolling README only, examined as unresolved computed-view avenue; no feature promotion from generic predicates."
+      }
+    ],
+    "stability": "Remote aliases and displayed versions are not immutable source snapshots. No remote content hashes obtained; local owner hashes freeze this review packet only."
+  },
+  "counts": {
+    "before": {
+      "questions": 68,
+      "classified": 40,
+      "explicit_unknown": 0,
+      "missing": 28,
+      "support": {
+        "standard_library": 10,
+        "language": 25,
+        "absent": 5
+      }
+    },
+    "after": {
+      "questions": 68,
+      "classified": 66,
+      "explicit_unknown": 2,
+      "missing": 0,
+      "support": {
+        "language": 30,
+        "partial": 5,
+        "unknown": 2,
+        "absent": 4,
+        "constructible": 6,
+        "tooling": 2,
+        "third_party": 6,
+        "standard_library": 13
+      }
+    },
+    "inherited": {
+      "reviewed": 40,
+      "support_retained": 37,
+      "support_corrected": 3,
+      "exact_note_and_sources_unchanged": 0,
+      "support_retained_with_scope_refined": 37
+    },
+    "new": {
+      "classified": 26,
+      "investigated_unknown": 2
+    },
+    "by_family": [
+      {
+        "family": "F01",
+        "questions": 14,
+        "support": {
+          "language": 11,
+          "partial": 1,
+          "unknown": 1,
+          "absent": 1
+        }
+      },
+      {
+        "family": "F02",
+        "questions": 14,
+        "support": {
+          "language": 9,
+          "constructible": 1,
+          "absent": 3,
+          "tooling": 1
+        }
+      },
+      {
+        "family": "F03",
+        "questions": 12,
+        "support": {
+          "language": 3,
+          "third_party": 2,
+          "partial": 3,
+          "constructible": 2,
+          "tooling": 1,
+          "unknown": 1
+        }
+      },
+      {
+        "family": "F04",
+        "questions": 28,
+        "support": {
+          "language": 7,
+          "constructible": 3,
+          "standard_library": 13,
+          "partial": 1,
+          "third_party": 4
+        }
+      }
+    ]
+  },
+  "reviewed_exact_ids_by_family": {
+    "F01": [
+      "F01.mutable_binding",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.dynamic_scope",
+      "F01.shadowing",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.short_circuit",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.recursion",
+      "F01.assignment_expression",
+      "F01.evaluation_order"
+    ],
+    "F02": [
+      "F02.while",
+      "F02.do_while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.labeled_exit",
+      "F02.loop_value",
+      "F02.tail_calls",
+      "F02.nested_loops",
+      "F02.loop_else",
+      "F02.loop_contracts",
+      "F02.goto"
+    ],
+    "F03": [
+      "F03.records",
+      "F03.tuples",
+      "F03.variants",
+      "F03.enums",
+      "F03.destructuring",
+      "F03.pattern_matching",
+      "F03.exhaustiveness",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F03.view_patterns"
+    ],
+    "F04": [
+      "F04.fixed_array",
+      "F04.dynamic_array",
+      "F04.slice",
+      "F04.multidimensional_array",
+      "F04.singly_linked_list",
+      "F04.doubly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.hash_map",
+      "F04.ordered_map",
+      "F04.set",
+      "F04.deque",
+      "F04.priority_queue",
+      "F04.bounds_checking",
+      "F04.iterator_invalidation",
+      "F04.array_repetition",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_key",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ]
+  },
+  "dispositions": {
+    "inherited_support_retained": [
+      "F01.mutable_binding",
+      "F01.lexical_scope",
+      "F01.shadowing",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.short_circuit",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.recursion",
+      "F01.assignment_expression",
+      "F02.while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.labeled_exit",
+      "F02.loop_value",
+      "F02.nested_loops",
+      "F02.loop_else",
+      "F03.records",
+      "F04.fixed_array",
+      "F04.dynamic_array",
+      "F04.slice",
+      "F04.doubly_linked_list",
+      "F04.hash_map",
+      "F04.deque",
+      "F04.bounds_checking",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries"
+    ],
+    "inherited_support_corrected": [
+      {
+        "id": "F02.do_while",
+        "from": "absent",
+        "to": "constructible",
+        "why": "Question asks body-before-condition capability, not a do keyword. D15 supplies an actual body-read/conditional-break construction; continue is explicitly not equivalently transformed."
+      },
+      {
+        "id": "F03.tuples",
+        "from": "absent",
+        "to": "third_party",
+        "why": "Native multiple returns are still not first-class tuples, but D11 supplies an actual heterogeneous positional Tuple2 product and T2 constructor."
+      },
+      {
+        "id": "F03.destructuring",
+        "from": "language",
+        "to": "third_party",
+        "why": "Multiple-result binding alone is not product destructuring. D11 Unpack returns a stored Tuple2's components into ordinary multiple assignment; native recursive patterns are not claimed."
+      }
+    ],
+    "new_classified": [
+      "F01.immutable_binding",
+      "F01.evaluation_order",
+      "F02.tail_calls",
+      "F02.loop_contracts",
+      "F02.goto",
+      "F03.variants",
+      "F03.enums",
+      "F03.pattern_matching",
+      "F03.exhaustiveness",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F04.multidimensional_array",
+      "F04.singly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.ordered_map",
+      "F04.set",
+      "F04.priority_queue",
+      "F04.iterator_invalidation",
+      "F04.array_repetition",
+      "F04.sort_key",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ],
+    "new_investigated_unknown": [
+      "F01.dynamic_scope",
+      "F03.view_patterns"
+    ],
+    "unreviewed_ids": []
+  },
+  "source_review": {
+    "reused_source_ids": [
+      "S1",
+      "D1",
+      "D2"
+    ],
+    "added_source_ids": [
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "D13",
+      "D14",
+      "D15",
+      "D16",
+      "D17",
+      "D18",
+      "D19"
+    ],
+    "packet_sources_used": 19,
+    "inherited_not_refreshed": [
+      "D3 and broad S2-S10 outside-packet source claims; no changed dates or execution attributed to them."
+    ],
+    "sections": [
+      {
+        "source": "S1",
+        "freshly_inspected": "Variables; Constants/constant declarations; Blocks; Declarations and scope/Label scopes; Type definitions (TimeZone, TreeNode, generic next-pointer List); short variable declarations; function declarations/calls; logical operators; order of evaluation; assignment; if/expression/type switch; for/range; return/break/continue/goto; array/slice/struct/map types; composite literals; value representation; indexing/slicing; append/copy; zero value. Reused ID, genuinely reopened sections rather than broad-family inheritance."
+      },
+      {
+        "source": "D1 D2 D8 D14 D17",
+        "freshly_inspected": "Named Go standard API contracts/examples and displayed versions. D1/D2 existing scope expanded only where read. Exact selected APIs live in detail source entries."
+      },
+      {
+        "source": "D4 D5 D6 D7",
+        "freshly_inspected": "Official construction/rationale and primary proposal/verifier material; historical/rolling/tooling boundaries retained."
+      },
+      {
+        "source": "D9 D10 D11 D12 D13 D16",
+        "freshly_inspected": "Named provider contracts; actual tagged implementation inspected only for lo FilterReject. Linked/source fetch failures do not become feature absence."
+      },
+      {
+        "source": "D15 D18",
+        "freshly_inspected": "Official implementation source/example and hash-table design account, separate from spec guarantees."
+      },
+      {
+        "source": "D19",
+        "freshly_inspected": "Candidate README When/Patterner and structural predicates as second avenue for computed views; insufficient exact mechanism, retained unknown."
+      }
+    ],
+    "additional_avenues": "Google btree package Ascend/range docs inspected as an ordered-container alternative; selected immutable.SortedMap because its map/Comparer contract directly answers ordered_map. Official context-and-structs/context articles found during dynamic-scope search reinforce explicit propagation; not implicit caller-name lookup.",
+    "search_limits": "Bounded primary-domain searches for Go postcondition loops, tail-call guarantee, Gobra loops, intrusive/persistent containers, partition, dynamic scope and computed-view patterns. Followed concrete official/provider links, not an ecosystem census. Search results, names and import availability alone did not establish mechanisms.",
+    "access_failures": [
+      "benbjohnson/immutable v0.4.3 immutable.go, raw equivalent and tag tree: cache/fetch failures; package contract remains readable, exact List sharing representation unqualified.",
+      "gVisor revision 573d5e7127a8 interface_list.go GitHub and raw links failed; linked representation documented but lifetime/membership enforcement left partial.",
+      "wangjohn/quickselect pinned source link failed; expected-time claim retained as provider documentation, not independently proved.",
+      "No repeated source failure was turned into absent; alternative primary documentation was used only for what it actually states."
+    ]
+  },
+  "challenge_and_interactions": [
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "finding": "Retained language after root challenge: recursive zero initialization eliminates an uninitialized storage state. It must not be called weaker merely because it differs from branch-sensitive definite assignment. Forgotten intended assignment and valid zero/nil remain application-level failure controls."
+    },
+    {
+      "ids": [
+        "F01.evaluation_order",
+        "F01.short_circuit"
+      ],
+      "finding": "Lexically ordered effects do not imply total ordering of reads/indexing. The specified []int{a,f()} alternatives prevent an invented single-result oracle; short-circuit suppression needs a separately counted effect."
+    },
+    {
+      "ids": [
+        "F02.do_while",
+        "F02.continue",
+        "F02.for_each"
+      ],
+      "finding": "Bottom conditional exit is a documented source construction with a continue hazard. Range's yield=false stop obligation is not a blanket iterator cleanup or cancellation contract."
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums",
+        "F03.exhaustiveness",
+        "F03.or_patterns"
+      ],
+      "finding": "Open interfaces, integer enum-like constants and a separately installed analyzer have different closure/checking boundaries. Multi-type switch binders stay interface-typed; analyzer enum coverage cannot prove arbitrary interface exhaustiveness."
+    },
+    {
+      "ids": [
+        "F03.record_update",
+        "F04.slice",
+        "F04.array_repetition",
+        "F04.persistent_sequence"
+      ],
+      "finding": "Record/element/snapshot copying does not recursively isolate referenced mutable data. Repeat's seed is evaluated even for zero count; persistent List API doesn't prove deep immutable payloads."
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort",
+        "F04.sort_key",
+        "F04.sort_comparator",
+        "F04.partition"
+      ],
+      "finding": "Mutation is not zero allocation, callback purity or failure rollback. lo's selected partition source explicitly allocates two input-capacity slices. Key extraction inside comparisons may repeat; comparator laws/NaNs need independent controls."
+    },
+    {
+      "ids": [
+        "F04.selection"
+      ],
+      "finding": "Quickselect README says expected O(n), while API prose abbreviates O(n). Use the weaker scoped claim; no worst-case or headline speedup promoted. Source and invalid-endpoint behavior need qualification."
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence",
+        "F03.view_patterns"
+      ],
+      "finding": "Do not treat embedded example output as executed evidence: immutable README uses Set(2) after two appends while API's valid example uses Set(1); matcher README prints a true result for input 100 under >100. Neither typo was copied into expected behavior."
+    }
+  ],
+  "unresolved": [
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "avenues": [
+        "S1 lexical name binding",
+        "D17 Context.Value/WithValue explicit API and primary-domain dynamic-scope search"
+      ],
+      "consequence": "Do not replace explicit context/capability parameters with implicit caller-name lookup or claim its goroutine/unwinding behavior.",
+      "next_check": "Inspect a named provider with a concrete nested binding/read/exception-unwind example, then isolate goroutines and missing binding behavior."
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "avenues": [
+        "S1 type/expression switches",
+        "D19 custom Patterner/When README and primary-domain computed-view search"
+      ],
+      "consequence": "No representation-hiding match-view protocol or ANVL matching lesson is established from generic boolean predicates.",
+      "next_check": "Find a concrete abstraction/computed-view example with failure semantics and confirm callbacks are invoked with documented frequency; preserve unknown if none is established."
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "avenues": [
+        "D10 embedded Entry/Linker/List API",
+        "Pinned implementation and raw-source alternatives both failed"
+      ],
+      "consequence": "No ownership-safe or portable deployment claim follows from embedded links alone.",
+      "next_check": "Inspect pinned duplicate insertion, cross-list removal, copy-while-linked and live-element release obligations before choosing this representation."
+    },
+    {
+      "ids": [
+        "F02.loop_contracts",
+        "F03.exhaustiveness"
+      ],
+      "avenues": [
+        "D7 tutorial obligations and verifier setup",
+        "D13 precise analyzer enum coverage and flags"
+      ],
+      "consequence": "Tool availability is not a successful proof/diagnostic execution or whole-language guarantee.",
+      "next_check": "Only at an authorized consumer trigger, pin toolchain and run positive/negative controls; record trusted solver/annotation/source assumptions."
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence",
+        "F04.selection",
+        "F04.unstable_sort"
+      ],
+      "avenues": [
+        "D9/D16 provider contracts with failed implementation fetches",
+        "D2/D14 named sorting contracts"
+      ],
+      "consequence": "Exact sharing, worst-case selection, auxiliary memory and callback-failure behavior remain open; no performance ranking.",
+      "next_check": "Pin actual implementation and inspect those paths, then separately authorize allocation/adversarial-input measurements."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "owner": "B1",
+      "existing_consumers": [
+        "LOG-002",
+        "LOG-003"
+      ],
+      "families": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "baseline_and_alternative": "Accepted ANVL control/Copy-product semantics versus explicitly coded Go loops/type tests; no new syntax decision.",
+      "independent_expected": "Hand-computed branch/short-circuit traces, zero-versus-explicit initialization, body-before-test counts and independent original/copy field trees; where Go permits multiple read orders, oracle is the specified set, not one observed run.",
+      "fault_controls": "Move continue before the bottom test; omit one branch assignment; switch-break versus loop-break; mutate a referenced field after record copy.",
+      "measurements": "Literal outputs/effect counts, rejection categories, source/backend coverage and later authorized allocation/call counts.",
+      "trigger_and_reopen": "Only when a LOG source slice exposes a real semantic or lowering gap; reading this packet does not execute or promote ANVL support."
+    },
+    {
+      "owner": "B2",
+      "existing_consumers": [
+        "LOG-003",
+        "LOG-005"
+      ],
+      "families": [
+        "F03",
+        "F04"
+      ],
+      "baseline_and_alternative": "Fixed buffers/explicit scans versus append/slices, ordered external map, heap and chosen algorithm API; same data transformation.",
+      "independent_expected": "Freeze duplicate records and hand-computed sorted order, first/upper/lower bounds, kept/rejected partition subsequences, adjacent compact output and top-k set before execution. Preserve original slice and pointer-alias observations independently.",
+      "fault_controls": "Empty and singleton inputs, all equal keys, NaN/order-law violation, Repeat negative/zero/overflow, callback panic, absent map key and nil-map write; exact permitted outcomes distinguished from unsupported promises.",
+      "measurements": "Correct result values, source mutation, allocations/bytes, comparison/key-extraction calls and failure cleanup; no speedup presumed.",
+      "trigger_and_reopen": "Before a real consumer chooses a collection/search API; do not add Go dependencies or ANVL libraries from inventory completeness alone."
+    },
+    {
+      "owner": "B3",
+      "existing_consumers": [
+        "PROCESS-018 callable/iteration screening",
+        "M1B-005 access foundations"
+      ],
+      "families": [
+        "F02",
+        "F04"
+      ],
+      "baseline_and_alternative": "Explicit loop/state+function versus Go range-over-function and supplied comparator/key callback.",
+      "independent_expected": "Predeclare yielded values and stop after the second accepted element; no yield accepted after false. Count repeated key extraction without assuming one call per element.",
+      "fault_controls": "Producer continues after false, escaping mutable state, callback panic and late cleanup; do not infer cleanup from break alone.",
+      "measurements": "Accepted-work trace, callback count, retained state/cleanup and diagnostics, only in a later authorized probe.",
+      "trigger_and_reopen": "Before callable/iterator ABI/API freeze, under its own approval/task; no closure/generator adoption."
+    },
+    {
+      "owner": "B5",
+      "existing_consumers": [
+        "PROCESS-018 memory/concurrency screening",
+        "M1B-005 access foundations"
+      ],
+      "families": [
+        "F03",
+        "F04"
+      ],
+      "baseline_and_alternative": "Locked/mutable copies versus immutable.List snapshots or owned messaging for queue/cache/aggregation.",
+      "independent_expected": "Old scalar snapshot survives Set; pointer-payload alias control is expected to remain shared unless separately copied. Account for all accepted records and resources.",
+      "fault_controls": "Mutation through retained payload reference, builder reuse after finalization, intrusive duplicate membership and concurrent unsynchronized access.",
+      "measurements": "Independent histories, allocations/retention and source safety obligations; documentary concurrency claims are not measurements.",
+      "trigger_and_reopen": "Only before a real shared-storage/runtime-layout decision; FORMAL/M6 gates and explicit execution authority remain."
+    }
+  ],
+  "local_checks": {
+    "performed": [
+      "PowerShell JSON parse of detail owner; exact taxonomy membership and 68 unique packet IDs; 53 outside-packet child objects compared semantically before/after in memory; source references present; SHA256 freeze.",
+      "git diff --check scoped to Go owner returned no diagnostic; not a whole-repository or generated-freshness check."
+    ],
+    "not_performed": [
+      "Go compiler/runtime",
+      "Gobra/exhaustive execution",
+      "Package installation",
+      "Comparator/ANVL probes",
+      "Matrix generator/full cascade",
+      "External expert validation"
+    ],
+    "result": "Documentary packet and local structure only. Root owns integration validation and separate review."
+  },
+  "freeze": {
+    "taxonomy_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "go_owner_before_sha256": "2fa2dbb594af8f5fad77e7855c12b24ab8e7609df6bdfce8f506ec0c0d386866",
+    "go_owner_after_sha256": "2fcc5c86f7e64f31801b1c45b8e7861d31d5a65a0039da673b359347886aa01b",
+    "receipt_self_hash": "Reported separately after final write to avoid self-referential content.",
+    "boundary": "Writer frozen here; root/another agent must review before acceptance. Subsequent corrections need explicit review disposition, not silent history replacement."
+  }
+}

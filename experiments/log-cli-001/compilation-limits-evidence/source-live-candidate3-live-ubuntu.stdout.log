@@ -1,0 +1,20 @@
+
+running 14 tests
+test accepted_prefix_survives_later_host_or_response_failure ... ok
+test admission_budget_is_cumulative_across_live_calls ... ok
+test admitted_source_dispatches_each_current_request_once ... ok
+test discarded_malformed_response_stops_before_a_second_effect ... ok
+test exhausted_output_budget_preserves_effects_and_original_return_without_retry ... ok
+test impossible_read_and_write_responses_stop_before_later_effect ... ok
+test invalid_requests_count_an_attempt_but_never_dispatch ... ok
+test live_output_preserves_inout_on_success_late_validation_failure_and_panic ... ok
+test missing_effect_or_wrong_entry_type_fails_before_execution ... ok
+test missing_or_inexact_grant_never_dispatches ... ok
+test partial_write_suffix_and_flush_are_controlled_by_anvl ... ok
+test request_and_response_fuel_failures_preserve_distinct_effect_counts ... ok
+test short_read_end_and_closed_errors_reach_anvl_branches ... ok
+test write_and_flush_closed_errors_are_values_not_host_retries ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+

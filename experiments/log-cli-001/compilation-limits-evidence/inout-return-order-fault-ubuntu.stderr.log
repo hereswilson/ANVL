@@ -1,0 +1,7 @@
+
+thread 'recursive_permuted_copyback_preserves_both_callers_on_all_exits' (419) panicked at crates/anvl-elaborate/tests/reference_inout_return.rs:70:13:
+assertion `left == right` failed: normal W32
+  left: [Array([Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 2 }]), Array([Unsigned { width: W8, value: 7 }, Unsigned { width: W8, value: 9 }])]
+ right: [Array([Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 4 }]), Array([Unsigned { width: W8, value: 3 }, Unsigned { width: W8, value: 9 }])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

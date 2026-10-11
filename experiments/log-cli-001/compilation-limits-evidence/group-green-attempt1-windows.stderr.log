@@ -1,0 +1,5 @@
+
+thread 'grouping_inserts_into_actual_4096_row_storage_w32' (64496) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:71:92:
+called `Result::unwrap()` on an `Err` value: Source("LimitExceeded(PropertyBytes)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

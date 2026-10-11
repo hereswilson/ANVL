@@ -1,0 +1,687 @@
+PROCESS-018 B4 abstraction comparison, 2026-09-29
+Frozen preregistration: abstraction-review.md SHA2566bf03f00b94aac2fac0de5dfd81a549f4ac4af9d9f939ea9a9d737617d33ecf4
+Stub library SHA2568cf62812dad069f56a9dc10bf1be30e33879ed70983ece1617a62761955c75fd
+Initial client SHA2566b9ce33f2fba37be609a3a85727eb9a23495103e50dd71755362182533f15b86
+Green client SHA2569d2bc528eb6c770220ba75620634f329806a3c93d86114b9b2e1c052252e10a3
+Final library SHA256d454527bb4c0d0e96a88fda7b5b1fce793bc8cf23af05f4f4448a4586253778f
+Final client after adding preregistered cost/footprint drivers SHA256a592ac0a984c3a61be2d1022be97d89ec9b8684cd4674d889801da4f5d25f4b2
+Reused allocator SHA256774822a5ae7d18ba93bc3e7b1a87bb21fdbd6dcef1940f64d1ba84d7a9dd3e19
+ANVL test input hashes: resolution.rs6d6343dfe4dbc4002694f8db15e6c1b8d025530cd27d35c0220a108609942a95; type_checking.rs61bcd7bac7353b00783ca9aec528b415cb5ec972ebafe5638293084db8fcb9c4; source_records_text.rs007ccfb0b468278f9b0bd5c05d69fc13620b8120e6383791104a27f9088bc236.
+No production semantics changed; no dependency/install/commit/push.
+One red/green with no setup repair; client constructor panic context made case/provider explicit without changing oracles.
+Two semantic fault libraries compiled and failed all four behavioral contracts; six invalid external clients rejected with intended diagnostics.
+Queries use same library behavior across four call mechanisms; independent literal results, not candidate agreement, are the oracle.
+Two read operations are derivable from lookup; no full expression-problem solution, independent provider extension or stable binary ABI claim.
+240 retained measurements after correctness, one warmup per cell; input/provider construction outside timing/allocation counters.
+All query-phase additional requested/peak/residual bytes zero. This excludes constructor/data memory and is not RSS containment.
+Preregistered library-only build time was not separately captured: measure command wall time includes library+client compilation and execution. It remains unavailable, not backfilled by another build. Four footprint-client build times captured individually, one observation each.
+Supervision limits were not approached. No retries. Same existing Rust compiler, opt-level3/codegen-units1, no LTO request.
+Client dispatch wrappers are inline(never), public provider lookup methods inline-capable; views/inputs black-boxed. These choices delimit costs, not optimized whole-app performance.
+
+=== Red command ===
+$ErrorActionPreference='Stop'
+rustc --edition=2024 --crate-name b4_provider --crate-type rlib experiments/process-018/abstraction-library.rs -o target/process-018/libb4_provider.rlib
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+rustc --edition=2024 --test experiments/process-018/abstraction-client.rs --extern b4_provider=target/process-018/libb4_provider.rlib -o target/process-018/abstraction-tests.exe
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+./target/process-018/abstraction-tests.exe --test-threads=1 --nocapture
+exit $LASTEXITCODE
+=== Red result ===
+exit_code=101; wall_time_seconds=0.8619645
+warning: field `rows` is never read
+  --> experiments/process-018/abstraction-library.rs:21:21
+   |
+21 | pub struct Sorted { rows: Vec<(ServiceKey,Stats)> }
+   |            ------   ^^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `Sorted` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `rows` is never read
+  --> experiments/process-018/abstraction-library.rs:23:19
+   |
+23 | pub struct Tree { rows: BTreeMap<ServiceKey,Stats> }
+   |            ----   ^^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `Tree` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: 2 warnings emitted
+
+
+running 5 tests
+test allocator_control ... ok
+thread 'dictionary_contract' (44528) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Dictionary/Sorted/queries
+  left: (0, 0, 0)
+ right: (5, 22, 7)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+test dictionary_contract ... FAILED
+test direct_contract ... 
+thread 'direct_contract' (7452) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Direct/Sorted/queries
+  left: (0, 0, 0)
+ right: (5, 22, 7)
+FAILED
+test dynamic_contract ... 
+thread 'dynamic_contract' (7536) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Dynamic/Sorted/queries
+  left: (0, 0, 0)
+ right: (5, 22, 7)
+FAILED
+test generic_contract ... 
+thread 'generic_contract' (38404) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Generic/Sorted/queries
+  left: (0, 0, 0)
+ right: (5, 22, 7)
+FAILED
+
+failures:
+
+failures:
+    dictionary_contract
+    direct_contract
+    dynamic_contract
+    generic_contract
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+=== Green command ===
+$ErrorActionPreference='Stop'
+rustc --edition=2024 --crate-name b4_provider --crate-type rlib experiments/process-018/abstraction-library.rs -o target/process-018/libb4_provider.rlib
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+rustc --edition=2024 --test experiments/process-018/abstraction-client.rs --extern b4_provider=target/process-018/libb4_provider.rlib -o target/process-018/abstraction-tests.exe
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+./target/process-018/abstraction-tests.exe --test-threads=1 --nocapture
+exit $LASTEXITCODE
+=== Green result ===
+exit_code=0; wall_time_seconds=0.8697087
+
+running 5 tests
+test allocator_control ... ok
+test dictionary_contract ... ok
+test direct_contract ... ok
+test dynamic_contract ... ok
+test generic_contract ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+=== Fault and invalid-client controls command ===
+$ErrorActionPreference='Stop'
+foreach ($fault in 'missing_existing','early_capacity') {
+ rustc --edition=2024 --crate-name b4_provider --crate-type rlib --cfg $fault experiments/process-018/abstraction-library.rs -o "target/process-018/libb4_$fault.rlib"
+ if ($LASTEXITCODE -ne 0) { throw "Fault library build failed: $fault" }
+ rustc --edition=2024 --test experiments/process-018/abstraction-client.rs --extern "b4_provider=target/process-018/libb4_$fault.rlib" -o "target/process-018/b4-$fault.exe"
+ if ($LASTEXITCODE -ne 0) { throw "Fault client build failed: $fault" }
+ $out = & "target/process-018/b4-$fault.exe" --test-threads=1 --nocapture 2>&1 | Out-String
+ $code = $LASTEXITCODE
+ $out
+ if ($code -ne 101 -or -not $out.Contains('1 passed; 4 failed')) { throw "Unexpected fault result: $fault / $code" }
+ foreach ($mode in 'Direct','Generic','Dynamic','Dictionary') {
+  $label = if ($fault -eq 'missing_existing') { "$mode/Tree/queries" } else { "$mode/queries/Sorted constructor: Failure { line: 3, kind: " }
+  if (-not $out.Contains($label)) { throw "Missing intended fault label: $label" }
+ }
+ "PASS: intended $fault behavioral rejection, exit=$code"
+}
+$controls = @{
+ private_constructor='E0423'; wrong_domain='E0308'; lost_equality='E0308';
+ overlap='E0119'; non_dynamic='E0038'; narrow_lifetime='E0308'
+}
+foreach ($control in @('private_constructor','wrong_domain','lost_equality','overlap','non_dynamic','narrow_lifetime')) {
+ $out = & rustc --edition=2024 --cfg $control experiments/process-018/abstraction-client.rs --extern b4_provider=target/process-018/libb4_provider.rlib -o "target/process-018/b4-invalid-$control.exe" 2>&1 | Out-String
+ $code = $LASTEXITCODE
+ $out
+ if ($code -ne 1 -or -not $out.Contains("error[$($controls[$control])]")) { throw "Unexpected compiler rejection: $control / $code" }
+ "PASS: $control rejected with $($controls[$control]), exit=$code"
+}
+=== Fault and invalid-client controls result ===
+exit_code=0; wall_time_seconds=2.5386607
+
+running 5 tests
+test allocator_control ... ok
+
+thread 'dictionary_contract' (40160) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Dictionary/Tree/queries
+  left: (1, 2, 2)
+ right: (5, 22, 7)
+test dictionary_contract ... FAILED
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'direct_contract' (46344) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Direct/Tree/queries
+  left: (1, 2, 2)
+ right: (5, 22, 7)
+test direct_contract ... FAILED
+
+thread 'dynamic_contract' (33700) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Dynamic/Tree/queries
+  left: (1, 2, 2)
+ right: (5, 22, 7)
+test dynamic_contract ... FAILED
+
+thread 'generic_contract' (34468) panicked at experiments/process-018/abstraction-client.rs:63:13:
+assertion `left == right` failed: Generic/Tree/queries
+  left: (1, 2, 2)
+ right: (5, 22, 7)
+test generic_contract ... FAILED
+
+failures:
+
+failures:
+    dictionary_contract
+    direct_contract
+    dynamic_contract
+    generic_contract
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+PASS: intended missing_existing behavioral rejection, exit=101
+
+running 5 tests
+test allocator_control ... ok
+
+thread 'dictionary_contract' (12684) panicked at experiments/process-018/abstraction-client.rs:60:81:
+Dictionary/queries/Sorted constructor: Failure { line: 3, kind: "groups" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test dictionary_contract ... FAILED
+
+thread 'direct_contract' (15072) panicked at experiments/process-018/abstraction-client.rs:60:81:
+Direct/queries/Sorted constructor: Failure { line: 3, kind: "groups" }
+test direct_contract ... FAILED
+
+thread 'dynamic_contract' (41620) panicked at experiments/process-018/abstraction-client.rs:60:81:
+Dynamic/queries/Sorted constructor: Failure { line: 3, kind: "groups" }
+test dynamic_contract ... FAILED
+
+thread 'generic_contract' (39736) panicked at experiments/process-018/abstraction-client.rs:60:81:
+Generic/queries/Sorted constructor: Failure { line: 3, kind: "groups" }
+test generic_contract ... FAILED
+
+failures:
+
+failures:
+    dictionary_contract
+    direct_contract
+    dynamic_contract
+    generic_contract
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+PASS: intended early_capacity behavioral rejection, exit=101
+error[E0423]: cannot initialize a tuple struct which contains private fields
+  --> experiments/process-018/abstraction-client.rs:85:30
+   |
+85 | fn invalid_private() { let _=ServiceKey(String::new()); }
+   |                              ^^^^^^^^^^
+   |
+note: constructor is not visible here due to private fields
+  --> experiments/process-018/abstraction-library.rs:6:23
+   |
+ 6 | pub struct ServiceKey(String);
+   |                       ^^^^^^ private field
+help: you might have meant to use the `new` associated function
+   |
+85 | fn invalid_private() { let _=ServiceKey::new(String::new()); }
+   |                                        +++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0423`.
+
+PASS: private_constructor rejected with E0423, exit=1
+error[E0308]: mismatched types
+  --> experiments/process-018/abstraction-client.rs:87:44
+   |
+87 | fn invalid_domain(s:&Sorted) { let _=s.get(&b4_provider::HostKey::new("a")); }
+   |                                        --- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&ServiceKey`, found `&HostKey`
+   |                                        |
+   |                                        arguments to this method are incorrect
+   |
+   = note: expected reference `&ServiceKey`
+              found reference `&HostKey`
+note: method defined here
+  --> experiments/process-018/abstraction-library.rs:49:12
+   |
+49 |     pub fn get(&self, key: &ServiceKey) -> Option<Stats> {
+   |            ^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+
+PASS: wrong_domain rejected with E0308, exit=1
+error[E0308]: mismatched types
+  --> experiments/process-018/abstraction-client.rs:89:53
+   |
+89 | fn invalid_equality<S:Query>(s:&S) { let _=s.lookup(&ServiceKey::new("a")); }
+   |                                              ------ ^^^^^^^^^^^^^^^^^^^^^ expected `&<S as Query>::Key`, found `&ServiceKey`
+   |                                              |
+   |                                              arguments to this method are incorrect
+   |
+   = note: expected reference `&<S as Query>::Key`
+              found reference `&ServiceKey`
+note: method defined here
+  --> experiments/process-018/abstraction-library.rs:25:32
+   |
+25 | pub trait Query { type Key; fn lookup(&self, key: &Self::Key) -> Option<Stats>; }
+   |                                ^^^^^^
+help: consider constraining the associated type `<S as Query>::Key` to `ServiceKey`
+   |
+89 | fn invalid_equality<S:Query<Key = ServiceKey>>(s:&S) { let _=s.lookup(&ServiceKey::new("a")); }
+   |                            ++++++++++++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+
+PASS: lost_equality rejected with E0308, exit=1
+error[E0119]: conflicting implementations of trait `Combine<invalid_overlap::Right>` for type `invalid_overlap::Left`
+  --> experiments/process-018/abstraction-client.rs:94:5
+   |
+93 |     impl<T> Combine<T> for Left {}
+   |     --------------------------- first implementation here
+94 |     impl<T> Combine<Right> for T {}
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `invalid_overlap::Left`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0119`.
+
+PASS: overlap rejected with E0119, exit=1
+error[E0038]: the trait `GenericMethod` is not dyn compatible
+  --> experiments/process-018/abstraction-client.rs:99:23
+   |
+99 |     fn use_object(_: &dyn GenericMethod) {}
+   |                       ^^^^^^^^^^^^^^^^^ `GenericMethod` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> experiments/process-018/abstraction-client.rs:98:30
+   |
+98 |     trait GenericMethod { fn apply<T>(&self,value:T)->T; }
+   |           -------------      ^^^^^ ...because method `apply` has generic type parameters
+   |           |
+   |           this trait is not dyn compatible...
+   = help: consider moving `apply` to another trait
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0038`.
+
+PASS: non_dynamic rejected with E0038, exit=1
+error[E0308]: mismatched types
+   --> experiments/process-018/abstraction-client.rs:105:31
+    |
+105 |     fn invalid() { all_inputs(static_only); }
+    |                    ---------- ^^^^^^^^^^^ one type is more general than the other
+    |                    |
+    |                    arguments to this function are incorrect
+    |
+    = note: expected fn pointer `for<'a> fn(&'a _)`
+                  found fn item `fn(&'static _) {static_only}`
+note: function defined here
+   --> experiments/process-018/abstraction-client.rs:104:8
+    |
+104 |     fn all_inputs(_: for<'a> fn(&'a str)) {}
+    |        ^^^^^^^^^^ ----------------------
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+
+PASS: narrow_lifetime rejected with E0308, exit=1
+
+
+=== ANVL boundary replay command ===
+$ErrorActionPreference='Stop'
+cargo test --locked --offline -p anvl-resolve --test resolution enforces_private_access_and_normalized_binding_conflicts -- --exact --test-threads=1
+if ($LASTEXITCODE -ne 0) { throw 'Resolver boundary failed' }
+cargo test --locked --offline -p anvl-type --test type_checking imported_generic_functions_retain_their_resolver_identity -- --exact --test-threads=1
+if ($LASTEXITCODE -ne 0) { throw 'Imported type identity failed' }
+cargo test --locked --offline -p anvl-elaborate --test source_records_text public_record_exports_wait_for_complete_interface_shape_metadata -- --exact --test-threads=1
+if ($LASTEXITCODE -ne 0) { throw 'Export capability boundary changed' }
+=== ANVL boundary replay result ===
+exit_code=0; wall_time_seconds=7.9147797
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running tests\resolution.rs (target\debug\deps\resolution-9003f384039102d4.exe)
+
+running 1 test
+test enforces_private_access_and_normalized_binding_conflicts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
+
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.29s
+     Running tests\type_checking.rs (target\debug\deps\type_checking-f36f14089be3c7ae.exe)
+
+running 1 test
+test imported_generic_functions_retain_their_resolver_identity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\source_records_text.rs (target\debug\deps\source_records_text-65f790502f591b1f.exe)
+
+running 1 test
+test public_record_exports_wait_for_complete_interface_shape_metadata ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.02s
+
+
+
+=== Measurements command ===
+$ErrorActionPreference='Stop'
+rustc --edition=2024 -C opt-level=3 -C codegen-units=1 --crate-name b4_provider --crate-type rlib experiments/process-018/abstraction-library.rs -o target/process-018/libb4_provider_opt.rlib
+if ($LASTEXITCODE -ne 0) { throw 'Optimized provider build failed' }
+rustc --edition=2024 -C opt-level=3 -C codegen-units=1 experiments/process-018/abstraction-client.rs --extern b4_provider=target/process-018/libb4_provider_opt.rlib -o target/process-018/b4-measure.exe
+if ($LASTEXITCODE -ne 0) { throw 'Measurement build failed' }
+./target/process-018/b4-measure.exe measure
+if ($LASTEXITCODE -ne 0) { throw 'Query measurements failed' }
+=== Measurements result ===
+exit_code=0; wall_time_seconds=2.157968
+groups,queries,sample,provider,mode,ns,requested,peak,residual
+1,512,1,Sorted,Generic,4100,0,0,0
+1,512,1,Sorted,Dynamic,5500,0,0,0
+1,512,1,Sorted,Dictionary,5200,0,0,0
+1,512,1,Tree,Direct,3300,0,0,0
+1,512,1,Tree,Generic,3400,0,0,0
+1,512,1,Tree,Dynamic,5500,0,0,0
+1,512,1,Tree,Dictionary,5200,0,0,0
+1,512,1,Sorted,Direct,4200,0,0,0
+1,512,2,Sorted,Dynamic,5100,0,0,0
+1,512,2,Sorted,Dictionary,5000,0,0,0
+1,512,2,Tree,Direct,3300,0,0,0
+1,512,2,Tree,Generic,3400,0,0,0
+1,512,2,Tree,Dynamic,5900,0,0,0
+1,512,2,Tree,Dictionary,5600,0,0,0
+1,512,2,Sorted,Direct,4200,0,0,0
+1,512,2,Sorted,Generic,4300,0,0,0
+1,512,3,Sorted,Dictionary,149300,0,0,0
+1,512,3,Tree,Direct,8400,0,0,0
+1,512,3,Tree,Generic,8300,0,0,0
+1,512,3,Tree,Dynamic,14700,0,0,0
+1,512,3,Tree,Dictionary,14500,0,0,0
+1,512,3,Sorted,Direct,10200,0,0,0
+1,512,3,Sorted,Generic,10100,0,0,0
+1,512,3,Sorted,Dynamic,13500,0,0,0
+1,512,4,Tree,Direct,8000,0,0,0
+1,512,4,Tree,Generic,19900,0,0,0
+1,512,4,Tree,Dynamic,6400,0,0,0
+1,512,4,Tree,Dictionary,12600,0,0,0
+1,512,4,Sorted,Direct,4500,0,0,0
+1,512,4,Sorted,Generic,4200,0,0,0
+1,512,4,Sorted,Dynamic,5600,0,0,0
+1,512,4,Sorted,Dictionary,5500,0,0,0
+1,512,5,Tree,Generic,3400,0,0,0
+1,512,5,Tree,Dynamic,6100,0,0,0
+1,512,5,Tree,Dictionary,6100,0,0,0
+1,512,5,Sorted,Direct,4200,0,0,0
+1,512,5,Sorted,Generic,4600,0,0,0
+1,512,5,Sorted,Dynamic,6000,0,0,0
+1,512,5,Sorted,Dictionary,6100,0,0,0
+1,512,5,Tree,Direct,3700,0,0,0
+1,65536,1,Sorted,Generic,537200,0,0,0
+1,65536,1,Sorted,Dynamic,887600,0,0,0
+1,65536,1,Sorted,Dictionary,732500,0,0,0
+1,65536,1,Tree,Direct,428700,0,0,0
+1,65536,1,Tree,Generic,471700,0,0,0
+1,65536,1,Tree,Dynamic,663900,0,0,0
+1,65536,1,Tree,Dictionary,800300,0,0,0
+1,65536,1,Sorted,Direct,577300,0,0,0
+1,65536,2,Sorted,Dynamic,685900,0,0,0
+1,65536,2,Sorted,Dictionary,728300,0,0,0
+1,65536,2,Tree,Direct,435200,0,0,0
+1,65536,2,Tree,Generic,434200,0,0,0
+1,65536,2,Tree,Dynamic,770000,0,0,0
+1,65536,2,Tree,Dictionary,705100,0,0,0
+1,65536,2,Sorted,Direct,553200,0,0,0
+1,65536,2,Sorted,Generic,550200,0,0,0
+1,65536,3,Sorted,Dictionary,768800,0,0,0
+1,65536,3,Tree,Direct,445100,0,0,0
+1,65536,3,Tree,Generic,431100,0,0,0
+1,65536,3,Tree,Dynamic,744900,0,0,0
+1,65536,3,Tree,Dictionary,728400,0,0,0
+1,65536,3,Sorted,Direct,549100,0,0,0
+1,65536,3,Sorted,Generic,548900,0,0,0
+1,65536,3,Sorted,Dynamic,744700,0,0,0
+1,65536,4,Tree,Direct,467100,0,0,0
+1,65536,4,Tree,Generic,475100,0,0,0
+1,65536,4,Tree,Dynamic,751100,0,0,0
+1,65536,4,Tree,Dictionary,713900,0,0,0
+1,65536,4,Sorted,Direct,563300,0,0,0
+1,65536,4,Sorted,Generic,575400,0,0,0
+1,65536,4,Sorted,Dynamic,699600,0,0,0
+1,65536,4,Sorted,Dictionary,720200,0,0,0
+1,65536,5,Tree,Generic,469300,0,0,0
+1,65536,5,Tree,Dynamic,801300,0,0,0
+1,65536,5,Tree,Dictionary,762300,0,0,0
+1,65536,5,Sorted,Direct,572200,0,0,0
+1,65536,5,Sorted,Generic,566300,0,0,0
+1,65536,5,Sorted,Dynamic,705800,0,0,0
+1,65536,5,Sorted,Dictionary,703300,0,0,0
+1,65536,5,Tree,Direct,436700,0,0,0
+32,512,1,Sorted,Generic,36500,0,0,0
+32,512,1,Sorted,Dynamic,32300,0,0,0
+32,512,1,Sorted,Dictionary,31200,0,0,0
+32,512,1,Tree,Direct,34200,0,0,0
+32,512,1,Tree,Generic,33900,0,0,0
+32,512,1,Tree,Dynamic,36300,0,0,0
+32,512,1,Tree,Dictionary,37400,0,0,0
+32,512,1,Sorted,Direct,36000,0,0,0
+32,512,2,Sorted,Dynamic,39400,0,0,0
+32,512,2,Sorted,Dictionary,33200,0,0,0
+32,512,2,Tree,Direct,34400,0,0,0
+32,512,2,Tree,Generic,84800,0,0,0
+32,512,2,Tree,Dynamic,83000,0,0,0
+32,512,2,Tree,Dictionary,78100,0,0,0
+32,512,2,Sorted,Direct,86800,0,0,0
+32,512,2,Sorted,Generic,80400,0,0,0
+32,512,3,Sorted,Dictionary,56600,0,0,0
+32,512,3,Tree,Direct,31800,0,0,0
+32,512,3,Tree,Generic,32500,0,0,0
+32,512,3,Tree,Dynamic,34700,0,0,0
+32,512,3,Tree,Dictionary,36400,0,0,0
+32,512,3,Sorted,Direct,39000,0,0,0
+32,512,3,Sorted,Generic,38300,0,0,0
+32,512,3,Sorted,Dynamic,33600,0,0,0
+32,512,4,Tree,Direct,33900,0,0,0
+32,512,4,Tree,Generic,32200,0,0,0
+32,512,4,Tree,Dynamic,34200,0,0,0
+32,512,4,Tree,Dictionary,41000,0,0,0
+32,512,4,Sorted,Direct,38000,0,0,0
+32,512,4,Sorted,Generic,38400,0,0,0
+32,512,4,Sorted,Dynamic,33200,0,0,0
+32,512,4,Sorted,Dictionary,33300,0,0,0
+32,512,5,Tree,Generic,34000,0,0,0
+32,512,5,Tree,Dynamic,36300,0,0,0
+32,512,5,Tree,Dictionary,36200,0,0,0
+32,512,5,Sorted,Direct,60700,0,0,0
+32,512,5,Sorted,Generic,38400,0,0,0
+32,512,5,Sorted,Dynamic,33400,0,0,0
+32,512,5,Sorted,Dictionary,52900,0,0,0
+32,512,5,Tree,Direct,34400,0,0,0
+32,65536,1,Sorted,Generic,4327600,0,0,0
+32,65536,1,Sorted,Dynamic,4095100,0,0,0
+32,65536,1,Sorted,Dictionary,4077200,0,0,0
+32,65536,1,Tree,Direct,4293200,0,0,0
+32,65536,1,Tree,Generic,4188700,0,0,0
+32,65536,1,Tree,Dynamic,4277700,0,0,0
+32,65536,1,Tree,Dictionary,4079900,0,0,0
+32,65536,1,Sorted,Direct,5473200,0,0,0
+32,65536,2,Sorted,Dynamic,4011300,0,0,0
+32,65536,2,Sorted,Dictionary,4032900,0,0,0
+32,65536,2,Tree,Direct,5966400,0,0,0
+32,65536,2,Tree,Generic,3851700,0,0,0
+32,65536,2,Tree,Dynamic,3782800,0,0,0
+32,65536,2,Tree,Dictionary,4081700,0,0,0
+32,65536,2,Sorted,Direct,4205800,0,0,0
+32,65536,2,Sorted,Generic,4144400,0,0,0
+32,65536,3,Sorted,Dictionary,4027700,0,0,0
+32,65536,3,Tree,Direct,4050900,0,0,0
+32,65536,3,Tree,Generic,4064500,0,0,0
+32,65536,3,Tree,Dynamic,4380900,0,0,0
+32,65536,3,Tree,Dictionary,3916400,0,0,0
+32,65536,3,Sorted,Direct,4255700,0,0,0
+32,65536,3,Sorted,Generic,4309000,0,0,0
+32,65536,3,Sorted,Dynamic,4041700,0,0,0
+32,65536,4,Tree,Direct,4208000,0,0,0
+32,65536,4,Tree,Generic,3645100,0,0,0
+32,65536,4,Tree,Dynamic,3719400,0,0,0
+32,65536,4,Tree,Dictionary,3766800,0,0,0
+32,65536,4,Sorted,Direct,4625600,0,0,0
+32,65536,4,Sorted,Generic,4245000,0,0,0
+32,65536,4,Sorted,Dynamic,3997000,0,0,0
+32,65536,4,Sorted,Dictionary,4024700,0,0,0
+32,65536,5,Tree,Generic,3637600,0,0,0
+32,65536,5,Tree,Dynamic,4458200,0,0,0
+32,65536,5,Tree,Dictionary,4484400,0,0,0
+32,65536,5,Sorted,Direct,4464800,0,0,0
+32,65536,5,Sorted,Generic,4717200,0,0,0
+32,65536,5,Sorted,Dynamic,4148100,0,0,0
+32,65536,5,Sorted,Dictionary,4220000,0,0,0
+32,65536,5,Tree,Direct,4606700,0,0,0
+1024,512,1,Sorted,Generic,106100,0,0,0
+1024,512,1,Sorted,Dynamic,106900,0,0,0
+1024,512,1,Sorted,Dictionary,105300,0,0,0
+1024,512,1,Tree,Direct,96300,0,0,0
+1024,512,1,Tree,Generic,96500,0,0,0
+1024,512,1,Tree,Dynamic,98300,0,0,0
+1024,512,1,Tree,Dictionary,89600,0,0,0
+1024,512,1,Sorted,Direct,131600,0,0,0
+1024,512,2,Sorted,Dynamic,109500,0,0,0
+1024,512,2,Sorted,Dictionary,120300,0,0,0
+1024,512,2,Tree,Direct,104000,0,0,0
+1024,512,2,Tree,Generic,114600,0,0,0
+1024,512,2,Tree,Dynamic,114000,0,0,0
+1024,512,2,Tree,Dictionary,89200,0,0,0
+1024,512,2,Sorted,Direct,128800,0,0,0
+1024,512,2,Sorted,Generic,102000,0,0,0
+1024,512,3,Sorted,Dictionary,118200,0,0,0
+1024,512,3,Tree,Direct,100600,0,0,0
+1024,512,3,Tree,Generic,102300,0,0,0
+1024,512,3,Tree,Dynamic,100000,0,0,0
+1024,512,3,Tree,Dictionary,97700,0,0,0
+1024,512,3,Sorted,Direct,110700,0,0,0
+1024,512,3,Sorted,Generic,105200,0,0,0
+1024,512,3,Sorted,Dynamic,103500,0,0,0
+1024,512,4,Tree,Direct,93300,0,0,0
+1024,512,4,Tree,Generic,98700,0,0,0
+1024,512,4,Tree,Dynamic,100600,0,0,0
+1024,512,4,Tree,Dictionary,112900,0,0,0
+1024,512,4,Sorted,Direct,128500,0,0,0
+1024,512,4,Sorted,Generic,106900,0,0,0
+1024,512,4,Sorted,Dynamic,114500,0,0,0
+1024,512,4,Sorted,Dictionary,99100,0,0,0
+1024,512,5,Tree,Generic,109100,0,0,0
+1024,512,5,Tree,Dynamic,95200,0,0,0
+1024,512,5,Tree,Dictionary,89500,0,0,0
+1024,512,5,Sorted,Direct,107900,0,0,0
+1024,512,5,Sorted,Generic,107300,0,0,0
+1024,512,5,Sorted,Dynamic,101000,0,0,0
+1024,512,5,Sorted,Dictionary,106500,0,0,0
+1024,512,5,Tree,Direct,110300,0,0,0
+1024,65536,1,Sorted,Generic,12523200,0,0,0
+1024,65536,1,Sorted,Dynamic,12090700,0,0,0
+1024,65536,1,Sorted,Dictionary,12004600,0,0,0
+1024,65536,1,Tree,Direct,10618700,0,0,0
+1024,65536,1,Tree,Generic,12301900,0,0,0
+1024,65536,1,Tree,Dynamic,10277800,0,0,0
+1024,65536,1,Tree,Dictionary,10107400,0,0,0
+1024,65536,1,Sorted,Direct,11875600,0,0,0
+1024,65536,2,Sorted,Dynamic,12017200,0,0,0
+1024,65536,2,Sorted,Dictionary,11916600,0,0,0
+1024,65536,2,Tree,Direct,10595500,0,0,0
+1024,65536,2,Tree,Generic,10599400,0,0,0
+1024,65536,2,Tree,Dynamic,10279200,0,0,0
+1024,65536,2,Tree,Dictionary,10542300,0,0,0
+1024,65536,2,Sorted,Direct,12481000,0,0,0
+1024,65536,2,Sorted,Generic,12344100,0,0,0
+1024,65536,3,Sorted,Dictionary,12973900,0,0,0
+1024,65536,3,Tree,Direct,10550900,0,0,0
+1024,65536,3,Tree,Generic,10149500,0,0,0
+1024,65536,3,Tree,Dynamic,10307700,0,0,0
+1024,65536,3,Tree,Dictionary,10776800,0,0,0
+1024,65536,3,Sorted,Direct,12145100,0,0,0
+1024,65536,3,Sorted,Generic,12248600,0,0,0
+1024,65536,3,Sorted,Dynamic,11629700,0,0,0
+1024,65536,4,Tree,Direct,10650800,0,0,0
+1024,65536,4,Tree,Generic,11772700,0,0,0
+1024,65536,4,Tree,Dynamic,11879800,0,0,0
+1024,65536,4,Tree,Dictionary,10087700,0,0,0
+1024,65536,4,Sorted,Direct,12510200,0,0,0
+1024,65536,4,Sorted,Generic,12455800,0,0,0
+1024,65536,4,Sorted,Dynamic,11997500,0,0,0
+1024,65536,4,Sorted,Dictionary,12047800,0,0,0
+1024,65536,5,Tree,Generic,12003800,0,0,0
+1024,65536,5,Tree,Dynamic,10452600,0,0,0
+1024,65536,5,Tree,Dictionary,10729900,0,0,0
+1024,65536,5,Sorted,Direct,12758000,0,0,0
+1024,65536,5,Sorted,Generic,13939900,0,0,0
+1024,65536,5,Sorted,Dynamic,11513400,0,0,0
+1024,65536,5,Sorted,Dictionary,11419300,0,0,0
+1024,65536,5,Tree,Direct,10359000,0,0,0
+
+
+=== Separate-client footprint command ===
+$ErrorActionPreference='Stop'
+rustc -vV
+$compilerPath = (& rustup which rustc).Trim()
+Get-FileHash -LiteralPath $compilerPath | ForEach-Object { "compiler_sha256=$($_.Hash.ToLowerInvariant())" }
+"optimized_library_bytes=$((Get-Item -LiteralPath target/process-018/libb4_provider_opt.rlib).Length)"
+foreach ($mode in 'direct','generic','dynamic','dictionary') {
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+ rustc --edition=2024 -C opt-level=3 -C codegen-units=1 --cfg footprint --cfg $mode experiments/process-018/abstraction-client.rs --extern b4_provider=target/process-018/libb4_provider_opt.rlib -o "target/process-018/b4-footprint-$mode.exe"
+ $timer.Stop()
+ if ($LASTEXITCODE -ne 0) { throw "Footprint client build failed: $mode" }
+ $path=(Resolve-Path -LiteralPath "target/process-018/b4-footprint-$mode.exe").Path
+ & $path
+ if ($LASTEXITCODE -ne 0) { throw "Footprint client failed: $mode" }
+ $data=[IO.File]::ReadAllBytes($path)
+ $pe=[BitConverter]::ToInt32($data,0x3c)
+ if ($pe -lt 0 -or $pe+24 -gt $data.Length -or [BitConverter]::ToUInt32($data,$pe) -ne 0x4550) { throw 'Not a valid PE header' }
+ $sections=[BitConverter]::ToUInt16($data,$pe+6)
+ $optional=[BitConverter]::ToUInt16($data,$pe+20)
+ $start=$pe+24+$optional
+ if ($start+40*$sections -gt $data.Length) { throw 'Invalid section table' }
+ $textBytes=0
+ for ($i=0;$i -lt $sections;$i++) {
+  $at=$start+40*$i
+  $name=[Text.Encoding]::ASCII.GetString($data,$at,8).Trim([char]0)
+  if ($name -eq '.text') { $textBytes += [BitConverter]::ToUInt32($data,$at+8) }
+ }
+ if ($textBytes -eq 0) { throw 'No .text section' }
+ "$mode,build_ms=$($timer.Elapsed.TotalMilliseconds),file_bytes=$($data.Length),text_virtual_bytes=$textBytes,sha256=$((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant())"
+}
+=== Separate-client footprint result ===
+exit_code=0; wall_time_seconds=2.4738441
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-pc-windows-msvc
+release: 1.96.0
+LLVM version: 22.1.2
+compiler_sha256=acb138286bbe20c6cf3ec39a7e0a68c3fab0cd949baa2912cf466514d0d531ab
+optimized_library_bytes=105768
+(5, 22, 7)
+(5, 22, 7)
+direct,build_ms=407.3489,file_bytes=143872,text_virtual_bytes=102099,sha256=ba1aad85b6689aa34504bceb35bb45f7f4ad042a8fc5d07127806826ba67cd6e
+(5, 22, 7)
+(5, 22, 7)
+generic,build_ms=408.6146,file_bytes=143872,text_virtual_bytes=102099,sha256=045bf1d072acb72d10ae57045874457bd01a8ddb090cf83590b0d3dfe7a7b4ca
+(5, 22, 7)
+(5, 22, 7)
+dynamic,build_ms=372.1187,file_bytes=143360,text_virtual_bytes=101443,sha256=2dc0a8701ebcad67a7248c8f7121ff9df5b373ad7d97545234e834bf4a9253e6
+(5, 22, 7)
+(5, 22, 7)
+dictionary,build_ms=376.7711,file_bytes=143360,text_virtual_bytes=101475,sha256=23a61c513eb40492c458b747288d5c5ad93d31633c104143a8efc6d9cbe0b8ce

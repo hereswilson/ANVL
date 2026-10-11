@@ -1,0 +1,419 @@
+{
+  "id": "haskell",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Haskell 2010 plus selected GHC 9.12.2, base 4.21, containers 0.7 and async 2.2.5 contracts.",
+  "coverage_note": "Scoped subfeature review. S references reuse the source-owned broad record; D references add narrow primary documentation. Unlisted subfeatures remain unknown, not absent. Library membership, representation and dialect boundaries are not inferred from a broad feature-family rating.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Haskell Data.Array",
+      "url": "https://www.haskell.org/onlinereport/haskell2010/haskellch14.html",
+      "inspected": "Immutable arrays, index ranges, update and undefined element boundaries.",
+      "limits": "Documentary semantics only; no comparator execution, benchmark or production qualification."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "LET/WHERE bind recursive values lexically; later scope can shadow names.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Conditional expressions and equations define typed functions.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "absent",
+      "note": "Haskell 2010 value bindings are not reassigned; mutable references are distinct libraries.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "partial",
+      "note": "Non-strict demand does not supply left-to-right strict argument evaluation.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each",
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "List comprehensions bind generators and filters; not imperative FOR syntax.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Algebraic constructors, fields, tuples and recursive patterns define structured values.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "partial",
+      "note": "Haskell 2010 guards test boolean conditions; pattern-guard extensions are separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "Lists use immutable Nil/Cons head-tail structure; lazy tails can be infinite.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array"
+      ],
+      "support": "standard_library",
+      "note": "Data.Array supplies immutable indexed arrays with fixed bounds, including tuple indices.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "Outside-range indices fail; missing or duplicate associations have separate undefined-element rules.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "support": "third_party",
+      "note": "containers Map/Set use ordered balanced trees; arbitrary Ord law violations remain caller faults.",
+      "sources": [
+        "S15",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration"
+      ],
+      "support": "partial",
+      "note": "Char denotes Unicode characters and String is a list; no grapheme/normalization guarantee.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer",
+        "F06.rational",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Integer, Rational and floating classes provide distinct numeric models.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Curried functions and lexical lambdas are first-class values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "language",
+      "note": "Non-strict list tails defer work; retention and exceptions depend on demand.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Module exports can hide constructors and representation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F11.operator_overloading",
+        "F12.type_classes",
+        "F12.interfaces",
+        "F12.default_methods",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Typeclasses supply constrained operations/defaults; signatures do not enforce instance laws.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws"
+      ],
+      "support": "absent",
+      "note": "Prelude class laws are documented obligations, not automatically checked proofs.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F13.type_erasure",
+        "F17.gadts"
+      ],
+      "support": "language",
+      "note": "GHC GADTs support existential packaging and constructor-specific refinements.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.global_inference"
+      ],
+      "support": "language",
+      "note": "Parametric declarations and generalization operate subject to Haskell inference restrictions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability",
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Maybe/Either encode explicit alternatives, not implicit null pointers.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F17.linear_types",
+        "F07.once_callable"
+      ],
+      "support": "partial",
+      "note": "Experimental linear arrows constrain consumption when results are consumed once.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces",
+        "F18.separate_compilation"
+      ],
+      "support": "language",
+      "note": "Export lists and module interfaces define abstraction boundaries.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.resource_scope",
+        "F20.cancellation_cleanup"
+      ],
+      "support": "standard_library",
+      "note": "bracket/finally/mask protect IO cleanup; interruptible release still needs care.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.gc_controls",
+        "F32.profiler"
+      ],
+      "support": "tooling",
+      "note": "GHC runtime/profiling exposes managed heap and retention; no measured latency claim.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.raw_pointers"
+      ],
+      "support": "language",
+      "note": "Foreign declarations/marshaling require correct safe/unsafe callback contracts.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "standard_library",
+      "note": "Control.Exception distinguishes synchronous/asynchronous exceptions and pure failure.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity",
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "IO separates external interactions; unsafe/foreign boundaries are outside this guarantee.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures",
+        "F25.structured_tasks",
+        "F25.cancellation"
+      ],
+      "support": "third_party",
+      "note": "async withAsync scopes children; cancellation waits, raw async is unscoped.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "Control.Concurrent provides threads, MVar/Chan and semaphores.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation",
+        "F28.procedural_macros",
+        "F28.staging"
+      ],
+      "support": "language",
+      "note": "Derived instances and Template Haskell have phase/declaration-group constraints.",
+      "sources": [
+        "S2",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "TH reify is compile-time introspection, not general runtime reflection.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "standard_library",
+      "note": "Handle/file operations are IO actions with IO errors.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile",
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "Cabal projects/freeze/index-state constrain resolution, not artifact trust.",
+      "sources": [
+        "S13"
+      ]
+    }
+  ]
+}

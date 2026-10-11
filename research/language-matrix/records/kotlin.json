@@ -1,0 +1,386 @@
+{
+  "id": "kotlin",
+  "name": "Kotlin",
+  "version_scope": "Rolling Kotlin guides; Native GC and kotlinx.coroutines are separate implementation/library contracts. JVM/JS/Native parity was not assumed.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Basic syntax",
+      "url": "https://kotlinlang.org/docs/basic-syntax.html",
+      "inspected": "Bindings, expressions, loops, classes, functions and collections.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Null safety",
+      "url": "https://kotlinlang.org/docs/null-safety.html",
+      "inspected": "Nullable types, smart casts and Java/platform/initialization exceptions.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Generics",
+      "url": "https://kotlinlang.org/docs/generics.html",
+      "inspected": "Variance, projections and erased runtime parameters.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Classes",
+      "url": "https://kotlinlang.org/docs/classes.html",
+      "inspected": "Construction, properties, visibility and object organization.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Coroutine basics",
+      "url": "https://kotlinlang.org/docs/coroutines-basics.html",
+      "inspected": "Language suspension versus kotlinx.coroutines scopes/jobs.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Cancellation",
+      "url": "https://kotlinlang.org/docs/coroutines-cancellation.html",
+      "inspected": "Cooperative cancellation, cleanup and timeout/resource boundaries.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Native memory",
+      "url": "https://kotlinlang.org/docs/native-memory-manager.html",
+      "inspected": "Current concurrent mark/sweep profile, tuning and observability.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S8",
+      "title": "Gradle",
+      "url": "https://kotlinlang.org/docs/gradle.html",
+      "inspected": "Official build-tool integration and target-specific routing.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S9",
+      "title": "C interop",
+      "url": "https://kotlinlang.org/docs/native-c-interop.html",
+      "inspected": "memScoped native allocations, StableRef callback lifetime and usePinned normal/exception unpinning.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "Contracts API",
+      "url": "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.contracts/",
+      "inspected": "2.4 API: experimental calls-in-place, return conditions and extended HoldsIn contracts.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Reflection",
+      "url": "https://kotlinlang.org/docs/reflection.html",
+      "inspected": "KClass/callable references, separate JVM reflection artifact and limited JS reflection.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "Symbol processing",
+      "url": "https://kotlinlang.org/docs/ksp-overview.html",
+      "inspected": "Declaration model, generated files and explicit no-expression/no-source-modification limits.",
+      "limits": "KSP2.3.10 compatibility table differs from rolling2.4 API docs; pin together before execution."
+    },
+    {
+      "id": "S13",
+      "title": "Gradle dependency verification",
+      "url": "https://docs.gradle.org/current/userguide/dependency_verification.html",
+      "inspected": "Checksums/signatures, metadata coverage, strict modes and trust-on-first-bootstrap caveat.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S14",
+      "title": "Function calls",
+      "url": "https://kotlinlang.org/docs/functions.html",
+      "inspected": "Higher-order parameters, shared references, call-time defaults, named arguments, vararg and Java named-call restriction.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "Inheritance rules",
+      "url": "https://kotlinlang.org/docs/inheritance.html",
+      "inspected": "Final-by-default classes, open inheritance and primary/secondary base-constructor requirements.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S16",
+      "title": "Numeric representations",
+      "url": "https://kotlinlang.org/docs/numbers.html",
+      "inspected": "Overflow/narrowing, IEEE floating behavior versus generic equality and JVM boxing.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "val/var bindings, typed functions and expression-valued conditions form the ordinary core.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "For/while loops and range/collection iteration complement explicit return control.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Class/destructuring/when surface; full ADT exhaustiveness needs sealed-type contract.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Collection APIs and array forms support common storage; read-only views must not be confused with exclusive ownership.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String literals/templates provide text construction; binary packing and precise Unicode operations are library/target contracts.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed-width integers can wrap or truncate; floating comparison differs between statically floating operands and generic views.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions accept and return other callables; receiver-style member/extension calls coexist with top-level functions.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Collection traversal is documented; generator/lazy retention and cancellation require a selected sequence/coroutine API.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Named/default/vararg calls and trailing lambdas aid API use. Defaults evaluate when needed; Java JVM calls cannot use named syntax.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Primary/secondary constructors and properties organize nominal objects and initialization.",
+      "sources": [
+        "S4",
+        "S15"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Properties and member/extension functions offer receiver-style APIs; extension syntax alone does not imply virtual dispatch.",
+      "sources": [
+        "S4",
+        "S14"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces/class constraints and generic variance describe permissible provider relationships.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Inherited object APIs enable runtime dispatch; erased type parameters limit checked generic casts.",
+      "sources": [
+        "S3",
+        "S15"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Classes are final by default; open admits subclassing and base construction must be explicit.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Declaration/use-site variance and projections support generic reuse; runtime checks generally cannot recover erased type arguments.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Nullable types and flow-sensitive smart casts with foreign-boundary exceptions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Variance/projections/reification boundaries; not general dependent computation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Packages/imports and visibility; Gradle dependency identity separate.",
+      "sources": [
+        "S1",
+        "S4",
+        "S8"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Native managed references are not universal static borrow checking.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Coroutine cleanup is possible but acquire/return cancellation needs explicit ownership.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Native GC documented; JVM/JS use different runtime machinery.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Native C interop offers scoped allocation, pinning and StableRef callbacks; disposing a StableRef invalidates future use, and raw pointers retain foreign hazards.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Exceptions/nullability and cancellation failure paths; broader typed errors library-dependent.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Experimental contracts describe calls-in-place and conditional facts; this is not a universal I/O-effect or authority system.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F25": {
+      "support": "library",
+      "note": "Structured coroutine scopes and cooperative cancellation through kotlinx.coroutines.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Concurrent execution available; shared-state/isolation contracts not guaranteed by suspend.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Selected sources do not establish this complete capability bundle; retain as an explicit review question, not absence.",
+      "sources": []
+    },
+    "F28": {
+      "support": "tooling",
+      "note": "KSP inspects declarations/types and generates new source; it cannot inspect function bodies or rewrite existing source.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Class/callable reflection is available; JVM needs kotlin-reflect for full facilities and JS coverage is limited.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Host libraries available through target/build integration; no complete multi-target parity claim.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Gradle manages target dependencies and can verify artifacts/metadata; automatic trust bootstrapping can record an already-compromised artifact.",
+      "sources": [
+        "S8",
+        "S13"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Gradle integration provides build/dependency workflows; editor/profile details need pins.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native managed runtime documented; all-target binary equivalence unqualified.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Null/variance diagnostics provide agent feedback, not verified edit/authority guarantees.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Kotlin combines familiar objects with concise nullable/function APIs. Smart casts rely on stable observations; generic variance aids API composition while runtime erasure constrains reflective tests. [S2,S3,S4]",
+    "implementation": "Suspension syntax and kotlinx.coroutines scopes are distinct layers. Native GC is an evolving managed implementation, not ownership semantics or proof of equivalent behavior on JVM and JS. [S5,S7]",
+    "strengths": "Concise optional handling, interoperable nominal APIs and explicit parent/child coroutine conventions. [S2,S4,S5]",
+    "tradeoffs": "Interop can introduce null into apparently non-null containers. Cooperative cancellation requires participation; an acquired resource may need protection before delivery to the caller. Backend GC/runtime costs differ. [S2,S6,S7]",
+    "boundary": "A Java mutation can insert null into MutableList<String>; a coroutine that never suspends/checks cancellation can ignore a cancel request. A generic runtime cast cannot generally recover erased parameters. A C callback using a disposed StableRef violates the native lifetime contract; KSP cannot implement a whole-function rewrite. [S2,S3,S6,S9,S12] Default expressions run when omitted; readonly parameter binding still permits receiver mutation, and generic NaN equality can differ from direct Float/Double equality. [S14,S16]",
+    "alternatives": "Compare explicit Option/Result plus checked adapters with nullable sugar; explicit acquire/transfer records with coroutine-return convenience; free functions with extension-style discovery.",
+    "anvl_action": "B2/B7 retain foreign input checks; B3/B4 compare API density; B5/B6 keep ownership between acquisition and delivery explicit; B10 measures real deployment closure before any parity claim.",
+    "experiment": "Unrun: foreign null injection, cancel after acquire before delivery, repeated cancel and blocking cleanup. Independent final values and exactly specified release histories reject leak/lost-result cases before annotation, repair or latency metrics.",
+    "ai_native": "Hypothesis: clear nullable diagnostics help agents, but unsafe assertions and target-specific hidden contracts can erase that benefit. Evaluate repair tasks with the precise library/compiler configuration. [S2,S8,S13]",
+    "open_questions": "Version compatibility across rolling 2.4 contracts/reflection and KSP 2.3.10 must be pinned before experiments; no multiplatform parity claim. F27 durable recovery remains framework-specific, not inferred from coroutines."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,0 +1,11 @@
+
+running 5 tests
+test diagnostic_tests::verifier_failures_expose_only_a_stable_incident ... ok
+test interpreter::tests::compact_bytes_do_not_coerce_other_arrays ... ok
+test interpreter::tests::compact_bytes_preserve_values_shapes_snapshots_and_bounds ... ok
+test interpreter::tests::shared_storage_retains_exact_logical_shape_and_target_checks ... ok
+test interpreter::tests::target_extent_is_not_derived_from_the_host ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

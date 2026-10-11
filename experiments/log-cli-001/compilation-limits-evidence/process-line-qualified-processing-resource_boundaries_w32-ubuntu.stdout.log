@@ -1,0 +1,9 @@
+
+running 1 test
+test processing::resource_boundaries_w32 ... processing reference W32 measured elements=128282969 bytes=129938838 transitions=109072
+processing SSA W32 exact elements=20074230; one below rejects
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 25.22s
+
+

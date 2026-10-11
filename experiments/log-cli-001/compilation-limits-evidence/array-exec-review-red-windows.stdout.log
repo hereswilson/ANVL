@@ -1,0 +1,18 @@
+
+running 7 tests
+test raw_affine_seed_cannot_hide_behind_copy_metadata_even_at_zero ... FAILED
+test real_source_buffer_sizes_construct_without_expanding_source_nodes ... ok
+test repeat_evaluates_seed_once_at_zero_one_and_many ... ok
+test repeat_result_preflight_counts_seed_and_expanded_tree_once ... ok
+test repeated_nested_values_preserve_siblings_and_original ... ok
+test zero_byte_and_nested_results_obey_expanded_limits ... ok
+test zero_repeat_preserves_seed_failure_and_suppresses_later_effects ... ok
+
+failures:
+
+failures:
+    raw_affine_seed_cannot_hide_behind_copy_metadata_even_at_zero
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+

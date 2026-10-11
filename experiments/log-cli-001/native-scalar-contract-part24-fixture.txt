@@ -1,0 +1,22 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.04s
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 1 test
+test unsupported_entry_types_modes_and_arity_are_not_silently_widened ... FAILED
+
+failures:
+
+---- unsupported_entry_types_modes_and_arity_are_not_silently_widened stdout ----
+
+thread 'unsupported_entry_types_modes_and_arity_are_not_silently_widened' (488120) panicked at crates\anvl-native\tests\scalar_contract.rs:12:33:
+source fixture module main; fn main(a: i64) -> i64 { a }: Source("Unsupported(\"signature\")")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unsupported_entry_types_modes_and_arity_are_not_silently_widened
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-native --test scalar_contract`

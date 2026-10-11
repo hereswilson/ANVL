@@ -1,0 +1,6 @@
+{"source": "{\"x\":\"\\ud800\",\"x\":0}", "expected": "json", "observed": "json"}
+{"source": "{\"x\":\"\\ud800\",\"later\":\"\\x41\"}", "expected": "json", "observed": "json"}
+{"source": "{\"\\ud800\":1,\"\\uD800\":2}", "expected": "json", "observed": "json"}
+{"source": "{\"\\ud800\":1}", "expected": "unicode", "observed": "unicode"}
+{"source": "{\"\\ud83d\\ude00\":1,\"\ud83d\ude00\":2}", "expected": "json", "observed": "json"}
+{"source": "{\"service\":\"\\ud83d\\ude00\",\"level\":\"info\",\"duration_ms\":0}", "expected": "ok", "observed": "ok"}

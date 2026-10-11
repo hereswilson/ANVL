@@ -1,0 +1,383 @@
+{
+  "id": "datalog-souffle",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Souffle rolling July 2026 documentation; latest Types grammar takes precedence over older tutorial text.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.direct_functions"
+      ],
+      "support": "partial",
+      "note": "Typed @functor calls return values, but user functor bodies are C/C++ shared-library implementations required to be pure and reentrant; they are not ordinary source-defined Datalog functions.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "not_applicable",
+      "note": "Rule variables denote logical bindings, not reassignable program storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Recursive rules derive fixed-point relations; arithmetic extensions can prevent termination.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "partial",
+      "note": "Rule constraints filter derivations rather than selecting imperative statement branches.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "standard_library",
+      "note": "Range functors generate bounded numeric values with optional step.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "not_applicable",
+      "note": "Relational fixed-point evaluation supplies no ordered loop body or imperative exit target.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Named record/ADT types support recursive fields and rule-pattern decomposition.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "not_applicable",
+      "note": "Rules need not cover every alternative; omitted derivations simply produce no tuples.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "Types reference explicitly constructs NIL/head/tail recursive lists; not a mutable linked-list API.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "language",
+      "note": "Relations are sets of typed tuples with representation qualifiers.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.intrusive_list"
+      ],
+      "support": "not_applicable",
+      "note": "Relational core exposes tuple/record values, not mutable vector/node ownership.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "number/unsigned/float are distinct relation attribute types.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lexical_capture"
+      ],
+      "support": "absent",
+      "note": "Components/rules have no first-class lexical closures; host functors are separate.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "partial",
+      "note": "Aggregates/ranges derive values from relation bodies; no suspended traversal protocol.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments"
+      ],
+      "support": "partial",
+      "note": "Range's optional step is a specific functor feature, not general routine defaults.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F11.methods"
+      ],
+      "support": "absent",
+      "note": "Components expand relation/type definitions rather than creating runtime class instances.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F15.generic_types"
+      ],
+      "support": "partial",
+      "note": "Compile-time component parameters support reusable analysis definitions, not runtime trait dictionaries.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "absent",
+      "note": "Component inheritance/override is resolved by expansion, not virtual object dispatch.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F14.multiple_inheritance",
+        "F14.overriding"
+      ],
+      "support": "partial",
+      "note": "Component inheritance and rule replacement reuse definitions; not class-subtype semantics.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing",
+        "F16.union_types"
+      ],
+      "support": "language",
+      "note": "Subset and union types constrain relation attributes; record unions have restrictions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F17.dependent_types",
+        "F17.gadts"
+      ],
+      "support": "absent",
+      "note": "Reviewed relation-type grammar contains no dependent/GADT indices.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces",
+        "F18.functors"
+      ],
+      "support": "partial",
+      "note": "Components scope/parameterize relations and types before execution.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F20.destructors"
+      ],
+      "support": "not_applicable",
+      "note": "Rule language exposes no user-owned mutable references or scope destructors.",
+      "sources": [
+        "S6",
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks"
+      ],
+      "support": "tooling",
+      "note": "C++ embedding and host functors cross explicitly trusted callback boundaries.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "Empty aggregate results can mean no answer; no implicit zero/default result.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "partial",
+      "note": "Relational rules differ from stateful host functors, which require separate trust analysis.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await",
+        "F25.structured_tasks"
+      ],
+      "support": "not_applicable",
+      "note": "Engine-controlled parallel evaluation is not source-level async task lifetime management.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F26.parallel_collections"
+      ],
+      "support": "tooling",
+      "note": "Parallel relation evaluation is compiler/runtime-controlled, not general parallel-array APIs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F28.text_macros",
+        "F28.const_evaluation"
+      ],
+      "support": "tooling",
+      "note": "Preprocessing and component expansion precede analysis execution.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Embedding interface can inspect relations; provenance explains selected derivations.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.database"
+      ],
+      "support": "tooling",
+      "note": "Relation input/output supports files and SQLite, not a complete application database stack.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F32.profiler",
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "Profiler and interactive provenance diagnose computation/derivations.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.embedding"
+      ],
+      "support": "tooling",
+      "note": "Generated C++ can compile/execute or embed analyses.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F34.replayable_evidence"
+      ],
+      "support": "partial",
+      "note": "Provenance trees explain positive derivations; not a complete agent-change acceptance protocol.",
+      "sources": [
+        "S5"
+      ]
+    }
+  ]
+}

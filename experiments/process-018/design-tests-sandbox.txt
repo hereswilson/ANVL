@@ -1,0 +1,7 @@
+New-Item: C:\Users\Wilson\dev\repos\AILang\tools\design-check.tests.ps1:5
+Line |
+   5 |  $null = New-Item -ItemType Directory -Path $testRoot
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Access to the path 'C:\Users\Wilson\dev\repos\AILang\target\process-014\tests\e34bb18cf3f64bb5838e03751e97c019'
+     | is denied.
+

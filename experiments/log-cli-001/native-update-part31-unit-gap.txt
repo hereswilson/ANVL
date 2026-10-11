@@ -1,0 +1,6 @@
+Command: cargo test --offline --locked -p anvl-native --test array_update
+Post-implementation diagnostic run; exit1, no native compilation/execution.
+thread 'frozen_array_update_sources_are_eligible_for_native_qualification' (510956) panicked at crates\anvl-native\tests\array_update.rs:22:37:
+"unit_update": Source("Verification(Invalid(Operation))")
+Existing SSA index_update_copy_element excludes Unit. Nominal-copy update extension explicitly does not add scalar/tuple families (lib.rs:5451-5458,6721-6734).
+Preserve this unsupported source/gap without changing source semantics; qualify zero-storage logical bounds using already-supported nested empty-byte-array elements instead. Recorded plan amendment before any native producer run, not an unchanged-original-fixture claim.

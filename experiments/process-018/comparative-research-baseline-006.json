@@ -1,0 +1,911 @@
+{
+  "schema": "anvl-comparative-research-baseline/1",
+  "checkpoint": "006",
+  "captured_on": "2026-10-03",
+  "purpose": "Pre-edit scoped facts and replayable preservation; not research acceptance.",
+  "canonicalization": "SHA256 of UTF-8 json.dumps(value, sort_keys=True, separators=(comma,colon), ensure_ascii=False), no trailing newline. Expanded claim maps copy every property except ids under each individual id.",
+  "owners": {
+    "research/language-matrix/details/c.json": {
+      "before_sha256": "e1935523e5016c63244ca7d7556cd9a78dae6cbaf3ff2ba1c0e0a8a93e663210",
+      "scoped_families": [
+        "F03.",
+        "F04."
+      ],
+      "scoped_before": {
+        "F03.records": {
+          "support": "language",
+          "note": "Structures, enumerations and pointer-mediated recursive types are supported.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.enums": {
+          "support": "language",
+          "note": "Structures, enumerations and pointer-mediated recursive types are supported.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.recursive_data": {
+          "support": "language",
+          "note": "Structures, enumerations and pointer-mediated recursive types are supported.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.variants": {
+          "support": "partial",
+          "note": "Unions overlap storage but carry no automatically checked discriminant.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.fixed_array": {
+          "support": "language",
+          "note": "Arrays have contiguous elements; nested arrays provide multiple dimensions.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.multidimensional_array": {
+          "support": "language",
+          "note": "Arrays have contiguous elements; nested arrays provide multiple dimensions.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.bounds_checking": {
+          "support": "absent",
+          "note": "Indexing is unchecked; invalid accesses can have undefined behavior.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.singly_linked_list": {
+          "support": "third_party",
+          "note": "GLib GSList links data/next nodes; node removal and payload freeing are separate operations.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.doubly_linked_list": {
+          "support": "third_party",
+          "note": "GLib GList supplies data/next/prev links; free_full can invoke explicit payload cleanup.",
+          "sources": [
+            "D2"
+          ]
+        }
+      },
+      "outside_cell_count": 48,
+      "outside_cells_sha256": "fc5c4ca5dfd350489e0c1491fa4f4f53676a97cbe0a5c7e4fe8add0294a6804d",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7"
+      ],
+      "sources_before_sha256": "d5ec03181db7c8e85b1bbaaa8ab06f6b68a79a20cd83daa4aa85a1e3eef2fd08"
+    },
+    "research/language-matrix/details/cpp.json": {
+      "before_sha256": "a802e1d2e0ca262fa65339424161a301b79ee98c3a692c67f5163d7d953b1fec",
+      "scoped_families": [
+        "F03.",
+        "F04."
+      ],
+      "scoped_before": {
+        "F04.fixed_array": {
+          "support": "standard_library",
+          "note": "std::array wraps fixed-extent contiguous storage.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.dynamic_array": {
+          "support": "standard_library",
+          "note": "vector is contiguous and growable; reallocation invalidates references/iterators, with operation-specific exceptions otherwise.",
+          "sources": [
+            "S10"
+          ]
+        },
+        "F04.iterator_invalidation": {
+          "support": "standard_library",
+          "note": "vector is contiguous and growable; reallocation invalidates references/iterators, with operation-specific exceptions otherwise.",
+          "sources": [
+            "S10"
+          ]
+        },
+        "F04.singly_linked_list": {
+          "support": "standard_library",
+          "note": "forward_list is singly linked, exposes forward traversal and has no constant-time size member.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.doubly_linked_list": {
+          "support": "standard_library",
+          "note": "list is a linked sequence with bidirectional iterators; it lacks fast random access.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.deque": {
+          "support": "standard_library",
+          "note": "deque supplies indexed sequence access and both-end operations; contiguous storage is not promised.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.ordered_map": {
+          "support": "standard_library",
+          "note": "map orders unique keys with its comparator; comparator consistency is a caller obligation.",
+          "sources": [
+            "S11"
+          ]
+        },
+        "F04.set": {
+          "support": "standard_library",
+          "note": "unordered_set hashes unique keys; equality and hash must agree.",
+          "sources": [
+            "S12"
+          ]
+        }
+      },
+      "outside_cell_count": 63,
+      "outside_cells_sha256": "a649572e1e4c60579f0b779b28901be8e4d0ea58d773e0e0b691506609ee0f0e",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D5",
+        "D1",
+        "D2",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12"
+      ],
+      "sources_before_sha256": "d1ec4d84ac0bc93bb33e32d707019d752472c6ca13b9097d0ba75180846d90e1"
+    },
+    "research/language-matrix/details/java.json": {
+      "before_sha256": "74d178a7979a2251e097be22088559cb600e169367fc413785cbc9c0d5f7965f",
+      "scoped_families": [
+        "F03.",
+        "F04."
+      ],
+      "scoped_before": {
+        "F03.records": {
+          "support": "language",
+          "note": "Records and enum classes are specialized nominal class declarations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F03.enums": {
+          "support": "language",
+          "note": "Records and enum classes are specialized nominal class declarations.",
+          "sources": [
+            "S2"
+          ]
+        },
+        "F03.pattern_matching": {
+          "support": "language",
+          "note": "Type/record patterns and guarded switch labels inspect values under Java 25 rules.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F03.pattern_guards": {
+          "support": "language",
+          "note": "Type/record patterns and guarded switch labels inspect values under Java 25 rules.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F03.destructuring": {
+          "support": "language",
+          "note": "Type/record patterns and guarded switch labels inspect values under Java 25 rules.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F03.exhaustiveness": {
+          "support": "partial",
+          "note": "Specified switch forms require exhaustiveness; this does not make all statement switching universally exhaustive.",
+          "sources": [
+            "S3"
+          ]
+        },
+        "F04.fixed_array": {
+          "support": "language",
+          "note": "Array extent is fixed after creation; elements have a declared component type.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.doubly_linked_list": {
+          "support": "standard_library",
+          "note": "java.util.LinkedList implements both List and Deque using doubly linked nodes.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.deque": {
+          "support": "standard_library",
+          "note": "java.util.LinkedList implements both List and Deque using doubly linked nodes.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.iterator_invalidation": {
+          "support": "standard_library",
+          "note": "LinkedList is unsynchronized and documents fail-fast traversal; detection is not a concurrency guarantee.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.dynamic_array": {
+          "support": "standard_library",
+          "note": "ArrayList grows its backing array with amortized constant-time append; exact growth factor is unspecified. Structural modification invalidates iterators on a best-effort basis.",
+          "sources": [
+            "D2"
+          ]
+        }
+      },
+      "outside_cell_count": 74,
+      "outside_cells_sha256": "510ab337597f3162e1be22ea9deb880869c2661a8279d3c5206c9d8d0c3c1961",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10"
+      ],
+      "sources_before_sha256": "fcf1c49bd8b19acca4de78da403de4c500ed195ca0d9885ea318270506066db0"
+    },
+    "research/language-matrix/details/csharp.json": {
+      "before_sha256": "b12691ab536c3cc7682992b226ab6c378ff65399037f944a6cf3207c730845b0",
+      "scoped_families": [
+        "F03.",
+        "F04."
+      ],
+      "scoped_before": {
+        "F03.records": {
+          "support": "language",
+          "note": "Records, tuples and patterns are distinct supported forms; records do not imply general algebraic variants.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.tuples": {
+          "support": "language",
+          "note": "Records, tuples and patterns are distinct supported forms; records do not imply general algebraic variants.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.pattern_matching": {
+          "support": "language",
+          "note": "Records, tuples and patterns are distinct supported forms; records do not imply general algebraic variants.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.fixed_array": {
+          "support": "language",
+          "note": "Language arrays retain a fixed extent after allocation; resizing uses another array.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F04.doubly_linked_list": {
+          "support": "standard_library",
+          "note": "LinkedList<T> exposes LinkedListNode<T> with Next/Previous; detached nodes can be reused.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.dynamic_array": {
+          "support": "standard_library",
+          "note": "List<T> grows a backing array; changes invalidate enumerators. Enumeration does not supply synchronization against writers.",
+          "sources": [
+            "D2",
+            "D3"
+          ]
+        },
+        "F04.iterator_invalidation": {
+          "support": "standard_library",
+          "note": "List<T> grows a backing array; changes invalidate enumerators. Enumeration does not supply synchronization against writers.",
+          "sources": [
+            "D2",
+            "D3"
+          ]
+        }
+      },
+      "outside_cell_count": 79,
+      "outside_cells_sha256": "2a8257e80ec11be538ca05d8d2af64f4c3d5b47d8d7c6b8474cb15af8b991e25",
+      "source_ids_before": [
+        "D4",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14"
+      ],
+      "sources_before_sha256": "827c33a4c9ec4be71b3fc50071cd2ac7ab574f4d1578a925f8f8fe64113ab591"
+    },
+    "research/language-matrix/details/swift.json": {
+      "before_sha256": "54c717d5ad7d73103875e6c09f5df9e17dfecdc517849fa071f7ebc28ed413c7",
+      "scoped_families": [
+        "F03.",
+        "F04."
+      ],
+      "scoped_before": {
+        "F04.fixed_array": {
+          "support": "standard_library",
+          "note": "Swift6.2+ InlineArray has fixed-size inline element storage and a size parameter, distinct from growable Array; physical placement depends on its containing value.",
+          "sources": [
+            "D3"
+          ]
+        },
+        "F03.tuples": {
+          "support": "language",
+          "note": "Tuples group positional/named values and can be decomposed.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.destructuring": {
+          "support": "language",
+          "note": "Tuples group positional/named values and can be decomposed.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F03.pattern_matching": {
+          "support": "language",
+          "note": "switch uses patterns/where guards and must cover all possible cases for its checked domain.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F03.pattern_guards": {
+          "support": "language",
+          "note": "switch uses patterns/where guards and must cover all possible cases for its checked domain.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F03.exhaustiveness": {
+          "support": "language",
+          "note": "switch uses patterns/where guards and must cover all possible cases for its checked domain.",
+          "sources": [
+            "S7"
+          ]
+        },
+        "F04.dynamic_array": {
+          "support": "standard_library",
+          "note": "Array grows/shrinks; Set stores unique Hashable elements. Collection mutation depends on var versus let.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.set": {
+          "support": "standard_library",
+          "note": "Array grows/shrinks; Set stores unique Hashable elements. Collection mutation depends on var versus let.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.hash_map": {
+          "support": "standard_library",
+          "note": "Dictionary associates Hashable keys with values and does not guarantee sorted/insertion iteration.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.array_repetition": {
+          "support": "standard_library",
+          "note": "Array(repeating:count:) repeats a value; subscripting outside the existing extent traps.",
+          "sources": [
+            "D1"
+          ]
+        },
+        "F04.bounds_checking": {
+          "support": "standard_library",
+          "note": "Array(repeating:count:) repeats a value; subscripting outside the existing extent traps.",
+          "sources": [
+            "D1"
+          ]
+        }
+      },
+      "outside_cell_count": 73,
+      "outside_cells_sha256": "2e3d429a1a58b7e860830ecdf529ebd5d48e7fde189a7b8098a2634a448bf8e1",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17"
+      ],
+      "sources_before_sha256": "94a423a079f034fe05a10f74441418546347d81f20cb225315f0ca09de9b7790"
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "before_sha256": "277e194ece3284ae38f0a3950cf8c517ca45501d26858d95b25cbdc8f68f5ca2",
+      "scoped_families": [
+        "F03.",
+        "F04."
+      ],
+      "scoped_before": {
+        "F03.destructuring": {
+          "support": "partial",
+          "note": "Destructuring declarations and when inspect data; full algebraic-pattern semantics are not implied.",
+          "sources": [
+            "S1",
+            "D1"
+          ]
+        },
+        "F03.pattern_matching": {
+          "support": "partial",
+          "note": "Destructuring declarations and when inspect data; full algebraic-pattern semantics are not implied.",
+          "sources": [
+            "S1",
+            "D1"
+          ]
+        },
+        "F04.fixed_array": {
+          "support": "language",
+          "note": "Arrays have fixed mutable element storage; multidimensional examples use nested arrays, not one rectangular rank contract.",
+          "sources": [
+            "D3"
+          ]
+        },
+        "F04.multidimensional_array": {
+          "support": "language",
+          "note": "Arrays have fixed mutable element storage; multidimensional examples use nested arrays, not one rectangular rank contract.",
+          "sources": [
+            "D3"
+          ]
+        },
+        "F04.dynamic_array": {
+          "support": "standard_library",
+          "note": "MutableList's documented default ArrayList implementation is a resizable array; List alone does not fix representation.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F04.hash_map": {
+          "support": "standard_library",
+          "note": "HashMap/LinkedHashMap and HashSet/LinkedHashSet offer separate ordering choices; read-only interfaces do not prevent aliases mutating.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F04.ordered_map": {
+          "support": "standard_library",
+          "note": "HashMap/LinkedHashMap and HashSet/LinkedHashSet offer separate ordering choices; read-only interfaces do not prevent aliases mutating.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F04.set": {
+          "support": "standard_library",
+          "note": "HashMap/LinkedHashMap and HashSet/LinkedHashSet offer separate ordering choices; read-only interfaces do not prevent aliases mutating.",
+          "sources": [
+            "D2"
+          ]
+        },
+        "F04.singly_linked_list": {
+          "support": "unknown",
+          "note": "No common multiplatform linked-node API qualified here; JVM host APIs require an explicit interop scope.",
+          "sources": []
+        },
+        "F04.doubly_linked_list": {
+          "support": "unknown",
+          "note": "No common multiplatform linked-node API qualified here; JVM host APIs require an explicit interop scope.",
+          "sources": []
+        }
+      },
+      "outside_cell_count": 73,
+      "outside_cells_sha256": "c37ce751553d36cd4eb0efa808ed5fb5cecb5d0a7bc88e780edc4ceb5f976abd",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14"
+      ],
+      "sources_before_sha256": "70846848038ff1ce989149ce35abb70a64c4fcc10b483fccda471d5b8a738d05"
+    },
+    "research/language-matrix/anvl-details.json": {
+      "before_sha256": "a493d5b854924fcbfc413b94f859da7818a1d029573ec38e4ce2b2a25aa92063",
+      "scoped_families": [
+        "F10.",
+        "F11.",
+        "F12.",
+        "F13.",
+        "F14."
+      ],
+      "scoped_before": {
+        "F10.field_visibility": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Accepted module/use/pub grammar and module-checking foundations exist; a complete independently built package ecosystem is not established.",
+          "sources": [
+            "A1",
+            "A11"
+          ],
+          "remaining": "Qualify usable multi-module source builds and private/public boundary failures with current interfaces."
+        },
+        "F10.value_semantics": {
+          "current": "bounded",
+          "intent": "retain",
+          "note": "Nested Copy arrays and records have independent-value witnesses; affine text and other owning data do not gain implicit copying from this claim.",
+          "sources": [
+            "A2",
+            "A4",
+            "A5",
+            "A7"
+          ],
+          "remaining": "Qualify new aggregate/member kinds against independent aliasing and ownership expectations."
+        },
+        "F10.opaque_types": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F10.composition": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F11.methods": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F11.properties": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F11.extension_methods": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F14.single_inheritance": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F14.multiple_inheritance": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F14.delegation": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F14.mixins": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Encapsulation, methods and inheritance/delegation are existing alternative comparisons, not a commitment to classes or every listed mechanism.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Port one stateful component and compare modules/records/free functions against the relevant object-style alternatives."
+        },
+        "F12.interfaces": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Traits/protocols and broader dynamic dispatch remain outside current accepted core scope at their existing gates.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Reopen only with the abstraction consumer, researched contract, owner decision and tests."
+        },
+        "F13.dynamic_dispatch": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "Traits/protocols and broader dynamic dispatch remain outside current accepted core scope at their existing gates.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Reopen only with the abstraction consumer, researched contract, owner decision and tests."
+        },
+        "F13.plugin_abi": {
+          "current": "deferred",
+          "intent": "deferred",
+          "note": "A supported package ecosystem and stable plugin ABI remain gated; repository supply-chain tooling is not an ANVL package manager.",
+          "sources": [
+            "A11",
+            "A12",
+            "A17"
+          ],
+          "remaining": "Complete the existing package/distribution and ABI consumer gates rather than inferring these capabilities from build scripts or experimental bridges."
+        }
+      },
+      "outside_cell_count": 174,
+      "outside_cells_sha256": "8bbb39526977d0335e3afd86f813bdba33e555319ca4b8b00b310af8f4dd9d4a",
+      "source_ids_before": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A43",
+        "A44",
+        "A45",
+        "A46",
+        "A47"
+      ],
+      "sources_before_sha256": "b5079d98aac640ac59a10aee2dbab68a527543387e1ba6ebd1f49b25ae80f25d"
+    },
+    "research/historical-concepts-2026.json": {
+      "before_sha256": "19de30e7f14d277b744ec4a8c1a786916d1ee1de11c9ba6e54f5abfebb31d602",
+      "scoped_ids": [
+        "HC-VIEW-UPDATE",
+        "HC-CAPABILITY-SEMANTICS"
+      ],
+      "scoped_before": [
+        {
+          "id": "HC-VIEW-UPDATE",
+          "era": "1980s",
+          "original_problem": "Translate an edit to a derived view back into a well-defined update of authoritative data.",
+          "assumptions": [
+            "View derivation and source identity are known",
+            "Ambiguity can be detected",
+            "Round-trip laws are stated"
+          ],
+          "anvl_fit": "Treat semantic slices, projections, and structured agent edits as views: apply only a unique source-qualified translation or require an explicit source patch.",
+          "failure_modes": [
+            "Two source edits satisfy the same view edit",
+            "Round trip drops trivia or intent",
+            "Projection version differs from source snapshot"
+          ],
+          "decision": "experiment",
+          "owners": [
+            "M1E-003",
+            "MIG"
+          ],
+          "evidence_test": "Property-test get/put laws, snapshot pinning, ambiguity rejection, and byte-exact replay against structural patch baselines.",
+          "sources": [
+            "HC-S10"
+          ]
+        },
+        {
+          "id": "HC-CAPABILITY-SEMANTICS",
+          "era": "1960s",
+          "original_problem": "Represent and constrain authority in a multiprogrammed system without ambient global permission.",
+          "assumptions": [
+            "Capabilities are unforgeable and explicitly transferred",
+            "Attenuation, revocation, identity, and policy are separately handled"
+          ],
+          "anvl_fit": "Continue using explicit requirements, grants, attenuation, lineage, and current-generation checks for agents, tools, effects, packages, and external state.",
+          "failure_modes": [
+            "Capability presence mistaken for human approval",
+            "Delegation widens scope",
+            "Revocation is stale",
+            "Confused deputy"
+          ],
+          "decision": "embodied",
+          "owners": [
+            "M1E-002",
+            "M1E-003",
+            "M7"
+          ],
+          "evidence_test": "Hostile lineage, audience, attenuation, expiry, revocation, and confused-deputy mutations fail closed at use time.",
+          "sources": [
+            "HC-S21"
+          ]
+        }
+      ],
+      "outside_concepts_sha256": "93213e60d95bb57b091512914b932319353560489ccf0bed28d551d1ba09b6b2",
+      "all_dispositions": {
+        "HC-SELF-STABILIZATION": "adopt_now",
+        "HC-END-TO-END": "embodied",
+        "HC-LCF-KERNEL": "embodied",
+        "HC-ASSUMPTION-MAINTENANCE": "experiment",
+        "HC-SAGAS": "experiment",
+        "HC-RECOVERY-BLOCKS": "embodied",
+        "HC-ABSTRACT-INTERPRETATION": "adopt_now",
+        "HC-VIEW-UPDATE": "experiment",
+        "HC-SUPERVISION-MICROREBOOT": "experiment",
+        "HC-ATTRIBUTE-GRAMMARS": "experiment",
+        "HC-DECLARATIVE-FIXPOINTS": "experiment",
+        "HC-PER-PROCESS-NAMESPACES": "experiment",
+        "HC-INFORMATION-HIDING": "embodied",
+        "HC-SOFTWARE-REJUVENATION": "adopt_now",
+        "HC-LITERATE-ARTIFACTS": "experiment",
+        "HC-N-VERSION-DIVERSITY": "embodied",
+        "HC-CAPABILITY-SEMANTICS": "embodied",
+        "HC-BLACKBOARD-COORDINATION": "decline",
+        "HC-PARTIAL-EVALUATION": "defer"
+      },
+      "source_ids_before": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30"
+      ],
+      "unchanged_source_ids": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30"
+      ],
+      "unchanged_sources_sha256": "f73bcf84def33ce0196d9ec062bf13821cb99aaf66ee23296bc6180da0da0177"
+    }
+  }
+}

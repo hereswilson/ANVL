@@ -1,0 +1,196 @@
+{
+  "id": "hylo",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Historical specification/tours plus current hylo-new implementation-design notes; not implementation-qualified.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Hylo specification status and grammar",
+      "url": "https://hylo-lang.org/docs/reference/specification/",
+      "inspected": "Specification explicitly warns it is quite outdated; scoped declaration, binding, loop and type grammar only.",
+      "limits": "Outdated specification; these cells are partial designs, not current rewrite conformance."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "partial",
+      "note": "The historical specification defines return to exit to the caller; current hylo-new implementation support is not qualified here.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope"
+      ],
+      "support": "partial",
+      "note": "Tour/spec distinguish mutable and immutable value bindings; rewritten compiler conformance was not executed.",
+      "sources": [
+        "S4",
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "partial",
+      "note": "Historical grammar provides branches and functions; current delivery is not established.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.nested_loops"
+      ],
+      "support": "partial",
+      "note": "Outdated specification describes these loop forms; do not read this as hylo-new support.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.destructuring",
+        "F03.record_update"
+      ],
+      "support": "partial",
+      "note": "Specification product/binding facilities require confirmation against the rewrite.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.slice"
+      ],
+      "support": "partial",
+      "note": "Buffer/view-related design is documented; representation and lifetime delivery remain implementation-specific.",
+      "sources": [
+        "D1",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "partial",
+      "note": "Tour uses argument labels/defaults; no current compiler conformance test.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics",
+        "F19.copy_semantics"
+      ],
+      "support": "partial",
+      "note": "Mutable value semantics preserve value independence; copy-on-write is an implementation strategy, not universal copying cost.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.indexer",
+        "F19.inout"
+      ],
+      "support": "partial",
+      "note": "Methods and projections use access conventions; lowering strategy has unresolved examples and capture details.",
+      "sources": [
+        "S3",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.retroactive_conformance",
+        "F12.type_classes",
+        "F17.associated_types"
+      ],
+      "support": "partial",
+      "note": "hylo-new generics notes describe traits, contextual witnesses/local conformances and associated types under current limitations.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions",
+        "F15.generic_constraints"
+      ],
+      "support": "partial",
+      "note": "Witness-based generic function implementation is described; generic type definitions have additional restrictions.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.lifetimes",
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Projection regions and access conventions aim to bound aliases; implementation strategy is not an independent soundness proof.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "unknown",
+      "note": "The active ABI document leaves closure representation TODO; historical capture syntax cannot establish current escaping behavior.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi"
+      ],
+      "support": "partial",
+      "note": "ABI notes specify C thunks and assume layout compatibility; no stable compiled ABI conformance was tested.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "Active build instructions use Swift, LLVM and clang; instruction availability is not feature completeness.",
+      "sources": [
+        "S7"
+      ]
+    }
+  ]
+}

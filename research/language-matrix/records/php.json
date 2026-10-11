@@ -1,0 +1,409 @@
+{
+  "id": "php",
+  "name": "PHP",
+  "version_scope": "Rolling multi-version official PHP manual; features annotated from PHP 8.x where stated, not one pinned interpreter/framework release.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Type declarations",
+      "url": "https://www.php.net/manual/en/language.types.declarations.php",
+      "inspected": "Runtime declarations, nullable/union/intersection types, callable limits and pass-by-reference boundary.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Traits",
+      "url": "https://www.php.net/manual/en/language.oop5.traits.php",
+      "inspected": "Explicit conflict resolution and aliasing.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Exceptions",
+      "url": "https://www.php.net/manual/en/language.exceptions.php",
+      "inspected": "Try/catch/finally result and exception precedence; user notes excluded.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Fibers",
+      "url": "https://www.php.net/manual/en/language.fibers.php",
+      "inspected": "Stackful suspension, resume/throw and destructor-version boundary; user notes excluded.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Garbage collection",
+      "url": "https://www.php.net/manual/en/features.gc.php",
+      "inspected": "Official collector documentation entry and cycle-collection scope.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Language reference",
+      "url": "https://www.php.net/manual/en/langref.php",
+      "inspected": "Syntax, type, control/function, class/interface, generator, namespace and metadata catalogue.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Composer basics",
+      "url": "https://getcomposer.org/doc/01-basic-usage.md",
+      "inspected": "Lock/update/install, platform dependencies and generated PSR-4 autoload mapping.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S8",
+      "title": "Untrusted Composer packages",
+      "url": "https://getcomposer.org/doc/faqs/how-to-install-untrusted-packages-safely.md",
+      "inspected": "Plugins/scripts execute with caller authority; flags alone are not an untrusted repository sandbox.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "FFI extension",
+      "url": "https://www.php.net/manual/en/book.ffi.php",
+      "inspected": "C functions/structures and shared-library access; dangerous low-level facility controlled by ffi.enable.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "PHPStan generic PHPDocs",
+      "url": "https://phpstan.org/blog/generics-in-php-using-phpdocs",
+      "inspected": "Template inference, bounds, variance and generic generator signatures.",
+      "limits": "Historical2019 article with updated sections; external analyzer, not native runtime generics."
+    },
+    {
+      "id": "S11",
+      "title": "parallel extension",
+      "url": "https://www.php.net/manual/en/book.parallel.php",
+      "inspected": "Interpreter-thread FIFO tasks, prohibited task operations, Future cancellation, Channel and Events.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "Reflection",
+      "url": "https://www.php.net/manual/en/book.reflection.php",
+      "inspected": "Runtime class/function/extension metadata and doc-comment inspection.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "Integer semantics",
+      "url": "https://www.php.net/manual/en/language.types.integer.php",
+      "inspected": "Signed platform-width integers, overflow promotion, intdiv and PHP 8.5 float-to-int warning changes.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S14",
+      "title": "String representation",
+      "url": "https://www.php.net/manual/en/language.types.string.php",
+      "inspected": "Byte-string representation, indexing and Unicode extension/function distinctions.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "PHPUnit project",
+      "url": "https://github.com/sebastianbergmann/phpunit",
+      "inspected": "Maintainer README: xUnit purpose and PHAR/Composer distribution.",
+      "limits": "Detailed writing-tests manual fetch failed; this source establishes framework/distribution, not its complete semantics."
+    },
+    {
+      "id": "S16",
+      "title": "Function arguments",
+      "url": "https://www.php.net/manual/en/functions.arguments.php",
+      "inspected": "Eager left-to-right arguments, by-value/by-reference calls, omitted defaults, named and variadic/unpacked calls.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S17",
+      "title": "Generator overview",
+      "url": "https://www.php.net/manual/en/language.generators.overview.php",
+      "inspected": "Generator yield, forward-only Iterator implementation and avoiding full-array materialization; user-comment benchmarks excluded.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S18",
+      "title": "Arrays",
+      "url": "https://www.php.net/manual/en/language.types.array.php",
+      "inspected": "Ordered-map representation, allowed keys, key coercions and overwrite examples.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S19",
+      "title": "Class basics",
+      "url": "https://www.php.net/manual/en/language.oop5.basic.php",
+      "inspected": "Class properties/methods, readonly classes, single inheritance, override compatibility and renamed-parameter named-call failure.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S20",
+      "title": "Anonymous functions",
+      "url": "https://www.php.net/manual/en/functions.anonymous.php",
+      "inspected": "Closure values and explicit use capture by value versus reference.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Dynamic bindings, arithmetic and function declarations support ordinary computation.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Conditional and loop statements support application control flow; fiber suspension is a separate mechanism.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Arrays, objects, enums and matching; not a uniform exhaustive ADT system.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays are ordered maps serving list/dictionary roles; numeric-string, float and boolean keys can coerce to the same integer key and overwrite.",
+      "sources": [
+        "S18"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings are byte sequences; indexing is not Unicode-character indexing. Unicode processing requires chosen mbstring/intl or appropriate regex modes.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Signed integers have platform-dependent width and overflow to float; intdiv supplies integer division. Arbitrary precision/decimal require separate extensions.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Closure values support higher-order callables; use captures explicitly by value or reference, with different later-mutation behavior.",
+      "sources": [
+        "S20"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "Generator functions yield into foreach through forward-only Iterator objects without constructing the complete result array.",
+      "sources": [
+        "S17"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Named, default, variadic and unpacked calls exist. Defaults apply to omission, not explicit null; arguments are evaluated left to right.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes group properties and methods; readonly classes restrict property mutation/declaration but do not establish ownership of referenced objects.",
+      "sources": [
+        "S19",
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Instance methods use the receiver through this; non-static methods cannot be called statically in PHP 8. Property/extension policies are version-specific.",
+      "sources": [
+        "S19"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces specify callable contracts and traits reuse methods with explicit conflict resolution; generic bounds are analyzer tooling, not native generics.",
+      "sources": [
+        "S1",
+        "S2",
+        "S10"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Receiver-based overridden methods enable heterogeneous object APIs; signature compatibility is checked, but renamed parameters can still break named callers.",
+      "sources": [
+        "S19"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Single class inheritance permits overrides unless final; traits supply additional composition with explicit collision rules.",
+      "sources": [
+        "S19",
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "tooling",
+      "note": "PHPStan PHPDoc templates express bounds, inference and generic call relationships; analyzer assumptions do not add native runtime generics.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Nullable/union/intersection declarations; not general structural/dependent typing.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "The reviewed native declarations/PHPDoc templates do not establish associated types, GADTs or general type computation; those advanced mechanisms remain unverified.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Namespaces and visibility exist; dependency resolution is tooling.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "References exist without a general checked borrow contract.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Finally provides scoped execution; GC/destructors do not imply a universal release guarantee.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Automatic collection with documented cycle collection.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "FFI extension accesses C shared libraries and structures; ffi.enable controls availability, not safety of pointer operations.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions and previous-exception chaining; cleanup may replace pending outcome.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Runtime declarations reject some invalid kinds, not business invariants or complete effects/authority.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Stackful fibers require scheduling/cancellation policy; they do not imply parallel tasks.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "parallel extension supplies interpreter threads, channels and events; tasks prohibit yield, by-reference captures and class/function declarations.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Concurrency isolation/supervision depend on extensions/frameworks not established here.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Attributes and dynamic facilities exist; no general safe compile-time macros claimed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F29": {
+      "support": "language",
+      "note": "Reflection inspects classes, methods, functions, extensions and doc comments; generated adapters still need explicit input validation.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Manual lists I/O/database/crypto and web extensions; installed closure is deployment-specific.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Composer solves dependencies, installs lockfile versions and generates autoloading; platform constraints do not provision PHP/extensions and plugins retain caller authority.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "PHPStan checks annotated relationships; PHPUnit provides xUnit testing distributed by PHAR or Composer. No formatter/debugger quality or execution claim.",
+      "sources": [
+        "S15",
+        "S10"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "CLI/web embedding profiles exist in manual; no standalone AOT or performance qualification.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Reflection plus analyzer contracts and lock metadata provide structured tooling inputs; they do not make arbitrary generated code or package installation safe.",
+      "sources": [
+        "S12",
+        "S10",
+        "S8"
+      ]
+    }
+  },
+  "review": {
+    "design": "PHP combines dynamic application programming with increasingly explicit declarations and composition facilities. Runtime type checks and traits help incremental API discipline without converting the language into a whole-program static verifier. [S1,S2]",
+    "implementation": "Fibers preserve an independent stack and can suspend through deep calls; their scheduler is not supplied by that fact alone. Garbage collection and runtime extensions contribute capabilities separate from syntax. [S4,S5,S11]",
+    "strengths": "Practical application surface, reusable traits and runtime declaration checks. Explicit conflict handling avoids silently picking one same-named method. [S1,S2]",
+    "tradeoffs": "Caller strictness and reference mutation complicate boundary assumptions. Fiber suspension is less visible in signatures; ecosystem/tooling contracts vary by deployed extensions and version. [S1,S4,S11]",
+    "boundary": "A typed by-reference parameter is checked at entry but can be assigned a different kind before return [S1]. Finally can replace a body failure while retaining it as previous; trait aliases do not remove the original method. Integer overflow changes numeric kind. Array keys 1 and '1' collide; changing an inherited parameter name can preserve signature compatibility yet break named calls. [S1,S2,S3,S13,S18,S19]",
+    "alternatives": "Compare checked adapters and explicit delegation with coercing declarations/traits; explicit Result/completion records with exception chaining; visible suspension with library fibers.",
+    "anvl_action": "B2/B4/B7 require one explicit validation/coercion policy; B3/B5/B6 expose callback/suspension/cleanup histories. Use ordinary libraries and existing feature owners before adding syntax.",
+    "experiment": "Unrun: same request through two caller profiles, reference output-type change, colliding traits and simultaneous body/finally errors. An independent accepted-value and event/exception oracle rejects divergent semantics before API-density or runtime measurement. Add independently expected key-collision, integer-overflow and named-override cases to B2/B3 before comparing concision.",
+    "ai_native": "Hypothesis: coherent typed library conventions improve agent repair, but declaration presence does not prove data validation or permissions. Evaluate malicious inputs and changed callers under pinned configuration. [S1,S8,S10]",
+    "open_questions": "Durable supervision and advanced type-level mechanisms remain unverified. PHPUnit's detailed manual was inaccessible; project distribution and analyzer workflow were inspected. Native FFI lifetime, Unicode extensions, numeric platform width and framework behavior need pins before executable comparison; no implementation or performance qualification."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

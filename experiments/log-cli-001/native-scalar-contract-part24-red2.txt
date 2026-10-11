@@ -1,0 +1,68 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+warning: associated items `from_type`, `encode`, and `decode` are never used
+  --> crates\anvl-native\src\scalar.rs:19:8
+   |
+18 | impl ScalarKind {
+   | --------------- associated items in this implementation
+19 |     fn from_type(_: &anvl_ssa::SsaType) -> Result<Self, ScalarError> {
+   |        ^^^^^^^^^
+...
+23 |     fn encode(self, _: &RuntimeValue) -> Result<u64, ScalarError> {
+   |        ^^^^^^
+...
+27 |     fn decode(self, _: u64) -> Result<RuntimeValue, ScalarError> {
+   |        ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `anvl-native` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 6 tests
+test wrong_argument_count_type_width_and_unused_words_fail_closed ... FAILED
+test boolean_and_unit_words_must_be_canonical ... FAILED
+test each_unsigned_width_checks_one_past_max_without_truncation ... FAILED
+test status_reserved_word_and_panic_indices_are_not_result_values ... FAILED
+test full_width_result_and_three_typed_arguments_have_literal_transport ... FAILED
+test unsupported_entry_types_modes_and_arity_are_not_silently_widened ... ok
+
+failures:
+
+---- wrong_argument_count_type_width_and_unused_words_fail_closed stdout ----
+
+thread 'wrong_argument_count_type_width_and_unused_words_fail_closed' (240248) panicked at crates\anvl-native\tests\scalar_contract.rs:55:50:
+called `Result::unwrap()` on an `Err` value: UnsupportedSignature
+
+---- boolean_and_unit_words_must_be_canonical stdout ----
+
+thread 'boolean_and_unit_words_must_be_canonical' (791640) panicked at crates\anvl-native\tests\scalar_contract.rs:68:52:
+called `Result::unwrap()` on an `Err` value: UnsupportedSignature
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- each_unsigned_width_checks_one_past_max_without_truncation stdout ----
+
+thread 'each_unsigned_width_checks_one_past_max_without_truncation' (495192) panicked at crates\anvl-native\tests\scalar_contract.rs:40:54:
+called `Result::unwrap()` on an `Err` value: UnsupportedSignature
+
+---- status_reserved_word_and_panic_indices_are_not_result_values stdout ----
+
+thread 'status_reserved_word_and_panic_indices_are_not_result_values' (614184) panicked at crates\anvl-native\tests\scalar_contract.rs:87:50:
+called `Result::unwrap()` on an `Err` value: UnsupportedSignature
+
+---- full_width_result_and_three_typed_arguments_have_literal_transport stdout ----
+
+thread 'full_width_result_and_three_typed_arguments_have_literal_transport' (138096) panicked at crates\anvl-native\tests\scalar_contract.rs:23:50:
+called `Result::unwrap()` on an `Err` value: UnsupportedSignature
+
+
+failures:
+    boolean_and_unit_words_must_be_canonical
+    each_unsigned_width_checks_one_past_max_without_truncation
+    full_width_result_and_three_typed_arguments_have_literal_transport
+    status_reserved_word_and_panic_indices_are_not_result_values
+    wrong_argument_count_type_width_and_unused_words_fail_closed
+
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-native --test scalar_contract`

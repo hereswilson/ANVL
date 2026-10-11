@@ -1,0 +1,9 @@
+source reference W32
+checked SSA W32
+
+thread 'report::sorted_sequences_w32' (41148) panicked at crates\anvl-elaborate\tests\support\report.rs:167:5:
+assertion `left == right` failed: report result/cursor
+  left: [Unsigned { width: W8, value: 9 }, Unsigned { width: Pointer32, value: 0 }, Unsigned { width: Pointer32, value: 0 }, Unsigned { width: W8, value: 0 }]
+ right: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 11 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: W8, value: 0 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,126 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-016",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Evidence-backed reconciliation, fail-first process enforcement, preserve authority and historical receipts; Ponytail-guided stdlib reuse."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "AGENT-006",
+      "TST-003"
+    ],
+    "context_hash": "sha256:3e3837617c50a65c36a8675e2f81fce19b0ece522b7581e6ee63e1473b77b17c"
+  },
+  "changes": {
+    "files": [
+      "crates/anvl-semantic/tests/semantic_graph.rs",
+      "crates/anvl-semantic/src/lib.rs",
+      "crates/anvl-type/src/pattern.rs",
+      "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+      "experiments/process-016/owner-approval-0047.json",
+      "experiments/process-016/process-015-pre-0047-receipt.json",
+      "crates/anvl-elaborate/tests/nominal_identity.rs",
+      "experiments/process-016/process-015-receipt-green.txt",
+      "crates/anvl-elaborate/tests/source_arrays.rs",
+      "tasks/PROCESS-016.json",
+      "experiments/process-016/nominal_contract_model.py",
+      "experiments/process-016/test_nominal_contract.py",
+      "experiments/process-016/nominal-contract-revision-evidence.md",
+      ".github/workflows/ci.yml",
+      "experiments/process-016/test-ci-log.ps1",
+      "experiments/process-016/owner-approval-followthrough.json",
+      "experiments/process-016/nominal-authority-patch-draft.md",
+      "experiments/native-backend-001/layout-live-inputs.json",
+      "experiments/native-backend-001/closeout/package.json",
+      "evidence/agent/PROCESS-016.json",
+      "experiments/process-016/plan.md",
+      "experiments/process-016/results.json",
+      "experiments/core-ssa-001/results.json",
+      "tools/task_closure.py",
+      "tools/test_task_closure.py",
+      "tools/slice_receipt.py",
+      "tools/test_slice_receipt.py",
+      "tools/quality-cutover.json",
+      "evidence/quality/LOG-002.json",
+      "evidence/quality/PROCESS-015.json",
+      "evidence/quality/PROCESS-016.json",
+      "evidence/quality/RELEASE-001.json",
+      "CONTRIBUTING.md",
+      "crates/anvl-ssa/src/lib.rs",
+      "crates/anvl-elaborate/examples/nominal_layout_identity_probe.rs",
+      "experiments/process-016/nominal-context-proposal.md",
+      "crates/anvl-ssa/tests/ssa_execution.rs",
+      "experiments/process-016/match-ownership-results.md",
+      "crates/anvl-ssa/src/interpreter.rs",
+      "crates/anvl-elaborate/examples/measure_records_text.rs",
+      "experiments/process-016/records-text-measurements.md",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/pattern.rs",
+      "crates/anvl-type/tests/type_checking.rs",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/tests/source_records_text.rs",
+      "experiments/process-016/branch-ownership-results.md",
+      "crates/anvl-elaborate/examples/nominal_boundary_probe.rs",
+      "experiments/process-016/nominal-boundary-findings.md",
+      "experiments/process-016/feature-audit.md",
+      "experiments/process-016/layout-reconciliation.json",
+      "scripts/check.ps1",
+      "design-review.json"
+    ],
+    "semantic_change": true
+  },
+  "external_validations": [],
+  "commands": [
+    {"argv": ["pwsh", "-NoProfile", "-File", "scripts/check.ps1"], "exit_code": 1, "output_hash": "sha256:ae6d2faa94363d3c822a576f91add5f43aaeb7826ff62b891e38e6909b498383"},
+    {"argv": ["wsl", "-d", "Ubuntu", "--", "bash", "-lc", "cd /mnt/c/Users/Wilson/dev/repos/AILang && /usr/bin/time -f \"elapsed_seconds=%e\" python3 -B tools/task_closure.py && python3 -B tools/test_task_closure.py && python3 -B tools/test_slice_receipt.py"], "exit_code": 0, "output_hash": "sha256:2f973476899e99e1662357c89ddfd208a504b5842e32119a15f6c5963c01b9c9"}
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "python",
+        "-B",
+        "tools/test_task_closure.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:101c6ee13c85d170ab3915521454b3deeab4df7857c778feeed260ed9ebe719f",
+      "expected_failure": "Task-closure tests could not import the unimplemented checker; target/process-016/closure-red.log retained before implementation."
+    },
+    "green": {
+      "argv": [
+        "python",
+        "-B",
+        "tools/test_task_closure.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:85371679227399d76a0d2469794b1e8887fd12aecfa65defc8e07f7498610e05"
+    }
+  },
+  "results": {
+    "tests_passed": 14,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Nominal boundary probe reproduced eight invalid admissions per host (four runtime value shapes on W32/W64) through public verify/link/interpreter APIs. Windows log target/process-016/nominal-probe.log SHA-256 ba710285fa664e47509609bb7d872a26277c2706d512afcbe316b08b62532517; Ubuntu nominal-probe-ubuntu.log SHA-256 382d68ff03c72f881e9e47b5f0c3c288be6312d361d1da6828c896acd7e8bac6. Diagnostic success is not a passing safety test. Root cause and checked-catalog implementation direction are recorded in nominal-boundary-findings.md; the defect is not fixed yet.",
+    "Branch/loop feature qualification found real missing affine edge transfers, Copy-only result joins and unsupported implicit-unit else lowering. Fixes preserve ownership verification and pass all 14 records/text tests, 227 affected-crate tests on each platform and strict edited-crate clippy. Full red/green, input hashes, fixture corrections and limits are in experiments/process-016/branch-ownership-results.md. Older current-input binding snapshots now require final reconciliation; native-layout pins remain unchanged pending approval.",
+    "Eight closure and six receipt/adoption tests pass on Windows and Ubuntu. The policy is aggregate-wired and both platforms report LOG-002, PROCESS-015, PROCESS-016 and RELEASE-001 as pending; none may complete with a pending checkpoint. The fixed cutover records 74 historical completed-task metadata digests and is not a fresh code-validation claim. Reopened/changed old tasks require current receipts. Full final aggregate remains pending.",
+    "Receipt adoption fail-first cycle: python -B tools/test_slice_receipt.py initially could not import verify_tasks (receipt-adoption-red.log SHA-256 21a3bb5d803ebb4e79aa2e76cc68249f6edbfd3d27737814a8adad3382afb29c), then passed (receipt-adoption-green.log SHA-256 78edc8ca6dac7b405cf968fae5e43b772baf8db02193c645732effe3bae676f2). Controls cover absent active checkpoints, pending completion, historical metadata changes, planned work and qualified current receipts; declared executable changes cannot fall outside the receipt input scope.",
+    "Third fail-first cycle: python -B tools/test_slice_receipt.py could not import unimplemented verifier (receipt-red.log SHA-256 da6414ce683655cd79995ba02346064b33559f621e6c91f6099718b49751bead), then passed four test methods (receipt-green.log SHA-256 6afff3ab8c7e5c3b36d2f2b5d1cddbc42deaf57bb824f45ad828ac8493028be8). Cases cover changed/new inputs, altered/missing logs, invalid claims and missing review fields.",
+    "Second fail-first cycle: recursive output traversal expected one walk but performed three. closure-walk-red.log SHA-256 9a67c78b96321e771308bd89f7ea7def77bbb7b0f494e89dc7f28cd335e7422e; passing rerun closure-walk-green.log SHA-256 44af8eae60137edc7c84e2bdc0c1a733656dd59fe23e7e3a020c37c665f9fd06. Same governing command python -B tools/test_task_closure.py. Ancestor-expanded matches are no longer traversed repeatedly; path validation retained.",
+    "Safety review rejected a persistent GitHub Actions log-upload change because logs may contain sensitive data. The edit was not applied and no workaround was attempted; explicit user approval for GitHub artifact retention is needed. Other goal work continues.",
+    "Current affected crates pass 223 tests on Windows and Ubuntu; current SSA live binding reconciled additively without rewriting original campaign counts or prior DELIVERY-002 revalidation.",
+    "Aggregate attempt 1 finished with stale native-layout live input bindings after passing the earlier Core SSA boundary. Previous/current three pin values are preserved in layout-reconciliation.json. Safety review rejected the proposed live-pin edit before producer qualification; the pins remain unchanged and explicit owner approval is needed. A final full aggregate still remains required.",
+    "Current-slice receipt policy is implemented; actual pending slice qualification, CI failure retention approval and high-risk feature qualification remain outstanding. Reviewed input patterns must include data/specification dependencies; the verifier does not infer full dependency closure or prove test chronology/independence. This receipt does not imply goal completion."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "Implementation in progress; see ordered plan and evolving results."
+  }
+}

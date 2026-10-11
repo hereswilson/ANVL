@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 
-use anvl_elaborate::compile_source;
+use anvl_elaborate::compile_source_with_admission;
 use anvl_runtime::{Interpreter, MachineInput, MachineLimits, TargetPointerWidth};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_spec::{EDITION, SEMANTIC_CONFIGURATION_HASH, SPECIFICATION_GRAPH_HASH};
 use anvl_ssa::SsaInterpreter;
 use anvl_wasm::{ComponentResources, OBSERVATION_ENCODING, admit_component, emit, emit_component};
@@ -42,17 +43,39 @@ fn encode(value: serde_json::Value) -> Vec<u8> {
 }
 
 fn run() -> Result<(), String> {
-    let args = env::args_os().skip(1).collect::<Vec<_>>();
+    let args = env::args_os().skip(1).take(6).collect::<Vec<_>>();
     if args.len() == 2 && args[0] == "admit-component" {
         return admit_component_directory(Path::new(&args[1]));
     }
-    if args.len() != 3 || !matches!(args[0].to_str(), Some("build" | "observe" | "component")) {
+    if args.len() != 5
+        || !matches!(args[0].to_str(), Some("build" | "observe" | "component"))
+        || args[3] != "--admission-budget"
+    {
         return Err(usage());
     }
+    let parts = args[4]
+        .to_str()
+        .ok_or_else(usage)?
+        .splitn(4, ',')
+        .collect::<Vec<_>>();
+    if parts.len() != 3 {
+        return Err(usage());
+    }
+    let mut requested = [0_usize; 3];
+    for (limit, text) in requested.iter_mut().zip(parts) {
+        if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(usage());
+        }
+        *limit = text.parse().map_err(|_| usage())?;
+    }
+    let mut budget = AdmissionBudget::new(
+        AdmissionLimits::new(requested[0], requested[1], requested[2]).ok_or_else(usage)?,
+    );
     let source = read(Path::new(&args[1]), 65_536)?;
-    let compiled = compile_source(&source, TargetPointerWidth::W32)?;
+    let compiled = compile_source_with_admission(&source, TargetPointerWidth::W32, &mut budget)
+        .map_err(|error| format!("source admission failed: {error:?}"))?;
     if args[0] == "component" {
-        return build_component_directory(source, &compiled, Path::new(&args[2]));
+        return build_component_directory(source, &compiled, Path::new(&args[2]), requested);
     }
     let artifact = emit(&compiled.program)?;
     if args[0] == "observe" {
@@ -61,14 +84,57 @@ fn run() -> Result<(), String> {
             .ok_or("invalid observation")?
             .parse::<i64>()
             .map_err(|e| e.to_string())?;
-        let input = MachineInput::new([], [], [], MachineLimits::generous())
-            .map_err(|e| format!("{e:?}"))?;
-        let reference = Interpreter::new(&compiled.graph, input.clone())
+        let input = MachineInput::from_typed(
+            vec![],
+            [],
+            [],
+            MachineLimits::generous(),
+            compiled
+                .program
+                .nominal_context()
+                .ok_or("missing checked context")?,
+            compiled.program.entry(),
+            TargetPointerWidth::W32,
+            &mut budget,
+        )
+        .map_err(|e| format!("{e:?}"))?;
+        let lowered = SsaInterpreter::new_with_admitted_input(&compiled.program, input.clone())
+            .map_err(|e| format!("{e:?}"))?
+            .run_with_typed_output(&mut budget)
+            .map_err(|e| match e {
+                anvl_ssa::TypedExecutionError::BeforeExecution(reason) => {
+                    format!("SSA admission failed: {reason:?}")
+                }
+                anvl_ssa::TypedExecutionError::AfterExecution(failure) => {
+                    format!("SSA post-execution validation failed: {:?}", failure.reason)
+                }
+            })?
+            .into_output();
+        let reference = Interpreter::new_with_admitted_input(&compiled.graph, input)
+            .map_err(|e| format!("{e:?}"))?
             .run()
-            .semantic_observation();
-        if reference != SsaInterpreter::new(&compiled.program, input).run()
-            || reference != artifact.decode(encoded)?
-        {
+            .into_semantic_observation()
+            .validate_structure(
+                compiled
+                    .program
+                    .nominal_context()
+                    .ok_or("missing checked context")?,
+                compiled.program.entry(),
+                TargetPointerWidth::W32,
+                &mut budget,
+            )
+            .map_err(|failure| {
+                format!(
+                    "reference post-execution validation failed: {:?}",
+                    failure.reason
+                )
+            })?;
+        let recover = |output| match output {
+            anvl_runtime::StructurallyValidatedOutput::Complete(typed) => typed.into_observation(),
+            anvl_runtime::StructurallyValidatedOutput::Stopped(observation) => observation,
+        };
+        let reference = recover(reference);
+        if reference != recover(lowered) || reference != artifact.decode(encoded)? {
             return Err("reference/SSA/Wasm observations disagree".into());
         }
         println!("complete observation agrees");
@@ -111,7 +177,7 @@ fn run() -> Result<(), String> {
         "profile",
         include_bytes!("../../../examples/m2-core.profile.json").to_vec(),
     );
-    blobs.insert("compiler_configuration", encode(json!({"schema":"anvl-private-wasm-config/1", "pointer_width":32, "observation_encoding":OBSERVATION_ENCODING, "encoder":"wasm-encoder=0.258.0", "validator":"wasmparser=0.258.0", "wasm_features":"WASM1", "configuration":SEMANTIC_CONFIGURATION_HASH, "specification_graph":SPECIFICATION_GRAPH_HASH})));
+    blobs.insert("compiler_configuration", encode(json!({"schema":"anvl-private-wasm-config/1", "pointer_width":32, "admission_budget":{"nodes":requested[0],"instantiations":requested[1],"depth":requested[2]}, "observation_encoding":OBSERVATION_ENCODING, "encoder":"wasm-encoder=0.258.0", "validator":"wasmparser=0.258.0", "wasm_features":"WASM1", "configuration":SEMANTIC_CONFIGURATION_HASH, "specification_graph":SPECIFICATION_GRAPH_HASH})));
     blobs.insert("environment", encode(json!({"schema":"anvl-private-build-environment/1", "source_semantic_environment_inputs":[], "codegen_environment_inputs":[], "hermetic_producer_build_claim":false})));
     blobs.insert("debug", encode(json!({"schema":"anvl-private-wasm-debug/1", "encoding":OBSERVATION_ENCODING, "panic_sites":artifact.panic_sites().iter().map(|p| format!("{p:?}")).collect::<Vec<_>>(), "source_positions":"semantic_graph.provenance"})));
     blobs.insert("provenance", encode(json!({"schema":"anvl-private-wasm-provenance/1", "producer":digest(&producer), "source":digest(&blobs["source"]), "payload":digest(artifact.bytes()), "dependency_lock":digest(&blobs["dependency_lock"]), "stages":["parse", "resolve", "type-check", "materialize", "elaborate", "verify-ssa", "emit-core-wasm", "independent-validate"], "authenticated":false, "execution_authorized":false})));
@@ -157,13 +223,14 @@ fn run() -> Result<(), String> {
 }
 
 fn usage() -> String {
-    "usage: anvl-wasm build FILE.anvl NEW_OUTPUT_DIRECTORY | component FILE.anvl NEW_OUTPUT_DIRECTORY | observe FILE.anvl ENCODED_I64 | admit-component ARTIFACT_DIRECTORY".into()
+    "usage: anvl-wasm build FILE.anvl NEW_OUTPUT_DIRECTORY --admission-budget NODES,INSTANTIATIONS,DEPTH | component FILE.anvl NEW_OUTPUT_DIRECTORY --admission-budget NODES,INSTANTIATIONS,DEPTH | observe FILE.anvl ENCODED_I64 --admission-budget NODES,INSTANTIATIONS,DEPTH | admit-component ARTIFACT_DIRECTORY (budget values must be positive)".into()
 }
 
 fn build_component_directory(
     source: Vec<u8>,
     compiled: &anvl_elaborate::Compilation,
     directory: &Path,
+    requested: [usize; 3],
 ) -> Result<(), String> {
     let artifact = emit_component(&compiled.program)?;
     let producer = read(&env::current_exe().map_err(|e| e.to_string())?, 8_388_608)?;
@@ -230,6 +297,7 @@ fn build_component_directory(
         "compiler_configuration",
         encode(json!({
             "schema":"anvl-private-component-config/1", "pointer_width":32,
+            "admission_budget":{"nodes":requested[0],"instantiations":requested[1],"depth":requested[2]},
             "encoder":"wasm-encoder=0.258.0", "validator":"wasmparser=0.258.0",
             "wasm_features":"WASM1|COMPONENT_MODEL", "configuration":SEMANTIC_CONFIGURATION_HASH,
             "specification_graph":SPECIFICATION_GRAPH_HASH

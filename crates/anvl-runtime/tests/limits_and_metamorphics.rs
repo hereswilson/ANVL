@@ -11,7 +11,7 @@ use anvl_type::{CanonicalType, Effect, PrimitiveType};
 fn subject(byte: char) -> DigestDescriptor {
     DigestDescriptor::parse(
         "anvl-digest/1",
-        "definition-v1",
+        "definition-v2",
         "sha256",
         &byte.to_string().repeat(64),
     )
@@ -25,6 +25,52 @@ fn finish(
 ) -> anvl_runtime::Observation {
     let graph = builder.finish(entry).unwrap();
     Interpreter::new(&graph, input).run()
+}
+
+#[test]
+fn executable_graph_rejects_historical_definition_owners() {
+    for domain in ["definition-v1", "definition-v2", "node-v1"] {
+        let owner =
+            DigestDescriptor::parse("anvl-digest/1", domain, "sha256", &"a".repeat(64)).unwrap();
+        let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+        let root = builder
+            .add_node(owner.clone(), SemanticOp::Literal(RuntimeValue::Unit))
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, [], root))
+            .unwrap();
+        let result = builder.finish(entry);
+        if domain == "definition-v2" {
+            assert!(result.is_ok());
+        } else {
+            assert!(
+                matches!(result, Err(anvl_runtime::GraphError::InvalidDefinition)),
+                "{domain} must not authorize a current executable graph"
+            );
+            let mut mixed = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+            let current = subject('b');
+            let root = mixed
+                .add_node(current.clone(), SemanticOp::Literal(RuntimeValue::Unit))
+                .unwrap();
+            mixed
+                .add_node(
+                    DigestDescriptor::parse("anvl-digest/1", domain, "sha256", &"c".repeat(64))
+                        .unwrap(),
+                    SemanticOp::Literal(RuntimeValue::Unit),
+                )
+                .unwrap();
+            let entry = mixed
+                .add_definition(ExecutableDefinition::new(current, [], root))
+                .unwrap();
+            assert!(
+                matches!(
+                    mixed.finish(entry),
+                    Err(anvl_runtime::GraphError::InvalidDefinition)
+                ),
+                "unreachable {domain} owner must not enter a mixed-domain graph"
+            );
+        }
+    }
 }
 
 #[test]
@@ -54,8 +100,14 @@ fn repeated_execution_and_larger_limits_preserve_the_result() {
         .unwrap(),
     )
     .run();
-    assert_eq!(first.outcome(), second.outcome());
-    assert_eq!(first.host_events(), second.host_events());
+    // Agreement alone would also accept two identical incomplete/wrong results.
+    assert!(first.complete());
+    assert_eq!(
+        first.outcome(),
+        Some(&Outcome::Return(RuntimeValue::Bool(true)))
+    );
+    assert!(first.host_events().is_empty());
+    assert_eq!(first.semantic_observation(), second.semantic_observation());
     assert_eq!(first.audit().transitions(), second.audit().transitions());
 }
 
@@ -186,6 +238,114 @@ fn each_relevant_limit_has_a_distinct_incomplete_result() {
         MachineInput::new([], [], [], MachineLimits::generous().with_continuations(0)).unwrap(),
     );
     assert_eq!(continuations.limit(), Some(EvaluationLimit::Continuations));
+}
+
+#[test]
+fn entry_parameters_obey_the_local_limit_before_host_dispatch() {
+    use anvl_runtime::TargetPointerWidth;
+    for target in [TargetPointerWidth::W32, TargetPointerWidth::W64] {
+        let owner = subject('a');
+        let read = BinderId::new(owner.clone(), 0, 0);
+        let inout = BinderId::new(owner.clone(), 0, 1);
+        let mut builder =
+            ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA).target_pointer_width(target);
+        let effect = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::HostCall {
+                    capability: "test.trace".into(),
+                    operation: "emit".into(),
+                    arguments: Box::new([]),
+                },
+            )
+            .unwrap();
+        let value = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::LocalRead {
+                    binder: inout.clone(),
+                },
+            )
+            .unwrap();
+        let body = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::Block {
+                    statements: Box::new([effect]),
+                    tail: Some(value),
+                },
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(
+                owner,
+                [
+                    Parameter::new(read, ParameterMode::Read),
+                    Parameter::new(inout, ParameterMode::Inout),
+                ],
+                body,
+            ))
+            .unwrap();
+        let graph = builder.finish(entry).unwrap();
+        for cap in [0, 1, 2] {
+            let mut calls = 0;
+            let result = Interpreter::new(
+                &graph,
+                MachineInput::new(
+                    [RuntimeValue::Bool(false), RuntimeValue::Bool(true)],
+                    [],
+                    [],
+                    MachineLimits::generous().with_locals(cap),
+                )
+                .unwrap(),
+            )
+            .run_with_host(&mut |_| {
+                calls += 1;
+                Ok(HostResponse::Value(RuntimeValue::Unit))
+            });
+            assert_eq!(result.inout_outputs(), [RuntimeValue::Bool(true)]);
+            assert_eq!(result.invalid(), None);
+            assert_eq!(calls, usize::from(cap == 2));
+            assert_eq!(result.summary().host_attempts, calls as u64);
+            if cap == 2 {
+                assert!(result.complete());
+                assert_eq!(
+                    result.outcome(),
+                    Some(&Outcome::Return(RuntimeValue::Bool(true)))
+                );
+                assert_eq!(result.limit(), None);
+            } else {
+                assert!(!result.complete());
+                assert_eq!(result.outcome(), None);
+                assert_eq!(result.limit(), Some(&EvaluationLimit::Locals));
+                assert_eq!(result.metrics().transitions, 0);
+            }
+            if target == TargetPointerWidth::W32 {
+                let wrong_target = Interpreter::new(
+                    &graph,
+                    MachineInput::new(
+                        [
+                            RuntimeValue::Bool(false),
+                            RuntimeValue::Unsigned {
+                                width: anvl_runtime::IntegerWidth::Pointer64,
+                                value: 0,
+                            },
+                        ],
+                        [],
+                        [],
+                        MachineLimits::generous().with_locals(cap),
+                    )
+                    .unwrap(),
+                )
+                .run_with_host(&mut |_| panic!("invalid target cannot dispatch"));
+                assert_eq!(
+                    wrong_target.invalid(),
+                    Some(&anvl_runtime::InvalidInput::TypeMismatch)
+                );
+                assert_eq!(wrong_target.limit(), None);
+            }
+        }
+    }
 }
 
 #[test]

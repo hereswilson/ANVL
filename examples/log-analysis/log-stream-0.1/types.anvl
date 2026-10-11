@@ -1,0 +1,23 @@
+module log_stream;
+
+pub enum IoFailure {
+    Interrupted,
+    Unavailable,
+    Failed,
+}
+
+pub enum ReadResult {
+    Data(u32, [u8; 4096]),
+    End,
+    Failed(IoFailure),
+}
+
+pub enum WriteResult {
+    Accepted(u32),
+    Failed(IoFailure),
+}
+
+pub enum FlushResult {
+    Done,
+    Failed(IoFailure),
+}

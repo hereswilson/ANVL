@@ -1,0 +1,20 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "tools/independent-semantics.ps1"
+  ],
+  "started_at": "2026-09-30T05:03:52.9673530-05:00",
+  "finished_at": "2026-09-30T05:04:02.2969802-05:00",
+  "exit_code": 0,
+  "unchanged_inputs": true,
+  "input_count": 318,
+  "inputs_file": "inputs-before.json",
+  "inputs_sha256": "59da54a6fc8f9830facb5cac5a6998645914f72208bbbd7384c21fbbfdb96d7f",
+  "windows_python": "Python 3.12.14",
+  "cargo": "cargo 1.96.0 (30a34c682 2026-05-25)",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\r\nbinary: rustc\r\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\r\ncommit-date: 2026-05-25\r\nhost: x86_64-pc-windows-msvc\r\nrelease: 1.96.0\r\nLLVM version: 22.1.2",
+  "windows_target_environment": null,
+  "environment_note": "Windows PATH prepends the configured bundled Python; Cargo is offline. Original tool runs Ubuntu sh -lc with locked/offline Cargo and no new package installation."
+}

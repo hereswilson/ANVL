@@ -1,6 +1,65 @@
 {
   "schema": "anvl-native-backend-results/1",
   "task_id": "M3-GATE",
+  "closeout": {
+    "status": "complete",
+    "checklist": "experiments/native-backend-001/closeout/plan.md",
+    "package": "experiments/native-backend-001/closeout/package.json",
+    "validation": "experiments/native-backend-001/closeout/validation.json",
+    "repository_gate": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "environment": {
+        "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+      },
+      "artifact": "target/native-backend-001/approval-repository-gate-attempt-3.log",
+      "sha256": "494f3e312daf6e98409023e4a68da3034d2e99d12afb21ecb269882a25969e2c",
+      "exit_code": 0,
+      "tested_package_sha256": "953b55c91815d2dbf82a53717097b9abc8fafcd1e73730a9188b85685f5c7f8c",
+      "scope": "Full acceptance-promotion repository gate passed. Fresh current layout source/codec/emission/mutation texts and retained historical native evidence are distinct. Final checklist/status/receipt-only synchronization receives resealing and focused/schema/status/development validation; no behavioral code changes follow this gate."
+    },
+    "scope": "Current state supersedes historical checkpoints below. C1-C6 and M3-GATE are complete; Decision 0044 is accepted and bound to the unchanged reviewed proposal. M3-001 contract/admission is next. The full acceptance-promotion gate passes; final metadata-only checks are recorded in validation.json. No new native campaign, production backend, target tier or release promotion.",
+    "preapproval_repository_gate": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "environment": {
+        "ANVL_NATIVE_PROBE_PYTHON": "C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+      },
+      "exit_code": 0,
+      "artifact": "target/native-backend-001/closeout-repository-gate-attempt-2.log",
+      "sha256": "9a5d67755f29dcf1ee198bf498612f84ea52d093d56f53d1c72d44f4335b8cd3",
+      "tested_package_sha256": "64b4f4b3d64107adf71e74c65bce77ea07be3544d63e96f23deb4fa080f21bd4",
+      "scope": "Full repository gate, including focused closeout checks and recorded-evidence validation. The later checklist/status/receipt-only synchronization is followed by resealing and fresh focused/schema/status/development validation; no production or closeout code changes follow this gate."
+    },
+    "scratch": {
+      "bytes": 8504887357,
+      "limit_bytes": 12884901888,
+      "within_limit": true,
+      "scope": "Measured during acceptance aggregate validation; retained build/log scratch, not runtime RSS."
+    }
+  },
+  "batch_execution": {
+    "status": "probe_execution_passed_architecture_pending",
+    "artifact": "experiments/native-backend-001/batch-results.json",
+    "sha256": "023f9e7e33a8c99fa4c2f1c379ece13434d86f87c1c06b6f76a6d6cd6eb454f5",
+    "scope": "Historical batch checkpoint, superseded by closeout above. All P04-P08 campaign receipts and the full repository gate passed after isolated fail-first repairs. Full evidence admission/coverage reconciliation, final comparison, recommendation and owner approval remain pending. The preparation record below is historical."
+  },
+  "batch_preparation": {
+    "status": "focused_checks_passed_broad_matrix_pending",
+    "development": "experiments/native-backend-001/batch-development.json",
+    "development_sha256": "1e05e438132135059e6f3e32b9e21de148a716f051a3c4d0a17ca54d214ae9f4",
+    "new_governing_suites_passed": 5,
+    "source_campaign_failures_pending_full_replay": 1,
+    "scope": "P04 wrapper memory regression repaired with fail-first checks and actual llubi replay. P04-P08 implementations and sequential dependency-aware batch controller have focused checks on Windows and Ubuntu; final broad execution, aggregate validation, comparison and owner approval remain pending. Historical failures are preserved, not overwritten."
+  },
   "repository_host_source_gate": {
     "argv": [
       "pwsh",
@@ -58,7 +117,7 @@
     "output_hash": "sha256:58d4839f2256801eb25b55e4b40cd8a57b92fa0ed358e035c824464c0d3df6d4",
     "scope": "Full aggregate gate with fresh P03 corpus and recorded/fresh drift checks, existing scalar replay and production checks. Historical external engines remain recorded-evidence checks. Later edits record this result only and receive schema/status validation."
   },
-  "status": "scalar_calls_host_and_layout_native_passed_remaining_comparison_pending",
+  "status": "approved",
   "p03_source": {
     "status": "source_export_and_independent_replay_passed_native_pending",
     "base_revision": "e2b33506e0dd5f330f9acd8423faa3f717136c39",
@@ -243,6 +302,7 @@
     "native_fixture_executions": 0,
     "exhaustive_pairs_executed": 0,
     "limits": [
+      "Historical preapproval closeout checkpoint: portable batch admission and strict local artifacts passed; all eight candidates and twelve strata were reconciled and Decision 0044 was proposed. Current accepted completion and aggregate/final-sync receipts are in top-level closeout; the remaining bridge statements are historical.",
       "Only boundary smoke inputs were run, not the frozen exhaustive domain. Scalar bridge observations are not native candidate measurements.",
       "The Python model is independent execution but trusts the pinned Rust producer's input projection and semantic identity mapping; serialized SSA and hashes are not proofs.",
       "Closed scalar input/shape/interpreter limits and 60-second bridge subprocess timeouts do not establish native sandboxing or the later native probe's 2 GiB OS memory boundary."
@@ -464,9 +524,22 @@
     "output_hash": "sha256:05ddb28cc627be71357f8568f08f01da380e72aa26f929bd0971c4cca9491e18",
     "scope": "Full aggregate gate with initial recorded-scalar admission. A later completion-record extension is separately TDD-checked and receives another final gate; historical external engines remain recorded-evidence checks, not reruns."
   },
-  "recommendation": null,
-  "owner_approval": null,
+  "recommendation": {
+    "candidate": "N02",
+    "status": "accepted",
+    "proposal": "experiments/native-backend-001/proposal.md",
+    "proposal_sha256": "05c8281fa57c3e1318d4625b1b7e9b98b13ab16b24d513d21d6b677d732df9d1",
+    "comparison": "experiments/native-backend-001/closeout/comparison-results.json",
+    "scope": "Owner-approved reversible first implementation, not a robust numerical optimum. Runtime axis remains unknown; N01/N03 and M2 retained."
+  },
+  "owner_approval": {
+    "artifact": "experiments/native-backend-001/closeout/owner-review.json",
+    "reviewer": "hereswilson",
+    "reviewed_at": "2026-09-05",
+    "proposal_sha256": "05c8281fa57c3e1318d4625b1b7e9b98b13ab16b24d513d21d6b677d732df9d1"
+  },
   "limits": [
+    "Current closeout admits P01-P08 and completes researched comparison, sensitivity, owner-approved Decision 0044 and full acceptance-promotion repository validation. M3-GATE is complete; next is M3-001. Checkpoints below retain their historical pending scope.",
     "Protocol tests do not establish native correctness, performance or architectural preference.",
     "P01/P02 scalar and P03 calls/inout, graph-host and width-sensitive layout native checkpoints with targeted compiled faults passed. P04-P08 remainder, full completion checker, measurements, comparison and owner decision remain required. Earlier checkpoint sections preserve historical scope; p03_layout_native is the current extension.",
     "No production backend, language semantics, public tier or release authorization changed."

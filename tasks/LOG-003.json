@@ -1,0 +1,57 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "in_progress",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "REPRO-001"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "LOG-003",
+  "objective": "Implement ANVL-source JSON-line parsing, validation, filtering and bounded aggregation.",
+  "non_goals": [
+    "No automatic approval of new source rules, public ABI, host grants or stable runtime profiles.",
+    "No duplicate compiler, host-side application logic, commit, push, release claim or unrelated PDF access."
+  ],
+  "depends_on": [
+    "LOG-002"
+  ],
+  "allowed_paths": [
+    "tasks/LOG-*.json",
+    "evidence/agent/LOG-*.json",
+    "experiments/log-cli-001/**",
+    "examples/log-analysis/**",
+    "DESIGN.md",
+    "design-review.json",
+    "README.md",
+    "crates/anvl-elaborate/**",
+    "crates/anvl-runtime/**",
+    "crates/anvl-ssa/**",
+    "crates/anvl-wasm/**",
+    "crates/anvl-host/**"
+  ],
+  "acceptance": [
+    "Application parsing/filter/grouping logic is ANVL, not Rust or Python.",
+    "Frozen corpus agrees with an independent oracle; malformed input, duplicate keys, escaping, overflow and capacity cases pass."
+  ],
+  "required_outputs": [
+    "experiments/log-cli-001/plan.md",
+    "experiments/log-cli-001/results.json",
+    "examples/log-analysis"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Capture real failing behavior tests, implement the smallest approved capability, rerun and retain negative controls and reproducible logs."
+  }
+}

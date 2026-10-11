@@ -1,0 +1,398 @@
+{
+  "id": "eiffel",
+  "name": "Eiffel",
+  "version_scope": "EiffelStudio 25.12-tagged rolling tutorials; contract semantics distinguished from optional runtime checking",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Design by Contract and Assertions",
+      "url": "https://www.eiffel.org/doc/solutions/Design_by_Contract_and_Assertions",
+      "inspected": "Contract views, invariant observation points, runtime settings, inherited preconditions OR/postconditions AND.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Inheritance",
+      "url": "https://www.eiffel.org/doc/solutions/Inheritance",
+      "inspected": "Deferred/effective classes, rename/redefine/select, conformance and dynamic binding.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Genericity",
+      "url": "https://www.eiffel.org/doc/solutions/Genericity",
+      "inspected": "Generic LIST and constrained COMPARABLE arguments.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Exceptions",
+      "url": "https://www.eiffel.org/doc/eiffel/I2E-_Exceptions",
+      "inspected": "Rescue, retry, propagation and retained failure-counter example.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "SCOOP",
+      "url": "https://www.eiffel.org/doc/solutions/Concurrent_programming_with_SCOOP",
+      "inspected": "Safety/progress distinction, separate objects and changed concurrent contract semantics.",
+      "limits": "Overview supplemented by S12-S15; no scheduler execution."
+    },
+    {
+      "id": "S6",
+      "title": "Compilation design",
+      "url": "https://www.eiffel.org/doc/eiffelstudio/How_EiffelStudio_Compiles",
+      "inspected": "Automatic dependency discovery, melting/freezing/finalization and C portability.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Agents",
+      "url": "https://www.eiffel.org/doc/eiffel/ET-_Agents",
+      "inspected": "Routine objects, open/closed arguments, callbacks and iteration.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Other mechanisms",
+      "url": "https://www.eiffel.org/doc/eiffel/ET-_Other_Mechanisms",
+      "inspected": "Class/external calls, conversion constraints, tuples and .NET string conversions.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Void-safety rules",
+      "url": "https://www.eiffel.org/doc/eiffel/Void-safety-_Background%2C_definition%2C_and_tools",
+      "inspected": "Attached/detachable conformance, CAPs, object-test locals, Result initialization and stable attributes.",
+      "limits": "Direct page redirected; substantive indexed primary-page sections read. No compiler conformance run."
+    },
+    {
+      "id": "S10",
+      "title": "Void-safe project configuration",
+      "url": "https://www.eiffel.org/doc/eiffel/Creating_a_new_void-safe_project",
+      "inspected": "No/Conformance/Initialization/Transitional/Complete settings; inherited checking and attached array initialization.",
+      "limits": "Primary documentation read; documentary evidence only, no execution."
+    },
+    {
+      "id": "S11",
+      "title": "ISE GC design, historical",
+      "url": "https://archive.eiffel.com/doc/manuals/technology/internal/gc/page.html",
+      "inspected": "Sections 1-7: moving objects, generation scavenging, mark/sweep, compaction, C roots and MEMORY controls.",
+      "limits": "1991-1997 informal implementation account, explicitly noncontractual; not current latency measurements."
+    },
+    {
+      "id": "S12",
+      "title": "SCOOP regions/processors",
+      "url": "https://www.eiffel.org/doc/solutions/Regions_and_Processors",
+      "inspected": "Object-region ownership and sequential processor/message model.",
+      "limits": "Primary documentation read; documentary evidence only, no execution."
+    },
+    {
+      "id": "S13",
+      "title": "SCOOP separate calls",
+      "url": "https://www.eiffel.org/doc/solutions/Separate_Calls",
+      "inspected": "Registration versus application; commands versus synchronous queries and wait-by-necessity.",
+      "limits": "Primary documentation read; documentary evidence only, no execution."
+    },
+    {
+      "id": "S14",
+      "title": "SCOOP exclusive access",
+      "url": "https://www.eiffel.org/doc/solutions/Exclusive_Access",
+      "inspected": "Per-region order, controlled targets, atomic multiple-region access and queue implementation since 15.01.",
+      "limits": "Primary documentation read; documentary evidence only, no execution."
+    },
+    {
+      "id": "S15",
+      "title": "SCOOP asynchronous-call exceptions",
+      "url": "https://www.eiffel.org/doc/solutions/Asynchronous_Calls",
+      "inspected": "Same-region/passive/lock-passing/callback cases become synchronous; aliasing can obscure blocking.",
+      "limits": "Primary documentation read; documentary evidence only, no execution."
+    },
+    {
+      "id": "S16",
+      "title": "CECIL interface overview",
+      "url": "https://www.eiffel.org/doc/solutions/CECIL_interface_overview",
+      "inspected": "EIF_OBJECT versus raw references; protect/adopt/access/wean; eif_create omits creation procedure; attribute and callback access.",
+      "limits": "25.12-tagged page contains historical compatibility text; call-in contract reviewed, not every current native ABI."
+    },
+    {
+      "id": "S17",
+      "title": "IRON packages",
+      "url": "https://www.eiffel.org/doc/solutions/IRON-_Eiffel_package_repository",
+      "inspected": "ECF URI mapping, install/share, first-repository name resolution, package.iron and native post-install compilation.",
+      "limits": "Documentation contains older version examples; no repository availability or signing audit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed commands/queries, assignment and conditions.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Iteration via collection agents; full control syntax not reviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Classes and tuples; sum/exhaustive-match family unreviewed.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Generic lists and arrays; full collection library not audited.",
+      "sources": [
+        "S3",
+        "S8"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "STRING_8 and .NET string conversion; Unicode/regex rules unreviewed.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "INTEGER/REAL and numeric operations; precision family unreviewed.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Agents wrap routines with open/closed operands.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Library iteration callbacks; lazy generator protocol unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Tuple argument bundles and partial agents; named/default calls unreviewed.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes with creation and exported contracts.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Queries/commands and dynamic feature binding.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Deferred classes and constrained generics.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Polymorphic attachment and dynamic binding.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Multiple inheritance, renaming, redefinition and selection.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic classes with conformance constraints.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Attached/detachable types, flow attachment and object tests; Complete mode is required for full void-safety checks.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Anchored like Current types; dependent/GADT facilities unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Classes/clusters and export control; package namespace details unreviewed.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "SCOOP controlled references restrict concurrent region access; not affine ownership or a general borrow checker.",
+      "sources": [
+        "S12",
+        "S14"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Rescue can clean up before failure/retry; no automatic rollback.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Automatic moving GC manages shared object graphs; historical tracing/compaction design is not a current pause-time guarantee.",
+      "sources": [
+        "S11",
+        "S16"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "CECIL rooting/indirection and explicit release support C interop; raw pointers remain unsafe and layout/atomics/freestanding are not all covered.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exception propagation and rescue/retry.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Pre/postconditions and class invariants; checking configuration matters.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Separate commands can be asynchronous; queries and lock-passing can block. No universal structured cancellation claim.",
+      "sources": [
+        "S13",
+        "S15"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Region queues preserve pairwise order and controlled exclusive access; global order and progress are separate obligations.",
+      "sources": [
+        "S12",
+        "S14"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Local routine retry only; distributed supervision not established.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Whole-system compilation/optimization; user macro facilities unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Agents and CECIL runtime type/attribute lookup; not a general safe metaprogramming guarantee.",
+      "sources": [
+        "S7",
+        "S16"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "GUI callbacks and external integration; complete system libraries unreviewed.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "IRON installation/publication and ECF library URIs; repository ordering and executable setup need explicit provenance.",
+      "sources": [
+        "S17"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Incremental compiler and contract-oriented views.",
+      "sources": [
+        "S6",
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "tooling",
+      "note": "Native C output and host-language integration.",
+      "sources": [
+        "S6",
+        "S8"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Contracts offer machine-checkable boundaries but do not establish AI-generated code intent.",
+      "sources": [
+        "S1"
+      ]
+    }
+  },
+  "review": {
+    "design": "Eiffel organizes reuse around class contracts, genericity and inheritance. Queries should preserve observational meaning, while commands change state; contracts remain stable when representation changes [S1,S3]. Attached types are backed by initialization and flow rules, not merely nullability annotations. Migration settings deliberately weaken enforcement [S9,S10].",
+    "implementation": "EiffelStudio trades incremental turnaround against optimization using melt/freeze/finalize modes and C output [S6]. This separates developer-loop latency from release performance rather than selecting a single compilation mode for both. SCOOP's later implementation logs per-client queues instead of waiting to acquire region locks; synchronous calls remain waiting points [S14]. CECIL uses GC-updated indirections, and allocation from C does not run the Eiffel creation procedure [S16].",
+    "strengths": "Contract views expose obligations independently of bodies. Deferred classes and generic constraints make common behavior explicit; agents provide first-class routine adapters without abandoning the object model [S1,S2,S3,S7].",
+    "tradeoffs": "Contract evaluation can be disabled, and queries used inside assertions must behave appropriately. Multiple inheritance introduces resolution choices. SCOOP abstracts synchronization but safety and progress remain different obligations [S1,S2,S5]. Lock passing means apparent asynchronous commands can block; aliases affect this reasoning [S15]. Full void safety depends on configuration [S10]. IRON package-name selection depends on repository order, and native setup executes code [S17].",
+    "boundary": "A transmission may succeed remotely and then signal a local failure. Rescue/retry preserves its local attempt counter but cannot undo the remote action; retrying requires idempotency or reconciliation. Inheritance's OR-precondition rule also demands testing every accepted caller state [S4,S1]. Additional falsifier: retain a raw Eiffel address across a callback that allocates; the address may become stale unless protected and reacquired. A C-created object also needs its creation routine before relying on class invariants [S16].",
+    "alternatives": "Compare contract-bearing interfaces plus composition against inheritance; compare typed Result recovery against rescue/retry, and actor ownership against SCOOP before considering a concurrency mechanism [S2,S4,S5].",
+    "anvl_action": "B4/F12-F14 and B6/F23-F24: keep behavioral-subtyping tests and explicit recovery postconditions. B8/F32: measure incremental versus clean builds; do not copy all Eiffel surface syntax [S1,S6]. B5/F19-F26 needs separate safety/order/progress tests; B7/F22 requires root-lifetime and construction-boundary probes; B9/F31 must record repository identity and setup authority [S14,S16,S17].",
+    "experiment": "Freeze a bounded storage-service contract. Inject failures before/after external commit and subclass implementations with weakened/strengthened conditions. Independent transaction IDs and state logs judge duplicate effects and invariant preservation. Measure diagnostics, edit-build latency and repair attempts across composition and inheritance candidates [S1,S4]. Extend with alias-dependent synchronous calls and C callbacks retaining roots across collection; independent event logs and a root-count oracle discriminate mechanisms. These are proposed trials, not measurements [S15,S16].",
+    "ai_native": "Expose contract summaries to agents while retaining independent input validation and frozen assertions. An agent passing a disabled assertion run is not evidence of correctness [S1]. Machine-readable assurance must include enabled checking mode, not just the presence of annotations; package resolution and native hooks remain authority boundaries [S10,S17].",
+    "open_questions": "Bounded documentary review covers class/type/contracts, incremental compilation, GC boundary, detailed SCOOP, CECIL and packaging. Current GC pause distributions, scheduler fairness/cancellation, complete library APIs and package signing remain future implementation/qualification questions; no compiler or performance run was made [S11,S14,S16,S17]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

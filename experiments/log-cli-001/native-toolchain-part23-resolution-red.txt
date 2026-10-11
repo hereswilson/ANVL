@@ -1,0 +1,31 @@
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.151
+   Compiling serde v1.0.229
+   Compiling syn v3.0.4
+   Compiling serde_derive v1.0.229
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.74s
+     Running unittests src/lib.rs (target/runtime-attribution-part10/linux-build/debug/deps/anvl_native-d1931bfc72389a8d)
+
+running 1 test
+test toolchain::tests::resolved_libraries_must_match_exact_sonames_paths_and_complete_set ... FAILED
+
+failures:
+
+---- toolchain::tests::resolved_libraries_must_match_exact_sonames_paths_and_complete_set stdout ----
+
+thread 'toolchain::tests::resolved_libraries_must_match_exact_sonames_paths_and_complete_set' (1027) panicked at crates/anvl-native/src/toolchain/tests.rs:162:5:
+assertion `left == right` failed
+  left: Err(RuntimeResolution)
+ right: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    toolchain::tests::resolved_libraries_must_match_exact_sonames_paths_and_complete_set
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

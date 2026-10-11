@@ -1,0 +1,60 @@
+{
+  "schema": "anvl-operator-current-requalification/1",
+  "date": "2026-09-30",
+  "status": "focused_windows_and_ubuntu_passed_aggregate_pending",
+  "authority": "spec/decisions/0048-checked-count-fixed-width-shifts.md",
+  "change": "Only the two fixture paths in the existing model changed. The evaluator is exactly the archived model after reversing those two substitutions. Added current fixtures/expected results; original fixtures, expected results and August 15 experiment results remain unchanged.",
+  "expected_results_authorship": {
+    "basis": "Literal expectations authored before executing the current model, from accepted Decision 0048 and the original ten cases; no -Emit output was used to author or overwrite them.",
+    "matrix_derivation": "Original 229 accepted rows plus 2 shift symbols times 11 left integer types times 10 additional count types gives 449; 5886 minus 449 gives 5437 rejected. The universe remains 5886 combinations.",
+    "fixed_cases": 18,
+    "original_cases_preserved": 10,
+    "added_cases": "Four mixed-width/signedness integer shifts retaining the left type and InvalidShift metadata; float, bool and text counts plus a floating left operand rejected with T3040.",
+    "limitations": "The independent matrix count is mathematical, not 5886 separate model executions. The separate Rust tests enumerate production accepted/rejected operand rows. Neither check executes runtime shifts."
+  },
+  "history": {
+    "archived_model": {"path": "operator-model.pre-0048.ps1", "sha256": "67e0d004e7f363e9c5004ad1fb32e13a42b2cf09d6c8370dcdc05dff29cdea24"},
+    "prior_aggregate": {"path": "prior-aggregate.log", "sha256": "c5977c6e823da31ba4f90d5e096ab2496b53dd74fea4e9bbe695f6494b98c462", "meaning": "Actual prior integration failure at stale operator authority; not a newly fabricated behavioral red."},
+    "original_fixture_sha256": "2cb4598d668408440b6763ce456e0cf46f5b8675529bc2589e8dbd84f90d866b",
+    "original_expected_sha256": "c5e2f55f21dbe6d8fb72d319d57a8d59032024cef49d0862b30eb42952c43501",
+    "original_results_sha256": "0e0ce0f93493de27759260bc34ccbabd493b4b517d5956069ffc33b1a57828a1"
+  },
+  "test_first": {
+    "red_log": "routing-red.log",
+    "red_inputs": "routing-red-inputs.json",
+    "inner_failure_log": "red-controls/valid/model.log",
+    "red_exit_code": 1,
+    "meaning": "Current-routing acceptance control failed before the two-path fix because the model still loaded the original fixture. This is a routing/current-authority regression red, not evidence of a new evaluator or runtime defect.",
+    "green": "Both host controls pass the valid current fixture, then reject each of six isolated corruptions for the exact intended stale-authority or output-mismatch reason.",
+    "negative_controls": ["stale fixture hash", "stale expected hash", "old 229/5657 matrix", "count type substituted for left result type", "wrong T3003 diagnostic for a floating count", "missing shift failure metadata"]
+  },
+  "current_inputs": {
+    "model_sha256": "b53f7f6c71a894caae1289c8a58097e2700f47d6710b1c32bf28e97a4935dfff",
+    "fixture_sha256": "5e628c83fa3ee8a92be3e0538a890c00de5848f8b7004626f44682cad8f43bac",
+    "expected_sha256": "6dfafe7bba16486ba296152dfffd36a93f56283f42fec289d5d5c2329a76ffa0",
+    "registry_sha256": "6ded788114185201967c75e11324bf48dbefadc3a82212e2b41309c8110723cc",
+    "input_count": 141,
+    "scope": "Operator model/fixtures and requalification scripts, anvl-type and its four local dependency crates, focused operator_typing test, Cargo manifests/lock/toolchain, included schemas/unicode and relevant authority. Excludes disjoint ongoing root ANVL kernel and elaborate tests; no whole-worktree immutability claim."
+  },
+  "hosts": {
+    "windows": {"result": "windows/result.json", "sha256": "3d4a375123585de45507b4a00b9e32c19eb155a8d138d4631aaa3fef9db11347", "powershell": "7.6.6", "model_fixed_cases": 18, "positive_controls": 1, "negative_controls": 6, "rust_tests_passed": 9, "inputs_unchanged": true},
+    "ubuntu_wsl": {"result": "ubuntu_wsl/result.json", "sha256": "48d9813ad31918bef97b4b365c098239b6b6c30d194441cf3f441140733fb300", "powershell": "7.6.5", "model_fixed_cases": 18, "positive_controls": 1, "negative_controls": 6, "rust_tests_passed": 9, "inputs_unchanged": true}
+  },
+  "replay_commands": [
+    "pwsh -NoProfile -File experiments/process-016/operator-requalification-20260930/replay.ps1 -HostId windows",
+    "wsl -d Ubuntu -- bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && pwsh -NoProfile -File experiments/process-016/operator-requalification-20260930/replay.ps1 -HostId ubuntu_wsl'"
+  ],
+  "focused_commands_per_host": [
+    "pwsh -NoProfile -File semantics/independent/operator-model.ps1",
+    "pwsh -NoProfile -File semantics/independent/operator-model.ps1 -Emit",
+    "pwsh -NoProfile -File experiments/process-016/operator-requalification-20260930/controls.ps1 -RunRoot <new-host-evidence-directory>/controls",
+    "cargo test --offline --locked -p anvl-type --test operator_typing"
+  ],
+  "binding_review": {"path": "binding-review.json", "sha256": "296d707fa03646a1e472a8b34b41dc153bb4274306c879c28b30a514880687f3", "result": "Historical hashes preserved; both host input maps and canonical emitted results match; expected equality and all command stdout/stderr hashes verified. Host input-file byte hashes differ because Windows and Ubuntu use different JSON line endings; their decoded input maps are identical."},
+  "remaining": [
+    "Integrator records the current status and runs the coordinated aggregate; no aggregate was run by this package.",
+    "M1F current input inventory now requires coordinated replay after all semantics-file changes; this package deliberately did not refresh it.",
+    "P03 and other independently bound downstream consumers remain separate qualification work.",
+    "No runtime shift execution, new performance measurement, native execution, whole-language qualification, hosted CI, commit or push is claimed. Historical measurement receipts remain historical."
+  ]
+}

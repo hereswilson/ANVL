@@ -6,7 +6,7 @@
   "target_descriptor_hash": "sha256:d53b6b6d090ea346ed9ac2b082e6db0aac4e60fb08cc48669628f80a7540b74c",
   "backend": "reference-interpreter+checked-core-ssa",
   "assurance_policy": ["bounded_resource_behavior", "infallible_allocation_prohibited"],
-  "semantic_configuration_hash": "sha256:e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717",
+  "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e",
   "compiler_version": "0.0.0",
-  "dependency_lock_hash": "sha256:da4de1475d49e11eea559c330e8c191157b678d322d193b87abb395dcd323554"
+  "dependency_lock_hash": "sha256:8d509c61a5bf51b99adefe432b4f5b8a4e589b8fe042c2d2007e9bad141a89cb"
 }

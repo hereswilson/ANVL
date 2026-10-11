@@ -1,0 +1,20 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "preregistered",
+  "scope": "Restore the existing JSON scaling probe, identify its specific exhausted compilation budget and protect readiness. Reuse part1 and the approved private application compilation profile; no production default, semantic or runtime-budget change.",
+  "sequence": [
+    "Extract the existing probe compilation without changing its settings; add a nonignored W32/W64 readiness test and capture its T3007 red.",
+    "Use the existing direct-checker diagnostic pattern on exactly the probe source: default versus approved response allowance, then observed exact response boundary and one below. Stop if the hypothesis fails; do not alter compiler diagnostics.",
+    "Align only necessary probe compilation capacities within the existing private worker's ceilings. Keep cheap readiness in the normal workspace test gate. Verify on both local hosts; do not rerun full CI.",
+    "Run the existing Ubuntu W64 wide 1/4/16 survey once, unchanged runtime budgets, one warm-up plus three samples with alternating engines, under the existing 60-second/1MiB-output runner. Preserve incomplete rows. No automatic runtime-limit increase or timing speedup claim."
+  ],
+  "algorithm_hypotheses": [
+    "Current repeated prefix scans revisit preceding values and keys. A flat per-object key-span list could skip repeated value scans, but linear duplicate search still has quadratic comparisons and fixed-capacity/copy costs.",
+    "Sort key spans and compare adjacent decoded keys: comparison-based O(k log k) sorting plus key-decoding cost and O(k) span storage. Keeping sorted order incrementally in an array can still require O(k squared) moves.",
+    "A one-pass hash index offers expected linear total key processing, not a guaranteed worst-case bound; collision equality, hostile inputs, storage, nesting and fallback require proof and measurements."
+  ],
+  "invariants": "Application logic remains ANVL. Preserve duplicate rejection by decoded identity (escaped and literal spellings), per-object scope, nested values, source order where observable, syntax/duplicate precedence over deferred Unicode errors, and resource failure behavior. A faster traversal alone does not prove a safe parser replacement.",
+  "decision": "Use current completed measurements and code path to select at most one next algorithm experiment, not implement three structures speculatively. If compilation or runtime stops, resolve or record that boundary before claims.",
+  "reused_sources": ["live-cli/layer-cost-pass.json", "decoder-evidence/call-storage-successor.json", "crates/anvl-elaborate/tests/compilation_limits.rs", "crates/anvl-host/examples/anvl-log-worker.rs", "https://doc.rust-lang.org/std/collections/index.html"],
+  "stop_reopen": "End with probe readiness evidence, bounded measurements or explicit stop, and a ranked next candidate. Reopen algorithm implementation only with useful workload cost evidence and a correctness/resource control. No full-layer completion, new framework, dependency, commit or push."
+}

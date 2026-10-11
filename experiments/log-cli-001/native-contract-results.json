@@ -1,0 +1,55 @@
+{
+  "date_utc": "2026-10-06",
+  "task": "M3-001",
+  "status": "in_progress",
+  "goal_status": "active",
+  "qualified_slices": [
+    {
+      "boundary": "checked SSA source-context/caller-budget/W64 admission",
+      "evidence": "experiments/log-cli-001/native-admission-part22-results.json"
+    },
+    {
+      "boundary": "closed pinned Linux LLVM tools and structural O0/O2 objects on literal tool fixture",
+      "evidence": "experiments/log-cli-001/native-toolchain-part23-results.json"
+    },
+    {
+      "boundary": "real-source entry-signature scalar codec with independent word/value controls",
+      "evidence": "experiments/log-cli-001/native-scalar-contract-part24-results.json"
+    },
+    {
+      "boundary": "Actual source-bound normal scalar/control-flow private SysV execution at O0/O2, killed branch/bool/backedge faults; experimental harness only",
+      "evidence": "experiments/log-cli-001/native-scalar-execution-part25-results.json"
+    },
+    {
+      "boundary": "Actual existing-source checked unsigned arithmetic/comparisons/cyclic projections and full artifact-owned PanicInfo at O0/O2; overflow/signed-order/wrong-site faults killed; prototype only",
+      "evidence": "experiments/log-cli-001/native-arithmetic-part26-results.json"
+    },
+    {
+      "boundary": "Compact checked-source record/array memory layout implementation, source identity/fuel checks and independent LLVM O0/O2 target probes with widened/packed faults; not ANVL aggregate execution",
+      "evidence": "experiments/log-cli-001/native-layout-part27-results.json"
+    },
+    {
+      "boundary": "Part30 experimental Linux private hidden static copy primitive and all seven source aggregate-read O0/O2 fixtures;26 primitive rows/five faults,80 normal native rows/four wrong artifacts caught. Unchanged18 source objects reused; no aggregate calls/update/copyback/hosts or real log performance claim.",
+      "evidence": "experiments/log-cli-001/native-memory-runtime-part30-results.json"
+    }
+  ],
+  "unqualified_candidates": [
+    {
+      "boundary": "Part28 internal aggregate reads/repeat/checked-edge candidate; source tests pass but full4096-group O0 LLVM23 codegen crashes before native execution. Replace large aggregate values with compact memory-backed access and correct snapshots; original frozen cases/gates unchanged.",
+      "evidence": "experiments/log-cli-001/native-aggregate-part28-results.json"
+    },
+    {
+      "boundary": "Dated part29 partial execution: six original sources O0/O2, new swap O0 and three controls pass; swap O2 fails at memcpy link, snapshot control unexecuted. Failure retained; part30 qualifies the successor without overwriting this receipt.",
+      "evidence": "experiments/log-cli-001/native-memory-part29-results.json"
+    }
+  ],
+  "target": "x86_64-unknown-linux-gnu, W64, fixed x86-64 CPU and part23 layout; build/tool host Linuxx86-64 distinct from Windows source/codec-test host",
+  "private_contract": "anvl-private-native-scalar/1; three unsigned/bool/unit input words, separate status/value/reserved output. anvl-private-native-memory/1 derives compact checked-source storage shapes only, not aggregate value transport or a call ABI. No public ABI stability or general FFI. anvl-private-native-storage/1 describes internal memory-backed read storage/snapshots only; producer scratch summaries are not physical peak/accounting. anvl-private-native-memory-runtime/1 supplies only the qualified hidden static SysV memcpy leaf for valid disjoint/identical extents, not partial overlap or a hostile-pointer API. Unknown memory calls fail closed; no ambient libc.",
+  "pending": [
+    "Needed aggregate entry/calls/updates/copyback/typed value transport and static panic/hosts; mixed-width shifts remain unqualified",
+    "Production artifact/source/ABI execution admission and complete reproducibility",
+    "Production guest authority/containment/logical accounting; compiler-tool admission grants none",
+    "Whole M3-001 task-quality/artifact reconciliation and original LOG005 gates"
+  ],
+  "claims": "Part30 explicitly qualifies the private static memory-runtime/1 copy leaf and seven source aggregate-read fixtures at O0/O2, including full4096 group shape and cyclic snapshots. Dated part29 failure remains intact; earlier scalar/layout checks remain dated. No real log-app native speed/capacity, aggregate call/update/copyback/host execution, physical peak/accounting, native Windows, full M3-001 or LOG005 completion."
+}

@@ -165,8 +165,7 @@ pub fn emit_component_core(program: &VerifiedProgram) -> Result<Artifact> {
     if bytes.len() > MAX_MODULE_BYTES {
         return Err("module byte budget exceeded".into());
     }
-    // Independently validate our generated Core bytes. Raw nested Component
-    // admission and its aggregate accounting remain a separate unfinished gate.
+    // Validate generated Core bytes here; raw nested Component admission is separate.
     let mut validator = wasmparser::Validator::new_with_features(wasmparser::WasmFeatures::WASM1);
     for payload in wasmparser::Parser::new(0).parse_all(&bytes) {
         let payload = payload.map_err(|error| error.to_string())?;

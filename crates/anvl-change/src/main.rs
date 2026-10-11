@@ -11,8 +11,10 @@ use std::{
 
 use anvl_change::{
     ApplicationReceipt, ApprovalGrant, ChangeClass, ChangeMode, ChangeTask, Proposal,
-    ValidationReceipt, apply, approve, propose, replay, validate,
+    ValidationReceipt, apply, approve, propose_with_admission, replay_with_admission,
+    validate_with_admission,
 };
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 
 const CAPABILITY: &str = "workspace.write:task.anvl";
 
@@ -39,23 +41,54 @@ fn run() -> Result<(), Box<dyn Error>> {
     require(&mut arguments, "change")?;
     let command = next(&mut arguments, "change command")?;
     match command.as_str() {
-        "propose" => command_propose(&mut arguments)?,
-        "validate" => command_validate(&mut arguments)?,
+        "propose" => {
+            let mut budget = admission_budget(&mut arguments)?;
+            command_propose(&mut arguments, &mut budget)?;
+        }
+        "validate" => {
+            let mut budget = admission_budget(&mut arguments)?;
+            command_validate(&mut arguments, &mut budget)?;
+        }
         "approve" => command_approve(&mut arguments)?,
         "apply" => command_apply(&mut arguments)?,
-        "replay" => command_replay(&mut arguments)?,
+        "replay" => {
+            let mut budget = admission_budget(&mut arguments)?;
+            command_replay(&mut arguments, &mut budget)?;
+        }
         "review" => command_review(&mut arguments)?,
         "inspect" => command_inspect(&mut arguments)?,
         "context" => command_context(&mut arguments)?,
         _ => return Err(CliError(format!("unknown change command: {command}")).into()),
     }
-    if let Some(extra) = arguments.next() {
-        return Err(CliError(format!("unexpected argument: {extra}")).into());
-    }
     Ok(())
 }
 
-fn command_propose(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
+fn admission_budget(
+    arguments: &mut impl Iterator<Item = String>,
+) -> Result<AdmissionBudget, Box<dyn Error>> {
+    require(arguments, "--admission-budget")?;
+    let text = next(arguments, "admission-budget NODES,INSTANTIATIONS,DEPTH")?;
+    let parts = text.splitn(4, ',').collect::<Vec<_>>();
+    let invalid = || CliError("admission-budget requires three positive decimal integers".into());
+    if parts.len() != 3 {
+        return Err(invalid().into());
+    }
+    let mut values = [0; 3];
+    for (value, text) in values.iter_mut().zip(parts) {
+        if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(invalid().into());
+        }
+        *value = text.parse::<usize>().map_err(|_| invalid())?;
+    }
+    Ok(AdmissionBudget::new(
+        AdmissionLimits::new(values[0], values[1], values[2]).ok_or_else(invalid)?,
+    ))
+}
+
+fn command_propose(
+    arguments: &mut impl Iterator<Item = String>,
+    admission: &mut AdmissionBudget,
+) -> Result<(), Box<dyn Error>> {
     let mode = parse_mode(&next(arguments, "mode")?)?;
     let class = parse_class(&next(arguments, "change class")?)?;
     let expected = number::<u8>(&next(arguments, "expected u8")?, "expected u8")?;
@@ -67,7 +100,8 @@ fn command_propose(arguments: &mut impl Iterator<Item = String>) -> Result<(), B
     let candidate = path(arguments, "candidate source")?;
     let proposer = next(arguments, "proposer")?;
     let output = path(arguments, "proposal output")?;
-    let proposal = propose(
+    no_extra(arguments)?;
+    let proposal = propose_with_admission(
         &task,
         mode,
         workspace_version,
@@ -75,13 +109,17 @@ fn command_propose(arguments: &mut impl Iterator<Item = String>) -> Result<(), B
         &fs::read(candidate)?,
         &proposer,
         [CAPABILITY],
+        admission,
     )?;
     write_new(&output, &proposal.encode_private())?;
     println!("proposal {} task {task_id}", proposal.id());
     Ok(())
 }
 
-fn command_validate(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
+fn command_validate(
+    arguments: &mut impl Iterator<Item = String>,
+    admission: &mut AdmissionBudget,
+) -> Result<(), Box<dyn Error>> {
     let task = task(arguments)?;
     let workspace_version =
         number::<u64>(&next(arguments, "workspace version")?, "workspace version")?;
@@ -89,13 +127,15 @@ fn command_validate(arguments: &mut impl Iterator<Item = String>) -> Result<(), 
     let proposal_path = path(arguments, "proposal")?;
     let budget = number(&next(arguments, "budget")?, "budget")?;
     let output = path(arguments, "validation output")?;
+    no_extra(arguments)?;
     let proposal = Proposal::decode_private(&fs::read(proposal_path)?)?;
-    let receipt = validate(
+    let receipt = validate_with_admission(
         &task,
         workspace_version,
         &fs::read(base)?,
         &proposal,
         budget,
+        admission,
     )?;
     write_new(&output, &receipt.encode_private())?;
     println!(
@@ -116,6 +156,7 @@ fn command_approve(arguments: &mut impl Iterator<Item = String>) -> Result<(), B
     let validation = ValidationReceipt::decode_private(&fs::read(path(arguments, "validation")?)?)?;
     let approver = next(arguments, "approver")?;
     let output = path(arguments, "approval output")?;
+    no_extra(arguments)?;
     let approval = approve(&proposal, &validation, &approver, [CAPABILITY])?;
     write_new(&output, &approval.encode_private())?;
     println!(
@@ -133,6 +174,7 @@ fn command_apply(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box
     let approval = ApprovalGrant::decode_private(&fs::read(path(arguments, "approval")?)?)?;
     let output = path(arguments, "output generation")?;
     let receipt_output = path(arguments, "application receipt output")?;
+    no_extra(arguments)?;
     if receipt_output.try_exists()? {
         return Err(CliError("application receipt output already exists".into()).into());
     }
@@ -142,7 +184,10 @@ fn command_apply(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box
     Ok(())
 }
 
-fn command_replay(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
+fn command_replay(
+    arguments: &mut impl Iterator<Item = String>,
+    admission: &mut AdmissionBudget,
+) -> Result<(), Box<dyn Error>> {
     let task = task(arguments)?;
     let base = fs::read(path(arguments, "base source")?)?;
     let proposal = Proposal::decode_private(&fs::read(path(arguments, "proposal")?)?)?;
@@ -150,15 +195,17 @@ fn command_replay(arguments: &mut impl Iterator<Item = String>) -> Result<(), Bo
     let approval = ApprovalGrant::decode_private(&fs::read(path(arguments, "approval")?)?)?;
     let application =
         ApplicationReceipt::decode_private(&fs::read(path(arguments, "application")?)?)?;
+    no_extra(arguments)?;
     println!(
         "{}",
-        replay(
+        replay_with_admission(
             &task,
             &base,
             &proposal,
             &validation,
             &approval,
             &application,
+            admission,
         )?
     );
     Ok(())
@@ -166,6 +213,7 @@ fn command_replay(arguments: &mut impl Iterator<Item = String>) -> Result<(), Bo
 
 fn command_inspect(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
     let record = fs::read(path(arguments, "record")?)?;
+    no_extra(arguments)?;
     let stage = record
         .get(8)
         .copied()
@@ -217,6 +265,7 @@ fn command_inspect(arguments: &mut impl Iterator<Item = String>) -> Result<(), B
 fn command_review(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
     let proposal = Proposal::decode_private(&fs::read(path(arguments, "proposal")?)?)?;
     let validation = ValidationReceipt::decode_private(&fs::read(path(arguments, "validation")?)?)?;
+    no_extra(arguments)?;
     if validation.proposal_id() != proposal.id() {
         return Err(
             CliError("proposal and validation do not belong to the same change".into()).into(),
@@ -259,6 +308,7 @@ fn command_review(arguments: &mut impl Iterator<Item = String>) -> Result<(), Bo
 
 fn command_context(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
     let validation = ValidationReceipt::decode_private(&fs::read(path(arguments, "validation")?)?)?;
+    no_extra(arguments)?;
     let context = std::str::from_utf8(validation.context())?;
     print!("{context}");
     Ok(())
@@ -295,6 +345,13 @@ fn next(
     arguments
         .next()
         .ok_or_else(|| CliError(format!("missing {description}")).into())
+}
+
+fn no_extra(arguments: &mut impl Iterator<Item = String>) -> Result<(), Box<dyn Error>> {
+    if let Some(extra) = arguments.next() {
+        return Err(CliError(format!("unexpected argument: {extra}")).into());
+    }
+    Ok(())
 }
 
 fn require(

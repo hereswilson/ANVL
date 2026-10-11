@@ -1,0 +1,427 @@
+{
+  "schema": "anvl-comparative-documentary-review-1",
+  "checkpoint": "009",
+  "status": "frozen_author_proposal_requires_independent_review",
+  "scope": {
+    "families": [
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "language_ids": [
+      "swift",
+      "kotlin"
+    ],
+    "exact_ids_per_language": [
+      "F10.classes",
+      "F10.constructors",
+      "F10.field_visibility",
+      "F10.opaque_types",
+      "F10.value_semantics",
+      "F10.object_identity",
+      "F10.composition",
+      "F11.methods",
+      "F11.properties",
+      "F11.extension_methods",
+      "F11.operator_overloading",
+      "F11.overload_resolution",
+      "F11.multiple_dispatch",
+      "F11.indexer",
+      "F12.interfaces",
+      "F12.structural_conformance",
+      "F12.default_methods",
+      "F12.retroactive_conformance",
+      "F12.type_classes",
+      "F12.coherence",
+      "F12.behavioral_laws",
+      "F13.dynamic_dispatch",
+      "F13.type_erasure",
+      "F13.dynamic_loading",
+      "F13.plugin_abi",
+      "F13.checked_downcast",
+      "F13.hot_reload",
+      "F14.single_inheritance",
+      "F14.multiple_inheritance",
+      "F14.overriding",
+      "F14.mixins",
+      "F14.delegation",
+      "F14.sealed_hierarchy"
+    ],
+    "reviewed_pairs": 66,
+    "partition": {
+      "existing_classifications_reviewed": 16,
+      "new_classifications": 46,
+      "investigated_unknowns": 4,
+      "preexisting_unknown_resolutions": 0,
+      "new_explicit_cells": 50
+    },
+    "definition": "Every exact question freshly compared with its owner claim and relevant primary sections, including all inherited classifications. Documentary evidence, not runtime qualification."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 18:09:19 UTC",
+    "author_evidence_and_owner_readback_completed_utc": "2026-10-03 18:24:20 UTC",
+    "author_elapsed_seconds": 901,
+    "receipt_serialization_started_utc": "2026-10-03 18:25:13 UTC",
+    "receipt_publication": "Post-publication readback clock and receipt SHA-256 are reported separately in the handoff; they are not guessed into this self-referential receipt."
+  },
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-009.json",
+    "sha256": "099e28cfd23b471e08f5c89e94651446e9576fa1a74926499af2e2b56aef0320",
+    "never_refreshed": true,
+    "canonicalization": "UTF-8 JSON, sorted keys, compact separators, ensure_ascii=False, no final newline; expand each claim per ID preserving all fields except ids.",
+    "outside_cells_preserved": 300,
+    "original_source_objects_preserved_in_order": 156
+  },
+  "owners": {
+    "swift": {
+      "path": "research/language-matrix/details/swift.json",
+      "sha256": "8f65040e7f478c1b4a66522644c210c80316d16514fe112dde261ad01774b9a8",
+      "scoped_cells_sha256": "104d153e4c16d1fe4cf883e797b44eb6bb36b7171bd0830b68757cafd2c32bce",
+      "outside_cells": 152,
+      "outside_cells_sha256": "5e08bebfe58f2d074f53b3c1808b53a0e6fd6934333b3f16ad0c4cde64c686a1",
+      "old_sources": 70,
+      "old_sources_sha256": "f4a7a6079a0af64c530f609a5c7ff96f85c494e35f070c8bdb4c1b3c25daaa6c",
+      "source_count": 86,
+      "reviewed": 33,
+      "inherited_ids": [
+        "F10.field_visibility",
+        "F11.methods",
+        "F11.properties",
+        "F11.extension_methods",
+        "F12.interfaces",
+        "F12.default_methods"
+      ],
+      "new_classification_ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.opaque_types",
+        "F10.value_semantics",
+        "F10.object_identity",
+        "F10.composition",
+        "F11.operator_overloading",
+        "F11.overload_resolution",
+        "F11.indexer",
+        "F12.structural_conformance",
+        "F12.retroactive_conformance",
+        "F12.type_classes",
+        "F12.coherence",
+        "F12.behavioral_laws",
+        "F13.dynamic_dispatch",
+        "F13.type_erasure",
+        "F13.dynamic_loading",
+        "F13.plugin_abi",
+        "F13.checked_downcast",
+        "F14.single_inheritance",
+        "F14.multiple_inheritance",
+        "F14.overriding",
+        "F14.mixins",
+        "F14.delegation",
+        "F14.sealed_hierarchy"
+      ],
+      "investigated_unknown_ids": [
+        "F11.multiple_dispatch",
+        "F13.hot_reload"
+      ],
+      "support_label_changes": [],
+      "labels": {
+        "language": 23,
+        "unknown": 2,
+        "absent": 1,
+        "partial": 5,
+        "third_party": 1,
+        "platform_api": 1
+      },
+      "inherited_classifications": 6,
+      "new_classifications": 25,
+      "investigated_unknowns": 2,
+      "preexisting_unknown_resolutions": [],
+      "new_explicit_cells": 27,
+      "used_source_ids": [
+        "D5",
+        "D19",
+        "D38",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "S2",
+        "S14"
+      ],
+      "new_source_ids": [
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86"
+      ]
+    },
+    "kotlin": {
+      "path": "research/language-matrix/details/kotlin.json",
+      "sha256": "e3b5ab393907d32b5727b2c538b2e3c2adb65a1a921b241e6baf1bf3e672d890",
+      "scoped_cells_sha256": "1dbed952e0ead674c605630bf277aafb8bb923da09a0c132a47b0ee2d635cf4b",
+      "outside_cells": 148,
+      "outside_cells_sha256": "1809c90e48c55d5eda6a535abb666efeafa0f64d31ce015c3e750da559a29015",
+      "old_sources": 86,
+      "old_sources_sha256": "b2335319f963416d74c9cdcf9bd5f66b14e4979dab91698c42df3c09e53adfe1",
+      "source_count": 103,
+      "reviewed": 33,
+      "inherited_ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods",
+        "F11.properties",
+        "F11.extension_methods",
+        "F12.interfaces",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.overriding",
+        "F13.type_erasure"
+      ],
+      "new_classification_ids": [
+        "F10.field_visibility",
+        "F10.opaque_types",
+        "F10.value_semantics",
+        "F10.object_identity",
+        "F10.composition",
+        "F11.operator_overloading",
+        "F11.overload_resolution",
+        "F11.indexer",
+        "F12.structural_conformance",
+        "F12.default_methods",
+        "F12.retroactive_conformance",
+        "F12.type_classes",
+        "F12.coherence",
+        "F12.behavioral_laws",
+        "F13.dynamic_loading",
+        "F13.checked_downcast",
+        "F13.hot_reload",
+        "F14.multiple_inheritance",
+        "F14.mixins",
+        "F14.delegation",
+        "F14.sealed_hierarchy"
+      ],
+      "investigated_unknown_ids": [
+        "F11.multiple_dispatch",
+        "F13.plugin_abi"
+      ],
+      "support_label_changes": [
+        {
+          "id": "F13.type_erasure",
+          "before": "partial",
+          "after": "language"
+        }
+      ],
+      "labels": {
+        "language": 23,
+        "partial": 3,
+        "unknown": 2,
+        "absent": 2,
+        "third_party": 1,
+        "platform_api": 2
+      },
+      "inherited_classifications": 10,
+      "new_classifications": 21,
+      "investigated_unknowns": 2,
+      "preexisting_unknown_resolutions": [],
+      "new_explicit_cells": 23,
+      "used_source_ids": [
+        "D9",
+        "D15",
+        "D17",
+        "D20",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103",
+        "S3",
+        "S4",
+        "S15"
+      ],
+      "new_source_ids": [
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103"
+      ]
+    }
+  },
+  "source_review": {
+    "primary_urls_used_and_section_read": 45,
+    "new_detail_source_entries": 33,
+    "reused_source_entries": 12,
+    "reused_sections": {
+      "swift": {
+        "S2": "Protocols: requirements/adoption, no ordinary structural adoption, default implementations, constrained extensions and DiceGame weak-delegate forwarding.",
+        "S14": "Access Control: private/fileprivate/internal/package, public versus open subclassing and visibility boundaries.",
+        "D5": "Declarations: class one-superclass rule, extension storage restrictions, initializer grammar and throwing/async override compatibility.",
+        "D19": "ClassesAndStructures: class/struct definitions, contained Resolution, value copying/COW and reference aliasing.",
+        "D38": "AdvancedOperators: operator methods, custom spelling/precedence and implementation."
+      },
+      "kotlin": {
+        "S3": "Generics: star projections as safely usable hidden type arguments; erased runtime checks.",
+        "S4": "Classes: members, primary/secondary constructors, init blocks and require-validation example.",
+        "S15": "Inheritance: open/final/override, property compatibility, constructor dispatch hazard and inherited-body conflicts.",
+        "D9": "Properties: custom accessors and initialization exception; backing storage versus field-like access.",
+        "D15": "DataClasses: copy is shallow and component references alias.",
+        "D17": "SealedClasses: package/module direct-subclass limits, indirect subclasses and multiplatform source-set rules.",
+        "D20": "TypeSystem 1.9-rfc+0.1: nominal declared subtyping and single-class inheritance (fresh sections beyond old array-focused metadata)."
+      }
+    },
+    "new_sections": "Actual inspected sections and version limits are recorded once in the 33 appended source entries D71-D86 / D87-D103; all original source objects remain untouched.",
+    "version_boundary": "Swift book-main is the previously recorded declared 6.4 snapshot, not an installed release. Compiler/stdlib/corelibs-main and SwiftCheck master are rolling. SE-0364 explicitly records implementation in Swift 6.0; the library-evolution article describes Swift 5.0/5.1, while the Linux plugin pitch is not promoted to accepted status. Kotlin formal 1.9-rfc+0.1, rolling dated handbook and API-labeled 2.4 remain separate; explicit context arguments are Experimental. Kotest pages label 6.2; JVM loader/redefinition evidence is Java SE21 only.",
+    "bounded_routes": "Guessed fixed Swift 6.2 Bundle/Equatable and SwiftCheck 0.12.0 paths did not expose usable content; actual main/master sections were read with explicit limits. DynamicReplacement md/rst paths were unavailable; Bundle and the replaceable-library pitch were investigated instead, with no live-replacement contract inferred. No absence conclusion comes from a failed route. No optional provider hunt after the consequential gaps were bounded."
+  },
+  "investigated_unknowns": [
+    {
+      "owner": "swift",
+      "ids": [
+        "F11.multiple_dispatch"
+      ],
+      "routes": [
+        "D83 compile-time overload/constraint selection",
+        "D73 class vtables and generic conformance witnesses"
+      ],
+      "gap": "Neither route establishes a pinned multimethod provider or dispatch on several runtime arguments with conflict rules.",
+      "consequence": "B4 cannot equate operator overloads or generic witnesses with open runtime multimethods.",
+      "next_check": "Only for an actual two-type runtime-dispatch consumer, inspect a concrete multimethod/visitor provider's implementation, ambiguity, registration and lifetime contract; compare explicit closed branching first."
+    },
+    {
+      "owner": "kotlin",
+      "ids": [
+        "F11.multiple_dispatch"
+      ],
+      "routes": [
+        "D96 formal candidate-set/applicability rules",
+        "D88 explicit virtual dispatch receiver versus static extension receiver example"
+      ],
+      "gap": "No source-qualified runtime multimethod facility/provider contract established.",
+      "consequence": "B4/B3 must preserve the difference between call-site overload selection and runtime dispatch on multiple values.",
+      "next_check": "At a real multiple-runtime-type call, inspect a pinned visitor/multimethod construction with two varying runtime types and ambiguity/fallback behavior; no inference from extension syntax."
+    },
+    {
+      "owner": "swift",
+      "ids": [
+        "F13.hot_reload"
+      ],
+      "routes": [
+        "D80 executable Bundle load/unload implementation",
+        "D81 replaceable-library deployment pitch; attempted compiler DynamicReplacement documentation paths unavailable"
+      ],
+      "gap": "No qualified active-frame, existing-value, state-migration and unload behavior for live replacement.",
+      "consequence": "B7/B9 must not treat separately redeployable binary libraries as live-state-safe plugins.",
+      "next_check": "Inspect a pinned dynamic-replacement runtime/provider contract specifying old/new invocation cutover, frame completion, retained objects, schema changes and cleanup. Restarted-process deployment remains the control."
+    },
+    {
+      "owner": "kotlin",
+      "ids": [
+        "F13.plugin_abi"
+      ],
+      "routes": [
+        "D99 binary/source/behavioral compatibility and ABI validation",
+        "D97 JVM loading and close lifecycle"
+      ],
+      "gap": "No host-specific versioned plugin binary contract or cross-backend ABI guarantee established.",
+      "consequence": "B9 cannot promote source compatibility, ABI dumps or FFI availability into plugin lifecycle compatibility.",
+      "next_check": "Name the actual host SPI, Kotlin/JVM/compiler/JDK profile and supported upgrade pairs, then inspect independent client linkage, changed provider behavior and resource ownership. No new plugin framework selected."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "consumer": "B4 abstraction/types and B3 call lowering; existing two-provider/LOG reuse boundary",
+      "alternatives": "Free functions plus explicit state; nominal protocols/interfaces with explicit adapters; Swift witness evidence versus Kotlin context/interface evidence; concrete generic specialization versus existential/interface values.",
+      "failure_cases": "Behaviorally different providers with identical signatures, unlawful equality, generic-argument misuse, ambiguous overloads and extension/member selection changes.",
+      "literal_falsifiers": [
+        "matching method names alone make an ordinary Swift/Kotlin interface conformance",
+        "@retroactive proves the conformance is unique in the process",
+        "an extension receiver always dispatches on its runtime type",
+        "a passed property test proves every input satisfies the law"
+      ],
+      "route": "Retain B4 behavioral substitution and B3 call selection controls; finite SwiftCheck/Kotest testing is an alternative evidence route, not a new provider adoption or proof claim."
+    },
+    {
+      "consumer": "B4/B5 value, identity and representation boundaries; LOG component reuse",
+      "alternatives": "Swift value containment/COW versus class identity; Kotlin ordinary references, shallow data copies and inline wrappers; explicit delegate forwarding versus class/interface inheritance.",
+      "failure_cases": "Copied wrapper retains mutable referents; computed property changes failure/effect timing; superclass initialization calls an uninitialized override; delegate-internal call bypasses wrapper override.",
+      "literal_falsifiers": [
+        "data.copy() recursively isolates every component",
+        "a Swift struct recursively clones stored class instances",
+        "field-like syntax guarantees constant-time pure access",
+        "delegation merges the delegate's self with the wrapper"
+      ],
+      "route": "Charge retained objects, boxing, copying, callback effects and constructor failure separately; preserve explicit-state/owned controls before richer abstraction."
+    },
+    {
+      "consumer": "B7 host/FFI, B9 versioned providers and B8 live tooling",
+      "alternatives": "Restarted host with explicit versioned data versus separately loaded binaries; Swift resilient binary-framework boundary versus frozen layout; JVM21 optional class redefinition versus ordinary class loading.",
+      "failure_cases": "Signature/default changes retain source compatibility but break linkage; non-Darwin unload unsupported; old frames execute old bodies after JVM redefine; existing state is not reinitialized; close races with loading.",
+      "literal_falsifiers": [
+        "a stable language ABI is a complete versioned plugin protocol",
+        "closing URLClassLoader invalidates already loaded classes",
+        "redefineClasses reruns initializers and upgrades every active frame",
+        "a replaceable-library pitch certifies live state migration"
+      ],
+      "route": "Use existing B7/B9 host lifecycle/identity and B8 impact obligations; no semantic selection, ABI freeze, installation, runtime experiment or publication authority is granted."
+    }
+  ],
+  "validation": {
+    "json_parse": true,
+    "exact_selected_ids_per_owner": 33,
+    "duplicate_expanded_ids": false,
+    "source_references_resolved": true,
+    "outside_expanded_digests_match": true,
+    "old_source_prefix_digests_and_id_order_match": true,
+    "inherited_label_changes": 1,
+    "limits": "Read-only Python parsing/hash checks only. No generator, implementation change, runtime/probe, benchmark, install, commit, shared ledger or authority edit. Author status remains pending independent review."
+  }
+}

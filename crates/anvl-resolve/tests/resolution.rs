@@ -33,6 +33,148 @@ fn resolve<'a>(modules: &'a [(&'a str, &'a str, Parsed)]) -> anvl_resolve::Resol
 }
 
 #[test]
+fn private_self_module_aliases_converge_without_exporting_private_bindings() {
+    for imports in [
+        "use local::z as a; use local::Seed as z;",
+        "use local::Seed as z; use local::z as a;",
+    ] {
+        let graph = resolve(&[(
+            "pkg@1",
+            "local",
+            parsed(&format!("module local; {imports} struct Seed {{}}")),
+        )]);
+        assert!(graph.is_build_accepted(), "{:?}", graph.diagnostic_codes());
+        let module = graph.module("pkg@1", "local").unwrap();
+        let seed = module.symbol("Seed").unwrap().id();
+        assert_eq!(module.binding("a").unwrap().target_id(), seed);
+        assert_eq!(module.binding("z").unwrap().target_id(), seed);
+        assert!(module.exports().is_empty());
+
+        let private = resolve(&[
+            (
+                "pkg@1",
+                "local",
+                parsed(&format!("module local; {imports} struct Seed {{}}")),
+            ),
+            ("pkg@1", "other", parsed("module other; use local::a;")),
+        ]);
+        assert!(!private.is_build_accepted());
+        assert!(
+            private
+                .module("pkg@1", "other")
+                .unwrap()
+                .binding("a")
+                .is_none()
+        );
+    }
+}
+
+#[test]
+fn private_alias_resumptions_obey_the_exact_operation_budget() {
+    let mut text = String::from("module chain;");
+    for index in 0..15 {
+        text.push_str(&format!("use chain::a{:02} as a{index:02};", index + 1));
+    }
+    text.push_str("use chain::Seed as a15; struct Seed {}");
+    let source = parsed(&text);
+    let inputs = [ModuleInput::new("pkg@1", "chain", &source)];
+    // One input, 18 children, one symbol, 16 imports and 15 resumed waiters.
+    let exact = ResolveLimits {
+        max_operations: 51,
+        ..LIMITS
+    };
+    let graph = resolve_graph(&inputs, exact).unwrap();
+    assert!(graph.is_build_accepted());
+    let module = graph.module("pkg@1", "chain").unwrap();
+    let seed = module.symbol("Seed").unwrap().id();
+    assert_eq!(module.bindings().len(), 16);
+    assert!(
+        module
+            .bindings()
+            .iter()
+            .all(|binding| binding.target_id() == seed)
+    );
+    assert!(module.exports().is_empty());
+    assert_eq!(
+        resolve_graph(
+            &inputs,
+            ResolveLimits {
+                max_operations: 50,
+                ..exact
+            }
+        ),
+        Err(ResolveError::LimitExceeded(ResolveLimit::Operations))
+    );
+}
+
+#[test]
+fn reexports_cannot_expose_a_private_declaration_directly_or_through_an_alias() {
+    for imports in [
+        "pub use local::Seed as Export;",
+        "pub use local::z as Export; use local::Seed as z;",
+    ] {
+        for public in [false, true] {
+            let modifier = if public { "pub " } else { "" };
+            let graph = resolve(&[
+                (
+                    "pkg@1",
+                    "local",
+                    parsed(&format!(
+                        "module local; {imports} {modifier}struct Seed {{}}"
+                    )),
+                ),
+                ("pkg@1", "other", parsed("module other; use local::Export;")),
+            ]);
+            assert_eq!(
+                graph.is_build_accepted(),
+                public,
+                "{imports}, public={public}"
+            );
+            let local = graph.module("pkg@1", "local").unwrap();
+            let other = graph.module("pkg@1", "other").unwrap();
+            if public {
+                assert_eq!(
+                    other.binding("Export").unwrap().target_id(),
+                    local.symbol("Seed").unwrap().id()
+                );
+            } else {
+                assert_eq!(graph.diagnostic_codes(), ["N2005", "N2001"]);
+                assert!(local.export("Export").is_none());
+                assert!(other.binding("Export").is_none());
+            }
+        }
+    }
+}
+
+#[test]
+fn semantic_analysis_rejects_lexical_errors_but_keeps_valid_typed_holes() {
+    for (text, accepted) in [
+        (r#"module test; fn value() -> text { "\q" }"#, false),
+        ("module test; fn value() -> u8 { 256_u8 }", false),
+        ("module test; fn value() -> u8 { ?answer }", true),
+    ] {
+        let source = SourceText::new(text.as_bytes());
+        let lexed = lex(&source, LexLimits::new(text.len())).unwrap();
+        let parsed = parse(
+            &source,
+            &lexed,
+            ParseLimits::new(1000, 1000, 64, TreeLimits::new(text.len(), 1000, 128)),
+        )
+        .unwrap();
+        assert!(parsed.is_complete() && !parsed.recovered());
+        assert!(parsed.diagnostics().is_empty());
+        let input = [ModuleInput::new("pkg@1", "test", &parsed)];
+        let result = anvl_resolve::resolve_graph_analysis(&input, LIMITS);
+        if accepted {
+            assert!(result.unwrap().is_build_accepted());
+            assert!(!parsed.is_build_accepted());
+        } else {
+            assert!(matches!(result, Err(ResolveError::SourceRejected { .. })));
+        }
+    }
+}
+
+#[test]
 fn package_instance_and_local_path_form_the_module_key() {
     let left_shared = parsed("module shared;\npub struct Item {}\n");
     let right_shared = parsed("module shared;\npub struct Item {}\n");
@@ -320,6 +462,27 @@ fn graph_and_source_order_do_not_change_canonical_output() {
             parsed("module a;\npub use b::B;\nstruct Z {}\nstruct Y {}\n"),
         ),
     ]);
+    for graph in [&forward, &reverse] {
+        assert!(graph.is_build_accepted(), "{:?}", graph.diagnostics());
+        assert!(graph.diagnostics().is_empty());
+        assert_eq!(
+            graph
+                .modules()
+                .iter()
+                .map(|module| module.module_path())
+                .collect::<Vec<_>>(),
+            ["a", "b"]
+        );
+        for (module, expected_names) in graph.modules().iter().zip([&["Y", "Z"][..], &["B"][..]]) {
+            let mut names = module
+                .symbols()
+                .iter()
+                .map(|symbol| symbol.name())
+                .collect::<Vec<_>>();
+            names.sort_unstable();
+            assert_eq!(names, expected_names);
+        }
+    }
     for (left, right) in forward.modules().iter().zip(reverse.modules()) {
         assert_eq!(left.module_path(), right.module_path());
         assert_eq!(left.symbol_ids(), right.symbol_ids());

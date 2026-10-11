@@ -1,0 +1,406 @@
+{
+  "id": "effekt",
+  "name": "Effekt",
+  "version_scope": "Rolling Effekt tour/case studies and main-branch compiler/core-library source retrieved 2026-10-03, not a release pin. The 2022 implementation diagram is historical and cross-checked against current source; research-level project, not production qualification.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Getting started",
+      "url": "https://effekt-lang.org/docs",
+      "inspected": "Scala compiler, JS output, REPL and LSP workflow.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Captures",
+      "url": "https://effekt-lang.org/tour/captures",
+      "inspected": "Second-class blocks, boxing, captures versus effects, escaping capabilities.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Effect safety",
+      "url": "https://effekt-lang.org/docs/concepts/effect-safety",
+      "inspected": "Required/provided effects, relative purity and callback counterexample.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Regions",
+      "url": "https://effekt-lang.org/tour/regions",
+      "inspected": "Resumption state restoration, scoped allocation, global GC references.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Foreign interface",
+      "url": "https://effekt-lang.org/tour/ffi",
+      "inspected": "Extern capture declarations and backend implementations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Scheduler",
+      "url": "https://effekt-lang.org/docs/casestudies/scheduler",
+      "inspected": "Yield/fork/exit queue and continuation-scoped scheduling.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Data and objects",
+      "url": "https://effekt-lang.org/tour/adts",
+      "inspected": "Algebraic data, recursive constructors and matching.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Objects",
+      "url": "https://effekt-lang.org/tour/objects",
+      "inspected": "Interfaces, implementations and block/object distinction.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Functions",
+      "url": "https://effekt-lang.org/tour/functions",
+      "inspected": "Typed positional parameters, inferred/explicit generic arguments, uniform function call syntax, nested functions and top-level-only mutual recursion.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S10",
+      "title": "Values",
+      "url": "https://effekt-lang.org/tour/values",
+      "inspected": "Scalar literals including Unicode chars; string concatenation, display and generated show fallback.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S11",
+      "title": "Loops",
+      "url": "https://effekt-lang.org/tour/loops",
+      "inspected": "Native while/else and standard-library loop/each/repeat with handler-based Control break/continue.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S12",
+      "title": "Tuples and records",
+      "url": "https://effekt-lang.org/tour/records",
+      "inspected": "Tuple/named record construction, matching, irrefutable bindings and field access.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S13",
+      "title": "Namespaces",
+      "url": "https://effekt-lang.org/tour/namespaces",
+      "inspected": "Nested function/type/effect namespaces and qualification; scope-ending shorthand.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S14",
+      "title": "Asynchronous IO",
+      "url": "https://effekt-lang.org/tour/io",
+      "inspected": "Direct-style filesystem calls, typed IO errors, promise boxing/await and interleaved swaps; explicit browser stub versus Node-only filesystem.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S15",
+      "title": "Compiler frontend case studies",
+      "url": "https://effekt-lang.org/docs/casestudies/frontend",
+      "inspected": "Pull lexer, regex/string processing, parser combinators and backtracking through handler order; pretty-printer introduction explicitly disclaims linear/bounded behavior. Not the compiler implementation itself.",
+      "limits": "Rolling primary documentation, not release-pinned execution or universal library/backend guarantee."
+    },
+    {
+      "id": "S16",
+      "title": "Effekt implementation overview",
+      "url": "https://effekt-lang.org/docs/implementation",
+      "inspected": "2022 architecture diagram: shared frontend, capability passing, Core and Machine IR.",
+      "limits": "Historical diagram; backend availability cross-checked with current Compiler.scala, not inferred from the diagram."
+    },
+    {
+      "id": "S17",
+      "title": "Effekt compiler pipeline source",
+      "url": "https://raw.githubusercontent.com/effekt-lang/effekt/main/effekt/shared/src/main/scala/effekt/Compiler.scala",
+      "inspected": "Frontend/middle/backend phases, wellformedness, capability/capture elaboration, module aggregation, cache identity comments and virtualized input hooks.",
+      "limits": "One orchestration file, not proof of every pass or backend correctness; rolling main."
+    },
+    {
+      "id": "S18",
+      "title": "Effekt common core library source",
+      "url": "https://raw.githubusercontent.com/effekt-lang/effekt/main/libraries/common/effekt.effekt",
+      "inspected": "Backend-specific arithmetic/conversions, SourcePosition, string interpolation effects, C extern declarations and loop helpers.",
+      "limits": "Selected definitions, not host numeric specifications or executed backend equivalence."
+    },
+    {
+      "id": "S19",
+      "title": "Effekt project repository",
+      "url": "https://github.com/effekt-lang/effekt",
+      "inspected": "Research-language status, build and documentation entry points, changing implementation warning.",
+      "limits": "Project scope evidence, not benchmark or production maturity certification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Functions, bindings, scalar expressions and conditionals.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Native while/else; library loop, each and repeat handle Control break/continue. Not a claim of all syntactic loop forms.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tuples/records/variants and matching; compiler schedules exhaustivity/non-escape checking, but individual diagnostics not audited.",
+      "sources": [
+        "S7",
+        "S12",
+        "S17"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists and scheduler deque; complete collection contracts unreviewed.",
+      "sources": [
+        "S6",
+        "S7"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String/Char including Unicode literals, concatenation, generated display, substring/split and regex lexer example; byte/normalization guarantees unqualified.",
+      "sources": [
+        "S10",
+        "S15"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Int/Double and conversions have backend-specific bodies: remainder uses JS %, Chez modulo and LLVM srem. Full cross-backend edge equivalence unqualified.",
+      "sources": [
+        "S9",
+        "S10",
+        "S18"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Blocks are second-class; boxed computations become captured first-class values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Handlers can suspend computations; not a complete generator library claim.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Typed positional and separate block arguments, uniform function call syntax and inferred type arguments; defaults/variadic/named parameters not established.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Interfaces/objects compose behavior; invariant/access surface not fully reviewed.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Object operations and record field access plus uniform free-function call syntax; no claim of subclass extension precedence.",
+      "sources": [
+        "S8",
+        "S9",
+        "S12"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces describe operations supplied by objects/capabilities.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Objects and boxed behavior support runtime choice; plugin lifecycle unreviewed.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete inheritance/delegation family in the inspected scope.",
+      "sources": []
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Explicit generic type parameters with inferred call type arguments; recursive return types and all value parameters need annotations.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Algebraic alternatives; broad structural narrowing not established.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete advanced type relations family in the inspected scope.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Nested namespaces and compiler module dependency aggregation; full export/visibility rules unqualified.",
+      "sources": [
+        "S13",
+        "S17"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Capture/region escape checks, not general exclusive borrowing.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Regions bound state lifetime; external-resource finalization needs separate rules.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Global references are GC-managed; collector/cycles behavior not qualified.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Backend-specific FFI; honest capture annotations remain programmer responsibility.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "User-defined exception effects and handlers.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Effect requirements and captured capabilities; not OS authorization.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Promise/await library composes direct-style asynchronous IO; scheduler demonstrates cooperative fork/yield. Cancellation and fail-fast sibling cleanup unqualified.",
+      "sources": [
+        "S6",
+        "S14"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Yield/fork queue example; multicore synchronization/backpressure unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete distributed recovery family in the inspected scope.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Generated display plus interpolation elaborated through write/splice effects; general macro/staging system not established.",
+      "sources": [
+        "S10",
+        "S18"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compiler-supplied SourcePosition call-site metadata; general reflection not established.",
+      "sources": [
+        "S18"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Node filesystem and typed IO errors with direct-style/promise APIs; browser tour uses a stub, not real filesystem access. Database/crypto breadth unqualified.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Compiler npm distribution; not evidence of an Effekt package ecosystem.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "REPL/LSP and shared frontend; cache design explicitly preserves identity-dependent symbol associations through typing.",
+      "sources": [
+        "S1",
+        "S17"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Current pipeline selects JS, Chez variants and LLVM, with backend validation hooks; portability/performance unmeasured.",
+      "sources": [
+        "S17"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Capture/type diagnostics offer machine context; safe edits and AI advantage untested.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    }
+  },
+  "review": {
+    "design": "Effects describe contextual requirements; captures constrain where computation can be used. Second-class blocks and explicit boxes make lexical capability lifetimes visible [S2,S3]. Scalar values include Unicode Char, Int, Double and String; tuple/record/ADT matching and generic functions provide ordinary data modeling. Native while combines with library control effects, and uniform function calls/nested namespaces improve API organization [S9,S10,S11,S12,S13].",
+    "implementation": "Historical architecture explains capability passing and Core/Machine IR [S16]. Current source schedules naming, typing, wellformedness, explicit capabilities and capture annotation before lowering; input hooks permit non-filesystem environments [S17]. Regions and global references have different state-management rules [S4]. Tour filesystem access is stubbed in the browser and Node-specific in the library [S14].",
+    "strengths": "Lexical resource escape rejection and reusable control handlers let APIs expose important boundaries [S2,S4]. The scheduler demonstrates user-level control composition [S6]. Handler ordering lets a pull lexer and backtracking parser reuse direct-style operations while restoring local input state; the case study is an application of the language rather than a description of its compiler backend [S15].",
+    "tradeoffs": "Empty effect requirements do not make callbacks referentially transparent; repeating a call can repeat observations [S3]. FFI needs truthful capture declarations [S5]. Concurrent file swaps are not atomic [S14]. Cache reuse also has a semantic obligation: source nodes and symbols are identity-linked, so reparsing while retaining mismatched analysis can break lookup [S17].",
+    "boundary": "Worked case: state allocated inside a nondeterministic handler is restored on resumption; state outside carries mutation forward, and escaping captured capabilities are rejected [S2,S4]. Backend probe candidate, not a confirmed defect: compare negative remainder and conversion edge cases because the library selects different host primitives [S18].",
+    "alternatives": "Compare explicit state/callbacks and one-shot versus resumable handler APIs; the scheduler and region examples expose their differing control/state requirements [S4,S6]. ANVL's current closed summaries remain the baseline, not automatically replaced.",
+    "anvl_action": "F19/F20/F24 route B3/B5/B6 capture and resumption comparisons; B7 separates requirements from grants [S2,S3,S5]. B2 compares backend numerics; B8 tests semantic-cache invalidation before reusing analysis in agent edits [S17,S18].",
+    "experiment": "B5/B6 freeze zero/one/two/abandoned resumptions and denied actions; independent traces check state and cleanup [S4,S6]. B2 tests signed remainder, range and nonfinite conversions. B8 reparses after edits and compares reused analysis with a clean rebuild [S17,S18].",
+    "ai_native": "Empty effects alone are unsafe optimization context [S3]. B8/P02 should expose requirements, captures, host grants and revision-bound analysis, not assume successful cache lookup certifies an edit [S2,S5,S17].",
+    "open_questions": "Documented bounded language/library and compiler-architecture review, independently of execution. Inheritance, advanced type relations and distributed recovery remain unestablished; external finalization and cancellation need consumer-specific contracts [S4,S6,S14]. Numeric equivalence and per-pass correctness are future tests, not current claims [S17,S18]. The project itself warns of research-level change; no production or AI advantage is certified [S19]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

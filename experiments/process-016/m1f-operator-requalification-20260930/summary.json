@@ -1,0 +1,48 @@
+{
+  "schema": "anvl-m1f-successor-requalification/1",
+  "date": "2026-09-30",
+  "status": "actual_two_host_replay_and_standalone_checker_passed",
+  "reason": "The approved Decision 0048 operator-current successor added two semantics fixtures and changed the operator model's two routing lines. The prior M1F current-input record correctly became stale; it was not repaired by rebinding old replay logs.",
+  "previous_current_record": {"path": "current-accounting.before.json", "sha256": "347cfba76e714f1f1a94d1867a3c5b664ec9424333b024190b5f94df6dffd4a4"},
+  "updated_current_record": {"path": "experiments/independent-semantics-001/current-accounting.json", "sha256": "f4e0439b3be189c2f82fec631c27a362850f0bdfb6a241846d43bcf6bf8991cd"},
+  "actual_replay": {
+    "command": ["pwsh", "-NoProfile", "-File", "tools/independent-semantics.ps1"],
+    "exit_code": 0,
+    "command_record": "replay-command.json",
+    "command_record_sha256": "b6ee33549a2575befd44474673a5dd9a6aee2a715ec0f7e305fd4c036460fed7",
+    "inputs_before": "inputs-before.json",
+    "inputs_after": "inputs-after.json",
+    "input_count": 320,
+    "inputs_unchanged": true,
+    "input_snapshot_sha256": "f39a9b6e451b95d63df450af02a1a5fe9392265ee4571342e268f17488fbda58",
+    "stdout": "replay.stdout.log",
+    "stdout_sha256": "a0f18389e7ac12bc2c0bbcfa0be1cb4de2489a53afc25c93a3978a144300a523",
+    "stderr": "replay.stderr.log",
+    "stderr_sha256": "7e7f3ae03063b9ccd53be414b132edee43758a2e2459628894ef7148f4533965",
+    "per_host": {"python_tests_passed": 14, "rust_tests_passed": 3, "exact_frozen_matches": 328, "complete_agreements": 316, "nonagreement_classifications": 12},
+    "canonical_windows_ubuntu_byte_identical": true,
+    "environment_note": "The existing tool used locked/offline Cargo on Windows and Ubuntu. Bundled Windows Python was prepended only for the command process. The prior Ubuntu sh startup source-not-found warning recurred and is retained; every required command passed."
+  },
+  "standalone_checker": {
+    "command": ["pwsh", "-NoProfile", "-File", "experiments/independent-semantics-001/check.ps1"],
+    "environment": "CARGO_NET_OFFLINE=true; bundled Windows Python on process PATH",
+    "exit_code": 0,
+    "log": "checker.log",
+    "sha256": "6b3c56e73c8bd81dca2a862573a521c673d089e5fe9b72748ddf542b26324213",
+    "accounting_controls_passed": 18,
+    "controls_scope": "One synthetic valid record and 17 rejection controls, clearly separate from actual platform replay. The unchanged checker invokes these controls itself; no duplicate separate invocation was needed.",
+    "post_checker_inputs": "inputs-after-checker.json",
+    "subject_still_unchanged": true
+  },
+  "preserved": {
+    "historical_test_adapter_lines": 1714,
+    "current_test_adapter_lines": 1724,
+    "current_source_bytes": 92796,
+    "frozen_ceiling": 1800,
+    "checker_code_changed": false,
+    "original_campaigns_changed": false,
+    "prior_replay_logs_changed": false
+  },
+  "review": "binding-review.json records the exact three-file inventory delta and confirms unchanged checker, validator and control hashes. No source evaluation algorithm, ceiling, historical timing/memory result, model/tool constraint, or root status document was altered.",
+  "remaining": "Root owns the aggregate, P03/downstream qualification and the separate kernel executable-node capacity question. This package establishes current local M1F replay/accounting only; no benchmark, broad mutation recampaign, whole-worktree immutability, whole-language completion, hosted CI, external certification, commit or push."
+}

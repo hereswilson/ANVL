@@ -1,0 +1,386 @@
+//! Bounded source-owned replay witness. No OS handles, host grants or live effects.
+use crate::{
+    CheckedCompilationError, CompilationLimits, SourceExecutionError, compile_log_stream_source,
+};
+use anvl_resolve::LogStreamOperation;
+use anvl_runtime::{
+    HostResponse, HostTranscriptEntry, IntegerWidth, Interpreter, InvalidInput, MachineInput,
+    MachineLimits, RuntimeValue, SemanticOp, StructurallyValidatedOutput, TargetPointerWidth,
+    TypedInputError, ValidatedValue,
+};
+use anvl_semantic::{AdmissionBudget, AdmissionError};
+use anvl_ssa::SsaInterpreter;
+use anvl_type::CanonicalType;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LiveBoundaryPhase {
+    Request,
+    Host,
+    Response,
+}
+
+#[derive(Debug)]
+pub struct LiveBoundaryFailure {
+    pub ordinal: u64,
+    pub phase: LiveBoundaryPhase,
+    pub reason: SourceExecutionError,
+}
+
+/// Only fresh source execution mints this envelope. Failure after a callback is
+/// not pre-execution rejection and does not authorize rollback or automatic retry.
+#[derive(Debug)]
+pub struct SourceLiveOutput {
+    output: anvl_runtime::LiveValidatedOutput,
+    dispatched_calls: u64,
+    boundary_failure: Option<LiveBoundaryFailure>,
+}
+impl SourceLiveOutput {
+    pub fn output(&self) -> &anvl_runtime::LiveValidatedOutput {
+        &self.output
+    }
+    pub fn dispatched_calls(&self) -> u64 {
+        self.dispatched_calls
+    }
+    pub fn boundary_failure(&self) -> Option<&LiveBoundaryFailure> {
+        self.boundary_failure.as_ref()
+    }
+}
+
+/// Experimental in-memory-capable source boundary. The callback's trusted owner
+/// supplies the exact grant; this function does not establish OS containment.
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn execute_log_stream_source(
+    _bytes: &[u8],
+    _target: TargetPointerWidth,
+    _arguments: Vec<RuntimeValue>,
+    _grant: &str,
+    _host: &mut impl FnMut(
+        &anvl_runtime::HostRequest,
+        &anvl_semantic::CheckedNominalContext,
+    ) -> Result<HostResponse, InvalidInput>,
+    _compilation_limits: CompilationLimits,
+    _limits: MachineLimits,
+    _admission: &mut AdmissionBudget,
+    _output_budget: &mut AdmissionBudget,
+) -> Result<SourceLiveOutput, SourceExecutionError> {
+    Err(SourceExecutionError::Binding(
+        AdmissionError::ContextMismatch,
+    ))
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum ReplayEngine {
+    Reference,
+    Ssa,
+}
+
+/// Contract-qualified read/write/flush replay; not a live host grant.
+/// All supplied requests/responses and entry arguments are admitted before execution.
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn replay_log_stream_source(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    host: Vec<HostTranscriptEntry>,
+    engine: ReplayEngine,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
+    replay_source(
+        bytes,
+        target,
+        arguments,
+        host,
+        engine,
+        compilation_limits,
+        limits,
+        admission,
+        output_budget,
+        false,
+    )
+}
+
+/// Fresh compilation owns the graph/program pair for this bounded witness.
+/// Only parameterless entry points and flush replay are admitted here. Other
+/// operations await their own contract-qualified replay/live dispatch path.
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn replay_log_stream_flush_source(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    host: Vec<HostTranscriptEntry>,
+    engine: ReplayEngine,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
+    replay_source(
+        bytes,
+        target,
+        vec![],
+        host,
+        engine,
+        compilation_limits,
+        limits,
+        admission,
+        output_budget,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+fn replay_source(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<RuntimeValue>,
+    host: Vec<HostTranscriptEntry>,
+    engine: ReplayEngine,
+    compilation_limits: CompilationLimits,
+    limits: MachineLimits,
+    admission: &mut AdmissionBudget,
+    output_budget: &mut AdmissionBudget,
+    flush_only: bool,
+) -> Result<StructurallyValidatedOutput, SourceExecutionError> {
+    let compiled =
+        compile_log_stream_source(bytes, target, compilation_limits).map_err(|error| {
+            SourceExecutionError::Compilation(CheckedCompilationError::Source(error))
+        })?;
+    // Preserve the original flush-only witness even in unreachable source.
+    // The opt-in successor remains restricted to the three authenticated operations.
+    if compiled.graph.nodes().iter().any(|node| {
+        matches!(node.operation(),
+        SemanticOp::HostCall { capability, operation, .. }
+        if capability.as_ref() != "log-stream-0.1"
+            || operation_identity(operation).is_none()
+            || (flush_only && operation.as_ref() != "flush"))
+    }) {
+        return Err(SourceExecutionError::Input(TypedInputError::Invalid(
+            InvalidInput::HostRequestMismatch,
+        )));
+    }
+    let program = compiled
+        .program
+        .admit(admission)
+        .map_err(|error| SourceExecutionError::Compilation(CheckedCompilationError::Link(error)))?;
+    let context = program
+        .nominal_context()
+        .ok_or(SourceExecutionError::Binding(
+            AdmissionError::ContextMismatch,
+        ))?;
+    let Some(CanonicalType::Function { parameters, .. }) = context.function_type(program.entry())
+    else {
+        return Err(SourceExecutionError::Binding(
+            AdmissionError::ContextMismatch,
+        ));
+    };
+    let input_error = |error| SourceExecutionError::Input(TypedInputError::Admission(error));
+    if arguments.len() != parameters.len() {
+        return Err(input_error(AdmissionError::TypeMismatch));
+    }
+    let mut values = Vec::new();
+    for (value, parameter) in arguments.into_iter().zip(parameters) {
+        context
+            .validate_closed_type(&parameter.ty, u16::from(target.bits()), admission)
+            .map_err(input_error)?;
+        let value = ValidatedValue::from_untyped(
+            value,
+            parameter.ty.clone(),
+            context.clone(),
+            target,
+            admission,
+        )
+        .map_err(input_error)?;
+        admission.charge(1, false).map_err(input_error)?;
+        values.push(value);
+    }
+    for (ordinal, entry) in host.iter().enumerate() {
+        admission.charge(1, false).map_err(input_error)?;
+        let request = entry.request();
+        if request.ordinal() != ordinal as u64 {
+            return Err(SourceExecutionError::Input(TypedInputError::Invalid(
+                InvalidInput::HostOrdinal,
+            )));
+        }
+        let operation = operation_identity(request.operation()).ok_or_else(request_mismatch)?;
+        if request.capability() != "log-stream-0.1"
+            || (flush_only && operation != LogStreamOperation::Flush)
+        {
+            return Err(request_mismatch());
+        }
+        let Some((
+            _,
+            CanonicalType::Function {
+                parameters, result, ..
+            },
+        )) = context.log_stream_function(operation)
+        else {
+            return Err(SourceExecutionError::Binding(
+                AdmissionError::ContextMismatch,
+            ));
+        };
+        let extent = request_extent(operation, request.arguments()).ok_or_else(request_mismatch)?;
+        if request.arguments().len() != parameters.len() {
+            return Err(request_mismatch());
+        }
+        for (argument, parameter) in request.arguments().iter().zip(parameters) {
+            ValidatedValue::validate_untyped(argument, &parameter.ty, &context, target, admission)
+                .map_err(input_error)?;
+        }
+        let HostResponse::Value(value) = entry.response();
+        // Preflight the WHOLE transcript before either engine can emit an event.
+        // Return-only validation misses discarded malformed intermediate values.
+        ValidatedValue::validate_untyped(value, result, &context, target, admission)
+            .map_err(input_error)?;
+        validate_response_extent(operation, value, extent, admission)?;
+    }
+    let input = MachineInput::from_typed(
+        values,
+        [],
+        host,
+        limits,
+        context.clone(),
+        program.entry(),
+        target,
+        admission,
+    )
+    .map_err(SourceExecutionError::Input)?;
+    let observation = match engine {
+        ReplayEngine::Reference => Interpreter::new_with_admitted_input(&compiled.graph, input)
+            .map_err(SourceExecutionError::Binding)?
+            .run()
+            .into_semantic_observation(),
+        ReplayEngine::Ssa => SsaInterpreter::new_with_admitted_input(&program, input)
+            .map_err(SourceExecutionError::Binding)?
+            .run(),
+    };
+    observation
+        .validate_structure(context, program.entry(), target, output_budget)
+        .map_err(SourceExecutionError::Output)
+}
+
+fn operation_identity(name: &str) -> Option<LogStreamOperation> {
+    match name {
+        "read_chunk" => Some(LogStreamOperation::ReadChunk),
+        "write_chunk" => Some(LogStreamOperation::WriteChunk),
+        "flush" => Some(LogStreamOperation::Flush),
+        _ => None,
+    }
+}
+
+fn request_mismatch() -> SourceExecutionError {
+    SourceExecutionError::Input(TypedInputError::Invalid(InvalidInput::HostRequestMismatch))
+}
+
+fn request_extent(operation: LogStreamOperation, arguments: &[RuntimeValue]) -> Option<u128> {
+    match (operation, arguments) {
+        (
+            LogStreamOperation::ReadChunk,
+            [
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value,
+                },
+            ],
+        ) if (1..=4096).contains(value) => Some(*value),
+        (
+            LogStreamOperation::WriteChunk,
+            [
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: 1 | 2,
+                },
+                RuntimeValue::Array(_),
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value,
+                },
+            ],
+        ) if (1..=4096).contains(value) => Some(*value),
+        (
+            LogStreamOperation::Flush,
+            [
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: 1 | 2,
+                },
+            ],
+        ) => Some(0),
+        _ => None,
+    }
+}
+
+// Type/nominal validation has already succeeded; these dependent constraints
+// are not expressible by the published ordinary record/variant types alone.
+#[allow(clippy::result_large_err)]
+fn validate_response_extent(
+    operation: LogStreamOperation,
+    value: &RuntimeValue,
+    extent: u128,
+    admission: &mut AdmissionBudget,
+) -> Result<(), SourceExecutionError> {
+    match (operation, value) {
+        (
+            LogStreamOperation::ReadChunk,
+            RuntimeValue::Variant {
+                variant_ordinal: 0,
+                payload: Some(payload),
+                ..
+            },
+        ) => {
+            let RuntimeValue::Tuple(fields) = payload.as_ref() else {
+                return Err(request_mismatch());
+            };
+            let [
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W32,
+                    value: used,
+                },
+                RuntimeValue::Array(bytes),
+            ] = fields.as_ref()
+            else {
+                return Err(request_mismatch());
+            };
+            if *used == 0 || *used > extent {
+                return Err(request_mismatch());
+            }
+            // used <= request max <=4096 and structural validation proved length4096.
+            for byte in &bytes[*used as usize..] {
+                admission.charge(1, false).map_err(|error| {
+                    SourceExecutionError::Input(TypedInputError::Admission(error))
+                })?;
+                if !matches!(
+                    byte,
+                    RuntimeValue::Unsigned {
+                        width: IntegerWidth::W8,
+                        value: 0
+                    }
+                ) {
+                    return Err(request_mismatch());
+                }
+            }
+        }
+        (
+            LogStreamOperation::WriteChunk,
+            RuntimeValue::Variant {
+                variant_ordinal: 0,
+                payload: Some(payload),
+                ..
+            },
+        ) => {
+            let RuntimeValue::Unsigned {
+                width: IntegerWidth::W32,
+                value: accepted,
+            } = payload.as_ref()
+            else {
+                return Err(request_mismatch());
+            };
+            if *accepted == 0 || *accepted > extent {
+                return Err(request_mismatch());
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}

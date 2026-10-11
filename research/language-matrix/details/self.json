@@ -1,0 +1,365 @@
+{
+  "id": "self",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Self Handbook 2024.1 and historical optimization papers; VM/platform examples not requalified.",
+  "coverage_note": "Explicit fine-grained claims; unlisted cells stay unknown. S sources reference the broad source-owned dossier, D sources add focused primary documentation. Dynamic protocols, library conventions and static guarantees are kept distinct.",
+  "sources": [
+    {"id":"D1","title":"Self blocks and control structures","url":"https://handbook.selflanguage.org/2024.1/blocks.html","inspected":"Boolean block dispatch and precondition whileTrue:/whileFalse: semantics.","limits":"Default-world library protocols; not new control-flow grammar or execution qualification."},
+    {"id":"D2","title":"Self default-world collections","url":"https://handbook.selflanguage.org/2024.1/collections.html","inspected":"Collection do:/with:Do: protocols and explicitly circular doubly-linked list representation.","limits":"No inferred singly-linked-list or vector growth contract; not executed."},
+    {"id":"D3","title":"Self integer iteration","url":"https://handbook.selflanguage.org/2024.1/numbers.html","inspected":"Named integer subrange iteration selectors.","limits":"Overview does not establish exact endpoints or step-error contracts."}
+  ],
+  "claims": [
+    {"ids":["F01.conditionals"],"support":"standard_library","note":"Boolean ifTrue:/ifFalse:/ifTrue:False: messages evaluate the selected argument block; conditionals are default-world protocols.","sources":["D1"]},
+    {"ids":["F02.for_counted"],"support":"partial","note":"Integer to:Do:, to:By:Do:, upTo:Do: and downTo:Do: provide subrange iteration; exact endpoints and step-error cases remain unqualified.","sources":["D3"]},
+    {"ids":["F04.doubly_linked_list"],"support":"standard_library","note":"The default-world list is explicitly circular and doubly linked; middle removal requires search.","sources":["D2"]},
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "Assignable slots pair storage with assignment primitives; assignments return their receiver.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "Read-only slots prevent slot assignment, not necessarily mutation of their contents.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope",
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Blocks resolve enclosing method/block environments lexically.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "partial",
+      "note": "Named message sends invoke methods; functions are not a separate declaration model.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Caret returns nonlocally from the enclosing method activation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "standard_library",
+      "note": "whileTrue:/whileFalse: evaluate the receiving predicate before each body call, allowing zero iterations; loop expressions return nil.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {"ids":["F02.for_each"],"support":"standard_library","note":"Collection do: and with:Do: invoke blocks with value/key pairs or paired collections; extra block arguments may be ignored.","sources":["D2"]},
+    {
+      "ids": [
+        "F03.records",
+        "F10.composition"
+      ],
+      "support": "partial",
+      "note": "Slot objects compose named state; not static product/ADT typing.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "partial",
+      "note": "Vectors are library/VM objects; exact extent/capacity contract unqualified.",
+      "sources": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "standard_library",
+      "note": "Strings/byte vectors are documented; modern Unicode/grapheme policy unqualified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float"
+      ],
+      "support": "partial",
+      "note": "Integer/float primitives and literal range behavior are implementation-scoped.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.higher_order"
+      ],
+      "support": "partial",
+      "note": "Block objects act as callables only within their legal activation extent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "absent",
+      "note": "Reference forbids evaluating a block after its enclosing activation has returned.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "partial",
+      "note": "Keyword selector parts label positional message arguments; not arbitrary named-call reordering.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "absent",
+      "note": "Core is prototype/slot based, not class declaration based.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors"
+      ],
+      "support": "language",
+      "note": "Object literals and cloning initialize prototype-based values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.properties",
+        "F11.operator_overloading",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Uniform message lookup accesses data/method slots and binary selectors.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "Behavioral message protocols are dynamic, not static conformance declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F14.multiple_inheritance",
+        "F14.overriding",
+        "F14.delegation"
+      ],
+      "support": "language",
+      "note": "Parent-slot lookup and directed resends resolve prototype delegation; ambiguity can fail.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "tooling",
+      "note": "Historical polymorphic inline caches specialize receiver behavior; not static parametric generics.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing"
+      ],
+      "support": "partial",
+      "note": "Dynamic slot shapes are not compile-time structural type proofs.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "partial",
+      "note": "Object-world/module organization is library tooling, not a static opaque module calculus.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes"
+      ],
+      "support": "partial",
+      "note": "Non-LIFO block and foreign-proxy liveness checks are narrower than general lifetime types.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "VM manages object memory; collector timing/cycle scope unqualified.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.raw_pointers"
+      ],
+      "support": "tooling",
+      "note": "C/C++ glue and typed foreign proxies cross checked/unchecked lifetime boundaries.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.panic_abort"
+      ],
+      "support": "partial",
+      "note": "Lookup/primitive/process failures differ; some process errors are not recoverable.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines",
+        "F26.threads"
+      ],
+      "support": "partial",
+      "note": "Processes/scheduler exist; cooperative/preemptive and cancellation guarantees need narrower review.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F27.durable_workflow"
+      ],
+      "support": "partial",
+      "note": "Snapshots preserve a world, not transactional distributed workflow recovery.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.dynamic_members",
+        "F29.annotations"
+      ],
+      "support": "language",
+      "note": "Mirrors/slot annotations expose reflective object structure.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F29.stack_inspection",
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "Historical deoptimization reconstructs source state for inspection; current performance unmeasured.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes"
+      ],
+      "support": "partial",
+      "note": "IO/Unix library mechanisms exist; broad API/security coverage unqualified.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "Live object environment supports interactive inspection/evaluation.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F33.jit",
+        "F33.embedding"
+      ],
+      "support": "partial",
+      "note": "VM optimization and foreign glue exist; current embedding/target closure unqualified.",
+      "sources": [
+        "S2",
+        "S3",
+        "S4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+
+thread 'raw_bytes_short_reads_and_eof_are_distinct' (37804) panicked at crates\anvl-host\tests\log_stream.rs:59:9:
+expected data, not EOF/failure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

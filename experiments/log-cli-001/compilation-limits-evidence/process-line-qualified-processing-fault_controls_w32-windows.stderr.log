@@ -1,0 +1,35 @@
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+
+thread 'processing::fault_controls_w32' (92824) panicked at crates\anvl-elaborate\tests\support\processing.rs:141:5:
+assertion `left == right` failed: processing stage/status/progress
+  left: [Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 4 }, Unsigned { width: Pointer32, value: 0 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: Pointer32, value: 0 }]
+ right: [Unsigned { width: W8, value: 1 }, Unsigned { width: W8, value: 4 }, Unsigned { width: Pointer32, value: 0 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: Pointer32, value: 0 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+
+thread 'processing::fault_controls_w32' (92824) panicked at crates\anvl-elaborate\tests\support\processing.rs:141:5:
+assertion `left == right` failed: processing stage/status/progress
+  left: [Unsigned { width: W8, value: 0 }, Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: Pointer32, value: 3 }, Unsigned { width: Pointer32, value: 82 }]
+ right: [Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 4 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: Pointer32, value: 2 }, Unsigned { width: Pointer32, value: 0 }]
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+
+thread 'processing::fault_controls_w32' (92824) panicked at crates\anvl-elaborate\tests\support\processing.rs:141:5:
+assertion `left == right` failed: processing stage/status/progress
+  left: [Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 4 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: Pointer32, value: 2 }, Unsigned { width: Pointer32, value: 81 }]
+ right: [Unsigned { width: W8, value: 2 }, Unsigned { width: W8, value: 4 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: Pointer32, value: 2 }, Unsigned { width: Pointer32, value: 0 }]
+source reference W32
+checked SSA W32
+

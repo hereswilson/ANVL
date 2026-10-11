@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "checkpoint": 10,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "exact_ids_each": [
+      "F15.generic_constraints",
+      "F15.generic_functions",
+      "F15.generic_types",
+      "F15.global_inference",
+      "F15.specialization",
+      "F15.type_inference",
+      "F15.value_parameters",
+      "F15.variance",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.intersection_types",
+      "F16.nominal_typing",
+      "F16.nullability",
+      "F16.row_polymorphism",
+      "F16.structural_typing",
+      "F16.union_types",
+      "F17.associated_types",
+      "F17.dependent_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.rank_polymorphism",
+      "F17.refinement_types",
+      "F17.session_types",
+      "F17.termination_checking",
+      "F17.type_level_functions",
+      "F18.cyclic_modules",
+      "F18.functors",
+      "F18.modules",
+      "F18.namespaces",
+      "F18.separate_compilation",
+      "F18.signature_files",
+      "F18.visibility"
+    ],
+    "pair_count": 68,
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "unreviewed_scoped_pairs": 0
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 18:48:58 UTC",
+    "owner_freeze_clock_utc": "2026-10-03 19:05:50 UTC",
+    "author_research_edit_and_owner_check_seconds": 1012,
+    "receipt_serialization_and_final_readback": "After owner-freeze clock; final handoff clock reported separately. Includes bounded alternative searches, primary PDF/HTML inspection, drafting, patch retries and documentary validation. No language execution.",
+    "token_cost": "unavailable"
+  },
+  "counts": {
+    "c": {
+      "inherited": 0,
+      "new_classified": 22,
+      "new_investigated_unknown": 12,
+      "final_classified": 22,
+      "final_unknown": 12,
+      "partial": 9
+    },
+    "cpp": {
+      "inherited": 3,
+      "inherited_classifications_revalidated": 3,
+      "new_classified": 22,
+      "new_investigated_unknown": 9,
+      "final_classified": 25,
+      "final_unknown": 9,
+      "partial": 6
+    },
+    "combined": {
+      "inherited": 3,
+      "new_classified": 44,
+      "new_investigated_unknown": 21,
+      "prior_unknown_resolved": 0,
+      "final_classified": 47,
+      "final_unknown": 21,
+      "partial": 15
+    },
+    "inherited_ids": {
+      "c": [],
+      "cpp": [
+        "F15.generic_constraints",
+        "F18.modules",
+        "F18.visibility"
+      ]
+    },
+    "resolved_unknown_ids": [],
+    "classification_limit": "Classified includes restricted/provider answers; unknowns are not absences or completed guarantees. All three inherited children reconsidered independently; old grouped module claim split."
+  },
+  "version_scope": [
+    "C23 through N3096 working draft 2023-04-01, not the purchased ISO/IEC 9899:2024 final publication. Reused S6 inspected 5.1.1, 6.2.2/.3/.7, 6.5.1.1, 6.7.2/.3/.5, 6.7.8/.9: translation units, linkage/name spaces, compatibility, generic selection, type constructors and inference.",
+    "C++23 through fixed N4950 2023-05-10 plus primary rolling WG21 section views. Fixed cross-checks: 13.2 structural non-type parameters, 13.4.3 constant arguments, 13.4.4 class/alias template-template arguments, class/function template families and 22.5.3.6 optional preconditions. C++26 variable/concept template parameters, reflection, hardened optional checks and erroneous-value wording are excluded.",
+    "Clang 20.1.0 attributes/module maps and GCC 15.2 module implementation gaps are provider-scoped. STC, P99, Metalang99, Interface99, libffi and Boost.SafeNumerics pages are rolling/unpinned; no installed compatibility or performance qualification.",
+    "Deputy is a 2006 C extension report; Session C is 2012. 2LS README lists C89/C99/most C11 and release 0.10 (January 2023). CBMC overview lists version-6 behavior and 6.8.0 downloads, but does not qualify arbitrary C++23. Historical/provider mechanisms are not promoted into C23/C++23 core."
+  ],
+  "source_audit": {
+    "c_new_source_ids": [
+      "D93",
+      "D94",
+      "D95",
+      "D96",
+      "D97",
+      "D98",
+      "D99",
+      "D100",
+      "D101",
+      "D102"
+    ],
+    "cpp_new_source_ids": [
+      "D111",
+      "D112",
+      "D113",
+      "D114",
+      "D115",
+      "D116",
+      "D117",
+      "D118",
+      "D119",
+      "D120",
+      "D121",
+      "D122",
+      "D123",
+      "D124",
+      "D125",
+      "D126",
+      "D127",
+      "D128",
+      "D129",
+      "D130",
+      "D131",
+      "D132",
+      "D133",
+      "D134",
+      "D135",
+      "D136",
+      "D137",
+      "D138",
+      "D139",
+      "D140",
+      "D141",
+      "D142"
+    ],
+    "new_source_objects": 42,
+    "reused_source_objects": 8,
+    "total_cited_source_references": 50,
+    "distinct_cited_primary_urls": 48,
+    "new_distinct_primary_urls": 40,
+    "reused_distinct_primary_urls": 8,
+    "reused_inspection": [
+      {
+        "language": "c",
+        "ids": [
+          "S6"
+        ],
+        "scope": "Fixed C23 clauses listed above; bounded type/translation mechanisms, not ecosystem absence."
+      },
+      {
+        "language": "c",
+        "ids": [
+          "D82",
+          "D77"
+        ],
+        "scope": "Interface99 superinterfaces/VCALL_SUPER and concrete dictionaries; libffi prep-call type metadata, error statuses and caller-owned buffers."
+      },
+      {
+        "language": "cpp",
+        "ids": [
+          "D93",
+          "S6"
+        ],
+        "scope": "Requires type/expression/compound requirements, constraints and atomic identity; operation validity is not behavioral proof."
+      },
+      {
+        "language": "cpp",
+        "ids": [
+          "D6",
+          "D97",
+          "D100"
+        ],
+        "scope": "Fixed N4950 cross-checks; dynamic_cast failure/access/lifetime; class declarations and named representation."
+      }
+    ],
+    "new_inspection_location": "Exact sections and version limits are appended per source object in the two owners. Source arrays retain every previous object in its previous order.",
+    "ancillary_and_failed_routes": [
+      "Berkeley Deputy landing page found; its PDF route failed; alternate author-hosted 14-page report was inspected. PDF skill read before standards/research PDF inspection.",
+      "Boost.SafeNumerics fixed 1.89.0 range and error-policy URLs failed; latest primary pages succeeded, so only rolling documentation is qualified.",
+      "Boost.Hana Struct fixed 1.89.0 and latest routes both failed. Reassessed after those distinct version routes; no row-polymorphism support inferred from failure.",
+      "Primary C++ session/GADT searches returned unrelated-language or unqualified materials; no search hit promoted to a C++ contract. Standard specialization/variant and Clang state-checker routes provide bounded counterexamples, not proof of absence.",
+      "ACSL 1.24 termination clauses were inspected as an ancillary external-specification route, including conditional termination obligations; not counted among cited owner URLs or substituted for C proof terms.",
+      "General class/type clause routes did not expose a single blanket nominality sentence; the claim uses named declaration/lookup and template identity rules, not search silence."
+    ]
+  },
+  "challenged_groups": [
+    {
+      "ids": [
+        "F15.*",
+        "F17.higher_kinded",
+        "F17.rank_polymorphism",
+        "F17.type_level_functions"
+      ],
+      "finding": "STC/P99/Metalang99 preprocessing choices differ from C++ parameterized definitions. Generic lambda values preserve templated calls; template-template matching supplies a restricted constructor abstraction. No principal inference, speed, code-sharing or termination promise follows automatically.",
+      "consumer": "B4/B7/B9 and compiler representation/interface owners",
+      "alternatives": "Explicit concrete APIs and dictionaries versus macro instantiation, templates and checked constraints.",
+      "falsifier": "A proposed generic lowering must preserve observable type/overload selection while exposing instantiation count, code size and compile cost; ambiguity, unavailable type member or mismatched template arity must fail at the documented boundary. Future trial, not executed."
+    },
+    {
+      "ids": [
+        "F16.*",
+        "F17.associated_types",
+        "F17.gadts"
+      ],
+      "finding": "Shape requirements are not nominal identity; local checked casts are not sound gradual regions. optional dereference has an engagement precondition; variant can become valueless. Same-tag C compatibility is narrower than arbitrary record-shape compatibility.",
+      "consumer": "B2/B4/B6/B9 and LOG public API/type explanation owners",
+      "alternatives": "Explicit sums/optional values and checked casts versus raw unions, erased payloads and structural constraints.",
+      "falsifier": "Try equal-shaped distinct declarations, a failed downcast, an empty optional dereference, a throwing alternative construction and a missing associated type. Reject explanations that erase the applicable tag, lifetime or precondition. Future consumer gate, no runtime result."
+    },
+    {
+      "ids": [
+        "F17.dependent_types",
+        "F17.linear_types",
+        "F17.proof_terms",
+        "F17.refinement_types",
+        "F17.session_types",
+        "F17.termination_checking"
+      ],
+      "finding": "Deputy instrumentation, Session C endpoints, 2LS ranking analysis and SafeNumerics policies have different checking/trust boundaries. Ignore policies, trusted code and external solvers are counterevidence to unconditional type/proof guarantees.",
+      "consumer": "B3/B5/B6/B8 and existing ownership/protocol/proof owners",
+      "alternatives": "Runtime validation, affine ownership, external contracts and checked numeric wrappers versus intrinsic dependent/linear/proof/session types.",
+      "falsifier": "Require separate rejection or qualification of omitted use, duplicate alias use, skipped protocol step, mutable bound invalidation, trusted escape, ignored arithmetic error and inconclusive termination. Proof success must identify the checker and assumptions. No feature adoption or executed qualification."
+    },
+    {
+      "ids": [
+        "F18.*"
+      ],
+      "finding": "C headers/linkage and Clang semantic imports are distinct from C++ named modules. Namespace, versioning, binary artifact format, visibility and initialization are separate contracts; C++ interface cycles are explicitly disallowed.",
+      "consumer": "B4/B6/B7/B9, compiler delivery owners and LOG module/API evolution gates",
+      "alternatives": "Headers/opaque declarations, explicit dependency injection, class policy templates and named module interfaces.",
+      "falsifier": "A future module trial must distinguish permitted mutual function calls from forbidden interface cycles, reject inaccessible names, report missing provider visibility enforcement, and rebuild stale interfaces without treating CMI compatibility as ABI stability. No build performed."
+    }
+  ],
+  "remaining_gaps": {
+    "c": [
+      "F15.global_inference",
+      "F15.variance",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.row_polymorphism",
+      "F17.associated_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.rank_polymorphism",
+      "F18.functors"
+    ],
+    "cpp": [
+      "F16.gradual_typing",
+      "F16.row_polymorphism",
+      "F17.dependent_types",
+      "F17.gadts",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.session_types",
+      "F17.termination_checking",
+      "F18.functors"
+    ],
+    "per_id_attempt_consequence_and_next_check": "Each unknown note records inspected alternatives, practical consequence and a specific next source/check. No unknown is counted as absence. Provider discovery/current-version qualification and strong proof/row/linear/module-functor contracts remain open.",
+    "bounded_search": "Stopped/reassessed after standard and materially different provider routes; breadth retained at all 68 pairs rather than filling unchecked support."
+  },
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-010.json",
+    "baseline_sha256": "a708163d1e9231c21d7a5b6aa5523386074a73a2249a4af20b41afee44f56fbc",
+    "canonicalization": "SHA256 of UTF-8 JSON with ordinal-sorted keys, compact separators, ensure_ascii false, no final newline; expand claims by exact ID excluding ids; sources retain original array order.",
+    "c": {
+      "outside_cells": 167,
+      "outside_sha256": "25a8959fcf00928cd6439a24ab305841f87ab7f79cdf919af2f34b8065da4942",
+      "old_sources": 92,
+      "old_sources_sha256": "8468227eaa1807d414b504c7bb4828a535da07267da1256073e4851b315224ab"
+    },
+    "cpp": {
+      "outside_cells": 169,
+      "outside_sha256": "5cf2e6f64c579ff60f8de81ed5cc6b60acc3b832bee354d1544c6f2267affc5e",
+      "old_sources": 110,
+      "old_sources_sha256": "056af5098fc91f2d8fc058a19058b6beb5d6908e45535beefba431e87d515d28"
+    },
+    "replay": "Both outside digests and both ordered old-source-array digests match immutable baseline; 336 outside cells and 202 source objects preserved.",
+    "top_level_metadata": "Existing version_scope/coverage_note and all unrelated owner fields preserved; this receipt and scoped notes state the newly inspected version limits."
+  },
+  "input_hashes": {
+    "subfeatures": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "readme": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "campaign_method": "95a664cad668e6bb91fe359018adbb9760c2cfc61d0b32f66aff0248b8ca6e0a"
+  },
+  "owner_sha256": {
+    "c": "131ba89f04caa9e4f67d4c5be757cbe0f216e56c9f24ed75ba5010f6d7a3623b",
+    "cpp": "8bdbbffdcd9c6d05c8d0baefa2ef94e80358bf608d8a37b59c9db50d2a4afd72"
+  },
+  "peer_requested_repair": {
+    "started_at_utc": "2026-10-03 19:09:57 UTC",
+    "owner_repair_checked_at_utc": "2026-10-03 19:10:03 UTC",
+    "source_inspection_edit_and_owner_hash_seconds": 6,
+    "scope": "Only appended C D93 limits: replace Rolling master with Rolling unpinned upstream README. Peer source finding independently confirmed; no release qualification added.",
+    "unchanged": "All 68 scoped claims, every other source field/object, all outside claims, labels, counts and source IDs. C++ owner hash unchanged.",
+    "previous_c_owner_sha256": "81a3ac4fed6ed6912588cc473a8b5cd119d9a22fe5664c193560f343be65f60d",
+    "receipt_and_final_validation": "After owner repair clock; final live handoff clock reported externally. Author cannot accept this repair."
+  },
+  "validation": {
+    "json": "Both owners parse; exact 34-ID sets, no scoped duplicates and all cited source IDs resolve.",
+    "diff_check": "git diff --check passed for both owned detail files.",
+    "execution": "None. No compilers, probes, benchmarks, installs, generators, ledger/shared-document writes, semantic-authority changes, commits or pushes.",
+    "write_limits": "Minimal source/claim blocks only. Large C++ source patch failed unchanged even via existing scoped patch executable escalation; smaller ordinary apply_patch blocks succeeded. No ACL change.",
+    "review": "Author proposal only; independent all-pair review and consequential source sample required. Receipt hash and final live handoff time are supplied externally to avoid a self-referential hash."
+  }
+}

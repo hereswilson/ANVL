@@ -1,0 +1,593 @@
+{
+  "schema": 1,
+  "checkpoint": "017",
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "exact_question_ids": [
+      "F15.generic_types",
+      "F15.generic_functions",
+      "F15.type_inference",
+      "F15.global_inference",
+      "F15.generic_constraints",
+      "F15.value_parameters",
+      "F15.variance",
+      "F15.specialization",
+      "F16.nominal_typing",
+      "F16.structural_typing",
+      "F16.union_types",
+      "F16.intersection_types",
+      "F16.nullability",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.row_polymorphism",
+      "F17.associated_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.rank_polymorphism",
+      "F17.dependent_types",
+      "F17.refinement_types",
+      "F17.type_level_functions",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.termination_checking",
+      "F17.session_types",
+      "F18.modules",
+      "F18.visibility",
+      "F18.namespaces",
+      "F18.separate_compilation",
+      "F18.functors",
+      "F18.cyclic_modules",
+      "F18.signature_files"
+    ],
+    "questions_per_language": 34,
+    "reviewed_pairs": 68,
+    "baseline": "experiments/process-018/comparative-research-baseline-017.json",
+    "question_file_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "prior_scope_overlap": 0,
+    "baseline_sha256": "373564e65a4014bbfd479b691dd007d829cac7c5191e4b1ddd50cc14867b95f3",
+    "prior_scope": "016 F10-F14; zero overlap confirmed before editing and replayed at admission."
+  },
+  "counts": {
+    "reviewed_pairs": 68,
+    "new_classifications": 44,
+    "new_explicit_classifications": 44,
+    "new_explicit_unknowns": 14,
+    "inherited_classification_reviews": 10,
+    "prior_unknown_resolutions": 0,
+    "inherited_label_changes": 0,
+    "new_explicit_records": 58,
+    "partial_final_cells": 33
+  },
+  "languages": {
+    "racket": {
+      "owner": "research/language-matrix/details/racket.json",
+      "owner_sha256": "a0d212f550f3b06784238086f98c251b83e3674d3bff6dae58fd7281e43f936a",
+      "reviewed_question_count": 34,
+      "inherited_classification_ids": [
+        "F15.generic_types",
+        "F15.type_inference",
+        "F16.union_types",
+        "F16.flow_narrowing",
+        "F16.gradual_typing",
+        "F18.modules",
+        "F18.visibility",
+        "F18.namespaces"
+      ],
+      "new_classification_ids": [
+        "F15.generic_functions",
+        "F15.global_inference",
+        "F15.generic_constraints",
+        "F15.variance",
+        "F15.specialization",
+        "F16.nominal_typing",
+        "F16.structural_typing",
+        "F16.intersection_types",
+        "F16.nullability",
+        "F16.row_polymorphism",
+        "F17.associated_types",
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.dependent_types",
+        "F17.refinement_types",
+        "F17.type_level_functions",
+        "F17.proof_terms",
+        "F17.termination_checking",
+        "F18.separate_compilation",
+        "F18.functors",
+        "F18.cyclic_modules",
+        "F18.signature_files"
+      ],
+      "investigated_unknown_ids": [
+        "F15.value_parameters",
+        "F17.rank_polymorphism",
+        "F17.linear_types",
+        "F17.session_types"
+      ],
+      "prior_unknown_resolutions": [],
+      "inherited_label_changes": [],
+      "inherited_notes": "All inherited notes freshly narrowed against exact questions; all inherited labels preserved.",
+      "counts": {
+        "inherited": 8,
+        "new_classifications": 22,
+        "new_unknowns": 4
+      },
+      "used_source_ids": [
+        "D10",
+        "D62",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "S12",
+        "S18"
+      ],
+      "new_source_ids": [
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94"
+      ],
+      "reused_source_ids": [
+        "D10",
+        "D62",
+        "S12",
+        "S18"
+      ],
+      "preservation": {
+        "outside_count": 187,
+        "outside_cells_sha256": "70f91b7f2293aa73df507c86d72265a8dccfad8773c6d152b816df6c28f1f6ba",
+        "original_source_count": 74,
+        "original_source_prefix_order_sha256": "1e40307b931410756c28bd270063f3600a03fd78199aad0e2ccd9b6bb70dd219",
+        "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231",
+        "checks": "Canonical digests independently recomputed against immutable baseline017; original source object prefix and ID order exact; all other metadata unchanged."
+      }
+    },
+    "clojure": {
+      "owner": "research/language-matrix/details/clojure.json",
+      "owner_sha256": "7a8ad70b7f3682a9f0b5874588b0f7689051155371510bf0f7063804fb2f07c0",
+      "reviewed_question_count": 34,
+      "inherited_classification_ids": [
+        "F18.namespaces",
+        "F18.visibility"
+      ],
+      "new_classification_ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference",
+        "F15.generic_constraints",
+        "F15.value_parameters",
+        "F15.variance",
+        "F15.specialization",
+        "F16.nominal_typing",
+        "F16.structural_typing",
+        "F16.union_types",
+        "F16.intersection_types",
+        "F16.nullability",
+        "F16.flow_narrowing",
+        "F16.gradual_typing",
+        "F17.refinement_types",
+        "F17.type_level_functions",
+        "F17.proof_terms",
+        "F17.session_types",
+        "F18.modules",
+        "F18.separate_compilation",
+        "F18.cyclic_modules",
+        "F18.signature_files"
+      ],
+      "investigated_unknown_ids": [
+        "F15.global_inference",
+        "F16.row_polymorphism",
+        "F17.associated_types",
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.rank_polymorphism",
+        "F17.dependent_types",
+        "F17.linear_types",
+        "F17.termination_checking",
+        "F18.functors"
+      ],
+      "prior_unknown_resolutions": [],
+      "inherited_label_changes": [],
+      "inherited_notes": "All inherited notes freshly narrowed against exact questions; all inherited labels preserved.",
+      "counts": {
+        "inherited": 2,
+        "new_classifications": 22,
+        "new_unknowns": 10
+      },
+      "used_source_ids": [
+        "D3",
+        "D5",
+        "D10",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75",
+        "S8",
+        "S9"
+      ],
+      "new_source_ids": [
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "D73",
+        "D74",
+        "D75"
+      ],
+      "reused_source_ids": [
+        "D3",
+        "D5",
+        "D10",
+        "S8",
+        "S9"
+      ],
+      "preservation": {
+        "outside_count": 167,
+        "outside_cells_sha256": "4f0ba7c3c01579e51f4364347de052bcad76f98e3bffd11532bf0fa090e8eecf",
+        "original_source_count": 64,
+        "original_source_prefix_order_sha256": "a9cd10eb728553f0895fa35a49cfbdd48dbcd934170696a8fffbeb5ebb91ad47",
+        "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e",
+        "checks": "Canonical digests independently recomputed against immutable baseline017; original source object prefix and ID order exact; all other metadata unchanged."
+      }
+    }
+  },
+  "source_accounting": {
+    "cited_language_source_bindings": 40,
+    "new_source_objects": 31,
+    "reused_existing_source_bindings": 9,
+    "distinct_cited_urls": 40,
+    "direct_selected_primary_url_reads": 38,
+    "indexed_only_investigative_urls": 2,
+    "scope": "Selected sections/functions, not complete manuals. No installs, examples executed, benchmarks, toolchain qualification or AI-generated capability inference.",
+    "groups": [
+      {
+        "language": "racket",
+        "ids": [
+          "D75",
+          "D76",
+          "D77",
+          "D78",
+          "D79",
+          "D80",
+          "D81",
+          "D82",
+          "D62",
+          "S12",
+          "S18"
+        ],
+        "inspected": "Type constructors and polymorphism; local inference and Boxof/higher-order caveats; Plait generalization/value restriction; type-driven optimization; experimental refinements/dependent safe-ref/new subtype; Class/Row and row-inst; occurrence guards; Deep/Shallow/Optional and opaque imports.",
+        "version": "Racket/Typed Racket rolling 9.3-labelled manuals; Plait and experimental class/refinement forms are distinct dialect/scope contracts."
+      },
+      {
+        "language": "racket",
+        "ids": [
+          "D83",
+          "D84",
+          "D85",
+          "D10"
+        ],
+        "inspected": "Cur Curnel trust boundary, Pi/type-constructor argument, inductive equality result and elimination, axioms; Rosette Essentials 2.4.3 assert-versus-assume fuel construction.",
+        "version": "Cur hosted manual includes 0.20 historical markers and 9.1 host label, neither a pinned package version. Rosette selected bounded model, not unrestricted proof."
+      },
+      {
+        "language": "racket",
+        "ids": [
+          "D86",
+          "D87",
+          "D88",
+          "D89",
+          "D90",
+          "D91",
+          "D92"
+        ],
+        "inspected": "module/#lang declaration and instantiation; import/export renaming; independent toy-factory signature; unit import/export/init-depend; compound linking/invocation; affirmative unit/module cycle distinction.",
+        "version": "Base racket/racket/base versus racket/unit; source/interface checks separate from initialization effects and behavioral laws."
+      },
+      {
+        "language": "racket",
+        "ids": [
+          "D93",
+          "D94"
+        ],
+        "inspected": "Indexed Turnstile package inventory/reference; attempted concrete linear/channel source bodies failed.",
+        "version": "Investigation only, not support inferred from catalog paths or general macro power."
+      },
+      {
+        "language": "clojure",
+        "ids": [
+          "D65",
+          "D66",
+          "D67",
+          "D68",
+          "D75"
+        ],
+        "inspected": "Optional/local/structural checker overview; current README compatibility; current annotated datatype/protocol bounds, variance, :forall, cf/check-ns controls and runtime casts; historical All/I/U/HMap/TFn/Val/count/type-operation contracts; author nullable-Var/local and collection-guard construction.",
+        "version": "Owner remains Clojure/JVM 1.12.4. Rolling README advertises 1.3.0 with Clojure 1.12.5/JDK21+; latest API unpinned. 0.3.25 in-development API and 2013 author construction remain explicitly historical. No CLJS parity inferred."
+      },
+      {
+        "language": "clojure",
+        "ids": [
+          "D3",
+          "D5",
+          "D10",
+          "D69",
+          "D70",
+          "S8",
+          "S9"
+        ],
+        "inspected": "Private Var accessibility; fixed 1.12.4 defn-/require/check-cyclic-dependency; unique datatype class/nonprimitive hint limits; namespace mappings and libraries; primitive long/double invocation; namespace AOT loaders and load effects.",
+        "version": "Fixed core implementation versus rolling official JVM reference; no signature-only binary compatibility or security isolation inferred."
+      },
+      {
+        "language": "clojure",
+        "ids": [
+          "D71",
+          "D72",
+          "D73",
+          "D74"
+        ],
+        "inspected": "LaTTe implication-reflexivity term and definition/axiom/proof/qed API; Discourje FM2024 sections 1-3 and figures 1-3, monitored transitions and counted-thread/mock-state liveness restrictions.",
+        "version": "LaTTe 1.0b10-SNAPSHOT reference/experimental proof DSL; author-hosted FM2024 source, not a current all-platform validation. PDF text read through printed p6; requested p3/p4/p6 screenshots failed, so no visual verification claim."
+      }
+    ]
+  },
+  "investigated_gaps": [
+    {
+      "ids": {
+        "racket": [
+          "F15.value_parameters",
+          "F17.rank_polymorphism"
+        ]
+      },
+      "routes": [
+        "Typed Racket type/inst/refinement chapters",
+        "Cur Pi/data construction"
+      ],
+      "gap": "No witnessed compile-time constant binder or nested polymorphic term-function retention with full checking restrictions.",
+      "consequence": "Do not equate singleton/dependent indices with const generics or higher-order calls with higher rank.",
+      "next_check": "Before B3/B4/B9 commitment, inspect a pinned checked example plus invalid stage/kind/rank rejection and expansion-effect controls."
+    },
+    {
+      "ids": {
+        "racket": [
+          "F17.linear_types",
+          "F17.session_types"
+        ]
+      },
+      "routes": [
+        "Typed Racket ordinary types/boundary contracts",
+        "Turnstile indexed reference/catalog, then raw upstream linear/lin.rkt and linear/lin+chan.rkt attempts"
+      ],
+      "gap": "Catalog and extensibility are not an exact-use/state-machine witness; raw source retrieval failed.",
+      "consequence": "No endpoint linearity or automatic cleanup/protocol sequencing is admitted.",
+      "next_check": "Obtain a pinned provider chapter/body proving both discard and duplication rejection or invalid-order rejection, including cancellation and alias escape."
+    },
+    {
+      "ids": {
+        "clojure": [
+          "F15.global_inference",
+          "F16.row_polymorphism",
+          "F17.associated_types",
+          "F17.gadts",
+          "F17.higher_kinded",
+          "F17.rank_polymorphism"
+        ]
+      },
+      "routes": [
+        "Current Typed Clojure annotation/check-ns APIs and official provider site",
+        "Historical 0.3.25 type grammar, core.typed wiki Types/UserGuide and upstream raw routes"
+      ],
+      "gap": "Root inference, open maps, parameters and type functions do not establish the stronger requested mechanism; historical wiki/raw routes failed. Secondary mirrors were not used as evidence.",
+      "consequence": "Do not turn untyped fallback, open-map acceptance or type-function definition into principal inference, row preservation, associated projection, GADT elimination or higher-kinded/rank qualification.",
+      "next_check": "Revisit only for the B4/B8 consumer needing that feature, with a pinned concrete positive and impossible-use negative example; no broad adoption queue."
+    },
+    {
+      "ids": {
+        "clojure": [
+          "F17.dependent_types",
+          "F17.linear_types",
+          "F17.termination_checking"
+        ]
+      },
+      "routes": [
+        "Typed Clojure constant/refinement/checker-escape APIs",
+        "LaTTe typed mathematical-term/proof API"
+      ],
+      "gap": "No checked bridge from arbitrary ordinary Clojure values/effects, exact consumption or whole-program termination was established.",
+      "consequence": "Proof-term checking and limited count predicates do not certify host programs or ownership.",
+      "next_check": "Require a documented translation/trust theorem, value dependency or consumption witness and explicit axioms/escapes before B3/B4/B6 reliance."
+    },
+    {
+      "ids": {
+        "clojure": [
+          "F18.functors"
+        ]
+      },
+      "routes": [
+        "Official namespace/library loading",
+        "Typed Clojure external annotations/interfaces"
+      ],
+      "gap": "No parameterized module construction witness obtained; ordinary function dictionaries are not automatically modules.",
+      "consequence": "Keep DI/function composition distinct from module-parameter checking.",
+      "next_check": "B4/B9 inspect a named construction with independent interface matching, initialization and failure semantics."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "owners": "B4/B8 existing type/interface comparison",
+      "alternatives": [
+        "Typed Racket annotated local inference",
+        "Plait generalized inference",
+        "Typed Clojure optional checking"
+      ],
+      "oracle": "Expected accepted/rejected source cases plus reported inferred type; bind provider version and options.",
+      "faults": [
+        "Higher-order argument needs explicit inst",
+        "Mutable Boxof singleton widening",
+        "Unchecked inference or ignored dependency",
+        "Open-map update loses a field"
+      ],
+      "metrics": [
+        "Annotation count",
+        "False acceptance/rejection count",
+        "Diagnostic localization",
+        "Checking time and peak memory"
+      ],
+      "falsifier": "If the promised unchanged static contract accepts the wrong element/field after an annotation removal, the comparison fails."
+    },
+    {
+      "owners": "B3/B6/B10 boundary and proof consumers",
+      "alternatives": [
+        "Deep boundary contracts",
+        "Shallow shape checks",
+        "Optional/unchecked regions",
+        "Cur/LaTTe explicit proof terms"
+      ],
+      "oracle": "Boundary trace and blame outcome; proof assumptions/kernel configuration recorded separately.",
+      "faults": [
+        "Ill-typed higher-order value",
+        "Mutable alias after guard",
+        "Admitted axiom",
+        "Checking loads effectful namespace"
+      ],
+      "metrics": [
+        "Boundary calls/wrappers",
+        "Time/allocation overhead",
+        "Escaped invalid values",
+        "Executed effects"
+      ],
+      "falsifier": "A check-only workflow that executes unapproved load effects, or a claimed fully guarded boundary that lets the invalid value escape, falsifies that claim."
+    },
+    {
+      "owners": "B4/B6 existing termination/progress comparison",
+      "alternatives": [
+        "Rosette assert-on-fuel coverage check",
+        "Assume-on-fuel bounded bug search",
+        "No inferred whole-program Clojure totality"
+      ],
+      "oracle": "Known longer-than-bound input; distinguish sat/unsat/timeout and the modeled domain.",
+      "faults": [
+        "Insufficient fuel",
+        "Larger input domain",
+        "Symbolic path explosion",
+        "Unsound assumption"
+      ],
+      "metrics": [
+        "Checked domain size",
+        "Solver/expansion time",
+        "Memory",
+        "Counterexample quality"
+      ],
+      "falsifier": "Treating assume-on-fuel unsat as evidence about a longer execution is explicitly invalid."
+    },
+    {
+      "owners": "B5/B6 existing protocol comparison",
+      "alternatives": [
+        "Discourje monitored behavioral types",
+        "Ordinary payload-typed channels"
+      ],
+      "oracle": "Specified transition trace for linked endpoints and known participant count.",
+      "faults": [
+        "Correct payload in wrong state",
+        "Unlinked channel",
+        "Wrong participant count",
+        "Cancellation or blocked participant"
+      ],
+      "metrics": [
+        "Detected invalid transitions",
+        "Unmonitored actions",
+        "Monitor overhead",
+        "Deadlock-detection boundary"
+      ],
+      "falsifier": "Accepting a monitored wrong-state transition defeats the qualified session guarantee; absence of all-run static proof remains explicit."
+    },
+    {
+      "owners": "B4/B9 and existing LOG packaging consumer",
+      "alternatives": [
+        "Signature-linked first-class units",
+        "Base modules",
+        "Clojure namespaces/AOT plus per-Var annotations"
+      ],
+      "oracle": "Binding/interface match and initialization event log, not merely successful load.",
+      "faults": [
+        "Missing export",
+        "init-depend cycle",
+        "Nontrivial require cycle",
+        "Changing provider class/side effects"
+      ],
+      "metrics": [
+        "Independent rebuild scope",
+        "Initialization count/order",
+        "Failure localization",
+        "Load-time effects"
+      ],
+      "falsifier": "A claim of independent signature-only checking fails if client compilation requires executing an implementation; private metadata is not an authority barrier."
+    }
+  ],
+  "admission": {
+    "json_ids_refs": "Passed all 68 scoped cells, uniqueness and record/detail reference resolution.",
+    "preservation": "354 outside expanded cells, 138 original source objects/prefix order and both owner metadata digests replay matched.",
+    "summary": "Read-only tools/language_matrix.py --summary exited 0; this is admission, not global generator/check cascade or runtime validation.",
+    "diff_check": "Scoped git diff --check exited 0.",
+    "audit_note": "Initial preservation helper used language keys instead of path keys and failed before mutation; corrected path-key replay passed."
+  },
+  "timing": {
+    "author_start_utc": "2026-10-03 22:41:02 UTC",
+    "author_admission_end_utc": "2026-10-03 22:51:59 UTC",
+    "author_seconds": 657,
+    "receipt_prepublication_end_utc": "2026-10-03 22:53:16 UTC",
+    "receipt_prepublication_seconds": 77,
+    "final_readback": "Receipt serialization and final hash-readback interval reported separately at handoff; no self-hash or invented elapsed included."
+  },
+  "boundary": "Documentary proposal only; separate peer required. No owner adoption, runtime proof, installation, test, benchmark, generator, shared ledger/authority edit or commit."
+}

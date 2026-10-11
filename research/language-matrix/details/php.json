@@ -1,0 +1,467 @@
+{
+  "id": "php",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling official PHP 8.x manual plus Composer, PHPStan, PHPUnit and parallel extension; version-sensitive APIs retain individual source scope.",
+  "coverage_note": "Fresh variable, loop and SPL collection review supplements existing runtime/API evidence. PHP array is an ordered map, SPL containers are library facilities, and external static analysis is not built-in generic typing.",
+  "sources": [
+    {
+      "id": "D8",
+      "title": "PHP if statement",
+      "url": "https://www.php.net/manual/en/control-structures.if.php",
+      "inspected": "Boolean-converted condition and conditional/nested statement execution; user notes excluded.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D1",
+      "title": "SPL doubly linked list",
+      "url": "https://www.php.net/manual/en/class.spldoublylinkedlist.php",
+      "inspected": "Doubly linked representation, iterator modes, insertion/removal and array-like API.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "SPL fixed array",
+      "url": "https://www.php.net/manual/en/class.splfixedarray.php",
+      "inspected": "Fixed indexed extent with explicit setSize, bounds exceptions and integer-key rules.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D3",
+      "title": "foreach",
+      "url": "https://www.php.net/manual/en/control-structures.foreach.php",
+      "inspected": "Array/object traversal, destructuring and lingering last-element reference warning.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D4",
+      "title": "for",
+      "url": "https://www.php.net/manual/en/control-structures.for.php",
+      "inspected": "Initializer, precondition, update timing and omitted conditions.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D5",
+      "title": "while",
+      "url": "https://www.php.net/manual/en/control-structures.while.php",
+      "inspected": "Precondition evaluation and repeated body.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D6",
+      "title": "Variable scope",
+      "url": "https://www.php.net/manual/en/language.variables.scope.php",
+      "inspected": "Function/global scope, explicit global import, static locals and include inheritance.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    },
+    {
+      "id": "D7",
+      "title": "Variable basics",
+      "url": "https://www.php.net/manual/en/language.variables.basics.php",
+      "inspected": "Assignment, reference assignment, undefined-variable warning and null default.",
+      "limits": "Selected primary documentary sections; user-contributed notes excluded; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "if evaluates its condition by PHP boolean conversion and executes only the selected branch; blocks can nest.",
+      "sources": [
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "language",
+      "note": "Variables can be reassigned; reference assignment aliases a variable container rather than providing ownership transfer.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "partial",
+      "note": "Named functions have their own variable scope; globals require import, arrow functions capture parent values, and included code inherits the inclusion site's scope.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "Reading an undefined variable warns and yields null; this is not static definite-assignment rejection.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Named functions accept parameters, return values and can recurse; static locals persist across calls.",
+      "sources": [
+        "D6",
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "partial",
+      "note": "Function arguments evaluate eagerly left-to-right; this does not assert that every operator expression has an equivalent order guarantee.",
+      "sources": [
+        "S16"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while"
+      ],
+      "support": "language",
+      "note": "while checks the condition before each body evaluation, permitting zero iterations.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.infinite_loop"
+      ],
+      "support": "language",
+      "note": "for has initializer/precondition/update expressions; omitting the condition permits indefinite repetition.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "foreach traverses arrays or objects, optionally exposing keys; nested loops are documented.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "foreach can unpack nested arrays with list or bracket patterns; missing elements have version-sensitive diagnostics.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.ordered_map"
+      ],
+      "support": "language",
+      "note": "Native array is an ordered map; integer/string key coercions can merge keys and overwrite earlier entries.",
+      "sources": [
+        "S18"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "Native array grows but is an ordered map, not a guaranteed contiguous vector; SPL fixed arrays expose separate resize operations.",
+      "sources": [
+        "S18",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "SplFixedArray has a chosen indexed extent, changed only with setSize; invalid bounds throw. Extent is not immutable for the object's lifetime.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.deque"
+      ],
+      "support": "standard_library",
+      "note": "SplDoublyLinkedList explicitly uses links in both directions and supports push/pop/shift/unshift plus FIFO/LIFO traversal modes.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "SPL's doubly linked implementation does not establish singly linked or embedded-node intrusive variants.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "partial",
+      "note": "By-reference foreach retains an alias to its last element after exit; the manual recommends unset to avoid accidental later writes.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "language",
+      "note": "PHP strings hold bytes; indexing is not Unicode-scalar indexing. Unicode processing needs appropriate APIs/extensions.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer"
+      ],
+      "support": "language",
+      "note": "int is signed and platform-width; overflow promotes arithmetic results to float rather than wrapping as a fixed-width int.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "Closures explicitly use captures by value or reference; mutable reference capture shares the variable rather than copying its snapshot.",
+      "sources": [
+        "S20"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F08.iterator_protocol"
+      ],
+      "support": "language",
+      "note": "yield produces a forward-only Generator implementing Iterator; it avoids eagerly constructing the entire output array.",
+      "sources": [
+        "S17"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread"
+      ],
+      "support": "language",
+      "note": "Calls support named arguments, omitted defaults, rest parameters and unpacking; argument names become API compatibility concerns.",
+      "sources": [
+        "S16",
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Classes declare properties/methods and construction with visibility; readonly classes restrict properties but are not general deep immutability.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Classes have one parent; overriding must preserve declared compatibility, and changing parameter names can still break named callers.",
+      "sources": [
+        "S19"
+      ]
+    },
+    {
+      "ids": [
+        "F14.mixins"
+      ],
+      "support": "language",
+      "note": "Traits compose implementations; conflicts require explicit resolution and aliases do not by themselves rename the original method.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.variance"
+      ],
+      "support": "tooling",
+      "note": "PHPStan PHPDoc templates express generic bounds and variance for analysis; PHP runtime declarations do not enforce those templates.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F16.union_types",
+        "F16.intersection_types",
+        "F16.nullability"
+      ],
+      "support": "language",
+      "note": "Runtime type declarations support these combinations subject to PHP-version and admissible-type restrictions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "finally executes across normal/exceptional exits; its return or exception can override the pending completion.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting",
+        "F21.cycle_collection"
+      ],
+      "support": "language",
+      "note": "The documented engine combines reference counts with collection of unreachable cycles; collection is not deterministic resource cleanup.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "The optional FFI extension exposes C functions/data and shared libraries, controlled by ffi.enable; native access is not memory-safe by construction.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.error_causes"
+      ],
+      "support": "language",
+      "note": "Throwable handling uses try/catch/finally; exception chaining retains prior failure context but finalizer failures alter propagation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "language",
+      "note": "Fibers suspend full call stacks and resume/throw explicitly; a scheduler and async I/O policy are separate.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures",
+        "F25.cancellation",
+        "F26.threads",
+        "F26.channels"
+      ],
+      "support": "third_party",
+      "note": "The parallel extension supplies separate interpreter-thread tasks, Futures, cancellation and Channels with task restrictions.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.annotations"
+      ],
+      "support": "standard_library",
+      "note": "Reflection exposes type/function/member metadata and PHPDoc or attribute information; it is not a proof of arbitrary semantic invariants.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "Composer install replays locked versions; update changes resolution and platform dependencies still matter.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F31.build_sandbox"
+      ],
+      "support": "absent",
+      "note": "Composer flags alone do not sandbox an untrusted repository; plugins/scripts can execute with the installer's authority.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "third_party",
+      "note": "PHPUnit is an external xUnit framework distributed through Composer or PHAR.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F34.authority_separation"
+      ],
+      "support": "unknown",
+      "note": "Typed declarations and dependency locks do not establish an agent permission boundary.",
+      "sources": []
+    }
+  ]
+}

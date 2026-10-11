@@ -1,0 +1,27 @@
+{
+  "id": "control-flow-probe-002",
+  "status": "executed_bounded_cross_review_accepted",
+  "executed_on": "2026-10-03",
+  "plan": "experiments/process-018/control-flow-probe-002.json",
+  "implementation": "experiments/process-018/control_flow_probe_002.py",
+  "input_sha256": {
+    "experiments/process-018/control-flow-probe-002.json": "fbb01178243f7a2430c1c5c5795d0f2aea4cfc4413e7696476636824b675dd3a",
+    "experiments/process-018/control_flow_probe_002.py": "b619ade7cf180b4de1c42e5cd8ff3eb47016663b21a66664e034eb581a89041f"
+  },
+  "tdd": {
+    "red": {"command": "<existing bundled Python> -B experiments/process-018/control_flow_probe_002.py", "exit_code": 1, "methods": 3, "failed_subcases": 18, "cause": "Empty stub observations rejected by frozen literal event traces; failure was not a missing runtime or permission error.", "stub_sha256": "afab9c058e2f9ab89c0cf87ac6151e1ab840192937b8731ee9855eabbaceae17"},
+    "green": {"same_command": true, "exit_code": 0, "methods": 3, "variant_case_runs": 18, "known_faults_rejected_by_unchanged_assertion": 2, "oracle_changed": false},
+    "oracle": "Six hand-authored finite traces in the plan. Compared JS receives only id/limit/action/fail_condition, not oracle values. Native JS is a second implementation witness, not the source of expected output."
+  },
+  "cross_review": {"reviewer": "campaign_js_ts_basics", "date": "2026-10-03", "outcome": "accepted_without_material_correction", "scope": "Read plan/runner/result; independently derived all six expected and two counterexample traces; reran suite (18 variant-case executions) and observe (18 more), matched versions, observations and input hashes. Rechecked Python while and ECMAScript do/while control-transfer semantics; no oracle leakage found.", "limits": "Historical preregistration and red-stub chronology remain author-reported, not independently reconstructed from final files. Agent review is not external expert review."},
+  "runtime": {"python": "3.12.14", "node": "v24.19.0", "v8": "13.6.233.17-node.51", "platform": "Windows-11-10.0.26200-SP0"},
+  "observations": {
+    "native_js": {"initially_false": ["body:1", "test:1"], "two_iterations": ["body:1", "test:1", "body:2", "test:2"], "continue_first": ["body:1", "test:1"], "break_first": ["body:1"], "condition_failure_after_continue": ["body:1", "test:1", "error:condition"], "body_failure": ["body:1", "error:body"]},
+    "first_flag_python": {"initially_false": ["body:1", "test:1"], "two_iterations": ["body:1", "test:1", "body:2", "test:2"], "continue_first": ["body:1", "test:1"], "break_first": ["body:1"], "condition_failure_after_continue": ["body:1", "test:1", "error:condition"], "body_failure": ["body:1", "error:body"]},
+    "bottom_test_python": {"initially_false": ["body:1", "test:1"], "two_iterations": ["body:1", "test:1", "body:2", "test:2"], "continue_first": ["body:1", "body:2", "test:2"], "break_first": ["body:1"], "condition_failure_after_continue": ["body:1", "body:2", "test:2", "error:condition"], "body_failure": ["body:1", "error:body"]}
+  },
+  "result": "Native JS and first-flag Python matched six literal traces. Bottom-test Python matched four and failed both continue-related equivalence checks: extra body work occurred before the condition, including before the condition failure. Ordinary terminating examples alone would miss this change.",
+  "disposition": "Retain existing ANVL semantics. Reuse event-order and abrupt-transfer negative controls at B1 source-lowering/B8 agent-rewrite gates; do not equate a constructible loop with context-independent syntax substitution. The elementary first-flag construction is a bounded alternative, not a novel or universally verified lowering.",
+  "remaining_consumer_checks": ["Actual ANVL source/SSA/backend correspondence under its accepted loop contract", "Fresh generated-name hygiene and lexical binding/lifetime effects", "Nested/labeled transfers, return, cleanup/finally and cancellation if admitted", "Independent end-to-end costs before any performance or token-efficiency claim"],
+  "limits": "No ANVL runtime execution or source feature promotion. Installed Python/Node versions differ from rolling comparator docs. No new language feature, dependency, compiler install, benchmark, approval, commit or push. Four passing baseline cases steelman its valid simple-body scope; two counterexamples refute unrestricted translation, not Python's documented recommendation."
+}

@@ -1,0 +1,7 @@
+INOUT_RETURN_COST,W32,calls=1,requests=1711516,peak=792092,live_delta=0,audit=AuditCounters { transitions: 5, maximum_continuations: 3, maximum_locals: 2, maximum_call_frames: 1, heap_objects: 0, value_bytes: 4100, value_elements: 4101, drops: [], temporary_drops: [] }
+INOUT_RETURN_COST,W32,calls=8,requests=7927600,peak=792092,live_delta=0,audit=AuditCounters { transitions: 33, maximum_continuations: 3, maximum_locals: 2, maximum_call_frames: 1, heap_objects: 0, value_bytes: 32786, value_elements: 32794, drops: [], temporary_drops: [] }
+
+thread 'completed_inout_calls_do_not_clone_discarded_payloads' (711) panicked at crates/anvl-elaborate/tests/reference_inout_return.rs:96:9:
+W32: seven additional calls request6216084, ceiling3801088
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

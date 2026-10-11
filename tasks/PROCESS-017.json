@@ -1,0 +1,75 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-017",
+  "status": "in_progress",
+  "objective": "Audit self-confirming and vacuous test patterns, strengthen confirmed weak checks, and require oracle/fault-sensitivity evidence at future slice qualification.",
+  "non_goals": [
+    "No language semantics, dependency or public schema changes.",
+    "No exhaustive claim that every test is non-tautological; no rewriting frozen evidence, unrelated PDF access, commit or push."
+  ],
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "AGENT-006",
+    "TST-003"
+  ],
+  "depends_on": [
+    "PROCESS-014"
+  ],
+  "allowed_paths": [
+    "CONTRIBUTING.md",
+    "DESIGN.md",
+    "design-review.json",
+    "tools/slice_receipt.py",
+    "tools/test_slice_receipt.py",
+    "crates/anvl-type/tests/**",
+    "crates/anvl-type/src/const_eval.rs",
+    "crates/anvl-resolve/tests/resolution.rs",
+    "crates/anvl-runtime/tests/**",
+    "crates/anvl-runtime/src/lib.rs",
+    "crates/anvl-service/tests/protocol_service.rs",
+    "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+    "crates/anvl-change/tests/verified_change.rs",
+    "crates/anvl-elaborate/tests/**",
+    "crates/anvl-ssa/tests/**",
+    "crates/anvl-ssa/src/interpreter.rs",
+    "crates/anvl-ssa/src/lib.rs",
+    "crates/anvl-semantic/src/lib.rs",
+    "crates/anvl-wasm/tests/rejections.rs",
+    "experiments/mechanized-assurance-001/test_probe.py",
+    "experiments/process-017/**",
+    "tasks/PROCESS-017.json",
+    "evidence/agent/PROCESS-017.json",
+    "evidence/quality/PROCESS-017.json",
+    "target/process-017/**"
+  ],
+  "acceptance": [
+    "Record search scope, reviewed findings, retained useful comparison tests and limitations.",
+    "Replace confirmed circular/vacuous checks with contract-derived assertions and demonstrate a previously surviving deliberate fault is detected.",
+    "Existing receipt gate rejects missing oracle rationale or missing/tampered fault-control evidence; real fail-first tests pass on Windows and Ubuntu.",
+    "Run affected Rust/Python suites and aggregate validation; preserve any unrelated integration blockers without claiming full qualification.",
+    "Complete the owner-requested Rust-suite follow-through: strengthen the named safety, payload, rejection, ordering, width and vacuity findings, retain intended-fault/restoration evidence and document test locations/commands without moving frozen paths or claiming universal adequacy."
+  ],
+  "required_outputs": [
+    "experiments/process-017/audit.md",
+    "experiments/process-017/check_probe_faults.py",
+    "evidence/agent/PROCESS-017.json",
+    "evidence/quality/PROCESS-017.json",
+    "experiments/process-017/follow-through.md",
+    "experiments/process-017/fault-controls.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "denied"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Receipt-policy enforcement is behavioral and gets genuine failing rejection tests first. Existing language tests are strengthened validation-first, with a separate fault-sensitivity control; compiler behavior is unchanged."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  }
+}

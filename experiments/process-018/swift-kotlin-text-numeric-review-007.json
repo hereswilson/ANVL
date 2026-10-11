@@ -1,0 +1,653 @@
+{
+  "schema": "comparative-text-numeric-review-v1",
+  "checkpoint": "007",
+  "status": "frozen_author_proposal_pending_separate_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "owners": [
+      "research/language-matrix/details/swift.json",
+      "research/language-matrix/details/kotlin.json"
+    ],
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "question_owner_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "baseline": "experiments/process-018/comparative-research-baseline-007.json",
+    "baseline_sha256": "1b602a401601b7d87413e356470c0b310d7ce8f9f7c10f1b6b958b75a10ab615",
+    "exact_ids_per_language": [
+      "F05.byte_string",
+      "F05.unicode_text",
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.saturating_arithmetic",
+      "F06.big_integer",
+      "F06.binary_float",
+      "F06.decimal",
+      "F06.rational",
+      "F06.complex",
+      "F06.simd",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "question_count_per_language": 30,
+    "total_pairs": 60,
+    "coverage": "Every exact question and inherited claim reviewed; no family-level copying. Sources establish selected contracts, not all implementations or provider completeness."
+  },
+  "counts": {
+    "inherited_classifications_reviewed": 8,
+    "new_classifications": 49,
+    "investigated_unknowns": 3,
+    "unknown_resolutions": 0,
+    "new_explicit_cells": 52,
+    "inherited_label_changes": 0,
+    "total": 60,
+    "by_language": {
+      "swift": {
+        "reviewed_pair_count": 30,
+        "inherited_classification_ids": [
+          "F05.interpolation",
+          "F06.signed_integer",
+          "F06.unsigned_integer",
+          "F06.binary_float"
+        ],
+        "inherited_classification_count": 4,
+        "inherited_explicit_unknown_count": 0,
+        "unknown_resolutions": [],
+        "new_classification_ids": [
+          "F05.byte_string",
+          "F05.unicode_text",
+          "F05.scalar_iteration",
+          "F05.graphemes",
+          "F05.normalization",
+          "F05.formatting",
+          "F05.regex",
+          "F05.binary_packing",
+          "F05.text_slicing",
+          "F05.substring_search",
+          "F05.split_join",
+          "F05.numeric_conversion",
+          "F05.locale_collation",
+          "F05.encoding_conversion",
+          "F05.base_encoding",
+          "F06.checked_arithmetic",
+          "F06.wrapping_arithmetic",
+          "F06.saturating_arithmetic",
+          "F06.big_integer",
+          "F06.decimal",
+          "F06.complex",
+          "F06.simd",
+          "F06.shifts",
+          "F06.math_functions"
+        ],
+        "new_classification_count": 24,
+        "investigated_unknown_ids": [
+          "F06.rational",
+          "F06.statistics"
+        ],
+        "investigated_unknown_count": 2,
+        "inherited_label_changes": [],
+        "new_explicit_cell_count": 26
+      },
+      "kotlin": {
+        "reviewed_pair_count": 30,
+        "inherited_classification_ids": [
+          "F05.interpolation",
+          "F06.signed_integer",
+          "F06.binary_float",
+          "F06.wrapping_arithmetic"
+        ],
+        "inherited_classification_count": 4,
+        "inherited_explicit_unknown_count": 0,
+        "unknown_resolutions": [],
+        "new_classification_ids": [
+          "F05.byte_string",
+          "F05.unicode_text",
+          "F05.scalar_iteration",
+          "F05.graphemes",
+          "F05.normalization",
+          "F05.formatting",
+          "F05.regex",
+          "F05.binary_packing",
+          "F05.text_slicing",
+          "F05.substring_search",
+          "F05.split_join",
+          "F05.numeric_conversion",
+          "F05.locale_collation",
+          "F05.encoding_conversion",
+          "F05.base_encoding",
+          "F06.unsigned_integer",
+          "F06.checked_arithmetic",
+          "F06.big_integer",
+          "F06.decimal",
+          "F06.rational",
+          "F06.complex",
+          "F06.simd",
+          "F06.shifts",
+          "F06.math_functions",
+          "F06.statistics"
+        ],
+        "new_classification_count": 25,
+        "investigated_unknown_ids": [
+          "F06.saturating_arithmetic"
+        ],
+        "investigated_unknown_count": 1,
+        "inherited_label_changes": [],
+        "new_explicit_cell_count": 26
+      }
+    }
+  },
+  "method": {
+    "inputs_read": [
+      "Matrix README taxonomy/method and first-party boundary",
+      "Exact subfeatures questions",
+      "Swift/Kotlin broad-record and detailed-owner sources",
+      "Comparative research campaign and baseline007",
+      "Accepted 006 packet context; 004 consumer handoff reused without reopening its language research"
+    ],
+    "skills": "JSON-only documentary authoring; no applicable prose/artifact or code-editing skill triggered.",
+    "publication": "Only scoped F05/F06 claim objects, appended source entries and scoped version/coverage metadata changed; root owns integration and separate acceptance.",
+    "review_boundary": "Author metadata checks are not peer acceptance, compilation, source-wide audit or runtime qualification."
+  },
+  "sources": {
+    "appended_entry_count": 54,
+    "freshly_inspected_used_primary_url_count": 58,
+    "used_entry_reference_count": 61,
+    "distinct_used_urls": 60,
+    "context_only_reused_urls": 2,
+    "swift": {
+      "appended_ids": [
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56"
+      ],
+      "used_ids": [
+        "D15",
+        "D21",
+        "D22",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "S1"
+      ],
+      "fresh_reused_ids": [
+        "S1",
+        "D15",
+        "D22"
+      ],
+      "context_only_reused_ids": [
+        "D21"
+      ]
+    },
+    "kotlin": {
+      "appended_ids": [
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72"
+      ],
+      "used_ids": [
+        "D3",
+        "D32",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "S16"
+      ],
+      "fresh_reused_ids": [
+        "S16",
+        "D32"
+      ],
+      "context_only_reused_ids": [
+        "D3"
+      ]
+    },
+    "count_limits": "URL counts are distinct URLs used by this packet with substantive sections actually read, not pages fully audited, search hits or failed fetches. Swift S1 and D15 share one URL. Reused Array/ByteArray context is not counted as fresh source inspection.",
+    "sections": [
+      {
+        "language": "swift",
+        "ids": [
+          "D35",
+          "D36",
+          "D37",
+          "D40",
+          "D42",
+          "D43",
+          "D44",
+          "D45",
+          "D22"
+        ],
+        "version": "Book-main declared 6.4; fixed Swift 6.2 String/Collection/parsing/floating sources; rolling Corelibs/Foundation; SE-0350 implemented 5.7; archived Apple formatting.",
+        "inspected": "Text views and grapheme indices; validating versus repairing constructors; normalization/search/locale/legacy encoding functions; split/join implementations; regex construction/backtracking/effects; integer parse and finite float-description round-trip; Base64 public options and preview markers."
+      },
+      {
+        "language": "swift",
+        "ids": [
+          "S1",
+          "D15",
+          "D38",
+          "D39",
+          "D41",
+          "D46",
+          "D56"
+        ],
+        "version": "Fresh Basics numeric sections; preserved prior precondition-mode context; fixed Swift 6.2 Integers; implemented SE-0349 (5.7), SE-0425 (6.0), SE-0229 (5.0).",
+        "inspected": "Widths, representation, overflow, smart shifts, endian conversion; unaligned load/store preconditions; Int128/UInt128 runtime/codec limits; SIMD lanes/masks/storage limits."
+      },
+      {
+        "language": "swift",
+        "ids": [
+          "D47",
+          "D48",
+          "D49",
+          "D50",
+          "D51",
+          "D52",
+          "D53",
+          "D54",
+          "D55"
+        ],
+        "version": "Numerics main and attaswift master snapshots; Foundation main. Failed tag fetches were not silently replaced by release claims.",
+        "inspected": "Distribution inventory; explicitly unreleased saturation; arbitrary-width representation and arithmetic failures; decimal storage/rounding/error results; complex exceptional semantics; RealModule inventory, expMinusOne cancellation and Double libm/pow overload implementation."
+      },
+      {
+        "language": "kotlin",
+        "ids": [
+          "D41",
+          "D42",
+          "D43",
+          "D44",
+          "D50",
+          "D52",
+          "D53",
+          "D54",
+          "D55",
+          "D56",
+          "D59",
+          "D60"
+        ],
+        "version": "Rolling handbook and API labeled 2.4; Base64 since-2.2 marker retained.",
+        "inspected": "Templates/UTF-16 units; UTF-8 replace/throw paths; Regex backend divergence; substring/search/split/join contracts; integer parsing; Base64 alphabet and required/optional/forbidden padding."
+      },
+      {
+        "language": "kotlin",
+        "ids": [
+          "D45",
+          "D46",
+          "D47",
+          "D48",
+          "D49",
+          "D51",
+          "D57",
+          "D58",
+          "D71"
+        ],
+        "version": "Java SE/JDK 21, Kotlin/JVM host routes only.",
+        "inspected": "CodePoints unpaired-surrogate pass-through; default grapheme segmentation versus Character Unicode15.0; Normalizer forms; Formatter grammar; ByteBuffer order/access/failure; Collator strength/key limits; CharsetDecoder error actions; Double text grammar and finite-round-trip selection."
+      },
+      {
+        "language": "kotlin",
+        "ids": [
+          "S16",
+          "D32",
+          "D61",
+          "D62",
+          "D63",
+          "D64",
+          "D65",
+          "D66",
+          "D67",
+          "D68",
+          "D69",
+          "D70",
+          "D72"
+        ],
+        "version": "Rolling numbers/unsigned handbook; common API2.4; stdlib master mean implementation; JVM21; Apache Fraction API1.3 versus Complex master.",
+        "inspected": "Fixed widths, wrapping and floating comparison contexts; exact/clamp/math functions; BigInteger supported range; BigDecimal precision/scale; BigFraction construction/exact-double conversion; Complex polar/add/conjugate functions; incubating vector fallback; masked shift counts; mean accumulation/empty-input behavior."
+      }
+    ]
+  },
+  "unresolved": [
+    {
+      "language": "swift",
+      "ids": [
+        "F06.rational"
+      ],
+      "routes_checked": [
+        "Swift Numerics public module inventory (D47) and attaswift integer-only arithmetic contract (D49)",
+        "Named SwiftRational raw source and README routes: https://raw.githubusercontent.com/austinzheng/SwiftRational/master/SwiftRational/rational.swift and https://raw.githubusercontent.com/austinzheng/SwiftRational/master/README.md (inaccessible)"
+      ],
+      "gap": "No inspected storage-unbounded rational provider operations/error contract; integer components and package names are insufficient.",
+      "consequence": "No exact-rational type or denominator behavior may be inferred for an ANVL consumer.",
+      "next_check": "Only if an existing exact-ratio consumer needs it, inspect a pinned rational provider's normalization, zero denominator, arithmetic intermediates and resource policy."
+    },
+    {
+      "language": "swift",
+      "ids": [
+        "F06.statistics"
+      ],
+      "routes_checked": [
+        "Swift Numerics module inventory/RealModule functions (D47/D53)",
+        "Apple vDSP mean entry routes including https://developer.apple.com/documentation/accelerate/vdsp_meanv and its linked Markdown (no usable contract; unavailable markdown)"
+      ],
+      "gap": "No qualified empty-input, numerical-accuracy or sample/population/quantile convention.",
+      "consequence": "No standard-statistics absence or successful platform mean qualification asserted.",
+      "next_check": "Read a pinned Accelerate header/API or selected statistics provider for the exact consumer statistic and finite/empty/NaN inputs before considering execution."
+    },
+    {
+      "language": "kotlin",
+      "ids": [
+        "F06.saturating_arithmetic"
+      ],
+      "routes_checked": [
+        "Kotlin numeric overflow/widening contract (S16)",
+        "Java21 Math exact arithmetic and clamp overload contracts (D62)"
+      ],
+      "gap": "Checked exceptions and clamping already-overflowed values do not establish supplied saturating arithmetic.",
+      "consequence": "Cannot substitute clamp for overflow handling; no common/backend-wide absence claimed.",
+      "next_check": "If a fixed-width consumer requires endpoint arithmetic, inspect a named provider's actual add/multiply implementation or separately qualify a documented widened/prechecked construction."
+    },
+    {
+      "language": "swift/kotlin",
+      "ids": [
+        "F05.graphemes",
+        "F05.locale_collation"
+      ],
+      "routes_checked": [
+        "Swift book/6.2 String and Corelibs functions; Swift 6.2 utils/UnicodeData/README.md failed after Unicode-version discovery search",
+        "JDK21 BreakIterator, Character Unicode15.0 and Collator contracts"
+      ],
+      "gap": "Mechanisms are demonstrated, but exact selected segmentation/collation provider data revisions are not.",
+      "consequence": "Partial classifications; no reproducible cross-version order/boundary claim.",
+      "next_check": "At a consumer freeze, pin actual toolchain/OS/provider plus Unicode/locale data and compare required boundary/order cases."
+    },
+    {
+      "language": "swift/kotlin",
+      "ids": [
+        "F05.regex",
+        "F05.numeric_conversion",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "routes_checked": [
+        "Named standard/host APIs and selected source functions listed above"
+      ],
+      "gap": "Hostile-input budgets, complete backend equivalence, canonical Base64 pad-bit strictness and all numerical error bounds are not established.",
+      "consequence": "Documented capabilities remain bounded, not plug-compatible or cost-free substitutions.",
+      "next_check": "Freeze only the consumer's exact grammar, scalar policy, failure prefix, accuracy and resource budget; later authorized checks must target that contract."
+    }
+  ],
+  "counterevidence": [
+    "Swift Character/scalar/UTF views are distinct; Kotlin codePoints still passes unpaired surrogates. Neither locale selection nor a Unicode name pins every provider's data.",
+    "Swift raw loads require caller layout/lifetime/length discipline; Kotlin ByteBuffer bounds checks do not supply a wire schema or free direct-memory management.",
+    "Swift ordinary smart shifts reverse negative counts; Kotlin masks counts. Wrapping, checked failure, saturating arithmetic and narrowing conversion are different contracts.",
+    "Swift Numerics saturation remains explicitly unreleased. Int128 source support still requires runtime/coder qualification; standard mathematical intermediate descriptions are not extra language types.",
+    "Java BigInteger has finite implementation limits; BigDecimal exact 1/3 fails; BigFraction from a binary double preserves that approximation. Swift Decimal is not IEEE decimal128.",
+    "Complex exceptional models differ; SIMD source operations can lower without hardware vector acceleration. No benchmark claim follows from API availability."
+  ],
+  "consumer_handoff": [
+    {
+      "consumer": "B2 / LOG-003 owned decoder",
+      "alternatives": "Keep the existing byte-oriented input and replaceable decoder seam. Strict UTF-8 rejection versus explicit replacement are different policies; scalar/grapheme or locale operations are optional consumer choices, not automatic normalization.",
+      "failure_cases": "Truncated UTF-8 across chunks, embedded zero, lone surrogate from a host, surrogate pair, combining/precomposed spelling, empty needle, code-unit/grapheme offset confusion and retained tiny substring.",
+      "falsifier": "Reject a substitute if accepted bytes, output spelling, index units, failure stage or declared retention/expansion budget changes."
+    },
+    {
+      "consumer": "B2 / existing LOG numeric fields and compiler numeric lowering",
+      "alternatives": "Retain explicit ASCII/range validation; compare checked overflow with deliberate fixed-width wrapping only at a declared operation. Bigger integers/decimal/rational libraries are conditional provider alternatives, not changes to numeric authority.",
+      "failure_cases": "Malformed/trailing text, whitespace/radix prefixes, finite-to-infinite parse, signed zero/NaN payload loss, boundary overflow before widening, negative/width-sized shifts, zero denominator and size growth.",
+      "falsifier": "A substitution fails if it wraps/clamps instead of the selected failure, reverses instead of masks shift counts, accepts extra grammar, loses exact values, or changes compiler/profile availability."
+    },
+    {
+      "consumer": "B6 failure/effect and resource profile",
+      "alternatives": "Keep explicit failure histories and size budgets; distinguish typed literal operations from callback interpolation, regex transforms and join transforms. Compare finite bounded buffers with retained slices/growing arbitrary-precision temporaries.",
+      "failure_cases": "Repeated backtracking callback effects, format mismatch, enormous width/output, direct-buffer lifetime, precision loss, long mean cancellation and nonfinite values.",
+      "falsifier": "A result-only equality does not qualify failure-prefix or cost equivalence; reject contracts that permit hidden retained inputs, unbounded expansion or unaccounted callback effects."
+    },
+    {
+      "consumer": "LOG reporting/order if required",
+      "alternatives": "Preserve byte/ordinal ordering unless a separate presentation contract requires locale collation; freeze locale and data rather than normalize source spelling by default.",
+      "failure_cases": "Different data versions, canonical-equivalence comparison versus literal search, provider-specific grapheme boundaries and incompatible CollationKeys.",
+      "falsifier": "A provider change that alters required order/boundaries invalidates reproducibility; no new adoption queue or authority edit is created."
+    }
+  ],
+  "preservation": {
+    "method": "Read-only Python -B canonical JSON/hash comparison to unchanged baseline007: sort_keys=True, separators=(',',':'), ensure_ascii=False, UTF-8. Parsed-value preservation is not byte-format preservation or source correctness.",
+    "swift": {
+      "sha256": "c843cdc2dc067facd2d00fc48826c69983e4603eaf6772381dd0eddd3ce1f983",
+      "scope_count": 30,
+      "unknown": [
+        "F06.rational",
+        "F06.statistics"
+      ],
+      "outside_count": 109,
+      "outside_sha256": "4b19bc4b6eaa0d5afb23e6d0f5a75b25d19ac44d500a7c12e1692ee9b9e97a90",
+      "outside_match": true,
+      "original_source_count": 34,
+      "original_sources_sha256": "69cd96f4695603cd52dcb637b75ace0eab90e285f5a9aa309b4df5636decec6c",
+      "original_sources_match": true,
+      "new_source_count": 22,
+      "used_source_ids": [
+        "D15",
+        "D21",
+        "D22",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "S1"
+      ],
+      "duplicates": [],
+      "missing_sources": [],
+      "inherited_labels_changed": []
+    },
+    "kotlin": {
+      "sha256": "e6b4af865ca9656afda0401e2a6168bbab22b8ec76fa77731837f2f3df76e569",
+      "scope_count": 30,
+      "unknown": [
+        "F06.saturating_arithmetic"
+      ],
+      "outside_count": 109,
+      "outside_sha256": "c22f41de10021bb58527a338995802fc900299f0062154a4b85cc4a94bab2823",
+      "outside_match": true,
+      "original_source_count": 40,
+      "original_sources_sha256": "b889bd09218000d4ec9d852a76d4f4d90945dad7b3c361cc192654c22e992a21",
+      "original_sources_match": true,
+      "new_source_count": 32,
+      "used_source_ids": [
+        "D3",
+        "D32",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "D71",
+        "D72",
+        "S16"
+      ],
+      "duplicates": [],
+      "missing_sources": [],
+      "inherited_labels_changed": []
+    },
+    "outside_total": 218,
+    "original_source_total": 74,
+    "exact_scoped_ids_match": true,
+    "duplicates": 0,
+    "missing_source_refs": 0,
+    "limits": "Only owner metadata/hash/ID checks; no repository generator or full suite. Receipt hash is excluded from itself and reported after serialization."
+  },
+  "timing": {
+    "started_at": "2026-10-03 17:09:51 UTC",
+    "authoring_and_owner_validation_finished_at": "2026-10-03 17:25:29 UTC",
+    "elapsed_seconds": 938,
+    "scope": "Observed documentary research/authoring and owner checks; excludes receipt serialization/final readback and future separate peer review.",
+    "token_or_monetary_cost": null
+  },
+  "boundaries": {
+    "runtime_execution": false,
+    "probes": false,
+    "tests": false,
+    "benchmarks": false,
+    "installs": false,
+    "generators": false,
+    "shared_edits": false,
+    "authority_changes": false,
+    "commits_or_pushes": false,
+    "acceptance": "Separate root review pending; author cannot accept this packet."
+  }
+}

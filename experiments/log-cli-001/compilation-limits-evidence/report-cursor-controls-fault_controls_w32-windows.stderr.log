@@ -1,0 +1,22 @@
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+
+thread 'report::fault_controls_w32' (48372) panicked at crates\anvl-elaborate\tests\support\report.rs:180:5:
+report whole-buffer oracle
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+source reference W32
+checked SSA W32
+
+thread 'report::fault_controls_w32' (48372) panicked at crates\anvl-elaborate\tests\support\report.rs:167:5:
+assertion `left == right` failed: report result/cursor
+  left: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 65 }, Unsigned { width: Pointer32, value: 2 }, Unsigned { width: W8, value: 0 }]
+ right: [Unsigned { width: W8, value: 7 }, Unsigned { width: Pointer32, value: 0 }, Unsigned { width: Pointer32, value: 1 }, Unsigned { width: W8, value: 7 }]
+source reference W32
+checked SSA W32
+

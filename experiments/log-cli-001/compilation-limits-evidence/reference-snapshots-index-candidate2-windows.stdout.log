@@ -1,0 +1,9 @@
+
+running 3 tests
+test indexed_read_cache_does_not_change_normal_or_panic_copyback ... ok
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+

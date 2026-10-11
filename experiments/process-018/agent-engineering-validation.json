@@ -1,0 +1,44 @@
+{
+  "schema": "anvl-documentation-checkpoint/1",
+  "date": "2026-10-02",
+  "task": "PROCESS-018",
+  "status": "documentation_integration_validated_experiments_unrun",
+  "method": "Validation-first research and documentation; no behavioral TDD cycle is manufactured.",
+  "scope": "Eighteen agent-engineering dispositions, fifteen primary-source groups, five unrun shared comparison families and scoped cross-catalogue/navigation coherence review.",
+  "commands": [
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1"], "phase": "before_edits", "exit_code": 0, "observation": "190 direct references, 239 Markdown files, 49 decisions and 83 task states; eight stale evidence watchpoints explicitly retained."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"], "exit_code": 0, "observation": "22 schemas, 110 checks, 3 registries, 22 experiment manifests, 49 decision reviews and 34 frontier triggers."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/development-check.ps1"], "exit_code": 0, "observation": "71 enforced tasks, 13 method checks, 43 completion-classified tasks and 8 completion-dependency checks."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "experiments/process-018/check-coverage.ps1"], "exit_code": 0, "observation": "Exact F34/P9/B10/dimension14 coverage; 19 HC, 51 RI, 13 RX, 11 survey-local AI findings and 34 frontier records retain planning/source routes. Missing/duplicate F04 controls rejected."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"], "exit_code": 0, "observation": "Existing deterministic inventory/hash tests and 21 rejected stale/invalid states passed on Windows after scoped fixture-write permission."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/progress.tests.ps1"], "exit_code": 0, "observation": "Existing literal anchors, propagation, determinism, malformed/stale/tampered input and preservation/containment controls passed on Windows. Linux-only symlink checks not claimed."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/traceability.tests.ps1"], "exit_code": 0, "observation": "Existing ownership, missing/duplicate routes, unreachable research, changed inputs, unverified artifacts, strict/stale CLI and containment controls passed after scoped fixture-write permission."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/progress.ps1", "-Verify"], "exit_code": 0, "observation": "The exact added section was obtained from Get-ProgressDashboard, checked as the only difference, applied with apply_patch and independently verified against the complete generator output."},
+    {"argv": ["git", "diff", "--check"], "exit_code": 0, "observation": "Tracked diff whitespace passed; separate local check covers this slice's untracked Markdown."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/traceability.ps1", "-Write"], "exit_code": 0, "observation": "Regenerated directly after the progress-file lock; 57 research files, 10 routes, 236 code files and eight stale watchpoints retained."},
+    {"argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1", "-RecordReview"], "exit_code": 0, "observation": "After the generated progress update, the standard cascade succeeded: 192 direct handbook references, 240 Markdown files, 49 decisions and 83 task states. Rerecord this snapshot after this final validation-record update."}
+  ],
+  "local_checks": {
+    "result": "592 local file links and 27 consistent tables across seven Markdown documents; balanced fences, whitespace, eighteen exact dispositions, fifteen source groups, five unrun comparison rows and task/change ownership passed. Four new cross-document heading targets passed.",
+    "preservation": "All 164 captured normative/catalogue/line-review hashes and all 83 task statuses remain unchanged. Feature support, authority, historical idea dispositions and prior line-review claims were not rewritten.",
+    "method": "One-off read-only PowerShell checks plus manual new-dossier and edited-section review; not a new CI gate or Markdown-render fidelity claim.",
+    "generated_view_review": "PROGRESS.md contains the linked agent consumer gates. Traceability retains eight stale watchpoints, twelve unverified host artifacts and eight pending-quality tasks; 236 code files remain 164 exact change mentions plus 72 declared-scope-only matches. No old input hashes were rebound and no code was added.",
+    "setup_failures": "Markdown-source web fetches were unsupported; HTML and relevant primary passages were used. An oversized in-memory capture and an initial quoting error failed before edits/check execution. Three validator suites initially could not create fixtures in the read-only sandbox, then passed with scoped permission. Two aggregate refresh attempts stopped on a Windows user-mapped-section lock on PROGRESS.md; the generated section was applied and exact verification passed. None is behavioral TDD red evidence."
+  },
+  "coherence_review": {
+    "ownership": "One prior-art record per finding; existing F/P/B and design dimensions route to consumer tasks/frontier gates, then authority, execution evidence and generated views. No second implementation tracker.",
+    "corrections": [
+      "Made context/memory/routing evaluation and logic/tool/storage responsibilities explicit in the existing ecosystem path.",
+      "Corrected an intermediate three-reviews-open sentence against the same audit's completed ten-batch reconciliation.",
+      "Distinguished replay logs, memory summaries, prefix KV reuse, cached answers and compiler semantic-analysis caches; none grants permission or fresh qualification.",
+      "Preserved developer-alpha-first order and separate language/library/tooling/serving layers. New comparisons are unrun and consumer-gated."
+    ],
+    "limits": "Structural catalogue coverage plus manual central-map and adjacent-owner review, not a fresh line-by-line audit or revalidation of every historical source, numerical result or implementation. The prior line-review inventory is not rewritten."
+  },
+  "limitations": [
+    "No provider execution, new dependency, framework installation, model training, live canary, spending or cross-project work.",
+    "No new runtime evidence, full aggregate run, whole-language safety claim or existing qualification-gap closure.",
+    "Paper abstracts and rolling vendor documentation have explicit scope/date limits; refresh and pin versions at activation.",
+    "No semantic approval, support-label change, commit or push."
+  ]
+}

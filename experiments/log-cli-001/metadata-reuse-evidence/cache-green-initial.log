@@ -1,0 +1,33 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.19s
+     Running unittests src\lib.rs (target\debug\deps\anvl_elaborate-59a81d40c34def67.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\index_read_optimization.rs (target\debug\deps\index_read_optimization-0fa2fb3ecd319d58.exe)
+
+running 3 tests
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_read_cache_does_not_change_normal_or_panic_copyback ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src\lib.rs (target\debug\deps\anvl_runtime-657303e2bc9e06c1.exe)
+
+running 8 tests
+test metadata_probe::metadata_traversal_probe ... ignored, explicit release microexperiment; not an optimized interpreter
+test tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence ... ok
+test environment::tests::cache_is_single_entry_and_unrelated_scalar_writes_preserve_it ... ok
+test tests::logical_text_extent_respects_the_explicit_target_width ... ok
+test environment::tests::mutable_access_invalidates_shape_and_target_facts ... ok
+test environment::tests::removal_drops_the_entry_and_reinsertion_is_not_a_hit ... ok
+test environment::tests::replacement_and_restoration_recompute_the_current_shape ... ok
+test metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

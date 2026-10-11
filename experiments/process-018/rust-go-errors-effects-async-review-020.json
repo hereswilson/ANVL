@@ -1,0 +1,339 @@
+{
+  "schema": "comparative-research-review/v1",
+  "checkpoint": "020",
+  "status": "frozen author proposal; independent review pending",
+  "reviewed_on": "2026-10-04",
+  "scope": {
+    "languages": [
+      "rust",
+      "go"
+    ],
+    "families": [
+      "F23",
+      "F24",
+      "F25"
+    ],
+    "exact_question_ids": [
+      "F23.checked_exceptions",
+      "F23.conditions_restarts",
+      "F23.error_causes",
+      "F23.error_propagation",
+      "F23.exceptions",
+      "F23.option",
+      "F23.panic_abort",
+      "F23.result",
+      "F24.capabilities",
+      "F24.contracts",
+      "F24.effect_handlers",
+      "F24.effect_polymorphism",
+      "F24.effect_types",
+      "F24.formal_verification",
+      "F24.information_flow",
+      "F24.invariants",
+      "F24.purity",
+      "F25.async_await",
+      "F25.async_context",
+      "F25.backpressure",
+      "F25.cancellation",
+      "F25.coroutines",
+      "F25.deadlines",
+      "F25.futures",
+      "F25.structured_tasks"
+    ],
+    "questions_per_language": 25,
+    "pairs": 50,
+    "partitions": {
+      "rust": {
+        "total": 25,
+        "scoped_before": [
+          "F23.error_causes",
+          "F23.option",
+          "F23.result",
+          "F25.async_await",
+          "F25.futures"
+        ],
+        "inherited_reviewed": [
+          "F23.error_causes",
+          "F23.option",
+          "F23.result",
+          "F25.async_await",
+          "F25.futures"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F23.checked_exceptions",
+          "F23.error_propagation",
+          "F23.exceptions",
+          "F23.panic_abort",
+          "F24.capabilities",
+          "F24.contracts",
+          "F24.effect_handlers",
+          "F24.effect_polymorphism",
+          "F24.effect_types",
+          "F24.formal_verification",
+          "F24.information_flow",
+          "F24.invariants",
+          "F24.purity",
+          "F25.async_context",
+          "F25.backpressure",
+          "F25.cancellation",
+          "F25.coroutines",
+          "F25.deadlines",
+          "F25.structured_tasks"
+        ],
+        "new_investigated_unknowns": [
+          "F23.conditions_restarts"
+        ],
+        "inherited_label_corrections": []
+      },
+      "go": {
+        "total": 25,
+        "scoped_before": [
+          "F23.panic_abort",
+          "F25.cancellation"
+        ],
+        "inherited_reviewed": [
+          "F23.panic_abort",
+          "F25.cancellation"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_explicit_classifications": [
+          "F23.checked_exceptions",
+          "F23.error_causes",
+          "F23.error_propagation",
+          "F23.exceptions",
+          "F23.option",
+          "F23.result",
+          "F24.capabilities",
+          "F24.contracts",
+          "F24.effect_handlers",
+          "F24.effect_types",
+          "F24.formal_verification",
+          "F24.information_flow",
+          "F24.invariants",
+          "F24.purity",
+          "F25.async_await",
+          "F25.async_context",
+          "F25.backpressure",
+          "F25.coroutines",
+          "F25.deadlines",
+          "F25.futures",
+          "F25.structured_tasks"
+        ],
+        "new_investigated_unknowns": [
+          "F23.conditions_restarts",
+          "F24.effect_polymorphism"
+        ],
+        "inherited_label_corrections": []
+      }
+    },
+    "totals": {
+      "new_explicit_classifications": 40,
+      "prior_unknown_resolutions": 0,
+      "new_investigated_unknowns": 3,
+      "inherited_reviewed_excluding_resolutions": 7,
+      "classified_after": 47,
+      "unknown_after": 3
+    }
+  },
+  "method": "Every exact question, including seven inherited children, was reviewed against selected primary sections and concrete examples. Source-coherent batches and fresh reuse, not one search per cell. Documentary proposals only; no source execution, installation, implementation/authority change or feature adoption.",
+  "versions": {
+    "rust": "Rolling Book/Reference and std pages displaying 1.99.0; existing owner metadata is preserved. Tokio 1.53.2; corosensei 0.3.4; cap-std 4.0.3.",
+    "rust_effects_and_proof": "Corophage rolling README uses 0.6.0 dependency example, while retrieved Program API displays 0.5.0; these are explicitly separate witnesses. Verus guide rolling; Cocoon rolling nightly-dependent research prototype. No compatibility or security theorem audited.",
+    "go": "Go 1.27 specification and go1.27.1 package pages; pipeline construction is the official historical 2014 article and os.Root witness is the 2025 Go 1.24 introduction, with its target limitations.",
+    "go_providers": "mo retrieved header v1.17.0, selected established Option/Result/Future APIs only; errgroup v0.23.0 external first-party module; rolling Kont Go1.26+, effect-golang Go1.27+, Gobra and go-flow-levee. Provider declarations are not local runtime qualification."
+  },
+  "source_accounting": {
+    "distinct_final_cited_primary_urls": 38,
+    "cited_language_source_definitions": 38,
+    "appended_definitions": 24,
+    "reused_definitions": 14,
+    "rust": {
+      "cited": 23,
+      "new_ids": "D136-D151 (16)",
+      "reused_ids": [
+        "D16",
+        "D62",
+        "D63",
+        "D86",
+        "D105",
+        "D111",
+        "D123"
+      ],
+      "sources_before": 135,
+      "sources_after": 151
+    },
+    "go": {
+      "cited": 15,
+      "new_ids": "D68-D75 (8)",
+      "reused_ids": [
+        "D7",
+        "D40",
+        "D41",
+        "D47",
+        "D56",
+        "S1",
+        "S4"
+      ],
+      "sources_before": 67,
+      "sources_after": 75
+    },
+    "sampling_limit": "Selected contracts/examples, not entire manuals, proof kernels or implementations. Failed routes and alternative search snippets are not counted as full inspected sources."
+  },
+  "source_groups": [
+    {
+      "ids": [
+        "F23.*"
+      ],
+      "scope": "Rust Result/?/Option/Error/source, panic catch and abort; Go panic/recover/Exit, causal trees and mo Option/Result forwarding.",
+      "counterevidence": "A typed return alternative does not declare nonlocal exception families. must_use is not forced handling, Go error is open, causal links require construction, and neither language's unwind interceptor resumes the discarded failure site."
+    },
+    {
+      "ids": [
+        "F24.effect_handlers",
+        "F24.effect_types",
+        "F24.effect_polymorphism"
+      ],
+      "scope": "Corophage yielded operations, typed remaining-set elimination and concrete subset forwarding; Kont interpreter suspension and raw Shift/Reset; effect-golang README checked as an incomplete route.",
+      "counterevidence": "Encoded effect bookkeeping does not ban ordinary host I/O. Corophage API and README versions differ; Kont one-shot Suspension is not its multi-shot raw continuation. Generic carrier names alone do not establish caller-effect-set forwarding."
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants",
+        "F24.purity",
+        "F24.formal_verification",
+        "F24.information_flow",
+        "F24.capabilities"
+      ],
+      "scope": "Verus modes/contracts/invariant and trust documentation; Gobra annotated sum/pure/trusted examples; Cocoon restricted secret blocks; configured Levee analysis; cap-std authority values and os.Root example.",
+      "counterevidence": "Proof obligations are not runtime enforcement outside the supported model. Trusted declarations and allowlists enlarge the boundary; Levee explicitly has false negatives. Authority handles do not erase ambient calls; Root's mount/js/WASI exceptions matter."
+    },
+    {
+      "ids": [
+        "F25.*"
+      ],
+      "scope": "Rust await/Future, Tokio scope/timeout/mpsc/task-abort/JoinSet and corosensei stacks; Go pipeline/Context/channel/Pull runtime switches, mo Future and errgroup MD5All joining.",
+      "counterevidence": "Future values do not imply progress, cancellation or lexical joining. Timeout can overrun non-yielding polling; started blocking work survives abort. Capacity counts queued messages, not all memory. Explicit context/payload discipline and early iterator stop remain obligations."
+    }
+  ],
+  "gaps": [
+    {
+      "language": "rust",
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "attempted_routes": [
+        "Core catch_unwind plus corophage explicit yield/resume examples: nonlocal panic recovery and normal effect resumption, but no inspected failure-site restart selection.",
+        "Targeted Rust conditions/restarts and signal/handler searches surfaced sim-lib-control 0.1.1 SIM runtime Condition/Restart APIs; direct crate-page retrieval failed and indexed object listings did not establish the required Rust failure-site protocol."
+      ],
+      "consequence": "Existing B6/LOG recovery consumers cannot claim retry/use-value continuation selection from panic catching or callback names.",
+      "next_check": "Retrieve a version-pinned provider example with failure-site supplied alternatives, outer handler choice, resumption, nested-handler precedence and cleanup; then propose a consumer-owned fault oracle."
+    },
+    {
+      "language": "go",
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "attempted_routes": [
+        "Specification recover discards failed frames; targeted Go restart searches predominantly led to goroutine restart rather than failure-site recovery.",
+        "Kont's inspected CatchError/ThrowError and Step/Resume examples establish fallback and generic resumption separately, not a combined failure-site restart protocol."
+      ],
+      "consequence": "B6/LOG must retain explicit returned-error retry policy rather than crediting resumable conditions.",
+      "next_check": "A named provider's retry/use-value example must show continuation origin, handler selection, one/multi-shot policy and cleanup before changing the label."
+    },
+    {
+      "language": "go",
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "attempted_routes": [
+        "effect-golang README describes Effect[R,E,A] and Product/Either channels, but linked docs/reference/core.md and docs/how-to/compose-channels.md failed GitHub view and raw-content retrieval.",
+        "Kont primary README supplies interpreter operations rather than a qualifying caller-effect-set abstraction; targeted primary search did not yield a verified forwarding signature/example for effect-golang."
+      ],
+      "consequence": "B3/B9 type/effect consumers cannot promote the carrier name to verified effect-polymorphic composition.",
+      "next_check": "Pin accessible generic mapping/composition signatures and their concrete implementation/example, including remaining requirements, cancellation and ordinary-Go escape behavior."
+    }
+  ],
+  "retrieval_and_remaining_limits": "Bounded alternative routes stop at explicit gaps, not ecosystem absence. Rust checked-exception and Go checked-exception absence is scoped to documented core models. Corophage 0.5.0 API/0.6.0 README are not conflated. No future/GC/panic/security/proof performance was measured. Primary retrieval supplied rolling snapshots, not locally installed-version evidence.",
+  "consumer_handoff": [
+    {
+      "route": "Existing B6 failure/recovery and LOG consumers",
+      "alternatives": "Typed returned error with explicit causal wrapping; unwind interception only at a documented boundary; explicit retry state machine while failure-site restarts remain unqualified.",
+      "independent_oracle_and_faults": "Future authorized check uses an independent event log for operation failure, cause identity, handler entry, selected alternative, unwind cleanup and return. Inject nested failures, abort strategy, panic during payload destruction, discarded error and reused continuation.",
+      "falsifier": "A claimed restart resumes only after the failed stack was discarded, or a claimed causal chain is only flattened text.",
+      "metrics": "Retained causal objects, handler/resume counts, lost causes and retry-side-effect multiplicity; no current timing or exactly-once claim."
+    },
+    {
+      "route": "Existing B3/B9 compiler/type/effect and B7 authority consumers",
+      "alternatives": "Explicit effect carriers/handlers; verified pure/spec subset with an assumption manifest; capability-valued APIs plus external authority controls.",
+      "independent_oracle_and_faults": "Later independent rejection oracle contrasts a valid declared effect set with an omitted handler, ordinary host I/O escape, trusted false specification, illegal secret flow and ambient filesystem escape. Compare proof assumptions and configuration against source-level claims.",
+      "falsifier": "An encoded effect-set check is reported as whole-program purity, a taint warning is reported as noninterference proof, or handle possession is reported as removal of ambient authority.",
+      "metrics": "Rejected/accepted negative controls, trusted clauses, provider/version/target identity and false-negative cases. No automatic feature adoption or security certification."
+    },
+    {
+      "route": "Existing B4/B6 async resource and LOG task consumers",
+      "alternatives": "Explicit awaited shutdown/join, cooperative context cancellation with select, bounded channel with close/drain, or stackful coroutine only on supported targets.",
+      "independent_oracle_and_faults": "Future independent lifecycle trace distinguishes request, observation, destructor completion and join. Inject cancellation before/after completion, non-yielding poll, already-started blocking task, dropped JoinSet, forgotten errgroup Wait, full channel, receiver loss and missed Pull.stop.",
+      "falsifier": "A consumer treats timeout/abort/CancelFunc as completed cleanup or assumes a message-count bound covers payloads and blocked producer allocations.",
+      "metrics": "Outstanding tasks/resources, retained bytes, queue depth and request-to-observation versus request-to-join latency. No bounded latency or rollback asserted."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-020.json",
+    "baseline_sha256": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347",
+    "canonicalization": "Recursive ordinal-key objects, array order preserved, System.Text.Json UnsafeRelaxedJsonEscaping, UTF-8 SHA256. Expanded outside claims contain ALL non-ids fields, not a support/note/sources projection.",
+    "outside_cells": 480,
+    "original_source_objects": 202,
+    "old_source_order_preserved": true,
+    "metadata_preserved": true,
+    "rust": {
+      "outside_count": 236,
+      "outside_sha256": "d6cd5d909b5e9d6ee6219e1aefba85f94e244f997a0981a846ddcf4b977a260a",
+      "old_source_count": 135,
+      "old_sources_sha256": "2367abbac467630a0bfc622b5558fd860ed832f2a481d2667e7298a39eea3276",
+      "metadata_sha256": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355",
+      "before_sha256": "4fadd11348ec66c49d1e9ed3a4ea0b3c8f5efb3ea5483549d21c39e44d882f38"
+    },
+    "go": {
+      "outside_count": 244,
+      "outside_sha256": "3f8d90a1806f3747c2bbeb3689044a8e9d4080c8e238ca4a97a98a12ae57d2fb",
+      "old_source_count": 67,
+      "old_sources_sha256": "77582c69a1aa13d09875fbb85bfa6c4101b57073c9a758ed60fe4bc2fd9766b2",
+      "metadata_sha256": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664",
+      "before_sha256": "ae50413664fa03ab874b1e1641c0efa78027502a14118a7f6c986240e0add433"
+    },
+    "checks": [
+      "Initial owner byte hashes and baseline hash matched before edits; all 25 exact IDs per owner matched frozen scope and were disjoint from accepted F01-F22.",
+      "After narrow patches, all 480 expanded outside claims, 202 original source objects with prefix order, and owner metadata replay-match immutable baseline020.",
+      "All 50 exact IDs, duplicate expanded IDs/source IDs, and source references across record plus details pass. Only 24 new source definitions were appended.",
+      "Bundled Python -B tools/language_matrix.py --summary exit 0 and scoped git diff --check pass. No runtime/probe/generator or concurrent owner error observed."
+    ]
+  },
+  "input_hashes": {
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "research/language-matrix/records/rust.json": "fec769a68aad5029fee7556611000e5196dd4e6f4acc8232841a56cdc7f801cd",
+    "research/language-matrix/records/go.json": "72fe1dfae64e75af09911a9f11cd273ea3babfcf54f3bf4048403cf0ceb29f2f",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "experiments/process-018/comparative-research-campaign.md": "f3ac83fdf7a16cce6113de1c9753b1f5a10702e2084748ceb9fb7179753100ad"
+  },
+  "final_owner_sha256": {
+    "research/language-matrix/details/rust.json": "f344ec8958cd637e9a11919a311762c7996eeb8eed8001b5ea8f0ddc152cd98c",
+    "research/language-matrix/details/go.json": "07403c29de34ec05f90edc8d260b41a2027b51f032d5766d29ac815e68876442"
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-04 00:03:06 UTC",
+    "research_owner_and_admission_end_utc": "2026-10-04 00:14:18 UTC",
+    "research_owner_and_admission_seconds": 672,
+    "receipt_start_utc": "2026-10-04 00:14:18 UTC",
+    "receipt_prepared_utc": "2026-10-04 00:15:22 UTC",
+    "receipt_preparation_seconds": 64,
+    "serialization_and_final_hash_handoff": "Reported separately in frozen handoff; receipt byte hash is not self-embedded."
+  },
+  "independent_review": {
+    "required": true,
+    "status": "pending",
+    "reviewer": "campaign_js_ts_text_numeric",
+    "limits": "Author cannot accept its own packet. Review all 50 pairs, full-field preservation and consequential primary sections; documentary acceptance is not runtime qualification."
+  }
+}

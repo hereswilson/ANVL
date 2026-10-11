@@ -1,0 +1,17 @@
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.88s
+     Running tests/scalar_arithmetic.rs (target/runtime-attribution-part10/linux-build/debug/deps/scalar_arithmetic-b0633bdf969e910a)
+
+running 4 tests
+test artifact_decoder_uses_own_exact_table_and_rejects_invalid_words ... ok
+test actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects ... ok
+test real_source_typed_pure_operations_and_checked_loop_are_supported ... ok
+test complete_frozen_native_fixture_stays_in_the_actual_source_subset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Finished `release` profile [optimized] target(s) in 6.54s

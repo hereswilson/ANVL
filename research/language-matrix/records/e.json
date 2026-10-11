@@ -1,0 +1,355 @@
+{
+  "id": "e",
+  "name": "E",
+  "version_scope": "Historical E 0.8.14 tutorial/design/release material plus separately pinned E-on-Java git-svn mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373; not current maintained-release qualification.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Quick E introduction",
+      "url": "https://www.erights.org/elang/intro/quickE.html",
+      "inspected": "Search-retrieved primary tutorial body: immediate/eventual calls, promises, when/catch and pass-by-copy.",
+      "limits": "Direct page fetch repeatedly timed out; historical syntax."
+    },
+    {
+      "id": "S2",
+      "title": "Object capabilities",
+      "url": "https://erights.org/elib/capability/ode/ode-capabilities.html",
+      "inspected": "Search-retrieved primary body: encapsulation, reference-only authority and immutable global state.",
+      "limits": "Direct page unavailable; conceptual security model, not implementation certification."
+    },
+    {
+      "id": "S3",
+      "title": "Auditors",
+      "url": "https://erights.org/elang/kernel/auditors/index.html",
+      "inspected": "Search-retrieved primary body: guards, lexical bindings, audit protocol and AST execution stages.",
+      "limits": "Historical paper; not a modern compiler/runtime audit."
+    },
+    {
+      "id": "S4",
+      "title": "Reference mechanics",
+      "url": "https://erights.org/elib/concurrency/refmech.html",
+      "inspected": "Search-retrieved reference taxonomy: Near/Far/Promise/Broken and delivery/partition distinctions.",
+      "limits": "Direct page unavailable; checkpoint exception noted."
+    },
+    {
+      "id": "S5",
+      "title": "While expression",
+      "url": "https://erights.org/elang/blocks/whileExpr.html",
+      "inspected": "Search-retrieved whole short body: iteration, escape-based break and resource close in finally.",
+      "limits": "Historical syntax, not new execution."
+    },
+    {
+      "id": "S6",
+      "title": "Serialization authority",
+      "url": "https://erights.org/data/serial/jhu-paper/exit-security.html",
+      "inspected": "Search-retrieved module-loader and authority-at-serialization-exit discussion.",
+      "limits": "Does not establish complete packaging/publishing workflow."
+    },
+    {
+      "id": "S7",
+      "title": "E 0.8.14 changes",
+      "url": "https://erights.org/download/0-8-14/index.html",
+      "inspected": "Search-retrieved extends/delegate/class changes and then-advisory vow/rcvr guards. Also inspected installation/build platform tables and Java/bash environment requirements.",
+      "limits": "Release-specific historical limitations must not be generalized to every E version."
+    },
+    {
+      "id": "S8",
+      "title": "E-on-Java FinallyExpr implementation, pinned historical mirror",
+      "url": "https://github.com/kpreid/e-on-java/blob/a0b3b599cf267b3138eea5f5fb83f27cebd28373/src/jsrc/org/erights/e/elang/evm/FinallyExpr.java",
+      "inspected": "Full class read through public raw source: subEval, static scope, and specified replacement of a pending exit by a failing finalizer.",
+      "limits": "Historical git-svn mirror, separately scoped from the 0.8.14 release notes; no build or execution."
+    },
+    {
+      "id": "S9",
+      "title": "E-on-Java SafeJ policy implementation, pinned historical mirror",
+      "url": "https://github.com/kpreid/e-on-java/blob/a0b3b599cf267b3138eea5f5fb83f27cebd28373/src/jsrc/org/erights/e/elib/prim/SafeJ.java",
+      "inspected": "Selected approved-class table, ALWAYS_REMOVE, approve, getSafeJ and shouldAllow methods; raw source obtained after browser cache failures.",
+      "limits": "Selected implementation review, not a complete audit of the taming database or every Java API."
+    },
+    {
+      "id": "S10",
+      "title": "DARPA Browser security review: Java taming and authority boundaries",
+      "url": "https://w.erights.org/papers/darpa-review/security-review.html",
+      "inspected": "Primary review sections 3, 5.2, 5.3 and 7.1 retrieved by search: SafeJ versus legacy policy, File.getParentFile counterexample, version-specific Java risks.",
+      "limits": "Historical review findings, not assertions that the same vulnerabilities exist in every later E build."
+    },
+    {
+      "id": "S11",
+      "title": "CapTP distributed acyclic garbage collection",
+      "url": "https://erights.org/elib/distrib/captp/dagc.html",
+      "inspected": "Search-retrieved primary body: two-vat Questions/Answers and Imports/Exports finalization accounting and explicit noncollection of unreachable inter-vat cycles.",
+      "limits": "Direct page fetch failed; this is later CapTP DAGC, not the earlier Original-E full DGC described elsewhere."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lexical def/var, functions and conditional evaluation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "While/for-style iteration; escape-based break can return a value.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Pattern matching and object data exist; exhaustive static variants unestablished.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "ConstLists/ConstMaps and arrays documented; complete container semantics unreviewed.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Text appears in reviewed examples; detailed Unicode/binary-library semantics remain uninspected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer/float values appear in examples; exact overflow/rounding and wider numeric libraries remain uninspected.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions are lexical objects and callbacks can capture references.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Generator/lazy-sequence and complete call-ergonomics rules not reviewed.",
+      "sources": []
+    },
+    "F09": {
+      "support": "unknown",
+      "note": "Generator/lazy-sequence and complete call-ergonomics rules not reviewed.",
+      "sources": []
+    },
+    "F10": {
+      "support": "language",
+      "note": "Lexical objects retain private references and expose a selected message surface.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Exposed methods provide object operations; broad property/extension convenience is not established.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Dynamic guards/auditors describe checked protocols, not static generic trait constraints.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Messages dispatch to referenced objects; connectivity and available object references constrain reachable operations.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Historical extends supports object inheritance; class/delegate forms were deprecated in 0.8.14.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Guards can parameterize dynamic validation conventions, not static generic inference/specialization.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Guard-based acceptance/coercion is dynamic; static union/narrowing behavior is not established.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Auditors inspect structural obligations; that is distinct from a general static GADT/dependent-type calculus.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Scoped loaders/import names preserve loader-relative identity; publishing policy unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Reference encapsulation and audited immutability, not borrow/lifetime checking.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "try/finally runs the unwinder on normal return, throw or escape; an unwinder's non-local exit replaces the original exit. This is not crash-proof cleanup.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Local host garbage collection feeds CapTP reference accounting; distributed acyclic collection deliberately leaves unreachable cross-vat cycles. Do not conflate this with Original-E's earlier full DGC.",
+      "sources": [
+        "S2",
+        "S11"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Java interoperability is mediated through approved classes and SafeJ method policies, not arbitrary safe native pointers or a freestanding ABI. Unreviewed Java APIs remain a trust boundary.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions, guards and broken promises distinguish failure paths.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "language",
+      "note": "Object references convey authority; guards/auditors constrain values/behavior under the model.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Eventual sends and promises support async work, not reviewed structured cancellation.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Vats and asynchronous message delivery separate concurrent objects.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Reference breakage/partition and checkpoint boundaries modeled; no complete automatic supervision guarantee.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Auditors inspect syntax/lexical bindings; not unrestricted compile-time macro equivalence.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Auditors receive controlled introspection; absolute encapsulation constrains arbitrary reflection.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Capability-scoped host access includes tamed Java APIs such as GUI and file operations; Java API exposure must be version-reviewed, not treated as a uniformly safe standard library.",
+      "sources": [
+        "S6",
+        "S9",
+        "S10"
+      ]
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "Modern dependency resolution, publication and reproducible-build workflow not established.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Historical interactive examples and improved stack traces; current editor/formatter/test workflow unverified.",
+      "sources": [
+        "S5",
+        "S7"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Historical Java-hosted binary/source distributions document Windows and Unix-like deployment requirements; modern supported packaging/native targets are not established.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Explicit authority and inspectable commitments can bound agent tools; no contemporary agent evaluation.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Object capability security makes references both connectivity and permission. Eventual sends/promises extend this to distributed objects while preserving lexical authority boundaries. [S1,S2,S4]",
+    "implementation": "Kernel-E evaluation is grounded by the inspected FinallyExpr Java implementation: the attempt is evaluated under Java finally and the unwinder is evaluated for effect. SafeJ separately checks class import approval and method addition/inheritance using allow/suppress/reject policy, with removed Java Object methods. A null method map can allow methods, so class approval and method exposure are distinct checks, not one universal deny rule. [S3,S8,S9]",
+    "strengths": "Authority can be narrowed at object boundaries and reasoned about without conflating trusted content with permission. [S2,S3]",
+    "tradeoffs": "Capability discipline reduces ambient authority only if the host boundary preserves it. The historical DARPA review found File.getParentFile could widen filesystem access under the legacy taming mechanism, and warned that Java version changes could invalidate earlier decisions. Promise pipelines do not eliminate partition ambiguity; distributed DAGC trades global coordination for retained cross-vat cycles. [S4,S10,S11]",
+    "boundary": "A broken promise does not distinguish failed execution from lost reply, so automatic retry can duplicate effects. Independently, a finally block that throws replaces the original exception; cleanup does not preserve both failures automatically. Historical host-library authority leakage and uncollected distributed cycles are concrete counterexamples to equating object capabilities with complete system safety. [S4,S8,S10,S11]",
+    "alternatives": "Compare object-capability references with process/Wasm isolation and scoped service interfaces; combine boundaries when foreign code invalidates language-only assumptions.",
+    "anvl_action": "B6/B7/B8: use F24/F34 to test least-authority tools, explicit host handles and machine-checkable commitments. Do not claim every agent component must adopt E's object model.",
+    "experiment": "Unrun proposal: independently specify an allowed file subtree and one-shot operation; inject forged handles, ambient access, dropped replies and stale approvals. Any authority escalation or duplicate irreversible action falsifies the design. Extend the proposed B7 boundary test with a wrapper that returns an ancestor/sibling handle, host-library version drift, and cleanup that itself fails; authority widening or lost failure provenance falsifies the ANVL transfer.",
+    "ai_native": "Hypothesis: untrusted model output cannot acquire authority merely by naming a resource when only explicit handles authorize operations. Agent prompt sanitization is not a replacement for that boundary. [S2,S6]",
+    "open_questions": "The historical language/host boundary now has implementation and security-review evidence; direct erights pages remain intermittently inaccessible but cited primary search bodies and pinned mirror files were inspected. F08/F09 and a modern package solver remain unknown, not absent. Current JDK compatibility, complete taming correctness, distributed-cycle workloads and executable ANVL transfer remain unqualified."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

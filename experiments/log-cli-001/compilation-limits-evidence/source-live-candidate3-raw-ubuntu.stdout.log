@@ -1,0 +1,12 @@
+
+running 6 tests
+test accepted_response_survives_later_value_budget_failure ... ok
+test both_limits_stop_before_the_next_callback ... ok
+test digest_is_repeatable_and_distinguishes_order_and_rejection ... ok
+test live_callback_runs_once_per_request_in_order_and_keeps_a_bounded_summary ... ok
+test nonempty_replay_input_never_becomes_live_authority ... ok
+test rejected_callback_stops_and_preserves_prior_attempts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+

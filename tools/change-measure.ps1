@@ -40,11 +40,15 @@ try {
                 [IO.File]::WriteAllText($base, [string]$task.base, $encoding)
                 [IO.File]::WriteAllText($candidate, [string]$task.candidate, $encoding)
                 $watch = [Diagnostics.Stopwatch]::StartNew()
-                $null = & $binary change propose $mode $task.class $task.expected 1 $task.id $base $candidate agent $proposal
-                $null = & $binary change validate $task.class $task.expected $task.id 1 $base $proposal 100000 $validation
+                $null = & $binary change propose --admission-budget 100000,10000,128 $mode $task.class $task.expected 1 $task.id $base $candidate agent $proposal
+                if ($LASTEXITCODE -ne 0) { throw "Measurement proposal failed: $($task.id)/$mode" }
+                $null = & $binary change validate --admission-budget 100000,10000,128 $task.class $task.expected $task.id 1 $base $proposal 100000 $validation
+                if ($LASTEXITCODE -ne 0) { throw "Measurement validation failed: $($task.id)/$mode" }
                 $null = & $binary change approve $proposal $validation owner $approval
+                if ($LASTEXITCODE -ne 0) { throw "Measurement approval failed: $($task.id)/$mode" }
                 $null = & $binary change apply $base $proposal $validation $approval $output $application
-                $replayed = (& $binary change replay $task.class $task.expected $task.id $base $proposal $validation $approval $application | Out-String).Trim()
+                if ($LASTEXITCODE -ne 0) { throw "Measurement application failed: $($task.id)/$mode" }
+                $replayed = (& $binary change replay --admission-budget 100000,10000,128 $task.class $task.expected $task.id $base $proposal $validation $approval $application | Out-String).Trim()
                 $watch.Stop()
                 if ($LASTEXITCODE -ne 0 -or $replayed -cne [string]$task.expected) {
                     throw "Measurement workflow failed: $($task.id)/$mode"

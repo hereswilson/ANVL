@@ -1,0 +1,426 @@
+{
+  "schema": "anvl-lr14-policy-comparison/1",
+  "recorded_on": "2026-09-26",
+  "status": "bounded_model_passed_no_policy_selected",
+  "oracle_sha256": "0edf7562399380740314eee5fd2d1e82b72f6c2230d760cdd311e3745cb36f3b",
+  "input_sha256": {
+    "spec/operators.json": "d830f1b53825fafe3f8d474ac1e10a928c60b47266a6bf15fc570c21da7d01ca",
+    "spec/rules.json": "9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314",
+    "experiments/operator-typing-001/holdouts.json": "6c8c9ca19deb8cbe64b808d17ca464143e536ce1ee402eb902346d6d5f2da36a",
+    "experiments/constant-engine-001/holdouts.json": "c5e57ba860acb059170589719038b1b98bebac1f568b3c7b9c539c3773779816",
+    "experiments/process-018/shift-policy.py": "0980cfcf71cc041c0e0ffabbde339a4a737afbc4ba4dc1ea144246e47589166a"
+  },
+  "cases": 35,
+  "target_widths": [
+    32,
+    64
+  ],
+  "checked_outcomes": 210,
+  "direct_totals": {
+    "exact_usize": {
+      "target_case_pairs": 56,
+      "values": 22,
+      "invalid_shift": 9,
+      "literal_range": 3,
+      "noninteger": 4,
+      "conversion_sites": 18
+    },
+    "checked_integer": {
+      "target_case_pairs": 56,
+      "values": 32,
+      "invalid_shift": 17,
+      "literal_range": 3,
+      "noninteger": 4,
+      "conversion_sites": 0
+    },
+    "bounded_unsigned": {
+      "target_case_pairs": 56,
+      "values": 16,
+      "invalid_shift": 0,
+      "literal_range": 10,
+      "noninteger": 4,
+      "conversion_sites": 26
+    }
+  },
+  "result_columns": [
+    "exact_usize_W32",
+    "exact_usize_W64",
+    "checked_integer_W32",
+    "checked_integer_W64",
+    "bounded_unsigned_W32",
+    "bounded_unsigned_W64"
+  ],
+  "outcomes": {
+    "literal-zero": [
+      "v1",
+      "v1",
+      "v1",
+      "v1",
+      "v1",
+      "v1"
+    ],
+    "literal-last": [
+      "v128",
+      "v128",
+      "v128",
+      "v128",
+      "v128",
+      "v128"
+    ],
+    "literal-width": [
+      "p",
+      "p",
+      "p",
+      "p",
+      "l",
+      "l"
+    ],
+    "literal-negative": [
+      "l",
+      "l",
+      "l",
+      "l",
+      "l",
+      "l"
+    ],
+    "literal-large": [
+      "l",
+      "p",
+      "l",
+      "p",
+      "l",
+      "l"
+    ],
+    "usize-zero": [
+      "v1",
+      "v1",
+      "v1",
+      "v1",
+      "tB",
+      "tB"
+    ],
+    "usize-last": [
+      "v128",
+      "v128",
+      "v128",
+      "v128",
+      "tB",
+      "tB"
+    ],
+    "usize-width": [
+      "p",
+      "p",
+      "p",
+      "p",
+      "tB",
+      "tB"
+    ],
+    "u8-last": [
+      "tU",
+      "tU",
+      "v128",
+      "v128",
+      "tB",
+      "tB"
+    ],
+    "i32-zero": [
+      "tU",
+      "tU",
+      "v1",
+      "v1",
+      "tB",
+      "tB"
+    ],
+    "i32-last": [
+      "tU",
+      "tU",
+      "v128",
+      "v128",
+      "tB",
+      "tB"
+    ],
+    "i32-width": [
+      "tU",
+      "tU",
+      "p",
+      "p",
+      "tB",
+      "tB"
+    ],
+    "i32-negative": [
+      "tU",
+      "tU",
+      "p",
+      "p",
+      "tB",
+      "tB"
+    ],
+    "u64-large": [
+      "tU",
+      "tU",
+      "p",
+      "p",
+      "tB",
+      "tB"
+    ],
+    "u128-large": [
+      "tU",
+      "tU",
+      "p",
+      "p",
+      "tB",
+      "tB"
+    ],
+    "signed-right": [
+      "v-1",
+      "v-1",
+      "v-1",
+      "v-1",
+      "v-1",
+      "v-1"
+    ],
+    "unsigned-right": [
+      "v1",
+      "v1",
+      "v1",
+      "v1",
+      "v1",
+      "v1"
+    ],
+    "u32-last": [
+      "v2147483648",
+      "v2147483648",
+      "v2147483648",
+      "v2147483648",
+      "v2147483648",
+      "v2147483648"
+    ],
+    "u64-last": [
+      "v9223372036854775808",
+      "v9223372036854775808",
+      "v9223372036854775808",
+      "v9223372036854775808",
+      "v9223372036854775808",
+      "v9223372036854775808"
+    ],
+    "u128-last": [
+      "v0",
+      "v0",
+      "v0",
+      "v0",
+      "v0",
+      "v0"
+    ],
+    "u128-width": [
+      "p",
+      "p",
+      "p",
+      "p",
+      "l",
+      "l"
+    ],
+    "target-left": [
+      "p",
+      "v4294967296",
+      "p",
+      "v4294967296",
+      "l",
+      "v4294967296"
+    ],
+    "target-left-last": [
+      "p",
+      "v9223372036854775808",
+      "p",
+      "v9223372036854775808",
+      "l",
+      "v9223372036854775808"
+    ],
+    "bool-count": [
+      "tI",
+      "tI",
+      "tI",
+      "tI",
+      "tI",
+      "tI"
+    ],
+    "float-count": [
+      "tI",
+      "tI",
+      "tI",
+      "tI",
+      "tI",
+      "tI"
+    ],
+    "loop-usize": [
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "tB",
+      "tB"
+    ],
+    "loop-i32": [
+      "tU",
+      "tU",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "tB",
+      "tB"
+    ],
+    "loop-u8": [
+      "tU",
+      "tU",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "tB",
+      "tB"
+    ],
+    "adapt-i32-last": [
+      "v128",
+      "v128",
+      "v128",
+      "v128",
+      "v128",
+      "v128"
+    ],
+    "adapt-i32-negative": [
+      "x",
+      "x",
+      "p",
+      "p",
+      "c",
+      "c"
+    ],
+    "adapt-i32-width": [
+      "p",
+      "p",
+      "p",
+      "p",
+      "c",
+      "c"
+    ],
+    "adapt-u64-large": [
+      "x",
+      "p",
+      "p",
+      "p",
+      "c",
+      "c"
+    ],
+    "adapt-u128-large": [
+      "x",
+      "x",
+      "p",
+      "p",
+      "c",
+      "c"
+    ],
+    "adapt-usize-width": [
+      "p",
+      "p",
+      "p",
+      "p",
+      "c",
+      "c"
+    ],
+    "adapt-loop-i32": [
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128",
+      "v1,2,4,8,16,32,64,128"
+    ]
+  },
+  "faults_rejected": [
+    {
+      "fault": "implicit_usize",
+      "case": "u8-last",
+      "policy": "exact_usize",
+      "target": 32,
+      "expected": "tU",
+      "actual": "v128"
+    },
+    {
+      "fault": "reject_signed",
+      "case": "i32-zero",
+      "policy": "checked_integer",
+      "target": 32,
+      "expected": "v1",
+      "actual": "tU"
+    },
+    {
+      "fault": "implicit_bounded",
+      "case": "usize-zero",
+      "policy": "bounded_unsigned",
+      "target": 32,
+      "expected": "tB",
+      "actual": "v1"
+    },
+    {
+      "fault": "defer_bounded_range",
+      "case": "literal-width",
+      "policy": "bounded_unsigned",
+      "target": 32,
+      "expected": "l",
+      "actual": "p"
+    },
+    {
+      "fault": "truncate_before_check",
+      "case": "u64-large",
+      "policy": "checked_integer",
+      "target": 32,
+      "expected": "p",
+      "actual": "v1"
+    },
+    {
+      "fault": "absolute_signed_count",
+      "case": "i32-negative",
+      "policy": "checked_integer",
+      "target": 32,
+      "expected": "p",
+      "actual": "v2"
+    },
+    {
+      "fault": "left_width_uses_target",
+      "case": "literal-width",
+      "policy": "exact_usize",
+      "target": 32,
+      "expected": "p",
+      "actual": "v256"
+    },
+    {
+      "fault": "allow_width",
+      "case": "literal-width",
+      "policy": "exact_usize",
+      "target": 32,
+      "expected": "p",
+      "actual": "v256"
+    },
+    {
+      "fault": "wrong_failure_phase",
+      "case": "literal-width",
+      "policy": "exact_usize",
+      "target": 32,
+      "expected": "p",
+      "actual": "l"
+    },
+    {
+      "fault": "logical_signed_right",
+      "case": "signed-right",
+      "policy": "exact_usize",
+      "target": 32,
+      "expected": "v-1",
+      "actual": "v1"
+    }
+  ],
+  "limitations": [
+    "Hand-derived visible single-author oracle; not an independent review or proof.",
+    "Models types/counts only; not compiler, native target, timing, usability or production TDD evidence.",
+    "Integer candidate retains usize literal context; all typed integer counts checked directly.",
+    "Bounded Count<left-width> and checked construction are hypothetical, not current ANVL syntax.",
+    "Conversion sites count direct input sites per target, not executed casts or measured effort.",
+    "Loops are explicit count sequences, not parsed/executed ANVL loops; construction occurs per use.",
+    "No constant K6103 mapping, effect ordering, count reuse, overflow or left-shift bit loss is tested."
+  ]
+}

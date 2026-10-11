@@ -1,0 +1,7 @@
+
+running 1 test
+test pending_inout_reservation_survives_result_propagation_argument ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+

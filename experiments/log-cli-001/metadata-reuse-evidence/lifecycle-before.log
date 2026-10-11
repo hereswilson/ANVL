@@ -1,0 +1,26 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.22s
+     Running tests\index_read_optimization.rs (target\debug\deps\index_read_optimization-0fa2fb3ecd319d58.exe)
+
+running 3 tests
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... FAILED
+test indexed_read_cache_does_not_change_normal_or_panic_copyback ... ok
+
+failures:
+
+---- indexed_reads_keep_snapshots_and_evaluation_order stdout ----
+
+thread 'indexed_reads_keep_snapshots_and_evaluation_order' (38436) panicked at crates\anvl-elaborate\tests\index_read_optimization.rs:48:70:
+called `Result::unwrap()` on an `Err` value: "program rejected: [TypeDiagnostic { code: \"N2002\", expression: \"main:00000000000000000107:00000000000000000133\", suggested_name: Some(\"bytes_1\"), expected: None, actual: None, complete: true, declaration: Some(\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }]"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    indexed_reads_keep_snapshots_and_evaluation_order
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test index_read_optimization`

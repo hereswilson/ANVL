@@ -1,6 +1,6 @@
 {
   "concurrency": "absent",
-  "core_source_semantics": "0.3.2",
+  "core_source_semantics": "0.3.4",
   "edition": "core0-2026",
   "effects": [
     "io",

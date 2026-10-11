@@ -1,0 +1,350 @@
+{
+  "id": "e",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Historical E 0.8.14 documentation and separately pinned E-on-Java mirror a0b3b599cf267b3138eea5f5fb83f27cebd28373, not a current release qualification.",
+  "coverage_note": "Fresh search-retrieved primary historical pages supplement existing pinned source review; repeated direct-page timeouts remain a source-access limitation. Lexical authority and eventual sends receive precise entries; collection representation and modern build tooling stay open.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "var permits reassignment; def binds a final reference. Objects close over lexical bindings; final reference does not imply immutable referent.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "Tutorial forms define callable objects/functions and conditional evaluation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.break",
+        "F02.loop_value"
+      ],
+      "support": "language",
+      "note": "The historical while expression uses an escape for break; the escape can return a value.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_each"
+      ],
+      "support": "partial",
+      "note": "Iteration appears in historical tutorials, but the full iterator protocol and mutation contract were not qualified.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching",
+        "F03.destructuring"
+      ],
+      "support": "partial",
+      "note": "Patterns and guards bind/check dynamic values; exhaustive static variant checking is not established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map"
+      ],
+      "support": "partial",
+      "note": "Reviewed sources mention ConstList/ConstMap and array operations, but do not establish backing representation, growth or hash/order contracts.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "No inspected primary construction or representation evidence for linked-list variants.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lexical objects can be passed as callbacks while retaining references to captured bindings.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility",
+        "F10.opaque_types"
+      ],
+      "support": "language",
+      "note": "Encapsulation hides captured references; only the intentionally exposed message interface is reachable under the object-capability model.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Messages invoke methods on referenced objects; the reference constrains which receiver is reachable.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "partial",
+      "note": "Guards and auditors validate dynamic object obligations, not conventional static generic interfaces.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws",
+        "F24.formal_verification"
+      ],
+      "support": "unknown",
+      "note": "Auditor mechanisms are not by themselves evidence that arbitrary semantic laws or implementation correctness are proved.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.delegation"
+      ],
+      "support": "partial",
+      "note": "0.8.14 notes discuss extends while deprecating older class/delegate syntax; not a version-independent inheritance promise.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "partial",
+      "note": "Parameterized guards express runtime acceptance/coercion rather than static generic specialization.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F16.gradual_typing"
+      ],
+      "support": "unknown",
+      "note": "Dynamic guards alone do not establish a specified gradual type system or gradual guarantee.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "partial",
+      "note": "Loaders resolve scoped import names and identity; publication and separate-compilation contracts remain unqualified.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Private references and audited immutability restrict authority exposure; no general lifetime or borrow checker is established.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "finally unwinds normal, thrown and escape exits; a new nonlocal finalizer exit replaces the pending one.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "partial",
+      "note": "Local host collection participates in reference accounting; the inspected distributed protocol is not itself a full tracing collector.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "Later CapTP acyclic collection does not reclaim unreachable cross-vat strong cycles; do not import Original-E's earlier full-DGC claims.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.unsafe_boundary"
+      ],
+      "support": "partial",
+      "note": "E-on-Java mediates foreign classes/methods with SafeJ policies; unreviewed taming and host APIs are security boundaries.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.error_causes"
+      ],
+      "support": "language",
+      "note": "Thrown problems and broken references distinguish synchronous failure from promise/delivery failure.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "language",
+      "note": "Object references carry authority; the design restricts ambient mutable authority. This is a model claim, not certification of every implementation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "language",
+      "note": "Eventual sends produce promises resolved or broken later; far references and partition behavior differ from near calls.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F26.distributed_execution"
+      ],
+      "support": "language",
+      "note": "Vats and asynchronous messages organize concurrent and remote object interaction.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F27.durable_workflow",
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Checkpoint and partition discussions do not establish crash-replay correctness or convergence from arbitrary corrupted states.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Auditors receive controlled syntax/binding introspection; arbitrary access to another object's private references would violate encapsulation.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files"
+      ],
+      "support": "partial",
+      "note": "Tamed host file capabilities expose selected operations; the historical File.getParentFile review illustrates why host APIs need explicit auditing.",
+      "sources": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl"
+      ],
+      "support": "partial",
+      "note": "Historical interactive tutorial sessions establish an interpreter workflow, not a maintained current toolchain.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm",
+        "F33.interpreter"
+      ],
+      "support": "partial",
+      "note": "The reviewed E-on-Java implementation depends on Java; neither portable native AOT nor modern platform qualification follows.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F34.authority_separation"
+      ],
+      "support": "language",
+      "note": "Reference-only capability passing gives an application a mechanism to withhold authority; agent orchestration must preserve those boundaries.",
+      "sources": [
+        "S2",
+        "S10"
+      ]
+    }
+  ]
+}

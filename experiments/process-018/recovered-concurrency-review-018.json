@@ -1,0 +1,204 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "018",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-ACTORS",
+      "RI-CSP",
+      "RI-SYNCHRONOUS-DATAFLOW",
+      "RI-TUPLE-SPACES"
+    ],
+    "clarified_source_ids": [
+      "RI-S24",
+      "RI-S25",
+      "RI-S27",
+      "RI-S29"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only. Original idea fields, owners and dispositions unchanged; no authority/compiler/dependency changes or runtime claims.",
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-018.json",
+    "sha256": "2d332a1bcfd1605b0a6eec4c75d49547cee3534e4ea0eb308837caaf809f17e2",
+    "owner_before_sha256": "1825c4aba69419a9df1d889302c256a2470dbca58a0eff44f225f1c6633f16a7"
+  },
+  "sources": [
+    {
+      "id": "RI-S24",
+      "url": "https://worrydream.com/refs/Hewitt_1973_-_A_Universal_Modular_Actor_Formalism_for_Artificial_Intelligence.pdf",
+      "pages": 11,
+      "visual_pages": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "local_temporary": "tmp/pdfs/campaign-018/actors-1973.pdf",
+      "sha256": "068bf8dd1af6aac43da31bb5823fd8b6a6659d5968d4cc17a465c68c379ff478"
+    },
+    {
+      "id": "RI-S25",
+      "url": "https://concurrentes-fiuba.github.io/tp1/Hoare78.pdf",
+      "pages": 12,
+      "visual_pages": [
+        2,
+        3,
+        11,
+        12
+      ],
+      "local_temporary": "tmp/pdfs/campaign-018/csp-1978.pdf",
+      "sha256": "38d3cdc4fe8b7ebe97d5420c16d81ba18cbf00c5a651b424b0380d0b3b20c6dc"
+    },
+    {
+      "id": "RI-S29",
+      "url": "https://www-verimag.imag.fr/~halbwach/SCAN/lustre-popl87.pdf",
+      "pages": 11,
+      "visual_pages": [
+        1,
+        2,
+        3,
+        9,
+        10,
+        11
+      ],
+      "local_temporary": "tmp/pdfs/campaign-018/lustre-1987.pdf",
+      "sha256": "a9525293ca09f6ee1491caf025ac6a7df2ce2a1c2cbf7b16117db7458a2eca0f"
+    },
+    {
+      "id": "RI-S27-later-report",
+      "url": "https://www.cs.yale.edu/publications/techreports/tr520.pdf",
+      "pages": 28,
+      "visual_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        28
+      ],
+      "local_temporary": "tmp/pdfs/campaign-018/linda-tr520.pdf",
+      "sha256": "18d04174ce71203c2c9b733374c9b545ed379a14f5460b660ab9de783c8bba90"
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 4,
+    "new_source_ids": 0,
+    "visual_pages": 24,
+    "source_scope": "Selected pages,not full-paper/proof/benchmark audits. Source campaign_review records exact limits.",
+    "supplements": [
+      {
+        "url": "https://www.erlang.org/doc/system/ref_man_processes.html",
+        "scope": "OTP29.1.1 process aliases,signals,delivery and priority queue insertion; no runtime or Erlang matrix credit."
+      },
+      {
+        "url": "https://velus.inria.fr/compiler.html",
+        "scope": "Current short compiler map read; not version-pinned build/proof replay."
+      }
+    ],
+    "failed_or_limited": [
+      "Oxford S25 direct fetch failed; indexed metadata names A Model for Communicating Sequential Processes. Equivalence to named CACM article unestablished. S25 URL/kind corrected to inspected original copy with history retained.",
+      "Lustre DOI failed; original author copy inspected.",
+      "Linda1985 DOI/direct ACM and title/institutional searches did not expose full original. Later1987report revised1988 is explicitly separate; original fulltext gap retained.",
+      "Scanned Lustre/Linda extracted text empty; original page images inspected without OCR install."
+    ],
+    "followup": "Full1985Linda paper required before making claims specific to that version; target/host/runtime qualification waits for existing consumer gates."
+  },
+  "consumer_inspection": [
+    {
+      "path": "experiments/memory-model-001/concurrency-comparison-plan.md",
+      "scope": "Full plan including final eight lines; existing six-candidate portfolio and common workload/gate reuse."
+    },
+    {
+      "path": "experiments/process-018/memory-concurrency-review.md",
+      "scope": "First95lines only; retained B5 portfolio/oracle,not full report."
+    },
+    {
+      "path": "experiments/process-018/versioned-cache-results.txt",
+      "scope": "Last16lines only,retained cold versus initialized caller result;not fresh execution."
+    },
+    {
+      "path": "experiments/process-018/versioned-cache.rs",
+      "scope": "Lines1-125 and223-266: complete Cache implementation, literal_cache and threaded functions; not full verify oracle audit."
+    },
+    {
+      "path": "spec/decisions/0023-profile-explicit-memory-architecture.md",
+      "scope": "Full decision read."
+    },
+    {
+      "path": "research/languages/lustre.md",
+      "scope": "First46lines only; reused prior primary-paper and wrapper limits,not rereview of those sources."
+    }
+  ],
+  "concrete_lessons": "Separate message arrival,queue position,selection,commit and reply; rendezvous does not ensure fairness/deadlock freedom; logical clocks do not prove physical timing; tuple lifetime independence does not imply crash durability or exactly-once external effects. Four owner comparisons record alternatives, independent oracles,negative controls,measurements and falsifiers.",
+  "handoff": "Reuse B5/M6/RX-CONCURRENCY-PORTFOLIO,reactive-domain B7/B10 and M7 later. Keep Linda decline_as_core. No new harness or semantic adoption.",
+  "preservation": {
+    "status": "pass",
+    "outside_ideas": 47,
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "original_scoped_fields": true,
+      "dispositions": true
+    },
+    "hashes": {
+      "experiments/process-018/memory-concurrency-review.md": "146467055041632a555b5460dfbffb2dc6a450a26bbdbe774035be84ea46b242",
+      "experiments/process-018/versioned-cache-results.txt": "ee29031356404e9d70b7141378b60ed68d128475fe9f0ef306e9264a97545b5c",
+      "spec/decisions/0023-profile-explicit-memory-architecture.md": "40c3b25965befbdfeb91ba174a40e428f49b13f3293182f525ed11a00e6ceaca",
+      "research/recovered-ideas-portfolio-2026.json": "88f606c51f88c6267061a689c2469cef000c41f54ee73e0cb82c7a5a76e4136b",
+      "research/languages/lustre.md": "f4db6e3a374a827325f4882ee32bee92411eeb053eb9b38612cc593a6c11b2ff",
+      "experiments/memory-model-001/concurrency-comparison-plan.md": "4a33fda210ce3a8c40d6c86c85c88ffbd675db1b0444cc87db7ec29470be9bdd",
+      "experiments/process-018/versioned-cache.rs": "ff75c1d312ffb6bceebf15b12595894d3c5427933daadc8ba0e2492a66911dc0",
+      "experiments/process-018/comparative-research-baseline-018.json": "2d332a1bcfd1605b0a6eec4c75d49547cee3534e4ea0eb308837caaf809f17e2"
+    },
+    "disciplines": 10,
+    "unchanged_sources": 49,
+    "experiments": 13,
+    "dispositions": 51,
+    "source_order": 53,
+    "finished_utc": "2026-10-03 23:17:38 UTC"
+  },
+  "bibliographic_preservation": {
+    "checked_fields": [
+      "title",
+      "authors",
+      "year",
+      "kind",
+      "url",
+      "accessed_on"
+    ],
+    "exception": "Only S25 url/kind may differ; previous values preserved in campaign_review.bibliographic_correction.",
+    "status": "pass"
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary review; proposed comparisons unrun."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 23:09:38 UTC",
+    "author_finished_utc": "2026-10-03 23:17:38 UTC",
+    "author_elapsed_seconds": 480,
+    "limitation": "Source latency,visual inspection,consumer reading,writing and preservation included; receipt and peer review excluded. No model-token/dollar attribution."
+  },
+  "workflow_repairs": [
+    "One wrong-path and one unsupported rg literal-glob read corrected without mutation.",
+    "Three failed pre-write attempts: source/idea ID ambiguity,trailing comma and hunk order; balanced exact-object patches sorted by file position succeeded. Reuse that method.",
+    "CSP metadata mismatch narrowed before freeze: report-title difference does not prove different content.",
+    "Truncated mixed outputs recovered; use selected read outputs."
+  ],
+  "scratch_policy": "Retain four PDF/24PNG until independent review; then remove exactly28 verified scratch files,retain URL/hash records."
+}

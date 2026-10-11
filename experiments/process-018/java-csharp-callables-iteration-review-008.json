@@ -1,0 +1,317 @@
+{
+  "id": "java-csharp-callables-iteration-review-008",
+  "campaign": "comparative-research",
+  "checkpoint": "008",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 17:42:33 UTC",
+  "ended_at_utc": "2026-10-03 17:54:43 UTC",
+  "elapsed_seconds": 730,
+  "time_basis": "Observed author interval includes prior-context read, primary navigation, drafting, exact-question readback and preservation checks. Receipt serialization follows this clock sample; no productivity or runtime performance inference.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "exact_question_ids": [
+      "F07.function_values",
+      "F07.lambdas",
+      "F07.lexical_capture",
+      "F07.mutable_capture",
+      "F07.escaping_closure",
+      "F07.higher_order",
+      "F07.partial_application",
+      "F07.once_callable",
+      "F07.continuations",
+      "F08.iterator_protocol",
+      "F08.generators",
+      "F08.lazy_sequence",
+      "F08.comprehension",
+      "F08.async_iterator",
+      "F08.iterator_cleanup",
+      "F08.stream_fusion",
+      "F08.map",
+      "F08.filter",
+      "F08.fold",
+      "F09.named_arguments",
+      "F09.default_arguments",
+      "F09.variadic_arguments",
+      "F09.argument_spread",
+      "F09.keyword_only",
+      "F09.multiple_returns"
+    ],
+    "questions_per_language": 25,
+    "cells": 50,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-callables-iteration-review-008.json"
+    ],
+    "limits": "Documentary/source research only; no runtime, probes, tests, benchmarks, installs, generators, shared-doc/ledger, implementation, authority, commit or push changes."
+  },
+  "counts": {
+    "fresh_researched_pairs": 50,
+    "inherited_classifications_reviewed": 8,
+    "new_classifications": 39,
+    "new_investigated_unknowns": 3,
+    "prior_unknown_resolutions": 0,
+    "by_language": {
+      "java": {
+        "pairs": 25,
+        "inherited": 1,
+        "new_classifications": 23,
+        "investigated_unknowns": 1
+      },
+      "csharp": {
+        "pairs": 25,
+        "inherited": 7,
+        "new_classifications": 16,
+        "investigated_unknowns": 2
+      }
+    },
+    "partial_cells": 5,
+    "inherited_ids": {
+      "java": [
+        "F09.variadic_arguments"
+      ],
+      "csharp": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F08.generators",
+        "F08.iterator_protocol",
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ]
+    },
+    "note": "All8 inherited support labels retained after exact-question review; unknown is an investigated evidence gap, never a failed-search absence conclusion."
+  },
+  "sources": {
+    "claim_cited_distinct_urls": 33,
+    "new_source_definitions": 22,
+    "freshly_reused_definitions": 11,
+    "java_reused_sections": {
+      "D5": "JLS25 15.12 argument grammar/evaluation,15.27 target conversion/capture/lifetime/identity",
+      "S2": "JLS25 8.4.1 closed formal-parameter grammar and variable arity",
+      "S3": "JLS25 14.14.2 enhanced-for translation and try-with-resources boundary",
+      "S4": "JLS25 17.4.5 happens-before and races",
+      "D13": "Vavr displayed0.11.0 guide3.1 tuple containers and3.2.3 partial application/currying",
+      "D21": "JDK25 Stream single-use, lazy map/filter, reduction identity/empty/associativity and close requirements"
+    },
+    "csharp_reused_sections": {
+      "D7": "Rolling specification12.6.2 arguments/static declaration correspondence,12.22 anonymous functions/capture and12.23 provider-bound query translation",
+      "S2": "foreach/await foreach enumerator translation and finally disposal",
+      "S8": "Named/optional arguments, source-order evaluation and allowed defaults",
+      "S9": "C#13 params collection extension and normal/expanded forms",
+      "D16": "ValueTuple multiple-result return/deconstruction convention"
+    },
+    "new_source_ids": {
+      "java": [
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61"
+      ],
+      "csharp": [
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92",
+        "D93",
+        "D94",
+        "D95",
+        "D96",
+        "D97"
+      ]
+    },
+    "versions": [
+      "Java SE/JDK25",
+      "Vavr0.11.0 guide and v0.11.0 API/Iterator source",
+      "Tascalate Javaflow README example2.8.6 and rolling master Continuation source; not proven tag-identical",
+      "Tascalate Async/Await README example1.5.0 with instrumentation; rolling documentation",
+      "Rolling C# specification; C#8+ async streams, C#12+ collection expressions, C#13+ params collection boundary",
+      ".NET10 API and dotnet/runtime v10.0.0 Enumerable source",
+      "language-ext v4 author API line, exact package revision not bound"
+    ],
+    "count_meaning": "33 distinct claim-cited primary URLs: Java15, C#18. Source reuse counts existing definitions freshly inspected, not stale bibliography credit. Additional search/proposal routes are not counted.",
+    "skills_and_tool_limit": "dotnet-inspect skill read fully; standalone CLI unavailable. No dnx/install attempted; official specification/API plus pinned author-source fallback. No PDF needed for this author packet.",
+    "route_adjustments": [
+      "Microsoft partial-application search surfaced Q# rather than C#; rejected and inspected actual language-ext v4 API.",
+      "C# async-stream proposal route was unavailable; specification statements/classes plus official async-stream guide supplied the contract.",
+      "Vavr guide/javadoc route did not establish comprehension details; inspected pinned author API.java and Iterator.java instead.",
+      "Keyword/argument absence conclusions use closed language grammars, not search-result absence."
+    ]
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure"
+      ],
+      "finding": "Java final/effectively-final local capture differs from C# shared variable-instance capture; neither makes aliased mutable state synchronized. Closure retention is not a mandated allocation layout.",
+      "alternative": "For B3, direct functions plus an explicit state object remain the baseline; any closure route must preserve escape, sharing and call-count behavior."
+    },
+    {
+      "ids": [
+        "F07.once_callable",
+        "F07.continuations",
+        "F08.generators",
+        "F08.async_iterator"
+      ],
+      "finding": "Tascalate instrumentation supplies real stack suspension and a runtime single-shot guard; neither is a consuming Java callable type. C# scheduled task continuations are not first-class captured stack continuations.",
+      "alternative": "Explicit state machines/callbacks are the cheap control baseline. Provider adoption requires pinned compatibility, finally/cancellation and alias/replay evidence, not just matching terminology."
+    },
+    {
+      "ids": [
+        "F08.iterator_cleanup",
+        "F08.map",
+        "F08.filter",
+        "F08.fold",
+        "F08.stream_fusion"
+      ],
+      "finding": "Java enhanced-for does not close; C# foreach disposes applicable enumerators. Demand, side effects, retained state and cleanup remain separate from fusion. JDK parallel reduction permits reassociation; pinned Enumerable.Aggregate is left accumulation.",
+      "alternative": "For B6/LOG streaming, compare a direct loop with explicit accumulator and resource scope before introducing a pipeline. A fused path is not evidence of zero allocation or identical callback counts."
+    },
+    {
+      "ids": [
+        "F08.comprehension",
+        "F09.argument_spread",
+        "F09.multiple_returns"
+      ],
+      "finding": "Vavr For is a fluent library form with filtering supplied by iterable inputs; C# queries bind provider methods. Existing params arrays and collection spread are not general positional unpacking. Concrete Vavr unzip and C# tuple-return examples establish aggregate result conventions, not independent return slots.",
+      "alternative": "For the existing options-record handoff, preserve direct positional calls/options records as baseline and test evaluation/aliasing before surface-syntax proposals."
+    }
+  ],
+  "unresolved": [
+    {
+      "language": "java",
+      "id": "F07.once_callable",
+      "attempted_routes": [
+        "JDK25 Function.apply/compose type and invocation contract",
+        "Tascalate Javaflow Continuation singleShot/multiShot implementation"
+      ],
+      "gap": "Inspected single-shot state is checked at runtime through the same public type; no consuming callable-type rule established.",
+      "consequence": "B3 cannot assume static prevention of a second invocation or infer exactly-once execution.",
+      "next_useful_check": "Inspect a named affine/linear Java checker with an explicit callable invocation rule, including alias rejection and separate zero-call allowance; no new checker installation authorized."
+    },
+    {
+      "language": "csharp",
+      "id": "F07.once_callable",
+      "attempted_routes": [
+        "C# delegate declaration/invocation specification",
+        "LazyThreadSafetyMode .NET10 factory initialization/exception policy"
+      ],
+      "gap": "Runtime one-time initialization does not constrain repeated invocation of the delegate type or all aliases.",
+      "consequence": "A B3 callback API still needs an explicit multiplicity contract; cached initialization is not interchangeable with consuming invocation.",
+      "next_useful_check": "Inspect a concrete C# analyzer/provider specification that enforces delegate consumption through aliases, or retain runtime enforcement as a separately labeled mechanism."
+    },
+    {
+      "language": "csharp",
+      "id": "F07.continuations",
+      "attempted_routes": [
+        "C# async/iterator specification suspension and disposal semantics",
+        "Microsoft TPL ContinueWith antecedent activation/cancellation semantics",
+        "Provider-oriented language-ext continuation search did not yield an inspected concrete capture contract"
+      ],
+      "gap": "No inspected provider establishes first-class stack capture, replay multiplicity and dynamic resource scope; a search miss is not ecosystem absence.",
+      "consequence": "B3/B6 cannot treat task callbacks as replayable continuations or infer cleanup of captured resource frames.",
+      "next_useful_check": "Select a concrete continuation library with author API/source and inspect capture boundary, once/multi-shot aliasing, exception/finally and cancellation behavior before classification."
+    }
+  ],
+  "consumer_falsifiers": [
+    {
+      "consumer": "Existing B3 higher-order/callable handoff",
+      "cheap_baseline": "Named direct function plus explicit environment/state and documented multiplicity.",
+      "independent_falsifier": "A returned closure retaining invalid storage, alias-visible mutation changing unexpectedly, or a second invocation accepted despite a proposed consuming type rejects the stronger claim. Zero calls remain legal for at-most-once.",
+      "status": "Proposed challenge only; not executed and no ANVL adoption."
+    },
+    {
+      "consumer": "Existing B6 and LOG streaming selection/fold handoff",
+      "cheap_baseline": "Direct loop, explicit accumulator and explicit resource bracket on bounded input.",
+      "independent_falsifier": "Stop after one match, throw in predicate/selector, request cancellation during a pending next step, and compare cleanup/demand. Unequal callback counts or retained sources refute semantic equivalence; a floating/non-associative reducer refutes assumed parallel left-fold identity.",
+      "status": "Proposed challenge only; no new runtime, benchmark or generator."
+    },
+    {
+      "consumer": "Existing B3/B6 argument/options-record boundary",
+      "cheap_baseline": "Explicit positional call or options record with once-evaluated temporaries.",
+      "independent_falsifier": "Side-effecting out-of-order named arguments, aliased normal-form params arrays, and partially consumed unzip outputs distinguish source order, storage sharing and buffering from syntax-only similarity.",
+      "status": "Proposed challenge only; no authority change."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-008.json",
+    "baseline_sha256": "7d6eff4af3e28b95d31e356f9e5914bc3a28192eccc9ce58f04caa004bd786a2",
+    "method": "Replay canonical sorted-key UTF8 expanded claims without ids and ordered prior-source objects against pre-edit baseline. No baseline rewrite. Exact scoped IDs/readback and source references checked separately.",
+    "outside_cells_preserved": 276,
+    "old_source_objects_preserved": 136,
+    "checks": [
+      {
+        "path": "research/language-matrix/details/java.json",
+        "old_sources_pass": true,
+        "source_order_pass": true,
+        "outside_pass": true,
+        "sha256": "6b8505f846928448882127f3eede48ddd5171a011f1e28313b7e388ff7cc5c24",
+        "old_sources_sha256": "abb64d865add80692f0c0f002cd4a423514b713aa1de2d434fe1bc48be912dd8",
+        "outside_count": 136,
+        "old_source_count": 52,
+        "outside_sha256": "ebe26b760e8484217221ef73bfb895f42a1d2ebd48952104b9d2b1ddd9996535"
+      },
+      {
+        "path": "research/language-matrix/details/csharp.json",
+        "old_sources_pass": true,
+        "source_order_pass": true,
+        "outside_pass": true,
+        "sha256": "896d79d9923f8b03726c9e392d4ae17234e44353c66a8c7ab7c89463f5004a2a",
+        "old_sources_sha256": "7002bf2de3929582e0441db881436519aa5edc62fed1c293052ac12266113240",
+        "outside_count": 140,
+        "old_source_count": 84,
+        "outside_sha256": "bc3d0c075cbc70fdebf47a3f58307917f00fbe268e9d6a923c51aa7443c0d08e"
+      }
+    ]
+  },
+  "input_sha256": {
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/records/java.json": "4a6fd7c3c77fc4bff5c2493e5c43b8b3b476b68cd39f2780eb8c9a2905a559ab",
+    "research/language-matrix/records/csharp.json": "298757d8ca54e1263df0130ad024c6425faf1121542109a2fd27d95c4ec13b19"
+  },
+  "owner_after_sha256": {
+    "research/language-matrix/details/java.json": "6b8505f846928448882127f3eede48ddd5171a011f1e28313b7e388ff7cc5c24",
+    "research/language-matrix/details/csharp.json": "896d79d9923f8b03726c9e392d4ae17234e44353c66a8c7ab7c89463f5004a2a"
+  },
+  "review_handoff": "Author proposal only. Separate C/C++ worker must review all50 exact pairs and a consequential primary-source sample; this author cannot accept this packet. Shared integration/cascade belongs to coordinator.",
+  "peer_requested_repairs": [
+    {
+      "started_at_utc": "2026-10-03 17:59:47 UTC",
+      "ended_at_utc": "2026-10-03 18:00:53 UTC",
+      "elapsed_seconds": 66,
+      "reviewer": "campaign_c_cpp_control_005",
+      "ids": [
+        "F08.iterator_protocol",
+        "F07.escaping_closure"
+      ],
+      "correction": "Current outside suspended state is unspecified, not undefined (classes15.15.5.3); captured lifetime extends at least until delegate/expression-tree collection eligibility (expressions12.22.6.2).",
+      "source_inspection": "Fresh primary readback of existing D86 and D7; no new source definitions or URLs, support labels/counts unchanged.",
+      "preservation": "Only these two C# claim notes changed; all source objects and remaining claims unchanged. Replayed140 outside C# cells/84 prior sources and source order against baseline008; Java freeze hash unchanged.",
+      "owner_before_sha256": "e1c539ea5d8547749c9e036664a1529b9f823accb12b5eb63f44e89a134f94ee",
+      "owner_after_sha256": "896d79d9923f8b03726c9e392d4ae17234e44353c66a8c7ab7c89463f5004a2a",
+      "status": "author_repair_pending_independent_readback",
+      "time_basis": "Observed interval for inspection, wording repair, readback and preservation; receipt serialization follows clock sample. Separate from730-second author interval; no waiting or independent root review counted. One orchestration syntax error executed nothing and was corrected."
+    }
+  ]
+}

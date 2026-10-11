@@ -1,0 +1,927 @@
+{
+  "id": "swift-kotlin-types-modules-review-016",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "016",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 22:11:18 UTC",
+  "ended_at_utc": "2026-10-03 22:22:53 UTC",
+  "elapsed_seconds": 695,
+  "time_basis": "Observed inclusive author interval. Scope-amendment hold overlapped useful F15-F18 research; no idle-time or speedup deduction. Receipt/handoff measured separately; no runtime/productivity result.",
+  "phases": {
+    "research_and_initial_drafting": {
+      "started_at_utc": "2026-10-03 22:11:18 UTC",
+      "ended_at_utc": "2026-10-03 22:21:13 UTC",
+      "elapsed_seconds": 595
+    },
+    "owner_edits_source_readback_and_admission": {
+      "started_at_utc": "2026-10-03 22:21:13 UTC",
+      "ended_at_utc": "2026-10-03 22:22:53 UTC",
+      "elapsed_seconds": 100
+    },
+    "scope_hold": "No owner edits before corrected immutable amendment. Exact receipt of hold/release was not separately clocked; no invented duration. Research stayed on F15-F18."
+  },
+  "scope": {
+    "languages": [
+      "swift",
+      "kotlin"
+    ],
+    "families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "exact_question_ids": [
+      "F15.generic_constraints",
+      "F15.generic_functions",
+      "F15.generic_types",
+      "F15.global_inference",
+      "F15.specialization",
+      "F15.type_inference",
+      "F15.value_parameters",
+      "F15.variance",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.intersection_types",
+      "F16.nominal_typing",
+      "F16.nullability",
+      "F16.row_polymorphism",
+      "F16.structural_typing",
+      "F16.union_types",
+      "F17.associated_types",
+      "F17.dependent_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.rank_polymorphism",
+      "F17.refinement_types",
+      "F17.session_types",
+      "F17.termination_checking",
+      "F17.type_level_functions",
+      "F18.cyclic_modules",
+      "F18.functors",
+      "F18.modules",
+      "F18.namespaces",
+      "F18.separate_compilation",
+      "F18.signature_files",
+      "F18.visibility"
+    ],
+    "questions_per_language": 34,
+    "cells": 68,
+    "owned_files": [
+      "research/language-matrix/details/swift.json",
+      "research/language-matrix/details/kotlin.json",
+      "experiments/process-018/swift-kotlin-types-modules-review-016.json"
+    ],
+    "excluded_actions": "No compiler/runtime/test/benchmark/install, generated/shared files, authority/adoption, commit/push. One authorized read-only --summary admission; no ANVL audit."
+  },
+  "counts": {
+    "swift": {
+      "reviewed_pairs": 34,
+      "new_classifications": 17,
+      "new_explicit_classifications": 17,
+      "investigated_unknowns": 10,
+      "inherited_classifications": 7,
+      "prior_unknown_resolutions": 0,
+      "inherited_ids": [
+        "F15.generic_constraints",
+        "F15.generic_functions",
+        "F15.generic_types",
+        "F16.nullability",
+        "F17.associated_types",
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "new_classification_ids": [
+        "F15.global_inference",
+        "F15.specialization",
+        "F15.type_inference",
+        "F15.value_parameters",
+        "F15.variance",
+        "F16.flow_narrowing",
+        "F16.gradual_typing",
+        "F16.intersection_types",
+        "F16.nominal_typing",
+        "F16.structural_typing",
+        "F17.higher_kinded",
+        "F17.rank_polymorphism",
+        "F17.session_types",
+        "F17.type_level_functions",
+        "F18.namespaces",
+        "F18.separate_compilation",
+        "F18.signature_files"
+      ],
+      "investigated_unknown_ids": [
+        "F16.row_polymorphism",
+        "F16.union_types",
+        "F17.dependent_types",
+        "F17.gadts",
+        "F17.linear_types",
+        "F17.proof_terms",
+        "F17.refinement_types",
+        "F17.termination_checking",
+        "F18.cyclic_modules",
+        "F18.functors"
+      ],
+      "support_counts": {
+        "language": 12,
+        "absent": 1,
+        "partial": 6,
+        "tooling": 2,
+        "unknown": 10,
+        "third_party": 3
+      }
+    },
+    "kotlin": {
+      "reviewed_pairs": 34,
+      "new_classifications": 18,
+      "new_explicit_classifications": 18,
+      "investigated_unknowns": 9,
+      "inherited_classifications": 7,
+      "prior_unknown_resolutions": 0,
+      "inherited_ids": [
+        "F15.generic_constraints",
+        "F15.generic_types",
+        "F15.variance",
+        "F16.flow_narrowing",
+        "F16.nullability",
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "new_classification_ids": [
+        "F15.generic_functions",
+        "F15.global_inference",
+        "F15.specialization",
+        "F15.type_inference",
+        "F16.gradual_typing",
+        "F16.intersection_types",
+        "F16.nominal_typing",
+        "F16.structural_typing",
+        "F16.union_types",
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.rank_polymorphism",
+        "F17.refinement_types",
+        "F17.session_types",
+        "F17.type_level_functions",
+        "F18.separate_compilation",
+        "F18.signature_files",
+        "F18.visibility"
+      ],
+      "investigated_unknown_ids": [
+        "F15.value_parameters",
+        "F16.row_polymorphism",
+        "F17.associated_types",
+        "F17.dependent_types",
+        "F17.linear_types",
+        "F17.proof_terms",
+        "F17.termination_checking",
+        "F18.cyclic_modules",
+        "F18.functors"
+      ],
+      "support_counts": {
+        "language": 11,
+        "absent": 2,
+        "unknown": 9,
+        "partial": 6,
+        "constructible": 3,
+        "third_party": 2,
+        "tooling": 1
+      }
+    },
+    "total": {
+      "reviewed_pairs": 68,
+      "new_classifications": 35,
+      "new_explicit_classifications": 35,
+      "investigated_unknowns": 19,
+      "inherited_classifications": 14,
+      "prior_unknown_resolutions": 0
+    },
+    "inherited_corrections": [
+      {
+        "language": "kotlin",
+        "ids": [
+          "F18.modules",
+          "F18.namespaces"
+        ],
+        "from": "partial",
+        "to": "language",
+        "reason": "Exact questions ask organization/import and collision-resolving qualification, supplied by named packages/imports; module/build limitations remain explicit. Counted only as inherited review, not new classification."
+      }
+    ]
+  },
+  "source_accounting": {
+    "swift": {
+      "cited_primary_urls": 22,
+      "reused_source_definitions": 6,
+      "new_source_definitions": 16,
+      "old_detail_source_definitions": 86,
+      "final_detail_source_definitions": 102,
+      "source_sections": [
+        {
+          "id": "D87",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/ReferenceManual/Types.md",
+          "inspected": "Named versus compound types, tuple compatibility, function types, type aliases, protocol composition, inference limited to an expression/statement.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": false
+        },
+        {
+          "id": "S8",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Generics.md",
+          "inspected": "swapTwoValues<T>, Stack<Element>, Container.Item implementation selection and associated-type constraints.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": true
+        },
+        {
+          "id": "D88",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/ReferenceManual/GenericParametersAndArguments.md",
+          "inspected": "Generic parameters, superclass/conformance/same-type requirements, nested associated-type projection and integer same-value constraints.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": false
+        },
+        {
+          "id": "D89",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0452-integer-generic-parameters.md",
+          "inspected": "Implemented Swift 6.2; Int generic values, literal/parameter arguments, rejected ordinary constants/expressions and metadata deployment limits.",
+          "scope": "Implemented version marker and proposal contract; not unrestricted dependent values or arithmetic type normalization.",
+          "reused": false
+        },
+        {
+          "id": "D90",
+          "url": "https://forums.swift.org/t/how-are-array-and-value-covariant/36064",
+          "inspected": "Slava Pestov's May 2020 explanation: hardcoded Array/Optional/Dictionary conversions, no analogous user-defined variance mechanism.",
+          "scope": "Author explanation cross-checked with implemented SE-0309 covariance positions; not a future language roadmap.",
+          "reused": false
+        },
+        {
+          "id": "D91",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0309-unlock-existential-types-for-all-protocols.md",
+          "inspected": "Covariant result/tuple/Optional/Array/Dictionary positions and restrictions on noncovariant Self/associated-type member use.",
+          "scope": "Implemented Swift 5.7 proposal; selected covariance rules, not outdated pre-proposal bans.",
+          "reused": false
+        },
+        {
+          "id": "D92",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift/main/docs/OptimizationTips.rst",
+          "inspected": "Generics section: shared generic code, known concrete types and visible definitions permit specialization; WMO visibility.",
+          "scope": "Rolling compiler guidance; optimization opportunity, not a guarantee of specialization, speed or code size.",
+          "reused": false
+        },
+        {
+          "id": "S2",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Protocols.md",
+          "inspected": "Protocol Composition: P & Q requirements and optional single superclass, not structural record conformance.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": true
+        },
+        {
+          "id": "S1",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/TheBasics.md",
+          "inspected": "Optional binding, nil, force-unwrapping runtime failure and guard binding scopes.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": true
+        },
+        {
+          "id": "D86",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/TypeCasting.md",
+          "inspected": "is versus as? bound narrowed values, failed casts and forced as! runtime error.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": true
+        },
+        {
+          "id": "D93",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0216-dynamic-callable.md",
+          "inspected": "Implemented Swift 5.0; typed dynamicallyCall desugaring, PythonObject/JSValue binding examples and unsupplied exception-policy details.",
+          "scope": "Syntax hook does not introduce a new semantic model or prove an arbitrary foreign binding sound.",
+          "reused": false
+        },
+        {
+          "id": "D94",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift/main/docs/GenericsManifesto.md",
+          "inspected": "Generic associated types, higher-kinded aspirations and value-parameter/dependent-typing discussion.",
+          "scope": "Historical roadmap, not evidence that proposed features shipped; used only to bound unresolved routes.",
+          "reused": false
+        },
+        {
+          "id": "D95",
+          "url": "https://forums.swift.org/t/generalized-abstract-data-types-gadts/42298/34",
+          "inspected": "Jordan Rose's 2020 discussion of adding GADTs, contrasted with current generic requirement grammar.",
+          "scope": "Design discussion is not a current implementation or verified encoding.",
+          "reused": false
+        },
+        {
+          "id": "D96",
+          "url": "https://bow-swift.io/docs/fp-concepts/higher-kinded-types/",
+          "inspected": "Kind<F,A>, witnesses, partial application, Kind2 through Kind10 and force-casting fix whose correspondence the compiler cannot enforce.",
+          "scope": "External Bow 0.8.0 documentation; inspected construction, not native HKT or measured safety/performance.",
+          "reused": false
+        },
+        {
+          "id": "D97",
+          "url": "https://bow-swift.io/api-docs/Classes/FunctionK.html",
+          "inspected": "FunctionK<F,G> has generic invoke<A>/callAsFunction<A>, accepts and composes FunctionK objects.",
+          "scope": "Published external Bow API snapshot; polymorphic-method object, not general rank-N function syntax.",
+          "reused": false
+        },
+        {
+          "id": "D98",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0390-noncopyable-structs-and-enums.md",
+          "inspected": "Implemented Swift 5.9 noncopyable values, deinit and discard self rules.",
+          "scope": "Selected ownership/destruction rules only; historical restrictions later relaxed are not projected onto current generics. Destruction is not required application-level use.",
+          "reused": false
+        },
+        {
+          "id": "D99",
+          "url": "https://github.com/alessiorubicini/SwiftSessions",
+          "inspected": "Author README: typed Endpoint send/receive continuations, duality, dynamic linearity checks; Swift 5.10+ and 1.0.0 dependency example.",
+          "scope": "Rolling repository snapshot with future noncopyable checking explicitly a plan; no execution, liveness or static exactly-once proof.",
+          "reused": false
+        },
+        {
+          "id": "D100",
+          "url": "https://www.swift.org/documentation/swift-compiler/",
+          "inspected": "Type checking, SIL transformations/verification and generic specialization compiler stages.",
+          "scope": "Compiler IR verification does not establish user program proof terms or totality; selected architecture route only.",
+          "reused": false
+        },
+        {
+          "id": "S14",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/AccessControl.md",
+          "inspected": "Modules/source files/packages; public/open/package/internal/fileprivate/private reachability.",
+          "scope": "Rolling book-main inspected 2026-10-03, declaring Swift 6.4; not a released-toolchain execution or target qualification.",
+          "reused": true
+        },
+        {
+          "id": "D101",
+          "url": "https://raw.githubusercontent.com/swiftlang/swift/main/docs/Modules.md",
+          "inspected": "Named module qualification, public interface, independent distribution; module dependency graph cannot cycle although files within one module can.",
+          "scope": "Explicitly unmaintained Swift 1.0 planning document, not current cycle-admission evidence. Peer correction preserves the original source object; the cyclic-module claim is now an investigated unknown.",
+          "reused": false
+        },
+        {
+          "id": "D79",
+          "url": "https://www.swift.org/blog/library-evolution/",
+          "inspected": "2020 Swift 5.0/5.1 library evolution and module stability; emit-module-interface and enable-library-evolution flags.",
+          "scope": "Selected still-relevant interface/ABI distinctions; older existential restrictions in the article are not reused.",
+          "reused": true
+        },
+        {
+          "id": "D102",
+          "url": "https://developer.apple.com/documentation/xcode/building-your-project-with-explicit-module-dependencies",
+          "inspected": "Current Apple article: Xcode 16+ dependency scanning and dependency-order module compilation before source compilation.",
+          "scope": "Apple build-system contract and Swift interoperability/language-mode caveats, not recursive-module initialization semantics. Official indexed article text inspected after the JavaScript/Markdown access routes failed.",
+          "reused": false
+        }
+      ]
+    },
+    "kotlin": {
+      "cited_primary_urls": 22,
+      "reused_source_definitions": 8,
+      "new_source_definitions": 14,
+      "old_detail_source_definitions": 103,
+      "final_detail_source_definitions": 117,
+      "source_sections": [
+        {
+          "id": "S3",
+          "url": "https://kotlinlang.org/docs/generics.html",
+          "inspected": "Type/function parameters, in/out declarations/projections, where bounds, erasure and restricted reified checks.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": true
+        },
+        {
+          "id": "D104",
+          "url": "https://kotlinlang.org/spec/type-inference.html",
+          "inspected": "Local statement-order constraint inference, optimal solutions, expression-body return inference, builder inference.",
+          "scope": "Kotlin/Core specification 1.9-rfc+0.1, cross-checked with current guide where noted; not all Kotlin 2.x targets/features.",
+          "reused": false
+        },
+        {
+          "id": "D20",
+          "url": "https://kotlinlang.org/spec/type-system.html",
+          "inspected": "Nominal classifier types, FunctionN argument/result relations, flexible/platform types and non-denotable intersections/unions.",
+          "scope": "Kotlin/Core specification 1.9-rfc+0.1, cross-checked with current guide where noted; not all Kotlin 2.x targets/features.",
+          "reused": true
+        },
+        {
+          "id": "D7",
+          "url": "https://kotlinlang.org/spec/declarations.html",
+          "inspected": "Type parameters/constraints/type aliases and classifier initialization order; initialization loops yield unspecified behavior.",
+          "scope": "Kotlin/Core specification 1.9-rfc+0.1, cross-checked with current guide where noted; not all Kotlin 2.x targets/features.",
+          "reused": true
+        },
+        {
+          "id": "D75",
+          "url": "https://kotlinlang.org/docs/inline-functions.html",
+          "inspected": "Inline bodies/call-site reified checks, noinline/crossinline, API visibility restrictions and code growth.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": true
+        },
+        {
+          "id": "D91",
+          "url": "https://kotlinlang.org/docs/typecasts.html",
+          "inspected": "Stable smart-cast prerequisites; unsupported union types, internal intersections and T & Any exception.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": true
+        },
+        {
+          "id": "S2",
+          "url": "https://kotlinlang.org/docs/null-safety.html",
+          "inspected": "Nullable versus non-null types, safe access/Elvis/!! and Java/platform/initialization exceptions.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": true
+        },
+        {
+          "id": "D105",
+          "url": "https://kotlinlang.org/docs/dynamic-type.html",
+          "inspected": "Dynamic disables type/null checking, lowers operations to JavaScript, and is not supported on JVM.",
+          "scope": "Official 2024-09-25 page, scoped to documented JavaScript mechanism rather than all backends.",
+          "reused": false
+        },
+        {
+          "id": "D106",
+          "url": "https://kotlinlang.org/docs/type-aliases.html",
+          "inspected": "Generic FileTable/Predicate aliases, unchanged identity, nested aliases cannot capture outer parameters, no expect/actual nested aliases.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": false
+        },
+        {
+          "id": "D107",
+          "url": "https://gist.github.com/PhBastiani/a68dadf73da3050f9e4e46fbe981f6da",
+          "inspected": "Philippe Bastiani's ConsoleF indexed subclasses, Kind/witness encoding, explicit casts in interpreter and continuation alternative.",
+          "scope": "2020 author's concrete construction explicitly using deprecated Arrow 0.10; not current Arrow availability or cast-free native GADTs.",
+          "reused": false
+        },
+        {
+          "id": "D108",
+          "url": "https://gist.github.com/PhBastiani/26d8734ff33001cb0304df337ea936a1",
+          "inspected": "FunctionK<S,M> with generic invoke<A>, foldMap receiving the object and concrete KVStore interpreter with casts.",
+          "scope": "Historical Arrow 0.10 construction; rank-polymorphic method object, not universal polymorphic lambda support.",
+          "reused": false
+        },
+        {
+          "id": "D109",
+          "url": "https://arrow-kt.io/ecosystem/analysis/quickstart/",
+          "inspected": "Plugin 2.0.2 example with Kotlin 1.8.10, separate compiler configuration and stdlib law dependency.",
+          "scope": "External historical configuration; current Kotlin 2.x compatibility not established or installed.",
+          "reused": false
+        },
+        {
+          "id": "D110",
+          "url": "https://arrow-kt.io/ecosystem/analysis/types/",
+          "inspected": "Constructor require-based positive-value invariant and checked construction/use rules.",
+          "scope": "External plugin documentation, not built-in Kotlin dependent types or proof terms.",
+          "reused": false
+        },
+        {
+          "id": "D111",
+          "url": "https://arrow-kt.io/ecosystem/analysis/laws/",
+          "inspected": "Separate @Law pre/post models attach assumptions to uninstrumented third-party functions.",
+          "scope": "Model assertions are not independent verification of each external implementation.",
+          "reused": false
+        },
+        {
+          "id": "D112",
+          "url": "https://arrow-kt.io/ecosystem/analysis/mutability/",
+          "inspected": "Local mutation requires explicit invariants; class mutability unsupported, loop example proves nonnegative count and documents missing size information.",
+          "scope": "Invariant checking does not establish totality, divergence rejection or a documented proof kernel.",
+          "reused": false
+        },
+        {
+          "id": "D113",
+          "url": "https://github.com/sessionkotlin/sessionkotlin",
+          "inspected": "Author global protocol DSL, projected fluent/callback APIs, coroutine/socket endpoints, refinement example and JDK 11 prerequisites.",
+          "scope": "Rolling research-library repository; generated state typing is distinct from static alias linearity, delivery guarantees and liveness.",
+          "reused": false
+        },
+        {
+          "id": "D114",
+          "url": "https://kotlinlang.org/docs/packages.html",
+          "inspected": "Qualified package names and import aliases resolving collisions; directory layout independent of package.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": false
+        },
+        {
+          "id": "D115",
+          "url": "https://kotlinlang.org/spec/packages-and-imports.html",
+          "inspected": "Modules as interdependent files handled together in compilation, examples Maven/Gradle, packages orthogonal.",
+          "scope": "Kotlin/Core specification 1.9-rfc+0.1, cross-checked with current guide where noted; not all Kotlin 2.x targets/features.",
+          "reused": false
+        },
+        {
+          "id": "D92",
+          "url": "https://kotlinlang.org/docs/visibility-modifiers.html",
+          "inspected": "public/internal/protected/private; internal boundary examples and test source-set friendship.",
+          "scope": "Kotlin rolling official documentation inspected 2026-10-03; target/language versions must be pinned before execution.",
+          "reused": true
+        },
+        {
+          "id": "D116",
+          "url": "https://kotlinlang.org/docs/compiler-reference.html",
+          "inspected": "JVM classpath input and -d class/JAR output, module name, language/API version options; target-specific JS/native sections.",
+          "scope": "Rolling compiler reference includes evolving flags; selected JVM contract, not portable binary ABI or execution qualification.",
+          "reused": false
+        },
+        {
+          "id": "D117",
+          "url": "https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html",
+          "inspected": "Common expect without implementation, target actual matching/merging and current Beta expect/actual class caveat.",
+          "scope": "Multiplatform mechanism; not arbitrary ML signatures/functors or independent binary compatibility.",
+          "reused": false
+        },
+        {
+          "id": "S14",
+          "url": "https://kotlinlang.org/docs/functions.html",
+          "inspected": "Generic functions with explicit type parameters and signatures.",
+          "scope": "Rolling Kotlin official guide inspected 2026-10-03.",
+          "reused": true
+        }
+      ]
+    },
+    "total": {
+      "cited_primary_urls": 44,
+      "reused_source_definitions": 14,
+      "new_source_definitions": 30
+    },
+    "count_scope": "Counts are unique cited URLs/definitions freshly inspected for selected sections, not whole-document reads or search-result count. Additional routing/failed URLs are not claimed as positive evidence."
+  },
+  "versions_and_tool_routes": [
+    "Swift book-main declares 6.4; rolling documentation is not asserted to be an installed or released local compiler. SE-0452 implemented 6.2, SE-0390 implemented 5.9, SE-0216 implemented 5.0, SE-0309 implemented 5.7 retain their exact feature scopes. Swift library evolution article is a 2020 Swift5.0/5.1 contract, not a current universal ABI.",
+    "Kotlin Core specification 1.9-rfc+0.1 is distinguished from rolling 2.x-targeted guide/compiler options. JS dynamic, JVM class/JAR compilation and multiplatform expect/actual have different boundaries. No target executed.",
+    "Bow0.8.0, historical Arrow0.10 author constructions, Arrow Analysis2.0.2/Kotlin1.8.10 example, and rolling SwiftSessions/SessionKotlin repository APIs are external providers. Current compiler compatibility and provider maintenance not established.",
+    "No .NET API was queried in this packet, so dotnet-inspect is inapplicable. No skill caused installation or execution. Bundled Python used only for authorized read-only matrix --summary."
+  ],
+  "hard_cases": [
+    {
+      "ids": [
+        "F15.value_parameters",
+        "F17.dependent_types"
+      ],
+      "finding": "Restricted integer generic constants are not ordinary dependent values; reject promotion of compile-time syntax into arbitrary value equality."
+    },
+    {
+      "ids": [
+        "F15.global_inference",
+        "F15.specialization"
+      ],
+      "finding": "Expression/statement-local inference and call-site optimization are distinct from principal generalization and guaranteed specialization. Code-size and compile costs remain future measurements."
+    },
+    {
+      "ids": [
+        "F16.structural_typing",
+        "F16.union_types",
+        "F16.intersection_types",
+        "F16.gradual_typing"
+      ],
+      "finding": "Callable/tuple shapes, internal intersection reasoning and unsafe dynamic regions are separately scoped. Neither Any nor a sealed tagged hierarchy becomes a source untagged union."
+    },
+    {
+      "ids": [
+        "F17.gadts",
+        "F17.higher_kinded",
+        "F17.rank_polymorphism"
+      ],
+      "finding": "Concrete provider/author encodings are credited only with their casts and polymorphic-object boundaries; historical APIs are not promoted to current bundled language features."
+    },
+    {
+      "ids": [
+        "F17.refinement_types",
+        "F17.proof_terms",
+        "F17.termination_checking",
+        "F17.linear_types",
+        "F17.session_types"
+      ],
+      "finding": "Value predicates, trusted external laws, affine cleanup, runtime linearity checks and typed message states have different claims. None automatically supplies proof terms, exact-use checking or liveness."
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.separate_compilation",
+        "F18.functors",
+        "F18.cyclic_modules",
+        "F18.signature_files"
+      ],
+      "finding": "A package, build target, module interface, parameterized abstraction and binary ABI are not interchangeable. Textual interfaces and expect/actual answer only their documented construction routes."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "languages": [
+        "swift"
+      ],
+      "ids": [
+        "F16.union_types",
+        "F16.row_polymorphism"
+      ],
+      "routes": [
+        "Types grammar and tuple/function structure",
+        "Current generic requirements and historical GenericsManifesto route"
+      ],
+      "gap": "No inspected source-denotable untagged union or open-row remainder construction. Tagged sums/closed tuples do not answer the frozen questions.",
+      "consequence": "Do not assume B4 adapters preserve unknown record fields or alternatives.",
+      "next_check": "When a B4 schema-extension consumer needs this, inspect a concrete maintained union/row checker and its unknown-field round-trip/rejection examples."
+    },
+    {
+      "languages": [
+        "swift"
+      ],
+      "ids": [
+        "F17.gadts"
+      ],
+      "routes": [
+        "Current generic and associated-type requirements",
+        "Jordan Rose's primary GADT design discussion"
+      ],
+      "gap": "A proposal/discussion does not establish a current checked constructor-refinement eliminator.",
+      "consequence": "B4 cannot rely on cast-free indexed elimination.",
+      "next_check": "Pin a current compiler or actual published encoding and inspect construction/elimination of two differently indexed constructors, including an invalid client."
+    },
+    {
+      "languages": [
+        "swift"
+      ],
+      "ids": [
+        "F17.dependent_types",
+        "F17.refinement_types",
+        "F17.proof_terms",
+        "F17.termination_checking"
+      ],
+      "routes": [
+        "Implemented SE-0452 restrictions plus current generic requirements",
+        "Compiler architecture/type-check/SIL-verification description and historical generics roadmap; targeted Swift dependent/refinement/proof/termination searches"
+      ],
+      "gap": "Constant indices, conformance checks and compiler IR checks do not establish ordinary-value-dependent equality, checked value predicates, proof terms or totality with a trusted boundary.",
+      "consequence": "B4/B10 must keep runtime validation and explicit proof obligations; no zero-check or termination credit.",
+      "next_check": "A concrete consumer should trigger a pinned verifier/provider manual with accepted/rejected examples, overflow/mutability model, recursion discipline and escape/trust inventory."
+    },
+    {
+      "languages": [
+        "swift"
+      ],
+      "ids": [
+        "F17.linear_types"
+      ],
+      "routes": [
+        "SE-0390 noncopyable destruction/discard semantics",
+        "SwiftSessions current dynamic-linearity feature list versus future noncopyable plan"
+      ],
+      "gap": "Neither establishes a static contract requiring an application-level action exactly once; automatic destruction is not that action.",
+      "consequence": "B6/LOG delivery cannot infer commit/ack or completion from resource ownership.",
+      "next_check": "Require a published checker/example that rejects both duplicate use and silent omission on normal, error and cancellation paths."
+    },
+    {
+      "languages": [
+        "swift",
+        "kotlin"
+      ],
+      "ids": [
+        "F18.functors"
+      ],
+      "routes": [
+        "Swift module model plus generic protocol machinery",
+        "Kotlin module/package definition plus expect/actual rules"
+      ],
+      "gap": "No inspected concrete module-construction provider; generic classes and dependency injection are not automatically module functors.",
+      "consequence": "B9 must keep explicit interface/provider wiring and generation costs.",
+      "next_check": "For two independently compiled providers, inspect an actual module-parameter construction, type identity/sharing rule and separately checked invalid provider."
+    },
+    {
+      "languages": [
+        "kotlin"
+      ],
+      "ids": [
+        "F15.value_parameters",
+        "F17.dependent_types"
+      ],
+      "routes": [
+        "Core declaration/type-parameter grammar and current generic guide",
+        "Arrow Analysis predicate construction and constant/type-alias alternatives"
+      ],
+      "gap": "Type parameters, runtime require and predicates do not establish compile-time value parameters or ordinary-value-dependent types.",
+      "consequence": "B4 fixed-size schemas retain explicit length validation; no type-level arithmetic proof is assumed.",
+      "next_check": "Pin a documented compiler extension/construction that connects an ordinary value or constant parameter to type equality and invalid-client rejection."
+    },
+    {
+      "languages": [
+        "kotlin"
+      ],
+      "ids": [
+        "F16.row_polymorphism",
+        "F17.associated_types"
+      ],
+      "routes": [
+        "Core nominal/function type relations and generic projections",
+        "Current generic/nested type-alias expansion and capture restrictions"
+      ],
+      "gap": "No inspected open-row remainder mechanism or implementation-selected abstract type member. Type parameters and aliases are alternatives, not equivalent evidence.",
+      "consequence": "B4 provider and schema abstraction may require explicit type parameters/adapters.",
+      "next_check": "A real two-provider/open-record workload should trigger an inspected construction preserving identity/unknown fields and rejecting mismatched member types."
+    },
+    {
+      "languages": [
+        "kotlin"
+      ],
+      "ids": [
+        "F17.linear_types"
+      ],
+      "routes": [
+        "Core ordinary reference/type relations",
+        "SessionKotlin generated fluent/callback protocol API"
+      ],
+      "gap": "Generated state transitions do not establish static rejection of both alias reuse and dropped obligations.",
+      "consequence": "LOG/B6 must retain protocol-state and cleanup checks.",
+      "next_check": "Inspect a pinned exact-use extension with negative duplicate/drop examples before treating a typed endpoint as a linear guarantee."
+    },
+    {
+      "languages": [
+        "kotlin"
+      ],
+      "ids": [
+        "F17.proof_terms",
+        "F17.termination_checking"
+      ],
+      "routes": [
+        "Core type/inference rules",
+        "Arrow Analysis setup, external laws and mutation/loop examples"
+      ],
+      "gap": "Predicate models and loop invariants do not supply first-class proof terms, a proof kernel or a termination discipline.",
+      "consequence": "B10 assurance remains explicit; failed checks and model assumptions cannot become claims of program totality.",
+      "next_check": "A named verifier must document its proof representation, trusted components, divergence rejection and unsafe/model escape hatches."
+    },
+    {
+      "languages": [
+        "kotlin"
+      ],
+      "ids": [
+        "F18.cyclic_modules"
+      ],
+      "routes": [
+        "Core compilation-associated module definition",
+        "Classifier initialization-order/loop rules and target-specific compiler interface"
+      ],
+      "gap": "No pinned backend/build contract establishes accepted module cycles with predictable initialization. Source mutual references are not enough.",
+      "consequence": "B9 package upgrades must not assume recursive-module readiness.",
+      "next_check": "Pin one backend/build graph and inspect cycle-admission and initialization semantics, including early access and failure; use acyclic interfaces as baseline."
+    },
+    {
+      "languages": [
+        "swift"
+      ],
+      "ids": [
+        "F18.cyclic_modules"
+      ],
+      "routes": [
+        "Re-read Modules.md warning: Swift 1.0 planning document explicitly not kept up to date",
+        "One current primary route: Xcode explicit-module-dependencies article, Overview and dependency-scanning/compilation stages"
+      ],
+      "gap": "The historical cycle ban is not current evidence; the current article explains dependency-order builds without establishing accepted recursive modules and predictable initialization. No ecosystem-wide absence conclusion.",
+      "consequence": "B9 retains the acyclic interface baseline and no recursive-module readiness credit.",
+      "next_check": "When a real B9 dependency requires a cycle, pin the compiler/build target and inspect a current cycle-admission diagnostic plus initialization/early-access/failure contract; no compiler was executed here."
+    }
+  ],
+  "route_failures_and_remaining_qualification": [
+    "Bow rank-N prose URL repeatedly failed; successful FunctionK API and HKT construction were used instead, without claiming the inaccessible prose was reviewed.",
+    "Guessed raw SwiftSessions paths and old Arrow Kind paths failed; author repository README and actual Arrow0.10 source construction were inspected instead. No source failure is evidence of ecosystem absence.",
+    "Kotlin nested-type-aliases path failed; current type-aliases page supplied the nested-alias restrictions. Swift generic architecture route redirected to a book/PDF; current HTML/raw language and compiler sections were used, with no PDF/theorem inspection claimed.",
+    "Initial preservation helper omitted existing remaining fields; corrected read-only expansion retained every non-ids field, then both outside digests matched. Initial patch verification failed before mutation due to a missing comma context; corrected minimal patch applied. No baseline/source/metadata repair was needed.",
+    "Peer repair: Apple's JavaScript page linked Markdown, but web reading rejected its content type and a read-only network request was sandbox-blocked. The same official article's indexed primary text was successfully inspected; no additional broad search or compiler execution. Failed routes do not establish absence."
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "B4 two-provider abstraction / type-indexed schema",
+      "baseline": "Explicit nominal interface, ordinary tagged data, runtime validation and two implementations.",
+      "alternative": "Constrained generics/associated types, published HKT/GADT encodings or a scoped refinement plugin only when the real API needs them.",
+      "oracle": "Independent expected operation/result table and compile-negative clients; provider swap must preserve valid-client behavior.",
+      "faults": [
+        "Wrong constructor result index",
+        "Witness mismatch or forced cast",
+        "Negative/overflowing predicate input",
+        "Unknown field/alternative crossing an adapter"
+      ],
+      "metrics": "Future accepted/rejected-client precision, runtime checks/casts, annotation and repair burden, compile time and artifact growth; none measured here.",
+      "falsifier": "If invalid index/predicate input is accepted, a valid second provider cannot implement the same contract, or an unknown field is silently dropped, reject the proposed abstraction gain."
+    },
+    {
+      "consumer": "B9 package evolution / FORGE cross-language boundary",
+      "baseline": "Acyclic interface package with explicit adapters and two consumers, pinned compiler/API/target versions.",
+      "alternative": "Swift textual module interface/library evolution or Kotlin expect/actual and JVM class/JAR route.",
+      "oracle": "Independent API manifest plus expected client behavior across upgrade and rollback; source visibility does not authorize I/O.",
+      "faults": [
+        "Hidden internal declaration leak",
+        "Mismatched actual/provider signature",
+        "Dependency cycle",
+        "Compiler/target mismatch",
+        "Changed layout or inlined public body"
+      ],
+      "metrics": "Future clean/offline build success, rebuild surface, source/ABI breakage, wrapper and rollback effort; no build executed.",
+      "falsifier": "If an unchanged valid consumer breaks, inaccessible members leak, or a cycle has undefined readiness, the interface/evolution claim fails despite a readable signature file."
+    },
+    {
+      "consumer": "B6/LOG protocol and resource completion",
+      "baseline": "Explicit state machine plus checked send/receive and cleanup, independent expected trace.",
+      "alternative": "SwiftSessions or SessionKotlin typed continuations, keeping documented runtime checks and host failures.",
+      "oracle": "State-transition table including failure/cancellation; expected terminal state and no duplicate external action.",
+      "faults": [
+        "Reuse endpoint alias",
+        "Drop a continuation",
+        "Duplicate acknowledgement",
+        "Cancel before/after send",
+        "Transport failure"
+      ],
+      "metrics": "Future rejected illegal transitions, detected duplicate/drop, cleanup and delivery traces, allocation/latency overhead.",
+      "falsifier": "Acceptance of a duplicate action, silently dropped obligation or cancellation-dependent leak disproves an exact-use/completion inference even if message payload types check."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-016.json",
+      "sha256": "b06c603231d85fe797ecb1b6ac7c663bd9bbb5f9d5d4878b910e2a04d57b69ea"
+    },
+    "scope_amendment": {
+      "path": "experiments/process-018/comparative-research-baseline-016-scope-amendment.json",
+      "sha256": "40e10732c30f8d046c9679bda7e7799df017a35cc796e82e6e4f00df425be7d2",
+      "reason": "Original request said F14-F18=34; taxonomy is 40. Parent authorized corrected F15-F18=34 only after byte-verifying unchanged owners. Original baseline retained; no F14 re-review credit."
+    },
+    "canonicalization": "UTF-8 compact sorted-key JSON; expanded claims retain every field other than ids, including remaining. Arrays preserve order.",
+    "owners": {
+      "swift": {
+        "old_sources": 86,
+        "outside_count": 178,
+        "sources_sha256": "a3f98c0524b0b2616b2f1295201e6e9c7cc499c0cedd4d977a85593454cb4be2",
+        "sha256": "cc689723f6437c3b740cdc203a33094834f4ce830efedf00eeffd2a4ad90c2e4",
+        "source_order_match": true,
+        "ids_match": true,
+        "bad_refs": [],
+        "metadata_match": true,
+        "metadata_sha256": "e98708f2b0152ce7dae8b03c56a91fd437671d19e5a1e3f4658019f9f53d17e2",
+        "outside_match": true,
+        "outside_sha256": "bdb3ddf044f91d11bba0dcd0234e22762b5119c14949f22ac3bade7583fc36ef",
+        "sources_match": true,
+        "count": 34
+      },
+      "kotlin": {
+        "old_sources": 103,
+        "outside_count": 174,
+        "sources_sha256": "44775c7b7db08d4b4f3648ba57b2239224eee8b448ccb5d16c08ef5e45afcfab",
+        "sha256": "1eb89c87d0f1f49f726821aad60acad06ce4ed7936f13111461b919e5a1f225c",
+        "source_order_match": true,
+        "ids_match": true,
+        "bad_refs": [],
+        "metadata_match": true,
+        "metadata_sha256": "460587e57adcb585632d96f2cd72600bb6b14dca1529c3fcc0f55c525949e2cc",
+        "outside_match": true,
+        "outside_sha256": "811012b8e3673cd7442f9472cc83c4a98b31ea2f5ff5019e6415694689bf8db3",
+        "sources_match": true,
+        "count": 34
+      }
+    }
+  },
+  "verification": {
+    "json_parse": "pass",
+    "exact_ids": "34 per language; no duplicates/missing IDs",
+    "source_references": "all resolve",
+    "baseline_preservation": "352 outside expanded cells,189 old source objects/order and captured metadata pass corrected amendment; previous F14 unchanged",
+    "structural_summary": {
+      "command": "bundled Python -B tools/language_matrix.py --summary",
+      "exit_code": 0,
+      "scope": "Read-only owner/schema admission, not semantic peer acceptance or frozen whole-campaign validation"
+    },
+    "not_executed": [
+      "runtime",
+      "compiler",
+      "tests",
+      "benchmarks",
+      "installation",
+      "generators",
+      "adoption"
+    ]
+  },
+  "finalization": {
+    "status": "frozen_for_independent_review",
+    "started_at_utc": "2026-10-03 22:22:53 UTC",
+    "ended_at_utc": "2026-10-03 22:24:27 UTC",
+    "elapsed_seconds": 94,
+    "limits": "Measured receipt drafting/readback interval; final write, hash readback and dispatch occur afterward and are reported externally. Receipt hash is external to avoid self-reference. Not accepted by author."
+  },
+  "file_hashes": {
+    "research/language-matrix/details/swift.json": "cc689723f6437c3b740cdc203a33094834f4ce830efedf00eeffd2a4ad90c2e4",
+    "research/language-matrix/details/kotlin.json": "1eb89c87d0f1f49f726821aad60acad06ce4ed7936f13111461b919e5a1f225c"
+  },
+  "peer_repairs": [
+    {
+      "finding": "Swift F18.cyclic_modules relied on explicitly unmaintained Swift 1.0 planning evidence for a current absence claim.",
+      "started_at_utc": "2026-10-03 22:28:06 UTC",
+      "ended_at_utc": "2026-10-03 22:30:10 UTC",
+      "elapsed_seconds": 124,
+      "time_scope": "Bounded source investigation, owner repair and repeated read-only admission. Receipt drafting/hash readback/handoff afterward are reported separately; no duplicate initial research credit.",
+      "delta": "Only F18.cyclic_modules changed from absent to investigated unknown; appended D102. All other Swift claims, original 101 source objects/order and metadata retained; Kotlin byte-unchanged. Counts now 68 = 35 new classifications + 19 investigated unknowns + 14 inherited classifications; no resolution.",
+      "before_owner_sha256": "f39c7a7bd24510c1fc933a092cbc82607f810e1210a17fb4f243a72524d8b9f3",
+      "after_owner_sha256": "cc689723f6437c3b740cdc203a33094834f4ce830efedf00eeffd2a4ad90c2e4",
+      "before_receipt_sha256": "aa9d969942278d891a78ce39b091b61476e2d4efc47fae2ebca6f1f79e7ab62d",
+      "verification": "Corrected amendment replay: 352 outside expanded cells, 189 baseline source objects/order and captured metadata match; exact 34 IDs each and all refs pass. Read-only matrix --summary exit 0.",
+      "status": "author_repaired_pending_independent_readback"
+    }
+  ]
+}

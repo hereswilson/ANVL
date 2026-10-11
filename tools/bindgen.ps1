@@ -42,7 +42,7 @@ function ConvertTo-RustString([AllowEmptyString()][string]$Value) {
             $null = $builder.Append($escape)
         }
         elseif ([char]::IsControl($character)) {
-            $null = $builder.Append("\u{$([int]$character).ToString('x', [Globalization.CultureInfo]::InvariantCulture)}")
+            $null = $builder.Append("\u{$(([int]$character).ToString('x', [Globalization.CultureInfo]::InvariantCulture))}")
         }
         else {
             $null = $builder.Append($character)
@@ -513,6 +513,12 @@ function Build-Bindings([string]$Path) {
 }
 
 if ($Verify) {
+    $escapeFixture = [string]::Concat([char]0, [char]9, [char]10, [char]13,
+        [char]11, [char]31, [char]133, '"', '\', 'é', '😀')
+    if ((ConvertTo-RustString $escapeFixture) -cne '"\0\t\n\r\u{b}\u{1f}\u{85}\"\\é😀"' -or
+        (ConvertTo-RustString '') -cne '""') {
+        throw "Rust string escaping regression."
+    }
     $temporary = Join-Path ([IO.Path]::GetTempPath()) "anvl-bindings-$([Guid]::NewGuid().ToString('N')).rs"
     try {
         Build-Bindings $temporary

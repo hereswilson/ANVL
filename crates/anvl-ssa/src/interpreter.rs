@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use anvl_runtime::{
     AllocError, AllocationOperation, AllocationResponse, BinaryOperator, EvaluationLimit,
@@ -15,10 +16,131 @@ use super::{
 
 #[derive(Clone, Debug)]
 enum MachineValue {
-    Language(RuntimeValue),
+    Language(StoredValue),
     Panic(PanicInfo),
     Access,
     Checked(CheckedValue),
+}
+
+// Interpreter-private immutable storage. Sharing does not change logical limit
+// accounting: each SSA binding still contributes its full shape at every step.
+#[derive(Clone, Debug)]
+struct StoredValue {
+    value: Rc<StoredData>,
+    shape: Option<(usize, usize, usize)>,
+    valid32: bool,
+    valid64: bool,
+}
+
+#[derive(Debug)]
+enum StoredData {
+    Value(RuntimeValue),
+    Bytes(Box<[u8]>),
+}
+
+impl StoredData {
+    fn to_runtime(&self) -> RuntimeValue {
+        match self {
+            Self::Value(value) => value.clone(),
+            Self::Bytes(bytes) => RuntimeValue::Array(
+                bytes
+                    .iter()
+                    .map(|byte| RuntimeValue::Unsigned {
+                        width: IntegerWidth::W8,
+                        value: u128::from(*byte),
+                    })
+                    .collect(),
+            ),
+        }
+    }
+
+    fn index(&self, index: usize) -> Option<RuntimeValue> {
+        match self {
+            Self::Bytes(bytes) => bytes.get(index).map(|byte| RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: u128::from(*byte),
+            }),
+            Self::Value(RuntimeValue::Tuple(values) | RuntimeValue::Array(values)) => {
+                values.get(index).cloned()
+            }
+            value => panic!("verified index base was invalid: {value:?}"),
+        }
+    }
+}
+
+impl MachineValue {
+    fn language(value: RuntimeValue) -> Self {
+        Self::Language(StoredValue::new(value))
+    }
+}
+
+impl StoredValue {
+    fn new(value: RuntimeValue) -> Self {
+        if let RuntimeValue::Array(values) = &value
+            && values.iter().all(|value| matches!(value, RuntimeValue::Unsigned { width: IntegerWidth::W8, value } if *value <= u128::from(u8::MAX))) {
+                return Self::bytes(values.iter().map(|value| match value {
+                    RuntimeValue::Unsigned { value, .. } => *value as u8,
+                    _ => unreachable!(),
+                }).collect());
+        }
+        let shape = value_shape(&value);
+        let valid32 = value_matches_target(&value, TargetPointerWidth::W32);
+        let valid64 = value_matches_target(&value, TargetPointerWidth::W64);
+        Self {
+            value: Rc::new(StoredData::Value(value)),
+            shape,
+            valid32,
+            valid64,
+        }
+    }
+
+    fn bytes(bytes: Box<[u8]>) -> Self {
+        let length = bytes.len();
+        Self {
+            value: Rc::new(StoredData::Bytes(bytes)),
+            shape: length
+                .checked_add(1)
+                .map(|elements| (length, elements, if length == 0 { 1 } else { 2 })),
+            valid32: true,
+            valid64: true,
+        }
+    }
+
+    fn array_update(
+        &self,
+        index: Option<usize>,
+        replacement: RuntimeValue,
+    ) -> Result<Self, PanicPayload> {
+        let index = index.ok_or(PanicPayload::Bounds)?;
+        match self.value.as_ref() {
+            StoredData::Bytes(bytes) => {
+                if index >= bytes.len() {
+                    return Err(PanicPayload::Bounds);
+                }
+                let RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value,
+                } = replacement
+                else {
+                    unreachable!("verified byte replacement");
+                };
+                // ponytail: immutable byte storage still copies O(length) per update;
+                // consider last-use reuse only if application measurements require it.
+                let mut bytes = bytes.clone();
+                bytes[index] = u8::try_from(value).expect("verified byte range");
+                Ok(Self::bytes(bytes))
+            }
+            StoredData::Value(RuntimeValue::Array(values)) => {
+                if index >= values.len() {
+                    return Err(PanicPayload::Bounds);
+                }
+                let mut values = values.clone();
+                values[index] = replacement;
+                Ok(Self::new(RuntimeValue::Array(values)))
+            }
+            _ => unreachable!("verified array update type"),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -32,14 +154,14 @@ struct Frame<'program> {
     block: usize,
     next_instruction: usize,
     values: BTreeMap<ValueId, MachineValue>,
-    entry_inout: Box<[RuntimeValue]>,
+    entry_inout: Box<[Rc<StoredData>]>,
     entry_inout_ids: Box<[ValueId]>,
 }
 
 impl<'program> Frame<'program> {
     fn new(
         function: &'program VerifiedFunction,
-        arguments: impl IntoIterator<Item = RuntimeValue>,
+        arguments: impl IntoIterator<Item = StoredValue>,
     ) -> Self {
         let arguments = arguments.into_iter().collect::<Box<[_]>>();
         let block = &function.function().blocks_ref()[0];
@@ -56,7 +178,7 @@ impl<'program> Frame<'program> {
             .iter()
             .zip(arguments)
             .filter(|(mode, _)| **mode == anvl_runtime::ParameterMode::Inout)
-            .map(|(_, value)| value)
+            .map(|(_, value)| value.value)
             .collect();
         let entry_inout_ids = function
             .function()
@@ -77,13 +199,17 @@ impl<'program> Frame<'program> {
         }
     }
 
-    fn block(&self) -> &Block {
+    fn block(&self) -> &'program Block {
         &self.function.function().blocks_ref()[self.block]
     }
 
     fn language(&self, value: ValueId) -> RuntimeValue {
+        self.stored(value).value.to_runtime()
+    }
+
+    fn stored(&self, value: ValueId) -> &StoredValue {
         match self.values.get(&value) {
-            Some(MachineValue::Language(value)) => value.clone(),
+            Some(MachineValue::Language(value)) => value,
             other => panic!("verified language value {value:?} was unavailable: {other:?}"),
         }
     }
@@ -107,7 +233,7 @@ fn root_inout(frame: &Frame<'_>, continuations: &[Continuation<'_>]) -> Box<[Run
         }
         current = caller;
     }
-    current
+    current.iter().map(|value| value.to_runtime()).collect()
 }
 
 pub struct SsaInterpreter<'program> {
@@ -115,7 +241,60 @@ pub struct SsaInterpreter<'program> {
     input: MachineInput,
 }
 
+/// Constructed only by an admitted SSA run, never from caller-built observations.
+#[derive(Debug)]
+pub struct AdmittedSsaOutput(anvl_runtime::StructurallyValidatedOutput);
+
+impl AdmittedSsaOutput {
+    pub fn into_output(self) -> anvl_runtime::StructurallyValidatedOutput {
+        self.0
+    }
+}
+
+#[derive(Debug)]
+#[allow(clippy::large_enum_variant)] // Keep late-error evidence without allocating an error box.
+pub enum TypedExecutionError {
+    BeforeExecution(anvl_semantic::AdmissionError),
+    AfterExecution(anvl_runtime::OutputValidationFailure),
+}
+
 impl<'program> SsaInterpreter<'program> {
+    /// Validate binding before execution; output failures preserve executed evidence.
+    #[allow(clippy::result_large_err)]
+    pub fn run_with_typed_output(
+        self,
+        budget: &mut anvl_semantic::AdmissionBudget,
+    ) -> Result<AdmittedSsaOutput, TypedExecutionError> {
+        let Self { program, input } = self;
+        let admitted = Self::new_with_admitted_input(program, input)
+            .map_err(TypedExecutionError::BeforeExecution)?;
+        let context = program.nominal_context().expect("admitted context");
+        admitted
+            .run()
+            .validate_structure(
+                context,
+                program.entry(),
+                program.target_pointer_width(),
+                budget,
+            )
+            .map(AdmittedSsaOutput)
+            .map_err(TypedExecutionError::AfterExecution)
+    }
+    /// Require both checked-linker admission and the context-bound input proof.
+    pub fn new_with_admitted_input(
+        program: &'program VerifiedProgram,
+        input: MachineInput,
+    ) -> Result<Self, anvl_semantic::AdmissionError> {
+        if !program.admitted {
+            return Err(anvl_semantic::AdmissionError::ContextMismatch);
+        }
+        let context = program
+            .nominal_context()
+            .ok_or(anvl_semantic::AdmissionError::ContextMismatch)?;
+        input.check_admission(&context, program.entry(), program.target_pointer_width())?;
+        Ok(Self { program, input })
+    }
+
     pub const fn new(program: &'program VerifiedProgram, input: MachineInput) -> Self {
         Self { program, input }
     }
@@ -176,7 +355,10 @@ impl<'program> SsaInterpreter<'program> {
                 initial_inout,
             );
         }
-        let mut frame = Frame::new(entry, self.input.arguments().iter().cloned());
+        let mut frame = Frame::new(
+            entry,
+            self.input.arguments().iter().cloned().map(StoredValue::new),
+        );
         let mut continuations = Vec::<Continuation<'program>>::new();
         let mut host_cursor = 0usize;
         let mut host_events = Vec::new();
@@ -213,6 +395,7 @@ impl<'program> SsaInterpreter<'program> {
                 &continuations,
                 self.input.limits(),
                 self.program.target_pointer_width(),
+                None,
             ) {
                 return halted(
                     Some(limit),
@@ -224,23 +407,23 @@ impl<'program> SsaInterpreter<'program> {
             }
             let block = frame.block();
             if frame.next_instruction < block.instructions().len() {
-                let instruction = block.instructions()[frame.next_instruction].clone();
+                let instruction = &block.instructions()[frame.next_instruction];
                 frame.next_instruction += 1;
                 match instruction.operation() {
                     Operation::Constant(constant) => {
                         insert_single(
                             &mut frame,
-                            &instruction,
-                            MachineValue::Language(constant_value(constant)),
+                            instruction,
+                            MachineValue::language(constant_value(constant)),
                         );
                     }
                     Operation::BeginAccess { .. } => {
-                        insert_single(&mut frame, &instruction, MachineValue::Access);
+                        insert_single(&mut frame, instruction, MachineValue::Access);
                     }
                     Operation::EndAccess { .. } | Operation::Drop { .. } => {}
                     Operation::CommitEntryInout { ordinal, value } => {
                         let value_id = *value;
-                        let value = frame.language(value_id);
+                        let value = frame.stored(value_id).value.clone();
                         let ordinal =
                             usize::try_from(*ordinal).expect("verified entry inout ordinal");
                         frame.entry_inout[ordinal] = value;
@@ -248,7 +431,7 @@ impl<'program> SsaInterpreter<'program> {
                     }
                     Operation::Copy { value } | Operation::Move { value } => {
                         let value = frame.values[value].clone();
-                        insert_single(&mut frame, &instruction, value);
+                        insert_single(&mut frame, instruction, value);
                     }
                     Operation::Checked {
                         operation: CheckedOperation::Binary(operator),
@@ -259,7 +442,7 @@ impl<'program> SsaInterpreter<'program> {
                         let right = frame.language(arguments[1]);
                         let checked = match checked_binary(*operator, left, right) {
                             Ok(value) => CheckedValue::Success(
-                                vec![MachineValue::Language(value)].into_boxed_slice(),
+                                vec![MachineValue::language(value)].into_boxed_slice(),
                             ),
                             Err(payload) => CheckedValue::Panic(
                                 vec![MachineValue::Panic(PanicInfo::new(
@@ -273,7 +456,7 @@ impl<'program> SsaInterpreter<'program> {
                                 .into_boxed_slice(),
                             ),
                         };
-                        insert_single(&mut frame, &instruction, MachineValue::Checked(checked));
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
                     }
                     Operation::Checked {
                         operation: CheckedOperation::Unary(operator),
@@ -281,30 +464,37 @@ impl<'program> SsaInterpreter<'program> {
                         ..
                     } => {
                         let operand = frame.language(arguments[0]);
-                        let checked = checked_outcome(
-                            checked_unary(*operator, operand),
-                            &frame,
-                            &instruction,
-                        );
-                        insert_single(&mut frame, &instruction, MachineValue::Checked(checked));
+                        let checked =
+                            checked_outcome(checked_unary(*operator, operand), &frame, instruction);
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
                     }
                     Operation::Checked {
                         operation: CheckedOperation::Bounds,
                         arguments,
                         ..
                     } => {
-                        let base = frame.language(arguments[0]);
+                        let base = frame.stored(arguments[0]).value.as_ref();
                         let index = runtime_index(frame.language(arguments[1]));
                         let result = index
-                            .and_then(|index| match base {
-                                RuntimeValue::Tuple(values) | RuntimeValue::Array(values) => {
-                                    values.get(index).cloned()
-                                }
-                                value => panic!("verified index base was invalid: {value:?}"),
-                            })
+                            .and_then(|index| base.index(index))
                             .ok_or(PanicPayload::Bounds);
-                        let checked = checked_outcome(result, &frame, &instruction);
-                        insert_single(&mut frame, &instruction, MachineValue::Checked(checked));
+                        let checked = checked_outcome(result, &frame, instruction);
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
+                    }
+                    Operation::Checked {
+                        operation: CheckedOperation::ArrayUpdate,
+                        arguments,
+                        ..
+                    } => {
+                        let index = runtime_index(frame.language(arguments[1]));
+                        let replacement = frame.language(arguments[2]);
+                        let result = frame.stored(arguments[0]).array_update(index, replacement);
+                        let checked = checked_machine_outcome(
+                            result.map(MachineValue::Language),
+                            &frame,
+                            instruction,
+                        );
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
                     }
                     Operation::Checked {
                         operation:
@@ -315,7 +505,7 @@ impl<'program> SsaInterpreter<'program> {
                         let condition = frame.language(arguments[0]);
                         let checked = match condition {
                             RuntimeValue::Bool(true) => CheckedValue::Success(
-                                vec![MachineValue::Language(RuntimeValue::Unit)].into_boxed_slice(),
+                                vec![MachineValue::language(RuntimeValue::Unit)].into_boxed_slice(),
                             ),
                             RuntimeValue::Bool(false) => {
                                 let payload = match operation {
@@ -342,7 +532,61 @@ impl<'program> SsaInterpreter<'program> {
                             }
                             value => panic!("verified check condition was invalid: {value:?}"),
                         };
-                        insert_single(&mut frame, &instruction, MachineValue::Checked(checked));
+                        insert_single(&mut frame, instruction, MachineValue::Checked(checked));
+                    }
+                    Operation::Pure {
+                        operation: PureOperation::ArrayRepeat { length },
+                        arguments,
+                        ..
+                    } => {
+                        let seed = frame.stored(arguments[0]);
+                        if let StoredData::Value(value) = seed.value.as_ref()
+                            && anvl_runtime::runtime_value_is_affine(value)
+                        {
+                            return halted(
+                                None,
+                                Some(InvalidInput::TypeMismatch),
+                                host_events,
+                                allocation_events,
+                                root_inout(&frame, &continuations),
+                            );
+                        }
+                        if let Some(limit) = live_value_limit(
+                            &frame,
+                            &continuations,
+                            self.input.limits(),
+                            self.program.target_pointer_width(),
+                            Some((*length, seed)),
+                        ) {
+                            return halted(
+                                Some(limit),
+                                None,
+                                host_events,
+                                allocation_events,
+                                root_inout(&frame, &continuations),
+                            );
+                        }
+                        let length = usize::try_from(*length).expect("preflight repeat length");
+                        let mut values = Vec::new();
+                        if values.try_reserve_exact(length).is_err() {
+                            return finish_complete(
+                                Outcome::ResourceAbort(ResourceAbort::OutOfMemory),
+                                root_inout(&frame, &continuations),
+                                &self.input,
+                                host_cursor,
+                                allocation_cursor,
+                                host_events,
+                                allocation_events,
+                            );
+                        }
+                        if length != 0 {
+                            values.resize(length, seed.value.to_runtime());
+                        }
+                        insert_single(
+                            &mut frame,
+                            instruction,
+                            MachineValue::language(RuntimeValue::Array(values.into_boxed_slice())),
+                        );
                     }
                     Operation::Pure {
                         operation,
@@ -354,7 +598,7 @@ impl<'program> SsaInterpreter<'program> {
                             .map(|value| frame.language(*value))
                             .collect::<Box<[_]>>();
                         let value = pure_operation(operation, arguments);
-                        insert_single(&mut frame, &instruction, MachineValue::Language(value));
+                        insert_single(&mut frame, instruction, MachineValue::language(value));
                     }
                     Operation::MakePanic { payload, message } => {
                         let payload = payload.clone().unwrap_or_else(|| {
@@ -374,7 +618,7 @@ impl<'program> SsaInterpreter<'program> {
                                 .clone(),
                             payload,
                         );
-                        insert_single(&mut frame, &instruction, MachineValue::Panic(info));
+                        insert_single(&mut frame, instruction, MachineValue::Panic(info));
                     }
                     Operation::HostCall {
                         capability,
@@ -442,7 +686,7 @@ impl<'program> SsaInterpreter<'program> {
                                 root_inout(&frame, &continuations),
                             );
                         }
-                        insert_single(&mut frame, &instruction, MachineValue::Language(value));
+                        insert_single(&mut frame, instruction, MachineValue::language(value));
                     }
                     Operation::Allocate {
                         operation,
@@ -468,8 +712,8 @@ impl<'program> SsaInterpreter<'program> {
                                 );
                                 insert_single(
                                     &mut frame,
-                                    &instruction,
-                                    MachineValue::Language(value),
+                                    instruction,
+                                    MachineValue::language(value),
                                 );
                                 continue;
                             }
@@ -617,7 +861,7 @@ impl<'program> SsaInterpreter<'program> {
                                 }
                             }
                         };
-                        insert_single(&mut frame, &instruction, MachineValue::Language(value));
+                        insert_single(&mut frame, instruction, MachineValue::language(value));
                     }
                     Operation::Checked {
                         operation: super::CheckedOperation::Call { callee, .. },
@@ -664,7 +908,10 @@ impl<'program> SsaInterpreter<'program> {
                             .collect();
                         let arguments = arguments
                             .iter()
-                            .map(|value| frame.language(*value))
+                            // Internal calls preserve immutable storage. Expanding
+                            // packed arrays at this boundary needlessly copies them;
+                            // each binding still carries its full logical shape.
+                            .map(|value| frame.stored(*value).clone())
                             .collect::<Box<[_]>>();
                         let results = instruction
                             .results()
@@ -815,7 +1062,7 @@ fn commit_pending_entry_inout(frame: &mut Frame<'_>) {
         };
         let ordinal = usize::try_from(*ordinal).expect("verified entry inout ordinal");
         let value_id = *value;
-        frame.entry_inout[ordinal] = frame.language(value_id);
+        frame.entry_inout[ordinal] = frame.stored(value_id).value.clone();
         frame.entry_inout_ids[ordinal] = value_id;
         frame.next_instruction += 1;
     }
@@ -836,8 +1083,8 @@ fn resume_return<'program>(
 ) -> Frame<'program> {
     let mut frame = continuation.caller;
     if continuation.checked {
-        let values = std::iter::once(MachineValue::Language(result))
-            .chain(inout.into_iter().map(MachineValue::Language))
+        let values = std::iter::once(MachineValue::language(result))
+            .chain(inout.into_iter().map(MachineValue::language))
             .collect();
         frame.values.insert(
             continuation.results[0],
@@ -849,7 +1096,7 @@ fn resume_return<'program>(
             .iter()
             .zip(std::iter::once(result).chain(inout))
         {
-            frame.values.insert(*id, MachineValue::Language(value));
+            frame.values.insert(*id, MachineValue::language(value));
         }
     }
     frame
@@ -863,7 +1110,7 @@ fn resume_panic<'program>(
     assert!(continuation.checked, "verified non-panicking call panicked");
     let mut frame = continuation.caller;
     let values = std::iter::once(MachineValue::Panic(info))
-        .chain(inout.into_iter().map(MachineValue::Language))
+        .chain(inout.into_iter().map(MachineValue::language))
         .collect();
     frame.values.insert(
         continuation.results[0],
@@ -978,39 +1225,67 @@ fn live_value_limit(
     continuations: &[Continuation<'_>],
     limits: anvl_runtime::MachineLimits,
     target: TargetPointerWidth,
+    repeat: Option<(u64, &StoredValue)>,
 ) -> Option<EvaluationLimit> {
-    let local_count = frame.values.len()
-        + continuations
-            .iter()
-            .map(|continuation| continuation.caller.values.len())
-            .sum::<usize>();
+    let local_count = continuations
+        .iter()
+        .try_fold(frame.values.len(), |count, continuation| {
+            count.checked_add(continuation.caller.values.len())
+        })
+        .and_then(|count| count.checked_add(usize::from(repeat.is_some())));
+    let Some(local_count) = local_count else {
+        return Some(EvaluationLimit::CounterOverflow);
+    };
     if local_count > limits.locals() {
         return Some(EvaluationLimit::Locals);
     }
-    let mut bytes = 0usize;
-    let mut elements = 0usize;
-    let mut maximum_depth = 0usize;
+    let shape = || {
+        let Some((length, seed)) = repeat else {
+            return Some((0, 0, 0));
+        };
+        let length = usize::try_from(length).ok()?;
+        std::alloc::Layout::array::<RuntimeValue>(length).ok()?;
+        if length == 0 {
+            return Some((0, 1, 1));
+        }
+        let seed = seed.shape?;
+        Some((
+            seed.0.checked_mul(length)?,
+            seed.1.checked_mul(length)?.checked_add(1)?,
+            seed.2.checked_add(1)?,
+        ))
+    };
+    let Some((mut bytes, mut elements, mut maximum_depth)) = shape() else {
+        return Some(EvaluationLimit::CounterOverflow);
+    };
     for value in frame.values.values().chain(
         continuations
             .iter()
             .flat_map(|continuation| continuation.caller.values.values()),
     ) {
-        for language in language_values(value) {
-            if !value_matches_target(language, target) {
-                return Some(EvaluationLimit::ValueBytes);
+        let result = visit_language_values(value, &mut |language| {
+            if !(match target {
+                TargetPointerWidth::W32 => language.valid32,
+                TargetPointerWidth::W64 => language.valid64,
+            }) {
+                return Err(EvaluationLimit::ValueBytes);
             }
-            let Some(shape) = value_shape(language) else {
-                return Some(EvaluationLimit::CounterOverflow);
+            let Some(shape) = language.shape else {
+                return Err(EvaluationLimit::CounterOverflow);
             };
             let Some(next_bytes) = bytes.checked_add(shape.0) else {
-                return Some(EvaluationLimit::CounterOverflow);
+                return Err(EvaluationLimit::CounterOverflow);
             };
             let Some(next_elements) = elements.checked_add(shape.1) else {
-                return Some(EvaluationLimit::CounterOverflow);
+                return Err(EvaluationLimit::CounterOverflow);
             };
             bytes = next_bytes;
             elements = next_elements;
             maximum_depth = maximum_depth.max(shape.2);
+            Ok(())
+        });
+        if let Err(limit) = result {
+            return Some(limit);
         }
     }
     if maximum_depth > limits.value_depth() {
@@ -1024,15 +1299,20 @@ fn live_value_limit(
     }
 }
 
-fn language_values(value: &MachineValue) -> Box<[&RuntimeValue]> {
+fn visit_language_values(
+    value: &MachineValue,
+    visitor: &mut impl FnMut(&StoredValue) -> Result<(), EvaluationLimit>,
+) -> Result<(), EvaluationLimit> {
     match value {
-        MachineValue::Language(value) => Box::new([value]),
+        MachineValue::Language(value) => visitor(value),
         MachineValue::Checked(CheckedValue::Success(values))
-        | MachineValue::Checked(CheckedValue::Panic(values)) => values
-            .iter()
-            .flat_map(|value| language_values(value).into_vec())
-            .collect(),
-        MachineValue::Panic(_) | MachineValue::Access => Box::new([]),
+        | MachineValue::Checked(CheckedValue::Panic(values)) => {
+            for value in values {
+                visit_language_values(value, visitor)?;
+            }
+            Ok(())
+        }
+        MachineValue::Panic(_) | MachineValue::Access => Ok(()),
     }
 }
 
@@ -1333,6 +1613,45 @@ fn checked_binary(
     left: RuntimeValue,
     right: RuntimeValue,
 ) -> Result<RuntimeValue, PanicPayload> {
+    if matches!(
+        operator,
+        BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight
+    ) {
+        let bits = match &left {
+            RuntimeValue::Signed { width, .. } | RuntimeValue::Unsigned { width, .. } => {
+                width.bits()
+            }
+            _ => panic!("verified shift left operand was not an integer"),
+        };
+        let count = match right {
+            RuntimeValue::Signed { value, .. } => u128::try_from(value).ok(),
+            RuntimeValue::Unsigned { value, .. } => Some(value),
+            _ => panic!("verified shift count was not an integer"),
+        }
+        .filter(|count| *count < u128::from(bits))
+        .ok_or(PanicPayload::InvalidShift)? as u32;
+        return match left {
+            RuntimeValue::Signed { width, value } => {
+                let value = if operator == BinaryOperator::ShiftLeft {
+                    // Keep only the low LHS-width bits, then sign-extend that bit pattern.
+                    let shifted = (value as u128) << count;
+                    ((shifted << (128 - bits)) as i128) >> (128 - bits)
+                } else {
+                    value >> count
+                };
+                Ok(RuntimeValue::Signed { width, value })
+            }
+            RuntimeValue::Unsigned { width, value } => {
+                let value = if operator == BinaryOperator::ShiftLeft {
+                    (value << count) & (u128::MAX >> (128 - bits))
+                } else {
+                    value >> count
+                };
+                Ok(RuntimeValue::Unsigned { width, value })
+            }
+            _ => unreachable!("verified integer shift operand"),
+        };
+    }
     match (left, right) {
         (
             RuntimeValue::Signed { width, value: left },
@@ -1356,19 +1675,16 @@ fn checked_binary(
                 BinaryOperator::Remainder if right == 0 => {
                     return Err(PanicPayload::DivideByZero);
                 }
+                BinaryOperator::Remainder
+                    if right == -1
+                        && left
+                            .checked_neg()
+                            .is_none_or(|value| !signed_fits(width.bits(), value)) =>
+                {
+                    return Err(PanicPayload::Overflow);
+                }
                 BinaryOperator::Remainder => {
                     left.checked_rem(right).ok_or(PanicPayload::Overflow)?
-                }
-                BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
-                    let shift = u32::try_from(right)
-                        .ok()
-                        .filter(|shift| *shift < u32::from(width.bits()))
-                        .ok_or(PanicPayload::InvalidShift)?;
-                    if operator == BinaryOperator::ShiftLeft {
-                        left.checked_shl(shift).ok_or(PanicPayload::Overflow)?
-                    } else {
-                        left.checked_shr(shift).ok_or(PanicPayload::Overflow)?
-                    }
                 }
                 _ => panic!("verified checked signed operator was invalid: {operator:?}"),
             };
@@ -1401,17 +1717,6 @@ fn checked_binary(
                     return Err(PanicPayload::DivideByZero);
                 }
                 BinaryOperator::Remainder => left % right,
-                BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
-                    let shift = u32::try_from(right)
-                        .ok()
-                        .filter(|shift| *shift < u32::from(width.bits()))
-                        .ok_or(PanicPayload::InvalidShift)?;
-                    if operator == BinaryOperator::ShiftLeft {
-                        left.checked_shl(shift).ok_or(PanicPayload::Overflow)?
-                    } else {
-                        left.checked_shr(shift).ok_or(PanicPayload::Overflow)?
-                    }
-                }
                 _ => panic!("verified checked unsigned operator was invalid: {operator:?}"),
             };
             if unsigned_fits(width.bits(), value) {
@@ -1443,8 +1748,16 @@ fn checked_outcome(
     frame: &Frame<'_>,
     instruction: &super::Instruction,
 ) -> CheckedValue {
+    checked_machine_outcome(result.map(MachineValue::language), frame, instruction)
+}
+
+fn checked_machine_outcome(
+    result: Result<MachineValue, PanicPayload>,
+    frame: &Frame<'_>,
+    instruction: &super::Instruction,
+) -> CheckedValue {
     match result {
-        Ok(value) => CheckedValue::Success(vec![MachineValue::Language(value)].into_boxed_slice()),
+        Ok(value) => CheckedValue::Success(vec![value].into_boxed_slice()),
         Err(payload) => CheckedValue::Panic(
             vec![MachineValue::Panic(PanicInfo::new(
                 frame.function.function().subject().clone(),
@@ -1467,6 +1780,9 @@ fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> 
         PureOperation::Unary(operator) => pure_unary(*operator, arguments[0].clone()),
         PureOperation::Tuple => RuntimeValue::Tuple(arguments),
         PureOperation::Array => RuntimeValue::Array(arguments),
+        PureOperation::ArrayRepeat { .. } => {
+            unreachable!("repeat preflight precedes operand unpacking")
+        }
         PureOperation::ConstructRecord {
             definition,
             field_ordinals,
@@ -1938,14 +2254,108 @@ mod tests {
     use super::{AllocationExtentError, bounded_extent};
 
     #[test]
-    fn target_extent_is_not_derived_from_the_host() {
-        let mut allocator_cursor = 0;
-        let overflow = bounded_extent(u64::from(u32::MAX), 1, TargetPointerWidth::W32);
-        if overflow.is_ok() {
-            allocator_cursor += 1;
+    fn compact_bytes_preserve_values_shapes_snapshots_and_bounds() {
+        use super::{
+            IntegerWidth, PanicPayload, RuntimeValue, StoredData, StoredValue, value_shape,
+        };
+        let byte = |value| RuntimeValue::Unsigned {
+            width: IntegerWidth::W8,
+            value,
+        };
+        let original = RuntimeValue::Array((0..=255).map(byte).collect());
+        let stored = StoredValue::new(original.clone());
+        assert!(matches!(stored.value.as_ref(), StoredData::Bytes(bytes) if bytes.len() == 256));
+        assert_eq!(stored.value.to_runtime(), original);
+        assert_eq!(stored.shape, value_shape(&original));
+        assert!(stored.valid32 && stored.valid64);
+        for index in 0..256 {
+            assert_eq!(stored.value.index(index), Some(byte(index as u128)));
         }
+        assert_eq!(stored.value.index(256), None);
+        let snapshot = stored.clone();
+        let changed = stored.array_update(Some(255), byte(7)).unwrap();
+        assert_eq!(changed.value.index(255), Some(byte(7)));
+        assert_eq!(snapshot.value.index(255), Some(byte(255)));
+        assert_eq!(
+            stored.array_update(Some(256), byte(7)).unwrap_err(),
+            PanicPayload::Bounds
+        );
+        assert_eq!(
+            stored.array_update(None, byte(7)).unwrap_err(),
+            PanicPayload::Bounds
+        );
+        assert_eq!(stored.value.to_runtime(), original);
+        let empty = StoredValue::new(RuntimeValue::Array(Box::new([])));
+        assert_eq!(empty.shape, Some((0, 1, 1)));
+        assert_eq!(
+            empty.array_update(Some(0), byte(7)).unwrap_err(),
+            PanicPayload::Bounds
+        );
+    }
+
+    #[test]
+    fn compact_bytes_do_not_coerce_other_arrays() {
+        use super::{IntegerWidth, RuntimeValue, StoredData, StoredValue, value_shape};
+        for element in [
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::W32,
+                value: 7,
+            },
+            RuntimeValue::Unsigned {
+                width: IntegerWidth::W8,
+                value: 256,
+            },
+            RuntimeValue::Array(vec![RuntimeValue::Bool(true)].into_boxed_slice()),
+        ] {
+            let original = RuntimeValue::Array(vec![element.clone()].into_boxed_slice());
+            let stored = StoredValue::new(original.clone());
+            assert!(matches!(stored.value.as_ref(), StoredData::Value(_)));
+            assert_eq!(stored.value.to_runtime(), original);
+            assert_eq!(stored.shape, value_shape(&original));
+            assert_eq!(
+                stored
+                    .array_update(Some(0), element)
+                    .unwrap()
+                    .value
+                    .to_runtime(),
+                original
+            );
+        }
+    }
+
+    #[test]
+    fn shared_storage_retains_exact_logical_shape_and_target_checks() {
+        use super::{IntegerWidth, MachineValue, RuntimeValue};
+        let value = MachineValue::language(RuntimeValue::Array(
+            vec![
+                RuntimeValue::Unsigned {
+                    width: IntegerWidth::W8,
+                    value: 1,
+                },
+                RuntimeValue::Array(
+                    vec![RuntimeValue::Unsigned {
+                        width: IntegerWidth::Pointer64,
+                        value: 0,
+                    }]
+                    .into_boxed_slice(),
+                ),
+            ]
+            .into_boxed_slice(),
+        ));
+        let copy = value.clone();
+        let (MachineValue::Language(original), MachineValue::Language(copy)) = (value, copy) else {
+            unreachable!()
+        };
+        assert!(std::rc::Rc::ptr_eq(&original.value, &copy.value));
+        assert_eq!(original.shape, Some((9, 4, 3)));
+        assert!(!original.valid32);
+        assert!(original.valid64);
+    }
+
+    #[test]
+    fn target_extent_is_not_derived_from_the_host() {
+        let overflow = bounded_extent(u64::from(u32::MAX), 1, TargetPointerWidth::W32);
         assert!(matches!(overflow, Err(AllocationExtentError::Overflow)));
-        assert_eq!(allocator_cursor, 0);
         assert_eq!(
             bounded_extent(u64::from(u32::MAX), 1, TargetPointerWidth::W64).ok(),
             Some(u64::from(u32::MAX) + 1)

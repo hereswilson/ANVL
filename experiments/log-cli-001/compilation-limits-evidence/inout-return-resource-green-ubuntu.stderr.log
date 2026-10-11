@@ -1,0 +1,5 @@
+INOUT_RETURN_COST,W32,calls=1,requests=1318300,peak=462316,live_delta=0,audit=AuditCounters { transitions: 5, maximum_continuations: 3, maximum_locals: 2, maximum_call_frames: 1, heap_objects: 0, value_bytes: 4100, value_elements: 4101, drops: [], temporary_drops: [] }
+INOUT_RETURN_COST,W32,calls=8,requests=4781872,peak=462316,live_delta=0,audit=AuditCounters { transitions: 33, maximum_continuations: 3, maximum_locals: 2, maximum_call_frames: 1, heap_objects: 0, value_bytes: 32786, value_elements: 32794, drops: [], temporary_drops: [] }
+INOUT_RETURN_COST,W64,calls=1,requests=1318300,peak=462316,live_delta=0,audit=AuditCounters { transitions: 5, maximum_continuations: 3, maximum_locals: 2, maximum_call_frames: 1, heap_objects: 0, value_bytes: 4100, value_elements: 4101, drops: [], temporary_drops: [] }
+INOUT_RETURN_COST,W64,calls=8,requests=4781872,peak=462316,live_delta=0,audit=AuditCounters { transitions: 33, maximum_continuations: 3, maximum_locals: 2, maximum_call_frames: 1, heap_objects: 0, value_bytes: 32786, value_elements: 32794, drops: [], temporary_drops: [] }
+

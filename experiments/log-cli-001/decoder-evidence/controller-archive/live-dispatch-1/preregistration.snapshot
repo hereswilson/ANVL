@@ -1,0 +1,17 @@
+{
+  "status": "preregistered_runtime_boundary",
+  "date_utc": "2026-10-04",
+  "consumer": "LOG-004 admitted live dispatch before LOG-005 file/stdin qualification",
+  "authority": "Decisions0046-0049; private Rust bootstrap implementation, unchanged defaults/accounting/grants/dependencies. No OS effects in this batch.",
+  "baseline": "controller-archive/live-dispatch-1 contains exact pre-edit runtime/admission/semantic/source snapshots. Prior allocation work is reused, not rerun.",
+  "requirement": "Reuse the reference interpreter with a callback boundary, preserving replay while retaining only fixed-size audit counters/digest for live observations, including drops and allocation events.",
+  "sequence": [
+    "Compile a compatibility stub and independent callback/count/budget tests; record a behavioral failure, not a missing-API compile failure.",
+    "Implement bounded runtime observation and dispatch, keeping replay unchanged. Check explicit host/trace ceilings before callbacks, retain accepted effects if later value accounting stops execution, and stop on callback rejection.",
+    "Qualify focused tests on Windows/Ubuntu with deliberate fault and restored controls; archive executed variants and binaries.",
+    "Then add trusted-source per-operation grant/request/response and output validation, preserving bounded history on post-dispatch failure. This remains open until separately tested."
+  ],
+  "oracles": "Literal request order/ordinal, callback counts, returned values and limits; existing replay suites unchanged; deterministic and order-sensitive digest; internal fixed-history-storage assertions. SHA-256 uses the existing semantic dependency, not a new algorithm/domain or Cargo edge.",
+  "stop_reopen": "Stop for an unapproved semantic/accounting/authority change. Reopen this slice on an affected source change or discriminating failure; do not repeat unchanged campaigns. Raw in-memory dispatch is not trusted source admission or OS containment.",
+  "open": ["trusted source dispatch validation", "bounded output-validation failure envelope", "selected handles and containment", "full workloads and physical resource qualification", "stable-profile approval", "A1/P03/build-empty/full LOG-005 gates"]
+}

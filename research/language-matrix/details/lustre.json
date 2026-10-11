@@ -1,0 +1,212 @@
+{
+  "id": "lustre",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Lustre V4/V6 documents and separately scoped Vélus compiler proof; not all Lustre implementations.",
+  "coverage_note": "Targeted granular documentary review. Missing cells remain unknown; no new execution. Proof, representation, safety and performance claims retain documented limits.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Stream equations and nodes use scoped names and conditional expressions rather than imperative state assignments.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "absent",
+      "note": "Equations define streams; pre/initialization represent state, not rebinding a local variable.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "Static constants and model parameters are distinguished from clocked streams.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "partial",
+      "note": "Delayed feedback is allowed under causality; arbitrary instantaneous recursive calls are not implied.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.break",
+        "F02.continue",
+        "F02.goto"
+      ],
+      "support": "absent",
+      "note": "Reviewed V6 expression/equation grammar has no imperative dynamic-loop or jump statements.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "partial",
+      "note": "Static-size iterators map/reduce/fill across arrays; they are not dynamic sequential loop statements.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "V6 defines records, tuples and enumerated data.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array",
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "Static arrays and nested arrays support constant-size construction/iteration.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "absent",
+      "note": "The reviewed type grammar uses static extents, not growable vectors.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "partial",
+      "note": "Parameterized nodes/models and static iterators accept node structure, not unrestricted runtime closure values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.stream_fusion"
+      ],
+      "support": "unknown",
+      "note": "Synchronous streams are semantic time sequences; no general lazy-stream fusion guarantee follows.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters",
+        "F18.modules",
+        "F18.namespaces",
+        "F18.functors"
+      ],
+      "support": "language",
+      "note": "V6 packages/models have static parameters and instances.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.formal_verification"
+      ],
+      "support": "tooling",
+      "note": "Vélus proves trace-preserving compilation for its supported normalized language through Clight/CompCert; wrappers and environment remain outside.",
+      "sources": [
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "absent",
+      "note": "pre/clocked streams denote synchronous reactions, not independently suspended coroutines in this core grammar.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "unknown",
+      "note": "Logical synchrony does not establish distributed-node fault or delivery semantics.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Initialization/reset and trace preservation do not prove arbitrary-fault convergence and closure.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.c_abi"
+      ],
+      "support": "tooling",
+      "note": "Vélus lowers supported nodes toward Clight/native integration; host ABI and I/O wrappers retain obligations.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "unknown",
+      "note": "Verified compilation is not evidence of measured agent productivity or task success.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    }
+  ]
+}

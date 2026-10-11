@@ -1,0 +1,523 @@
+{
+  "id": "java-csharp-types-modules-review-010",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "010",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 18:48:52 UTC",
+  "ended_at_utc": "2026-10-03 19:02:07 UTC",
+  "elapsed_seconds": 795,
+  "time_basis": "Observed inclusive author interval through final source/preservation readback; includes browsing latency, failed read-only routes, patch approval and coordination. Not isolated research throughput, token cost or benchmark.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "exact_question_ids": [
+      "F15.generic_types",
+      "F15.generic_functions",
+      "F15.type_inference",
+      "F15.global_inference",
+      "F15.generic_constraints",
+      "F15.value_parameters",
+      "F15.variance",
+      "F15.specialization",
+      "F16.nominal_typing",
+      "F16.structural_typing",
+      "F16.union_types",
+      "F16.intersection_types",
+      "F16.nullability",
+      "F16.flow_narrowing",
+      "F16.gradual_typing",
+      "F16.row_polymorphism",
+      "F17.associated_types",
+      "F17.gadts",
+      "F17.higher_kinded",
+      "F17.rank_polymorphism",
+      "F17.dependent_types",
+      "F17.refinement_types",
+      "F17.type_level_functions",
+      "F17.linear_types",
+      "F17.proof_terms",
+      "F17.termination_checking",
+      "F17.session_types",
+      "F18.modules",
+      "F18.visibility",
+      "F18.namespaces",
+      "F18.separate_compilation",
+      "F18.functors",
+      "F18.cyclic_modules",
+      "F18.signature_files"
+    ],
+    "questions_per_language": 34,
+    "cells": 68,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-types-modules-review-010.json"
+    ],
+    "limits": "Documentary research only; no installation, runtime/probe/test/benchmark, generator, implementation, shared docs/ledger, authority, commit or push."
+  },
+  "counts": {
+    "freshly_researched_pairs": 68,
+    "new_classifications": 47,
+    "new_explicit_unknowns": 10,
+    "investigated_unknown_pairs": 10,
+    "inherited_classifications": 11,
+    "inherited_unknown_resolutions": 0,
+    "inherited_support_label_corrections": 1,
+    "by_language": {
+      "java": {
+        "pairs": 34,
+        "inherited_ids": [
+          "F15.generic_types",
+          "F15.generic_constraints",
+          "F15.variance"
+        ],
+        "new_classified_ids": [
+          "F15.generic_functions",
+          "F15.type_inference",
+          "F15.global_inference",
+          "F15.value_parameters",
+          "F16.nominal_typing",
+          "F16.structural_typing",
+          "F16.union_types",
+          "F16.intersection_types",
+          "F16.nullability",
+          "F16.flow_narrowing",
+          "F16.gradual_typing",
+          "F17.associated_types",
+          "F17.gadts",
+          "F17.higher_kinded",
+          "F17.rank_polymorphism",
+          "F17.dependent_types",
+          "F17.refinement_types",
+          "F17.linear_types",
+          "F17.termination_checking",
+          "F17.session_types",
+          "F18.modules",
+          "F18.visibility",
+          "F18.namespaces",
+          "F18.separate_compilation",
+          "F18.functors",
+          "F18.cyclic_modules",
+          "F18.signature_files"
+        ],
+        "investigated_unknown_ids": [
+          "F15.specialization",
+          "F16.row_polymorphism",
+          "F17.type_level_functions",
+          "F17.proof_terms"
+        ],
+        "inherited_unknown_resolutions": 0,
+        "support_counts": {
+          "language": 12,
+          "absent": 6,
+          "unknown": 4,
+          "partial": 5,
+          "tooling": 6,
+          "third_party": 1
+        }
+      },
+      "csharp": {
+        "pairs": 34,
+        "inherited_ids": [
+          "F15.generic_constraints",
+          "F15.generic_types",
+          "F15.generic_functions",
+          "F15.type_inference",
+          "F15.variance",
+          "F16.nullability",
+          "F16.flow_narrowing",
+          "F18.namespaces"
+        ],
+        "new_classified_ids": [
+          "F15.global_inference",
+          "F15.value_parameters",
+          "F15.specialization",
+          "F16.nominal_typing",
+          "F16.structural_typing",
+          "F16.union_types",
+          "F16.intersection_types",
+          "F16.gradual_typing",
+          "F17.associated_types",
+          "F17.higher_kinded",
+          "F17.rank_polymorphism",
+          "F17.refinement_types",
+          "F17.linear_types",
+          "F17.session_types",
+          "F18.modules",
+          "F18.visibility",
+          "F18.separate_compilation",
+          "F18.functors",
+          "F18.cyclic_modules",
+          "F18.signature_files"
+        ],
+        "investigated_unknown_ids": [
+          "F16.row_polymorphism",
+          "F17.gadts",
+          "F17.dependent_types",
+          "F17.type_level_functions",
+          "F17.proof_terms",
+          "F17.termination_checking"
+        ],
+        "inherited_unknown_resolutions": 0,
+        "support_counts": {
+          "language": 11,
+          "absent": 5,
+          "platform_api": 1,
+          "partial": 6,
+          "third_party": 3,
+          "unknown": 6,
+          "tooling": 2
+        }
+      }
+    }
+  },
+  "source_accounting": {
+    "cited_primary_urls": 45,
+    "appended_source_records": 25,
+    "reused_source_records": 20,
+    "by_language": {
+      "java": {
+        "cited_primary_urls": 20,
+        "new_source_ids": [
+          "D72",
+          "D73",
+          "D74",
+          "D75",
+          "D76",
+          "D77",
+          "D78",
+          "D79",
+          "D80",
+          "D81",
+          "D82"
+        ],
+        "reused_source_ids": [
+          "S2",
+          "S3",
+          "S1",
+          "D5",
+          "D62",
+          "D3",
+          "D9",
+          "D63",
+          "D64"
+        ]
+      },
+      "csharp": {
+        "cited_primary_urls": 25,
+        "new_source_ids": [
+          "D107",
+          "D108",
+          "D109",
+          "D110",
+          "D111",
+          "D112",
+          "D113",
+          "D114",
+          "D115",
+          "D116",
+          "D117",
+          "D118",
+          "D119",
+          "D120"
+        ],
+        "reused_source_ids": [
+          "S15",
+          "D66",
+          "D86",
+          "D98",
+          "D7",
+          "S10",
+          "D85",
+          "D16",
+          "S3",
+          "D17",
+          "D5"
+        ]
+      }
+    },
+    "meaning": "Counts are final cited source URLs, not search calls or claims of complete source review. Shared sections support multiple independently read exact questions. Discovery/failure routes are not counted as reviewed capability evidence.",
+    "fresh_reused_sections": {
+      "java": [
+        "S1:4.3.4,4.4-4.10",
+        "S2:8.1.2,8.4.4,8.8.4",
+        "S3:14.4,14.11.1.1,14.20",
+        "D3:6.3/6.6",
+        "D5:15.13/15.27",
+        "D62:9.5/9.8/9.9",
+        "D63:12.4.2",
+        "D64:13.1/13.4",
+        "D9:loop decreases"
+      ],
+      "csharp": [
+        "S15:generic type/method overview",
+        "D66:8.4/8.7",
+        "D86:15.2/15.6/15.12",
+        "D98:19.2.3/19.4/19.6.4",
+        "D7:12.6.3",
+        "S10:static abstract constraints",
+        "D85:delegate parameters",
+        "D16:tuple assignment",
+        "S3:nullable warning/trust limits",
+        "D17:type/declaration patterns",
+        "D5:7.5 accessibility"
+      ]
+    },
+    "versions": [
+      "Java SE/JDK25 language and compiler docs",
+      "Rolling Microsoft C# specification/reference inspected2026-10-03; C#11 static-abstract boundary and current generic constraints distinguished",
+      "CLR explanatory specialization model, not every JIT/AOT implementation",
+      "Checker Framework4.3.0 manual dated2026-10-01; no installation/Java25 qualification",
+      "HighJ Java8-oriented experimental author branch; no release pin",
+      "language-ext rolling main K witness source; no package pin",
+      "OneOf rolling author README; no package pin",
+      "Historical Spec# project architecture, not current C#",
+      "Scribble-Java tutorial and SessionC# PLACES2020 manuscript; no modern target binary qualification"
+    ],
+    "access_limits": [
+      "dotnet-inspect command unavailable; obeyed no-install restriction, no dnx invocation; used Microsoft primary documentation.",
+      "OpenJDK JEP218/Valhalla fetches failed; no absence inferred.",
+      "Scribble root unavailable, author tutorial succeeded; SessionC# guessed raw path failed, author repo/manuscript succeeded.",
+      "language-ext guessed wiki route unavailable; K source succeeded.",
+      "Raw-code web rendering removed generic delimiters; HighJ GitHub blob confirmed signatures. Direct PowerShell HTTP read was denied by sandbox; no local files or environment changed.",
+      "SessionC# PDF read text of physical pages1-4, including complete p3 notes/footnote. Screenshot call returned a reference but no viewable pixels; not a visual-layout audit. No PDF artifact created."
+    ]
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "java:F16.union_types",
+        "java:F17.gadts",
+        "java:F17.rank_polymorphism",
+        "csharp:F17.rank_polymorphism"
+      ],
+      "boundary": "Restricted source constructs/encodings count only at their actual scope. Constructor restriction, generic callable-in-object and full equality/rank inference are different questions.",
+      "counterevidence": "No blanket GADT or polymorphic-lambda claim; C#GADT remains investigated unknown."
+    },
+    {
+      "ids": [
+        "java:F16.nullability",
+        "java:F17.dependent_types",
+        "java:F17.refinement_types",
+        "csharp:F16.nullability",
+        "csharp:F17.refinement_types"
+      ],
+      "boundary": "Selected checker/extension coverage is not a base-language or external-input guarantee.",
+      "counterevidence": "Trust settings, suppressions, unchecked dependencies and historical provider scope remain visible."
+    },
+    {
+      "ids": [
+        "java:F17.linear_types",
+        "csharp:F17.linear_types",
+        "java:F17.session_types",
+        "csharp:F17.session_types"
+      ],
+      "boundary": "A typed state transition API and static exactly-once use are not interchangeable.",
+      "counterevidence": "Reuse/drop/cancellation and deadlock limits are separately retained; protocol signatures do not promise liveness."
+    },
+    {
+      "ids": [
+        "java:F15.specialization",
+        "csharp:F15.specialization",
+        "java:F18.cyclic_modules",
+        "csharp:F18.cyclic_modules"
+      ],
+      "boundary": "Runtime/provider and initialization-layer distinctions prevent source-language overclaims.",
+      "counterevidence": "Erasure/metadata does not determine code generation; dependency legality does not prove completed initialization."
+    },
+    {
+      "ids": [
+        "csharp:F16.flow_narrowing"
+      ],
+      "boundary": "Inherited partial label corrected to language for actual type-pattern binding; nullable flow warnings remain qualified.",
+      "counterevidence": "This is one label correction, not an additional new classification or unknown resolution."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "language": "java",
+      "id": "F15.specialization",
+      "attempts": [
+        "JLS25 8.1.2/4.6 sharing and erasure",
+        "OpenJDK JEP218 and Valhalla URLs: fetch failures"
+      ],
+      "gap": "No selected shipping JIT/AOT specialization contract was established.",
+      "consequence": "No per-instantiation code/layout or speed claim.",
+      "next_check": "Inspect a pinned HotSpot/Graal generic-specialization design when a B9 code-size/performance consumer selects that backend."
+    },
+    {
+      "language": "java",
+      "id": "F16.row_polymorphism",
+      "attempts": [
+        "JLS25 nominal members/wildcards",
+        "HighJ README and Functor implementation"
+      ],
+      "gap": "Neither route established open field/variant rows preserving an unknown remainder.",
+      "consequence": "Do not substitute HKT witnesses for row-polymorphic APIs.",
+      "next_check": "Require an author-documented Java row encoding with an extension/remainder example before reopening B4."
+    },
+    {
+      "language": "java",
+      "id": "F17.type_level_functions",
+      "attempts": [
+        "JLS25 substitution/capture machinery",
+        "HighJ constructor-witness Functor code"
+      ],
+      "gap": "No independent programmable type-reduction/checking contract established.",
+      "consequence": "Do not infer a type-family evaluator from ordinary generic application.",
+      "next_check": "Inspect a concrete provider's reduction and termination rules if B4 needs computed result types."
+    },
+    {
+      "language": "java",
+      "id": "F17.proof_terms",
+      "attempts": [
+        "OpenJML assert/check tutorial",
+        "OpenJML assume tutorial and feature matrix"
+      ],
+      "gap": "External obligation discharge is not evidence of first-class proof terms/kernel checking.",
+      "consequence": "Verifier success must retain assumptions and tool trust; no Java proof-carrying-value claim.",
+      "next_check": "Select a documented Java proof-term extension and audit its trusted checker, rather than adding more theorem-prover names."
+    },
+    {
+      "language": "csharp",
+      "id": "F16.row_polymorphism",
+      "attempts": [
+        "C# tuple structure",
+        "OneOf TryPick remainder and language-ext K"
+      ],
+      "gap": "Fixed alternatives/constructor witnesses do not establish quantified open rows.",
+      "consequence": "No row extension or arbitrary remainder-preservation claim.",
+      "next_check": "Seek an author encoding with an unknown extra field preserved by a B4 adapter."
+    },
+    {
+      "language": "csharp",
+      "id": "F17.gadts",
+      "attempts": [
+        "C# generic class inheritance rules",
+        "C# type/declaration patterns"
+      ],
+      "gap": "No general constructor equality-evidence/elimination contract established.",
+      "consequence": "Do not infer GADTs from a subclass fixing one base argument.",
+      "next_check": "Inspect a typed evaluator provider that recovers result-type equality without unchecked casts."
+    },
+    {
+      "language": "csharp",
+      "id": "F17.dependent_types",
+      "attempts": [
+        "C#8.4 generic argument/type grammar",
+        "Spec# project type/contract extension overview"
+      ],
+      "gap": "No general ordinary-value-indexed type formation/checking mechanism established.",
+      "consequence": "A static value member or runtime length guard does not establish dependent typing.",
+      "next_check": "Require a current extension's value-indexed formation/conversion example with its checker boundary."
+    },
+    {
+      "language": "csharp",
+      "id": "F17.type_level_functions",
+      "attempts": [
+        "C# constructed types",
+        "language-ext K implementation/documentation"
+      ],
+      "gap": "No separately defined user-programmable type-function reduction contract established.",
+      "consequence": "Do not count reflection or generic application as arbitrary type-level evaluation.",
+      "next_check": "Inspect provider-level type reduction and failure/termination behavior at a real B4 computed-type need."
+    },
+    {
+      "language": "csharp",
+      "id": "F17.proof_terms",
+      "attempts": [
+        "C# type grammar",
+        "Spec# Boogie verification-condition architecture"
+      ],
+      "gap": "No first-class proof object language and documented trusted kernel established.",
+      "consequence": "Do not promote contracts/external solver results to checked C# proof terms.",
+      "next_check": "Require a concrete proof-term extension and explicit trusted assumptions before B9 evidence reuse."
+    },
+    {
+      "language": "csharp",
+      "id": "F17.termination_checking",
+      "attempts": [
+        "C# method/iterator specification",
+        "Spec# verification overview"
+      ],
+      "gap": "No documented totality/decrease/escape-hatch policy established.",
+      "consequence": "No termination assurance from generic constraints or successful ordinary compilation.",
+      "next_check": "Inspect a versioned total-correctness verifier manual, including recursion, loops and unchecked assumptions, when needed."
+    }
+  ],
+  "consumer_falsifiers": [
+    {
+      "consumer": "Existing B4 abstraction and B9 separate-compilation handoffs; no new implementation queue",
+      "baseline": "Explicit monomorphic interface/free-function adapter with a runtime enum/validation boundary.",
+      "alternative": "Generic/HKT/protocol API only where a concrete LOG/FORGE boundary needs it.",
+      "literal_falsifier": "Freeze a valid trace Open->Send(7)->Close, invalid Send(7)->Open, duplicate Send through an aliased handle, and a dropped live handle. Record independently which fail statically, dynamically, or not at all; any claimed static guarantee allowing its negative trace fails.",
+      "measurements": "Diagnostic identity/readability, source/API size, compilation cost, allocation and retained state; none measured here.",
+      "reopen": "A real B4 stateful adapter needs stronger prevention than baseline; otherwise keep the cheaper explicit representation."
+    },
+    {
+      "consumer": "Existing B9 provider/binary evolution and B4 type-boundary review",
+      "baseline": "One explicit stable interface and pinned provider; explicit initialization rather than mutually recursive static state.",
+      "alternative": "Separate reference metadata, module exports and constrained generic adapters.",
+      "literal_falsifier": "VersionA returns literal7; VersionB retains the signature but returns9. Independent caller oracle remains7, so compilation/linking success alone must not certify substitutability. Add an unexported type, missing method, and cyclic static initialization as separate negatives.",
+      "measurements": "Compile versus link versus first-use failure phase, public-surface diff and live-value behavior; not executed.",
+      "reopen": "Only a selected consumer compatibility claim justifies backend-specific qualification; no automatic ANVL module/type adoption."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-010.json",
+    "baseline_sha256": "a708163d1e9231c21d7a5b6aa5523386074a73a2249a4af20b41afee44f56fbc",
+    "canonicalization": "Same sorted-key UTF8 compact expanded-per-ID/source-array algorithm as frozen baseline; no baseline refresh.",
+    "owners": {
+      "research/language-matrix/details/java.json": {
+        "outside_cell_count": 180,
+        "outside_cells_sha256": "efb5b274afe07b390225f7eccd21bf45711dea7c494c38ae0a456190e873ffbb",
+        "old_source_count": 71,
+        "old_sources_sha256": "d83d96f7f7bc00cebcc876633186b9027cae5b1393c5697b6c52ce0b3a226877",
+        "old_source_array_order": "preserved",
+        "outside_and_sources_replay": "match"
+      },
+      "research/language-matrix/details/csharp.json": {
+        "outside_cell_count": 178,
+        "outside_cells_sha256": "c0c090ece8880178d3c2a0bef860077bacbee07bd468dda7bc061a05e61e82fe",
+        "old_source_count": 106,
+        "old_sources_sha256": "c56c22889c1fd231147ae79bbdd843e4e19ef6268cc1b3930048ebeacab8a17f",
+        "old_source_array_order": "preserved",
+        "outside_and_sources_replay": "match"
+      }
+    }
+  },
+  "owner_after_sha256": {
+    "research/language-matrix/details/java.json": "0a1f6cdb2f48401c6efb327aa92c1eb11e431cc51a98e2730ef286c341e7ef89",
+    "research/language-matrix/details/csharp.json": "25ca6aca821cc5f8e96e31f55044104f851db150dc331268d1e28218cae6d45a"
+  },
+  "validation": {
+    "json_parse": "pass",
+    "exact_question_sets": "34each; zero diff",
+    "duplicate_ids": 0,
+    "invalid_source_refs": 0,
+    "outside_expanded_cells": 358,
+    "old_source_objects_and_order": 177,
+    "preservation": "match",
+    "runtime_execution": "none",
+    "generators": "not run",
+    "independent_review": "pending; author cannot self-accept",
+    "mutation_method": "Only scoped apply_patch owner changes via established require_escalated executable; no ACL change or direct shell file writes."
+  },
+  "finalization_interval": {
+    "started_at_utc": "2026-10-03 19:02:07 UTC",
+    "ended_at_utc": "2026-10-03 19:04:32 UTC",
+    "elapsed_seconds": 145,
+    "scope": "Receipt assembly/readback and scoped Java linear-use citation addition/rebinding. One context-mismatch patch failed without mutation. Excludes subsequent final receipt hashing; not additional research throughput."
+  },
+  "review_handoff": "Review all68 exact question/claim pairs, then consequence-sample primary contracts and provider limitations. Confirm source arrays/outside facts against baseline and hashes; this author receipt does not accept itself."
+}

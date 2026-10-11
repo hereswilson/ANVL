@@ -1,0 +1,13 @@
+{
+  "date_utc": "2026-10-06",
+  "state": "frozen_after_baseline_pass_before_targeted_fault_execution",
+  "need": "Read-only review identifies unisolated loop-carried phi wiring and shared-predecessor/shared-target edge coverage. Close these specific controls without repeating baseline native compilation/execution or broader research.",
+  "owner": "main implementer plus existing bounded test-helper agent",
+  "baseline": "target/native-toolchain-tests/part25-source-01/execution.json",
+  "baseline_ir": "target/native-toolchain-tests/part25-source-01/o2/input.ll",
+  "baseline_ir_sha256": "e9c883292b206798ce9519b04bf3a8d960d481369c67a8bd5161e9946004cb55",
+  "mutation": {"from": "  %v8 = phi i64 [ %v3, %e0 ], [ %v4, %e3 ]", "to": "  %v8 = phi i64 [ %v3, %e0 ], [ %v8, %e3 ]", "purpose": "Keep selected initial42 instead of copying argument a on the real loop backedge. This is valid typed LLVM and retains real branching; literal source expectations must detect it."},
+  "checks": "Actual O2 compile/static link/contained execution of this one test-only mutant under reused part25 caller/limits. Four valid rows plus two invalid rows stay frozen from the part25 plan; require correct length/clean completion and disagreement specifically on chosen valid results. No production source change. Add an exact two-edge/predecessor/value rendering regression from structurally verified SSA; label it synthetic and not checked-source admission evidence.",
+  "reuse_limits": "Use the existing NativeTools test harness/SDK pins and part25 caller/start; all original experimental containment/accounting/provenance limits remain. No public ABI/profile/grant/SDK change or runtime performance claim.",
+  "stop": "Fault must compile and execute normally but fail its literal oracle; an LLVM rejection/crash alone does not qualify this behavioral control. If it survives, improve discriminator before claiming phi qualification."
+}

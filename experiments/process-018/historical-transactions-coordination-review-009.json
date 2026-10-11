@@ -1,0 +1,109 @@
+{
+  "schema": "anvl-comparative-research-broader-review/1",
+  "date": "2026-10-03",
+  "checkpoint": "009",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "scope": {
+    "owner": "research/historical-concepts-2026.json",
+    "reviewed_ids": [
+      "HC-SAGAS",
+      "HC-RECOVERY-BLOCKS",
+      "HC-BLACKBOARD-COORDINATION"
+    ],
+    "reviewed_count": 3,
+    "other_concepts_not_reviewed": 16,
+    "all19_dispositions_unchanged": true
+  },
+  "inspected_hashes": {
+    "experiments/process-018/security-composition.md": "eace0404eed4a3cf5a576d69e4f54812c1a5192c9b37f4fc1702a9f1e6bd97c2",
+    "experiments/process-018/agent-engineering.md": "9e6f79d2bb3a8f836b86e08b1999775d3c3675b3c412557e8b24294db1506818",
+    "research/historical-concepts-2026.json": "b179aeec5328dd6d3de157e9d37197bcf127f1c06494008ea9ad787429befa10"
+  },
+  "source_review": {
+    "reused_ids": [
+      "HC-S07",
+      "HC-S08",
+      "HC-S22"
+    ],
+    "new_ids": [],
+    "successful_substantive_primary_documents": 3,
+    "successful_urls_including_publisher_index": 4,
+    "scopes": [
+      "Sagas: physical2 visual; complete selected6-7 text, including eventual-success assumption and compensation/manual recovery.",
+      "Randell: related IEEE June1975 reflowed institutional text physical3,5-6,9;5-6 visual. Exact ACM endpoint blocked; edition/pagination distinction recorded.",
+      "Hearsay-II: physical6 text and34 visual, section4.3; source tradeoffs, not a modern AI speed claim. Existing S19/S20 diversity evidence reused with its prior review date, not recounted as fresh."
+    ],
+    "failed_routes": [
+      "ACM DOI open403; search found related IEEE text at institutional mirror. Web screenshots yielded no usable pixels; exact public PDFs downloaded/rendered with installed tools."
+    ],
+    "local_pdfs": [
+      {
+        "url": "https://sigmodrecord.org/?download_id=11106&smd_process_download=1",
+        "sha256": "7d49642d4871a855fc2eea2afe80d1e2dbc0d85e6b0f10457655a2d7dc412b1a",
+        "pages": 11,
+        "visually_inspected_one_based": [
+          2
+        ]
+      },
+      {
+        "url": "https://www.inf.pucrs.br/~zorzo/cs/system-structure-for-software.pdf",
+        "sha256": "536012d8a1e9e97f5051140545970fe2f6dbfe6d4f2934e112562a9d16744aa9",
+        "pages": 18,
+        "visually_inspected_one_based": [
+          5,
+          6
+        ]
+      },
+      {
+        "url": "https://mas.cs.umass.edu/Documents/Erman_Hearsay80.pdf",
+        "sha256": "2eedfde25fc6c00d0406da82db9c8421f9df522909413788b017429efbf11397",
+        "pages": 41,
+        "visually_inspected_one_based": [
+          34
+        ]
+      }
+    ],
+    "downloads": 3,
+    "rendered_pages": 4,
+    "dependency_installs": 0,
+    "scratch": "tmp/pdfs/campaign-009; delete only the three task-created PDFs/four PNGs after independent inspection."
+  },
+  "findings": [
+    "Existing dispositions retained: sagas experiment, recovery-block principles embodied, authority blackboard declined. No general rollback runtime or mutable authority store adopted.",
+    "The proposed [1,4] versus [2,3] oracle falsifier is independently hand-derived, not a fresh executable probe result."
+  ],
+  "preservation": {
+    "owner": "research/historical-concepts-2026.json",
+    "scoped": 3,
+    "outside_concepts": 16,
+    "unchanged_sources": 33,
+    "all19dispositions": true
+  },
+  "handoff": {
+    "owners": [
+      "M1F",
+      "M2",
+      "M3",
+      "MIG",
+      "M7",
+      "B8",
+      "B9",
+      "agent-integration",
+      "proof-applications"
+    ],
+    "next": "Reuse current durable-job, oracle and agent coordination comparisons with exact state/effect and authority boundaries. The19-concept register still needs acceptance for this batch; broader recovered/AI/architecture/application scope remains open."
+  },
+  "author_interval": {
+    "started_utc": "2026-10-03 18:09:12 UTC",
+    "content_frozen_utc": "2026-10-03 18:22:43 UTC",
+    "elapsed_seconds": 811,
+    "scope": "Combined ANVL/history author work; count once across both receipts. Includes research, source inspection, drafting, permission diagnosis/scoped patch and preservation. Receipt serialization follows freeze; no throughput/runtime inference."
+  },
+  "workflow_observations": [
+    "Several broad reads exceeded output limits; missing relevant sections were re-read in smaller windows. No completeness inferred from truncated output.",
+    "Ordinary patch to anvl-details failed without mutation; SHA verified unchanged. Authorized scoped escalation used the existing patch executable; no ACL changes or alternate direct-write mechanism.",
+    "No compiler/runtime/tool code, dependency, semantic authority, commit or push change; no fresh runtime tests or benchmark."
+  ]
+}

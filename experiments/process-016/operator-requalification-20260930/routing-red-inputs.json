@@ -1,0 +1,9 @@
+{
+  "semantics/independent/operator-model.ps1": "67e0d004e7f363e9c5004ad1fb32e13a42b2cf09d6c8370dcdc05dff29cdea24",
+  "semantics/independent/fixtures/operators.json": "2cb4598d668408440b6763ce456e0cf46f5b8675529bc2589e8dbd84f90d866b",
+  "semantics/independent/fixtures/operators.expected.json": "c5e2f55f21dbe6d8fb72d319d57a8d59032024cef49d0862b30eb42952c43501",
+  "semantics/independent/fixtures/operators.current-0048.json": "5e628c83fa3ee8a92be3e0538a890c00de5848f8b7004626f44682cad8f43bac",
+  "semantics/independent/fixtures/operators.current-0048.expected.json": "6dfafe7bba16486ba296152dfffd36a93f56283f42fec289d5d5c2329a76ffa0",
+  "spec/operators.json": "6ded788114185201967c75e11324bf48dbefadc3a82212e2b41309c8110723cc",
+  "experiments/process-016/operator-requalification-20260930/controls.ps1": "31a3cad0eeb9470653c1d95e65703f07c2ab6e97220042cc20b1e149899dc200"
+}

@@ -1,0 +1,15 @@
+
+running 9 tests
+test deep_equality_and_long_chains_fail_closed_under_type_limits ... ok
+test direct_operator_metadata_matches_each_semantic_class ... ok
+test every_generated_primitive_row_has_exact_result_and_metadata ... ok
+test generated_primitive_rejections_have_stable_diagnostic_precedence ... ok
+test operator_results_are_permutation_and_parentheses_stable ... ok
+test source_nominal_equality_uses_all_stored_fields ... ok
+test source_operator_failures_are_primary_and_cascade_suppressed ... ok
+test source_operators_fold_with_context_suffixes_and_precedence ... ok
+test structural_equality_is_recursive_and_nominally_governed ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

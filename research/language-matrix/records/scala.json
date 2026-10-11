@@ -1,0 +1,372 @@
+{
+  "id": "scala",
+  "name": "Scala",
+  "version_scope": "Scala 3 rolling reference displayed 3.9.0; Native page displayed snapshot 0.5.12-20260520-67dadf2. Experimental features stay explicitly separate.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Scala reference",
+      "url": "https://docs.scala-lang.org/scala3/reference/",
+      "inspected": "Capability inventory, type constructs, compatibility and experimental classification.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Opaque aliases",
+      "url": "https://docs.scala-lang.org/scala3/reference/other-new-features/opaques.html",
+      "inspected": "Defining-scope transparency and abstraction boundaries.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Givens",
+      "url": "https://docs.scala-lang.org/scala3/reference/contextual/givens.html",
+      "inspected": "Contextual providers, initialization and naming/conflict limits.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Metaprogramming",
+      "url": "https://docs.scala-lang.org/scala3/reference/metaprogramming/index.html",
+      "inspected": "Inline expansion, quotes/splices, staging, reflection and TASTy inspection.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Futures",
+      "url": "https://docs.scala-lang.org/overviews/core/futures.html",
+      "inspected": "ExecutionContext, blocking-pool limits and scheduling behavior.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Native semantics",
+      "url": "https://scala-native.org/en/stable/user/lang.html",
+      "inspected": "C interop semantic extensions and backend compatibility differences.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Collection classes",
+      "url": "https://docs.scala-lang.org/scala3/book/collections-classes.html",
+      "inspected": "Immutable List/Vector, mutable Array/ArrayBuffer, maps/sets and lazy collection behavior.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S8",
+      "title": "First types",
+      "url": "https://docs.scala-lang.org/scala3/book/first-look-at-types.html",
+      "inspected": "Primitive numeric hierarchy plus BigInt and BigDecimal.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "Scala for JavaScript developers",
+      "url": "https://docs.scala-lang.org/scala3/book/scala-for-javascript-devs.html",
+      "inspected": "String literals, interpolation, formatting and basic numeric representation.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S10",
+      "title": "HotSpot GC",
+      "url": "https://docs.oracle.com/en/java/javase/25/gctuning/introduction-garbage-collection-tuning.html",
+      "inspected": "Dynamic heap allocation, reachability/reclamation and collector tuning scope.",
+      "limits": "Inherited JVM25 runtime evidence; not Scala Native/JS collector behavior."
+    },
+    {
+      "id": "S11",
+      "title": "Akka typed faults",
+      "url": "https://doc.akka.io/libraries/akka-core/current/typed/fault-tolerance.html",
+      "inspected": "Default stopping versus explicit supervision, validation protocol and parent/child restart boundaries.",
+      "limits": "Selected ecosystem library; not Scala language guarantee or durability proof."
+    },
+    {
+      "id": "S12",
+      "title": "Scala CLI directives",
+      "url": "https://scala-cli.virtuslab.org/docs/reference/directives/",
+      "inspected": "Dependency coordinates, source/JVM/compiler/test configurations and compiler plugin declarations.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "Scala Toolkit",
+      "url": "https://docs.scala-lang.org/toolkit/introduction.html",
+      "inspected": "Library roles: files/processes, JSON, HTTP and MUnit; JVM/JS/Native target scope.",
+      "limits": "Catalogue-level host integration; individual DB/crypto protocols not audited."
+    },
+    {
+      "id": "S14",
+      "title": "Object and trait modeling",
+      "url": "https://docs.scala-lang.org/scala3/book/domain-modeling-oop.html",
+      "inspected": "Private instance state, abstract/concrete trait members, bounded abstract types, mixin composition and subtype views.",
+      "limits": "Selected documentary review, no runtime execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, methods and expression-based computation form a mixed functional/imperative core.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Iteration and for forms coexist with recursion; collection choices affect eager versus lazy work.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Enums/ADTs, tuples and pattern matching.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Immutable List/Vector and mutable ArrayBuffer/Array coexist with maps/sets; linked-list indexing and appending have traversal costs.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String interpolation and printf-like formatting are available; Unicode grapheme and binary codec boundaries need task-specific selection.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed numeric primitives plus library BigInt/BigDecimal; decimal construction/precision and SIMD remain separate contracts.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Contextual/polymorphic function forms support reusable callbacks; contextual arguments require resolved provider identity.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "library",
+      "note": "LazyList delays elements; eager and lazy collections have different evaluation/retention behavior.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Varargs and contextual parameter lists offer call convenience; their precise default/evaluation behavior must be pinned per API.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes contain per-instance private state and constructors; companion access is part of the visibility model.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Methods, value members and extension facilities offer object-style access; discovery/resolution must remain explainable.",
+      "sources": [
+        "S14",
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Traits declare abstract/concrete methods, values, types and givens; implementations discharge those requirements.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Subtype views let one instance satisfy multiple trait APIs and dispatch implementation behavior.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Classes extend one superclass and multiple traits; mixin composition combines required and provided members.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Parameterized types and contextual instances provide generic reuse; specialization/erasure costs depend on compilation/backend.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Union/intersection constructs represent combined static possibilities; opaque aliases provide a different abstraction boundary.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Bounded abstract type members express relations within trait APIs; wider match/dependent-type behavior needs concrete qualification.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Imports/exports, opaque representations and compatibility boundaries.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Experimental capture checking addresses reference capture; it is not a stable universal ownership guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Host/resource-library cleanup must be compared separately from asynchronous Future completion.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "JVM deployments inherit reachability-based HotSpot GC and shared object graphs; Native/JS collectors are separate backend choices.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Scala Native unsafe extensions support C interoperability; no freestanding/safe-pointer guarantee.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Future failure and synchronous exceptions interact with execution contexts; typed error libraries remain separate.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Experimental capability/CanThrow directions address effects; they do not supply an established complete authority contract.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "library",
+      "note": "Futures/Promises use an ExecutionContext; not automatic structured cancellation.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Akka Typed supplies message-oriented actors with explicit protocol/error handling; not a language-isolated mutable object guarantee.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Akka Typed defaults to stopping failures; explicit supervision can restart and normally stops children. Restart does not imply durable external effects.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F28": {
+      "support": "language",
+      "note": "Inline expansion and typed quotations/splices generate code; compiler execution requires explicit trust/version bounds.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "TASTy/quoted reflection exposes typed program structure; it is not unrestricted runtime reflection on every backend.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "library",
+      "note": "Scala Toolkit supplies OS-Lib files/processes, uPickle JSON and sttp HTTP; dependencies/backend coverage remain individually pinned.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Scala CLI encodes versioned dependencies, JVM and compiler/plugin inputs; source directives are build authority, not purely inert comments.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Compiler/TASTy diagnostics plus CLI test-framework configuration, REPL/IDE worksheets and MUnit support development workflows.",
+      "sources": [
+        "S4",
+        "S12",
+        "S13"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "JVM/native profiles differ, particularly at C interop boundaries.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Typed-tree access can support exact semantic context; no agent advantage measured.",
+      "sources": [
+        "S4"
+      ]
+    }
+  },
+  "review": {
+    "design": "Scala integrates object/functional abstraction with expressive type relations and contextual parameter selection. Opaque types distinguish domain identities without exposing representation everywhere. [S1,S2,S3]",
+    "implementation": "Inline expansion occurs in compiler typing; quotations/splices generate code and TASTy supports inspection. Contextual values may initialize once or produce fresh conditional instances; backend semantics cannot be inferred from source alone. [S3,S4,S6]",
+    "strengths": "Powerful reusable typed APIs, domain abstraction and compiler-visible derivation without a custom generator for every operation. [S2,S3,S4]",
+    "tradeoffs": "Resolution and type-level complexity increase explanation/build costs; macro execution and experimental capability systems need authority/version boundaries. Native interoperability changes some semantics. [S1,S4,S6]",
+    "boundary": "An opaque representation is transparent inside its owner but not clients. A conditional given can create fresh instances, affecting resource identity; long-blocking futures can exhaust an unsuitable execution context. [S2,S3,S5]",
+    "alternatives": "Compare nominal wrappers and explicit provider parameters before erased opaque representations/contextual search; ordinary generated source before macros; simple scoped tasks before effect-library concurrency.",
+    "anvl_action": "B4/B8/B9 compare abstraction identity and explain provider selection; B6/B7 track generated-code/build authority; B10 measures actual allocation/artifact cost. ZIO/Cats Effect stay ecosystem comparators, not language guarantees.",
+    "experiment": "Unrun: same-shaped domain misuse, two nested providers, repeated conditional instance construction and independently evolved client. Fixed provider/identity/error histories reject semantic drift before measuring source size, build time or agent repairs.",
+    "ai_native": "Hypothesis: typed semantic trees plus explained resolution improve agent context. A model must not invent missing implicit capabilities; compare with explicit wiring under an independent oracle. [S3,S4]",
+    "open_questions": "Capture-checking experiments and Native/JS semantic parity need exact release/source follow-through; JVM/CLI/actor profile is documented. Supply-chain verification policy must be chosen per build tool; no package identifier proves safety."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

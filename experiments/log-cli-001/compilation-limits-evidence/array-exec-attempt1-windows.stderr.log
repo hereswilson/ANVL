@@ -1,0 +1,8 @@
+
+thread 'repeat_result_preflight_counts_seed_and_expanded_tree_once' (330724) panicked at crates\anvl-elaborate\tests\array_repeat.rs:40:5:
+SemanticObservation { complete: false, outcome: None, limit: Some(ValueElements), invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'zero_byte_and_nested_results_obey_expanded_limits' (145196) panicked at crates\anvl-elaborate\tests\array_repeat.rs:20:62:
+repeat execution must compile: "Unsupported(\"expression_shape\")"
+

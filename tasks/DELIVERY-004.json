@@ -1,0 +1,79 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "complete",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "TST-006",
+    "REPRO-001",
+    "AGENT-006",
+    "STAB-001",
+    "STAB-002",
+    "STAB-003",
+    "STAB-004"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": true,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Malformed notification and consumed-approval fixes retain their actual red/green regressions. Owner-approved Decision 0045 adds separately recorded fail-first retained-limit and identity guards; versioned migration and negative controls preserve authority and historical evidence."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "DELIVERY-004",
+  "objective": "Close the compiler-service recovery evidence gaps by mapping all nine stabilization properties to current code, exact tests, explicit non-applicability or bounded follow-up work, and distinguishing safe quarantine from useful recovery.",
+  "non_goals": [
+    "No claim of arbitrary-state autonomous self-stabilization, distributed recovery, durable rollback, invented source/authority or unavailable semantic caches.",
+    "No autonomous retry system, new background runtime or weakened validators."
+  ],
+  "depends_on": [
+    "DELIVERY-001"
+  ],
+  "allowed_paths": [
+    "experiments/m1-closure-001/reconciliation.json",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "spec/**",
+    "schemas/**",
+    "generated/**",
+    "tools/**",
+    "crates/anvl-benchmark-mcp/**",
+    "crates/anvl-service/**",
+    "crates/anvl-spec/src/generated.rs",
+    "experiments/design-coverage-001/ledger.json",
+    "experiments/design-coverage-001/results.json",
+    "experiments/agent-usability-001/check.ps1",
+    "semantics/independent/fixtures/checked-i8-add-0045.json",
+    "semantics/independent/fixtures/checked-i8-add.expected-0045.json",
+    "target/agent-workflow-closure-001/protocol-042-requalification/**",
+    "experiments/recovery-closure-001/**",
+    "experiments/design-coverage-001/delivery-plan.md",
+    "tasks/DELIVERY-004.json",
+    "evidence/agent/DELIVERY-004.json",
+    "README.md",
+    "DESIGN.md",
+    "design-review.json",
+    "scripts/check.ps1",
+    "target/recovery-closure-001/**"
+  ],
+  "acceptance": [
+    "Map STAB-PROP-001 through 009 and each included fault class to specific observable transitions and tests, not a single broad green suite.",
+    "Exercise malformed/stale/reordered changes, exact full recovery, document isolation, duplicate events, cancellation/disconnect, restart and read-only replay with bounded execution and authority-creation controls.",
+    "Treat absent semantic caches as non-applicable today with an activation gate, not tested cache healing. Distinguish safe-stop from operational recovery and client/operator dependencies.",
+    "Fix implementation violations of existing contracts with fail-first regressions; seek approval before changing contracts. Test composed failure sequences and preserve unaffected source.",
+    "Reproduce focused recovery evidence on Windows and Ubuntu and retain exclusions and any remaining liveness limits.",
+    "Owner approval of Decision 0045 must precede versioned retained-state limits; owner-approval.json records it, and acceptance-audit.md maps the implemented contract to evidence."
+  ],
+  "required_outputs": [
+    "experiments/recovery-closure-001/results.json",
+    "evidence/agent/DELIVERY-004.json"
+  ]
+}

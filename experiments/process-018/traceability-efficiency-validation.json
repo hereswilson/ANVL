@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-03",
+  "task": "PROCESS-018",
+  "status": "complete_scoped",
+  "scope": "Remove repeated Get-TraceLinks path validation for identical fragment-stripped file spellings within one invocation. Preserve every emitted edge and its order. This is tooling-efficiency evidence, not language or experiment qualification.",
+  "implementation": {
+    "checker": "tools/traceability.ps1",
+    "checker_sha256": "8c745a0cb71133428b0d2742816f7514898bb4e8a2680f663101f996324f1d63",
+    "tests": "tools/traceability.tests.ps1",
+    "tests_sha256": "7e06c9639579a97946e4987f9235c82d50c6bc54940c1607fe4aeca12f64894f",
+    "unchanged_path_validator": "tools/progress.ps1",
+    "unchanged_path_validator_sha256": "19102d3597294bf5ff040b72ad96bebf112cb0ae1801a618e5e1a547b07c63d6",
+    "baseline_snapshot": "experiments/process-018/traceability-evidence/qualified-checker.ps1",
+    "baseline_checker_sha256": "984b531328ce6aa9e2fde920d82a86d2de1bfb9e55088a8a57081a3f909bab18",
+    "design": "One local Dictionary<string,string> using StringComparer.Ordinal. Cache only successfully validated fragment-stripped raw targets; separately spelled aliases and case variants still call Get-ProgressPath. Emit the saved relative path for every occurrence. No global cache, normalized-key shortcut, new dependency, validator change or cross-call freshness relaxation. During one call, identical targets reuse their first successful validation; this is not an atomic filesystem snapshot."
+  },
+  "development_cycle": {
+    "command": "pwsh -NoProfile -File tools/traceability.tests.ps1",
+    "red": {
+      "exit_code": 1,
+      "expected_failure": "Expected three independently validated file spellings; got 5.",
+      "checker_sha256": "984b531328ce6aa9e2fde920d82a86d2de1bfb9e55088a8a57081a3f909bab18",
+      "tests_sha256": "6eb971c97bc094069745e31c0e7491584d0221a67235ec8c37f43d84c7404bf0",
+      "observation": "The literal five-edge graph assertion and malicious/missing/empty/directory/reparse/fresh-call controls ran before the validation-count assertion failed. The implementation had not yet changed.",
+      "snapshot_limit": "The pre-change checker is retained in the existing baseline snapshot. The initial test revision is identified by hash, not saved as a separate snapshot."
+    },
+    "green": {
+      "initial_exit_code": 0,
+      "final_exit_code": 0,
+      "final_tests_sha256": "7e06c9639579a97946e4987f9235c82d50c6bc54940c1607fe4aeca12f64894f",
+      "additions_after_initial_green": "Added explicit null-character, changed-root and case-distinct-spelling controls, and suppressed expected partial-edge output in negative controls. The original red count/graph assertions were not weakened.",
+      "result": "The final focused suite passed, including all pre-existing literal inventories/hash controls, ownership/routes, deterministic report, stale/strict read-only CLI, missing/unreachable inputs and containment controls. Both edited PowerShell files also parsed without errors."
+    },
+    "setup_limit": "The first sandboxed test invocation could not create its isolated temporary directory and was not counted as behavioral red. The authorized escalated invocation ran the fixture. Windows junction creation and reparse rejection actually executed.",
+    "new_controls": [
+      "Literal ordered graph retains all five edges, including duplicates and stripped fragments; anchor-only, HTTPS and mailto links remain excluded.",
+      "Exactly three raw file spellings cause three full Get-ProgressPath calls even though one alias normalizes to another target.",
+      "Absolute path alias to an already validated file and escaping relative path still reject.",
+      "Missing, empty, directory and null-character targets still reject after earlier valid duplicate links.",
+      "A junction alias to an existing validated file still rejects as a reparse path.",
+      "A file renamed between calls is missing on the next call; different source/root contexts cannot reuse earlier validation.",
+      "Case-distinct spellings validate separately and preserve distinct output spellings.",
+      "Repeating the same complete document call repeats its validations; no state survives across calls."
+    ]
+  },
+  "measurement": {
+    "scope": "Bounded Get-TraceLinks fixture only, not Get-TraceabilityReport, design-check or a full repository traversal.",
+    "host": {
+      "powershell": "7.6.6",
+      "os": "Microsoft Windows NT 10.0.26200.0"
+    },
+    "fixture": {
+      "source": "tools/benchmark.md",
+      "text_unit": "[one](traceability.ps1#one) [two](progress.ps1#two) [again](traceability.ps1#three) ",
+      "unit_repetitions": 400,
+      "local_link_occurrences": 1200,
+      "distinct_fragment_stripped_spellings": 2,
+      "fixture_utf8_sha256": "e351f4a223412d5e7cae4a56377b2cbddf309efa40fc6b9f90338585209dc866",
+      "target_files": "Existing tools/traceability.ps1 and tools/progress.ps1; only existence/path safety is read, not their contents. No other repository paths are scanned.",
+      "expected_output": "The literal ordered triple tools/traceability.ps1|tools/progress.ps1|tools/traceability.ps1 repeated 400 times, separated by | with no trailing separator.",
+      "expected_output_utf8_sha256": "09aabf855594a185ff082ed22f0e13bf511f3c1ce63d7be307394de24f4f4f93"
+    },
+    "method": "Same command run before and after the edit, in separate PowerShell process invocations on the same host. Each invocation executes one full warmup and three measured samples. A thin Get-ProgressPath wrapper counts calls while delegating to the real unchanged validator. Stopwatch covers link extraction and output materialization; literal output comparison occurs after timing and passes for every sample. Final after series ran after the focused suite completed.",
+    "command": "$ErrorActionPreference = 'Stop'\n. ./tools/traceability.ps1 -Library\n$fixtureText = '[one](traceability.ps1#one) [two](progress.ps1#two) [again](traceability.ps1#three) ' * 400\n$expected = ('tools/traceability.ps1|tools/progress.ps1|tools/traceability.ps1|' * 400).TrimEnd('|')\n$validatePath = ${function:Get-ProgressPath}\nfunction Get-ProgressPath([string]$Root, [string]$Name) {\n    $script:validationCalls++\n    & $validatePath $Root $Name\n}\n$samples = @(\n    for ($sample = 0; $sample -lt 4; $sample++) {\n        $script:validationCalls = 0\n        $timer = [Diagnostics.Stopwatch]::StartNew()\n        $links = @(Get-TraceLinks (Get-Location).Path 'tools/benchmark.md' $fixtureText)\n        $timer.Stop()\n        if (($links -join '|') -cne $expected) { throw 'Bounded fixture graph mismatch' }\n        [ordered]@{ warmup=($sample -eq 0); elapsed_ms=[Math]::Round($timer.Elapsed.TotalMilliseconds,3); validation_calls=$script:validationCalls; emitted_links=$links.Count }\n    }\n)\n[ordered]@{\n    powershell=$PSVersionTable.PSVersion.ToString()\n    os=[Environment]::OSVersion.VersionString\n    repetitions=400\n    fixture_sha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($fixtureText))).ToLowerInvariant()\n    output_sha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($expected))).ToLowerInvariant()\n    samples=$samples\n} | ConvertTo-Json -Depth 10",
+    "before": {
+      "exit_code": 0,
+      "warmup_ms": 2790.285,
+      "measured_ms": [
+        1694.315,
+        1651.13,
+        1820.882
+      ],
+      "median_ms": 1694.315,
+      "validation_calls_each": 1200,
+      "emitted_edges_each": 1200
+    },
+    "after_initial": {
+      "exit_code": 0,
+      "warmup_ms": 139.188,
+      "measured_ms": [
+        40.614,
+        32.576,
+        47.626
+      ],
+      "median_ms": 40.614,
+      "validation_calls_each": 2,
+      "emitted_edges_each": 1200,
+      "timing_limit": "This first after series overlapped the remainder of the focused test process; retained as an observation, not the final timing series."
+    },
+    "after_final": {
+      "exit_code": 0,
+      "warmup_ms": 121.697,
+      "measured_ms": [
+        44.687,
+        36.967,
+        56.468
+      ],
+      "median_ms": 44.687,
+      "validation_calls_each": 2,
+      "emitted_edges_each": 1200
+    },
+    "interpretation": "Demonstrated a deterministic reduction from 1200 to 2 full path-validation calls on this fixed duplicate-heavy fixture without changing its ordered output. The local timings support the bounded optimization only; they do not establish an end-to-end speedup.",
+    "limits": "Three measured samples per series, warm filesystem caches, uncontrolled host load, Windows only, synthetic duplicate-heavy links, shallow path depth and instrumentation overhead. No concurrent filesystem mutation during a single link-extraction call was tested or promised; validation remains fresh across calls, and the existing whole-report read is not an atomic filesystem snapshot."
+  },
+  "limits": "Only tools/traceability.ps1, tools/traceability.tests.ps1 and this new record were changed. No full-tree traversal/benchmark, global snapshot update, task closure, compiler/authority change, historical evidence rewrite, commit or push. The root campaign owns the final single cascade/snapshot verification. No full-tree byte-consistency or end-to-end speedup is claimed here."
+}

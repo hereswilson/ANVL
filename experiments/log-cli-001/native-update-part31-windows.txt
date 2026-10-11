@@ -1,0 +1,127 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.82s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-56a9199d70d0f809.exe)
+
+running 14 tests
+test toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels ... ignored, actual pinned Linux SDK; ANVL_NATIVE_RUNNER and ANVL_NATIVE_RUNNER_SHA256 from trusted local build
+test scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence ... ok
+test scalar::tests::unsupported_primitive_and_internal_types_are_rejected ... ok
+test toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes ... ok
+test emit::tests::distinct_edges_from_same_predecessor_to_same_target_keep_exact_values ... ok
+test toolchain::protocol::tests::valid_tool_failures_never_return_partial_output ... ok
+test toolchain::protocol::tests::omitted_unknown_and_duplicate_keys_are_rejected ... ok
+test toolchain::tests::missing_repository_is_rejected_before_tool_execution ... ok
+test toolchain::tests::artifacts_are_regular_nonempty_and_bounded ... ok
+test toolchain::tests::adjacent_runtime_file_is_rejected_before_loader_execution ... ok
+test toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input ... ok
+test toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes ... ok
+test toolchain::tests::workspaces_and_generated_outputs_cannot_escape_or_overwrite ... ok
+test toolchain::protocol::tests::malformed_schema_identity_and_capture_are_runner_errors ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests\admission.rs (target\debug\deps\admission-046009ebfdb7f684.exe)
+
+running 4 tests
+test native_admission_cannot_reset_an_exhausted_caller_budget ... ok
+test checked_source_is_admitted_without_changing_entry_or_program ... ok
+test verified_legacy_link_does_not_acquire_checked_source_authority ... ok
+test source_pointer_width_must_match_the_selected_native_target ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\aggregate_read.rs (target\debug\deps\aggregate_read-563446fb6aa13968.exe)
+
+running 9 tests
+test aggregate_entry_stays_explicitly_unsupported ... ok
+test caller_layout_fuel_is_not_reset_or_hidden ... ok
+test zero_length_array ... ok
+test dynamic_array ... ok
+test branch_carried_array ... ok
+test nested_record ... ok
+test repeated_constructor_loop_keeps_value_snapshots ... ok
+test aggregate_equality_rejects_instead_of_emitting_scalar_ir_for_an_aggregate ... ok
+test full_group_array ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\array_update.rs (target\debug\deps\array_update-371c2118e9ba85e5.exe)
+
+running 1 test
+test frozen_array_update_sources_are_eligible_for_native_qualification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests\layout.rs (target\debug\deps\layout-4124f29ac76f3bb5.exe)
+
+running 5 tests
+test equal_storage_shapes_keep_distinct_scalar_kinds_and_nominal_subjects ... ok
+test scalar_zero_size_nested_padding_and_closed_subset_are_explicit ... ok
+test layout_preserves_caller_fuel_and_rejects_unknown_or_oversized_types ... ok
+test full_capacity_arrays_keep_one_element_shape_not_expanded_leaves ... ok
+test actual_kernel_record_shapes_have_independent_literal_offsets ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\memory_storage.rs (target\debug\deps\memory_storage-a66f78da6a479dd6.exe)
+
+running 2 tests
+test cyclic_checked_aggregate_storage_has_unique_llvm_local_names ... ok
+test full_shape_and_loop_snapshots_use_memory_not_wide_array_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\scalar_arithmetic.rs (target\debug\deps\scalar_arithmetic-0f7acb2f11f5ac4c.exe)
+
+running 4 tests
+test artifact_decoder_uses_own_exact_table_and_rejects_invalid_words ... ok
+test actual_source_all_unsigned_checked_operations_bind_exact_panic_subjects ... ok
+test real_source_typed_pure_operations_and_checked_loop_are_supported ... ok
+test complete_frozen_native_fixture_stays_in_the_actual_source_subset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 6 tests
+test full_width_result_and_three_typed_arguments_have_literal_transport ... ok
+test status_reserved_word_and_panic_indices_are_not_result_values ... ok
+test wrong_argument_count_type_width_and_unused_words_fail_closed ... ok
+test boolean_and_unit_words_must_be_canonical ... ok
+test each_unsigned_width_checks_one_past_max_without_truncation ... ok
+test unsupported_entry_types_modes_and_arity_are_not_silently_widened ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\scalar_emit.rs (target\debug\deps\scalar_emit-5a3c3344c27a6bb6.exe)
+
+running 3 tests
+test source_constant_emits_full_u64_word_and_binds_exact_admitted_input ... ok
+test source_boolean_loop_and_branch_emit_real_phi_and_edge_transport ... ok
+test source_body_and_signature_outside_subset_fail_explicitly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests examples\aggregate_layout.rs (target\debug\examples\aggregate_layout-b1edb3e65961b847.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\aggregate_read.rs (target\debug\examples\aggregate_read-f88384381331a605.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scalar_arithmetic.rs (target\debug\examples\scalar_arithmetic-50980524aa44b03a.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\scalar_execution.rs (target\debug\examples\scalar_execution-c752732ebea0f0da.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

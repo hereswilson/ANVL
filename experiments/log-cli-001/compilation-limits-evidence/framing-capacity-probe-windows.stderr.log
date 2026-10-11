@@ -1,0 +1,5 @@
+
+thread 'framing::composition_compiler_capacity_boundary' (78332) panicked at crates\anvl-elaborate\tests\support\framing.rs:684:10:
+called `Result::unwrap()` on an `Err` value: Source("LimitExceeded(Nodes)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

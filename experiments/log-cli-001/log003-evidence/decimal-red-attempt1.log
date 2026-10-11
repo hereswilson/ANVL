@@ -1,0 +1,16 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error[E0599]: no variant named `Usize` found for enum `RuntimeValue`
+  --> crates\anvl-elaborate\tests\log003_kernel.rs:49:84
+   |
+49 | ...   let arguments = vec![RuntimeValue::Array(padded.into()), RuntimeValue::Usize { target_width: target, value: 1 }, RuntimeValue:...
+   |                                                                              ^^^^^ variant not found in `RuntimeValue`
+
+error[E0599]: no variant named `Usize` found for enum `RuntimeValue`
+  --> crates\anvl-elaborate\tests\log003_kernel.rs:49:140
+   |
+49 | ...et_width: target, value: 1 }, RuntimeValue::Usize { target_width: target, value: (bytes.len() + 1) as u64 }, unsigned(IntegerWidt...
+   |                                                ^^^^^ variant not found in `RuntimeValue`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `anvl-elaborate` (test "log003_kernel") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

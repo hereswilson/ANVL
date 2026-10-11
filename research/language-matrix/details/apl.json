@@ -1,0 +1,377 @@
+{
+  "id": "apl",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Dyalog APL 20.0; traditional-function controls and lexical dfns distinguished.",
+  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Dyalog dfn and dop recursion",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/dfns-and-dops/recursion/",
+      "inspected": "Recursive function/operator self-reference and worked recursive algorithms.",
+      "limits": "Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim."
+    },
+    {
+      "id": "D2",
+      "title": "Dyalog For statement",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/traditional-functions-and-operators/control-structures/for/",
+      "inspected": "Control array evaluated once, ravel-order traversal, empty case and numeric index examples.",
+      "limits": "Primary documentation inspected, not executed; this is not a portability, performance or complete-library claim."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Dfns and dops have recursive self-reference; the examples include recursive Euclidean reduction and function-power operators.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": ":For iterates a numeric control array, including generated index ranges; endpoints are those in the array, which is evaluated once.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "partial",
+      "note": "Traditional functions use dynamic scope; dfns use lexical lookup.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": ":Return exits the current traditional function.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "Assignment changes bindings and returns values; dfn rules are separately scoped.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "partial",
+      "note": "Dfn name lookup is lexical; traditional-function dynamic scope is a different mechanism.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Traditional control structures and defined functions provide branching/calls.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Traditional :While/:Repeat/:For, :Leave and :Continue have explicit structured control.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array",
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "Reshape defines ranked shapes and cyclic filling; empty prototypes need care.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "Index origin is namespace-scoped zero/one; origin alone is not a full bounds audit.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.binary_packing"
+      ],
+      "support": "partial",
+      "note": "Native-call declarations distinguish character encodings/widths and packed field layout.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float",
+        "F06.decimal"
+      ],
+      "support": "partial",
+      "note": "Native numeric encodings and workspace representation are documented; arithmetic edge parity is unqualified.",
+      "sources": [
+        "S13",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Nested dfns and operator operands support lexical higher-order expressions.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "partial",
+      "note": "Reduce/scan/each are array operators, not general comprehension syntax.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "A dfn default left argument is evaluated lazily when omitted.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "Classes declare constructors and public/private/shared members.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods",
+        "F11.properties",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Class methods/properties participate in runtime object behavior.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Derived classes may replace inherited same-named members.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Namespaces scope system variables such as index origin.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "partial",
+      "note": "Native-call buffer directions specify input/output copies, not static borrowing.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F20.finally"
+      ],
+      "support": "partial",
+      "note": "Disposable handles NET IDisposable across documented exits; not arbitrary APL resource destruction.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection",
+        "F21.gc_controls"
+      ],
+      "support": "tooling",
+      "note": "Workspace memory management collects cycles and may compact/move values.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.raw_pointers",
+        "F22.explicit_layout"
+      ],
+      "support": "language",
+      "note": "Native association declarations require correct ABI/padding; mistakes can crash the workspace.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Event-code traps propagate with stack cutback and scoped handler behavior.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation",
+        "F26.threads"
+      ],
+      "support": "partial",
+      "note": "Threads can be terminated; surviving children are adopted rather than scope-cancelled.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F26.channels",
+        "F26.mutex"
+      ],
+      "support": "partial",
+      "note": "Token-pool synchronization distinguishes consuming positive tokens and persistent negative tokens.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "unknown",
+      "note": "Cooperative workspace execution is not evidence of a general static race checker.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F27.durable_workflow"
+      ],
+      "support": "partial",
+      "note": "Workspace saves are restricted with non-base threads; not durable distributed workflows.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F29.dynamic_members",
+        "F13.dynamic_loading"
+      ],
+      "support": "partial",
+      "note": "Native name association installs callable foreign functions; plugin lifetime/ABI evolution unqualified.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "third_party",
+      "note": "Tatin manages code/assets and dependencies; native assets retain supply-chain risks.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger",
+        "F32.profiler"
+      ],
+      "support": "tooling",
+      "note": "Trace/monitor facilities exist; compact control lines can obscure observation.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F33.embedding"
+      ],
+      "support": "partial",
+      "note": "Native/NET interoperability is documented; embedding/target portfolio not qualified.",
+      "sources": [
+        "S13"
+      ]
+    }
+  ]
+}

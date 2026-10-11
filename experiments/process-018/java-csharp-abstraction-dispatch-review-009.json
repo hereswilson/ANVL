@@ -1,0 +1,469 @@
+{
+  "id": "java-csharp-abstraction-dispatch-review-009",
+  "campaign": "PROCESS-018 comparative research",
+  "checkpoint": "009",
+  "status": "author_frozen_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 18:09:00 UTC",
+  "ended_at_utc": "2026-10-03 18:25:41 UTC",
+  "elapsed_seconds": 1001,
+  "time_basis": "Observed UTC clocks, inclusive author research/drafting, permission recovery and preservation checks; receipt serialization/hash handoff occurs afterward. Not a runtime or productivity benchmark.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "exact_question_ids": [
+      "F10.classes",
+      "F10.constructors",
+      "F10.field_visibility",
+      "F10.opaque_types",
+      "F10.value_semantics",
+      "F10.object_identity",
+      "F10.composition",
+      "F11.methods",
+      "F11.properties",
+      "F11.extension_methods",
+      "F11.operator_overloading",
+      "F11.overload_resolution",
+      "F11.multiple_dispatch",
+      "F11.indexer",
+      "F12.interfaces",
+      "F12.structural_conformance",
+      "F12.default_methods",
+      "F12.retroactive_conformance",
+      "F12.type_classes",
+      "F12.coherence",
+      "F12.behavioral_laws",
+      "F13.dynamic_dispatch",
+      "F13.type_erasure",
+      "F13.dynamic_loading",
+      "F13.plugin_abi",
+      "F13.checked_downcast",
+      "F13.hot_reload",
+      "F14.single_inheritance",
+      "F14.multiple_inheritance",
+      "F14.overriding",
+      "F14.mixins",
+      "F14.delegation",
+      "F14.sealed_hierarchy"
+    ],
+    "questions_per_language": 33,
+    "cells": 66,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-abstraction-dispatch-review-009.json"
+    ],
+    "limits": "Documentary/source research only. No installation, runtime/probe/test/benchmark, generator, implementation, shared ledger/docs, authority, commit or push edits."
+  },
+  "counts": {
+    "freshly_researched_pairs": 66,
+    "new_classifications": 43,
+    "new_explicit_unknowns": 0,
+    "investigated_unknown_pairs": 0,
+    "inherited_classifications": 23,
+    "inherited_unknown_resolutions": 0,
+    "inherited_support_label_corrections": 1,
+    "by_language": {
+      "java": {
+        "pairs": 33,
+        "inherited_ids": [
+          "F10.classes",
+          "F10.constructors",
+          "F10.field_visibility",
+          "F11.methods",
+          "F11.overload_resolution",
+          "F12.interfaces",
+          "F13.dynamic_dispatch",
+          "F14.single_inheritance",
+          "F14.overriding",
+          "F14.sealed_hierarchy",
+          "F13.type_erasure"
+        ],
+        "new_ids": [
+          "F10.opaque_types",
+          "F10.value_semantics",
+          "F10.object_identity",
+          "F10.composition",
+          "F11.properties",
+          "F11.extension_methods",
+          "F11.operator_overloading",
+          "F11.multiple_dispatch",
+          "F11.indexer",
+          "F12.structural_conformance",
+          "F12.default_methods",
+          "F12.retroactive_conformance",
+          "F12.type_classes",
+          "F12.coherence",
+          "F12.behavioral_laws",
+          "F13.dynamic_loading",
+          "F13.plugin_abi",
+          "F13.checked_downcast",
+          "F13.hot_reload",
+          "F14.multiple_inheritance",
+          "F14.mixins",
+          "F14.delegation"
+        ],
+        "inherited_classifications": 11,
+        "new_classifications": 22,
+        "unknown_pairs": 0,
+        "unknown_resolutions": 0,
+        "support_counts": [
+          {
+            "support": "language",
+            "count": 17
+          },
+          {
+            "support": "partial",
+            "count": 5
+          },
+          {
+            "support": "platform_api",
+            "count": 2
+          },
+          {
+            "support": "standard_library",
+            "count": 1
+          },
+          {
+            "support": "tooling",
+            "count": 8
+          }
+        ]
+      },
+      "csharp": {
+        "pairs": 33,
+        "inherited_ids": [
+          "F10.classes",
+          "F10.constructors",
+          "F10.field_visibility",
+          "F10.object_identity",
+          "F11.methods",
+          "F11.properties",
+          "F11.overload_resolution",
+          "F12.interfaces",
+          "F13.dynamic_dispatch",
+          "F14.overriding",
+          "F14.single_inheritance",
+          "F13.dynamic_loading"
+        ],
+        "new_ids": [
+          "F10.opaque_types",
+          "F10.value_semantics",
+          "F10.composition",
+          "F11.extension_methods",
+          "F11.operator_overloading",
+          "F11.multiple_dispatch",
+          "F11.indexer",
+          "F12.structural_conformance",
+          "F12.default_methods",
+          "F12.retroactive_conformance",
+          "F12.type_classes",
+          "F12.coherence",
+          "F12.behavioral_laws",
+          "F13.type_erasure",
+          "F13.plugin_abi",
+          "F13.checked_downcast",
+          "F13.hot_reload",
+          "F14.multiple_inheritance",
+          "F14.mixins",
+          "F14.delegation",
+          "F14.sealed_hierarchy"
+        ],
+        "inherited_classifications": 12,
+        "new_classifications": 21,
+        "unknown_pairs": 0,
+        "unknown_resolutions": 0,
+        "support_counts": [
+          {
+            "support": "language",
+            "count": 22
+          },
+          {
+            "support": "partial",
+            "count": 8
+          },
+          {
+            "support": "platform_api",
+            "count": 1
+          },
+          {
+            "support": "third_party",
+            "count": 2
+          }
+        ]
+      }
+    }
+  },
+  "sources": {
+    "cited_primary_url_count": 31,
+    "new_source_records": 19,
+    "reused_cited_primary_urls": 12,
+    "section_inspection": "Every exact claim was matched to its specific question; shared primary sections support several related children. Cited source records and old sources were preserved; no claim of reading every line of every cited chapter.",
+    "by_language": {
+      "java": {
+        "used_ids": [
+          "S2",
+          "D63",
+          "D3",
+          "D70",
+          "S1",
+          "D12",
+          "D5",
+          "D66",
+          "D65",
+          "D67",
+          "D62",
+          "D16",
+          "D68",
+          "D64",
+          "D69",
+          "D71"
+        ],
+        "new_ids": [
+          "D62",
+          "D63",
+          "D64",
+          "D65",
+          "D66",
+          "D67",
+          "D68",
+          "D69",
+          "D70",
+          "D71"
+        ],
+        "reused_ids": [
+          "S2",
+          "D3",
+          "S1",
+          "D12",
+          "D5",
+          "D16"
+        ],
+        "cited_urls": 16,
+        "reused_sections": "S1 ch4 reference/value/erasure and bounds; S2 ch8 classes/construction/inheritance/overrides/sealed; D3 6.6 visibility; D5 ch15 receiver/overload/cast/equality; D12 Record shallow components; D16 Comparator explicit evidence."
+      },
+      "csharp": {
+        "used_ids": [
+          "D86",
+          "D7",
+          "D5",
+          "D98",
+          "D66",
+          "D106",
+          "D99",
+          "D100",
+          "S10",
+          "D101",
+          "S5",
+          "D102",
+          "D103",
+          "D104",
+          "D105"
+        ],
+        "new_ids": [
+          "D98",
+          "D99",
+          "D100",
+          "D101",
+          "D102",
+          "D103",
+          "D104",
+          "D105",
+          "D106"
+        ],
+        "reused_ids": [
+          "D86",
+          "D7",
+          "D5",
+          "D66",
+          "S10",
+          "S5"
+        ],
+        "cited_urls": 15,
+        "reused_sections": "D5 7.4 accessibility; D7 12.3 dynamic binding,12.6 call resolution,12.8.17 construction,12.15 identity/is/as; D66 ch8 values/interfaces/runtime type arguments; D86 ch15 members/constructors/indexers/overrides/sealed; S10 constrained static interface members; S5 Native AOT limits."
+      }
+    },
+    "skill": "Read dotnet-inspect SKILL.md. Standalone CLI unavailable; dnx/package fetch was not authorized and was not used. Primary Microsoft API/specification pages plus named author documentation are the fallback.",
+    "auxiliary_routes": [
+      {
+        "route": "Guava33.4.8 ForwardingList API page and tagged raw-source URL",
+        "result": "Both routes inaccessible through browser tool; did not infer feature absence.",
+        "alternative": "Switched to inspected JDK25 Proxy contract, which specifically forwards interface calls to an InvocationHandler; no Guava claim retained."
+      }
+    ],
+    "version_limits": "JLS/JDK25 language and library contracts; C# rolling specification with feature-specific C#11/C#14 references and.NET10 APIs. Manifold/OpenJML/FsCheck/ImpromptuInterface author docs are rolling, not binary qualification; MultiJava1.3.2 is explicitly historical."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F10.constructors",
+        "F10.value_semantics",
+        "F10.object_identity",
+        "F10.opaque_types",
+        "F10.composition"
+      ],
+      "finding": "Representation hiding and interface use do not establish independent copied object graphs. Construction effects can escape before failure, and virtual callbacks can see partly initialized state. C# value copies versus Java reference copies are explicit.",
+      "counterevidence": "Final record components are shallow; a struct can contain shared references. Identity tests are not arbitrary overloaded equality."
+    },
+    {
+      "ids": [
+        "F11.properties",
+        "F11.extension_methods",
+        "F11.operator_overloading",
+        "F11.indexer",
+        "F11.multiple_dispatch",
+        "F11.overload_resolution"
+      ],
+      "finding": "Java syntax extensions are named external Manifold tooling, and MultiJava dispatch is historical. C# ordinary static overload binding, dynamic multi-argument binding, and C#14 operator/extension additions are separate.",
+      "counterevidence": "C# consolidated class operator grammar still describes static operators; newer C#14 reference supplies the feature-specific instance rules. Real members precede extensions; dynamic failures are not compile-time guarantees."
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.structural_conformance",
+        "F12.default_methods",
+        "F12.retroactive_conformance",
+        "F12.type_classes",
+        "F12.coherence",
+        "F12.behavioral_laws"
+      ],
+      "finding": "Nominal contracts, plugin structural adaptation, explicit comparison dictionaries, constrained static members and most-specific mapping solve different questions. Behavioral law checks come from OpenJML ESC or FsCheck tests, not signature conformance.",
+      "counterevidence": "ImpromptuInterface produces proxy identity rather than changing the original type. Manifold retroactive support is for marked structural interfaces. Finite FsCheck success is not proof; OpenJML needs supplied contracts/checker assumptions."
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch",
+        "F13.type_erasure",
+        "F13.dynamic_loading",
+        "F13.plugin_abi",
+        "F13.checked_downcast",
+        "F13.hot_reload"
+      ],
+      "finding": "Usable interface hiding is distinct from generic erasure, loading from ABI compatibility, and supported code replacement from frame/state migration.",
+      "counterevidence": "JLS13 guarantees continued linkage under specified changes, not arbitrary plugin versions or Java SE releases. Duplicated.NET contract assemblies break type identity. Both redefinition APIs retain active old method code; unsupported.NET deltas lack process-state guarantees.",
+      "inherited_correction": {
+        "language": "java",
+        "id": "F13.type_erasure",
+        "before": "partial",
+        "after": "language",
+        "reason": "The exact question is concrete implementation hiding behind one usable interface, not runtime preservation of generic type arguments. Generic-erasure limitation remains in note."
+      }
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance",
+        "F14.overriding",
+        "F14.mixins",
+        "F14.delegation",
+        "F14.sealed_hierarchy"
+      ],
+      "finding": "Default interface behavior is restricted multiple implementation reuse, not multiple class-state inheritance. Proxy forwarding and ordinary composition are documented alternatives; override compatibility does not prove substitutability.",
+      "counterevidence": "Java permits non-sealed reopening; C# sealed leaves do not enumerate implementations of an open interface. Neither restriction alone closes every possible descendant."
+    }
+  ],
+  "unresolved": [],
+  "remaining_qualification_limits": [
+    {
+      "gap": "Current binaries/target support for third-party compiler/proxy/checker providers were not executed or package-locked.",
+      "attempted_routes": "Read named authors' mechanism/scope documentation and Microsoft Native AOT restrictions; MultiJava explicitly supplies its older release/JDK boundary.",
+      "consequence": "Positive labels apply only to documented provider scope, not deployment qualification on Java25/.NET10/AOT.",
+      "next_useful_check": "At an approved concrete consumer, pin one provider/toolchain and independently test the claimed syntax/binding/lifetime behavior; do not install now."
+    },
+    {
+      "gap": "No universal host/plugin ABI or automatic live-state migration was established.",
+      "attempted_routes": "JLS13, ServiceLoader, Instrumentation, Microsoft plugin/AssemblyLoadContext and MetadataUpdater contracts.",
+      "consequence": "Plugin ABI remains partial; runtime loading/hot-reload API support must not imply lifecycle/version compatibility.",
+      "next_useful_check": "Specify one host versioned contract and independent old/new providers; check contract identity, active frames, incompatible signatures and retained state before any admission."
+    }
+  ],
+  "consumer_falsifiers": [
+    {
+      "consumer": "Existing B4/B9 and actual LOG replaceable-library/public-interface gate",
+      "cheap_baseline": "Free functions over private state with explicit provider identity and ordinary composition.",
+      "independent_falsifier": "A separately checked client reaches private representation, a signature-correct wrong provider violates key equality, or a changed contract silently selects a different provider. Require positive public clients plus private-misuse/changed-shape negatives.",
+      "status": "Proposed challenge only; no ANVL capability or authority promotion."
+    },
+    {
+      "consumer": "Existing B4/B10 constrained-generic versus explicit-dictionary comparison",
+      "cheap_baseline": "Explicit Comparator-like evidence passed to the same algorithm and observation corpus.",
+      "independent_falsifier": "Overlapping witnesses/default diamonds, swapped lawful/unlawful providers or hidden mutable state expose non-unique selection/behavioral substitution. Compiler signature success cannot count as the law oracle.",
+      "status": "No trial, proof or benchmark executed."
+    },
+    {
+      "consumer": "Existing B4/B5/B7 dispatch and provider-lifecycle boundary",
+      "cheap_baseline": "Direct call through an explicit stable host-owned table; reload as stop-and-recreate rather than state migration.",
+      "independent_falsifier": "Duplicate contract type identity, invalid retained references, calls after provider replacement, active old frames, unsupported edit rejection and partial constructor effects refute stronger ABI/hot-reload claims.",
+      "status": "Future consumer test proposal, not current runtime qualification."
+    },
+    {
+      "consumer": "Existing B4/B6 hierarchy substitution and B4/B8/B9 API discovery gates",
+      "cheap_baseline": "Composition/delegation with qualified free-function provenance.",
+      "independent_falsifier": "Getter side effects, changed helper meaning, narrowed preconditions, ambiguous extension imports or conflicting defaults change the same hierarchy's observations or verified repair cost.",
+      "status": "No syntax/object-model selection or productivity claim."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-009.json",
+    "baseline_sha256": "099e28cfd23b471e08f5c89e94651446e9576fa1a74926499af2e2b56aef0320",
+    "canonicalization": "SHA256 of UTF-8 JSON with sorted keys, compact separators, ensure_ascii false, no final newline. Expand claims by exact ID excluding ids. Source arrays retain order.",
+    "checks": [
+      {
+        "language": "java",
+        "scope_count": 33,
+        "missing": [],
+        "duplicates": [],
+        "unresolved_sources": [],
+        "outside_count": 150,
+        "outside_sha256": "d0f343534f329aec9a4fba4c4957ff175f71b3444872cd941ad1dfda2f93f492",
+        "outside_match": true,
+        "old_source_count": 61,
+        "old_sources_sha256": "83407225008b71c1bad4def18d29f9f7eec3e9ebfe13f3c0d5b9100a8331f4cb",
+        "old_sources_match": true,
+        "old_source_order_match": true
+      },
+      {
+        "language": "csharp",
+        "scope_count": 33,
+        "missing": [],
+        "duplicates": [],
+        "unresolved_sources": [],
+        "outside_count": 153,
+        "outside_sha256": "e02908d9ca1e89474f0d1b6980070e9f2bfdb137d9fd7cf98c64e343d8642c8a",
+        "outside_match": true,
+        "old_source_count": 97,
+        "old_sources_sha256": "d16295ce7ece4d427324e2cb550641217b22eb84c32b50b8df0b1db80c6a34fa",
+        "old_sources_match": true,
+        "old_source_order_match": true
+      }
+    ],
+    "total_outside_cells_preserved": 303,
+    "total_old_source_objects_preserved": 158,
+    "write_path": "Initial apply_patch rejected read-only owner unchanged. Scoped require_escalated execution of the existing codex.exe --codex-run-as-apply-patch succeeded; no ACL changes or direct shell writes.",
+    "permission_recovery_observation_window": "18:19:18\u201318:23:33 UTC clock bracket includes draft/readback and scoped patch orchestration, not a separately measured pure blocked-time interval."
+  },
+  "input_sha256": {
+    "experiments/process-018/comparative-research-baseline-009.json": "099e28cfd23b471e08f5c89e94651446e9576fa1a74926499af2e2b56aef0320",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "research/language-matrix/records/java.json": "4a6fd7c3c77fc4bff5c2493e5c43b8b3b476b68cd39f2780eb8c9a2905a559ab",
+    "research/language-matrix/records/csharp.json": "298757d8ca54e1263df0130ad024c6425faf1121542109a2fd27d95c4ec13b19",
+    "experiments/process-018/comparative-research-campaign.md": "ff459d23f58feb455e5b68b3596696ed9070069cf2fcca5a67fafcb9ba7b51e1",
+    "experiments/process-018/abstraction-review.md": "839ee7c045172bbc6504f9730319c5c283e5f0d555e317a4c27cd5478b4244cf"
+  },
+  "owner_after_sha256": {
+    "research/language-matrix/details/java.json": "d7a6ee6c1d9ebafb5846b7da7f00fe3be7d4633a37f5230ad6dac6de5efbe765",
+    "research/language-matrix/details/csharp.json": "6c62cf8c21b631e3480d4397d5706acf57e26e56b143d9015d13f61c5b8f6669"
+  },
+  "review_handoff": "Author proposal only. Independent C/C++ worker must read all66 exact pairs and challenge consequential primary sections; root alone owns ledger/integration/cascade. Do not self-accept this packet."
+}

@@ -1,0 +1,2 @@
+Allocation regression gate passed: <=10% growth in every frozen cell.
+Large repeated SSA writes also stay within 2x reference allocation traffic.

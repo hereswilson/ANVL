@@ -1,0 +1,24 @@
+
+running 18 tests
+test affine_named_owning_positions_require_take_and_reject_reuse ... ok
+test an_empty_exhaustive_match_terminates_ownership_flow ... ok
+test assignment_evaluates_rhs_before_reinitializing_the_target ... ok
+test branch_join_requires_initialization_on_every_reachable_path ... ok
+test branch_order_and_irrelevant_copy_roots_do_not_change_outcomes ... ok
+test copy_derivation_is_structural_and_alias_transparent ... ok
+test copy_take_preserves_initialization ... ok
+test loop_fixed_points_and_value_breaks_preserve_affine_state ... ok
+test match_transfer_is_whole_root_and_arm_local ... ok
+test moved_var_can_be_reinitialized_but_let_cannot_be_assigned ... ok
+test nested_affine_pattern_bindings_have_arm_local_move_state ... ok
+test never_returning_calls_terminate_their_control_flow_path ... ok
+test ownership_work_is_bounded_by_the_existing_operation_limit ... ok
+test partial_take_is_rejected_without_moving_the_root ... ok
+test propagation_checks_enclosing_family_and_consumes_its_operand ... ok
+test short_circuit_and_zero_trip_loop_are_optional_paths ... ok
+test take_parameter_uses_concrete_copy_status ... ok
+test terminated_paths_do_not_participate_in_joins ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

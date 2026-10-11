@@ -22,7 +22,7 @@
     "propagation_returns_failure_and_unwraps_success",
     "call_arguments_bind_parameters_by_mode",
     "checked_index_reports_bounds_without_host_panic",
-    "false_match_guard_releases_bindings_before_the_next_arm",
+    "false_match_guard_skips_its_body_and_selects_the_next_arm",
     "repeated_execution_and_larger_limits_preserve_the_result",
     "compound_float_equality_obeys_nan_and_signed_zero_rules",
     "each_relevant_limit_has_a_distinct_incomplete_result",

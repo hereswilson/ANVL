@@ -1,0 +1,11 @@
+{
+  "decision": "0045",
+  "status": "approved_for_implementation",
+  "date": "2026-09-06",
+  "owner": "hereswilson",
+  "statement": "Ok I approve them as the recommended way above",
+  "proposal": "experiments/recovery-closure-001/decision-0045.md",
+  "proposal_sha256": "b429b02eaf252d871920cf3dc23f61c9359132499a9888c06dc0fbb18ae82ea0",
+  "clarification": "4096 cancellations and 65536 applied transaction IDs are provisional configurable ceilings, not measured optimal values. Measure actual memory and session demand before tuning claims.",
+  "scope": "Implement the approved versioned retained-state limits, fail-closed policy and corresponding authority, adapter, test and evidence updates. No commit, push, source-language redesign, M3 change or expanded mutation authority."
+}

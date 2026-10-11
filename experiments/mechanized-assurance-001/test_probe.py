@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import pathlib
 import unittest
 
@@ -18,8 +19,14 @@ class BoundedProbeTests(unittest.TestCase):
 
     def test_every_preregistered_mutant_is_killed(self) -> None:
         result = PROBE.run_probe()
-        self.assertEqual(set(result["mutants_killed"]), set(PROBE.MUTANTS))
+        # The implementation's MUTANTS list cannot define its own coverage.
+        expected = json.loads((ROOT / "preregistration.json").read_text(encoding="utf-8"))["negative_controls"]
+        self.assertEqual(len(expected), 8)
+        self.assertEqual(len(set(expected)), 8)
+        self.assertEqual(result["mutants_killed"], expected)
         self.assertEqual(result["mutants_survived"], [])
+        # Hand-counted from the 3*2*3*2*2 domain, not from observe()/violations().
+        self.assertEqual(result["mutation_kill_counts"], dict(zip(expected, (24, 12, 8, 16, 12, 36, 36, 24))))
 
     def test_replay_is_deterministic(self) -> None:
         self.assertEqual(PROBE.canonical_result(), PROBE.canonical_result())

@@ -1,0 +1,7 @@
+
+thread 'zero_byte_and_nested_results_obey_expanded_limits' (189064) panicked at crates\anvl-elaborate\tests\array_repeat.rs:254:17:
+assertion `left == right` failed: SemanticObservation { complete: true, outcome: Some(Return(Array([Array([Unit, Unit]), Array([Unit, Unit]), Array([Unit, Unit])]))), limit: None, invalid: None, host_events: [], allocation_events: [], inout_outputs: [] }
+  left: None
+ right: Some(ValueElements)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

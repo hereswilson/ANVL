@@ -1,0 +1,614 @@
+{
+  "schema": "anvl-owned-service-key-successor/1",
+  "date": "2026-09-30",
+  "status": "scoped_two_host_pass",
+  "scope": "Owned UTF-8 service keys, byte ordering and post-validation filtering in ANVL; existing record validation and compiler-configuration regressions. Windows and local WSL Ubuntu, both logical pointer widths; not physical 32-bit hardware, full application, production profile or release.",
+  "source_sha256": "a346bb2211809cefdcc4f82881e53bc86d4f15de556c002b02b857b30cedc647",
+  "test_sha256": "91a5b25dac920ceafac46c36e088412bad53cd251292b518799d1a16896972d3",
+  "source_snapshot": "owned-green.anvl",
+  "test_snapshot": "owned-green-tests.rs",
+  "shared_source_input_count": 326,
+  "ordinary_tests_per_host": 33,
+  "opt_in_compiler_probes_per_host": 1,
+  "successful_envelopes": 54,
+  "owned_tests_per_host": 12,
+  "record_regression_tests_per_host": 13,
+  "compiler_configuration_tests_per_host": 8,
+  "owned_observations_per_host": {
+    "paired_literals_and_boundaries": 178,
+    "paired_wrong_result_faults_and_originals": 18,
+    "paired_forced_failure_and_originals": 6,
+    "total_paired": 202,
+    "completed_engine_executions": 404,
+    "wrong_result_fault_engine_executions": 12,
+    "wrong_result_original_engine_executions": 24,
+    "forced_failure_engine_executions": 4,
+    "forced_failure_original_engine_executions": 8
+  },
+  "record_regression_observations_per_host": {
+    "paired_literals_and_spans": 272,
+    "paired_faults_and_originals": 24,
+    "completed_engine_executions": 592
+  },
+  "structural_counts_per_width_and_host": {
+    "semantic_nodes": 2629,
+    "child_edges": 2597,
+    "provenance": 2629,
+    "executable_nodes": 3719,
+    "functions": 23,
+    "ssa_instructions": 1963
+  },
+  "preservation": "Only new private ANVL records/helpers and tests. From fn parse_record onward the kernel is identical to record-candidate-type-stop.anvl. Compiler/runtime code, all defaults, logical accounting and host authority unchanged. Compiler-configuration regression tests pass; source-output/target tests retain their prior unchanged-implementation checkpoint, not a new run.",
+  "diagnostic_profile": "Unchanged record harness: type response131072; semantic nodes/edges/provenance4096; elaboration4096; SSA defaults; reference128M/SSA16M element diagnostics, logical1GiB, admission2M nodes and60s/1MiB child bounds. No default or diagnostic allowance increased. Counts are compiler structures, not physical RSS or whole-application capacity.",
+  "contract": "Owned used prefix determines identity; scratch tails ignored and failures return original storage. No normalization, case folding, NUL termination or recursive unescaping. Complete record validation precedes exact-service and inclusive-minimum-level filtering. Enabled filter length>256 is a nonmatch, not an invocation error; disabled filters ignore their storage/length. Private inconsistent-decoder status6 fails closed without new public diagnostics.",
+  "tdd": {
+    "reds": [
+      {
+        "envelope": "../compilation-limits-evidence/owned-key-red-windows.envelope.json",
+        "source": "owned-key-red.anvl",
+        "tests": "owned-key-red-tests.rs",
+        "reason": "Executed constant-error stub rejects literal api instead of returning owned bytes."
+      },
+      {
+        "envelope": "../compilation-limits-evidence/owned-order-red-windows.envelope.json",
+        "source": "owned-selection-red.anvl",
+        "tests": "owned-selection-red-tests.rs",
+        "reason": "Executed comparator stub returns invalid3 instead of equal1."
+      },
+      {
+        "envelope": "../compilation-limits-evidence/owned-selection-red-windows.envelope.json",
+        "source": "owned-selection-red.anvl",
+        "tests": "owned-selection-red-tests.rs",
+        "reason": "Executed preparation stub rejects an independently specified valid selected record."
+      }
+    ],
+    "initial_greens": "owned-key-green-attempt1-windows and five owned-green-attempt1-* Windows receipts retained separately; superseded by final owned-focused campaign, not double-counted.",
+    "controls": "Both engines must complete with exact wrong UTF-8 continuation bytes, prefix comparison result, or inclusive-threshold selection after one restored mutation. Original-fault-original bracketing required. Separate forced owner failure checks private status6, zero metadata and original scratch, bracketed by actual normal results; it is fail-closed defense coverage, not a wrong-code kill.",
+    "review": "Read-only reviewer found no concrete defect and requested multibyte capacity crossing, escaped/composed versus decomposed filtering, and forced ownership failure. All are added and pass. Root and reviewer independently count101 pairs per logical width;256 scalar octets share one execution, not256 cases."
+  },
+  "reconciliation": "Every final envelope exits0 with complete untruncated streams; decoded logs match; all326 source/tool keys and actual binary/runner hashes match. All54 receipts share the same inventory. Source/tests and four executed test binaries are archived. Historical reds and prior record/helper campaign hashes remain unchanged. No timeout or failed green occurred in this final54-envelope campaign.",
+  "limits": "Not all older standalone helper matrices rerun: unchanged parser tail plus complete13-test record integration regression scoped this batch; historical helper receipts remain dated. Full coherent LOG-003, LOG-004 live I/O, LOG-005 streaming/physical-memory/resource/hostile-input qualification and broad A1/P03/current-tree reconciliation remain open. Test elapsed times are not speed benchmarks.",
+  "next": "ANVL grouping and checked count/sum/max using owned keys and whole-record replacement; retain existing-key updates at full capacity, group-before-overflow precedence, unchanged state on failure and independent output ordering. Then report rendering and the approved live CLI adapter.",
+  "runs": [
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-capacity-ubuntu.envelope.json",
+      "envelope_sha256": "44a877e982e04fd8de8fcb7f6da9a0075a291505b0a32b7159f24d440785dcfb",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": true,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-capacity-windows.envelope.json",
+      "envelope_sha256": "dd5acda362710f7aca1c312677815f4b63534bb87df4a436f0532222a5e66962",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": true,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-configuration-ubuntu.envelope.json",
+      "envelope_sha256": "2aa2863d3f48c1e1a00f2a75f529ee5ef78c026bf6a5fddad5fbc441d2099226",
+      "inputs_sha256": "5563ae88f447ad01a9aaccaa12e40370fa3fdec61749c6a57a20b0cd60290268",
+      "passed": 8,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/compilation_limits-4d67986a660e35ec",
+      "binary_sha256": "c3c4a152290001256ac3a65e65e9b3deb3a4a1f6e3bdfc3770ab87b8c7fc7489"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-configuration-windows.envelope.json",
+      "envelope_sha256": "48deed1ed304cfea420ad350941a56aa55d422244c0de6a09f6cf196437729ce",
+      "inputs_sha256": "d175c4e5f0c1c519a5da155d95d8380f711bceea694eab1db9968301f0226b5b",
+      "passed": 8,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/compilation_limits-d7c1356488934113.exe",
+      "binary_sha256": "db9548584f815e44da7cf5162c75ecdb93cbf78b502a902f827c151fe4360cb9"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_key_wrong_result_controls_w32-ubuntu.envelope.json",
+      "envelope_sha256": "b8d9c19171b3ef64d8146b9389b0ea856f92b1eb9a394ea0a755405eb0e233d8",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_key_wrong_result_controls_w32-windows.envelope.json",
+      "envelope_sha256": "3258f274db728507cedfb32783664e286de178d0929b716bb950d649e9483929",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_key_wrong_result_controls_w64-ubuntu.envelope.json",
+      "envelope_sha256": "74d04ad5eb0accd300cbe40d876044cb8ffc917a1954684df67338ec7069d26f",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_key_wrong_result_controls_w64-windows.envelope.json",
+      "envelope_sha256": "3056557b8e4e3488a50b0c54cc7943aad28ef6c5fb5edd08e87f226f14fd8113",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_key_order_ignores_tail_and_preserves_prefixes-ubuntu.envelope.json",
+      "envelope_sha256": "dc8e4710bfc607fe518f1f403365263ba10b8c4f8fb2c3c5d8e6e1d415a24978",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_key_order_ignores_tail_and_preserves_prefixes-windows.envelope.json",
+      "envelope_sha256": "08eb151f11e8ea1a904763df1ece69cdb451798dd1b5dcd57d2ceb8d4a07c804",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_enforce_bounds_and_capacity_w32-ubuntu.envelope.json",
+      "envelope_sha256": "663bc7be8e3606c83173f3cf8452794d9a54b54b42ae57e21069b08d8a29e0bb",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_enforce_bounds_and_capacity_w32-windows.envelope.json",
+      "envelope_sha256": "7fd85073dd24cefec7171bbf1b740103bdbbb00cbd6361612dbbf8a362b52ee2",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_enforce_bounds_and_capacity_w64-ubuntu.envelope.json",
+      "envelope_sha256": "745168655a0ae1fe942c262a8dd5f9f067a818c5d7c0a570bf7ba5d080b2dd6a",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_enforce_bounds_and_capacity_w64-windows.envelope.json",
+      "envelope_sha256": "40241fd5c6a8216bc0851a0dda8153cb2b5bd7c7d7c4a4ca1287c9ba2a9841d3",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_preserve_decoded_bytes_w32-ubuntu.envelope.json",
+      "envelope_sha256": "e693a8a275409cb899bbc9ef44bae82c3c592e0086b3bca26fe11da0249b3107",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_preserve_decoded_bytes_w32-windows.envelope.json",
+      "envelope_sha256": "3d56f75750f9438998e531f33b1a5b8f9b9b77aeecc774fe911715e6eec6eb53",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_preserve_decoded_bytes_w64-ubuntu.envelope.json",
+      "envelope_sha256": "14f035a597a71d8bd6d98aebd08be4c6ff277b402f691a5087f920525247939d",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_preserve_decoded_bytes_w64-windows.envelope.json",
+      "envelope_sha256": "1354372a2131ecf884dc2d1f00e63d9caaecc158fb7db45379d33c74152f9738",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_survive_input_scratch_and_group_replacement-ubuntu.envelope.json",
+      "envelope_sha256": "4bce47f4d0cab4afd7b883716d51cd5ac2a748907eef6efb8ccfbcac5ff927b7",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-owned_service_keys_survive_input_scratch_and_group_replacement-windows.envelope.json",
+      "envelope_sha256": "cf56ef902539da0a560d747d28ce79627c11cdd8035e4cf6ffade0eae5261b76",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-prepared_record_rejects_forced_owned_key_failure-ubuntu.envelope.json",
+      "envelope_sha256": "5ffa86d8554113a60185829b95f9a67d6070af02041bb3e84e227725d6db8b76",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-prepared_record_rejects_forced_owned_key_failure-windows.envelope.json",
+      "envelope_sha256": "fba52bbaf835d8e4792e17eed0d3d83a082b1163c2751b0e04e526195c5e6506",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-record_selection_validates_before_filtering_w32-ubuntu.envelope.json",
+      "envelope_sha256": "cc9eaa1a6d0492317eb27ffddc2058f15e377577ffb39dddefb9f13de6c75fb0",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-record_selection_validates_before_filtering_w32-windows.envelope.json",
+      "envelope_sha256": "99193899fa824e897aac5300fa0bade9dfad2405aa9d13d88bda258492ce6fa5",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-record_selection_validates_before_filtering_w64-ubuntu.envelope.json",
+      "envelope_sha256": "c3a79175262b572d12511a0b576c858924904f86632867c6632a71a9e8ceb420",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-record_selection_validates_before_filtering_w64-windows.envelope.json",
+      "envelope_sha256": "cfaac776de81274abda5cb2c11ef6ff9435d00206035a95ede38548dd2fc01ac",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-focused-scalar_octet_preserves_every_byte_without_casts-ubuntu.envelope.json",
+      "envelope_sha256": "64f06f398c16cc0a921391b9eb9109b2928c508286992802b9304a3038c4fb36",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-focused-scalar_octet_preserves_every_byte_without_casts-windows.envelope.json",
+      "envelope_sha256": "a3976ce4af1904eadea7c700d9c917ec0e3684dd16b7bfcef989c822c33c7264",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_count_decoded_utf8_before_service_capacity_w32-ubuntu.envelope.json",
+      "envelope_sha256": "68fbed073633e8b3dbc4067a8a4d8e00300118cab63c4f5e894fe304ac7b796e",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_count_decoded_utf8_before_service_capacity_w32-windows.envelope.json",
+      "envelope_sha256": "a6ac5debb18ee382be29c7609a29c5048b9f7486f7946f9b1824dbb9399f4fed",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_count_decoded_utf8_before_service_capacity_w64-ubuntu.envelope.json",
+      "envelope_sha256": "ebd2fdc1d8c3cb0ba47fc2f524fa811a04141b612637c2a87b37df24ba37d98b",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_count_decoded_utf8_before_service_capacity_w64-windows.envelope.json",
+      "envelope_sha256": "bc8e669906ee612b454001e6abef4a1d75cb6ef89d8822de2e11f7ff9fce3c5b",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_extract_decoded_root_fields_w32-ubuntu.envelope.json",
+      "envelope_sha256": "19886889d5d0843ed867b8902eb216ccc846f6a32e25a43f1f6f892c0b33bede",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_extract_decoded_root_fields_w32-windows.envelope.json",
+      "envelope_sha256": "abb808f091296ce67f866fc16c9eb9c5d3ba8f9c0a1a35ece85179b351818da2",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_extract_decoded_root_fields_w64-ubuntu.envelope.json",
+      "envelope_sha256": "bba196b39c1a3e35457228203bc2ac707653101b40ba43a94430c52be691f96b",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_extract_decoded_root_fields_w64-windows.envelope.json",
+      "envelope_sha256": "af457b788abd43897aa458a2921053f595cc95215639333dca8f252f43659e02",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_fault_controls_w32-ubuntu.envelope.json",
+      "envelope_sha256": "7ec773b9da59041b7feb200490330e7b4c07a00150f058994c07d8b1bec1b1e1",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_fault_controls_w32-windows.envelope.json",
+      "envelope_sha256": "9ec95dc4e6d4ef1b00275184306f1058e4d8ed3176e4a5d396c3c8066b35c603",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_fault_controls_w64-ubuntu.envelope.json",
+      "envelope_sha256": "5a02569219cf5fd14cabd8ca869b21d03bcfcd6178e6994588ef8a704439b636",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_fault_controls_w64-windows.envelope.json",
+      "envelope_sha256": "7093af6278987184ba7b68dd521df0a4bde63619a09581fe749d34d96673b39d",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_preserve_json_unicode_record_capacity_precedence_w32-ubuntu.envelope.json",
+      "envelope_sha256": "1059f17d8d225d644fd619e2f4276ffe006e02fe34538f51bf190193d3f64326",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_preserve_json_unicode_record_capacity_precedence_w32-windows.envelope.json",
+      "envelope_sha256": "a3c9fb11b3a929f790392f90eb0e6f0b2b55f12edad7f7c488befafdecd3d9cf",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_preserve_json_unicode_record_capacity_precedence_w64-ubuntu.envelope.json",
+      "envelope_sha256": "6abe0d286da3afa469b973b27a5a00e1b0c1a75397e5b6a3fd080175e3c8c4c8",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_preserve_json_unicode_record_capacity_precedence_w64-windows.envelope.json",
+      "envelope_sha256": "683996c29a1a6355032201dd407b4565377b0d201fe8d88b01aa33ce235919d2",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_enum_and_duration_coercions_w32-ubuntu.envelope.json",
+      "envelope_sha256": "e830d7ab2356217c5ccb0d200bf312406a0c22ae1895ab4430e58b518ce68667",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_enum_and_duration_coercions_w32-windows.envelope.json",
+      "envelope_sha256": "77a8b18f601642728ff14096be3028a850dfbd7ac376368d4af5224115d82217",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_enum_and_duration_coercions_w64-ubuntu.envelope.json",
+      "envelope_sha256": "e1448da4f7b8cd41369d859a5e731f74de3e63b0ab0f452cf297fe02115843d0",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_enum_and_duration_coercions_w64-windows.envelope.json",
+      "envelope_sha256": "4f7b8a9bdc213a43b90c8750b10277b4dc5c3e4b69bdd3d1057b506d84e87e56",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_missing_fields_names_and_types_w32-ubuntu.envelope.json",
+      "envelope_sha256": "a76ee548304216a38ebeb285fe0deefd79f6e65956b38c0b040f8d146ba85665",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_missing_fields_names_and_types_w32-windows.envelope.json",
+      "envelope_sha256": "b6de716a4784aba5a39785d28816489ce3464a600b945401b220472bb1b953c0",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_missing_fields_names_and_types_w64-ubuntu.envelope.json",
+      "envelope_sha256": "dc357d1ab94f69346948e433d0188b8c49482c28539d20c944ba37e6f6184be6",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_reject_missing_fields_names_and_types_w64-windows.envelope.json",
+      "envelope_sha256": "7f826ee093a1dd18a9dad2e79f3644f13d6425ee9adc82977a9a3f122e066e6c",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_validate_options_and_do_not_read_outside_span-ubuntu.envelope.json",
+      "envelope_sha256": "b9fb65927feee48ad9f3954078593b61e5b9092e57dfa295b420961b30112b6c",
+      "inputs_sha256": "80fecbdaf9d9e59e04acceba0429279e2722a647046277f962566177e7522fde",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-cc9ee4c895ae1a1d",
+      "binary_sha256": "54a540dbf2134e5e2544852ce3c29dc439f9d3552d286f5c588c6e88964c5ac5"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/owned-regression-records_validate_options_and_do_not_read_outside_span-windows.envelope.json",
+      "envelope_sha256": "8baddc8363ea53e367dac2d5b14d7c1fba591cbd0542ade3462a0b5f6bbca0f2",
+      "inputs_sha256": "3993afbbebbeefda9cf67851f7ce13656e068fcfeddda4d552fc9e47a0fc12a9",
+      "passed": 1,
+      "opt_in": false,
+      "binary_artifact": "target/log-cli-001/owned-successor/log003_kernel-8169cecf16046872.exe",
+      "binary_sha256": "06d0e277d5d2c5860ea3e031baa65a02d4445a0d18ce9430d79593caebb326f0"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+2026-10-06; harness setup failure, not a native artifact failure or governing TDD red.
+Command:
+wsl -d Ubuntu --cd /mnt/c/Users/Wilson/dev/repos/AILang python3 -B experiments/log-cli-001/native-memory-runtime-part30.py target/native-toolchain-tests/part30-primitive-__m911k0 --relink-only
+Exit: 1. No new execution receipt or native guest execution.
+Private primitive directory: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-__m911k0
+Failure: checked_runtime used JSON equal() on pathlib.Path objects.
+TypeError: Object of type PosixPath is not JSON serializable
+Correction: use direct path comparison, retaining the exact closed source path.

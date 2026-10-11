@@ -1,0 +1,19 @@
+
+running 1 test
+test processing::reference_work_probe ... processing reference render=false lines=1 allowance=128000000 complete=true limit=None transitions=31749 elements=38179891 bytes=38422787
+processing reference render=false lines=1 allowance=512000000 complete=true limit=None transitions=31749 elements=38179891 bytes=38422787
+processing reference render=false lines=2 allowance=128000000 complete=true limit=None transitions=63542 elements=77381263 bytes=77981673
+processing reference render=false lines=2 allowance=512000000 complete=true limit=None transitions=63542 elements=77381263 bytes=77981673
+processing reference render=false lines=3 allowance=128000000 complete=true limit=None transitions=97489 elements=121060268 bytes=122085317
+processing reference render=false lines=3 allowance=512000000 complete=true limit=None transitions=97489 elements=121060268 bytes=122085317
+processing reference render=true lines=1 allowance=128000000 complete=true limit=None transitions=38164 elements=42908962 bytes=43570476
+processing reference render=true lines=1 allowance=512000000 complete=true limit=None transitions=38164 elements=42908962 bytes=43570476
+processing reference render=true lines=2 allowance=128000000 complete=true limit=None transitions=75080 elements=84599827 bytes=85830904
+processing reference render=true lines=2 allowance=512000000 complete=true limit=None transitions=75080 elements=84599827 bytes=85830904
+processing reference render=true lines=3 allowance=128000000 complete=false limit=Some(ValueElements) transitions=108651 elements=127180189 bytes=128733188
+processing reference render=true lines=3 allowance=512000000 complete=true limit=None transitions=109072 elements=128282969 bytes=129938838
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 22.59s
+
+

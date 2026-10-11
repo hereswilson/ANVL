@@ -1,0 +1,290 @@
+{
+  "id": "chapel",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Mixed official Chapel 2.8/2.9/2.10 documentation, not a single tested compiler.",
+  "coverage_note": "Granular documentary evidence only. Omitted subfeatures remain unknown. Representation, safety and runtime delivery are not inferred from feature names; no new execution.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Statements",
+      "url": "https://chapel-lang.org/docs/language/spec/statements.html",
+      "inspected": "Sequential while/do-while/for, labels, break/continue, lexical statement nesting.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "List standard module",
+      "url": "https://chapel-lang.org/docs/modules/standard/List.html",
+      "inspected": "Resizable list API, element references, assignment invalidation and unstable parSafe setting.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "return exits the current procedure before its ordinary end; applicable defer statements still run.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "var/const declarations and nested conditional statements govern local state and scope.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Procedures support direct and recursive calls with declared or inferred signatures.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "Sequential while/do-while and for forms support labels and nested iteration; postcondition body scope includes its test.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "List provides resize/append/index APIs; this API review does not establish a single contiguous representation.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "standard_library",
+      "note": "List assignment invalidates prior element references; mutation rules and parSafe's unstable status require API-specific handling.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.multidimensional_array",
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "Domains describe array index sets, including multidimensional and sliced views; distribution is separately selected.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "Map and Set are supplied standard modules; no linked-list representation follows from the distinct List name.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.text_slicing"
+      ],
+      "support": "language",
+      "note": "UTF-8 strings distinguish byte and codepoint indexing; arbitrary byte positions are not interchangeable with characters.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F05.regex",
+        "F06.big_integer"
+      ],
+      "support": "standard_library",
+      "note": "Regex and BigInteger modules supply these facilities with external-library/implementation constraints.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "language",
+      "note": "Procedures accept named/default/varargs with argument-intent rules.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "Classes support initialization, methods and single inheritance with dynamic dispatch.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Generic procedures/types use type/param arguments and constraints; param is compile-time, not unrestricted dependent typing.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow"
+      ],
+      "support": "partial",
+      "note": "owned transfers ownership, shared counts references and borrowed aliases; lifetime checking is not a blanket safety proof.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "ref/in/out/inout and other intents distinguish argument access and transfer semantics.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F20.defer",
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "defer executes scoped cleanup; throwing inside defer is restricted.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "language",
+      "note": "shared class management retains objects through counted ownership.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions",
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "throws and try/catch propagate errors under production/prototype rules; task errors can aggregate.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks",
+        "F26.parallel_collections"
+      ],
+      "support": "language",
+      "note": "forall waits for its spawned work; promotion/reductions permit data parallelism without promising a particular speedup.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "language",
+      "note": "Locales and distributions control placement and owner-computes iteration; failures are not automatic durable recovery.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Reflection offers field/type and call-resolution queries, many compile-time oriented; unrestricted runtime reflection is not established.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.time"
+      ],
+      "support": "standard_library",
+      "note": "IO/OS/time modules expose host services; each API still needs authority and failure handling.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "Mason documents package build/test workflows; no supply-chain isolation claim.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

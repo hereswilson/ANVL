@@ -1,0 +1,33 @@
+   Compiling typenum v1.20.1
+   Compiling tinyvec_macros v0.1.1
+   Compiling cpufeatures v0.3.0
+   Compiling cfg-if v1.0.4
+   Compiling anvl-spec v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-spec)
+   Compiling unicode-ident v1.0.24
+   Compiling tinyvec v1.12.0
+   Compiling unicode-normalization v0.1.25
+   Compiling hybrid-array v0.4.14
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling anvl-diagnostic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-diagnostic)
+   Compiling anvl-syntax v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-syntax)
+   Compiling anvl-resolve v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-resolve)
+   Compiling anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+   Compiling anvl-semantic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+   Compiling anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+   Compiling anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.47s
+     Running tests/admission.rs (target/runtime-attribution-part10/linux-build/debug/deps/admission-c6bfed32e389371f)
+
+running 4 tests
+test source_pointer_width_must_match_the_selected_native_target ... ok
+test native_admission_cannot_reset_an_exhausted_caller_budget ... ok
+test checked_source_is_admitted_without_changing_entry_or_program ... ok
+test verified_legacy_link_does_not_acquire_checked_source_authority ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

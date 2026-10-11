@@ -1,0 +1,365 @@
+{
+  "id": "pharo-smalltalk",
+  "name": "Pharo / Smalltalk",
+  "version_scope": "Pharo 9 reference chapters, dated 2020 uFFI/2021 concurrency/2023 deep-reference books, rolling VM pharo-12 branch and July 2026 completion study; not all Smalltalk or a single qualified binary.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Pharo project",
+      "url": "https://pharo.org/",
+      "inspected": "Object/message model and live debugger capabilities; marketing performance claims not adopted.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Pharo features",
+      "url": "https://pharo.org/features",
+      "inspected": "Reflection, traits, process management, FFI, images, compiler and Git mechanisms.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Pharo 9 book",
+      "url": "https://books.pharo.org/pharo-by-example9/",
+      "inspected": "2022 edition scope: core libraries, traits, SUnit, Iceberg and metaclasses.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Pharo documentation",
+      "url": "https://pharo.org/documentation",
+      "inspected": "Maintained tooling/library/reference routes; no claim every linked source read.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Pharo 9 full text",
+      "url": "https://books.pharo.org/pharo-by-example9/pdf/2022-03-26-index.pdf",
+      "inspected": "Fresh access attempted; inherited selected excerpt remains in old dossier.",
+      "limits": "Fetch timeout; not newly inspected. Recovered selected reference chapters separately below, not this complete edition."
+    },
+    {
+      "id": "S6",
+      "title": "Pharo VM implementation overview",
+      "url": "https://github.com/pharo-project/pharo-vm",
+      "inspected": "Bytecode, baseline JIT, collector and non-blocking foreign-call mechanisms in pharo-12 branch README.",
+      "limits": "Rolling implementation description, not measured latency or audit of generated machine code."
+    },
+    {
+      "id": "S7",
+      "title": "Unified FFI, February 2020, chapters 4 and 6",
+      "url": "https://books.pharo.org/booklet-uffi/pdf/2020-02-12-uFFI-V1.0.1.pdf",
+      "inspected": "Pharo/C allocation, array bounds, pinning, retention and external-object finalization.",
+      "limits": "Dated binding contract; current layouts and callbacks require version-specific tests."
+    },
+    {
+      "id": "S8",
+      "title": "Pharo 9: Basic classes",
+      "url": "https://github.com/SquareBracketAssociates/NewPharoByExample9/blob/master/Chapters/BasicClasses/BasicClasses.pillar",
+      "inspected": "Equality/hash versus identity, shallow/deep copying, numbers and object printing.",
+      "limits": "Recovered primary book source; dated examples, not all current library behavior."
+    },
+    {
+      "id": "S9",
+      "title": "Pharo 9: Collections",
+      "url": "https://github.com/SquareBracketAssociates/NewPharoByExample9/blob/master/Chapters/Collections/Collections.md",
+      "inspected": "Fixed/growable collections, hashing, mutability, character/byte containers and enumeration protocols.",
+      "limits": "Documentary reference; complexity and Unicode edge cases not benchmarked."
+    },
+    {
+      "id": "S10",
+      "title": "Pharo 9: Syntax in a nutshell",
+      "url": "https://github.com/SquareBracketAssociates/NewPharoByExample9/blob/master/Chapters/SyntaxNutshell/SyntaxNutshell.pillar",
+      "inspected": "Literals, message selectors and block-controlled loops.",
+      "limits": "Pharo 9 syntax scope, not static-typing extension research."
+    },
+    {
+      "id": "S11",
+      "title": "Pharo 9: Object model",
+      "url": "https://github.com/SquareBracketAssociates/NewPharoByExample9/blob/master/Chapters/PharoObjectModel/PharoObjectModel.md",
+      "inspected": "Instance state, dynamic method lookup, public methods, private-protocol convention, inheritance and doesNotUnderstand: delegation.",
+      "limits": "Protocols organize methods; their names are not access-control enforcement."
+    },
+    {
+      "id": "S12",
+      "title": "Pharo 9: Streams",
+      "url": "https://github.com/SquareBracketAssociates/NewPharoByExample9/blob/master/Chapters/Streams/Streams.md",
+      "inspected": "Read/write streams, positioning, collection mutation boundaries and stream construction.",
+      "limits": "No reuse of dated timing examples as current performance evidence."
+    },
+    {
+      "id": "S13",
+      "title": "Concurrent Programming in Pharo, September 2021",
+      "url": "https://books.pharo.org/booklet-ConcurrentProgramming/pdf/ConcurrentProgramming.pdf",
+      "inspected": "Shared-memory green processes, scheduling, semaphores, Mutex and Promise/SharedQueue examples.",
+      "limits": "Low-level concurrency reference; not proof of race freedom, parallel execution or structured cancellation."
+    },
+    {
+      "id": "S14",
+      "title": "Deep Into Pharo, September 2023 build",
+      "url": "https://books.pharo.org/deep-into-pharo/pdf/2023-09-02-DeepIntoPharo.pdf",
+      "inspected": "Selected exception/unwind implementation and Metacello versioned-dependency chapters.",
+      "limits": "Historical examples remain in this build; complete book and current package ecosystem not audited."
+    },
+    {
+      "id": "S15",
+      "title": "Teaching LLMs a Low-Resource Language, v1 July 2026",
+      "url": "https://arxiv.org/html/2607.04939v1",
+      "inspected": "Method-level executable tests versus repository similarity metrics, context treatments, data split and explicit study limitations.",
+      "limits": "Published study not reproduced; repository completions lack executable tests, contamination not excluded, and no live developer or authority-safety evaluation."
+    },
+    {
+      "id": "S16",
+      "title": "Pharo delivery components",
+      "url": "https://pharo.org/aboutWhatIsPharo",
+      "inspected": "Filesystem, network, encoding, JSON, test/refactoring tools and packaging component inventory.",
+      "limits": "Inventory establishes named components, not security or compatibility qualification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Objects/messages and scalar evaluation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "Boolean/block messages implement branching and whileTrue:/whileFalse: loops; non-local return and unwind behavior are explicit, not C-style loop syntax.",
+      "sources": [
+        "S10", "S14"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Objects, not a static ADT guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Fixed Array, growable OrderedCollection, hashed Dictionary/Set and immutable Interval; protocols supply map/filter/fold across representations.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F05": {
+      "support": "library",
+      "note": "String/Character containers differ from ByteArray; shared stream APIs support text/binary representations. Encoding components exist; grapheme and malformed-input policy remain target tests.",
+      "sources": ["S9", "S12", "S16"]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Automatic small/large Integer representation changes, exact Fraction and Float with infinity/NaN; this is not fixed-width checked arithmetic.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Closures with non-local return.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Collection do:/collect:/select:/inject:into: and positionable ReadStream/WriteStream; streaming traversal avoids modifying a collection during do:.",
+      "sources": [
+        "S9", "S12"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Keyword selector parts bind positional arguments; alternate selectors can supply convenience APIs. Not C# named/default parameter checking.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Class/instance composition and encapsulation.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods and mutable slots.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Traits/protocols; not static interface checking.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Dynamic message dispatch and proxies.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Single inheritance and traits.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Dynamic reuse; static inference not claimed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Dynamically checked message protocols and nil objects, without static nullability or structural-row proofs.",
+      "sources": ["S1", "S11"]
+    },
+    "F17": {
+      "support": "absent",
+      "note": "The described core has no static type declarations/interfaces; dependent/refinement proofs are not provided by its dynamic class model. This does not rule out external extensions.",
+      "sources": ["S1", "S11"]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Packages/classes organize code, but methods are public; a protocol named private is a convention, not an access boundary.",
+      "sources": [
+        "S11", "S16"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Reference sharing and shallowCopy/postCopy/deepCopy APIs; shallow copies retain nested aliases, not exclusive ownership or borrow checking.",
+      "sources": ["S8"]
+    },
+    "F20": {
+      "support": "library",
+      "note": "Block ensure: runs cleanup on normal/non-local exits; ifCurtailed: is abnormal-exit-only. Foreign finalization is separate from deterministic scope cleanup.",
+      "sources": ["S14", "S7"]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "VM generational GC uses nursery/semi-space young collection and mark-compact old space. Foreign retention is a separate lifetime obligation.",
+      "sources": [
+        "S6", "S7"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "uFFI marshals C calls/structures; current VM uses libFFI and worker-thread non-blocking calls. Pinning prevents movement, not collection; external buffers can lose bounds safety.",
+      "sources": [
+        "S6", "S7"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "on:do: handlers can return, resume or pass; handler execution can precede ensure: unwinding. Not equivalent to ordinary stack-unwinding-only exceptions.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F24": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete contracts/effects/authority family in the inspected scope.",
+      "sources": []
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Green Process lifecycle and Promise/SharedQueue mechanisms; the reviewed low-level system does not establish structured task cancellation.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Shared-memory green processes interleave; priorities can preempt and peers yield. Semaphore/Mutex coordinate access; no static race-freedom guarantee follows.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Images and method restart; not distributed rollback.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Compiler customization; hygienic staging contract unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "language",
+      "note": "Metaclasses, reflective objects and AST instrumentation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Filesystem, HTTP(S), TCP/UDP, JSON and encoding components supplement collections/streams; full cryptographic and parser-hardening audits remain outside this inventory.",
+      "sources": [
+        "S16", "S12"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Metacello records versioned project/package dependencies as methods; Iceberg supplies Git integration. Neither saved images nor metadata-as-code alone prove reproducible, sandboxed builds.",
+      "sources": [
+        "S14", "S3"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Live debugger, inspectors, SUnit and Git integration.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "VM bytecode plus baseline JIT, with Windows/macOS/Linux and ARM build routes. No current target binary or cold-deployment closure qualified here.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Live semantic inspection and a 2026 low-resource completion study; method tests differ from repository code-similarity scores. No general agent safety or ANVL advantage established.",
+      "sources": [
+        "S1", "S15"
+      ]
+    }
+  },
+  "review": {
+    "design": "Uniform objects/messages combine language and inspectable environment [S1]. Smalltalk-family grouping does not imply every dialect shares current Pharo behavior.",
+    "implementation": "The VM combines bytecode, a baseline JIT and generational collection [S6]; source-level processes share memory and coordinate with synchronization objects [S13]. Implementation routes are inspected, not measured costs or an audit of the moving collector.",
+    "strengths": "Integrated tests, debugger and object views connect behavior to source; traits and libraries supply reuse without many core forms [S2,S3].",
+    "tradeoffs": "Broad reflection and live mutation enlarge the trusted surface [S2]. A saved image is not independently reproducible source/dependency state; this is our engineering inference.",
+    "boundary": "A C pointer to a pinned Pharo object can still dangle when no Pharo reference retains it: address stability is not liveness [S7]. Separately, the exception examples run a selected handler before unwind cleanup [S14]; a port assuming the reverse order changes observable behavior.",
+    "alternatives": "Cold rebuild/restart, identity-bound incremental rebuild and isolated replayable sessions; compare against Self/Interlisp mechanisms without adopting an image runtime.",
+    "anvl_action": "B8/RI-LIVE-ENVIRONMENT studies inspection first; B9 requires declared cold-build provenance; B7 must revoke foreign handles across restores. New live authority remains gated.",
+    "experiment": "B7/B8 baseline: cold rebuild and explicit owned foreign handle versus warm image/edit and pinned-but-unretained handle. Freeze expected cleanup order, state identity and single external write; inject stale closures, collection and duplicate callbacks. Measure latency, retained memory and failure detection. Trigger on live-inspection/interop consumers; reopen only if isolation survives the faults and total workflow cost improves. Separate B10 context trials compare relevant bodies, signatures and equal-budget irrelevant context using held-out executable outcomes, not similarity alone.",
+    "ai_native": "The 2026 study separates tested method completions from untested repository similarity; recent changed-method context helped the latter, but contamination and simulated rather than live use limit transfer [S15]. ANVL inference: compare structured context strategies under executable correctness, latency and authority checks before considering specialization. Custom printOn: methods execute code [S8], so inspection is not automatically passive.",
+    "open_questions": "Core data, cleanup, VM, FFI and concurrency gaps were narrowed using recovered primary sources. Current image/package reproducibility, structured cancellation, static effect/authority extensions and exact foreign layouts still need targeted research/qualification. Dated source variants are explicit; no Pharo execution, binary conformance or completion-study reproduction occurred."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

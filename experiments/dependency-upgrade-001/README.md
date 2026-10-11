@@ -1,9 +1,16 @@
 # Dependency requalification before M3
 
-Status: complete current-dependency requalification. Owner
+Status: completed dependency-requalification checkpoint, 2026-09-04. Owner
 request: complete M3-GATE after upgrade validation.
 Task: `UPGRADE-001`. Starting implementation revision:
 `5f676832363f674f7521ef8674cf125d3634f9a8`.
+
+This report preserves that revision's qualification and then-current next steps.
+"Current", "fresh", and "M3-GATE may now start" below refer to that checkpoint,
+not today's working tree, advisory database, GitHub settings or task status.
+Use the [task record](../../tasks/UPGRADE-001.json) for this completed scope and
+the [design handbook](../../DESIGN.md) for current work. Later input changes need
+their own qualification; no historical observation below has been rescored.
 
 The changes are checkout 7.0.1, serde 1.0.229, base64 0.23.1 and Wasmi 2.0.0.
 The lockfile is exact; Wasmtime remains 48.0.1. Earlier M2 performance,

@@ -1,0 +1,11 @@
+{
+  "decision": "0046",
+  "status": "approved_for_implementation",
+  "date": "2026-09-06",
+  "owner": "hereswilson",
+  "statement": "ok do that and then I approve of 46",
+  "proposal": "experiments/log-cli-001/decision-0046.md",
+  "proposal_sha256": "b7f789adfed6b8bff1601f24895e0c79ad1734ae0790786b3fe6b5a9b82fa239",
+  "clarification": "Record eventual ANVL implementation of the compiler, standard library, runtime and platform adapters wherever practical; Rust is a replaceable bootstrap, not a permanent architectural dependency. OS/ABI and necessary assembly boundaries remain explicit. Migrate incrementally with verification.",
+  "scope": "Implement and qualify the proposed log-stream-0.1 logical API/profile with its exact authority, resource and failure boundaries. No stable ABI, new grammar, Wasm profile expansion, release, commit or push authorization. Approval is not implementation or qualification evidence."
+}

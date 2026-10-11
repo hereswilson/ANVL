@@ -1,0 +1,24 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.62s
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 1 test
+test each_unsigned_width_checks_one_past_max_without_truncation ... FAILED
+
+failures:
+
+---- each_unsigned_width_checks_one_past_max_without_truncation stdout ----
+
+thread 'each_unsigned_width_checks_one_past_max_without_truncation' (534332) panicked at crates\anvl-native\tests\scalar_contract.rs:85:9:
+assertion `left == right` failed: u8
+  left: Ok([256, 0, 0])
+ right: Err(NoncanonicalWord)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    each_unsigned_width_checks_one_past_max_without_truncation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-native --test scalar_contract`

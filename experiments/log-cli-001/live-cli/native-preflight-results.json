@@ -1,0 +1,63 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part13",
+  "status": "prerequisite_review_complete_native_branch_stopped_before_expansion",
+  "plan": "experiments/log-cli-001/live-cli/native-preflight-plan.json",
+  "conclusion": "The actual grouping source compiles and admits to verified SSA. Existing native experiment adapters cannot lower its required combination of loops, large nested aggregates, u64 counters, checked array updates and aggregate inout calls/copyback. This requires substantive M3-002/003 work, not a small adapter adjustment. Stop this native branch at the approved boundary; retain Decision0044 and continue unaffected LOG005 qualification.",
+  "capability_gained": "No new end-user/native capability or speedup. Resolved where the prerequisite gap is: downstream of successful source-to-SSA compilation, in native lowering/representation/transport. Added one opt-in compile-only diagnostic to the existing grouping harness, not a new framework or production compiler.",
+  "executed": {
+    "host": "Ubuntu WSL, W64; same physical Windows machine",
+    "command": "cargo test --release --locked --offline --target-dir target/runtime-attribution-part10/linux-build -p anvl-elaborate --test log003_kernel group_indexed::native_prerequisite_inventory -- --ignored --exact --nocapture",
+    "source": "Existing exact source() wrapper in tests/support/group_indexed.rs over unchanged examples/log-analysis/kernel.anvl. Uses existing diagnostic compilation/admission budgets; no default/profile changes.",
+    "admitted_functions": 40,
+    "reachable_functions": 4,
+    "reachable_names_from_source_review": ["main wrapper", "fold_record", "insert_order", "compare_service"],
+    "blocks": 175,
+    "instructions": 241,
+    "operations": {"array_update":3,"begin_access":3,"bounds":8,"call":3,"commit_inout":9,"constant":117,"end_access":6,"field":37,"other_checked":10,"other_pure":40,"record":5},
+    "function_observations": [
+      {"subject":"161b0b94ca1a95adf99ce6b1513e973336276d4f971bd43a24e3be5f55bc92b3","blocks":3,"inout_parameters":2},
+      {"subject":"0d03b87517aba273d3702899da982da87e97a9da6e3e58bd20541abe770f3edf","blocks":105,"inout_parameters":2},
+      {"subject":"0653fc07d941627c9981815dca85d9f9b0aa9ef1ad412c37d3e7b5f42bece5e1","blocks":14,"inout_parameters":1},
+      {"subject":"47835611b72662b7d2439c3afc4115e8da2775376b0a9b2232cac387208a9976","blocks":53,"inout_parameters":0}
+    ],
+    "checks": "One distinct compile/admit-only diagnostic passed, then rerun after final formatting to bind the final source (same inventory; not two independent tests). rustfmt --check passed. Strict cargo clippy for this test target passed. First diagnostic build15.96s; final cached build1.15s/test0.72s; lint5.48s. These are harness observations, not native/runtime benchmarks.",
+    "failures_retained": "First sandbox WSL launch returned E_ACCESSDENIED before Cargo; permitted escalation succeeded. Initial rustfmt check requested only wrapping the new compile call; corrected before final verification. No behavioral red was fabricated for diagnostic-only code. No production behavior change or native semantic/fault test is claimed.",
+    "limits": "This traverses verified call reachability, not dynamic execution or full branch/path coverage. It prints coarse operation classes, not an exhaustive backend specification. No native artifact, speed comparison, layout/conversion measurement, SDK requalification, Windows diagnostic execution, physical-memory result or broad repository gate. Independent output/fault controls remain required before any future native behavior claim."
+  },
+  "prerequisites": [
+    {"required":"u64 counters and mixed scalar/nominal aggregate types", "existing_ceiling":"P03 call admission accepts u8/bool signatures; layout accepts u8/usize and one special Packet record.", "witnesses":["experiments/native-backend-001/calls.py:35","experiments/native-backend-001/calls.py:61","experiments/native-backend-001/layout-lower.py:10","experiments/native-backend-001/layout-bridge/src/main.rs:54"]},
+    {"required":"[Group;4096], [usize;4096], [u8;256] compact storage", "existing_ceiling":"Layout accepts exactly [usize;3], at most16 scalar leaves; it emits per-leaf loads/stores and allocates each SSA value. Raising numeric bounds is not a compact aggregate implementation.", "witnesses":["experiments/native-backend-001/layout-lower.py:16","experiments/native-backend-001/layout-lower.py:192","experiments/native-backend-001/layout-emit.py:122","experiments/native-backend-001/layout-emit.py:182"]},
+    {"required":"Loop/conditional control flow and edge-value transfer", "existing_ceiling":"P03 and layout admissions reject cyclic CFG; layout lacks ordinary conditional branch emission.", "witnesses":["experiments/native-backend-001/calls.py:113","experiments/native-backend-001/layout-lower.py:76","experiments/native-backend-001/layout-lower.py:88"]},
+    {"required":"Aggregate calls, checked array replacement, alias-safe normal/panic inout copyback", "existing_ceiling":"Layout is one read-only function, with a narrow operation set; scalar P03 calls are not aggregate call qualification.", "witnesses":["experiments/native-backend-001/layout-bridge/src/main.rs:96","experiments/native-backend-001/layout-bridge/src/main.rs:102","experiments/native-backend-001/layout-bridge/src/main.rs:124","experiments/native-backend-001/layout-native.py:91","experiments/native-backend-001/layout-native.py:133"]}
+  ],
+  "reuse_and_counterevidence": "Reuse verified SSA entry, pinned-tool controller, conservative LLVM operations, native layout queries and scalar call/panic test patterns if native work is later scoped. Do not copy their restricted transport as a general ABI. Native tool availability/closure is not revalidated here. insert_order alone excludes Group traffic; a tiny scalar helper cannot answer dominant aggregate-copy cost. Part9's conversion loss and part12's unassigned runtime remain counterevidence to a promised speedup. No new literature/backend-selection campaign was needed to establish these implementation gaps.",
+  "review": {"agent":"log_native_prerequisites","model":"gpt-6.1-sol","reasoning_effort":"high","scope":"Read-only native adapter/source comparison, no execution/edits/spawn. Main integrator independently inspected the decisive adapter checks and executed the source-to-SSA diagnostic.","result":"Agrees to stop before substantial native expansion.","usage":"Model-token usage unavailable; no invented cost/efficiency measure. Agent agreement is not external review or semantic proof."},
+  "authority_reconciliation": "New app goal created active October6 from direct owner request. Internal host dev edges already approved October4 in owner-approval-internal-dev-edges.json; do not re-request them. Previous blocked-goal and next-experiment statements remain dated history. New native contracts, full M3, permanent profiles and production promotion remain unapproved by this batch.",
+  "next": "Resume LOG005's existing reference-CLI qualification: freeze a bounded mixed-group/hostile workload batch, reuse actual launcher/supervisor/oracles and prior candidate diagnostic allowances, stop on first unexpected failure, and record resource behavior without adopting a stable profile. Do not reopen native implementation until its specific M3 prerequisites and authority are separately reconciled. Preserve remaining stable-profile, supported-route, A1/P03, clean-build and full-repository gates.",
+  "selected_input_sha256": {
+    "examples/log-analysis/kernel.anvl":"8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+    "crates/anvl-elaborate/tests/log003_kernel.rs":"1c240eb3450346e8d05a8173c12613a511bfe3441b93f1868cdc7db24c3eac95",
+    "crates/anvl-elaborate/tests/support/group_indexed.rs":"396d4f3a077e544c18268b78b0d2cd9a398cec516cd6f1c5bc8e89e06f205e37",
+    "crates/anvl-elaborate/src/pipeline.rs":"1ff1ef67811f69131d14daf471244ae7ac4b747feda5a06ea351517d7ef12509",
+    "crates/anvl-ssa/src/lib.rs":"b0cc0ece269d931a0ec9ddecd61a72b1be0d36c27f5d2ec997223128195e0c5e",
+    "experiments/native-backend-001/calls.py":"94192e8e6c8ce3a1c30814c375e0a557d2a39db899db90fb4b5948afc9b66234",
+    "experiments/native-backend-001/layout-lower.py":"a241296d0e00a7e1bd58229f552380a63a112be172e5f84669088c4125148c8d",
+    "experiments/native-backend-001/layout-bridge/src/main.rs":"2d118fc24a3dfbe91029e9b8684cbb031d0ec5486277a7d6c1db90820b4bc44a",
+    "experiments/native-backend-001/layout-emit.py":"858ccb111244506891329f6db2cd1e19c4d8e97caa91e5b5fbcff9e134f9df34",
+    "experiments/native-backend-001/layout-native.py":"3f4f56ed29cfdcc17fdc754fc9c2be24b2092168f5ca04d6d83d6ba48146a666",
+    "experiments/log-cli-001/live-cli/native-preflight-plan.json":"085807135b9cb87df88787b5714fdf41d4ab074b79e39c92e63b768b51e41863"
+  },
+  "provenance_limits": "Selected source/admission/adapter bindings, not a full toolchain/dependency or native binary archive. Console execution is retained in the task transcript. Reproduction uses the named source-bound diagnostic; do not infer a current native qualification from old adapter evidence.",
+  "record_checks": "All11 selected input hashes match after final verification. Operation counters sum to241. Plan/results/LOG004 evidence/research coordination parse as JSON. No behavioral/full-repository assurance inferred from these bookkeeping checks.",
+  "documentation_refresh": {
+    "status": "blocked_after_partial_generation",
+    "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "exit_code": 1,
+    "completed_stage": "Language matrix generation reported65 comparators plus ANVL; these are structural records, not new research or implementations.",
+    "failure": "tools/progress.ps1:225 WriteAllText: The requested operation cannot be performed on a file with a user-mapped section open: PROGRESS.md.",
+    "limits": "No fresh progress/traceability/design snapshot claimed. Main plan completion update also failed writing, but its exact cause was not independently diagnosed; it records goal creation, not final preflight disposition. Do not conflate a mapping failure with a compiler failure or claim the cause fixed. No forced replacement, process termination or repeated generation.",
+    "resume": "After the mapped-file condition is released, apply the completed checkpoint to Current execution and reconcile the native-order paragraph; run only the saved documentation cascade and inspect generated changes. Do not rerun native preflight or prior performance campaigns. Technical mixed-group/hostile qualification remains the next delivery slice under the active goal."
+  },
+  "documentation_review": "README/DESIGN remain navigation to the existing LOG plan; no command/feature/support-tier change. The plan records the new active goal, but its completed-preflight update failed writing that file both inside and outside sandbox. It is not marked read-only; the exact cause is not established. An intermediate batch-wrapper invocation also failed parsing multiline input before writing. Do not force-replace or retry unchanged; LOG004 evidence and research coordination carry this completed checkpoint pending plan reconciliation. Generated freshness must disclose this gap rather than treating old next-work text as current. Historical research/support/task counters unchanged; no commit/push."
+}

@@ -1,0 +1,9 @@
+INOUT_RETURN_AUDIT,normal,W32,AuditCounters { transitions: 43, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 58, value_elements: 50, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,normal,W64,AuditCounters { transitions: 43, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 82, value_elements: 50, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,child-panic,W32,AuditCounters { transitions: 28, maximum_continuations: 6, maximum_locals: 5, maximum_call_frames: 2, heap_objects: 0, value_bytes: 28, value_elements: 28, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,child-panic,W64,AuditCounters { transitions: 28, maximum_continuations: 6, maximum_locals: 5, maximum_call_frames: 2, heap_objects: 0, value_bytes: 36, value_elements: 28, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,outer-panic,W32,AuditCounters { transitions: 45, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 56, value_elements: 48, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,outer-panic,W64,AuditCounters { transitions: 45, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 80, value_elements: 48, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,limit,W32,AuditCounters { transitions: 200, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 132, value_elements: 163, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,limit,W64,AuditCounters { transitions: 200, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 156, value_elements: 163, drops: [], temporary_drops: [] }
+

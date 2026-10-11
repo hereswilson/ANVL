@@ -1,0 +1,23 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "PROCESS-014",
+  "status": "complete",
+  "objective": "Create one readable, non-authoritative design handbook linking current accepted choices, implementation evidence, reasoning, limitations and revisit triggers; enforce reference and review freshness through the existing repository gate.",
+  "non_goals": [
+    "No new language authority, syntax, semantics, backend, dependency, independent-review claim or research result.",
+    "No rewriting historical evidence, automatic inference that prose is correct, commit, push, or unrelated PDF access."
+  ],
+  "rules": ["GOV-001", "GOV-002", "AGENT-006", "TST-003"],
+  "depends_on": ["PROCESS-013", "M3-GATE"],
+  "allowed_paths": ["DESIGN.md", "design-review.json", "README.md", "CONTRIBUTING.md", "tools/design-check.ps1", "tools/design-check.tests.ps1", "scripts/check.ps1", "tasks/PROCESS-014.json", "evidence/agent/PROCESS-014.json", "target/process-014/**"],
+  "acceptance": [
+    "The handbook is an accessible entry point covering current language/compiler, memory, agent workflow, assurance, security, portability, performance, bootstrap, ecosystem, adoption and research dimensions.",
+    "All current accepted decisions are linked; current implementation and experiments are distinguished from plans and historical checkpoints, with evidence gaps and reopen triggers explicit.",
+    "A dependency-free check rejects missing or escaped references, omitted decisions, changed handbook/evidence bytes, changed task inventory/status and malformed review snapshots; refresh is an explicit documentation review operation, never automatic approval.",
+    "Real fail-first tests, Windows and Ubuntu validation, aggregate integration and task/evidence checks pass. README and contribution instructions make handbook upkeep part of relevant changes."
+  ],
+  "required_outputs": ["DESIGN.md", "design-review.json", "tools/design-check.ps1", "tools/design-check.tests.ps1", "evidence/agent/PROCESS-014.json"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "denied"},
+  "development": {"behavior_change": true, "strategy": "tdd", "rationale": "Documentation is reviewed against existing local evidence; the new stale-reference and inventory validation receives fail-first positive and negative regression tests."},
+  "completion_dependencies": {"agent_executable": true, "external": []}
+}

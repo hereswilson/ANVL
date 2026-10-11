@@ -273,6 +273,34 @@ if ($reportedCurrent -in @('M2-001', 'M2-002', 'M2-003', 'M2-004', 'M2-005', 'M2
     throw 'README does not report the completed M2 slice and its next slice.'
 }
 
+function Get-NativeGateNext([string]$State) {
+    switch -CaseSensitive ($State) {
+        'in_progress' { return 'M3-GATE' }
+        'complete' { return 'M3-001' }
+        default { throw 'Unexpected M3-GATE task status.' }
+    }
+}
+
+# Completion-state controls keep the native handoff from silently remaining at M2.
+foreach ($case in @(@{ state = 'in_progress'; next = 'M3-GATE' }, @{ state = 'complete'; next = 'M3-001' })) {
+    if ((Get-NativeGateNext $case.state) -cne $case.next) { throw 'Native gate status self-check failed.' }
+}
+foreach ($invalid in @('', 'approved', 'Complete')) {
+    $rejected = $false
+    try { $null = Get-NativeGateNext $invalid } catch { $rejected = $true }
+    if (-not $rejected) { throw 'Invalid native task state was accepted.' }
+}
+
+$nativeGatePath = Join-Path $repoRoot 'tasks/M3-GATE.json'
+if ($reportedCurrent -ceq 'M2-006' -and (Test-Path -LiteralPath $nativeGatePath -PathType Leaf)) {
+    $nativeGate = Get-Content -Raw -LiteralPath $nativeGatePath | ConvertFrom-Json
+    $next = Get-NativeGateNext $nativeGate.status
+    if ($nativeGate.status -ceq 'complete') {
+        $reportedCurrent = 'M3-GATE'
+        $statusFragment = 'M3-GATE is complete; next is M3-001'
+    }
+}
+
 $expectedFragments = @(
     "| Specification graph | ``$graphHash`` |",
     "| Rule set | ``$($graph.rule_set_hash)`` |",

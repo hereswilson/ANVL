@@ -1,0 +1,4 @@
+empty_inventory: SURVIVED
+missing_first_mutant: SURVIVED
+duplicate_first_mutant: SURVIVED
+inventory faults survived: ['empty_inventory', 'missing_first_mutant', 'duplicate_first_mutant']

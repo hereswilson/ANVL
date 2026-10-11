@@ -1,0 +1,3 @@
+preflight W32: AuditCounters { transitions: 403, maximum_continuations: 20, maximum_locals: 19, maximum_call_frames: 2, heap_objects: 0, value_bytes: 524917, value_elements: 524601, drops: [], temporary_drops: [] }
+preflight W64: AuditCounters { transitions: 403, maximum_continuations: 20, maximum_locals: 19, maximum_call_frames: 2, heap_objects: 0, value_bytes: 525409, value_elements: 524601, drops: [], temporary_drops: [] }
+

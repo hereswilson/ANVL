@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\development-check.ps1:164
+Line |
+ 164 |          throw "Development method invalid for $($task.id): $errorMess …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Development method invalid for LOG-003: red and green must run the same governing check.

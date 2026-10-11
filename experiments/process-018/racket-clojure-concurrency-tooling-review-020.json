@@ -1,0 +1,734 @@
+{
+  "schema": "anvl-comparative-review/1",
+  "checkpoint": "020",
+  "status": "author_frozen_pending_independent_peer_review",
+  "reviewed_on": "2026-10-04",
+  "scope": "All exact F26-F29 questions for Racket and Clojure; documentary review only. No source/compiler/runtime execution, installation, benchmarks, generators, authority adoption or shared writes.",
+  "method": "Matrix README/campaign and exact taxonomy questions read; current detail/broad sources and baseline checked before editing. Previously accepted Racket/Clojure scopes F01-F25 are disjoint. All 13 inherited classifications were freshly reviewed, not treated as evidence by inheritance.",
+  "timing": {
+    "author_start_utc": "2026-10-04 00:03:26 UTC",
+    "author_source_owner_admission_end_utc": "2026-10-04 00:15:55 UTC",
+    "author_seconds": 749,
+    "receipt_start_utc": "2026-10-04 00:15:55 UTC",
+    "receipt_ready_utc": "2026-10-04 00:16:45 UTC",
+    "receipt_seconds": 50,
+    "finalization_note": "Receipt serialization and final byte-hash readback occur after the recorded receipt-ready time and are reported separately at handoff."
+  },
+  "counts": {
+    "reviewed_pairs": 66,
+    "new_classifications": 47,
+    "new_explicit_classifications": 47,
+    "prior_unknown_resolutions": 0,
+    "new_investigated_unknowns": 6,
+    "inherited_classification_reviews": 13,
+    "partial_cells": 18,
+    "inherited_label_corrections": 2
+  },
+  "languages": {
+    "racket": {
+      "exact_question_ids": [
+        "F26.actors",
+        "F26.channels",
+        "F26.data_race_checking",
+        "F26.distributed_execution",
+        "F26.isolation",
+        "F26.mutex",
+        "F26.parallel_collections",
+        "F26.stm",
+        "F26.threads",
+        "F27.deterministic_replay",
+        "F27.durable_workflow",
+        "F27.idempotency",
+        "F27.reconciliation",
+        "F27.restart_policy",
+        "F27.self_stabilization",
+        "F27.state_migration",
+        "F27.supervision",
+        "F28.build_authority",
+        "F28.compile_time_limits",
+        "F28.conditional_compilation",
+        "F28.const_evaluation",
+        "F28.derivation",
+        "F28.hygienic_macros",
+        "F28.procedural_macros",
+        "F28.staging",
+        "F28.text_macros",
+        "F29.annotations",
+        "F29.dynamic_eval",
+        "F29.dynamic_members",
+        "F29.runtime_reflection",
+        "F29.serialization_metadata",
+        "F29.stack_inspection",
+        "F29.typed_holes"
+      ],
+      "reviewed_pairs": 33,
+      "new_classified_ids": [
+        "F26.actors",
+        "F26.data_race_checking",
+        "F26.distributed_execution",
+        "F26.stm",
+        "F27.reconciliation",
+        "F27.restart_policy",
+        "F27.state_migration",
+        "F27.supervision",
+        "F28.build_authority",
+        "F28.compile_time_limits",
+        "F28.conditional_compilation",
+        "F28.const_evaluation",
+        "F28.derivation",
+        "F28.text_macros",
+        "F29.annotations",
+        "F29.dynamic_members",
+        "F29.runtime_reflection",
+        "F29.serialization_metadata",
+        "F29.stack_inspection",
+        "F29.typed_holes"
+      ],
+      "new_unknown_ids": [
+        "F27.deterministic_replay",
+        "F27.durable_workflow",
+        "F27.idempotency",
+        "F27.self_stabilization"
+      ],
+      "inherited_reviewed_ids": [
+        "F26.channels",
+        "F26.isolation",
+        "F26.mutex",
+        "F26.parallel_collections",
+        "F26.threads",
+        "F28.hygienic_macros",
+        "F28.procedural_macros",
+        "F28.staging",
+        "F29.dynamic_eval"
+      ],
+      "prior_unknown_resolved_ids": [],
+      "partial_ids": [
+        "F26.data_race_checking",
+        "F26.isolation",
+        "F26.stm",
+        "F27.reconciliation",
+        "F29.stack_inspection"
+      ]
+    },
+    "clojure": {
+      "exact_question_ids": [
+        "F26.actors",
+        "F26.channels",
+        "F26.data_race_checking",
+        "F26.distributed_execution",
+        "F26.isolation",
+        "F26.mutex",
+        "F26.parallel_collections",
+        "F26.stm",
+        "F26.threads",
+        "F27.deterministic_replay",
+        "F27.durable_workflow",
+        "F27.idempotency",
+        "F27.reconciliation",
+        "F27.restart_policy",
+        "F27.self_stabilization",
+        "F27.state_migration",
+        "F27.supervision",
+        "F28.build_authority",
+        "F28.compile_time_limits",
+        "F28.conditional_compilation",
+        "F28.const_evaluation",
+        "F28.derivation",
+        "F28.hygienic_macros",
+        "F28.procedural_macros",
+        "F28.staging",
+        "F28.text_macros",
+        "F29.annotations",
+        "F29.dynamic_eval",
+        "F29.dynamic_members",
+        "F29.runtime_reflection",
+        "F29.serialization_metadata",
+        "F29.stack_inspection",
+        "F29.typed_holes"
+      ],
+      "reviewed_pairs": 33,
+      "new_classified_ids": [
+        "F26.actors",
+        "F26.channels",
+        "F26.data_race_checking",
+        "F26.distributed_execution",
+        "F26.isolation",
+        "F26.mutex",
+        "F26.parallel_collections",
+        "F26.threads",
+        "F27.deterministic_replay",
+        "F27.durable_workflow",
+        "F27.idempotency",
+        "F27.reconciliation",
+        "F27.restart_policy",
+        "F27.state_migration",
+        "F27.supervision",
+        "F28.compile_time_limits",
+        "F28.conditional_compilation",
+        "F28.const_evaluation",
+        "F28.derivation",
+        "F28.hygienic_macros",
+        "F28.staging",
+        "F28.text_macros",
+        "F29.dynamic_eval",
+        "F29.dynamic_members",
+        "F29.serialization_metadata",
+        "F29.stack_inspection",
+        "F29.typed_holes"
+      ],
+      "new_unknown_ids": [
+        "F27.self_stabilization",
+        "F28.build_authority"
+      ],
+      "inherited_reviewed_ids": [
+        "F26.stm",
+        "F28.procedural_macros",
+        "F29.annotations",
+        "F29.runtime_reflection"
+      ],
+      "prior_unknown_resolved_ids": [],
+      "partial_ids": [
+        "F26.actors",
+        "F26.channels",
+        "F26.data_race_checking",
+        "F26.isolation",
+        "F27.idempotency",
+        "F27.reconciliation",
+        "F27.restart_policy",
+        "F27.state_migration",
+        "F27.supervision",
+        "F28.compile_time_limits",
+        "F28.hygienic_macros",
+        "F28.staging",
+        "F28.text_macros"
+      ]
+    }
+  },
+  "inherited_corrections": [
+    {
+      "language": "racket",
+      "id": "F26.parallel_collections",
+      "before": "partial",
+      "after": "standard_library",
+      "reason": "Named for/async future loop qualifies data-parallel API; operation/backend performance restrictions remain explicit."
+    },
+    {
+      "language": "clojure",
+      "id": "F29.runtime_reflection",
+      "before": "language",
+      "after": "standard_library",
+      "reason": "clojure.reflect is an explicit standard-library data API; host invocation/access are separate."
+    }
+  ],
+  "sources": {
+    "cited_entries": 49,
+    "distinct_urls": 49,
+    "appended_entries": 30,
+    "reused_entries_freshly_inspected": 19,
+    "full_page_selected_section_access_urls": 47,
+    "indexed_primary_only_urls": 2,
+    "qualification": "Counts describe selected contracts actually inspected, not pages read end-to-end or independent release qualification. Racket 9.3-labelled rolling distribution documentation is separated from external packages; Clojure/JVM rolling references, 1.12.4-labelled reflection, JDK 21 and provider-specific versions remain distinct.",
+    "languages": {
+      "racket": {
+        "cited_ids": [
+          "D102",
+          "D103",
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D130",
+          "D131",
+          "D132",
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D56",
+          "D65",
+          "D69",
+          "S3",
+          "S7"
+        ],
+        "distinct_urls": 24,
+        "appended_ids": [
+          "D122",
+          "D123",
+          "D124",
+          "D125",
+          "D126",
+          "D127",
+          "D128",
+          "D129",
+          "D130",
+          "D131",
+          "D132",
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138"
+        ],
+        "appended_sections": [
+          {
+            "id": "D122",
+            "section": "Separate VMs, message copying/conversion, permitted shared byte/fixnum/flonum arrays and place-enabled? fallback."
+          },
+          {
+            "id": "D123",
+            "section": "define-actor counter construction, sequential method handlers, state/result transition and suspension/caller failure."
+          },
+          {
+            "id": "D124",
+            "section": "SSH/same-version configuration, spawn/supervise restart-on-exit, restarter retry/delay/reset/on-final-fail and node-send-exit."
+          },
+          {
+            "id": "D125",
+            "section": "Counter/bcom versus set! failure example, actormap peek/poke/turn/merge and immutable snapshot/restore."
+          },
+          {
+            "id": "D126",
+            "section": "future blocking/unsupported operations, CS/BC restrictions and for/async future per iteration with touch."
+          },
+          {
+            "id": "D127",
+            "section": "serializable-struct generated information, serialize failures, deserialization guard boundary and /versions 2D-to-3D point migration including cyclic construction."
+          },
+          {
+            "id": "D128",
+            "section": "Transformer combines syntax pattern matching, templates and arbitrary expressions."
+          },
+          {
+            "id": "D129",
+            "section": "Syntax objects retain lexical/source information; syntax and datum representation distinction."
+          },
+          {
+            "id": "D130",
+            "section": "syntax-property structured data, preservation across marshalling and macro-origin property merging."
+          },
+          {
+            "id": "D131",
+            "section": "five.rkt read/read-syntax construction consumes five characters and produces a replacement form before expansion."
+          },
+          {
+            "id": "D132",
+            "section": "Usage, examples and gotchas: version predicates select an expansion and enable conditional require/declarations."
+          },
+          {
+            "id": "D133",
+            "section": "Source timestamp/hash and compiled-dependency hash checks trigger rebuilding bytecode."
+          },
+          {
+            "id": "D134",
+            "section": "continuation-mark-set->context yields an approximate stack trace unsuitable as reliable programmatic information."
+          },
+          {
+            "id": "D135",
+            "section": "eval/eval-syntax namespace behavior, compile/compile-syntax and compile-context-preservation-enabled optimization tradeoff."
+          },
+          {
+            "id": "D136",
+            "section": "send and dynamic-send public-method lookup by runtime symbol and missing-method failure."
+          },
+          {
+            "id": "D137",
+            "section": "Using Pie/DrRacket feedback and TODO placeholder entry."
+          },
+          {
+            "id": "D138",
+            "section": "pie-info-hook TODO payload includes serialized context and expected Core type; TODO checking sends that information and constructs the annotated placeholder."
+          }
+        ],
+        "reused_sections": [
+          {
+            "id": "D102",
+            "section": "Shared thread objects; newer #:pool/CS versus BC execution and pool lifetime."
+          },
+          {
+            "id": "D103",
+            "section": "semaphore wait/post/peek and call-with-semaphore escape release."
+          },
+          {
+            "id": "D56",
+            "section": "Async channel capacity, unbounded mode and blocking puts."
+          },
+          {
+            "id": "D65",
+            "section": "Inspector-controlled object-info/class-info and class/interface inspection."
+          },
+          {
+            "id": "D69",
+            "section": "syntax-rules swap/capture witness and lexical binding distinction."
+          },
+          {
+            "id": "S3",
+            "section": "Wrong-phase helper example, begin-for-syntax and phase imports."
+          },
+          {
+            "id": "S7",
+            "section": "Evaluator input expansion, creation/evaluation time/memory limits, security guards, supplied capabilities and returned values."
+          }
+        ]
+      },
+      "clojure": {
+        "cited_ids": [
+          "D10",
+          "D102",
+          "D103",
+          "D104",
+          "D105",
+          "D106",
+          "D107",
+          "D108",
+          "D109",
+          "D110",
+          "D111",
+          "D112",
+          "D113",
+          "D114",
+          "D3",
+          "D51",
+          "D55",
+          "D67",
+          "D85",
+          "D98",
+          "S1",
+          "S11",
+          "S4",
+          "S6",
+          "S9"
+        ],
+        "distinct_urls": 25,
+        "appended_ids": [
+          "D102",
+          "D103",
+          "D104",
+          "D105",
+          "D106",
+          "D107",
+          "D108",
+          "D109",
+          "D110",
+          "D111",
+          "D112",
+          "D113",
+          "D114"
+        ],
+        "appended_sections": [
+          {
+            "id": "D102",
+            "section": "Reactive agents, public state reads, one action at a time, sender ordering and transaction-delayed sends."
+          },
+          {
+            "id": "D103",
+            "section": "History-driven recovery, determinism restrictions, workflow-ID conflict/reuse, get-version and continue-as-new."
+          },
+          {
+            "id": "D104",
+            "section": "Activity input/result checkpointing, retries and name/argument/result compatibility requirements."
+          },
+          {
+            "id": "D105",
+            "section": "worker/start, task queues, cross-host workers and completion/error reporting to the server."
+          },
+          {
+            "id": "D106",
+            "section": "Indexed primary chapter: w/invoke, retry-options, timeouts and parent-close-policy."
+          },
+          {
+            "id": "D107",
+            "section": "Indexed retry-options contract: maximum attempts, backoff, maximum interval and non-retryable error types."
+          },
+          {
+            "id": "D108",
+            "section": "Reader dispatch, syntax-quote namespace resolution/gensyms, metadata, tagged readers and reader conditionals."
+          },
+          {
+            "id": "D109",
+            "section": "reflect/type-reflect maps of bases, flags and members, ancestor option and Java/ASM reflectors."
+          },
+          {
+            "id": "D110",
+            "section": "Class.getMethod selects a public method by runtime name and parameter classes; lookup/security failures."
+          },
+          {
+            "id": "D111",
+            "section": "walk stream lifetime, lazy frame traversal, hidden/reflection frame defaults and optional retained class references."
+          },
+          {
+            "id": "D112",
+            "section": "noisy-hole is Object/Any: expected narrower context yields feedback; execution throws."
+          },
+          {
+            "id": "D113",
+            "section": "Dependency/timestamp tracking, removing old definitions and ordered reload; AOT and stale-value/instance limitations."
+          },
+          {
+            "id": "D114",
+            "section": "Dependent String Schemas: :multi/:tuple schema with separate decoder, encoder and validator, plus schema traversal."
+          }
+        ],
+        "reused_sections": [
+          {
+            "id": "D10",
+            "section": "Generated record behavior versus deftype mutability."
+          },
+          {
+            "id": "D3",
+            "section": "^:const reader constants and unchanged compiled references."
+          },
+          {
+            "id": "D51",
+            "section": "fold supported collections, fallback, partitions/identity and parallel resource boundary."
+          },
+          {
+            "id": "D55",
+            "section": "chan buffer/transducer/handler and close/pending-operation boundary."
+          },
+          {
+            "id": "D67",
+            "section": "cf/check-form-info checked AST, :beta-limit and namespace checking configuration."
+          },
+          {
+            "id": "D85",
+            "section": "JDK 21 lock/condition host alternative; monitoring queries do not control synchronization."
+          },
+          {
+            "id": "D98",
+            "section": "SCI allow/deny/classes and host-function/macro injection boundary."
+          },
+          {
+            "id": "S1",
+            "section": "Immutable values and controlled identity updates, not arbitrary host referents."
+          },
+          {
+            "id": "S11",
+            "section": "future-call/deref/cancellation, locking, eval/load-string and *read-eval* limits."
+          },
+          {
+            "id": "S4",
+            "section": "MVCC/ensure/commute/retries and immutable-content/external-effect conditions."
+          },
+          {
+            "id": "S6",
+            "section": "Compiler macro expansion plus &form/&env."
+          },
+          {
+            "id": "S9",
+            "section": "AOT load effects, compiler-options and metadata elision; no global build-authority inference."
+          }
+        ]
+      }
+    }
+  },
+  "investigated_unknowns": [
+    {
+      "language": "racket",
+      "ids": [
+        "F27.durable_workflow",
+        "F27.deterministic_replay"
+      ],
+      "routes": [
+        "Distributed places restart/lifecycle contracts (D124).",
+        "Goblins actormap snapshot/restore and transaction construction (D125); serialization migration (D127)."
+      ],
+      "gap": "No inspected persisted workflow-history commit/replay protocol with nondeterminism/version boundaries.",
+      "consequence": "Process restart or in-memory rollback cannot stand in for durable workflow replay.",
+      "next_check": "Inspect a named durable implementation, event-history schema, recovery commit point and version-mismatch behavior when LOG needs this guarantee."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "F27.idempotency"
+      ],
+      "routes": [
+        "actor-lib serialized handler/state construction (D123).",
+        "Distributed-place restart/retry lifecycle (D124)."
+      ],
+      "gap": "No inspected persisted operation-identity/deduplication protocol or retention boundary.",
+      "consequence": "Crash-after-effect/before-ack can repeat externally visible work.",
+      "next_check": "Require actual operation-key storage/retention and effect/ack ordering before repeated-operation reliance."
+    },
+    {
+      "language": "racket",
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "routes": [
+        "Distributed restart policy (D124).",
+        "Goblins transaction and snapshot restoration (D125)."
+      ],
+      "gap": "Neither route states a corrupted-state set with closure/convergence evidence.",
+      "consequence": "Restart and rollback claims do not answer arbitrary-state recovery.",
+      "next_check": "Obtain concrete algorithm, fault set, fairness assumptions and closure/convergence proof/model."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "routes": [
+        "Temporal history/retry/version contracts (D103).",
+        "Clojure Ref MVCC and invariant/update discipline (S4)."
+      ],
+      "gap": "No closure/convergence result from stated corrupted states.",
+      "consequence": "Durable logs and consistent transactions can preserve bad state without convergence.",
+      "next_check": "Review a concrete reconciliation/recovery algorithm and fault model when a recovery consumer needs more than retries."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F28.build_authority"
+      ],
+      "routes": [
+        "Core macros and AOT compiler/load effects (S6/S9).",
+        "SCI allow/class controls and injected host macro/function boundary (D98)."
+      ],
+      "gap": "Guest evaluation controls do not establish containment of ordinary JVM build hooks.",
+      "consequence": "Compiler/plugin host code may retain file/network/process authority.",
+      "next_check": "Inspect an actual isolated-build capability/OS policy and denied-operation/escape boundary; do not treat reader evaluation switches as a sandbox."
+    }
+  ],
+  "source_access_limits": [
+    "Temporal 2.3.0 child-workflow/retry contracts were inspected through indexed primary chapters/API; full cljdoc retrieval and an attempted GitHub child chapter failed. They receive bounded partial claims. Actual GitHub workflow/activity/worker chapters were read, but are rolling master and not silently pinned to 2.3.0.",
+    "An indexed Temporal 2.4.0 replay-testing route was also investigated but is not cited for final claims; no extra capability credited from inaccessible full pages or SDK version labels.",
+    "Unproductive alternate reader/context/typed-hole paths were replaced by actual Racket manual pages and Pie checker source. No failed search was interpreted as absence.",
+    "No complete documentation set, package installability, backend performance, all-plugin authority model or all-version compatibility was verified."
+  ],
+  "counterevidence": [
+    "Place message isolation excludes explicit shared arrays and host effects; persistent immutable values do not deep-freeze Java objects. Queue admission is not application commit.",
+    "Goblins rollback is restricted actor state; Ref retry can repeat external effects. Serial execution alone does not supply durable identity.",
+    "Temporal workflow identity/replay is narrower than activity side-effect deduplication and does not imply self-stabilization; indexed child lifecycle evidence is not a general supervisor implementation.",
+    "Reader rewriting, lexical hygiene, binding-carrying syntax and checked typed holes are separate questions. Typed Clojure beta-reduction limits are not global compiler budgets; noisy holes throw if reached.",
+    "Raco/tools.namespace reconcile derived development artifacts within documented dependencies; captured values and live application state do not automatically migrate. Approximate/filtered stacks are not semantic or security oracles."
+  ],
+  "consumer_handoff": [
+    {
+      "consumers": [
+        "B3",
+        "B6",
+        "LOG"
+      ],
+      "alternatives": "Shared-thread locks versus copied place messages versus immutable values/Refs versus transactional actor state.",
+      "independent_oracle": "Independent state-transition ledger with unique logical operation IDs and immutable snapshot hashes; compare committed state, not queue admission.",
+      "faults": [
+        "Leak mutable alias across the stated boundary.",
+        "Force transaction retry after an external write.",
+        "Close or cancel after send but before acknowledgement."
+      ],
+      "metrics": [
+        "Duplicate effects",
+        "Invariant violations",
+        "Outstanding work and queue growth",
+        "Retained allocation"
+      ],
+      "falsifier": "Reject the claimed isolation/transaction boundary if an excluded alias or repeated external effect is silently treated as protected."
+    },
+    {
+      "consumers": [
+        "B3",
+        "LOG"
+      ],
+      "alternatives": "Volatile restart/snapshot versus persisted event-history recovery, explicit operation-ID ledger and versioned state migration.",
+      "independent_oracle": "A separately implemented pure history fold and operation-ID table, plus old-version fixture migration expectations.",
+      "faults": [
+        "Crash between external effect and recorded acknowledgement.",
+        "Replay after incompatible code ordering change.",
+        "Inject bad persistent state outside the admitted fault set."
+      ],
+      "metrics": [
+        "Recovery mismatch",
+        "Duplicate operations",
+        "History growth",
+        "Migration failures"
+      ],
+      "falsifier": "A replay mismatch, repeated committed effect or lack of closure evidence defeats the corresponding stronger recovery claim even when restart succeeds."
+    },
+    {
+      "consumers": [
+        "B6",
+        "B9",
+        "FORGE"
+      ],
+      "alternatives": "Binding-aware syntax/phase separation versus namespace-qualified data macros; sandboxed expansion versus explicitly trusted build hooks.",
+      "independent_oracle": "Expanded binding identities and an independent denied-operation audit; separate checker beta budget from elapsed/memory ceilings.",
+      "faults": [
+        "Shadow a generated temporary.",
+        "Invoke host file/network/process capability from a transformer.",
+        "Nonterminating or allocation-heavy expansion."
+      ],
+      "metrics": [
+        "Capture mismatches",
+        "Unauthorized operations",
+        "Termination reason",
+        "Observed budget overshoot"
+      ],
+      "falsifier": "Any accidental binding capture, undeclared host operation, or falsely reported hard budget invalidates the relevant claimed guarantee."
+    },
+    {
+      "consumers": [
+        "B9",
+        "FORGE"
+      ],
+      "alternatives": "Typed TODO/noisy-hole feedback versus ordinary runtime stubs; diagnostic frames versus complete execution history.",
+      "independent_oracle": "Expected-type/context fixtures and explicit exception-at-hole behavior; no authorization decision derived from approximate traces.",
+      "faults": [
+        "Change the required hole type.",
+        "Execute the unresolved placeholder.",
+        "Hide/inline a frame."
+      ],
+      "metrics": [
+        "Useful diagnostics",
+        "Unexpected execution success",
+        "Missing-frame tolerance"
+      ],
+      "falsifier": "Treating a throwing placeholder as successful partial execution, or diagnostic stack loss as semantic proof, fails the comparison."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-020.json",
+    "baseline_sha256": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347",
+    "canonical_scope": "ALL non-ids fields of expanded outside claims, including remaining; all original source objects and order; every non-claims/non-sources metadata field. Baseline never refreshed.",
+    "outside_cells": 507,
+    "original_source_objects": 222,
+    "metadata_objects": 2,
+    "languages": {
+      "racket": {
+        "before_sha256": "b9273fe98982d2aa8070898ff15cb36c3caf058f7d37d8cbf04346a9dd95a97c",
+        "outside_cells": 257,
+        "outside_sha256": "4ed5e335d831bb8d0142edc6b7adadeb2384090be5082dc062d1064fb64a6408",
+        "original_sources": 121,
+        "original_sources_sha256": "e359f3ddeb664d6f8a76fd66185186b8a23d4ff9bbe2f0ce19583ad21b4f5dc9",
+        "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231",
+        "final_owner_sha256": "012516dcb1491ab0d328890bc06053a85c359f566265986f7d1cf12e97986f1b"
+      },
+      "clojure": {
+        "before_sha256": "5fa11389aa23a2e834fd769e15a3d7114b6b5d5a0f6e9db7108b90ee8fce7e23",
+        "outside_cells": 250,
+        "outside_sha256": "2f2c3d7e055e28ce6c2a73d6d8355c6010f113e7271e02a46ec12d0f0a47c0b7",
+        "original_sources": 101,
+        "original_sources_sha256": "97d0bc22235052bd4c04e649d27dd54424975512af2df3bc5115f467a18fec35",
+        "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e",
+        "final_owner_sha256": "2bcbc218b6e662c413f8a84dfe8225ba4f227e9f64e94a2315a32b72edf86b2c"
+      }
+    }
+  },
+  "admission": {
+    "json_and_exact_ids": true,
+    "duplicate_ids_and_source_refs": true,
+    "baseline_canonical_preservation": true,
+    "original_source_prefix_order": true,
+    "metadata_unchanged": true,
+    "language_matrix_summary_exit_code": 0,
+    "git_diff_check_exit_code": 0,
+    "summary_limit": "Read-only --summary admission only; shared repository totals are contemporaneous and not this packet review counts.",
+    "acceptance": "Author proposal only; independent peer acceptance required."
+  }
+}

@@ -1,0 +1,79 @@
+M1 reconciliation verified: 150/150 claimed; 0 classified closure gaps.
+Portable backend comparator tests passed (baseline + 12 mutations).
+Restricted Core policy tests passed (valid proof + 3 negative controls).
+M2-GATE portable-backend evidence verified; owner decision: approved.
+Portable contract verified: 49 cases; metadata integrity only; execution unauthorized.
+Portable identity extension verified: 4 exact-string regression cases.
+Portable contract comparison verified: 4 schema-only and byte-identity controls.
+PASS: 107 Component metadata cases; no execution or structural-validation claim.
+M2-004 source/Core/host/typed/admission/artifact input bindings verified; 9 freshness controls detected.
+Portable contract verified: 49 cases; metadata integrity only; execution unauthorized.
+Producer-only budget extension: 4 controls passed; original corpus unchanged.
+Recorded M2-002 emitter evidence and live budget controls verified; external engines are not rerun in this mode.
+Standalone evidence mode is independent of an inherited native exit code.
+fatal: not a tree object
+M2-003 historical input closure and recorded engine evidence verified; five negative controls detected. Later source files are covered by their own live tests/evidence. External engines are not rerun in this mode.
+Component contract preparation evidence is current; four negative controls rejected. M2-004 production completion is not claimed.
+Restricted-host preparation is current and Decision 0042 is bound to the exact approved proposal: 27 sources, 8 candidates, 12 hard constraints, 20 mutations, 4 exploratory probes, and 6 record mutations checked. M2-005 implementation is authorized but not complete.
+M2-005 historical evidence verified at its immutable revision; current containment controls and 26 mutation controls also pass.
+M2-006 Decision 0043 preparation remains byte-bound and M2-006 is complete; remote execution is recorded separately from this frozen pre-run record.
+Recorded M2-006 implementation, workflow controls, native ARM64 run, four-cell matrix, containment campaign, independent verifier, and eight artifact digests are current.
+M3 preparation protocol verified: baseline plus 12 negative controls; no candidate or architecture is promoted.
+   Compiling anvl-spec v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-spec)
+   Compiling anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+   Compiling anvl-syntax v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-syntax)
+   Compiling anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+   Compiling anvl-native-probe-bridge v0.0.0 (C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.82s
+     Running unittests src\main.rs (target\native-backend-001\bridge\debug\deps\anvl_native_probe_bridge-52ec1210bc80a8cd.exe)
+
+running 2 tests
+test tests::unsupported_shapes_and_bad_requests_are_errors ... ok
+test tests::frozen_sources_export_actual_ssa_and_complete_observations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running unittests src\bin\p03.rs (target\native-backend-001\bridge\debug\deps\p03-a9d05122250c2933.exe)
+
+running 3 tests
+test tests::exporter_rejects_cycles_large_signatures_and_non_scalar_ownership ... ok
+test tests::p03_rejects_unregistered_or_malformed_requests ... ok
+test tests::frozen_p03_exports_all_calls_copyback_and_complete_observations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+
+    Checking anvl-spec v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-spec)
+    Checking anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+    Checking anvl-syntax v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-syntax)
+    Checking anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+    Checking anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Checking anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Checking anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Checking anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Checking anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Checking anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+    Checking anvl-native-probe-bridge v0.0.0 (C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\bridge)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.88s
+   Compiling anvl-native-probe-bridge v0.0.0 (C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\bridge)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.09s
+{"actual_source_program_targets": 12, "deterministic_replays": 12, "native_executions": 0, "observation_stream_sha256": "7c2f0f825970e9f933abb1bb21d4afceb4c1208e7da30a7dffb7ab5958e5d4c3", "process_input_rejections": 3, "producer_sha256": "5b48f5d28631dde350da58f7d8e55dbe6c13eaef5e3805523bdb773a13f5d748", "response_mutants_detected": ["32-source_sha256", "32-inputs_sha256", "32-target_width", "32-id", "32-ssa_sha256", "32-ssa-panic", "32-correlated-payload", "32-correlated-node_ordinal", "32-correlated-definition", "32-correlated-inout_outputs", "32-correlated-host_events", "32-correlated-allocation_events", "32-row-ordinal", "32-row-arguments", "32-graph-target", "32-ssa-target", "64-source_sha256", "64-inputs_sha256", "64-target_width", "64-id", "64-ssa_sha256", "64-ssa-panic", "64-correlated-payload", "64-correlated-node_ordinal", "64-correlated-definition", "64-correlated-inout_outputs", "64-correlated-host_events", "64-correlated-allocation_events", "64-row-ordinal", "64-row-arguments", "64-graph-target", "64-ssa-target"], "source_ssa_independent_agreements": 60, "status": "passed"}
+{"lowering_texts_checked": 36, "malformed_ssa_rejections": 288, "native_execution_claim": false}
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03.py", line 189, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03.py", line 183, in main
+    check_record(record, report)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03.py", line 30, in check_record
+    require(canonical(fresh) == canonical(baseline), "complete fresh corpus/controls")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03.py", line 21, in require
+    raise ValueError(f"P03 recorded/fresh mismatch: {message}")
+ValueError: P03 recorded/fresh mismatch: complete fresh corpus/controls

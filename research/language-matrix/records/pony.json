@@ -1,0 +1,367 @@
+{
+  "id": "pony",
+  "name": "Pony",
+  "version_scope": "Rolling official tutorial/runtime docs reviewed 2026-10-03; some tutorial pages have older publication metadata.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Passing and sharing references",
+      "url": "https://tutorial.ponylang.io/reference-capabilities/passing-and-sharing.html",
+      "inspected": "iso/val/tag/box permission distinctions and message passing.",
+      "limits": "Reference capability does not certify liveness or foreign code."
+    },
+    {
+      "id": "S2",
+      "title": "Scheduling gotchas",
+      "url": "https://tutorial.ponylang.io/gotchas/scheduling.html",
+      "inspected": "Non-preemptive behavior and blocking/long FFI effects.",
+      "limits": "No throughput/latency benchmark reproduced."
+    },
+    {
+      "id": "S3",
+      "title": "Backpressure",
+      "url": "https://tutorial.ponylang.io/runtime-basics/backpressure",
+      "inspected": "Actor muting and overload behavior.",
+      "limits": "Not a hard application-byte quota or delivery guarantee."
+    },
+    {
+      "id": "S4",
+      "title": "Trust boundary",
+      "url": "https://tutorial.ponylang.io/object-capabilities/trust-boundary",
+      "inspected": "Trusted FFI and safe-package restrictions.",
+      "limits": "Native code remains trusted, not sandboxed."
+    },
+    {
+      "id": "S5",
+      "title": "Classes",
+      "url": "https://tutorial.ponylang.io/types/classes.html",
+      "inspected": "Fields, methods, construction and reference capabilities.",
+      "limits": "Not class inheritance."
+    },
+    {
+      "id": "S6",
+      "title": "Garbage collection",
+      "url": "https://tutorial.ponylang.io/runtime-basics/garbage-collection",
+      "inspected": "Actor-local object collection and inter-actor ORCA.",
+      "limits": "Collector implementation not audited."
+    },
+    {
+      "id": "S7",
+      "title": "Generics",
+      "url": "https://tutorial.ponylang.io/generics/using-generics.html",
+      "inspected": "Generic classes/methods, capability constraints, inference and exceptions.",
+      "limits": "Inference is explicitly limited in several cases."
+    },
+    {
+      "id": "S8",
+      "title": "Type expressions",
+      "url": "https://tutorial.ponylang.io/types/type-expressions.html",
+      "inspected": "Tuples, unions and intersections.",
+      "limits": "Pattern-exhaustiveness not separately proved."
+    },
+    {
+      "id": "S9",
+      "title": "Traits and interfaces",
+      "url": "https://tutorial.ponylang.io/types/traits-and-interfaces",
+      "inspected": "Nominal traits, structural interfaces and shared method behavior.",
+      "limits": "Does not supply unrestricted class hierarchy."
+    },
+    {
+      "id": "S10",
+      "title": "Control structures",
+      "url": "https://tutorial.ponylang.io/expressions/control-structures",
+      "inspected": "Loops, branching and control results.",
+      "limits": "Complete iterator-library inventory not inspected."
+    },
+    {
+      "id": "S11",
+      "title": "Errors",
+      "url": "https://tutorial.ponylang.io/expressions/errors",
+      "inspected": "Partial-call annotations, try and async behavior boundary.",
+      "limits": "Pony error handling is not containment of native faults."
+    },
+    {
+      "id": "S12",
+      "title": "Standard library overview",
+      "url": "https://tutorial.ponylang.io/packages/standard-library",
+      "inspected": "Core/container and platform packages.",
+      "limits": "Index coverage, not each service API's correctness."
+    },
+    {
+      "id": "S13",
+      "title": "PonyTest",
+      "url": "https://tutorial.ponylang.io/testing/ponytest",
+      "inspected": "Test helper, lifecycle and async tests.",
+      "limits": "No local test execution."
+    },
+    {
+      "id": "S14",
+      "title": "Inherited Pony screening",
+      "url": "../../languages/pony.md",
+      "inspected": "Earlier capability, scheduling and authority comparison routes.",
+      "limits": "Inherited documentary evidence only."
+    },
+    {
+      "id": "S15",
+      "title": "Object literals and lambda captures",
+      "url": "https://tutorial.ponylang.io/expressions/object-literals",
+      "inspected": "Anonymous types, trait/interface fulfillment, explicit and free-variable captures, object/reference capabilities, lambdas as apply methods and capture-rebinding example.",
+      "limits": "Tutorial semantics; no closure allocation/capture cost measurements executed."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, expressions and methods.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops and early exits.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Tuples/classes/union types; exhaustiveness unreviewed.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Standard collections; details remain API-specific.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String/byte APIs; full Unicode contract unreviewed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed numeric primitives; decimal/bigints unreviewed.",
+      "sources": [
+        "S8",
+        "S12"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Lambdas/object closures with capability-qualified captures; rebinding a captured local does not rebind the outer binding.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Iteration supported; lazy/generator breadth unreviewed.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Named arguments and type defaults; full varargs unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes, construction and composition.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods and capability-qualified receivers.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Traits/interfaces and constraints.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Interface/trait dispatch and heterogeneous unions.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Trait method reuse, not class inheritance.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic types/methods with bounded inference.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F16": {
+      "support": "language",
+      "note": "Structural interfaces, unions and intersections.",
+      "sources": [
+        "S8",
+        "S9"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Capability viewpoint types; GADTs unestablished.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Packages/use workflow; complete visibility unreviewed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Reference capabilities and consume/recovery discipline.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F20": {
+      "support": "unknown",
+      "note": "Deterministic resource-cleanup protocol unreviewed.",
+      "sources": []
+    },
+    "F21": {
+      "support": "language",
+      "note": "Actor-local GC and inter-actor collection.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C FFI; native trust boundary.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Partial functions/try with checked call markers.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Object capabilities; native escapes remain trusted.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Actor behaviors; structured cancellation unestablished.",
+      "sources": [
+        "S2",
+        "S11"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Actors and safe reference sharing.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Durable supervision/hot upgrade unestablished.",
+      "sources": []
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "General compile-time metaprogramming unreviewed.",
+      "sources": []
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "General reflection contract unreviewed.",
+      "sources": []
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Platform service packages; individual API contracts unreviewed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Package/use layout; registry/locking unreviewed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "PonyTest including async tests; IDE breadth unreviewed.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native runtime/FFI; target portability unqualified.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Measured AI editing/recovery not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Combine actors with reference capabilities so mutable data can move or remain isolated while immutable data can be shared [S1].",
+    "implementation": "Actor-local object collection and inter-actor collection cooperate with asynchronous messages. Behaviors are not preempted; backpressure can mute sending actors [S2,S3,S6].",
+    "strengths": "A type-level sharing vocabulary addresses data races without forbidding every shared reference; structural interfaces and constrained generics support API abstraction [S1,S7,S9].",
+    "tradeoffs": "Capability reasoning increases type/API complexity. Long-running behavior or blocking FFI can monopolize a scheduler thread; backpressure is not a hard byte budget or proof of progress [S2,S3].",
+    "boundary": "Worked case: box gives this reference read-only access, not global immutability; val supplies the stronger shared guarantee. Sending work to an actor whose behavior blocks in C can still stall progress despite well-typed sharing [S1,S2,S4]. A captured numeric count is a separate field: count = count + 1 inside the lambda does not rebind the outer count; mutation through a captured object reference is a different operation [S15].",
+    "alternatives": "Compare owned-message queues, actor capabilities and structured task libraries. Erlang-style supervision and Pony memory safety address different failure dimensions [S14].",
+    "anvl_action": "F19/F21/F24/F25/F26 route B5/B6/B7; B4 owns constrained interfaces. Keep recovery, scheduling and authority obligations separate within the existing concurrency portfolio [S14].",
+    "experiment": "Proposed B5/B7: transfer/reuse rejection, immutable sharing, busy actor, blocking FFI, overload and shutdown. Check operation histories before measuring scheduler fairness, retained memory and latency [S1,S2,S3,S14].",
+    "ai_native": "B8 should surface why a capability changes across aliases and messages. Partial-call markers illustrate explicit control-flow context, but no evidence shows model-generated programs are correct by default [S1,S11].",
+    "open_questions": "Deterministic external-resource cleanup, dependency lock policy, durable recovery and AI outcomes remain individual gaps. The documented review covers source safety/runtime boundaries, not a whole-system assurance certification [S4,S6]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

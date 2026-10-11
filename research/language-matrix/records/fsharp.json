@@ -1,0 +1,388 @@
+{
+  "id": "fsharp",
+  "name": "F#",
+  "version_scope": "Rolling Microsoft F# language guides on .NET; docs include historical publication dates, not a pinned compiler trial.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language guide",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/",
+      "inspected": "Control, matching, type inference, OO/modules and collection/language catalogue.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S2",
+      "title": "Computation expressions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/computation-expressions",
+      "inspected": "Builder translation including Bind, Using and TryFinally.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S3",
+      "title": "Type providers",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/tutorials/type-providers/",
+      "inspected": "Compile-time type generation for external information sources.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S4",
+      "title": "Async expressions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/async-expressions",
+      "inspected": "Cold Async values, starting, let!, task interop and synchronous finally limitation.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S5",
+      "title": "Resource use",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/resource-management-the-use-keyword",
+      "inspected": "Scoped IDisposable cleanup distinguished from GC.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S6",
+      "title": "Units of measure",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/units-of-measure",
+      "inspected": "Compile-time dimension checking, normalization, erasure and explicit boundary conversions.",
+      "limits": "Selected documentary sections; no compiler/runtime execution in this pass."
+    },
+    {
+      "id": "S7",
+      "title": "Byref restrictions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/byrefs",
+      "inspected": "Managed pointer lifetime/noncapture, inref aliases and F#9 limited generic interop.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S8",
+      "title": "External functions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/functions/external-functions",
+      "inspected": "DllImport/extern, native calling conventions, automatic/manual marshalling.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S9",
+      "title": "MailboxProcessor API",
+      "url": "https://fsharp.github.io/fsharp-core-docs/reference/fsharp-control-fsharpmailboxprocessor-1.html",
+      "inspected": "Post/reply queue API, optional timeout, Error event and disposal.",
+      "limits": "Official API documentation; no local pinned binary inspection under no-install scope."
+    },
+    {
+      "id": "S10",
+      "title": "NuGet source mapping",
+      "url": "https://learn.microsoft.com/en-us/nuget/consume-packages/package-source-mapping",
+      "inspected": "Source selection, transitive pattern coverage, old-client/cache/metadata limitations.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S11",
+      "title": "Parameters and arguments",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/parameters-and-arguments",
+      "inspected": "Curried/tuple calls, method-only optional/parameter arrays and warning/ignore mismatched defaults.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S12",
+      "title": "Classes",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/classes",
+      "inspected": "Primary/additional constructors, let/do initialization, members, inherit and early-self initialization.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S13",
+      "title": "F# language tour",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/tour",
+      "inspected": "Selected numeric conversions, strings/typed formatting, immutable lists, mutable arrays, lazy sequences and record/union equality sections.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S14",
+      "title": "F# formatting conventions",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/style-guide/formatting",
+      "inspected": "Whitespace sensitivity and Fantomas guidance/default conventions.",
+      "limits": "Selected documentary review, no runtime execution."
+    },
+    {
+      "id": "S15",
+      "title": "F# dotnet test workflow",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-fsharp-with-dotnet-test",
+      "inspected": "Library/test project and xUnit Fact/dotnet test integration.",
+      "limits": "Runner tutorial inspected; its initial demonstration assertions are not adopted as ANVL test-quality examples."
+    },
+    {
+      "id": "S16",
+      "title": ".NET Native AOT deployment",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/",
+      "inspected": "Runtime inclusion, dynamic-load/code-generation restrictions, trimming and generic-code-size constraints.",
+      "limits": "Host-platform guidance, not proof that every F# library/type provider is NativeAOT-compatible."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Inferred let bindings, explicit mutable bindings, arithmetic and expression-valued conditionals form the basic core.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "For/while iteration and functional recursion coexist; sequence expressions provide composable iteration.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Records and discriminated unions combine named data, pattern matching and structural equality; exhaustive case checking is a compiler facility.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists are immutable linked homogeneous sequences; arrays are mutable fixed-size storage. Efficient indexing and concatenation depend on representation.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "CLR string/indexing APIs and statically checked formatting are available; grapheme, binary and regex policy remain chosen-library concerns.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "CLR numeric kinds require explicit conversion where types differ; erased units add dimensional checks without supplying every numeric/vector representation.",
+      "sources": [
+        "S13",
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Functions are first-class and inferred; lambdas, composition and pipelines support higher-order API reuse.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "Sequence expressions defer evaluation and can describe infinite streams; computation-expression builders supply other sequencing semantics.",
+      "sources": [
+        "S13",
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Curried/tuple functions and named method calls coexist; optional/default and ParamArray facilities are method-specific, not arbitrary module functions.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes encapsulate let-bound state; additional constructors call the primary constructor, which runs let/do initialization.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Classes expose instance/static members, properties and events; internal let-bound state is distinct from public properties.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Class member lists include interface declarations and abstract bindings; generic constraints are explicit rather than dynamic duck contracts.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "CLR objects support interface/abstract-member dispatch; representations coexist with closed functional discriminated unions.",
+      "sources": [
+        "S12",
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "inherit selects a base class and constructor arguments; access to self before base construction finishes fails at runtime.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generic inference and generic measure variables.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Discriminated unions/options support explicit alternatives; host null interop remains separate.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Units and generated provider types provide restricted type-level relations, not general dependent typing.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules/namespaces and access control organize code.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Byref-like values have scope/noncapture checks, but inref does not prevent another alias or thread from writing the referenced object.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "use/using deterministically dispose scoped resources.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Scoped IDisposable coexists with .NET garbage collection; collector policies are runtime-specific.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "DllImport/extern crosses CLR/native boundaries with explicit marshalling/calling conventions; unmanaged pointers are outside managed-lifetime assurances.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Options/results and exception handling supply expected and exceptional paths.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Builders encode computations and assertions exist; not a universal effect/authority proof.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Async/task composition supports asynchronous work; reviewed guide does not fully establish structured cancellation.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "MailboxProcessor queues typed messages with asynchronous reply and timeout APIs; Error reports failure and does not itself provide durable supervision.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Mailbox messaging is reviewed, but a selected durable supervision/distributed recovery framework is not qualified.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Type providers generate API types; staging trust/cache policy still needs review.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Attributes/type providers support metadata-driven adaptation; runtime reflection of erased units cannot recover units.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Interop with .NET I/O/network APIs is demonstrated; database/crypto APIs not individually reviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "NuGet restore can constrain all transitive package sources; older clients ignore mappings and existing global-cache packages bypass source lookup.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Compiler inference diagnostics, Fantomas formatting and dotnet test/xUnit workflows provide consistent authoring and regression tools.",
+      "sources": [
+        "S14",
+        "S15",
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "CLR deployment is established; NativeAOT trades dynamic loading/code generation for ahead-of-time closure and requires library compatibility. F#-specific closure/JS targets remain unqualified.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Schema-generated types and unit checks aid safe edits; schema freshness/trust still require independent validation.",
+      "sources": [
+        "S3",
+        "S6"
+      ]
+    }
+  },
+  "review": {
+    "design": "ML-style data and inference coexist with CLR object APIs. Computation expressions give a common syntax to library-defined sequencing rather than adding a separate keyword for each effect. [S1,S2]",
+    "implementation": "Builder methods determine translated behavior. Type providers expose external schema as compiler-visible types. Units are erased after static checking, so runtime reflection cannot validate them. [S2,S3,S6]",
+    "strengths": "A small amount of checked domain information can rule out whole classes of unit/API mismatches without adding representation fields. [S3,S6]",
+    "tradeoffs": "Builder convenience does not guarantee identical cleanup/cancellation semantics across builders. Type providers improve discoverability while adding schema and design-time dependency concerns. List/array/sequence choice changes indexing, mutability and consumption cost; common syntax must not hide those representation differences. [S2,S3,S4,S13]",
+    "boundary": "An erased unit annotation cannot verify an incoming untyped payload. F# async finally handlers are synchronous; a generic assumption that all async cleanup can await is invalid. inref is read-only through that reference, not exclusive access. NuGet source mapping does not prevent metadata queries from disclosing package names to configured sources. [S4,S6,S7,S10]",
+    "alternatives": "Compare generated ordinary code plus pinned schema with executable type providers; compare nominal wrappers with erased units where serialization identity matters.",
+    "anvl_action": "B2/B4/B6/B8: evaluate unit-safe numeric wrappers, builder-like sequencing and generated schemas under F06/F17/F24/F28; keep authority and runtime validation explicit.",
+    "experiment": "Unrun proposal: freeze dimensions, bad-unit arithmetic, changed provider schema, and disposal traces. Accepting a mismatched quantity or stale schema without rejection, or leaking across cancellation, falsifies the proposed transfer.",
+    "ai_native": "Hypothesis: inferred domain types and generated completions reduce schema hallucination. Measure generated-code review burden and repair accuracy with stale external schema as an adversarial case. [S3,S6]",
+    "open_questions": "The scoped CLR language/core/tool workflow is documented, not a whole ecosystem audit. F#-specific NativeAOT closure, JavaScript targets and chosen durable supervision remain unqualified. Provider/compiler/inspector binaries were not executed; schema authority and library cancellation contracts need per-experiment pins."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

@@ -1,5 +1,10 @@
-use crate::{ElaborationLimits, elaborate_checked_module, runtime_parameter_mode};
-use anvl_resolve::{ModuleInput, ResolveLimits, resolve_graph};
+use crate::{
+    ElaborationLimits, elaborate_checked_module, elaborate_log_stream_module,
+    runtime_parameter_mode,
+};
+use anvl_resolve::{
+    ModuleInput, ResolveLimits, TrustedLogStream, resolve_graph, resolve_graph_with_log_stream,
+};
 use anvl_runtime::TargetPointerWidth;
 use anvl_semantic::{DigestDescriptor, HashContext, SemanticLimits, materialize_checked_modules};
 use anvl_spec::{EDITION, RULE_SET_HASH, SEMANTIC_CONFIGURATION_HASH};
@@ -7,9 +12,7 @@ use anvl_ssa::{
     LoweringParameter, LoweringSignature, Ownership, SsaLimits, SsaType, lower_program,
 };
 use anvl_syntax::{LexLimits, ParseLimits, SourceText, TreeLimits, lex, parse};
-use anvl_type::{
-    CanonicalType, CheckMode, ConstConfig, PatternConfig, PrimitiveType, TypeLimits, check_modules,
-};
+use anvl_type::{CanonicalType, CheckMode, ConstConfig, PatternConfig, TypeLimits, check_modules};
 
 /// The same checked pipeline feeds both interpreters and backend lowering.
 pub struct Compilation {
@@ -19,29 +22,382 @@ pub struct Compilation {
     pub program: anvl_ssa::VerifiedProgram,
 }
 
+/// Finite compilation limits. Runtime and admission limits remain separate.
+/// Explicit diagnostic overrides are not a production capacity guarantee.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CompilationLimits {
+    pub max_source_bytes: usize,
+    pub max_declarations: usize,
+    /// Aggregate resolver inputs, including module identities and trusted catalog.
+    pub max_resolution_input_bytes: usize,
+    pub type_check: TypeLimits,
+    pub semantic: SemanticLimits,
+    pub elaboration: ElaborationLimits,
+    pub ssa: SsaLimits,
+}
+
+impl Default for CompilationLimits {
+    fn default() -> Self {
+        Self {
+            max_source_bytes: 65_536,
+            max_declarations: 64,
+            max_resolution_input_bytes: 65_536,
+            type_check: TypeLimits::new(128, 100_000, 1024, 4096, 128, 4096, 65_536)
+                .expect("valid built-in type-checking limits"),
+            semantic: default_semantic_limits().expect("valid built-in semantic limits"),
+            elaboration: ElaborationLimits::new(64, 1024, 128),
+            ssa: SsaLimits::new(512, 512, 4096, 4096, 4096, 4096, 8192, 65_536, 4096, 128)
+                .expect("valid built-in SSA limits"),
+        }
+    }
+}
+
+/// Compile and admit the original source with explicit stage limits.
+pub fn compile_source_with_admission_and_compilation_limits(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    limits: CompilationLimits,
+) -> Result<Compilation, CheckedCompilationError> {
+    let mut compiled = compile_source_with_compilation_limits(bytes, target, limits)
+        .map_err(CheckedCompilationError::Source)?;
+    compiled.program = compiled
+        .program
+        .admit(budget)
+        .map_err(CheckedCompilationError::Link)?;
+    Ok(compiled)
+}
+
+#[derive(Debug)]
+pub enum CheckedCompilationError {
+    Source(String),
+    Link(anvl_ssa::LoweringError),
+}
+
+/// Produced only by the source-owned reference adapter, not caller observations.
+/// Attests this adapter's execution path, not external IO or general graph admission.
+#[derive(Debug)]
+pub struct SourceReferenceOutput {
+    output: anvl_runtime::StructurallyValidatedOutput,
+    context: std::sync::Arc<anvl_semantic::CheckedNominalContext>,
+    entry: DigestDescriptor,
+    target: TargetPointerWidth,
+}
+
+impl SourceReferenceOutput {
+    pub fn output(&self) -> &anvl_runtime::StructurallyValidatedOutput {
+        &self.output
+    }
+    pub fn context(&self) -> &std::sync::Arc<anvl_semantic::CheckedNominalContext> {
+        &self.context
+    }
+    pub fn entry(&self) -> &DigestDescriptor {
+        &self.entry
+    }
+    pub fn target(&self) -> TargetPointerWidth {
+        self.target
+    }
+    /// Discard this adapter's origin wrapper while retaining all output evidence.
+    pub fn into_output(self) -> anvl_runtime::StructurallyValidatedOutput {
+        self.output
+    }
+}
+
+#[derive(Debug)]
+// Keep the already-produced observation by value; boxing this failure adds allocation.
+#[allow(clippy::large_enum_variant)]
+pub enum SourceExecutionError {
+    Compilation(CheckedCompilationError),
+    Input(anvl_runtime::TypedInputError),
+    Binding(anvl_semantic::AdmissionError),
+    Output(anvl_runtime::OutputValidationFailure),
+}
+
+/// Fresh source compilation owns the graph/program pair until execution ends.
+/// Inputs are untyped host data, validated against this compilation's signature;
+/// this is not typed-value reuse. No host or allocation transcripts are supplied.
+#[allow(clippy::result_large_err)]
+pub fn execute_source_reference(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<anvl_runtime::RuntimeValue>,
+    limits: anvl_runtime::MachineLimits,
+    admission: &mut anvl_semantic::AdmissionBudget,
+    output_budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<SourceReferenceOutput, SourceExecutionError> {
+    execute_source_reference_with_limits(
+        bytes,
+        target,
+        arguments,
+        limits,
+        admission,
+        output_budget,
+        default_semantic_limits().map_err(|error| {
+            SourceExecutionError::Compilation(CheckedCompilationError::Source(error))
+        })?,
+    )
+}
+
+/// Source-owned execution with explicit finite semantic compilation limits.
+/// Runtime and input/output admission budgets remain separate and unchanged.
+#[allow(clippy::result_large_err)]
+pub fn execute_source_reference_with_limits(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<anvl_runtime::RuntimeValue>,
+    limits: anvl_runtime::MachineLimits,
+    admission: &mut anvl_semantic::AdmissionBudget,
+    output_budget: &mut anvl_semantic::AdmissionBudget,
+    semantic_limits: SemanticLimits,
+) -> Result<SourceReferenceOutput, SourceExecutionError> {
+    execute_source_reference_with_compilation_limits(
+        bytes,
+        target,
+        arguments,
+        limits,
+        admission,
+        output_budget,
+        CompilationLimits {
+            semantic: semantic_limits,
+            ..CompilationLimits::default()
+        },
+    )
+}
+
+/// Source-owned execution with explicit compilation limits. The adapter still
+/// owns the checked context; runtime and input/output admission are unchanged.
+#[allow(clippy::result_large_err)]
+pub fn execute_source_reference_with_compilation_limits(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    arguments: Vec<anvl_runtime::RuntimeValue>,
+    limits: anvl_runtime::MachineLimits,
+    admission: &mut anvl_semantic::AdmissionBudget,
+    output_budget: &mut anvl_semantic::AdmissionBudget,
+    compilation_limits: CompilationLimits,
+) -> Result<SourceReferenceOutput, SourceExecutionError> {
+    use anvl_runtime::{Interpreter, MachineInput, TypedInputError, ValidatedValue};
+    use anvl_semantic::AdmissionError;
+    let compiled = compile_source_with_admission_and_compilation_limits(
+        bytes,
+        target,
+        admission,
+        compilation_limits,
+    )
+    .map_err(SourceExecutionError::Compilation)?;
+    let context = compiled
+        .program
+        .nominal_context()
+        .ok_or(SourceExecutionError::Binding(
+            AdmissionError::ContextMismatch,
+        ))?;
+    let entry = compiled.program.entry().clone();
+    let Some(CanonicalType::Function { parameters, .. }) = context.function_type(&entry) else {
+        return Err(SourceExecutionError::Binding(
+            AdmissionError::ContextMismatch,
+        ));
+    };
+    let input_error = |error| SourceExecutionError::Input(TypedInputError::Admission(error));
+    if arguments.len() != parameters.len() {
+        return Err(input_error(AdmissionError::TypeMismatch));
+    }
+    let mut values = Vec::new();
+    for (value, parameter) in arguments.into_iter().zip(parameters) {
+        // Charge/validate the borrowed type before copying its bounded metadata.
+        context
+            .validate_closed_type(&parameter.ty, u16::from(target.bits()), admission)
+            .map_err(input_error)?;
+        let value = ValidatedValue::from_untyped(
+            value,
+            parameter.ty.clone(),
+            context.clone(),
+            target,
+            admission,
+        )
+        .map_err(input_error)?;
+        admission.charge(1, false).map_err(input_error)?;
+        values.push(value);
+    }
+    let input = MachineInput::from_typed(
+        values,
+        [],
+        [],
+        limits,
+        context.clone(),
+        &entry,
+        target,
+        admission,
+    )
+    .map_err(SourceExecutionError::Input)?;
+    let observation = Interpreter::new_with_admitted_input(&compiled.graph, input)
+        .map_err(SourceExecutionError::Binding)?
+        .run()
+        .into_semantic_observation();
+    let output = observation
+        .validate_structure(context.clone(), &entry, target, output_budget)
+        .map_err(SourceExecutionError::Output)?;
+    Ok(SourceReferenceOutput {
+        output,
+        context,
+        entry,
+        target,
+    })
+}
+
+/// Explicit-budget source admission. No execution input is admitted here.
+pub fn compile_source_with_admission(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<Compilation, CheckedCompilationError> {
+    compile_source_with_admission_and_limits(
+        bytes,
+        target,
+        budget,
+        default_semantic_limits().map_err(CheckedCompilationError::Source)?,
+    )
+}
+
+/// Explicit semantic compilation limits and separate nominal admission budget.
+pub fn compile_source_with_admission_and_limits(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    semantic_limits: SemanticLimits,
+) -> Result<Compilation, CheckedCompilationError> {
+    compile_source_with_admission_and_compilation_limits(
+        bytes,
+        target,
+        budget,
+        CompilationLimits {
+            semantic: semantic_limits,
+            ..CompilationLimits::default()
+        },
+    )
+}
+
 pub fn compile_source(bytes: &[u8], target: TargetPointerWidth) -> Result<Compilation, String> {
-    if bytes.len() > 65_536 {
-        return Err("source exceeds 65536 bytes".into());
+    compile_source_with_limits(bytes, target, default_semantic_limits()?)
+}
+
+/// Experimental trusted profile; compilation is not a live host grant.
+pub fn compile_log_stream_source(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+) -> Result<Compilation, String> {
+    compile_pipeline(bytes, target, limits, true)
+}
+
+fn default_semantic_limits() -> Result<SemanticLimits, String> {
+    SemanticLimits::new(
+        64, 512, 2048, 65_536, 512, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512, 524_288,
+    )
+    .map_err(debug)
+}
+
+/// Compile original source with explicit finite semantic limits. Other stages'
+/// limits are unchanged; this is not a resource policy or capacity guarantee.
+pub fn compile_source_with_limits(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    semantic_limits: SemanticLimits,
+) -> Result<Compilation, String> {
+    compile_source_with_compilation_limits(
+        bytes,
+        target,
+        CompilationLimits {
+            semantic: semantic_limits,
+            ..CompilationLimits::default()
+        },
+    )
+}
+
+/// The shared source pipeline with explicit finite stage limits.
+/// Larger diagnostic profiles still need separate qualification.
+pub fn compile_source_with_compilation_limits(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+) -> Result<Compilation, String> {
+    compile_pipeline(bytes, target, limits, false)
+}
+
+fn parse_source(bytes: &[u8], max_source_bytes: usize) -> Result<anvl_syntax::Parsed, String> {
+    if bytes.len() > max_source_bytes {
+        return Err(format!("source exceeds {max_source_bytes} bytes"));
     }
     let source = SourceText::new(bytes.to_vec());
-    let lexed = lex(&source, LexLimits::new(65_536)).map_err(debug)?;
+    let lexed = lex(&source, LexLimits::new(max_source_bytes)).map_err(debug)?;
     let parsed = parse(
         &source,
         &lexed,
-        ParseLimits::new(100_000, 100_000, 256, TreeLimits::new(65_536, 100_000, 256)),
+        ParseLimits::new(
+            100_000,
+            100_000,
+            256,
+            TreeLimits::new(max_source_bytes, 100_000, 256),
+        ),
     )
     .map_err(debug)?;
     if !parsed.is_build_accepted() {
         return Err(format!("source rejected: {:?}", parsed.diagnostics()));
     }
+    Ok(parsed)
+}
+
+fn compile_pipeline(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    limits: CompilationLimits,
+    log_stream: bool,
+) -> Result<Compilation, String> {
+    let parsed = parse_source(bytes, limits.max_source_bytes)?;
     let input = ModuleInput::new("pkg:cli", "main", &parsed);
-    let inputs = [input];
-    let resolved =
-        resolve_graph(&inputs, ResolveLimits::new(1, 64, 0, 100_000, 64, 65_536)).map_err(debug)?;
+    const TYPES: &[u8] = include_bytes!("../../../examples/log-analysis/log-stream-0.1/types.anvl");
+    const CATALOG: &[u8] =
+        include_bytes!("../../../examples/log-analysis/log-stream-0.1/bindings.json");
+    let library = log_stream
+        .then(|| parse_source(TYPES, limits.max_source_bytes))
+        .transpose()?;
+    let mut inputs = vec![input];
+    let resolved = if let Some(library) = &library {
+        let trusted = TrustedLogStream::authenticate(TYPES, CATALOG).map_err(debug)?;
+        inputs.push(ModuleInput::new(
+            "pkg:anvl-log-stream-0.1",
+            "log_stream",
+            library,
+        ));
+        resolve_graph_with_log_stream(
+            &inputs,
+            ResolveLimits::new(
+                2,
+                limits.max_declarations,
+                64,
+                100_000,
+                64,
+                limits.max_resolution_input_bytes,
+            ),
+            &trusted,
+        )
+    } else {
+        resolve_graph(
+            &inputs,
+            ResolveLimits::new(
+                1,
+                limits.max_declarations,
+                0,
+                100_000,
+                64,
+                limits.max_resolution_input_bytes,
+            ),
+        )
+    }
+    .map_err(debug)?;
     let checked = check_modules(
         &inputs,
         &resolved,
-        TypeLimits::new(128, 100_000, 1024, 4096, 128, 4096, 65_536).map_err(debug)?,
+        limits.type_check,
         CheckMode::Build,
         ConstConfig::core0(u16::from(target.bits())).map_err(debug)?,
         PatternConfig::core0(),
@@ -50,36 +406,51 @@ pub fn compile_source(bytes: &[u8], target: TargetPointerWidth) -> Result<Compil
     if !checked.is_build_accepted() {
         return Err(format!("program rejected: {:?}", checked.diagnostics()));
     }
-    let semantic_limits = SemanticLimits::new(
-        64, 512, 2048, 65_536, 512, 2048, 64, 2048, 262_144, 262_144, 128, 128, 512, 524_288,
-    )
-    .map_err(debug)?;
     let semantic = materialize_checked_modules(
         &inputs,
         &resolved,
         &checked,
         hash_context()?,
-        semantic_limits,
+        limits.semantic,
         u16::from(target.bits()),
         1,
     )
     .map_err(debug)?;
-    let entry = resolved.modules()[0]
+    let module = resolved
+        .module("pkg:cli", "main")
+        .ok_or("missing application module")?;
+    let entry = module
         .symbol("main")
         .ok_or("program must define fn main".to_owned())?
         .id();
-    let graph = elaborate_checked_module(
-        input,
-        &resolved,
-        &checked,
-        &semantic,
-        entry,
-        target,
-        ElaborationLimits::new(64, 1024, 128),
-    )
+    let graph = if log_stream {
+        elaborate_log_stream_module(
+            &inputs,
+            &resolved,
+            &checked,
+            &semantic,
+            entry,
+            target,
+            limits.elaboration,
+        )
+    } else {
+        elaborate_checked_module(
+            input,
+            &resolved,
+            &checked,
+            &semantic,
+            entry,
+            target,
+            limits.elaboration,
+        )
+    }
     .map_err(debug)?;
 
-    let mut symbols = resolved.modules()[0].symbols().iter().collect::<Vec<_>>();
+    let mut symbols = module
+        .symbols()
+        .iter()
+        .filter(|symbol| symbol.kind() == anvl_resolve::DeclarationKind::Fn)
+        .collect::<Vec<_>>();
     symbols.sort_by_key(|symbol| symbol.span().start);
     let signatures = symbols
         .into_iter()
@@ -111,19 +482,30 @@ pub fn compile_source(bytes: &[u8], target: TargetPointerWidth) -> Result<Compil
             {
                 return Err("checked and executable parameter modes disagree");
             }
-            let lowered_parameters =
-                definition
-                    .parameters()
-                    .iter()
-                    .zip(parameters)
-                    .map(|(runtime, checked)| {
-                        LoweringParameter::new(
-                            runtime.binder().clone(),
-                            SsaType::Language(checked.ty.clone()),
-                            ownership(&checked.ty),
-                        )
-                        .with_mode(runtime.mode())
-                    });
+            let parameter_copy = checked
+                .lowering_facts()
+                .parameter_copy(symbol.id())
+                .ok_or("missing checked parameter ownership")?;
+            if parameter_copy.len() != parameters.len() {
+                return Err("checked parameter ownership arity disagrees");
+            }
+            let lowered_parameters = definition
+                .parameters()
+                .iter()
+                .zip(parameters)
+                .zip(parameter_copy)
+                .map(|((runtime, checked), copy)| {
+                    LoweringParameter::new(
+                        runtime.binder().clone(),
+                        SsaType::Language(checked.ty.clone()),
+                        if *copy {
+                            Ownership::Copy
+                        } else {
+                            Ownership::Affine
+                        },
+                    )
+                    .with_mode(runtime.mode())
+                });
             Ok((
                 anvl_runtime::DefinitionIndex::new(index as u32),
                 LoweringSignature::new(
@@ -134,13 +516,8 @@ pub fn compile_source(bytes: &[u8], target: TargetPointerWidth) -> Result<Compil
             ))
         })
         .collect::<Result<Vec<_>, &str>>()?;
-    let program = lower_program(
-        &graph,
-        signatures,
-        SsaLimits::new(512, 512, 4096, 4096, 4096, 4096, 8192, 65_536, 4096, 128).map_err(debug)?,
-    )
-    .map_err(debug)?;
-    let interface_entries = resolved.modules()[0]
+    let program = lower_program(&graph, signatures, limits.ssa).map_err(debug)?;
+    let interface_entries = module
         .symbols()
         .iter()
         .map(|symbol| {
@@ -152,14 +529,18 @@ pub fn compile_source(bytes: &[u8], target: TargetPointerWidth) -> Result<Compil
                 symbol.is_public(),
                 symbol.normalized_name(),
                 symbol.id(),
-                anvl_semantic::DeclarationKind::Function,
+                match symbol.kind() {
+                    anvl_resolve::DeclarationKind::Fn => anvl_semantic::DeclarationKind::Function,
+                    anvl_resolve::DeclarationKind::Struct => anvl_semantic::DeclarationKind::Struct,
+                    _ => return Err("unsupported interface declaration".into()),
+                },
                 symbol.generic_arity() as u32,
                 ty.clone(),
             ))
         })
         .collect::<Result<Vec<_>, String>>()?;
     let interface =
-        anvl_semantic::source_interface(&hash_context()?, &interface_entries, semantic_limits)
+        anvl_semantic::source_interface(&hash_context()?, &interface_entries, limits.semantic)
             .map_err(debug)?;
     Ok(Compilation {
         semantic,
@@ -167,14 +548,6 @@ pub fn compile_source(bytes: &[u8], target: TargetPointerWidth) -> Result<Compil
         graph,
         program,
     })
-}
-
-fn ownership(ty: &CanonicalType) -> Ownership {
-    match ty {
-        CanonicalType::Primitive(PrimitiveType::Text) => Ownership::Affine,
-        CanonicalType::Primitive(_) => Ownership::Copy,
-        _ => Ownership::Affine,
-    }
 }
 
 fn hash_context() -> Result<HashContext, String> {

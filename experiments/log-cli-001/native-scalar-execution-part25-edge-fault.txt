@@ -1,0 +1,22 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.91s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-56a9199d70d0f809.exe)
+
+running 1 test
+test emit::tests::distinct_edges_from_same_predecessor_to_same_target_keep_exact_values ... FAILED
+
+failures:
+
+---- emit::tests::distinct_edges_from_same_predecessor_to_same_target_keep_exact_values stdout ----
+
+thread 'emit::tests::distinct_edges_from_same_predecessor_to_same_target_keep_exact_values' (884140) panicked at crates\anvl-native\src\emit.rs:261:9:
+assertion failed: artifact.ir().contains("%v3 = phi i64 [ %v0, %e0 ], [ %v1, %e1 ]")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    emit::tests::distinct_edges_from_same_predecessor_to_same_target_keep_exact_values
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

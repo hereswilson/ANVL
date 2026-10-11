@@ -1,0 +1,179 @@
+{
+  "schema": "anvl-comparative-research-packet/1",
+  "checkpoint": "015",
+  "date": "2026-10-03",
+  "status": "author_proposal_awaiting_independent_review",
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "idea_ids": [
+      "RI-CONSTRAINT-DIRECT-MANIPULATION",
+      "RI-AUGMENTATION-SYSTEM",
+      "RI-PROGRAMMING-BY-DEMONSTRATION",
+      "RI-STRUCTURE-EDITOR"
+    ],
+    "clarified_source_ids": [
+      "RI-S08",
+      "RI-S09",
+      "RI-S10",
+      "RI-S11",
+      "RI-S42",
+      "RI-S50"
+    ],
+    "broader_units_reviewed": 4,
+    "anvl_new_reviews": 0,
+    "semantic_adoptions": 0
+  },
+  "authority": "Research only; existing dispositions, experiments, gates and production authority unchanged.",
+  "baseline": "experiments/process-018/comparative-research-baseline-015.json",
+  "sources": [
+    {
+      "id": "RI-S08",
+      "url": "https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf",
+      "local_temporary": "tmp/pdfs/campaign-015/sketchpad-2003.pdf",
+      "sha256": "e052281b553622badc8dd308003c127617aa5723e4ec3dbfa79b781d8e712742",
+      "pages": 149,
+      "visual_pages": [
+        94,
+        96,
+        97
+      ],
+      "inspected": "Selected constraint-satisfaction sections in2003 reproduction of1963 thesis. Later preface not attributed to1963 author."
+    },
+    {
+      "id": "RI-S09",
+      "url": "https://dougengelbart.org/pubs/augment-3906-Framework.html",
+      "visual_pages": [],
+      "inspected": "1962 report transcription, selected I.A-B,II.A,IV.A,C-D. Not the whole report or a controlled human study."
+    },
+    {
+      "id": "RI-S10",
+      "url": "https://worrydream.com/refs/Smith_DC_1975_-_Pygmalion.pdf",
+      "local_temporary": "tmp/pdfs/campaign-015/pygmalion-1975.pdf",
+      "sha256": "126c8d951a676205620d578f7a578f2b7f3eb2773426630f5a4b7e4303a4b707",
+      "pages": 198,
+      "visual_pages": [
+        3,
+        99,
+        116,
+        117,
+        165,
+        166
+      ],
+      "inspected": "Original AIM-260/STAN-CS-75-499, June1975; abstract,4.F-G,5.E defining functions/remember mode,7.A-B. Physical116-117 image-only."
+    },
+    {
+      "id": "RI-S11",
+      "url": "https://pages.cs.wisc.edu/~fischer/papers/synthesizer.pdf",
+      "local_temporary": "tmp/pdfs/campaign-015/cornell-synthesizer-1981.pdf",
+      "sha256": "e4a7816c4f64b849403e753ed580c9e2c94a401e82e9cfc11b1ec02604546b16",
+      "pages": 11,
+      "visual_pages": [
+        8,
+        10
+      ],
+      "inspected": "Selected sectionsII,V,VI,VII of original CACM1981 pp563-573; not all sections or a reproduced implementation."
+    },
+    {
+      "id": "RI-S42",
+      "url": "https://research.ibm.com/publications/query-by-example-the-invocation-and-definition-of-tables-and-forms",
+      "visual_pages": [],
+      "inspected": "IBM primary institutional abstract and SIGMOD bibliography; full24-page VLDB paper not obtained. Distinct AFIPS1975 paper not silently substituted."
+    },
+    {
+      "id": "RI-S50",
+      "url": "https://www.ijcai.org/Proceedings/77-1/Papers/048.pdf",
+      "local_temporary": "tmp/pdfs/campaign-015/version-spaces-1977.pdf",
+      "sha256": "726c620d1001371ea735a5a8d782af1673e5a9c917cbfa0552596ff513dbba39",
+      "pages": 6,
+      "visual_pages": [
+        5,
+        6
+      ],
+      "inspected": "Selected original hypothesis-space discussion and sections3-4. Support for PBD only; RI-VERSION-SPACES is not counted as reviewed."
+    }
+  ],
+  "source_routes": {
+    "reused_source_ids": 6,
+    "new_source_ids": 0,
+    "failed_or_limited": [
+      "MIT handle unavailable in web reader; Cambridge institutional reproduction supplied original text.",
+      "Engelbart legacy page timed out; bibliography/transcription alternative succeeded. Original-scan click failed; no repeated PDF search after sufficient original transcription.",
+      "Pygmalion web reader failed; public mirror download succeeded and cover identity visually verified.",
+      "Queens Cornell link proved to be a one-page secondary reading summary. Original11-page paper obtained from Wisconsin institutional mirror.",
+      "QBE SIGMOD offers bibliographic/abstract material, not a usable online full-paper route; IBM abstract confirms narrow distinction. Bounded primary searches did not obtain this full VLDB paper."
+    ],
+    "followup": "Full QBE semantic/usability claims require original full paper/current implementation at its existing later idea review. Current tool selection requires consumer-specific currency checks."
+  },
+  "concrete_lessons": [
+    "Proposal validity, permission and applied effect remain separate even for visual or demonstrated edits.",
+    "Distinguish operation recording, structured example-shaped query syntax and inductive candidate elimination.",
+    "Historical conceptual ambition and educational deployment are not measurements of contemporary human/agent productivity.",
+    "Editor interaction costs, invalidation and representation/runtime costs belong beside correctness in the same experiment."
+  ],
+  "consumer_inspection": [
+    {
+      "path": "tasks/M1E-003.json",
+      "scope": "Objective, non-goals and acceptance boundary: complete anchored validation, independent approval and no live incomplete-program execution."
+    },
+    {
+      "path": "tasks/M1E-004.json",
+      "scope": "Objective/non-goals: bounded causal agent benchmark, not human-population or general superiority evidence."
+    },
+    {
+      "path": "experiments/agent-usability-001/results.json",
+      "scope": "Primary scores, treatment adherence and known limits; C0 retained, no human review and transaction-value attribution unavailable. Dated result retained, not rerun."
+    },
+    {
+      "path": "crates/anvl-change/tests/verified_change.rs",
+      "scope": "stale_budget_authority_stage_and_output_failures_do_not_apply and adjoining rejection cases; read-only existing witnesses, not new passing tests."
+    }
+  ],
+  "handoff": "Reuse RX-HUMAN-AGENT-AUGMENT and M1E-003/M1E-004, ADOPT0/COMP0 and later M7. Four owner campaign_review fields bind alternatives, independent oracles, negative controls, measurements and falsifiers. Typed alternatives/disambiguation and complete validation precede any human study or application; no new harness or semantic approval.",
+  "preservation": {
+    "status": "pass",
+    "outside_ideas": 47,
+    "unchanged_sources": 47,
+    "source_order": 53,
+    "dispositions": 51,
+    "experiments": 13,
+    "disciplines": 10,
+    "checks": {
+      "outside_ideas": true,
+      "unchanged_sources": true,
+      "source_order": true,
+      "experiments": true,
+      "disciplines": true,
+      "disposition_summary": true,
+      "dispositions": true,
+      "original_scoped_fields": true
+    },
+    "hashes": {
+      "research/recovered-ideas-portfolio-2026.json": "80dc695e440da65114089554a058287919cd11817f81aca28634a51c69c7f29e",
+      "tasks/M1E-004.json": "12b45e6d95bf4781d3f3ae8ff821043ecc33c8faa526c399bbf9f6dbccb84376",
+      "tasks/M1E-003.json": "441cc6da5014e9f631326aa70db66b7fe42bcf644e083aa3f24303cb4e0d47de",
+      "experiments/agent-usability-001/results.json": "f9153b16111918ea1c17fd41a71655fc1edb6b363a5196e0b1b1d384d5314580",
+      "experiments/process-018/comparative-research-baseline-015.json": "b53befcf160a1a102cdf7dbb1babb60fe1ecca2d57d0f9ea8d030ca7b9f089ad",
+      "crates/anvl-change/tests/verified_change.rs": "8397182a9598247bcbc007a48bc4f2b9a4619babfbccc66a51fb9072b60b9dce"
+    }
+  },
+  "execution": {
+    "new_runtime_runs": 0,
+    "new_tool_tests": 0,
+    "benchmarks": 0,
+    "reason": "Documentary owner clarification only; proposed experiments are not execution evidence."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 21:44:12 UTC",
+    "author_finished_utc": "2026-10-03 21:55:52 UTC",
+    "author_elapsed_seconds": 700,
+    "limitation": "Includes scope/coordination, source latency, visual checks and preservation. Not CPU time or an ETA; token/dollar cost unavailable."
+  },
+  "workflow_repairs": [
+    "Whole-owner console read exceeded output budget; narrowed extraction to scoped objects and discarded truncated payload.",
+    "pdftotext and pymupdf were unavailable; installed pypdf plus bundled Poppler sufficed, with no installation. Missing text on two Pygmalion pages read visually.",
+    "One guessed previous-receipt filename and README path were absent; discovered existing paths and reused them. Subsequent source reads bounded to selected sections.",
+    "Source corrections remove unsupported causal/productivity generalizations while retaining historical source URLs/access dates and original idea dispositions."
+  ],
+  "scratch_policy": "After independent review remove exactly four downloaded public PDFs and13rendered PNGs from tmp/pdfs/campaign-015; retain URLs/hashes and no copies of full copyrighted papers in deliverables.",
+  "claim_boundary": "Four scoped documentary idea reviews and six source clarifications; not full paper-proof audits, campaign completion or newly implemented ANVL features."
+}

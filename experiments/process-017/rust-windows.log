@@ -1,0 +1,86 @@
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.66s
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.38s
+
+     Running tests\limits_and_metamorphics.rs (target\debug\deps\limits_and_metamorphics-46874dca792c326f.exe)
+
+running 9 tests
+test executable_graph_rejects_historical_definition_owners ... ok
+test host_trace_and_request_limits_are_distinct ... ok
+test typed_source_facts_are_retained_but_do_not_change_execution ... ok
+test each_relevant_limit_has_a_distinct_incomplete_result ... ok
+test resource_abort_makes_no_cleanup_promise ... ok
+test entry_inout_is_returned_as_an_explicit_observation ... ok
+test repeated_execution_and_larger_limits_preserve_the_result ... ok
+test call_modes_are_checked_before_execution ... ok
+test compound_float_equality_obeys_nan_and_signed_zero_rules ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 38 tests
+test measure_representative_transaction ... ignored, explicit release-profile measurement
+test measure_representative_transcript ... ignored, explicit release-profile measurement
+test hostile_json_is_bounded_without_panicking ... ok
+test lifecycle_and_authority_negotiation_fail_closed ... ok
+test framing_is_strict_and_bounded ... ok
+test invalid_jsonrpc_batches_duplicates_and_cancelled_requests_do_not_dispatch ... ok
+test delivery_grouping_failure_is_tree_budget_not_invalid_source ... ok
+test recovery_active_cancellation_overflow_rejects_late_work ... ok
+test recovery_host_ceilings_intersect_and_reject_zero ... ok
+test canonical_transcripts_and_context_are_deterministic ... ok
+test recovery_unmatched_cancellation_retention_probe ... ignored, historical pre-0045 retention characterization; within-cap behavior only, not an overflow safety proof
+test recovery_retained_limits_negotiate_without_forgetting_cancellations ... ok
+test recovery_missing_zero_and_stale_limits_fail_closed ... ok
+test transaction_and_capability_types_reject_unknown_fields ... ok
+test transcript_initializes_syncs_quarantines_and_recovers_exact_snapshots ... ok
+test recovery_malformed_document_notifications_quarantine_only_identified_documents ... ok
+test analysis_exposes_holes_without_accepting_a_build_and_cost_is_attributed ... ok
+test delivery_type_invalid_base_cannot_be_rebranded_as_a_sealed_hole ... ok
+test typed_hole_candidates_are_individually_checked_and_remain_ambiguous ... ok
+test utf16_incremental_changes_use_scalar_boundaries ... ok
+test delivery_malformed_and_header_repairs_require_the_ordinary_source_route ... ok
+test semantic_queries_reject_unknown_or_ambiguous_subjects_without_guessing ... ok
+test m1e_003_queries_are_bounded_deterministic_and_read_only ... ok
+test proposal_and_validation_bind_an_exact_semantic_anchor_without_mutation ... ok
+test recovery_retained_limits_are_bound_into_proposal_identity ... ok
+test missing_authenticated_host_and_tampered_proposals_fail_closed ... ok
+test exact_sealed_hole_may_transition_only_to_a_complete_candidate ... ok
+test capability_delta_is_derived_from_checked_effects_not_annotations ... ok
+test recovery_restart_with_new_host_epoch_rejects_old_approvals ... ok
+test authorized_apply_is_atomic_single_use_and_replay_is_read_only ... ok
+test malformed_claimed_or_incomplete_changes_never_mutate_the_base ... ok
+test recovery_cancellation_overflow_latches_before_initialization ... ok
+test recovery_disconnect_and_truncated_transport_never_continue_the_stream ... ok
+test recovery_applied_limit_preserves_used_ids_and_read_only_access ... ok
+test approval_scope_lineage_time_and_revocation_mutations_fail_closed ... ok
+test delivery_telemetry_change_has_checked_stages_and_no_implicit_approval ... ok
+test recovery_used_grants_survive_document_close_and_reopen ... ok
+test recovery_fault_sequences_preserve_other_documents_and_require_full_resync ... ok
+
+test result: ok. 35 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+     Running tests\operator_typing.rs (target\debug\deps\operator_typing-827281931c9b1483.exe)
+
+running 9 tests
+test direct_operator_metadata_matches_each_semantic_class ... ok
+test structural_equality_is_recursive_and_nominally_governed ... ok
+test every_generated_primitive_row_has_exact_result_and_metadata ... ok
+test deep_equality_and_long_chains_fail_closed_under_type_limits ... ok
+test operator_results_are_permutation_and_parentheses_stable ... ok
+test source_operator_failures_are_primary_and_cascade_suppressed ... ok
+test source_nominal_equality_uses_all_stored_fields ... ok
+test source_operators_fold_with_context_suffixes_and_precedence ... ok
+test generated_primitive_rejections_have_stable_diagnostic_precedence ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

@@ -1,0 +1,12 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.80s
+     Running tests\layout.rs (target\debug\deps\layout-4124f29ac76f3bb5.exe)
+
+running 4 tests
+test scalar_zero_size_nested_padding_and_closed_subset_are_explicit ... ok
+test layout_preserves_caller_fuel_and_rejects_unknown_or_oversized_types ... ok
+test full_capacity_arrays_keep_one_element_shape_not_expanded_leaves ... ok
+test actual_kernel_record_shapes_have_independent_literal_offsets ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+

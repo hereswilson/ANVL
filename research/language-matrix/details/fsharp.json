@@ -1,0 +1,366 @@
+{
+  "id": "fsharp",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling F#/.NET language guides; F# list representation and .NET API specifics are documentary, not executed.",
+  "coverage_note": "Pure/value-oriented and mutable/CLR features are itemized separately. Advanced unselected libraries remain unknown.",
+  "sources": [
+    {
+      "id": "D3",
+      "title": "F# let bindings",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/functions/let-bindings",
+      "inspected": "Scope after definition, module/class/local distinctions and nested function examples.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D4",
+      "title": ".NET List constructors with F# signatures",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1.-ctor?view=net-10.0",
+      "inspected": "F# callable constructors and resizable backing-array/capacity rules.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D5",
+      "title": ".NET List enumeration",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1.getenumerator?view=net-10.0",
+      "inspected": "Enumerator invalidation after collection mutation.",
+      "limits": "Selected primary documentary sections; no compiler/runtime execution."
+    },
+    {
+      "id": "D1",
+      "title": "F# lists",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/lists",
+      "inspected": "Immutable singly linked lists, cons, head/tail and indexing traversal.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": ".NET LinkedList<T>",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.linkedlist-1?view=net-10.0",
+      "inspected": "Doubly linked CLR collection; separate from F# list.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.lexical_scope"
+      ],
+      "support": "language",
+      "note": "let names are usable after their declaration in the containing lexical scope; class let bindings are private, while module bindings have separate accessibility.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "System.Collections.Generic.List<'T> is a resizable backing-array collection available to F#; growth may reallocate, and mutation invalidates enumerators.",
+      "sources": [
+        "D4",
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "let is immutable unless mutable is explicit; functions/conditionals and rec declarations form the expression core.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "language",
+      "note": "while and numeric/collection for coexist with functional recursion.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.tuples",
+        "F03.variants",
+        "F03.pattern_matching",
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Records, tuples and discriminated unions combine typed data with patterns.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "tooling",
+      "note": "Compiler checks pattern coverage; warning policy and partial-function behavior are not equated to proof.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "language",
+      "note": "Arrays are mutable fixed-length values, unlike immutable lists.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "F# list is immutable singly linked storage; cons shares the tail, indexed access traverses.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "standard_library",
+      "note": "CLR LinkedList<T> supplies a separate doubly linked representation; it is not F# list.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F05.formatting"
+      ],
+      "support": "standard_library",
+      "note": "Typed printf-style formats check argument relationships; Unicode segmentation remains separate.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Curried functions/lambdas and partial application support higher-order composition.",
+      "sources": [
+        "S13",
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F08.lazy_sequence",
+        "F08.comprehension"
+      ],
+      "support": "language",
+      "note": "Sequence expressions defer element production; computation builders determine other sequencing behavior.",
+      "sources": [
+        "S13",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "partial",
+      "note": "Named/optional/ParamArray facilities apply to methods; ordinary curried module functions differ.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F10.field_visibility",
+        "F11.methods",
+        "F11.properties"
+      ],
+      "support": "language",
+      "note": "Classes combine private let/do initialization with exposed members/properties and constructor chaining.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "support": "language",
+      "note": "CLR interfaces, abstract members and inherit compose checked nominal object APIs.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "Generic inference includes measure variables; not every annotation can be omitted.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F17.refinement_types"
+      ],
+      "support": "partial",
+      "note": "Units of measure check selected dimensional relations and erase; they are not arbitrary predicate refinement types.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Modules/namespaces and access modifiers organize declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes",
+        "F19.shared_borrow",
+        "F19.inout"
+      ],
+      "support": "partial",
+      "note": "byref/inref have escape/noncapture restrictions; a read-only alias does not prevent another writer.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "use scopes IDisposable cleanup, independent of eventual garbage collection.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F20.async_cleanup"
+      ],
+      "support": "unknown",
+      "note": "The reviewed async guide uses synchronous finally handlers; builder-specific suspending disposal needs separate qualification.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "language",
+      "note": "extern/DllImport specifies native calling conventions and marshalling; native lifetime hazards remain.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result",
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Option/Result variants coexist with exception handling and async failure.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await",
+        "F25.futures"
+      ],
+      "support": "standard_library",
+      "note": "Async values are cold computations; explicit start and let! combine them.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F26.channels"
+      ],
+      "support": "standard_library",
+      "note": "MailboxProcessor posts typed messages and supports async replies/timeouts; Error is not a supervisor.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "unknown",
+      "note": "Type providers generate types from external data; deriving implementations from a type declaration was not established by those sources.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F32.formatter",
+        "F32.test_runner"
+      ],
+      "support": "tooling",
+      "note": "Fantomas and dotnet test/xUnit provide selected formatting and test workflows.",
+      "sources": [
+        "S14",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native",
+        "F33.static_binary"
+      ],
+      "support": "partial",
+      "note": "Native AOT includes a CLR runtime closure with trimming/dynamic-code restrictions; F# library compatibility must be qualified.",
+      "sources": [
+        "S16"
+      ]
+    }
+  ]
+}

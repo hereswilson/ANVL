@@ -1,0 +1,12 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
+     Running unittests src\lib.rs (target\debug\deps\anvl_runtime-657303e2bc9e06c1.exe)
+
+running 4 tests
+test metadata_probe::metadata_traversal_probe ... ignored, explicit release microexperiment; not an optimized interpreter
+test tests::logical_text_extent_respects_the_explicit_target_width ... ok
+test tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence ... ok
+test metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

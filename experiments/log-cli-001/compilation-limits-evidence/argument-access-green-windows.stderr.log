@@ -1,0 +1,5 @@
+
+thread 'later_branch_and_loop_arguments_preserve_pending_access' (95624) panicked at crates\anvl-elaborate\tests\inout.rs:333:37:
+module main; fn put(inout slot:u8,value:u8)->u8 !{} {slot=value;value} fn main(inout slot:u8,input:u8)->u8 !{panic} {put(inout slot,{var n=0_u8;while n<input {n=n+1_u8;};n})}: Unsupported("block")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

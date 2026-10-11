@@ -1,0 +1,574 @@
+{
+  "scope": "Source/binary-bound diagnostic and scoped worker evidence; hashes are not execution proof or full LOG005 qualification",
+  "records": [
+    {
+      "path": "target/log-inout-stage/paired/results.json",
+      "sha256": "453778827fb7af3c404d31c9f61187a19d2558c952e8826bcdbd0771139563cc",
+      "archived_bindings_verified": 379,
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "diagnostic-stage-profile-2",
+          "passed": true
+        },
+        {
+          "name": "diagnostic-stage-profile-16",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "stages-16.input": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+        "stages-16.stderr": "58619095ca92344fb7fc07815719e947572e59ab93d0f95e0d63060fc1c359d2",
+        "stages-16.stdout": "b93332f67c8977bab437f8b519acd129f1aca24585ddb8efcbeffa05eabe2039",
+        "stages-16.supervisor.json": "2b859cd87abb49e09fb1646b31b515feb44939abfec88adb4eafc72c33edf39d",
+        "stages-16.worker.json": "c709d350c99307930d74932044221b85811ffc54131999e1da47ce01595607e2",
+        "stages-2.input": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+        "stages-2.stderr": "5db7a9f52ccb740f10a0cea88226e99ac4d8a640c7c727af03d1e6c6ae32aae1",
+        "stages-2.stdout": "71c688c3639e94a01f62b7922c7a5155c8b8d9b94827c8a0707c5cc80997afce",
+        "stages-2.supervisor.json": "d2de76a8aec52cefad4fb200b35c4d522386de6148bdc416a2e4a1884374f77b",
+        "stages-2.worker.json": "c210e3cee304d5b2c303b8263187f2448e7fabc5817250a136582e2d1a6529e3"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/red/results.json",
+      "sha256": "a91d9dfdaf90272779796e901b73879ba02438fb4b6445ad7bc0058341af68fb",
+      "archived_bindings_verified": 314,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "empty",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "empty.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.supervisor.json": "f33ead8dbb580545a6e7c8f44e316ba1f1ce64529b7e8a7fd9b6a5c1c6817e79"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/green/results.json",
+      "sha256": "def2510eebb3c4462bae9c13383554f5926c57f2265b0347b0cffa4b0323acac",
+      "archived_bindings_verified": 315,
+      "passed": 10,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "empty",
+          "passed": true
+        },
+        {
+          "name": "selected-file",
+          "passed": true
+        },
+        {
+          "name": "encoding-error",
+          "passed": true
+        },
+        {
+          "name": "invocation-open",
+          "passed": true
+        },
+        {
+          "name": "wrong-cap",
+          "passed": true
+        },
+        {
+          "name": "bare-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "wrong-stdout-access",
+          "passed": true
+        },
+        {
+          "name": "wrong-stdin-access",
+          "passed": true
+        },
+        {
+          "name": "blocked-read",
+          "passed": true
+        },
+        {
+          "name": "original-budget",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "blocked-read.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blocked-read.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blocked-read.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blocked-read.supervisor.json": "95a66b8f6fcd48286ad34a757392e1f1108cd673147579e9a6b1f6b0d746d01c",
+        "blocked-read.worker.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "budget.input": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+        "budget.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "budget.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "budget.supervisor.json": "752a8390bc8cf2a7530657a3294a3eff005afe0e2f54e08106b0c6cfdc5c37a0",
+        "budget.worker.json": "8d43911516f80de3379c2bb7d1f052516692ed5abf78d0b8aaa1badd57091b21",
+        "empty.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stdout": "9f7ee9af3b6ad9e558e0a4ea51eba331d78e719b0246550529e656be79976fde",
+        "empty.supervisor.json": "797f34d02cf5c1ca61daf3e2a95e837e2e3f59664ced2e65b4499962aeb351e9",
+        "empty.worker.json": "3916a0817a2419884fe8a6a3e907344361d8d20816152736e3d649ac7bd4ec72",
+        "encoding.input": "e4688624e5f1ad0629505e6768e3bb36244f2f3e33e751215afa820334a76ed3",
+        "encoding.stderr": "ec1790b8553ee013a7d9075abddc18ba267de2a8f6349e9399deea705ee70b22",
+        "encoding.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "encoding.supervisor.json": "832b20bce2392b20eac442102375a60437b5f6e3ed82cb1333c3ab9b397feab4",
+        "encoding.worker.json": "c1c3e6e0c5c446fa60a75eb48cdb35b1910b1bcdbae85fc54f637efcc4ddacc7",
+        "file.input": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+        "file.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "file.stdout": "71c688c3639e94a01f62b7922c7a5155c8b8d9b94827c8a0707c5cc80997afce",
+        "file.supervisor.json": "2618f35e185bd098d60d720d721ab03c531db4f6e51cae42ed49745b376d21af",
+        "file.worker.json": "3307ac744004bdf3ba9a9b0e50417d197712f6bbf22120ac27c191758899c9ee",
+        "invocation.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invocation.stderr": "4bbc6f8f14e2879010b607b9fed54dadff4000fb0508c3f63c29dc3a8dd994b4",
+        "invocation.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invocation.supervisor.json": "7a099de73c626494b388c3eb2c8132963d5c45b70b14ba724e9386b658660de7",
+        "invocation.worker.json": "18dbbdd27990a4bd55e498d4c172a604d240c22198cc3233a16c0f30b57e8528",
+        "open.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "open.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "open.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "open.supervisor.json": "64ebac1e7b305980038a244a14cd8c51d1cedc786658e090cbd44a2e18dc1556",
+        "open.worker.json": "03aa572c02d364167f93c3667a3a3a90116ff0f30c35d336efeed972f9386953",
+        "wrong-cap.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.supervisor.json": "1385e850b209450c118f40529036696d2c00b764233e822e7d013f8874733a09",
+        "wrong-stdin-access.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdin-access.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "wrong-stdin-access.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdin-access.supervisor.json": "6f4b8934ff01853499214eb1b9ce537ad40cfc6b84472449ab2877f0b26b1392",
+        "wrong-stdin-access.worker.json": "7a40f9b6161f6ea91d9970a8b2cfabf827d242d99776e8f324a2b23a36a7af79",
+        "wrong-stdout-access.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdout-access.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "wrong-stdout-access.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdout-access.supervisor.json": "ba2d58a67f27905893012a7e35a023028a6dbea39a2f01bd2a6b3741f4c6d153",
+        "wrong-stdout-access.worker.json": "d52e5bb61e359c4bdd661f44f02631912a338170c19c779c33d7f017c1636825"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/null-stdout/results.json",
+      "sha256": "01480ebb490a5854e38ef3997e351bce43c607e90117a03103728f9c033f6440",
+      "archived_bindings_verified": 315,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "missing-stdio",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "missing-stdio.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.supervisor.json": "ff2776a1567017f63151bdd65570c970befd0043a64823eb17737eb07eb91a89",
+        "missing-stdio.worker.json": "3068851ef0c6521096d0c89d4fa16f5fe08de7fb311377c566015e7cd98197af"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/handle-observation/results.json",
+      "sha256": "485020a30af3f10be706de242a97315e763689abfa59b573312b903f99019c4e",
+      "archived_bindings_verified": 315,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "missing-stdio",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "missing-stdio.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stderr": "d9719bfc536ed048aec13fba096779930faa22eea78931d6fbbefb708d41ee02",
+        "missing-stdio.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.supervisor.json": "c6588e68d2c57a5915d43d8fd8d62e1e69da5e9ab1c15ca64b15b60a9aed11a0"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/event-red/results.json",
+      "sha256": "e2805c294f77abb38fc2ffbd66e9a9d91005a0f19308f319bcb18789ea8359d4",
+      "archived_bindings_verified": 315,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "event-stdout",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "event-stdout.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.supervisor.json": "4844ed8a3ef4465f2d86f32c2b6e227b78e67c843aced68f160abd8121dde70f",
+        "event-stdout.worker.json": "d51fc481133517faf4a1a9a38e7ba87d66b4005a4939219d93b26e44d63f6580"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/stream-green/results.json",
+      "sha256": "aa61fdb4d7751f83f277019069ca543e2e943e4f080506b8abd8c2231a65bad9",
+      "archived_bindings_verified": 315,
+      "passed": 11,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "empty",
+          "passed": true
+        },
+        {
+          "name": "selected-file",
+          "passed": true
+        },
+        {
+          "name": "encoding-error",
+          "passed": true
+        },
+        {
+          "name": "invocation-open",
+          "passed": true
+        },
+        {
+          "name": "wrong-cap",
+          "passed": true
+        },
+        {
+          "name": "bare-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "wrong-stdout-access",
+          "passed": true
+        },
+        {
+          "name": "wrong-stdin-access",
+          "passed": true
+        },
+        {
+          "name": "event-stdout",
+          "passed": true
+        },
+        {
+          "name": "blocked-read",
+          "passed": true
+        },
+        {
+          "name": "original-budget",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "blocked-read.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blocked-read.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blocked-read.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "blocked-read.supervisor.json": "92674cfe2a44e45fbc5943e66297c42e3ac285b79b6dda7fb5605fbe8172edd4",
+        "blocked-read.worker.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "budget.input": "16add1b269316ac0888d47499f460c1b4b00b68cc4d480540acdc1abaf45d2ae",
+        "budget.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "budget.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "budget.supervisor.json": "dd5bab37077d64174dfd4d391d9cc8bca43f358c94ec5b5b0108e1501454cb87",
+        "budget.worker.json": "b7a5855303470beeba988e81012ab17bd8d5683c4e03eb892a889b6ad307c3a2",
+        "empty.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stdout": "9f7ee9af3b6ad9e558e0a4ea51eba331d78e719b0246550529e656be79976fde",
+        "empty.supervisor.json": "9327afb2e08a495c19522cda0c4790b0587589ff352fd5014f015b4aa5110351",
+        "empty.worker.json": "78cb61333452dda530e98d90cae73a1d54775585140645a7e48ec395a6432eb7",
+        "encoding.input": "e4688624e5f1ad0629505e6768e3bb36244f2f3e33e751215afa820334a76ed3",
+        "encoding.stderr": "ec1790b8553ee013a7d9075abddc18ba267de2a8f6349e9399deea705ee70b22",
+        "encoding.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "encoding.supervisor.json": "57ea2b3f996ea2b7c87482e178353cc8e66557365edad9a4b29ec08f7823ecfb",
+        "encoding.worker.json": "3e49c2bb7f8495650bed2bf6d360240c4b2dab58a39b7bcd473d975761be22ab",
+        "event-stdout.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "event-stdout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.supervisor.json": "c4e32e00a90cff021b9d2cb931fce5d671072504725b1590be47cf653da32cb1",
+        "event-stdout.worker.json": "c8a1ec249ba252a44166969d07b9d2eec373e0d0b77c5d59e0d97bfc7a4bd922",
+        "file.input": "ca7ee2a639eabdf7542075ce108c459fcbdfb611351af8e3258a20ccc1238696",
+        "file.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "file.stdout": "71c688c3639e94a01f62b7922c7a5155c8b8d9b94827c8a0707c5cc80997afce",
+        "file.supervisor.json": "62ee4ee1a43e611be72065f03c1a2fc23392dea0125f613d1b71d8d92c8cdd3e",
+        "file.worker.json": "67ec757f0c1d3eadb62839d4e1e7ee42830cecbdd67dedc16d16907d29a4c003",
+        "invocation.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invocation.stderr": "4bbc6f8f14e2879010b607b9fed54dadff4000fb0508c3f63c29dc3a8dd994b4",
+        "invocation.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invocation.supervisor.json": "3eb8143a51609ee449ed10bb977f09b978f2461f445730851631475515bad7a6",
+        "invocation.worker.json": "18dbbdd27990a4bd55e498d4c172a604d240c22198cc3233a16c0f30b57e8528",
+        "open.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "open.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "open.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "open.supervisor.json": "31844952df17a47477292a07bff8dd437231d9d559e602a46ed5a8d15183a02b",
+        "open.worker.json": "03aa572c02d364167f93c3667a3a3a90116ff0f30c35d336efeed972f9386953",
+        "wrong-cap.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.supervisor.json": "f95bd60f8681d3b9d7c33e08c0977d938aed202d5cbc024156355489876e098a",
+        "wrong-stdin-access.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdin-access.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "wrong-stdin-access.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdin-access.supervisor.json": "851083cb814740517e73f31d86679db0aacc8bc7b19829733c68efb47bffd848",
+        "wrong-stdin-access.worker.json": "f0a7e97d57a62dee6f21c051689c63607bc5230b18fa0b7ce940bbb037801f93",
+        "wrong-stdout-access.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdout-access.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "wrong-stdout-access.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-stdout-access.supervisor.json": "e2118ee2ba6f192edeccea9336d02ecbd9e734d8d2778ff46cc7a305c5cd5481",
+        "wrong-stdout-access.worker.json": "43d6893b3e48a60cb234f6bdbe4160233bc73225036534943c4f65f7f88687d7"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/null-stdout-final/results.json",
+      "sha256": "c7270d852f27768bbe387d0ee6b6c0a6e076a9f5348d7c4a28cf6615351cd1b2",
+      "archived_bindings_verified": 315,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "missing-stdio",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "missing-stdio.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.supervisor.json": "b723f7874670c3531ae1f5a9223629ad82d0b123d03aa18113badd77f0f9ac8d"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/null-stdin-final/results.json",
+      "sha256": "a4434d4140a29a6bbda346bcdcea1b89944587ea175f60a9237d486686677168",
+      "archived_bindings_verified": 315,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "missing-stdio",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "missing-stdio.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.supervisor.json": "f3467a255f74ab10ca60935014ba7c938dcb7dc5f64945cf890068c08439c5ab"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/invalid-stderr-final/results.json",
+      "sha256": "a323c66a07c46a34aafde80f133019263267bfe542ed986d4e19e8b5e550adf8",
+      "archived_bindings_verified": 315,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "missing-stdio",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "missing-stdio.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-stdio.supervisor.json": "68e830576e740b01030fbeb3db0c9fb783fe47a77c3ad1ac734d605c6234d936"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/fault/results.json",
+      "sha256": "167a498ee9bbf3f7a49304dde5e43dcf144f92e2a40e772f48d9eaf9ab2941bb",
+      "archived_bindings_verified": 315,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "wrong-cap",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "wrong-cap.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "wrong-cap.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.supervisor.json": "fa212445c4ef54eda322ce175d7032075fcf9cc5e48316ebc1964f61cd61567c",
+        "wrong-cap.worker.json": "03aa572c02d364167f93c3667a3a3a90116ff0f30c35d336efeed972f9386953"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/restored/results.json",
+      "sha256": "a307857777f6b6e9f24aa78b331c9ddf3cc90742b1ba2a2cac4718da56b8f0e0",
+      "archived_bindings_verified": 315,
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "empty",
+          "passed": true
+        },
+        {
+          "name": "wrong-cap",
+          "passed": true
+        },
+        {
+          "name": "event-stdout",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "empty.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stdout": "9f7ee9af3b6ad9e558e0a4ea51eba331d78e719b0246550529e656be79976fde",
+        "empty.supervisor.json": "76d24846b235f5ad3068e87665cb108c19a569a206ea4dd981d631db21d7ed06",
+        "empty.worker.json": "c54c1ad1694387c3291b4df114b7b50c65e1f8970665cbfd5a393f216bb80b23",
+        "event-stdout.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "event-stdout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "event-stdout.supervisor.json": "54399a3e2cd2fba99be45806b825d5afdf1430ac4bf208f91c490fd166f96f9e",
+        "event-stdout.worker.json": "effe7157c2599ba99a7ab24ed0d576ea4f060f1f96376bc3e94b0610b4269f22",
+        "wrong-cap.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.supervisor.json": "e8767306acd39502c941339509a6de04a71562305a28869dd3eec7223605744a"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/broken-stdout/results.json",
+      "sha256": "ec264a713d927f33ff83c663642641c7904bdd27be57d56bfc7b8c801118e3e4",
+      "archived_bindings_verified": 315,
+      "passed": 0,
+      "failed": 1,
+      "cases": [
+        {
+          "name": "broken-stdout",
+          "passed": false
+        }
+      ],
+      "sidecars": {
+        "broken-stdout.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stdout.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stdout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/broken-stdout-final/results.json",
+      "sha256": "2946e77df2ebbe1299097d531f0b744c6847d0d025805ff30ed68e783d17ff75",
+      "archived_bindings_verified": 315,
+      "passed": 1,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "broken-stdout",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "broken-stdout.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stdout.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "broken-stdout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stdout.supervisor.json": "b88723af21dd7a4f4ee7499b3939554efe6ef7a091a647d36ff54c18408f1249",
+        "broken-stdout.worker.json": "7fbcd469aa9df00ea508e8f9f25b09702c2d4413c71456ffe6e33966fa2c2898"
+      }
+    },
+    {
+      "path": "target/log-windows-worker/linux-affected/results.json",
+      "sha256": "b641e94b10e092cd1433a552bc96584ccd5383480c66734b2d4a2355298e8b5b",
+      "archived_bindings_verified": 379,
+      "passed": 9,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "direct-and-forged-bypass",
+          "passed": true
+        },
+        {
+          "name": "wrong-memory-cap",
+          "passed": true
+        },
+        {
+          "name": "empty-stdin",
+          "passed": true
+        },
+        {
+          "name": "file-two-records",
+          "passed": true
+        },
+        {
+          "name": "stdin-table-filter",
+          "passed": true
+        },
+        {
+          "name": "invocation-and-open-errors",
+          "passed": true
+        },
+        {
+          "name": "read-directory-error",
+          "passed": true
+        },
+        {
+          "name": "broken-stdout-error",
+          "passed": true
+        },
+        {
+          "name": "broken-stderr-preserves-error",
+          "passed": true
+        }
+      ],
+      "sidecars": {
+        "broken-stderr.input": "e4688624e5f1ad0629505e6768e3bb36244f2f3e33e751215afa820334a76ed3",
+        "broken-stderr.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stderr.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stderr.supervisor.json": "c92d6ccf84ea876939bf572e03978c339327c0d8ede9c0f8e43fd85b12082198",
+        "broken-stderr.worker.json": "ce17c5f49a4b7ccb317ebbc9ed22304b562f56d74e93c9546aca84d236369f25",
+        "broken-stdout.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stdout.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "broken-stdout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "broken-stdout.supervisor.json": "9354e777598194d224b855e418ed0c3a2b0ccadd8d646234cf02bb48f2882af1",
+        "broken-stdout.worker.json": "603da80489bd0697d4e875f315d17fa00e8768a21493422af1c718d3f33c528c",
+        "empty.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty.stdout": "9f7ee9af3b6ad9e558e0a4ea51eba331d78e719b0246550529e656be79976fde",
+        "empty.supervisor.json": "41897d4ffc9eab10b9ecc3d791cdda932701b98fda0211c8c2c33358269d2534",
+        "empty.worker.json": "c0c16e5ac0c907302e8074181a7f1295522afae76b02ca1e6fc45b1804c019f8",
+        "file-report.input": "80f6783ab2c571242d2898ee9a693f7819f4ba424be110decb48c874e2c7d672",
+        "file-report.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "file-report.stdout": "43c49d9d771fc379e999d24be14d738d7fd3e1af7b5b13498e8fdfc70db73ae3",
+        "file-report.supervisor.json": "d352e8dc82fd13aa85e06bdad0a3bd47306e9402fb4ca5268a948aace679e4d3",
+        "file-report.worker.json": "258af6e200ef8328750c3ce273d6b7f738c6f49b0853bbb7194791552ae3371a",
+        "invalid-invocation.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invalid-invocation.stderr": "4bbc6f8f14e2879010b607b9fed54dadff4000fb0508c3f63c29dc3a8dd994b4",
+        "invalid-invocation.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invalid-invocation.supervisor.json": "d18d0f9d5b82ecdf6905041dd294c489ce186a38762e55c93807a988ddff7353",
+        "invalid-invocation.worker.json": "18dbbdd27990a4bd55e498d4c172a604d240c22198cc3233a16c0f30b57e8528",
+        "missing-input.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-input.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "missing-input.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "missing-input.supervisor.json": "ed73666d407a0fe8c095216e2fbb07155a3f9271a1b75e9dfadf1701a2dbf0ce",
+        "missing-input.worker.json": "03aa572c02d364167f93c3667a3a3a90116ff0f30c35d336efeed972f9386953",
+        "read-directory.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "read-directory.stderr": "7723afb58420cd4a7f1e4b12aaee1c979f3dc2c11f13ae5c08c01b34aa9bf3a1",
+        "read-directory.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "read-directory.supervisor.json": "55d1453771e284d9f1b2b2894640cc945ab2b3b0c22bb7ad3ed267c48443e8b5",
+        "read-directory.worker.json": "99f7fdcf0e0e311f3a0455efe4b0d9ffcb28b8decc89e1fea554f5c6e4e007ac",
+        "table-filter.input": "ce93a894e57178a55cfbe4c86c14f39421a4f5c2b6dc89bf6645adec1adfab6f",
+        "table-filter.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "table-filter.stdout": "efade1b2d1bdc8db4f2cbd1efbeb59ad8c2e8c668c467500b21939aa755aa82e",
+        "table-filter.supervisor.json": "bc09ff2edbbf19228db6a319bba62477ec3eb18d439c0d010ffd02c73a7d0c91",
+        "table-filter.worker.json": "3d250be5e9bc48232716349b5044adb8a9e47151402c8614b55858ad641d50a5",
+        "wrong-cap.input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wrong-cap.supervisor.json": "e2828efa0521feaeaf11b892548abc7f555d4593ccc2cdbf87d384242c962fd6"
+      }
+    }
+  ],
+  "policy_tests": {
+    "initial_binary_sha256": "b70cdf993416df93ee48c0d76ce578336e0e1b8376eda95f7e73578e9c73402e",
+    "final_binary_sha256": "db5ff18ff96c01361dab62737d69db108a3764a2b07e8d4bf25bde8d77568c99",
+    "execution": "One policy test passes in each cargo tool output; initial and final binaries preserved. Not included in native case counts.",
+    "final_module_sha256": "50f80cded630517e6bac8de2db0cbd539551dde0f6e219878db602140b92cf60"
+  }
+}

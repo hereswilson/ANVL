@@ -1,0 +1,87 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.55s
+     Running tests/authority_clarifications.rs (target/debug/deps/authority_clarifications-3457462b592457d0)
+
+running 11 tests
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+test invalid_shift_count_keeps_left_to_right_side_effects ... ok
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ok
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce
+test shifts_execute_fixed_width_bits_with_mixed_count_types ... ok
+test successful_preparation_enters_callee ... ok
+test unit_calls_keep_ordered_updates_and_stop_after_panic ... ok
+test unit_results_preserve_empty_statement_and_branch_bodies ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/inout.rs (target/debug/deps/inout-9b6ff21e93dfa53c)
+
+running 12 tests
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/log002_batch.rs (target/debug/deps/log002_batch-1fabbc6cdd76b1ba)
+
+running 4 tests
+test combined_byte_scan_record_calls_and_failure_controls ... ok
+test combined_scan_rejects_malformed_and_read_only_mutations ... ok
+test copy_record_signature_support_does_not_admit_affine_generic_or_public_records ... ok
+test short_circuit_preserves_affine_environment_on_both_edges_and_rhs_panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/log002_remaining.rs (target/debug/deps/log002_remaining-2c66fff09f0c41cb)
+
+running 3 tests
+test bounded_byte_keys_and_whole_record_replacement_support_group_storage ... ok
+test bounded_byte_numeric_conversion_and_decimal_digit_storage_need_no_cast ... ok
+test direct_record_field_mutation_remains_explicitly_unsupported ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/log003_kernel.rs (target/debug/deps/log003_kernel-46b9238eb27ebd98)
+
+running 2 tests
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+test utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.47s
+
+     Running tests/source_elaboration.rs (target/debug/deps/source_elaboration-9de6331b3ed1544d)
+
+running 7 tests
+test source_elaboration_assurance_alpha_and_trivia_are_structural ... ok
+test source_elaboration_assurance_distinct_scopes_branches_and_forward_calls ... ok
+test source_elaboration_assurance_exact_graph_and_result ... ok
+test source_elaboration_assurance_excluded_forms_and_limits_fail_closed ... ok
+test source_elaboration_assurance_runtime_and_checked_ssa_agree ... ok
+test source_elaboration_rejects_a_semantic_graph_from_another_snapshot ... ok
+test source_elaboration_rejects_a_target_different_from_checked_facts ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/source_while.rs (target/debug/deps/source_while-a99534bfed27e68e)
+
+running 6 tests
+test invalid_while_is_rejected_by_existing_frontend ... ok
+test loop_local_cannot_escape_checked_pipeline ... ok
+test nested_while_preserves_outer_state_and_reinitializes_locals ... ok
+test while_preserves_checked_arithmetic_failure ... ok
+test while_rechecks_condition_and_carries_mutation ... ok
+test while_zero_iterations_skips_body_and_accepts_empty_body ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s

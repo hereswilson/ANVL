@@ -1,0 +1,19 @@
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.73s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 1 test
+
+thread 'source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection' (15604) panicked at crates\anvl-change\src\lib.rs:2337:81:
+expected post-execution failure: Admission(Limit(Nodes))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection ... FAILED
+
+failures:
+
+failures:
+    source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `-p anvl-change --lib`

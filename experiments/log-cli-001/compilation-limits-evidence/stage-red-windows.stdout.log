@@ -1,0 +1,20 @@
+
+running 5 tests
+test default_wrappers_still_reject_whole_kernel_and_explicit_profile_compiles_it ... FAILED
+test exact_semantic_boundaries_and_one_below_are_distinct ... small W32: nodes=2, provenance=2
+small W64: nodes=2, provenance=2
+ok
+test explicit_defaults_preserve_identity_output_and_failure_phases ... ok
+test explicit_semantic_limits_are_enforced_before_admission_or_execution ... ok
+test explicit_stage_boundaries_reject_before_admission_and_execution ... stage boundary W32: executable=3, SSA instructions=3
+FAILED
+
+failures:
+
+failures:
+    default_wrappers_still_reject_whole_kernel_and_explicit_profile_compiles_it
+    explicit_stage_boundaries_reject_before_admission_and_execution
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+

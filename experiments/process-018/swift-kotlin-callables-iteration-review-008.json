@@ -1,0 +1,344 @@
+{
+  "schema": "anvl-comparative-documentary-review-1",
+  "checkpoint": "008",
+  "status": "frozen_author_proposal_requires_independent_review",
+  "scope": {
+    "families": [
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "language_ids": [
+      "swift",
+      "kotlin"
+    ],
+    "exact_ids_per_language": [
+      "F07.function_values",
+      "F07.lambdas",
+      "F07.lexical_capture",
+      "F07.mutable_capture",
+      "F07.escaping_closure",
+      "F07.higher_order",
+      "F07.partial_application",
+      "F07.once_callable",
+      "F07.continuations",
+      "F08.iterator_protocol",
+      "F08.generators",
+      "F08.lazy_sequence",
+      "F08.comprehension",
+      "F08.async_iterator",
+      "F08.iterator_cleanup",
+      "F08.stream_fusion",
+      "F08.map",
+      "F08.filter",
+      "F08.fold",
+      "F09.named_arguments",
+      "F09.default_arguments",
+      "F09.variadic_arguments",
+      "F09.argument_spread",
+      "F09.keyword_only",
+      "F09.multiple_returns"
+    ],
+    "reviewed_pairs": 50,
+    "partition": {
+      "existing_classifications_reviewed": 12,
+      "new_classifications": 35,
+      "investigated_unknowns": 3,
+      "preexisting_unknown_resolutions": 0,
+      "new_explicit_cells": 38
+    },
+    "definition": "Every selected exact subfeature question was freshly compared with its owner claim, including inherited classifications. No runtime qualification."
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 17:42:32 UTC",
+    "author_evidence_and_owner_readback_completed_utc": "2026-10-03 17:51:55 UTC",
+    "author_elapsed_seconds": 563,
+    "receipt_publication": "Receipt serialization/readback follows the author interval. The live post-publication freeze time and receipt SHA-256 are reported separately in the handoff; no guessed self-referential freeze timestamp."
+  },
+  "baseline": {
+    "path": "experiments/process-018/comparative-research-baseline-008.json",
+    "sha256": "7d6eff4af3e28b95d31e356f9e5914bc3a28192eccc9ce58f04caa004bd786a2",
+    "never_refreshed": true,
+    "canonicalization": "UTF-8 JSON, sorted keys, compact separators, ensure_ascii=False, no trailing newline; expand each claim per ID preserving every field except ids.",
+    "outside_cells_preserved": 266,
+    "original_source_objects_preserved_in_order": 128
+  },
+  "owners": {
+    "swift": {
+      "reviewed": 25,
+      "inherited_classifications": 6,
+      "inherited_ids": [
+        "F07.function_values",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "new_classifications": 17,
+      "new_classification_ids": [
+        "F07.lambdas",
+        "F07.mutable_capture",
+        "F07.higher_order",
+        "F07.partial_application",
+        "F07.continuations",
+        "F08.iterator_protocol",
+        "F08.lazy_sequence",
+        "F08.comprehension",
+        "F08.async_iterator",
+        "F08.iterator_cleanup",
+        "F08.stream_fusion",
+        "F08.map",
+        "F08.filter",
+        "F08.fold",
+        "F09.argument_spread",
+        "F09.keyword_only",
+        "F09.multiple_returns"
+      ],
+      "investigated_unknowns": 2,
+      "investigated_unknown_ids": [
+        "F07.once_callable",
+        "F08.generators"
+      ],
+      "preexisting_unknown_resolutions": [],
+      "support_label_changes": [],
+      "new_explicit_cells": 19,
+      "used_source_ids": [
+        "D13",
+        "D17",
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70",
+        "S6"
+      ],
+      "new_source_ids": [
+        "D57",
+        "D58",
+        "D59",
+        "D60",
+        "D61",
+        "D62",
+        "D63",
+        "D64",
+        "D65",
+        "D66",
+        "D67",
+        "D68",
+        "D69",
+        "D70"
+      ],
+      "path": "research/language-matrix/details/swift.json",
+      "sha256": "7b03db174b445e64dee5a3915fe242aafa9f0ef2742b7217c30a1593f78cfb31",
+      "scoped_cells_sha256": "6942151d4b02e34b564c6b27c5d0f921b3b877420cdde9c364d612b37bf8ad23",
+      "outside_cells": 133,
+      "outside_cells_sha256": "aeddf25ea30cae83285217356eb3f640ecdc93ab26339e6a25dc41e6d0158e7a",
+      "old_sources": 56,
+      "old_sources_sha256": "c8b58a8db8ffd0268ebd3f0861800897ca533e2c27b29e46a5b5caee84b02c9c",
+      "source_count": 70
+    },
+    "kotlin": {
+      "reviewed": 25,
+      "inherited_classifications": 6,
+      "inherited_ids": [
+        "F07.function_values",
+        "F07.higher_order",
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread"
+      ],
+      "new_classifications": 18,
+      "new_classification_ids": [
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure",
+        "F07.partial_application",
+        "F07.continuations",
+        "F08.iterator_protocol",
+        "F08.generators",
+        "F08.lazy_sequence",
+        "F08.comprehension",
+        "F08.async_iterator",
+        "F08.iterator_cleanup",
+        "F08.stream_fusion",
+        "F08.map",
+        "F08.filter",
+        "F08.fold",
+        "F09.keyword_only",
+        "F09.multiple_returns"
+      ],
+      "investigated_unknowns": 1,
+      "investigated_unknown_ids": [
+        "F07.once_callable"
+      ],
+      "preexisting_unknown_resolutions": [],
+      "support_label_changes": [],
+      "new_explicit_cells": 19,
+      "used_source_ids": [
+        "D6",
+        "D32",
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "S11",
+        "S14"
+      ],
+      "new_source_ids": [
+        "D73",
+        "D74",
+        "D75",
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86"
+      ],
+      "path": "research/language-matrix/details/kotlin.json",
+      "sha256": "6c910b74dd34d9204b3608a8e8b5b8af40199d40bcea9d843f5b984cde619653",
+      "scoped_cells_sha256": "6fa86799f46db2b2f2885162ef22f3ca32f3032c63ff31f37f365c8d35c1a922",
+      "outside_cells": 133,
+      "outside_cells_sha256": "82395bcceee9e1206a4e8da09a0f7c4956afd939674e328830d6abb750618b67",
+      "old_sources": 72,
+      "old_sources_sha256": "0ad9fa490ca6eff289c4ce2ed8628bfba23c911eaab871f09b91817e935bb19a",
+      "source_count": 86
+    }
+  },
+  "source_review": {
+    "primary_urls_used_and_section_read": 35,
+    "new_detail_source_entries": 28,
+    "reused_source_entries": 7,
+    "reused_sections": {
+      "swift": {
+        "S6": "Functions: function types as values/parameters/results; labels, defaults, variadics, tuple results.",
+        "D13": "SE-0411: caller isolation requirements and explicit/default/formal-access evaluation order; Swift 5.10/migration scope.",
+        "D17": "SE-0289: buildOptional/buildEither/buildArray, for-in result array and DSL boundaries."
+      },
+      "kotlin": {
+        "S11": "Reflection: bound callable references and removal of bound receiver from function parameters.",
+        "S14": "Functions: call-time defaults/overrides, named/Java limitations, vararg/spread and single-object return conventions.",
+        "D6": "Specification 1.9-rfc+0.1 expressions: function-call receiver/provided/default evaluation order.",
+        "D32": "Rolling common _Collections.kt: map/mapTo, filter/filterTo, fold/foldRight bodies and empty-input rules."
+      }
+    },
+    "new_sections": "Exact inspected sections/version limits are recorded once in the 28 appended source entries; no old source object changed.",
+    "version_boundary": "Swift fixed 6.2 implementation witnesses are distinct from rolling book-main and implemented evolution records. Accepted accessor proposal and at-most-once pitch are not promoted to releases. Kotlin API 2.4 labels are distinct from rolling handbook/master code, formal 1.9-rfc+0.1 and the separately supplied first-party kotlinx.coroutines 1.11.0 provider.",
+    "bounded_routes": "Initially guessed Swift LazyMap/LazyFilter paths were replaced by the actual fixed Map.swift/Filter.swift sources. A Kotlin v2.2.20 SequenceBuilder path did not expose usable content; the official sequence API supplies the needed cleanup contract. No absence was inferred from failed paths; no further optional provider hunt followed the scoped alternatives."
+  },
+  "investigated_unknowns": [
+    {
+      "owner": "swift",
+      "ids": [
+        "F07.once_callable"
+      ],
+      "routes": [
+        "D68: consuming does not alter ordinary closure invocation multiplicity",
+        "D67: 2026 at-most-once pitch, zero-or-one vs exactly-one and ABI/deployment questions"
+      ],
+      "gap": "No accepted, version-qualified affine callable type established.",
+      "consequence": "B3 cannot treat transfer/consuming syntax as a compile-time one-use callable.",
+      "next_check": "Inspect accepted implementation/release contract and alias/repeated-invocation rejection; an unchecked wrapper example is not sufficient."
+    },
+    {
+      "owner": "swift",
+      "ids": [
+        "F08.generators"
+      ],
+      "routes": [
+        "D64: AsyncStream buffered producer yield is non-suspending",
+        "D69: yielding accessor proposal lends one access and resumes, accepted/partial-main status"
+      ],
+      "gap": "General yield-based generator suspension and abandoned-frame cleanup remain unqualified.",
+      "consequence": "B6 cannot equate producer callbacks, accessor coroutines and resumable generator frames.",
+      "next_check": "Inspect a pinned compiler or provider generator contract with yield suspension, failure and early-abandonment rules."
+    },
+    {
+      "owner": "kotlin",
+      "ids": [
+        "F07.once_callable"
+      ],
+      "routes": [
+        "D73/D75: ordinary Function values and inline escape/control-flow rules",
+        "D84/D85: experimental callsInPlace count scoped to an owner call"
+      ],
+      "gap": "In-place invocation effects do not establish globally consumed callable types.",
+      "consequence": "B3 must not infer affine invocation from AT_MOST_ONCE or EXACTLY_ONCE contracts.",
+      "next_check": "Inspect a pinned ownership/compiler extension with callable alias semantics and repeated-call rejection."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "consumer": "B3 callable and effect model / compiler closure lowering",
+      "alternatives": "Swift reference-capture factory versus Kotlin bound-receiver reference; ordinary escaping closures versus restricted inline/nonescaping forms; checked task continuation versus a consumed callable.",
+      "failure_cases": "Aliased mutable captures, concurrency races, leaked environments/cycles, missing/duplicate continuation resumption, non-local return restrictions.",
+      "literal_falsifiers": [
+        "consuming a closure proves it can be called at most once",
+        "callsInPlace(AT_MOST_ONCE) consumes the callable across all calls",
+        "resuming a checked continuation twice is harmless"
+      ],
+      "route": "Retain distinct capture, escape, concurrency and multiplicity obligations; no semantic selection or new adoption queue."
+    },
+    {
+      "consumer": "B6 iterator/stream lowering and existing cleanup obligations",
+      "alternatives": "Eager arrays/lists versus lazy callbacks; Kotlin sequence suspension versus Swift AsyncStream buffering; explicit channel consumeEach versus ordinary iteration.",
+      "failure_cases": "Early exit with producer finally unexecuted; retained stream/producer on break; dropped/buffered values; callback exceptions after effects; infinite filters/folds; stateful memory growth.",
+      "literal_falsifiers": [
+        "breaking any iterator automatically closes its producer",
+        "Swift AsyncStream.yield suspends the producer until demand",
+        "Kotlin Sequence removes every intermediate stream object",
+        "all Swift mixed lazy pipelines fuse"
+      ],
+      "route": "Keep resource owner/cancel policy and callback schedule explicit; Swift fusion evidence is limited to fixed map-map/filter-filter specializations."
+    },
+    {
+      "consumer": "B3 call construction / B6 reductions / LOG observable ordering",
+      "alternatives": "Swift labels in ordinary calls and abstract tuple pack forwarding versus Kotlin named reordering/array-vararg spread; single tuple/data-object returns; sequential folds versus any future parallel reduction.",
+      "failure_cases": "Trailing-lambda label exceptions, array conversion/allocation costs, isolated default actor hops, callback failure ordering, nonassociative accumulator effects.",
+      "literal_falsifiers": [
+        "named argument order is the same as expression evaluation order in every language",
+        "Swift repeat-each splats any concrete tuple or runtime array",
+        "default expressions are evaluated once at declaration",
+        "fold may reassociate side-effecting or floating operations arbitrarily"
+      ],
+      "route": "Use these as existing compiler/LOG counterexamples; no runtime/probe executed and no language/provider choice adopted."
+    }
+  ],
+  "validation": {
+    "json_parse": true,
+    "exact_selected_ids": 25,
+    "duplicate_expanded_ids": false,
+    "source_references_resolved": true,
+    "outside_expanded_digests_match": true,
+    "old_source_prefix_digests_and_id_order_match": true,
+    "inherited_label_changes": 0,
+    "limits": "Read-only Python parsed/hashes only; git diff --check is not a tracked-file audit because these owners are untracked in this workspace. No generator, implementation, runtime, probe, benchmark, installation, commit or authority edit. Independent reviewer must accept or repair the proposal."
+  }
+}

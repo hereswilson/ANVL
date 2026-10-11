@@ -1,0 +1,9 @@
+
+running 1 test
+test processing::resource_boundaries_w64 ... processing reference W64 measured elements=128282969 bytes=130561538 transitions=109072
+processing SSA W64 exact elements=20074230; one below rejects
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 39.50s
+
+

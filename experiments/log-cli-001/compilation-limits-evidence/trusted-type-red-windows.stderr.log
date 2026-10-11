@@ -1,0 +1,5 @@
+
+thread 'authenticated_aliases_have_exact_signatures_copy_and_io_facts' (132392) panicked at crates\anvl-type\tests\trusted_log_stream.rs:32:5:
+assertion failed: parsed.is_build_accepted()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

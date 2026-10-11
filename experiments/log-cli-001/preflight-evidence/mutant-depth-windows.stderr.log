@@ -1,0 +1,7 @@
+
+thread 'line_preflight_preserves_error_precedence_and_lexical_depth' (23272) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:273:17:
+assertion `left == right` failed: W32: [123, 125] at 0, line 2, depth 1
+  left: Some(Return(Unsigned { width: W8, value: 5 }))
+ right: Some(Return(Unsigned { width: W8, value: 0 }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

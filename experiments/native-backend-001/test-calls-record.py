@@ -1,5 +1,6 @@
 """Exact P03 native evidence accounting, not a fresh native execution."""
 import copy
+import importlib
 import json
 import re
 
@@ -21,7 +22,13 @@ def check(record):
         require(record["scope"] == "calls_inout_passed_host_effects_and_width_layout_pending", "checkpoint scope")
         require(set(record["input_hashes"]) == set(PINS), "input inventory")
         for path, expected in record["input_hashes"].items():
-            require(digest(expected) and file_hash(HERE / path) == expected, "changed input: " + path)
+            if path == "local-sdk.json":
+                actual = file_hash(HERE / "local-sdk-before-part33.json")
+            elif path == "native.py":
+                actual = importlib.import_module("test-layout-record").historical_file_hash("experiments/native-backend-001/native.py")
+            else:
+                actual = file_hash(HERE / path)
+            require(digest(expected) and actual == expected, "changed input: " + path)
         source = json.loads((HERE / "p03-results.json").read_bytes())
         corpus = {(c["id"], c["width"]): c for c in source["baseline"]["cells"]}
         faults = [c["fault"] for c in json.loads((HERE / "p03-faults.json").read_bytes())["cases"]]
@@ -99,7 +106,7 @@ def main():
                 assert file_hash(cell / "actual.json") == file_hash(cell / "expected.json") == row["observation_sha256"], "changed local observation"
             else:
                 assert file_hash(cell / "reproducer.json") == row["reproducer_sha256"], "changed local reproducer"
-    print(f"P03 native evidence: 156 binaries / 6348 observations, 84 compiled faults, 14 sandbox/framing controls; {len(faults)} evidence controls passed; host effects/layout still pending")
+    print(f"Historical P03 native evidence: 156 binaries / 6348 observations, 84 compiled faults, 14 sandbox/framing controls; {len(faults)} evidence controls passed. Frozen call-only checkpoint, not current host/layout status or fresh native execution.")
 
 
 if __name__=="__main__": main()

@@ -1,0 +1,20 @@
+
+running 1 test
+test measure_long_suffix_replay_profiles ... target,engine,element_limit,status,events,ns,requested_bytes,peak_delta_bytes
+W32,Reference,1000000,Some(ValueElements),1,16344126,12295693,3072486
+W32,Reference,8000000,Some(ValueElements),1,19485440,14595445,3072486
+W32,Reference,32000000,None,2,29590803,19384100,3793090
+W32,Ssa,1000000,None,2,77947710,52858676,2678343
+W32,Ssa,8000000,None,2,78466494,52858676,2678343
+W32,Ssa,32000000,None,2,80252447,52858676,2678343
+W64,Reference,1000000,Some(ValueElements),1,13507670,12296441,3072530
+W64,Reference,8000000,Some(ValueElements),1,19912310,14596193,3072530
+W64,Reference,32000000,None,2,28403456,19384848,3793134
+W64,Ssa,1000000,None,2,80274455,52859424,2678387
+W64,Ssa,8000000,None,2,80074897,52859424,2678387
+W64,Ssa,32000000,None,2,84347831,52859424,2678387
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.67s
+
+

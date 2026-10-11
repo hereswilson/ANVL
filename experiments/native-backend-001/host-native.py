@@ -64,8 +64,8 @@ class HostTools(calls_adapter.CallsTools):
         if self.session is None: return super().run(argv,data,timeout,pass_fds)
         if data: raise ValueError("preloaded host transcript is forbidden")
         session = self.session
-        command = [self.tools["prlimit"],"--as=2147483648","--cpu=60","--fsize=4194304","--core=0","--",*map(str,argv)]
         started = time.monotonic()
+        command = self._command(argv)
         stdout = bytearray()
         status, reason, code = "complete", None, None
         with tempfile.TemporaryFile(dir=self.directory) as err, selectors.DefaultSelector() as selector:

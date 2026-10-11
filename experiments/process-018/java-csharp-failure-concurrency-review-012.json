@@ -1,0 +1,560 @@
+{
+  "id": "java-csharp-failure-concurrency-review-012",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "012",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 19:56:06 UTC",
+  "ended_at_utc": "2026-10-03 20:13:34 UTC",
+  "elapsed_seconds": 1048,
+  "time_basis": "Inclusive observed author interval, including browsing, context handling, approvals, scoped edits and read-only admission. Receipt finalization is separate; this is not an isolated research-speed benchmark.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F23",
+      "F24",
+      "F25",
+      "F26",
+      "F27"
+    ],
+    "exact_question_ids": [
+      "F23.option",
+      "F23.result",
+      "F23.exceptions",
+      "F23.checked_exceptions",
+      "F23.error_propagation",
+      "F23.panic_abort",
+      "F23.conditions_restarts",
+      "F23.error_causes",
+      "F24.contracts",
+      "F24.invariants",
+      "F24.effect_types",
+      "F24.effect_polymorphism",
+      "F24.effect_handlers",
+      "F24.capabilities",
+      "F24.purity",
+      "F24.information_flow",
+      "F24.formal_verification",
+      "F25.async_await",
+      "F25.futures",
+      "F25.structured_tasks",
+      "F25.cancellation",
+      "F25.deadlines",
+      "F25.async_context",
+      "F25.coroutines",
+      "F25.backpressure",
+      "F26.threads",
+      "F26.channels",
+      "F26.actors",
+      "F26.isolation",
+      "F26.mutex",
+      "F26.data_race_checking",
+      "F26.stm",
+      "F26.parallel_collections",
+      "F26.distributed_execution",
+      "F27.supervision",
+      "F27.restart_policy",
+      "F27.durable_workflow",
+      "F27.deterministic_replay",
+      "F27.idempotency",
+      "F27.state_migration",
+      "F27.self_stabilization",
+      "F27.reconciliation"
+    ],
+    "questions_per_language": 42,
+    "cells": 84,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-failure-concurrency-review-012.json"
+    ],
+    "limits": "Documentary research only. No installs, runtime/probe/test/benchmark execution, generators, shared-file edits, authority changes, commits or push."
+  },
+  "counts": {
+    "freshly_researched_pairs": 84,
+    "new_classifications": 65,
+    "new_explicit_classifications": 64,
+    "new_explicit_unknowns": 4,
+    "investigated_unknown_pairs": 4,
+    "inherited_classifications": 15,
+    "inherited_unknown_resolutions": 1,
+    "inherited_support_label_corrections": 3,
+    "partition": "84 = 65 newly accepted classifications (64 new explicit + one prior unknown resolved) + 4 investigated unknowns + 15 inherited classifications. The resolution is informational, not another pair.",
+    "by_language": {
+      "java": {
+        "pairs": 42,
+        "inherited_ids": [
+          "F23.exceptions",
+          "F24.contracts",
+          "F25.structured_tasks",
+          "F25.cancellation",
+          "F25.deadlines",
+          "F26.threads",
+          "F26.actors",
+          "F26.mutex",
+          "F27.supervision",
+          "F27.restart_policy"
+        ],
+        "new_classified_ids": [
+          "F23.option",
+          "F23.result",
+          "F23.checked_exceptions",
+          "F23.error_propagation",
+          "F23.panic_abort",
+          "F23.error_causes",
+          "F24.invariants",
+          "F24.effect_types",
+          "F24.effect_polymorphism",
+          "F24.effect_handlers",
+          "F24.capabilities",
+          "F24.purity",
+          "F24.information_flow",
+          "F24.formal_verification",
+          "F25.async_await",
+          "F25.futures",
+          "F25.async_context",
+          "F25.coroutines",
+          "F25.backpressure",
+          "F26.channels",
+          "F26.isolation",
+          "F26.data_race_checking",
+          "F26.stm",
+          "F26.parallel_collections",
+          "F26.distributed_execution",
+          "F27.durable_workflow",
+          "F27.deterministic_replay",
+          "F27.idempotency",
+          "F27.state_migration",
+          "F27.reconciliation"
+        ],
+        "investigated_unknown_ids": [
+          "F23.conditions_restarts",
+          "F27.self_stabilization"
+        ],
+        "inherited_unknown_resolution_ids": [],
+        "inherited_support_label_corrections": [
+          {
+            "id": "F24.contracts",
+            "before": "partial",
+            "after": "tooling"
+          },
+          {
+            "id": "F25.structured_tasks",
+            "before": "standard_library",
+            "after": "partial"
+          },
+          {
+            "id": "F26.threads",
+            "before": "language",
+            "after": "standard_library"
+          }
+        ],
+        "support_counts": {
+          "standard_library": 12,
+          "third_party": 10,
+          "language": 3,
+          "constructible": 1,
+          "tooling": 7,
+          "partial": 7,
+          "unknown": 2
+        }
+      },
+      "csharp": {
+        "pairs": 42,
+        "inherited_ids": [
+          "F23.exceptions",
+          "F24.contracts",
+          "F25.async_await",
+          "F26.actors",
+          "F26.mutex"
+        ],
+        "new_classified_ids": [
+          "F23.option",
+          "F23.result",
+          "F23.checked_exceptions",
+          "F23.error_propagation",
+          "F23.panic_abort",
+          "F23.conditions_restarts",
+          "F23.error_causes",
+          "F24.invariants",
+          "F24.effect_types",
+          "F24.effect_polymorphism",
+          "F24.effect_handlers",
+          "F24.capabilities",
+          "F24.purity",
+          "F24.formal_verification",
+          "F25.futures",
+          "F25.structured_tasks",
+          "F25.cancellation",
+          "F25.deadlines",
+          "F25.async_context",
+          "F25.coroutines",
+          "F25.backpressure",
+          "F26.threads",
+          "F26.channels",
+          "F26.isolation",
+          "F26.data_race_checking",
+          "F26.stm",
+          "F26.parallel_collections",
+          "F26.distributed_execution",
+          "F27.restart_policy",
+          "F27.durable_workflow",
+          "F27.deterministic_replay",
+          "F27.idempotency",
+          "F27.state_migration",
+          "F27.reconciliation"
+        ],
+        "investigated_unknown_ids": [
+          "F24.information_flow",
+          "F27.self_stabilization"
+        ],
+        "inherited_unknown_resolution_ids": [
+          "F27.supervision"
+        ],
+        "inherited_support_label_corrections": [],
+        "support_counts": {
+          "standard_library": 12,
+          "third_party": 11,
+          "language": 3,
+          "partial": 13,
+          "constructible": 1,
+          "unknown": 2
+        }
+      }
+    }
+  },
+  "source_accounting": {
+    "cited_primary_urls": 74,
+    "cited_source_bindings": 76,
+    "appended_source_records": 54,
+    "reused_source_records": 22,
+    "by_language": {
+      "java": {
+        "cited_primary_urls": 39,
+        "new_source_ids": [
+          "D99",
+          "D100",
+          "D101",
+          "D102",
+          "D103",
+          "D104",
+          "D105",
+          "D106",
+          "D107",
+          "D108",
+          "D109",
+          "D110",
+          "D111",
+          "D112",
+          "D113",
+          "D114",
+          "D115",
+          "D116",
+          "D117",
+          "D118",
+          "D119",
+          "D120",
+          "D121",
+          "D122"
+        ],
+        "reused_source_ids": [
+          "S3",
+          "S2",
+          "D53",
+          "D80",
+          "D68",
+          "D57",
+          "D58",
+          "D59",
+          "D90",
+          "S5",
+          "S4",
+          "S9",
+          "S7",
+          "D74",
+          "D54"
+        ]
+      },
+      "csharp": {
+        "cited_primary_urls": 37,
+        "new_source_ids": [
+          "D133",
+          "D134",
+          "D135",
+          "D136",
+          "D137",
+          "D138",
+          "D139",
+          "D140",
+          "D141",
+          "D142",
+          "D143",
+          "D144",
+          "D145",
+          "D146",
+          "D147",
+          "D148",
+          "D149",
+          "D150",
+          "D151",
+          "D152",
+          "D153",
+          "D154",
+          "D155",
+          "D156",
+          "D157",
+          "D158",
+          "D159",
+          "D160",
+          "D161",
+          "D162"
+        ],
+        "reused_source_ids": [
+          "S2",
+          "S11",
+          "D123",
+          "D7",
+          "D95",
+          "D11",
+          "D86"
+        ]
+      }
+    },
+    "meaning": "Unique final cited URLs across both owners; the two shared Temporal URLs are counted once globally. Selected relevant sections, not every page or implementation, were read. Counts do not equate search results, full-source review, execution or package qualification.",
+    "inspected_groups": [
+      {
+        "ids": "F23",
+        "sections": "JLS25 chapter11 and 14.20; Optional/Throwable/Runtime; Vavr0.11 Either left/right/flatMap. C# exceptions and finally, Nullable<T>, FailFast, language-ext Either/Fin; historical Spec# checked-exception description. Recovery delegates are constructions distinct from resuming a thrown exception."
+      },
+      {
+        "ids": "F24",
+        "sections": "OpenJML requires/ensures/inherited invariants/specification purity/assume tutorials; JLS throws type variables; MethodHandles.Lookup access-check creation; Jif versioned overview; Javaflow suspend/continueWith and instrumentation. Spec# project and 2005 concurrency paper sections4-5; PurityAnalyzer author README and explanation; Nessos Eff Effect<T> handler result; language-ext K/Monad carrier; cancellation source vs token; SharpFocus and Coyote counter-routes."
+      },
+      {
+        "ids": "F25",
+        "sections": "JDK25 Future/CompletableFuture cancellation and timeout, preview StructuredTaskScope join/close, ScopedValue inheritance, Flow demand, Javaflow/Tascalate async-await. C# await specification, Task continuations/attached children/DenyChildAttach, WaitAsync, cancellation, AsyncLocal, async iterator/iterator state and bounded Channels full modes."
+      },
+      {
+        "ids": "F26",
+        "sections": "JLS25 chapter17 and Thread/BlockingQueue/Arena APIs; Checker Framework4.3.0 Lock Checker trust limits; Multiverse author example plus GPars1.2.1 STM retry integration; Streams noninterference/statefulness. C# thread/lock/Monitor.Wait contracts; Spec#2005 race freedom under its ownership/locking model; language-ext v5 Ref/sync API vs older STM wiki; PLINQ, Akka/Akka.NET actor and delivery contracts."
+      },
+      {
+        "ids": "F27",
+        "sections": "Akka Typed2.10.23 fault tolerance/persistence and Akka.NET supervision/event adapters/event sourcing; Temporal execution/determinism/versioning/Workflow ID retention rules and .NET SDK deterministic workflow restrictions. Restart, replay and snapshot restoration do not establish arbitrary-state convergence."
+      }
+    ]
+  },
+  "versions_and_tool_routes": {
+    "java": "JLS/Java SE/JDK25; StructuredTaskScope explicitly preview. Vavr0.11.0 pinned source; Checker Framework4.3.0. Javaflow README example2.8.6 and async-await example1.5.0; Akka Typed page2.10.23. GPars1.2.1 supplies the inspected Multiverse integration contract, not certification of every current Multiverse release. Jif3.1.1 URL body identifies3.1.0; historical extension only.",
+    "csharp": "Rolling Microsoft C# specification and .NET10 API views; C#13/.NET9 Lock mechanism distinguished. Spec#2005 concurrency paper is historical prototype evidence, not stock modern C# guarantees. language-ext v5 README/API separated from older wiki syntax. Akka.NET, Nessos Eff, Temporal SDK and analyzer repositories are rolling inspection snapshots.",
+    "dotnet_inspect": "Skill read in full; executable previously unavailable. No dnx fetch/install authorized or attempted; official language/API pages used.",
+    "pdf": "PDF skill read. Spec#2005 PDF physical pages7-8/sections4-5 inspected as extracted text; web screenshot failed with Cache miss, so no successful visual inspection claimed.",
+    "failed_and_alternative_routes": "Incorrect initial PurityAnalyzer repository route was replaced by the author's actual ymassad repository and primary explanation. Multiverse raw/API routes failed; author repository plus GPars author integration succeeded. Java effectivejava alternative was inspected but did not establish resumptive handlers; explicit Javaflow construction retained. Jif programming-page failure did not establish absence. Unknown IFC and self-stabilization routes are recorded below."
+  },
+  "hard_cases": [
+    {
+      "ids": [
+        "F23.checked_exceptions",
+        "F23.error_propagation",
+        "F23.conditions_restarts",
+        "F24.effect_types",
+        "F24.effect_polymorphism",
+        "F24.effect_handlers"
+      ],
+      "finding": "Checked throws, typed Either propagation, effect carriers, and resumptive handlers answer different questions. Java generic throws is restricted exception-effect polymorphism; language-ext higher-kinded carriers and Eff runtime parameters are partial constructions, not a complete checked effect-row system.",
+      "counterevidence": "Generic callback expressibility does not qualify a concrete failure-site recovery protocol; the Java conditions/restarts cell is now an investigated gap. Catching an already thrown exception does not restore its discarded stack, and Javaflow continuation state does not roll back shared heap mutation."
+    },
+    {
+      "ids": [
+        "F24.contracts",
+        "F24.invariants",
+        "F24.purity",
+        "F24.formal_verification",
+        "F26.data_race_checking"
+      ],
+      "finding": "OpenJML, Spec#, Checker and PurityAnalyzer have model/trust/coverage boundaries. Spec#2005 gives a race-free programming methodology and prototype evidence under its memory/locking assumptions; Coyote explores executions rather than proving all schedules.",
+      "counterevidence": "False preconditions/assumptions can make a proof vacuous; external/native methods and trusted annotations need justification. Spec# paper lists arrays/system-library work beyond its prototype. Analyzer false positives/negatives are explicit."
+    },
+    {
+      "ids": [
+        "F25.structured_tasks",
+        "F25.cancellation",
+        "F25.deadlines",
+        "F25.async_context",
+        "F25.backpressure"
+      ],
+      "finding": "JDK25 structured scope is preview and close waits for termination. Ordinary Task attachment is only partial structured lifetime. Cancellation, timing out a wait and bounded-demand protocols have separate contracts.",
+      "counterevidence": "An uncooperative operation may keep running after timeout or cancel. Immutable context bindings do not freeze a mutable payload. Channel drop modes are deliberately lossy, unlike Wait backpressure."
+    },
+    {
+      "ids": [
+        "F26.channels",
+        "F26.actors",
+        "F26.isolation",
+        "F26.stm",
+        "F26.distributed_execution"
+      ],
+      "finding": "Typed messages do not transfer exclusive ownership automatically. Actor and lock discipline can be bypassed by leaked references. STM retries managed transactional references, not arbitrary IO; remote delivery is not universally exactly once.",
+      "counterevidence": "An STM retry can repeat an external action. A mutable message shared outside an actor defeats isolation. At-most-once delivery permits loss and restart does not replay the failed message automatically."
+    },
+    {
+      "ids": [
+        "F27.durable_workflow",
+        "F27.deterministic_replay",
+        "F27.idempotency",
+        "F27.state_migration",
+        "F27.reconciliation",
+        "F27.self_stabilization"
+      ],
+      "finding": "Temporal deterministic workflow history and bounded Workflow ID deduplication differ from external exactly-once side effects. Event upcasting is persisted-format adaptation, not arbitrary live-frame migration. Journal/snapshot reconstruction is only a partial answer to reconciliation.",
+      "counterevidence": "Reuse after retention or an activity effect completed before acknowledgment can repeat work. A valid restart policy need not converge from arbitrary corruption or repair a wrong persisted invariant."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "language": "java",
+      "id": "F23.conditions_restarts",
+      "routes": [
+        "JLS25 chapter11 exception transfer and Function apply/compose: no concrete selectable restart protocol witnessed",
+        "Javaflow Continuation suspend/continueWith supplies continuation primitives, not an inspected failure-site retry/use-value construction",
+        "Two targeted restart-provider search routes surfaced Clojure Farolero/dont-give-up and Java effect/continuation research; the former is a different comparator and the latter was not qualified as the exact recovery protocol"
+      ],
+      "gap": "The prior constructible label inferred too much from generic expressibility. No concrete Java failure-site protocol with handler selection and recovery continuation semantics was established by this inspection; no ecosystem-wide absence claim.",
+      "consequence": "Do not use this cell to justify B6 resumptive recovery or claims that ordinary catch resumes a failed expression.",
+      "next_check": "Inspect a named Java construction/provider with failure-site retry/use-value example, handler-selection rule, continuation lifetime, reuse and cleanup behavior; compare explicit result/retry loops meanwhile."
+    },
+    {
+      "language": "java",
+      "id": "F27.self_stabilization",
+      "routes": [
+        "Akka Typed fault tolerance: bounded restart/resume/stop behavior",
+        "Temporal durable deterministic history and versioning"
+      ],
+      "gap": "Neither inspected provider route establishes closure and convergence from the fault states implied by self-stabilization; no language-wide absence inferred.",
+      "consequence": "Do not reuse restart/replay as a proof of repaired invariant in LOG or RX concurrency consumers.",
+      "next_check": "Select a concrete recovery protocol, fault set and fairness assumptions; inspect its closure/convergence proof and implementation refinement before a bounded adversarial trace experiment."
+    },
+    {
+      "language": "csharp",
+      "id": "F24.information_flow",
+      "routes": [
+        "SharpFocus author repository: static dependency/slicing visualization",
+        "Spec# contract/ownership methodology and targeted IFC search alternatives"
+      ],
+      "gap": "These C# routes did not establish enforced confidentiality policies, implicit-flow handling and declassification. Java Jif/F# alternatives do not qualify a C# cell.",
+      "consequence": "Withhold a checked information-flow claim; keep explicit data boundaries and manual policy review for current consumers.",
+      "next_check": "Inspect a named C# policy checker with explicit/implicit leak and authorized-declassification examples, trusted-library and native-boundary rules."
+    },
+    {
+      "language": "csharp",
+      "id": "F27.self_stabilization",
+      "routes": [
+        "Akka.NET supervision and persisted event/snapshot restoration",
+        "Temporal .NET deterministic workflow/replay constraints"
+      ],
+      "gap": "Recovery from known logs/failures does not establish convergence from arbitrary state corruption or closure under a named fault model.",
+      "consequence": "No convergence certificate for LOG recovery or RX-CONCURRENCY-PORTFOLIO follows from this cell.",
+      "next_check": "Require a concrete stabilization protocol with invariant, admissible perturbations, fairness and termination/convergence argument; compare against ordinary retry and reconciliation."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "Existing B4 abstraction, B6 cleanup and RX-TYPED-TEMPORAL-PROTOCOLS",
+      "baseline": "Explicit result/tagged state and lexical cleanup; handwritten closed effect summary.",
+      "alternative": "Checked exceptions, Either/Fin, contracts or a bounded typestate/effect provider only at a concrete boundary.",
+      "falsifier": "Inject a hidden IO write into a supposedly pure callback, return an impossible success variant, then make cleanup fail during propagation. Independent state/output checks must expose the violation even if annotations or a verifier report success.",
+      "decision": "Proposed discriminator only; no execution or automatic ANVL adoption."
+    },
+    {
+      "consumer": "Existing B6 asynchronous cleanup and RX-CONCURRENCY-PORTFOLIO",
+      "baseline": "Ordinary scoped tasks with explicit cancellation and bounded queues.",
+      "alternative": "Preview StructuredTaskScope, cooperative Task attachment, actor provider or Channels/Flow as workload-specific candidates.",
+      "falsifier": "Let one child ignore cancellation, time out its parent's wait and mutate shared context after scope return. Check actual child lifetime, queue growth/drop count and cleanup visibility, not only canceled status.",
+      "decision": "A timeout cannot be reported as operation rollback or cleanup completion."
+    },
+    {
+      "consumer": "Existing LOG durable/replay boundaries and RX-VERSIONED-DATA-RUNTIME",
+      "baseline": "Explicit event log, stable request key, snapshot plus deterministic full replay.",
+      "alternative": "Temporal workflow history or Akka event adapters and persistence, with retention and version policy made explicit.",
+      "falsifier": "Crash after an external effect but before recording acknowledgment; retry the same key inside and after retention; evolve an event schema. Compare independently observed effects and rebuilt state, not merely matching a stored replay hash.",
+      "decision": "No universal exactly-once, live-frame migration or self-stabilization claim."
+    },
+    {
+      "consumer": "Existing B4 stateful adapters, B9 provider boundaries and RX-CONCURRENCY-PORTFOLIO",
+      "baseline": "One lock-protected state machine and ordinary queue; explicit trusted-code inventory.",
+      "alternative": "STM references, actor isolation or a historical verified ownership/locking methodology.",
+      "falsifier": "Leak a mutable payload, retry an STM body that writes outside transactional references, and bypass a trusted annotation. Distinguish prevented programs from runtime protocol violations and explored schedules.",
+      "decision": "Measure annotation/compatibility burden and actual workload benefit before widening a language design."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-012.json",
+    "baseline_sha256": "642cbe6ce4d230388b465575e321f541fcfaf03d8246b1d598671b2ff00fe97a",
+    "method": "Read-only canonical per-ID claim expansion excluding ids; ordinal-key canonical JSON for outside claims and unchanged original source prefix/order. Only scoped claims replaced and source records appended.",
+    "results": {
+      "java": {
+        "old_sources_count": 98,
+        "missing_refs": [],
+        "source_order_match": true,
+        "scoped_count": 42,
+        "old_sources_digest": "9c4034240cacf7fdb0521e3cbde57eb80de9963109f3997b88501f630ef16f1d",
+        "outside_digest": "1636e1849f4ff9689fa86a1b397775e38b012c13c9ed09610baa999d5205fe46",
+        "sha256": "4738558670dfb1843b9702fd315c72785ab0205278e0ab4822f08fefebfecef8",
+        "duplicate_ids": 0,
+        "outside_match": true,
+        "outside_count": 229,
+        "old_sources_match": true
+      },
+      "csharp": {
+        "old_sources_count": 132,
+        "missing_refs": [],
+        "source_order_match": true,
+        "scoped_count": 42,
+        "old_sources_digest": "2ba087c02b0a1a4d5605945357010be2277f38edae30e14e68b5d301def19b45",
+        "outside_digest": "8aa741b59981149dac664dddcda2aebe8d028334ed94cc87ffba1fa0cb798696",
+        "sha256": "a883b036362469356ce8672e510eb695269e100e35b80f0bf52e43423ee89484",
+        "duplicate_ids": 0,
+        "outside_match": true,
+        "outside_count": 230,
+        "old_sources_match": true
+      }
+    }
+  },
+  "verification": {
+    "exact_scope": "Both owners contain all42 exact F23-F27 IDs exactly once, without duplicate IDs or unresolved source references.",
+    "outside": "459 outside expanded cells and230 old source objects/order replay-match baseline012.",
+    "source_review": "74 unique final cited URLs, with selected sections/provider versions and failed-route limits recorded; not a whole-library audit.",
+    "independent_review": "Pending C/C++ peer. Author does not self-accept.",
+    "execution": "No runtime/test/probe/benchmark/generator executed."
+  },
+  "finalization": {
+    "started_at_utc": "2026-10-03 20:13:34 UTC",
+    "meaning": "Observed receipt assembly interval; the final apply_patch and immediate hash readback follow this endpoint and are not labeled research time.",
+    "ended_at_utc": "2026-10-03 20:13:46 UTC",
+    "elapsed_seconds": 12
+  },
+  "file_hashes": {
+    "research/language-matrix/details/java.json": "4738558670dfb1843b9702fd315c72785ab0205278e0ab4822f08fefebfecef8",
+    "research/language-matrix/details/csharp.json": "a883b036362469356ce8672e510eb695269e100e35b80f0bf52e43423ee89484"
+  },
+  "peer_repairs": [
+    {
+      "started_at_utc": "2026-10-03 20:19:03 UTC",
+      "ended_at_utc": "2026-10-03 20:20:26 UTC",
+      "elapsed_seconds": 83,
+      "id": "java/F23.conditions_restarts",
+      "before": "constructible",
+      "after": "unknown",
+      "reason": "Peer rejected support inferred solely from Function callbacks/JLS exception rules. Bounded follow-up did not qualify a concrete Java failure-site recovery protocol; retained an investigated gap and next trigger.",
+      "source_delta": "Added existing D58 reference to this claim; no source objects or source order changed. All 74 final cited primary URLs remain used.",
+      "preservation": "Only the one scoped claim changes; C# unchanged. Existing outside/source digests remain bound to immutable baseline012; final exact reverse-delta verification follows.",
+      "counts": "84 = 65 newly accepted classifications (64 new explicit + one prior unknown resolved) + 4 investigated unknowns + 15 inherited classifications. No inherited label correction added.",
+      "status": "pending_independent_readback",
+      "timing_limit": "Observed repair research/draft interval through this timestamp; receipt apply and final hash readback follow."
+    }
+  ]
+}

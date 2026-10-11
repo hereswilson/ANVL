@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src\lib.rs (target\debug\deps\anvl_runtime-657303e2bc9e06c1.exe)
+
+running 1 test
+test metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains ... FAILED
+
+failures:
+
+---- metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains stdout ----
+
+thread 'metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains' (35600) panicked at crates\anvl-runtime\src\metadata_probe.rs:10:5:
+not yet implemented: measurement candidate follows literal-domain tests
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-runtime --lib`

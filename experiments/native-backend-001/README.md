@@ -1,7 +1,12 @@
 # Native backend architecture gate
 
-Status: M3-GATE in progress; protocol and first source fixtures frozen,
-code-seam/contract review recorded, not architecture-approved.
+Status: Decision 0044 accepted; M3-GATE complete; next is M3-001 native contract/admission.
+Current closeout: [tracked process](closeout/plan.md), [reconciled research](closeout/research.md),
+[comparison](closeout/comparison-results.json), [proposal](proposal.md).
+Evidence admission, fourteen focused tests on Windows/Ubuntu, strict local artifact audits and the full
+acceptance-promotion repository gate pass. C1-C6 are complete; [owner review](closeout/owner-review.json)
+records approval of the unchanged proposal.
+Earlier sections below preserve historical checkpoints.
 UPGRADE-001 completed at `a94b47d8c0f804dadd1dcab64cfd3ad30da43f66` before this
 gate started. Three scalar native experiments now run; no production backend
 or new target support is implemented here.
@@ -56,10 +61,58 @@ request/interpreter inputs. These checks do not qualify native execution
 containment by themselves. The separate native campaign applies its own
 namespace/syscall/resource boundary, described below.
 
-Next: freeze the remaining P04–P08 details before their affected executions.
-Measure/compare and draft the owner decision
-and ordered M3 tasks. The full native-gate completion checker and architecture
-proposal remain pending. RELEASE-001 is unchanged.
+The owner approved a batch workflow on 2026-09-05. [Batch plan](batch-plan.md)
+and [frozen probes](batch-probes.json) now cover the remaining P04-P08 modules.
+All five modules now have passing campaign receipts in [batch results](batch-results.json),
+with focused Windows/Ubuntu checks and a passing full repository gate. The first
+batch passed P04/P06/P07, exposed two P05 harness defects and withheld P08.
+After real fail-first repairs, the P05/P08 rerun passed. [Development evidence](batch-development.json)
+preserves the initial cycles and earlier P04 failures; [batch review](batch-review.md)
+records the later repairs, research and interpretation limits. This is probe
+execution evidence, not final native-gate or architecture approval.
+
+- P04: 44 qualification cells; 2,196 complete comparisons and 180 wrong-oracle controls.
+- P05: 104 cross-target objects, 52 identical repeat pairs and 52 debug-loss controls.
+- P06: 72 sample groups (12 warmups, 60 measured), including 144 runtime processes.
+- P07: 11 checker controls, six compiled witness/boundary comparisons and six cost samples.
+- P08: 104 exact replay receipts and 1,248 rejected corruption controls.
+
+Run focused checks with `python -B experiments/native-backend-001/test-batch.py`.
+The bounded Ubuntu matrix entry point is
+`python3 -B experiments/native-backend-001/native_batch.py`; it retains isolated
+failures, blocks dependent work, and runs cost measurements without concurrent
+heavy campaigns. `--groups` selects groups and includes their prerequisites.
+Neither this command nor its preparation authorizes production code or a new
+native platform tier. P07 deliberately tests a rigid, non-clean-room structural
+checker; shared admission and translation-design assumptions remain correlated.
+
+The [closeout checker](check.ps1) now admits the full batch evidence, checks
+exact coverage and recomputes statistics, the eight-candidate comparison and
+sensitivity. It checks the package's bound files and rejects premature owner
+promotion. Run `pwsh -NoProfile -File experiments/native-backend-001/check.ps1`
+with `ANVL_NATIVE_PROBE_PYTHON` set where needed. This default is portable
+recorded-evidence review, never fresh native execution; `-LocalArtifacts` also
+requires the retained local reports, objects, interpreter outputs and cost files.
+Neither mode executes captured native commands. The ordinary repository gate
+runs this checker after the earlier bridge/record suites.
+
+Accepted Decision 0044 authorizes reversible N02-first implementation, retaining
+MLIR, C/GCC comparison and the existing Wasm backend. Complete central scores
+remain undefined because runtime/memory/size is unknown; partial scores and
+overlapping intervals are explicit. Approval-promotion validation is complete;
+M3-001 defines bounded native contracts and fail-closed tool admission before production lowering. RELEASE-001 is unchanged.
+
+The accepted decision changes the specification-graph identity, not language rules
+or semantic configuration. Five current authority envelopes were refreshed;
+historical campaign identities remain unchanged. A rebuilt Windows layout probe
+is separately requalified against all 18 frozen SSA/fixture cells and 306 complete
+observations, with 18 exact repeats, 40 transport faults and 3 process rejections.
+It reuses the original two codec/emission test methods and 54 mutation-text checks.
+The original producer-coupled tests and native receipts stay frozen: Windows
+validates their recorded evidence; Ubuntu also freshly reruns the 78 malformed-SSA,
+constant and layout-math controls using its original frozen executable. This is
+not a fresh native machine-code campaign. [Validation receipts](closeout/validation.json)
+retain both failed aggregate attempts and the repaired current-producer checks.
 
 ## Research and tool preparation
 

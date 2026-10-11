@@ -1,0 +1,20 @@
+
+running 14 tests
+test affine_text_moves_on_exclusive_branches ... ok
+test conditional_and_loop_moves_cannot_reuse_affine_text ... ok
+test inner_text_local_does_not_consume_outer_text ... ok
+test literal_records_and_shorthand_fields_execute ... ok
+test malformed_record_initializers_are_rejected_by_the_checker ... ok
+test public_record_exports_wait_for_complete_interface_shape_metadata ... ok
+test record_and_text_loop_locals_are_reinitialized_each_iteration ... ok
+test record_failure_stops_later_fields_and_preserves_prior_side_effects ... ok
+test records_construct_in_source_order_and_project_by_declared_field ... ok
+test shorthand_does_not_silently_copy_affine_fields ... ok
+test text_literals_keep_decoded_utf8_and_escapes ... ok
+test text_locals_move_explicitly_and_can_be_compared_without_consuming ... ok
+test text_moves_are_explicit_and_unsupported_aggregate_ownership_stays_closed ... ok
+test unknown_fields_and_scalar_field_access_are_rejected ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+

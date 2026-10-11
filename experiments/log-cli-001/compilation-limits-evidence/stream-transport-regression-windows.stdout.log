@@ -1,0 +1,16 @@
+
+running 10 tests
+test admission_distinguishes_fixed_private_bridge_from_guest_memory ... ok
+test admission_enforces_aggregate_locals_and_all_control_frames ... ok
+test exact_external_grant_is_required ... ok
+test exact_maximum_profile_artifact_is_admitted_and_runs_on_both_engines ... ok
+test fuel_traps_request_limit_and_inout_bounds_keep_their_classes ... ok
+test independent_engines_agree_on_value_inout_effect_prefix ... ok
+test invocation_transport_is_bounded_and_cannot_select_unaligned_memory ... ok
+test revocation_and_cancellation_are_monotone_and_distinct ... ok
+test runtime_preflight_enforces_public_identifier_and_revocation_bounds ... ok
+test wasmi_runs_admitted_local_and_host_call_boundary ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+

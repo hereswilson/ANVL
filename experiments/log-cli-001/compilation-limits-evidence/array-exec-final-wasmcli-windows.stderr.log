@@ -1,0 +1,8 @@
+
+thread 'accepted_repeat_source_cannot_escape_through_a_cli_backend_route' (54936) panicked at crates\anvl-wasm\tests\cli_admission.rs:13:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 5, kind: PermissionDenied, message: "Access is denied." }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'source_commands_require_admission_before_output_or_execution' (170200) panicked at crates\anvl-wasm\tests\cli_admission.rs:53:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 5, kind: PermissionDenied, message: "Access is denied." }
+

@@ -1,0 +1,18 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.71s
+     Running tests\source_arrays.rs (target\debug\deps\source_arrays-63093edd8d79d8a9.exe)
+
+running 11 tests
+test source_array_read_parameters_remain_read_only ... ok
+test invalid_array_elements_and_non_usize_indices_are_rejected ... ok
+test source_usize_literal_range_follows_target_not_host ... ok
+test malformed_array_updates_and_immutable_targets_are_rejected ... ok
+test pure_array_reads_require_an_independently_valid_bounds_proof ... ok
+test nested_copy_arrays_preserve_value_independence ... ok
+test source_array_parameters_returns_and_whole_value_writes ... ok
+test source_indexed_writes_preserve_other_elements_and_evaluate_rhs_first ... ok
+test array_write_failure_preserves_prior_mutation_and_nested_copyback ... ok
+test source_fixed_arrays_index_with_target_sized_loop_counters ... ok
+test chained_indices_evaluate_once_and_stop_at_first_bounds_failure ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s

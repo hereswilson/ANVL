@@ -1,0 +1,732 @@
+{
+  "checkpoint": "003",
+  "packet": "javascript-typescript-F03-F04",
+  "status": "frozen_for_cross_review",
+  "author": "campaign_js_ts_basics",
+  "reviewer": "campaign_rust_basics; pending",
+  "scope": {
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "question_owner_sha256": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+    "families": [
+      "F03",
+      "F04"
+    ],
+    "questions_per_language": 40,
+    "total_cells": 80,
+    "review_includes_inherited": true,
+    "method": "research/language-matrix/README.md and experiments/process-018/comparative-research-campaign.md read; source-backed availability is distinct from adoption, runtime qualification and whole-language completion.",
+    "write_owners": [
+      "research/language-matrix/details/javascript.json",
+      "research/language-matrix/details/typescript.json",
+      "experiments/process-018/js-ts-collections-review-003.json"
+    ],
+    "outside_scope": "All outside-F03/F04 claim objects and inherited D source entries preserved; no broad records, ANVL owners, generated views, code or frozen checkpoint-002 receipt changed."
+  },
+  "timing": {
+    "started_utc": "2026-10-03 15:10:15 UTC",
+    "frozen_utc": "2026-10-03 15:24:57 UTC",
+    "elapsed_seconds": 882,
+    "elapsed_definition": "Wall-clock documentary research, authoring and bounded structural checks; excludes later cross-review/integration. This is not CPU time, per-question effort or a completion forecast. Timestamp is the author freeze decision; subsequent receipt serialization/hash handoff and peer review are outside this interval.",
+    "validation_time_seconds": null,
+    "tokens": null,
+    "monetary_cost": null,
+    "cost_limit": "No installs, paid services, language/probe execution or full repository validation. Shared chapters read once and mapped to both languages; exact old S/D scope reused. Tool billing and token usage unavailable."
+  },
+  "totals": {
+    "inherited_reviewed": 16,
+    "inherited_support_unchanged": 14,
+    "inherited_support_corrected": 2,
+    "new_classifications": 59,
+    "new_investigated_unknowns": 5,
+    "classified_after": 75,
+    "unknown_after": 5,
+    "reviewed_cells": 80,
+    "absent_claims_added": 0,
+    "source_additions": {
+      "logical_source_scopes": 36,
+      "javascript_entries": 29,
+      "typescript_entries": 36
+    },
+    "note": "Counts are scoped evidence accounting, not feature scores or adequate whole-language review. Partial counts as classified but carries its stated unresolved contract."
+  },
+  "languages": {
+    "javascript": {
+      "file": "research/language-matrix/details/javascript.json",
+      "baseline_explicit": 6,
+      "inherited_support_unchanged_notes_revised": [
+        "F04.fixed_array",
+        "F03.destructuring",
+        "F04.dynamic_array",
+        "F04.hash_map",
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "inherited_support_corrected": [],
+      "new_classified_count": 31,
+      "new_investigated_unknown_count": 3,
+      "outcomes": {
+        "language": [
+          "F03.records",
+          "F03.destructuring",
+          "F03.record_update"
+        ],
+        "partial": [
+          "F03.tuples",
+          "F03.variants",
+          "F03.enums",
+          "F03.recursive_data",
+          "F03.view_patterns",
+          "F04.dynamic_array",
+          "F04.hash_map",
+          "F04.bounds_checking",
+          "F04.binary_search",
+          "F04.selection"
+        ],
+        "third_party": [
+          "F03.pattern_matching",
+          "F03.pattern_guards",
+          "F03.or_patterns",
+          "F04.singly_linked_list",
+          "F04.doubly_linked_list",
+          "F04.persistent_sequence",
+          "F04.priority_queue",
+          "F04.search_boundaries"
+        ],
+        "unknown": [
+          "F03.exhaustiveness",
+          "F04.intrusive_list",
+          "F04.unstable_sort"
+        ],
+        "standard_library": [
+          "F04.fixed_array",
+          "F04.slice",
+          "F04.ordered_map",
+          "F04.set",
+          "F04.deque",
+          "F04.iterator_invalidation",
+          "F04.array_repetition",
+          "F04.sort_in_place",
+          "F04.sort_copy",
+          "F04.stable_sort",
+          "F04.sort_comparator",
+          "F04.linear_search",
+          "F04.partition"
+        ],
+        "constructible": [
+          "F04.multidimensional_array",
+          "F04.sort_key",
+          "F04.deduplication"
+        ]
+      },
+      "added_sources": [
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39"
+      ],
+      "inherited_exact_scope_references_reused": [
+        "S3",
+        "S9",
+        "D2",
+        "S11"
+      ]
+    },
+    "typescript": {
+      "file": "research/language-matrix/details/typescript.json",
+      "baseline_explicit": 10,
+      "inherited_support_unchanged_notes_revised": [
+        "F04.fixed_array",
+        "F03.tuples",
+        "F03.records",
+        "F03.destructuring",
+        "F03.exhaustiveness",
+        "F04.dynamic_array",
+        "F04.ordered_map",
+        "F04.set"
+      ],
+      "inherited_support_corrected": [
+        {
+          "id": "F03.variants",
+          "before": "partial",
+          "after": "language"
+        },
+        {
+          "id": "F03.pattern_matching",
+          "before": "partial",
+          "after": "third_party"
+        }
+      ],
+      "new_classified_count": 28,
+      "new_investigated_unknown_count": 2,
+      "outcomes": {
+        "language": [
+          "F03.records",
+          "F03.tuples",
+          "F03.variants",
+          "F03.enums",
+          "F03.destructuring",
+          "F03.recursive_data",
+          "F03.record_update"
+        ],
+        "third_party": [
+          "F03.pattern_matching",
+          "F03.pattern_guards",
+          "F03.or_patterns",
+          "F04.singly_linked_list",
+          "F04.doubly_linked_list",
+          "F04.persistent_sequence",
+          "F04.priority_queue",
+          "F04.search_boundaries"
+        ],
+        "partial": [
+          "F03.exhaustiveness",
+          "F03.view_patterns",
+          "F04.dynamic_array",
+          "F04.hash_map",
+          "F04.bounds_checking",
+          "F04.binary_search",
+          "F04.selection"
+        ],
+        "standard_library": [
+          "F04.fixed_array",
+          "F04.slice",
+          "F04.ordered_map",
+          "F04.set",
+          "F04.deque",
+          "F04.iterator_invalidation",
+          "F04.array_repetition",
+          "F04.sort_in_place",
+          "F04.sort_copy",
+          "F04.stable_sort",
+          "F04.sort_comparator",
+          "F04.linear_search",
+          "F04.partition"
+        ],
+        "constructible": [
+          "F04.multidimensional_array",
+          "F04.sort_key",
+          "F04.deduplication"
+        ],
+        "unknown": [
+          "F04.intrusive_list",
+          "F04.unstable_sort"
+        ]
+      },
+      "added_sources": [
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51"
+      ],
+      "inherited_exact_scope_references_reused": [
+        "S15",
+        "S5",
+        "D13",
+        "S2",
+        "D2",
+        "S1",
+        "S18",
+        "D12",
+        "D15"
+      ]
+    }
+  },
+  "source_inspection": {
+    "read_date_utc": "2026-10-03",
+    "index": {
+      "forms": {
+        "javascript": "D11",
+        "typescript": "D16"
+      },
+      "indexed": {
+        "javascript": "D12",
+        "typescript": "D17"
+      },
+      "exotic": {
+        "javascript": "D13",
+        "typescript": "D18"
+      },
+      "keyed": {
+        "javascript": "D14",
+        "typescript": "D19"
+      },
+      "matrix": {
+        "javascript": "D15",
+        "typescript": "D20"
+      },
+      "sortkeys": {
+        "javascript": "D16",
+        "typescript": "D21"
+      },
+      "dedup": {
+        "javascript": "D17",
+        "typescript": "D22"
+      },
+      "sortimpl": {
+        "javascript": "D18",
+        "typescript": "D23"
+      },
+      "persistent": {
+        "javascript": "D19",
+        "typescript": "D24"
+      },
+      "linked": {
+        "javascript": "D20",
+        "typescript": "D25"
+      },
+      "immutable": {
+        "javascript": "D21",
+        "typescript": "D26"
+      },
+      "pattern": {
+        "javascript": "D22",
+        "typescript": "D27"
+      },
+      "patternversion": {
+        "javascript": "D23",
+        "typescript": "D28"
+      },
+      "proposal": {
+        "javascript": "D24",
+        "typescript": "D29"
+      },
+      "binding": {
+        "javascript": "D25",
+        "typescript": "D30"
+      },
+      "cycles": {
+        "javascript": "D26",
+        "typescript": "D31"
+      },
+      "group": {
+        "javascript": "D27",
+        "typescript": "D32"
+      },
+      "narrowing": {
+        "javascript": "D28",
+        "typescript": "D33"
+      },
+      "enum": {
+        "javascript": "D29",
+        "typescript": "D34"
+      },
+      "bisect": {
+        "javascript": "D30",
+        "typescript": "D42"
+      },
+      "d3version": {
+        "javascript": "D31",
+        "typescript": "D43"
+      },
+      "bisectimpl": {
+        "javascript": "D32",
+        "typescript": "D44"
+      },
+      "selection": {
+        "javascript": "D33",
+        "typescript": "D45"
+      },
+      "double": {
+        "javascript": "D34",
+        "typescript": "D46"
+      },
+      "doubleversion": {
+        "javascript": "D35",
+        "typescript": "D47"
+      },
+      "doubleimpl": {
+        "javascript": "D36",
+        "typescript": "D48"
+      },
+      "priority": {
+        "javascript": "D37",
+        "typescript": "D49"
+      },
+      "priorityversion": {
+        "javascript": "D38",
+        "typescript": "D50"
+      },
+      "selectimpldoc": {
+        "javascript": "D39",
+        "typescript": "D51"
+      },
+      "objects": {
+        "javascript": null,
+        "typescript": "D35"
+      },
+      "recursive": {
+        "javascript": null,
+        "typescript": "D36"
+      },
+      "tree": {
+        "javascript": null,
+        "typescript": "D37"
+      },
+      "indexcheck": {
+        "javascript": null,
+        "typescript": "D38"
+      },
+      "lib": {
+        "javascript": null,
+        "typescript": "D39"
+      },
+      "spread": {
+        "javascript": null,
+        "typescript": "D40"
+      },
+      "indexintro": {
+        "javascript": null,
+        "typescript": "D41"
+      }
+    },
+    "exact_sections": "Each new D entry in the owner files records the inspected section/API and its limits; this index maps the shared reads without repeating those descriptions.",
+    "versions": {
+      "ecmascript": "Rolling multipage specification displayed ECMAScript 2027 draft. Current normative algorithms, not a claim that every Node/browser engine implements new APIs.",
+      "typescript": "Rolling official handbook/configuration and official documentation source, with versioned 3.7 recursive-alias and 4.1 indexed-access rationale. No installed compiler/version or build verified; checker options, emitted target, lib declarations and runtime are separate.",
+      "implementation_study": "V8 stable-sort article 2018-09-28, June 2019 preprocessing update; named V8 7.0/Chrome 70 and 7.7 scopes only. No historical speed ratios or current-engine complexity imported.",
+      "packages": "Immutable.js v5 docs (patch unpinned); upstream moving-branch manifests ts-pattern 5.9.0, yallist 5.0.0, d3-array 3.2.4 and @datastructures-js/priority-queue 6.4.0. These identify documented source snapshots, not verified registry artifacts or installed deployments. D3 site 7.9.0 is umbrella version, not d3-array.",
+      "dependency_closure": "D3 manifest includes internmap range 1 - 2; priority queue delegates to @datastructures-js/heap ^4.3.7. Resolved dependency versions, TS declaration compatibility and transitive security audits were not inspected."
+    },
+    "reuse": "Existing sources were reused only for their already inspected scope (erasure, readonly aliases, key equality, fixed/resizable arrays, iterator/target options, enum emission, optional checked-JS and copying). Expanded chapters received new D entries rather than silently expanding prior source metadata. No parent row is evidence for children.",
+    "failed_or_limited_routes": [
+      {
+        "route": "Official rendered TS Object Types page",
+        "result": "Two internal retrieval errors.",
+        "alternative": "Read the official TypeScript-Website source for this chapter; no third-party paraphrase substituted."
+      },
+      {
+        "route": "site:tc39.es/ecma262 binary search partition; site:typescriptlang.org priority queue linked list",
+        "result": "No usable provider contract from these searches; not evidence of absence.",
+        "alternative": "Named provider documentation and implementation routes resolved D3 boundaries, Yallist linkage and priority queue."
+      },
+      {
+        "route": "datastructures-js.info/docs/priority-queue",
+        "result": "Rendered response had no usable content.",
+        "alternative": "Read upstream package manifest and PriorityQueue implementation; underlying heap costs/failure cases remain unqualified."
+      },
+      {
+        "route": "Immutable repository search for trie; quickselect README search for O(",
+        "result": "No matching support for those representation/complexity details.",
+        "alternative": "Kept only explicit List persistence and quickselect order-statistic contracts; no inferred trie or selection complexity claim."
+      },
+      {
+        "route": "Older TS handbook pages",
+        "result": "Variable-declaration page includes stale generic-spread/using statements; Advanced Types includes obsolete recursion restrictions elsewhere.",
+        "alternative": "Used only concrete spread/Tree examples, current official object/narrowing material and versioned recursive-alias design; did not adopt whole-page claims."
+      }
+    ]
+  },
+  "adjudication": [
+    {
+      "ids": [
+        "F03.variants",
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "languages": [
+        "typescript"
+      ],
+      "decision": "Split the inherited bundled partial claim. Typed discriminated unions directly answer payload association (language); recursive structure dispatch is demonstrated by a separately installed library (third_party); optional never coverage remains partial and requires a modeled union. None validates arbitrary runtime JSON.",
+      "counterevidence": "Structural typing erases; user type predicates may lie, and arbitrary predicates do not establish exhaustive alternatives."
+    },
+    {
+      "ids": [
+        "F03.tuples",
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data",
+        "F03.view_patterns"
+      ],
+      "languages": [
+        "javascript"
+      ],
+      "decision": "Keep dynamic arrays, tagged objects, named constants and recursive graphs distinct from typed products/sums or recursively declared types; classify these restricted analogues partial. P.when encapsulates a predicate, not a proven general transformed binding view.",
+      "counterevidence": "Specification internal List/Record names are not source constructs; proposed pattern syntax is Stage 1, not adopted."
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map",
+        "F04.deque",
+        "F04.iterator_invalidation"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "decision": "Growth, insertion order, end operations and live iterator semantics are documented; contiguous storage, hashing and O(1) front removal are not portable promises.",
+      "counterevidence": "Map explicitly permits non-hash implementations; Array front algorithms move properties. Snapshot traversal is a different contract, not a transparent optimization."
+    },
+    {
+      "ids": [
+        "F04.fixed_array",
+        "F04.slice",
+        "F04.bounds_checking",
+        "F04.array_repetition",
+        "F03.record_update"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "decision": "Separate fixed non-resizable TypedArray storage, aliased subarray views, copied slices, shallow object spread and repeated reference reuse. Invalid indices, resizable/detached buffers, species hooks, inherited properties and user callbacks remain observable.",
+      "counterevidence": "TS readonly and tuple annotations add checker restrictions but do not deep-freeze shared objects or emit bounds traps; noUncheckedIndexedAccess is not implied by strict."
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.sort_copy",
+        "F04.stable_sort",
+        "F04.sort_key",
+        "F04.sort_comparator"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "decision": "Native stable sort, copied toSorted and documented decorate-sort-undecorate have different mutation, hole, alias and key-call behavior. Gather-before-writeback limits algorithmic mutation on comparator failure, not arbitrary callback side effects or late setter rollback.",
+      "counterevidence": "In-place does not mean no allocation; inconsistent callbacks invalidate ordered-result guarantees. V8 historical Timsort tradeoffs do not specify every current engine."
+    },
+    {
+      "ids": [
+        "F04.binary_search",
+        "F04.search_boundaries",
+        "F04.selection"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "decision": "D3 left/right are sorted insertion bounds, not membership tests; logarithmic comparison count is a labeled interval-halving source inference within integer indices 0 <= lo <= hi <= 2^31. Quickselect documents partial ordering but lacks the inspected complexity guarantee, so selection is partial. Cross-review requires binary_search partial because the distinct exact-match/not-found contract was not established by an inspected construction; search_boundaries stays third_party.",
+      "counterevidence": "D3 midpoint uses unsigned arithmetic; arbitrary huge index ranges and arbitrary callback time are not qualified. Unsorted input or mismatched comparator order invalidates the binary-search premise."
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.persistent_sequence",
+        "F04.priority_queue"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "decision": "Concrete provider representations were inspected rather than guessed from names: Immutable Stack linkage/List persistence, Yallist next/prev nodes, and priority-queue delegation to Heap.",
+      "counterevidence": "Persistent versions can retain memory and shared mutable values; wrapper nodes are not intrusive elements; priority-queue iteration is destructive. No dependency, API or performance preference is adopted."
+    }
+  ],
+  "unresolved": [
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "languages": [
+        "javascript"
+      ],
+      "routes": [
+        "ECMAScript binding/control/data semantics",
+        "ts-pattern runtime and TS-only exhaustive checking",
+        "existing official optional checked-JS/JSDoc source"
+      ],
+      "gap": "No end-to-end static missing-alternative diagnostic for unchecked JS; checked-JS configuration/example not qualified.",
+      "consequence": "Unknown, not absent; do not promise a runtime library supplies static checks.",
+      "next_check": "Only if a checked-JS consumer needs it: pin compiler/config and validate a minimal JSDoc discriminated union with a deliberately missing case and an untyped-input negative."
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes": [
+        "Standard indexed/keyed collection definitions",
+        "Immutable Stack/List representation",
+        "Yallist README and Node<T> implementation"
+      ],
+      "gap": "No inspected contract combines links embedded in user elements with explicit lifetime/ownership obligations; Yallist allocates wrapper nodes.",
+      "consequence": "Unknown; double linkage or writable next/prev fields do not establish this stronger claim.",
+      "next_check": "Reopen for an actual intrusive-container consumer; select a named provider whose embedded-element membership/lifetime contract can be checked against double insertion, removal and reuse."
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes": [
+        "Current stable native sort/toSorted algorithms",
+        "Historical V8 Quicksort-to-Timsort study",
+        "D3 sort/quickselect and linked quickselect README"
+      ],
+      "gap": "No current named unstable full-sort option with documented time and memory guarantees. Partial ordering is not full sorting.",
+      "consequence": "Unknown, not ecosystem-wide absence or inference from old V8.",
+      "next_check": "Reopen only if a consumer needs a time/memory tradeoff that stable native sort cannot satisfy; inspect a pinned alternative API before measuring it."
+    },
+    {
+      "ids": [
+        "F04.selection",
+        "F04.priority_queue"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes": [
+        "D3 API and quickselect author README",
+        "PriorityQueue implementation and package dependency manifest"
+      ],
+      "gap": "Selection complexity/failure-state details and priority-queue resolved heap, ties, invalid/empty behavior, mutation/exception safety and costs unqualified.",
+      "consequence": "Selection remains partial; priority queue availability is established but not production suitability.",
+      "next_check": "Pin package/dependency artifacts for a real consumer and inspect the exact algorithm/failure contract before any install or performance qualification."
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "routes": [
+        "D3 bisector API/source defines lower/upper insertion positions",
+        "Cross-check against the taxonomy's separate search_boundaries question and Python's documented exact-index recipe"
+      ],
+      "gap": "No inspected JS/TS exact-membership search API or documented boundary-plus-equality recipe.",
+      "consequence": "Partial rather than third_party for the full binary_search question; bounded logarithmic comparison count remains supported for insertion bounds.",
+      "next_check": "Inspect a primary documented exact-match construction/provider only when a consumer needs found/not-found semantics; do not infer it from expressibility."
+    }
+  ],
+  "synthesis": {
+    "existing_owners": [
+      "F03",
+      "F04",
+      "F08",
+      "F19-F21",
+      "F23-F24",
+      "B2 data/libraries",
+      "B5 memory/concurrency",
+      "B10 backends/assurance"
+    ],
+    "anvl_relevance": "Reuse the existing B2 representation/array consumer route and LOG grouping/report-order needs. Keep the checkpoint-002 ANVL source/backend and explicit full-record-reconstruction boundaries; this packet does not alter them. Source syntax, checker diagnostics, runtime representation and library delivery are separate obligations.",
+    "alternatives_and_costs": "Mutable Array/Map is the cheap existing runtime baseline; TypedArray adds numeric buffer/view constraints; explicit nested arrays and decorate-sort-undecorate expose allocation/callback counts; persistent List preserves old versions but can retain shared data; linked containers pay object/link overhead and can improve selected update patterns. Documentary API costs are not measured workload superiority. Typed matching adds type-level checker work and dependencies; handwritten tag tests remain a credible baseline.",
+    "security_and_authority": "Getters, iterators, comparators, predicates and coercions execute user code with its existing authority and may mutate or throw. Readonly/type erasure is not input validation or isolation. Package names/manifest versions are not a supply-chain audit. No network/OS authority claim is inferred from collection APIs.",
+    "ai_workflow": "Generated code must preserve shallow/deep and alias distinctions, target/lib/runtime requirements, stable tie order, mutation-on-failure and not-found semantics. Compile success alone cannot validate these runtime contracts; require literal expected states and negative controls before comparing repair effort.",
+    "disposition": "Documentary alternatives and proposed checks only. No ANVL feature adoption, new library mandate, reopened accepted semantics, runtime qualification or campaign/whole-language completion claim."
+  },
+  "proposed_interactions": [
+    {
+      "owner": "B2/B5; F03/F04/F19; actual mutable collection consumer",
+      "hypothesis": "A view/copy/repetition contract catches accidental shared rows or unexpected cross-view writes.",
+      "baseline": "Explicit fresh-element loop and explicitly copied buffers; compare fill/Array.from and subarray/slice under equal intended behavior, not as interchangeable operations.",
+      "independent_expectation": "Freeze literal identities/post-mutation values and constructor-call counts, including zero length; fill shares its object argument, separately created rows do not, subarray aliases and slice copies under ordinary built-ins.",
+      "fault_control": "Intentionally reuse one row or substitute subarray for copy; unchanged expected-state assertions must reject it.",
+      "measure": "Correctness first, then allocations/retained bytes/calls and bounded elapsed cost on a pinned runtime.",
+      "trigger_and_limit": "Next real array/view consumer; proposed only, no code or execution in this packet."
+    },
+    {
+      "owner": "B2/B6/B10; F04/F23/F24; LOG report ordering or other real sorter",
+      "hypothesis": "Stable ties and explicit commit boundaries expose transformations that appear equivalent on distinct keys.",
+      "baseline": "Copy-then-native-sort versus decorated key records under the same stable-result requirement; explicit ordered loop for a small literal oracle.",
+      "independent_expectation": "Freeze [a:key1,b:key0,c:key1] -> [b,a,c]; receiver preservation is only the copied algorithm's own writes, not arbitrary comparator/getter effects. Do not freeze an engine-dependent comparator-call count.",
+      "fault_control": "Reverse equal-key order, double-evaluate the expensive key, or publish partial output after an injected comparison failure; unchanged assertions must distinguish the selected contract.",
+      "measure": "Key evaluations, source/destination states, error/effect traces, auxiliary storage and end-to-end cost; setter-failure cases separately scoped.",
+      "trigger_and_limit": "Consumer requires ordering/failure guarantee; proposal only, no claim that every exception rolls back."
+    },
+    {
+      "owner": "B2/B5; F04/F08; grouping/deduplication or iterator consumer",
+      "hypothesis": "Explicit live-versus-snapshot traversal prevents silent dropped/additional work after mutation.",
+      "baseline": "Snapshot entries before traversal versus native live iterator, each with its own preregistered intended trace.",
+      "independent_expectation": "Freeze literal deletion/addition and delete-reinsert traces from documented encounter-order rules; Set global uniqueness retains first encounter and object identity differs from structural equality.",
+      "fault_control": "Substitute snapshot traversal in a deliberately live contract or structural deduplication in an identity contract; unchanged trace assertions must fail.",
+      "measure": "Visit/effect order, duplicate preservation, allocations/retention and bounded cost.",
+      "trigger_and_limit": "Existing mutable iteration consumer; no new traversal policy or experiment executed here."
+    }
+  ],
+  "verification": {
+    "structural_checks": "Both scopes exactly 40 unique current question IDs; every source reference resolves to a local D source or broad S source; all inherited D entries and all outside-F03/F04 claim objects unchanged. Validation performed over author JSON and baseline immediately before apply_patch; no generator or runtime executed.",
+    "readback": "Both saved owner files parsed and matched the intended JSON exactly; source references, 40-ID scopes and outside-claim preservation checked. No generator/test cascade by this writer; root owns integration.",
+    "languages_executed": [],
+    "installs": [],
+    "benchmarks": [],
+    "cross_review": "campaign_rust_basics reported acceptance conditional on the recorded corrections and revised hash reconciliation. This receipt does not self-certify final acceptance.",
+    "frozen_inputs": {
+      "javascript_before_sha256": "FE97FC8846561E377F49D2B019B7F373CDC079CA6BD8E0E3A6FA31A8E80ADAC6",
+      "typescript_before_sha256": "2B14D9A146E1D88B55A1AF619AAAC0BECC3CE24BCA23BB455BDD179BED6B4814",
+      "checkpoint002_receipt_sha256": "E5BD4A712E03F486BDB3721CC42E1AC212019E727BC4D5F0FBCE3E0E7D865A0D"
+    },
+    "frozen_outputs": {
+      "javascript_sha256": "5EA1DED86820E2913E557574E1E5E6CD3D62860A10DF18D77AC85CA21B3898B0",
+      "typescript_sha256": "8CA05FA98B1799A63DCDD125DE205F37D5CF1D2E581F8F102E4604ED8424996B",
+      "receipt_sha256": "Reported to coordinator outside this self-referential file."
+    }
+  },
+  "cross_review_corrections": {
+    "reviewer": "campaign_rust_basics",
+    "requests": "Two binary_search labels third_party -> partial; both sort_copy and linear_search notes distinguish absent properties from inherited indexed properties/getters.",
+    "scope": "Reviewer reports all 80 exact question IDs and receipt inspected, with 11 independently opened primary pages; no runtime experiment or external-expert review.",
+    "applied_and_owner_readback_utc": "2026-10-03 15:28:10 UTC",
+    "correction_interval": "First edit attempt 15:27:14 UTC failed patch context (no write); corrected owner patches and readback finished 15:28:10 UTC. Receipt update/hash handoff follows. Original 882-second author interval is retained separately.",
+    "final_acceptance": "Awaiting reviewer reconciliation with revised hashes; coordinator records acceptance."
+  }
+}

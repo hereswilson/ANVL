@@ -1,0 +1,196 @@
+{
+  "status": "scoped_linux_supervisor_and_two_host_adapter_validated",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-004/005 selected-stream composition, fail-closed containment and honest completion/resource evidence before the real ANVL file/stdin CLI.",
+  "authority": {
+    "record": "experiments/log-cli-001/live-cli/owner-approval-internal-dev-edges.json",
+    "statement": "I approve the three as well",
+    "applied": "anvl-host development edges to existing anvl-semantic/anvl-resolve/anvl-type only. Cargo resolved offline; no third-party version change. Deterministic SBOM regenerated; supply-chain check verifies130 checksum-locked external packages.",
+    "goal": "Corrected live LOG005 goal created active at1791135810. Its dependency-pending clause describes creation-time state; this later owner approval resolves that clause without broadening the goal."
+  },
+  "linux": {
+    "implementation": "Private stdlib Python supervisor uses systemd user transient service, inherited distinct stdio, literal argv and cgroupv2 memory/swap/tasks limits. Guard reads actual caps before exec. Native runtime/start/stop deadlines, OOM whole-group policy and bounded cleanup; client is always reaped and exceptional control failure remains failure.",
+    "peak": "Initial RemainAfterExit candidate lost memory.peak at normal exit. Upstream systemd255 prunes the cgroup and later MemoryPeak can be only its last queried cache. Final code removes all intermediate peak polling, uses bounded ExecStopPost to read the service-parent cgroup peak before teardown, and saves a bounded separate report. No resident helper. Includes hook startup, not a guarantee about any larger peak after the snapshot; unavailable telemetry is not zero.",
+    "outcomes": "Main pre-hook outcome, final unit outcome and client exit are separate. Hook writing a valid receipt then failing cannot turn into success. main_pid is null when unobserved. A systemd timeout may concern runtime/start/stop; do not infer the timer solely from Result=timeout.",
+    "validation": "11 distinct regular checks pass in linux-restored-2. Final test-only evidence assertion strengthened unknown-control reporting; both affected cleanup checks pass in linux-cleanup-evidence-1, not counted as two new checks. Initial9-test stub red, normal-peak red, cleanup red and valid-receipt/failed-hook red preserved.",
+    "faults": "Two isolated behavioral faults caught by unchanged oracles: fourfold actual memory cap lets128MiB allocation succeed under requested64MiB; disabling native runtime deadline reaches only supervisor fallback, not the required native timeout. Separate failed-hook injection red then green verifies outcome handling. Production source never replaced by a fault.",
+    "measurements": "Final128MiB allocate/free/immediate-exit under256MiB: stop-post peak140173312 bytes. Under64MiB: OOM-kill with67108864-byte peak. Blocked read/write ignoring TERM both return after1125ms with750ms RuntimeMaxSec plus configured stop/setup overhead, killed worker and empty group/client reaped. Synthetic cgroup charging, not compiler RSS, allocation churn, throughput or a stable profile.",
+    "failures_retained": "linux-restored-1 contains10 passes and one evidence-file collision before the early-control body ran. Distinct filenames fixed it; full11-case linux-restored-2 passes. This is a harness correction, not a product success claim.",
+    "limitations": "Synthetic Python workers only. No real ANVL compiler/CLI, selected-path opening or direct-Rust-worker bypass qualification. No filesystem/network/AppContainer-style sandbox claim; native worker retains OS-user authority. If control is unavailable, cleanup is explicitly unconfirmed even when independent test observation later shows no survivors."
+  },
+  "adapter": {
+    "implementation": "Private safe Rust example-support adapter reuses execute_log_stream_source, checked nominal identity and existing Transport. One read/write/flush operation per callback, no host retry/parser/controller. Shared ceiling counts actually accepted stdout+stderr bytes, cap stops preserve committed prefixes, and later stdout writes invalidate prior flush evidence.",
+    "validation": "Seven distinct tests pass on Windows debug and Ubuntu release, logicalW64, in-memory handles. Literal bytes, source branches, call counts, closed errors, partial suffix writes, request preflight, cap-stop phase and flush evidence. No-effect stub red7/7 preserved. Ignored-cap and ignored-flush-invalidation faults each fail exactly their targeted test per host; unchanged positives pass. Scoped Windows strict clippy and formatting pass.",
+    "limitations": "Not logicalW32, SSA live dispatch, actual OS input, whole controller, resource profile or CLI qualification. Source boundary result and adapter counters alone are not application success. Existing source-live/controller/backend evidence is reused at its dated scope.",
+    "integration_gate": "Require validated expected ANVL application completion AND no source/adapter boundary failure AND final stdout_flushed AND successful main/final-supervisor/client outcomes. Containment must precede compilation and potentially blocking selected-input opening; reject direct-worker bypass."
+  },
+  "source_sha256": {
+    "experiments/log-cli-001/live-cli/linux_supervisor.py": "c5a8c71223d78fa1b2ad42a1833d9fb21766d393f4306c12ead9b2b12040a73b",
+    "experiments/log-cli-001/live-cli/linux_supervisor_tests.py": "1dc497ae434b13c4322f81135962d69752d3a2a9247ca68977c59409f8500b48",
+    "experiments/log-cli-001/live-cli/linux_supervisor_probe.py": "da3bcc555c864df0e56dc5ca5db241e77a2edd67873f53ae7ececd07633267a7",
+    "crates/anvl-host/examples/support/log_cli_adapter.rs": "ad12919a76a3eaf53e406f3b2600e0bbfdd247ac0d520ec47db87e28c817bbb7",
+    "crates/anvl-host/tests/log_cli_adapter.rs": "52ca5c1287764f118094e08592676447a4a6774b957a6989ffb078eac02e8bda",
+    "crates/anvl-host/Cargo.toml": "d025686a7b0e79d1c44f38d6308157bc05a9663e0f23cf3ab074d3cf2a47837c",
+    "Cargo.lock": "9ab7960b1db409b893b5e8317356fd11da94c1947127d749e5ddb12520b87537",
+    "supply-chain/sbom.spdx.json": "dc5f2540820cf9f7802a174f0a12123b3ecdfd3ca3b5d0b2311be0939316447b"
+  },
+  "linux_receipts": [
+    {
+      "path": "target/log-live-supervisor/linux-candidate-1/results.json",
+      "sha256": "5c50c71f528c5a6b2c666ceb04a3e7d8cc59b2eccee25b032f0e24ab12bb3c75",
+      "passed": 8,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-candidate-2/results.json",
+      "sha256": "757c71530dcd0082ec60c15b1884097d5dd9c5f07797e13a2d8ed7038c347d90",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/linux-candidate-3/results.json",
+      "sha256": "efc520a690078db28aa7ad9d7ddb1dbb627b4d6813eb52635f23937f7ae0f887",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/linux-cleanup-evidence-1/results.json",
+      "sha256": "9d1c5e8d54d484e84186757a05d45c62ac2844028b9637ac619ba2cd13665c76",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/linux-cleanup-red-1/results.json",
+      "sha256": "12cd18b4a0f996b57943875a261931974acbd0844abda4a7d3677227c9838c0c",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-deadline-fault-1/results.json",
+      "sha256": "ca14cd78763e6697a82d0c4178e114eb557d91f25e0d7a4e49b193c5435515dc",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-early-cleanup-1/results.json",
+      "sha256": "8f81faafb30733ce33002c18170a3e31e8e09da577b35e4e1b741c9ed845533f",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/linux-hook-outcome-green-1/results.json",
+      "sha256": "e7ea48fac4c2e1afcd1b168af586af17706014470114db25e7e51461d548bacc",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "path": "target/log-live-supervisor/linux-hook-outcome-red-1/results.json",
+      "sha256": "45553dad563b09efd647df7eaf13deae63882e9914c2f98ed74a49ea8b81a0e0",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-memory-fault-1/results.json",
+      "sha256": "a4e6b809c85f0175c0bf9f2db9e9d632c601cf20851770b8a2ac65e6c4425b3d",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-peak-diagnostic-1/results.json",
+      "sha256": "02b07d4c4e080d9cf9436feace0983516e524a7cd894c1320e0fce91d31115cc",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-red-1/results.json",
+      "sha256": "1ef9bb912ff5425c0882bcb8362f040d3608de50e73277c5c12dc613e649979a",
+      "passed": 0,
+      "failed": 9
+    },
+    {
+      "path": "target/log-live-supervisor/linux-restored-1/results.json",
+      "sha256": "bfe51e27222ac2ade160fc1a2928f3c299bf1e180aa2d6a7a63d060027a636de",
+      "passed": 10,
+      "failed": 1
+    },
+    {
+      "path": "target/log-live-supervisor/linux-restored-2/results.json",
+      "sha256": "3a022e247d086e48efe685ba5ba16b8b3044ca9d51a3b085f346467ef92ca471",
+      "passed": 11,
+      "failed": 0
+    }
+  ],
+  "adapter_receipts": [
+    {
+      "path": "target/log-live-adapter/ubuntu-cap_fault-1/receipt.json",
+      "sha256": "4808e9dff4118eef715ab8c1fba7a41deae2c7f80fd54e4c581f45e47404c030",
+      "exit_code": 101
+    },
+    {
+      "path": "target/log-live-adapter/ubuntu-flush_fault-1/receipt.json",
+      "sha256": "1e12c5f8fff337a18c51d31654cff9c3b95faf5120a91b233043e7072a3f06d3",
+      "exit_code": 101
+    },
+    {
+      "path": "target/log-live-adapter/ubuntu-positive-1/receipt.json",
+      "sha256": "5ed4f1311692a6b3bfe5063c832139c4ffacc2c2a35459d3f5252e8746d75346",
+      "exit_code": 0
+    },
+    {
+      "path": "target/log-live-adapter/windows-fault-cap-1/receipt.json",
+      "sha256": "9a3024a14e7c0a2c7c6ac587fbb22584f8d336458b9e8c7db9c141ac230f7b96",
+      "exit_code": 101
+    },
+    {
+      "path": "target/log-live-adapter/windows-fault-flush-1/receipt.json",
+      "sha256": "dc56f5b2eed428988a5ef72f0a81cc1f6f8c996f36bae0db5abd530e7c348352",
+      "exit_code": 101
+    },
+    {
+      "path": "target/log-live-adapter/windows-green-1/receipt.json",
+      "sha256": "ddc7619deffa3ee985c6078c57079ebbc8f71d54c4ba16c0105c9befab64ede1",
+      "exit_code": 0
+    },
+    {
+      "path": "target/log-live-adapter/windows-red-1/receipt.json",
+      "sha256": "15c2f67a937c70a54231c3544eadc0c178e260bbad662c5e0cd484b03021b34a",
+      "exit_code": 101
+    },
+    {
+      "path": "target/log-live-adapter/windows-restored-1/receipt.json",
+      "sha256": "fced1c6b808b0e451e804c1bc64cde6242308983ac1cee1ce44c6e6bbefe1a34",
+      "exit_code": 0
+    }
+  ],
+  "reconciliation": {
+    "linux": "14 receipts;42 archived Python source/test/probe bindings verified. The14 interpreter bindings agree with unchanged /usr/bin/python3.12 SHA256 e1efa562c2cc2e35521a5c9c9b9939921001ff8ca9708a13ef15ace68cc2ccd7; interpreter itself not archived.",
+    "adapter": "Eight receipts and44 archived input bindings verified, including exact executed binaries. Initial basename collision overwrote the adapter snapshot with same-named test snapshot in some directories. Green adapter recovered from identical fault-run archive; red stub reconstructed from captured source and matches pre-execution6b296bcc028fbd8e7c1835e2590baea5f69f5b63a41094dcd52359a25b8cce19. Distinct adapter-source.rs/tests-source.rs and explicit archive maps now preserve both. No invented historical green run.",
+    "cleanup": "Only two task-created temporary Cargo fault drivers were removed from crates/anvl-host/tests; exact copies and binaries remain in target receipts. No unrelated user changes removed."
+  },
+  "research": {
+    "decision": "How to preserve the real Linux high-water mark and correct process outcome without a resident helper or stream proxy.",
+    "reused": "Installed systemd255 manuals, cgroupv2 documentation and previous Windows/source-live/transport/allocation evidence; no language-matrix reopening.",
+    "primary_sources": [
+      "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
+      "https://raw.githubusercontent.com/systemd/systemd/v255/src/core/service.c",
+      "https://raw.githubusercontent.com/systemd/systemd/v255/src/core/cgroup.c",
+      "https://raw.githubusercontent.com/systemd/systemd/v255/src/core/dbus-unit.c"
+    ],
+    "counterevidence": "RemainAfterExit and finite terminal MemoryPeak do not prove final capture. A resident wait4 wrapper adds persistent task/memory overhead and may die with OOM. Native stop-post passed the no-polling allocate/free discriminator, so no wrapper added.",
+    "stop_reopen": "Close this component batch; reopen for changed source/platform or discriminating failure. The next uncertainty is actual contained-worker/CLI integration, not another broad survey."
+  },
+  "collaboration": {
+    "implementation": "Root owns Linux and executions; /root/log_cli_transport_adapter uses gpt-6.1-sol/high on exactly adapter+tests; /root/live_boundary_review uses gpt-6-astra/high read-only. Per-worker usage unavailable.",
+    "review": "Astra found cleanup and pre-hook/final-outcome defects; root captured reds and fixed them. Final scoped review finds no material blocker in Linux fields or adapter, while requiring the integration conjunction above. Not external-person review or formal proof.",
+    "efficiency": "Focused selectors avoided full reruns during Linux diagnosis; existing suites/research were reused. Cargo builds were serial. One0.23s Windows positive started after Linux exec yielded but before its final cleanup cases were confirmed terminal; this was not a throughput comparison and its memory/deadline cases had already finished. Correction: wait for terminal session status before any next test/build/measurement. Receipt basename collision corrected with exact-hash recovery; future archives retain distinct source paths."
+  },
+  "next": "Compose the actual worker/launcher with source-owned startup/controller, enforce containment and bypass rejection before source compilation/selected-file opening, then demonstrate file/stdin and hostile workloads under frozen diagnostic budgets. Complete measurements precede stable-profile approval and every existing LOG005/A1/P03/build-from-empty/full-repository gate.",
+  "claims": {
+    "actual_cli": false,
+    "stable_profile": false,
+    "full_repository_gate": false,
+    "log005_complete": false,
+    "commit": false,
+    "push": false
+  }
+}

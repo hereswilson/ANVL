@@ -172,6 +172,134 @@ fn rejects_non_core_type_tags_before_decoding_their_payloads() {
 }
 
 #[test]
+fn all_core_profiles_reject_non_core_type_forms_before_general_decoding() {
+    for contents in [
+        vec![1, 0x4e, 1, 0x60, 0, 1, 0x7e],
+        vec![1, 0x4e, 0xc0, 0x84, 0x3d],
+        vec![1, 0x4f, 0],
+        vec![1, 0x5f, 0],
+    ] {
+        let mut hostile = Module::HEADER.to_vec();
+        hostile.extend([1, contents.len() as u8]);
+        hostile.extend(contents);
+        assert_eq!(
+            anvl_wasm::admit_restricted_host_core(&hostile).unwrap_err(),
+            "non-Core-1 type form"
+        );
+        let empty = Module::new().finish();
+        let mut component = wasm_encoder::ComponentBuilder::default();
+        component.core_module_raw(None, &hostile);
+        component.core_module_raw(None, &empty);
+        assert_eq!(
+            anvl_wasm::admit_component(&component.finish(), &hostile, &empty, "unused", false)
+                .unwrap_err(),
+            "non-Core-1 type form"
+        );
+    }
+}
+
+#[test]
+fn core_type_arity_limits_precede_decoding_the_declared_values() {
+    for contents in [
+        vec![1, 0x60, 0x81, 1], // 129 parameters, no values
+        vec![1, 0x60, 0, 2],    // two results, no values
+    ] {
+        let mut hostile = Module::HEADER.to_vec();
+        hostile.extend([1, contents.len() as u8]);
+        hostile.extend(contents);
+        assert_eq!(
+            validate(&hostile).unwrap_err(),
+            "Core function type arity budget exceeded"
+        );
+        assert_eq!(
+            anvl_wasm::admit_restricted_host_core(&hostile).unwrap_err(),
+            "Core function type arity budget exceeded"
+        );
+        let empty = Module::new().finish();
+        let mut component = wasm_encoder::ComponentBuilder::default();
+        component.core_module_raw(None, &hostile);
+        component.core_module_raw(None, &empty);
+        assert_eq!(
+            anvl_wasm::admit_component(&component.finish(), &hostile, &empty, "unused", false)
+                .unwrap_err(),
+            "Core function type arity budget exceeded"
+        );
+    }
+}
+
+#[test]
+fn restricted_and_component_local_budgets_precede_upstream_local_expansion() {
+    let mut body = Function::new([(1_000_000, ValType::I64)]);
+    body.instruction(&W::I64Const(0)).instruction(&W::End);
+    let hostile = module(body);
+    assert_eq!(
+        anvl_wasm::admit_restricted_host_core(&hostile).unwrap_err(),
+        "restricted Core local budget exceeded"
+    );
+    let empty = Module::new().finish();
+    let mut component = wasm_encoder::ComponentBuilder::default();
+    component.core_module_raw(None, &hostile);
+    component.core_module_raw(None, &empty);
+    assert_eq!(
+        anvl_wasm::admit_component(&component.finish(), &hostile, &empty, "unused", false)
+            .unwrap_err(),
+        "Component local budget exceeded"
+    );
+}
+
+#[test]
+#[ignore = "out-of-process diagnosis of the pinned Component decoder's physical stack boundary"]
+fn diagnose_deep_component_type_admission() {
+    const CHILD: &str = "ANVL_COMPONENT_TYPE_DEPTH_PROBE";
+    if std::env::var_os(CHILD).is_some() {
+        let mut contents = vec![1]; // one Component type
+        for _ in 0..10_000 {
+            contents.extend([0x42, 1, 1]); // instance with one nested type declaration
+        }
+        contents.extend([0x40, 0, 1, 0]); // synchronous () -> () function type
+        let mut component = wasm_encoder::Component::HEADER.to_vec();
+        component.push(7); // Component type section
+        let mut length = contents.len() as u32;
+        while length >= 128 {
+            component.push((length as u8 & 0x7f) | 0x80);
+            length >>= 7;
+        }
+        component.push(length as u8);
+        component.extend(contents);
+        assert!(anvl_wasm::admit_component(&component, &[], &[], "unused", false).is_err());
+        return;
+    }
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "diagnose_deep_component_type_admission",
+            "--ignored",
+            "--nocapture",
+        ])
+        .env(CHILD, "1")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while child.try_wait().unwrap().is_none() {
+        if std::time::Instant::now() >= deadline {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            panic!("nested-type admission exceeded the five-second probe deadline");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let output = child.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "child status {:?}: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn deterministic_hostile_byte_campaign_is_total() {
     use sha2::{Digest, Sha256};
     let mut hash = Sha256::new();

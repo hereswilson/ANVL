@@ -1,0 +1,24 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.09s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-8431417cf7c59d1c.exe)
+
+running 1 test
+test toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes ... FAILED
+
+failures:
+
+---- toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes stdout ----
+
+thread 'toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes' (515860) panicked at crates\anvl-native\src\toolchain\tests.rs:39:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(StaleInput)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

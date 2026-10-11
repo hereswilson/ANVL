@@ -1,0 +1,9 @@
+module main;
+
+fn main() -> u8 !{panic} {
+    var count = 0_u8;
+    while count < 3_u8 {
+        count = count + 1_u8;
+    };
+    count
+}

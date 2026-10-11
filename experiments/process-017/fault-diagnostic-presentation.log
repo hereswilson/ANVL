@@ -1,0 +1,21 @@
+   Compiling anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.05s
+     Running tests\diagnostic_report.rs (target\debug\deps\diagnostic_report-23cc4b7255d8897d.exe)
+
+running 1 test
+
+thread 'deterministic_order_and_identity_ignore_input_order_and_presentation' (33288) panicked at crates\anvl-diagnostic\tests\diagnostic_report.rs:255:9:
+assertion `left == right` failed
+  left: "sha256:0eb3d543d1abdc3611a2682c43dea460a778bd2bec8f392399077c83d82dd810"
+ right: "sha256:fccecc61e170b523c420397716ce125b3fc460191fb0fbddacea94b57f2d2027"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test deterministic_order_and_identity_ignore_input_order_and_presentation ... FAILED
+
+failures:
+
+failures:
+    deterministic_order_and_identity_ignore_input_order_and_presentation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p anvl-diagnostic --test diagnostic_report`

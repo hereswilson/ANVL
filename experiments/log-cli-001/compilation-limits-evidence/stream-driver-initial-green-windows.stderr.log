@@ -1,0 +1,17 @@
+
+thread 'empty_output_succeeds_without_a_write_or_flush' (193820) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:123:6:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Signature"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'every_io_failure_is_terminal_without_an_implicit_retry_or_flush' (266600) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:246:18:
+called `Result::unwrap()` on an `Err` value: "Signature"
+
+thread 'failure_after_an_accepted_prefix_stops_without_repeating_committed_bytes' (297324) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:222:18:
+called `Result::unwrap()` on an `Err` value: "Signature"
+
+thread 'full_4096_byte_output_includes_the_final_byte_once' (1840) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:286:18:
+called `Result::unwrap()` on an `Err` value: "Signature"
+
+thread 'partial_write_retries_only_the_unaccepted_suffix_on_each_channel' (60524) panicked at crates\anvl-elaborate\tests\log_stream_driver.rs:198:18:
+called `Result::unwrap()` on an `Err` value: "Signature"
+

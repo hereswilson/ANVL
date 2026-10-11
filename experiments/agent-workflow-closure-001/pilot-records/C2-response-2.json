@@ -1,0 +1,1 @@
+{"tool_calls":[{"name":"anvl_patch_validate","arguments":{"proposal_handle":"proposal:1"}}]}

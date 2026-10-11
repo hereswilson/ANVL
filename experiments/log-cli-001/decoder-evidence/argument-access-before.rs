@@ -1,0 +1,6648 @@
+#![forbid(unsafe_code)]
+
+//! Bounded compiler-private Core SSA for ANVL.
+
+mod interpreter;
+mod pattern_admission;
+
+pub use interpreter::{AdmittedSsaOutput, SsaInterpreter, TypedExecutionError};
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use anvl_diagnostic::{
+    Completeness as DiagnosticCompleteness, DiagnosticDraft, DiagnosticError, Fact, FactKind,
+    FactValue, HashValue as DiagnosticHash, Message as DiagnosticMessage, Phase as DiagnosticPhase,
+    Severity as DiagnosticSeverity,
+};
+use anvl_runtime::{
+    AllocationOperation, BinaryOperator, BinderId, CheckedPattern, ContractPhase, DefinitionIndex,
+    ExecutableGraph, IntegerWidth, MatchArm, NodeIndex, NodeSubject, PanicPayload,
+    ParameterMode as RuntimeParameterMode, PropagationFamily, RuntimeNominalSubjects, RuntimeValue,
+    SemanticOp, ShortCircuitOperator, TargetPointerWidth, UnaryOperator,
+};
+use anvl_semantic::DigestDescriptor;
+use anvl_type::{CanonicalType, Effect, PrimitiveType};
+
+pub const CORE_SSA_SCHEMA: &str = "anvl-core-ssa/0.2";
+const MAX_SAFE_LOWERING_DEPTH: usize = 256;
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::*;
+
+    #[test]
+    fn verifier_failures_expose_only_a_stable_incident() {
+        assert_eq!(
+            VerificationError::Invalid(VerificationCode::Dominance)
+                .diagnostic_draft(
+                    "ssa_incident",
+                    0,
+                    DiagnosticCompleteness::complete("ssa_verification_finished").unwrap(),
+                )
+                .unwrap(),
+            DiagnosticDraft::new(
+                "ssa_incident",
+                "I9001",
+                DiagnosticSeverity::Error,
+                DiagnosticPhase::Verifier,
+                "internal_compiler_error",
+                ["ENG-002"],
+                0,
+                DiagnosticMessage::new("internal_compiler_error", []).unwrap(),
+                DiagnosticCompleteness::complete("ssa_verification_finished").unwrap(),
+            )
+            .unwrap()
+            .with_facts([Fact::new(
+                FactKind::Incident,
+                FactValue::Subject(DiagnosticHash::of_bytes(b"SSA-DOMINANCE"))
+            )
+            .unwrap()])
+        );
+    }
+}
+
+macro_rules! ordinal {
+    ($name:ident) => {
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        pub struct $name(u32);
+
+        impl $name {
+            pub const fn new(value: u32) -> Self {
+                Self(value)
+            }
+
+            pub const fn get(self) -> u32 {
+                self.0
+            }
+        }
+    };
+}
+
+ordinal!(BlockId);
+ordinal!(EdgeId);
+ordinal!(ValueId);
+
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+pub enum SsaType {
+    Language(CanonicalType),
+    Checked(Box<SsaType>),
+    CheckedCall {
+        result: Box<SsaType>,
+        inout: Box<[SsaType]>,
+    },
+    PanicInfo,
+    AccessToken,
+}
+
+impl SsaType {
+    fn admit_closed(
+        &self,
+        context: &anvl_semantic::CheckedNominalContext,
+        target: TargetPointerWidth,
+        budget: &mut anvl_semantic::AdmissionBudget,
+        require_copy: bool,
+    ) -> Result<bool, anvl_semantic::AdmissionError> {
+        use anvl_semantic::{AdmissionError, AdmissionLimit};
+        let mut pending = vec![(self, 1usize, 0usize)];
+        while let Some((ty, depth, next)) = pending.pop() {
+            if next == 0 {
+                if let Self::Language(ty) = ty {
+                    if require_copy {
+                        if !context.is_copy_type_at_depth(
+                            ty,
+                            u16::from(target.bits()),
+                            budget,
+                            depth,
+                        )? {
+                            return Ok(false);
+                        }
+                    } else {
+                        context.validate_closed_type_at_depth(
+                            ty,
+                            u16::from(target.bits()),
+                            budget,
+                            depth,
+                        )?;
+                    }
+                    continue;
+                }
+                budget.charge(depth, false)?;
+                if require_copy && matches!(ty, Self::AccessToken) {
+                    return Ok(false);
+                }
+            }
+            let child = match ty {
+                Self::Checked(inner) => (next == 0).then_some(inner.as_ref()),
+                Self::CheckedCall { result, inout } => {
+                    if next == 0 {
+                        Some(result.as_ref())
+                    } else {
+                        inout.get(next - 1)
+                    }
+                }
+                Self::Language(_) | Self::PanicInfo | Self::AccessToken => None,
+            };
+            if let Some(child) = child {
+                let child_depth = depth
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                let next = next
+                    .checked_add(1)
+                    .ok_or(AdmissionError::Limit(AdmissionLimit::CounterOverflow))?;
+                pending.push((ty, depth, next));
+                pending.push((child, child_depth, 0));
+            }
+        }
+        Ok(true)
+    }
+
+    fn is_language(&self) -> bool {
+        matches!(self, Self::Language(_))
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Ownership {
+    Copy,
+    Affine,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AccessMode {
+    Read,
+    Inout,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum CheckedOperation {
+    Binary(BinaryOperator),
+    Unary(UnaryOperator),
+    Bounds,
+    ArrayUpdate,
+    Assert,
+    Contract {
+        phase: ContractPhase,
+        ordinal: u32,
+    },
+    Call {
+        callee: DigestDescriptor,
+        effects: Box<[Effect]>,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PureOperation {
+    Binary(BinaryOperator),
+    Unary(UnaryOperator),
+    Tuple,
+    Array,
+    ConstructRecord {
+        definition: DigestDescriptor,
+        field_ordinals: Box<[u32]>,
+    },
+    ProjectField {
+        field_ordinal: u32,
+    },
+    ConstructVariant {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+    },
+    PatternTest {
+        pattern: PatternShape,
+    },
+    PatternProject {
+        path: Box<[PatternStep]>,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PatternStep {
+    Tuple(u32),
+    Field(u32),
+    VariantPayload,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PatternShape {
+    Wildcard,
+    Literal(PatternValue),
+    Tuple(Box<[PatternShape]>),
+    Record {
+        definition: DigestDescriptor,
+        fields: Box<[(u32, PatternShape)]>,
+    },
+    Variant {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+        payload: Option<Box<PatternShape>>,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PatternValue {
+    Unit,
+    Bool(bool),
+    Character(char),
+    Signed {
+        width: u16,
+        value: i128,
+    },
+    Unsigned {
+        width: u16,
+        value: u128,
+    },
+    Float32(u32),
+    Float64(u64),
+    Text(Box<str>),
+    Tuple(Box<[PatternValue]>),
+    Array(Box<[PatternValue]>),
+    Record {
+        definition: DigestDescriptor,
+        fields: Box<[PatternValue]>,
+    },
+    Variant {
+        definition: DigestDescriptor,
+        variant_ordinal: u32,
+        payload: Option<Box<PatternValue>>,
+    },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ResultDef {
+    id: ValueId,
+    ty: SsaType,
+    ownership: Ownership,
+}
+
+impl ResultDef {
+    pub const fn new(id: ValueId, ty: SsaType, ownership: Ownership) -> Self {
+        Self { id, ty, ownership }
+    }
+
+    pub const fn id(&self) -> ValueId {
+        self.id
+    }
+
+    pub fn ty(&self) -> &SsaType {
+        &self.ty
+    }
+
+    pub const fn ownership(&self) -> Ownership {
+        self.ownership
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Constant {
+    Unit,
+    Bool(bool),
+    Signed { width: u16, value: i128 },
+    Unsigned { width: u16, value: u128 },
+    Usize { width: u16, value: u128 },
+    Float32(u32),
+    Float64(u64),
+    Character(char),
+    Text(Box<str>),
+}
+
+impl Constant {
+    pub fn ssa_type(&self) -> SsaType {
+        let primitive = match self {
+            Self::Unit => PrimitiveType::Unit,
+            Self::Bool(_) => PrimitiveType::Bool,
+            Self::Signed { width: 8, .. } => PrimitiveType::I8,
+            Self::Signed { width: 16, .. } => PrimitiveType::I16,
+            Self::Signed { width: 32, .. } => PrimitiveType::I32,
+            Self::Signed { width: 64, .. } => PrimitiveType::I64,
+            Self::Signed { .. } => PrimitiveType::I128,
+            Self::Unsigned { width: 8, .. } => PrimitiveType::U8,
+            Self::Unsigned { width: 16, .. } => PrimitiveType::U16,
+            Self::Unsigned { width: 32, .. } => PrimitiveType::U32,
+            Self::Unsigned { width: 64, .. } => PrimitiveType::U64,
+            Self::Unsigned { .. } => PrimitiveType::U128,
+            Self::Usize { .. } => PrimitiveType::Usize,
+            Self::Float32(_) => PrimitiveType::F32,
+            Self::Float64(_) => PrimitiveType::F64,
+            Self::Character(_) => PrimitiveType::Char,
+            Self::Text(_) => PrimitiveType::Text,
+        };
+        SsaType::Language(CanonicalType::Primitive(primitive))
+    }
+
+    fn is_valid(&self) -> bool {
+        match self {
+            Self::Signed { width, value } => signed_fits(*width, *value),
+            Self::Unsigned { width, value } => unsigned_fits(*width, *value),
+            Self::Usize { width, value } => {
+                matches!(width, 32 | 64) && unsigned_fits(*width, *value)
+            }
+            _ => true,
+        }
+    }
+}
+
+fn signed_fits(width: u16, value: i128) -> bool {
+    matches!(width, 8 | 16 | 32 | 64 | 128)
+        && (width == 128 || {
+            let bound = 1_i128 << (width - 1);
+            (-bound..bound).contains(&value)
+        })
+}
+
+fn unsigned_fits(width: u16, value: u128) -> bool {
+    matches!(width, 8 | 16 | 32 | 64 | 128) && (width == 128 || value < (1_u128 << width))
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Operation {
+    Constant(Constant),
+    Copy {
+        value: ValueId,
+    },
+    Move {
+        value: ValueId,
+    },
+    Drop {
+        value: ValueId,
+    },
+    BeginAccess {
+        root: ValueId,
+        mode: AccessMode,
+    },
+    EndAccess {
+        token: ValueId,
+    },
+    CommitEntryInout {
+        ordinal: u32,
+        value: ValueId,
+    },
+    Checked {
+        operation: CheckedOperation,
+        arguments: Box<[ValueId]>,
+        argument_modes: Box<[RuntimeParameterMode]>,
+        access_tokens: Box<[Option<ValueId>]>,
+        result_type: SsaType,
+        result_ownership: Ownership,
+    },
+    Pure {
+        operation: PureOperation,
+        arguments: Box<[ValueId]>,
+        result_type: SsaType,
+    },
+    Allocate {
+        operation: AllocationOperation,
+        arguments: Box<[ValueId]>,
+        result_type: SsaType,
+    },
+    Call {
+        callee: DigestDescriptor,
+        arguments: Box<[ValueId]>,
+        argument_modes: Box<[RuntimeParameterMode]>,
+        access_tokens: Box<[Option<ValueId>]>,
+        result_type: SsaType,
+        effects: Box<[Effect]>,
+    },
+    MakePanic {
+        payload: Option<PanicPayload>,
+        message: Option<ValueId>,
+    },
+    HostCall {
+        capability: Box<str>,
+        operation: Box<str>,
+        arguments: Box<[ValueId]>,
+        result_type: SsaType,
+        effect: Effect,
+    },
+}
+
+impl Operation {
+    fn operands(&self) -> Box<[ValueId]> {
+        match self {
+            Self::Constant(_) => Box::new([]),
+            Self::Copy { value } | Self::Move { value } | Self::Drop { value } => {
+                Box::new([*value])
+            }
+            Self::BeginAccess { root, .. } => Box::new([*root]),
+            Self::EndAccess { token } => Box::new([*token]),
+            Self::CommitEntryInout { value, .. } => Box::new([*value]),
+            Self::Checked {
+                arguments,
+                access_tokens,
+                ..
+            }
+            | Self::Call {
+                arguments,
+                access_tokens,
+                ..
+            } => arguments
+                .iter()
+                .copied()
+                .chain(access_tokens.iter().flatten().copied())
+                .collect(),
+            Self::Pure { arguments, .. } | Self::Allocate { arguments, .. } => arguments.clone(),
+            Self::MakePanic { message, .. } => message.iter().copied().collect(),
+            Self::HostCall { arguments, .. } => arguments.clone(),
+        }
+    }
+
+    fn effects(&self) -> Box<[Effect]> {
+        match self {
+            Self::HostCall { effect, .. } => Box::new([*effect]),
+            Self::Checked { operation, .. } => match operation {
+                CheckedOperation::Call { effects, .. } => effects.clone(),
+                _ => Box::new([Effect::Panic]),
+            },
+            Self::Allocate { .. } => Box::new([Effect::Alloc]),
+            Self::Call { effects, .. } => effects.clone(),
+            Self::MakePanic { .. } => Box::new([Effect::Panic]),
+            _ => Box::new([]),
+        }
+    }
+
+    fn needs_subject(&self) -> bool {
+        matches!(
+            self,
+            Self::HostCall { .. }
+                | Self::Checked { .. }
+                | Self::BeginAccess { .. }
+                | Self::CommitEntryInout { .. }
+                | Self::Allocate { .. }
+                | Self::Call { .. }
+                | Self::MakePanic { .. }
+        )
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Instruction {
+    results: Box<[ResultDef]>,
+    operation: Operation,
+    semantic_subject: Option<NodeSubject>,
+    report_provenance: Option<u32>,
+}
+
+impl Instruction {
+    pub fn new(
+        results: impl IntoIterator<Item = ResultDef>,
+        operation: Operation,
+        semantic_subject: Option<NodeSubject>,
+        report_provenance: Option<u32>,
+    ) -> Self {
+        Self {
+            results: results.into_iter().collect(),
+            operation,
+            semantic_subject,
+            report_provenance,
+        }
+    }
+
+    pub fn results(&self) -> &[ResultDef] {
+        &self.results
+    }
+
+    pub fn operation(&self) -> &Operation {
+        &self.operation
+    }
+
+    pub fn semantic_subject(&self) -> Option<&NodeSubject> {
+        self.semantic_subject.as_ref()
+    }
+
+    pub const fn report_provenance(&self) -> Option<u32> {
+        self.report_provenance
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum EdgeArgument {
+    Value(ValueId),
+    CheckedSuccess(ValueId),
+    CheckedPanic(ValueId),
+    CheckedSuccessAt { outcome: ValueId, index: u32 },
+    CheckedPanicAt { outcome: ValueId, index: u32 },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Edge {
+    id: EdgeId,
+    target: BlockId,
+    arguments: Box<[EdgeArgument]>,
+}
+
+impl Edge {
+    pub fn new(
+        id: EdgeId,
+        target: BlockId,
+        arguments: impl IntoIterator<Item = EdgeArgument>,
+    ) -> Self {
+        Self {
+            id,
+            target,
+            arguments: arguments.into_iter().collect(),
+        }
+    }
+
+    pub const fn id(&self) -> EdgeId {
+        self.id
+    }
+
+    pub const fn target(&self) -> BlockId {
+        self.target
+    }
+
+    pub fn arguments(&self) -> &[EdgeArgument] {
+        &self.arguments
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SwitchCase {
+    pub value: u128,
+    pub edge: Edge,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Terminator {
+    Return(ValueId),
+    ReturnWithInout {
+        result: ValueId,
+        inout: Box<[ValueId]>,
+    },
+    Jump(Edge),
+    Branch {
+        condition: ValueId,
+        then_edge: Edge,
+        else_edge: Edge,
+    },
+    Switch {
+        scrutinee: ValueId,
+        cases: Box<[SwitchCase]>,
+        default: Edge,
+    },
+    CheckedSwitch {
+        outcome: ValueId,
+        success: Edge,
+        panic: Edge,
+    },
+    Panic(ValueId),
+    PanicWithInout {
+        info: ValueId,
+        inout: Box<[ValueId]>,
+    },
+}
+
+impl Terminator {
+    // Borrow edges without allocating a temporary list during admission.
+    fn edge_at(&self, index: usize) -> Option<&Edge> {
+        match self {
+            Self::Jump(edge) => (index == 0).then_some(edge),
+            Self::Branch {
+                then_edge,
+                else_edge,
+                ..
+            } => match index {
+                0 => Some(then_edge),
+                1 => Some(else_edge),
+                _ => None,
+            },
+            Self::CheckedSwitch { success, panic, .. } => match index {
+                0 => Some(success),
+                1 => Some(panic),
+                _ => None,
+            },
+            Self::Switch { cases, default, .. } => cases
+                .get(index)
+                .map(|case| &case.edge)
+                .or_else(|| (index == cases.len()).then_some(default)),
+            _ => None,
+        }
+    }
+
+    fn edges(&self) -> Box<[&Edge]> {
+        match self {
+            Self::Return(_)
+            | Self::ReturnWithInout { .. }
+            | Self::Panic(_)
+            | Self::PanicWithInout { .. } => Box::new([]),
+            Self::Jump(edge) => Box::new([edge]),
+            Self::Branch {
+                then_edge,
+                else_edge,
+                ..
+            } => Box::new([then_edge, else_edge]),
+            Self::Switch { cases, default, .. } => cases
+                .iter()
+                .map(|case| &case.edge)
+                .chain([default])
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+            Self::CheckedSwitch { success, panic, .. } => Box::new([success, panic]),
+        }
+    }
+
+    fn direct_operands(&self) -> Box<[ValueId]> {
+        match self {
+            Self::Return(value)
+            | Self::Panic(value)
+            | Self::Branch {
+                condition: value, ..
+            }
+            | Self::Switch {
+                scrutinee: value, ..
+            }
+            | Self::CheckedSwitch { outcome: value, .. } => Box::new([*value]),
+            Self::ReturnWithInout { result, inout } => std::iter::once(*result)
+                .chain(inout.iter().copied())
+                .collect(),
+            Self::PanicWithInout { info, inout } => std::iter::once(*info)
+                .chain(inout.iter().copied())
+                .collect(),
+            Self::Jump(_) => Box::new([]),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Block {
+    id: BlockId,
+    parameters: Box<[ResultDef]>,
+    instructions: Box<[Instruction]>,
+    terminator: Terminator,
+}
+
+impl Block {
+    pub fn new(
+        id: BlockId,
+        parameters: impl IntoIterator<Item = ResultDef>,
+        instructions: impl IntoIterator<Item = Instruction>,
+        terminator: Terminator,
+    ) -> Self {
+        Self {
+            id,
+            parameters: parameters.into_iter().collect(),
+            instructions: instructions.into_iter().collect(),
+            terminator,
+        }
+    }
+
+    pub const fn id(&self) -> BlockId {
+        self.id
+    }
+
+    pub fn parameters(&self) -> &[ResultDef] {
+        &self.parameters
+    }
+
+    pub fn instructions(&self) -> &[Instruction] {
+        &self.instructions
+    }
+
+    pub fn terminator(&self) -> &Terminator {
+        &self.terminator
+    }
+
+    pub fn set_terminator(&mut self, terminator: Terminator) {
+        self.terminator = terminator;
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FunctionSignature {
+    parameters: Box<[SsaType]>,
+    parameter_modes: Box<[RuntimeParameterMode]>,
+    parameter_ownerships: Box<[Ownership]>,
+    result: SsaType,
+}
+
+impl FunctionSignature {
+    pub fn new(parameters: impl IntoIterator<Item = SsaType>, result: SsaType) -> Self {
+        let parameters = parameters.into_iter().collect::<Box<[_]>>();
+        Self {
+            parameter_modes: Box::new([]),
+            parameter_ownerships: Box::new([]),
+            parameters,
+            result,
+        }
+    }
+
+    pub fn with_parameter_metadata(
+        mut self,
+        modes: impl IntoIterator<Item = RuntimeParameterMode>,
+        ownerships: impl IntoIterator<Item = Ownership>,
+    ) -> Self {
+        self.parameter_modes = modes.into_iter().collect();
+        self.parameter_ownerships = ownerships.into_iter().collect();
+        self
+    }
+
+    pub fn parameters(&self) -> &[SsaType] {
+        &self.parameters
+    }
+
+    pub fn result(&self) -> &SsaType {
+        &self.result
+    }
+
+    pub fn parameter_modes(&self) -> &[RuntimeParameterMode] {
+        &self.parameter_modes
+    }
+
+    pub fn parameter_ownerships(&self) -> &[Ownership] {
+        &self.parameter_ownerships
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LoweringParameter {
+    binder: BinderId,
+    ty: SsaType,
+    ownership: Ownership,
+    mode: RuntimeParameterMode,
+}
+
+impl LoweringParameter {
+    pub const fn new(binder: BinderId, ty: SsaType, ownership: Ownership) -> Self {
+        Self {
+            binder,
+            ty,
+            ownership,
+            mode: RuntimeParameterMode::Read,
+        }
+    }
+
+    pub const fn with_mode(mut self, mode: RuntimeParameterMode) -> Self {
+        self.mode = mode;
+        self
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LoweringSignature {
+    parameters: Box<[LoweringParameter]>,
+    result: SsaType,
+    declared_effects: Box<[Effect]>,
+}
+
+impl LoweringSignature {
+    pub fn new(
+        parameters: impl IntoIterator<Item = LoweringParameter>,
+        result: SsaType,
+        declared_effects: impl IntoIterator<Item = Effect>,
+    ) -> Self {
+        let mut declared_effects = declared_effects.into_iter().collect::<Vec<_>>();
+        declared_effects.sort();
+        declared_effects.dedup();
+        Self {
+            parameters: parameters.into_iter().collect(),
+            result,
+            declared_effects: declared_effects.into_boxed_slice(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum LoweringError {
+    Admission(anvl_semantic::AdmissionError),
+    UnknownDefinition,
+    Signature,
+    InvalidNode,
+    UnsupportedOperation,
+    Verification(VerificationError),
+}
+
+impl From<VerificationError> for LoweringError {
+    fn from(value: VerificationError) -> Self {
+        Self::Verification(value)
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Function {
+    schema: Box<str>,
+    subject: DigestDescriptor,
+    signature: FunctionSignature,
+    declared_effects: Box<[Effect]>,
+    source_subjects: Box<[NodeSubject]>,
+    blocks: Box<[Block]>,
+}
+
+impl Function {
+    pub fn new(
+        subject: DigestDescriptor,
+        signature: FunctionSignature,
+        declared_effects: impl IntoIterator<Item = Effect>,
+    ) -> Self {
+        let mut declared_effects = declared_effects.into_iter().collect::<Vec<_>>();
+        declared_effects.sort();
+        declared_effects.dedup();
+        Self {
+            schema: CORE_SSA_SCHEMA.into(),
+            subject,
+            signature,
+            declared_effects: declared_effects.into_boxed_slice(),
+            source_subjects: Box::new([]),
+            blocks: Box::new([]),
+        }
+    }
+
+    pub fn blocks(mut self, blocks: impl IntoIterator<Item = Block>) -> Self {
+        self.blocks = blocks.into_iter().collect();
+        self
+    }
+
+    pub fn source_subjects_unverified(
+        mut self,
+        subjects: impl IntoIterator<Item = NodeSubject>,
+    ) -> Self {
+        self.source_subjects = subjects.into_iter().collect();
+        self
+    }
+
+    pub fn blocks_mut(&mut self) -> &mut [Block] {
+        &mut self.blocks
+    }
+
+    pub fn set_schema_unverified(&mut self, schema: &str) {
+        self.schema = schema.into();
+    }
+
+    pub fn subject(&self) -> &DigestDescriptor {
+        &self.subject
+    }
+
+    pub fn signature(&self) -> &FunctionSignature {
+        &self.signature
+    }
+
+    pub fn declared_effects(&self) -> &[Effect] {
+        &self.declared_effects
+    }
+
+    pub fn source_subjects(&self) -> &[NodeSubject] {
+        &self.source_subjects
+    }
+
+    pub fn blocks_ref(&self) -> &[Block] {
+        &self.blocks
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SsaLimit {
+    Blocks,
+    BlockParameters,
+    Instructions,
+    Values,
+    Edges,
+    EdgeArguments,
+    Operands,
+    PathWork,
+    Provenance,
+    Diagnostics,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SsaLimits {
+    blocks: usize,
+    block_parameters: usize,
+    instructions: usize,
+    values: usize,
+    edges: usize,
+    edge_arguments: usize,
+    operands: usize,
+    path_work: usize,
+    provenance: usize,
+    diagnostics: usize,
+}
+
+impl SsaLimits {
+    #[allow(clippy::too_many_arguments)]
+    pub const fn new(
+        blocks: usize,
+        block_parameters: usize,
+        instructions: usize,
+        values: usize,
+        edges: usize,
+        edge_arguments: usize,
+        operands: usize,
+        path_work: usize,
+        provenance: usize,
+        diagnostics: usize,
+    ) -> Result<Self, SsaLimit> {
+        let values = [
+            (blocks, SsaLimit::Blocks),
+            (block_parameters, SsaLimit::BlockParameters),
+            (instructions, SsaLimit::Instructions),
+            (values, SsaLimit::Values),
+            (edges, SsaLimit::Edges),
+            (edge_arguments, SsaLimit::EdgeArguments),
+            (operands, SsaLimit::Operands),
+            (path_work, SsaLimit::PathWork),
+            (provenance, SsaLimit::Provenance),
+            (diagnostics, SsaLimit::Diagnostics),
+        ];
+        let mut index = 0;
+        while index < values.len() {
+            if values[index].0 == 0 {
+                return Err(values[index].1);
+            }
+            index += 1;
+        }
+        Ok(Self {
+            blocks,
+            block_parameters,
+            instructions,
+            values: values[3].0,
+            edges,
+            edge_arguments,
+            operands,
+            path_work,
+            provenance,
+            diagnostics,
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum VerificationCode {
+    Version,
+    Empty,
+    EntityId,
+    Signature,
+    EdgeTarget,
+    EdgeId,
+    EdgeArity,
+    EdgeType,
+    ValueDefinition,
+    Operation,
+    Order,
+    Unreachable,
+    Dominance,
+    Effect,
+    Subject,
+    Provenance,
+    CheckedControl,
+    Ownership,
+    Access,
+}
+
+impl VerificationCode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Version => "SSA-VERSION",
+            Self::Empty => "SSA-EMPTY",
+            Self::EntityId => "SSA-ENTITY-ID",
+            Self::Signature => "SSA-SIGNATURE",
+            Self::EdgeTarget => "SSA-EDGE-TARGET",
+            Self::EdgeId => "SSA-EDGE-ID",
+            Self::EdgeArity => "SSA-EDGE-ARITY",
+            Self::EdgeType => "SSA-EDGE-TYPE",
+            Self::ValueDefinition => "SSA-VALUE-DEFINITION",
+            Self::Operation => "SSA-OPERATION",
+            Self::Order => "SSA-ORDER",
+            Self::Unreachable => "SSA-UNREACHABLE",
+            Self::Dominance => "SSA-DOMINANCE",
+            Self::Effect => "SSA-EFFECT",
+            Self::Subject => "SSA-SUBJECT",
+            Self::Provenance => "SSA-PROVENANCE",
+            Self::CheckedControl => "SSA-CHECKED-CONTROL",
+            Self::Ownership => "SSA-OWNERSHIP",
+            Self::Access => "SSA-ACCESS",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum VerificationError {
+    Invalid(VerificationCode),
+    Incomplete(SsaLimit),
+}
+
+impl VerificationError {
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Invalid(code) => code.as_str(),
+            Self::Incomplete(_) => "SSA-INCOMPLETE",
+        }
+    }
+
+    pub fn diagnostic_draft(
+        &self,
+        key: &str,
+        origin: usize,
+        completeness: DiagnosticCompleteness,
+    ) -> Result<DiagnosticDraft, DiagnosticError> {
+        let incident = DiagnosticHash::of_bytes(self.code().as_bytes());
+        Ok(DiagnosticDraft::new(
+            key,
+            "I9001",
+            DiagnosticSeverity::Error,
+            DiagnosticPhase::Verifier,
+            "internal_compiler_error",
+            ["ENG-002"],
+            origin,
+            DiagnosticMessage::new("internal_compiler_error", [])?,
+            completeness,
+        )?
+        .with_facts([Fact::new(FactKind::Incident, FactValue::Subject(incident))?]))
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct VerifiedFunction {
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+    function: Function,
+    immediate_dominators: Box<[Option<BlockId>]>,
+    edge_count: usize,
+    inferred_effects: Box<[Effect]>,
+}
+
+#[derive(Clone, Debug)]
+pub struct VerifiedProgram {
+    // Set only by the bounded checked linker, never by attaching a context.
+    admitted: bool,
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: Box<[VerifiedFunction]>,
+}
+
+impl VerifiedProgram {
+    /// Re-admit an owned program without cloning its functions or resetting fuel.
+    /// A retained source context is required; raw programs cannot acquire one here.
+    pub fn admit(self, budget: &mut anvl_semantic::AdmissionBudget) -> Result<Self, LoweringError> {
+        let context = self.nominal_context.ok_or(LoweringError::Admission(
+            anvl_semantic::AdmissionError::ContextMismatch,
+        ))?;
+        link_program_with_admission(
+            self.entry,
+            self.target_pointer_width,
+            self.runtime_nominals,
+            self.functions.into_vec(),
+            context,
+            budget,
+        )
+    }
+
+    pub fn nominal_context(&self) -> Option<Arc<anvl_semantic::CheckedNominalContext>> {
+        self.nominal_context.clone()
+    }
+
+    pub fn entry(&self) -> &DigestDescriptor {
+        &self.entry
+    }
+
+    pub const fn target_pointer_width(&self) -> TargetPointerWidth {
+        self.target_pointer_width
+    }
+
+    pub fn runtime_nominals(&self) -> Option<&RuntimeNominalSubjects> {
+        self.runtime_nominals.as_ref()
+    }
+
+    pub fn functions(&self) -> &[VerifiedFunction] {
+        &self.functions
+    }
+
+    fn function(&self, subject: &DigestDescriptor) -> Option<&VerifiedFunction> {
+        self.functions
+            .iter()
+            .find(|function| function.function.subject() == subject)
+    }
+}
+
+impl VerifiedFunction {
+    // An edge dominates a block iff removing that edge makes the block
+    // unreachable from entry. This handles shared destinations and bypasses.
+    fn edge_dominates(
+        &self,
+        edge: EdgeId,
+        target: BlockId,
+        budget: &mut anvl_semantic::AdmissionBudget,
+    ) -> Result<bool, anvl_semantic::AdmissionError> {
+        budget.charge(1, false)?;
+        let mut seen = BTreeSet::from([BlockId::new(0)]);
+        let mut pending = std::collections::VecDeque::from([BlockId::new(0)]);
+        while let Some(block) = pending.pop_front() {
+            if block == target {
+                return Ok(false);
+            }
+            let block = &self.function.blocks_ref()[block.get() as usize];
+            let mut index = 0;
+            while let Some(next) = block.terminator().edge_at(index) {
+                budget.charge(1, false)?;
+                index += 1;
+                if next.id() != edge && !seen.contains(&next.target()) {
+                    budget.charge(1, false)?;
+                    seen.insert(next.target());
+                    pending.push_back(next.target());
+                }
+            }
+        }
+        Ok(true)
+    }
+
+    /// Check operation relationships against checked declarations. Record
+    /// construction/projection, calls and allocation types are implemented here; other nominal operations
+    /// remain separate admission work before this route becomes mandatory.
+    pub fn admit_operations(
+        &self,
+        context: &Arc<anvl_semantic::CheckedNominalContext>,
+        target: TargetPointerWidth,
+        budget: &mut anvl_semantic::AdmissionBudget,
+    ) -> Result<(), anvl_semantic::AdmissionError> {
+        use anvl_semantic::AdmissionError;
+        use anvl_type::CheckedDeclarationShape;
+        if context.target_pointer_width() != u16::from(target.bits())
+            || self
+                .nominal_context
+                .as_ref()
+                .is_some_and(|bound| !Arc::ptr_eq(bound, context))
+        {
+            return Err(AdmissionError::ContextMismatch);
+        }
+        let mut definitions = BTreeMap::new();
+        for block in self.function.blocks_ref() {
+            budget.charge(1, false)?;
+            for definition in block.parameters() {
+                budget.charge(1, false)?;
+                definitions.insert(definition.id(), definition);
+            }
+            for instruction in block.instructions() {
+                budget.charge(1, false)?;
+                for definition in instruction.results() {
+                    budget.charge(1, false)?;
+                    definitions.insert(definition.id(), definition);
+                }
+            }
+        }
+        let value_type = |id: &ValueId| match definitions.get(id).map(|definition| definition.ty())
+        {
+            Some(SsaType::Language(ty)) => Ok(ty),
+            _ => Err(AdmissionError::TypeMismatch),
+        };
+        for block in self.function.blocks_ref() {
+            budget.charge(1, false)?;
+            for instruction in block.instructions() {
+                budget.charge(1, false)?;
+                if let Operation::Constant(Constant::Usize { width, .. }) = instruction.operation()
+                    && *width != u16::from(target.bits())
+                {
+                    return Err(AdmissionError::TypeMismatch);
+                }
+                if let Operation::Checked {
+                    operation: checked @ (CheckedOperation::Bounds | CheckedOperation::ArrayUpdate),
+                    arguments,
+                    result_type,
+                    ..
+                } = instruction.operation()
+                {
+                    let update = matches!(checked, CheckedOperation::ArrayUpdate);
+                    if arguments.len() != if update { 3 } else { 2 } {
+                        return Err(AdmissionError::TypeMismatch);
+                    }
+                    let base = value_type(&arguments[0])?;
+                    context.validate_closed_type(base, u16::from(target.bits()), budget)?;
+                    let CanonicalType::Array { element, .. } = base else {
+                        return Err(AdmissionError::TypeMismatch);
+                    };
+                    // ARR-001: the index is usize, without implicit conversion.
+                    context.compare_closed_types(
+                        value_type(&arguments[1])?,
+                        &CanonicalType::Primitive(PrimitiveType::Usize),
+                        u16::from(target.bits()),
+                        budget,
+                    )?;
+                    let SsaType::Language(actual) = result_type else {
+                        return Err(AdmissionError::TypeMismatch);
+                    };
+                    if update {
+                        context.compare_closed_types_at_depth(
+                            value_type(&arguments[2])?,
+                            element,
+                            u16::from(target.bits()),
+                            budget,
+                            2,
+                        )?;
+                        context.compare_closed_types(
+                            actual,
+                            base,
+                            u16::from(target.bits()),
+                            budget,
+                        )?;
+                    } else {
+                        context.compare_closed_types_at_depth(
+                            actual,
+                            element,
+                            u16::from(target.bits()),
+                            budget,
+                            2,
+                        )?;
+                    }
+                    continue;
+                }
+                if let Operation::Allocate {
+                    operation,
+                    arguments,
+                    result_type,
+                } = instruction.operation()
+                {
+                    let SsaType::Language(result_type) = result_type else {
+                        return Err(AdmissionError::TypeMismatch);
+                    };
+                    context.validate_closed_type(result_type, u16::from(target.bits()), budget)?;
+                    let success = if operation.is_fallible() {
+                        let CanonicalType::Nominal { symbol, arguments } = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let [success, error] = arguments.as_ref() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let CanonicalType::Nominal {
+                            symbol: error_symbol,
+                            arguments: error_arguments,
+                        } = error
+                        else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        if !context.is_builtin_nominal(symbol, "Result")
+                            || !context.is_builtin_nominal(error_symbol, "AllocError")
+                            || !error_arguments.is_empty()
+                        {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                        success
+                    } else {
+                        result_type
+                    };
+                    let depth = if operation.is_fallible() { 2 } else { 1 };
+                    match operation {
+                        AllocationOperation::Box | AllocationOperation::TryBox => {
+                            let CanonicalType::Nominal {
+                                symbol,
+                                arguments: type_arguments,
+                            } = success
+                            else {
+                                return Err(AdmissionError::TypeMismatch);
+                            };
+                            let ([argument], [inner]) =
+                                (arguments.as_ref(), type_arguments.as_ref())
+                            else {
+                                return Err(AdmissionError::TypeMismatch);
+                            };
+                            if !context.is_builtin_box(symbol) {
+                                return Err(AdmissionError::TypeMismatch);
+                            }
+                            context.compare_closed_types_at_depth(
+                                value_type(argument)?,
+                                inner,
+                                u16::from(target.bits()),
+                                budget,
+                                depth + 1,
+                            )?;
+                        }
+                        AllocationOperation::TextClone
+                        | AllocationOperation::TryTextClone
+                        | AllocationOperation::TextConcat
+                        | AllocationOperation::TryTextConcat => {
+                            let count = if matches!(
+                                operation,
+                                AllocationOperation::TextConcat
+                                    | AllocationOperation::TryTextConcat
+                            ) {
+                                2
+                            } else {
+                                1
+                            };
+                            if arguments.len() != count
+                                || !matches!(success, CanonicalType::Primitive(PrimitiveType::Text))
+                            {
+                                return Err(AdmissionError::TypeMismatch);
+                            }
+                            for argument in arguments {
+                                context.compare_closed_types_at_depth(
+                                    value_type(argument)?,
+                                    success,
+                                    u16::from(target.bits()),
+                                    budget,
+                                    depth,
+                                )?;
+                            }
+                        }
+                    }
+                    continue;
+                }
+                let call = match instruction.operation() {
+                    Operation::Call {
+                        callee,
+                        arguments,
+                        argument_modes,
+                        access_tokens,
+                        result_type,
+                        effects,
+                    } => Some((
+                        callee,
+                        arguments,
+                        argument_modes,
+                        access_tokens,
+                        result_type,
+                        effects,
+                        false,
+                    )),
+                    Operation::Checked {
+                        operation: CheckedOperation::Call { callee, effects },
+                        arguments,
+                        argument_modes,
+                        access_tokens,
+                        result_type,
+                        ..
+                    } => Some((
+                        callee,
+                        arguments,
+                        argument_modes,
+                        access_tokens,
+                        result_type,
+                        effects,
+                        true,
+                    )),
+                    _ => None,
+                };
+                if let Some((callee, arguments, modes, tokens, result_type, effects, checked)) =
+                    call
+                {
+                    budget.charge(1, false)?;
+                    budget.charge(1, false)?;
+                    let Some(CanonicalType::Function {
+                        parameters,
+                        result,
+                        effects: expected_effects,
+                    }) = context.function_type(callee)
+                    else {
+                        return Err(AdmissionError::ContextMismatch);
+                    };
+                    if arguments.len() != parameters.len()
+                        || modes.len() != parameters.len()
+                        || tokens.len() != parameters.len()
+                        || effects.as_ref() != expected_effects.as_ref()
+                        || effects.contains(&Effect::Panic) != checked
+                    {
+                        return Err(AdmissionError::TypeMismatch);
+                    }
+                    for (((argument, mode), token), expected) in
+                        arguments.iter().zip(modes).zip(tokens).zip(parameters)
+                    {
+                        context.compare_closed_types_at_depth(
+                            value_type(argument)?,
+                            &expected.ty,
+                            u16::from(target.bits()),
+                            budget,
+                            2,
+                        )?;
+                        budget.charge(2, false)?;
+                        let expected_mode = match expected.mode {
+                            anvl_type::ParameterMode::Read => RuntimeParameterMode::Read,
+                            anvl_type::ParameterMode::Write => RuntimeParameterMode::Inout,
+                            anvl_type::ParameterMode::Take => RuntimeParameterMode::Take,
+                        };
+                        if *mode != expected_mode
+                            || match mode {
+                                RuntimeParameterMode::Inout => !token.is_some_and(|id| {
+                                    definitions.get(&id).is_some_and(|definition| {
+                                        definition.ty() == &SsaType::AccessToken
+                                    })
+                                }),
+                                RuntimeParameterMode::Read | RuntimeParameterMode::Take => {
+                                    token.is_some()
+                                }
+                            }
+                        {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                    }
+                    let SsaType::Language(actual_result) = result_type else {
+                        return Err(AdmissionError::TypeMismatch);
+                    };
+                    context.compare_closed_types_at_depth(
+                        actual_result,
+                        result,
+                        u16::from(target.bits()),
+                        budget,
+                        2,
+                    )?;
+                    continue;
+                }
+                let Operation::Pure {
+                    operation,
+                    arguments,
+                    result_type,
+                } = instruction.operation()
+                else {
+                    continue;
+                };
+                match operation {
+                    PureOperation::PatternTest { pattern } => {
+                        let [base] = arguments.as_ref() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        pattern_admission::admit(
+                            pattern,
+                            value_type(base)?,
+                            context,
+                            target,
+                            budget,
+                        )?;
+                    }
+                    PureOperation::PatternProject { path } => {
+                        let [base] = arguments.as_ref() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let SsaType::Language(actual) = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        pattern_admission::admit_projection(
+                            path,
+                            value_type(base)?,
+                            actual,
+                            context,
+                            target,
+                            budget,
+                            |prefix, budget| {
+                                // ponytail: each guard search is fuel-bounded;
+                                // cache only if qualification measurements justify it.
+                                for guard in self.function.blocks_ref() {
+                                    budget.charge(1, false)?;
+                                    let Terminator::Branch {
+                                        condition,
+                                        then_edge,
+                                        ..
+                                    } = guard.terminator()
+                                    else {
+                                        continue;
+                                    };
+                                    for test in guard.instructions() {
+                                        budget.charge(1, false)?;
+                                        if test.results().first().map(ResultDef::id)
+                                            != Some(*condition)
+                                        {
+                                            continue;
+                                        }
+                                        let Operation::Pure {
+                                            operation: PureOperation::PatternTest { pattern },
+                                            arguments: tested,
+                                            ..
+                                        } = test.operation()
+                                        else {
+                                            continue;
+                                        };
+                                        if tested.as_ref() != [*base] {
+                                            continue;
+                                        }
+                                        let selected =
+                                            pattern_admission::variant_at(pattern, prefix, budget)?;
+                                        if selected.is_some()
+                                            && self.edge_dominates(
+                                                then_edge.id(),
+                                                block.id(),
+                                                budget,
+                                            )?
+                                        {
+                                            return Ok(selected);
+                                        }
+                                    }
+                                }
+                                Ok(None)
+                            },
+                        )?;
+                    }
+                    PureOperation::Tuple | PureOperation::Array => {
+                        let SsaType::Language(ty) = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        // Empty arrays still have a declared element type.
+                        context.validate_closed_type(ty, u16::from(target.bits()), budget)?;
+                        match (operation, ty) {
+                            (PureOperation::Tuple, CanonicalType::Tuple(elements))
+                                if elements.len() == arguments.len() => {}
+                            (PureOperation::Array, CanonicalType::Array { length, .. })
+                                if usize::try_from(*length) == Ok(arguments.len()) => {}
+                            _ => return Err(AdmissionError::TypeMismatch),
+                        }
+                        for (index, argument) in arguments.iter().enumerate() {
+                            let expected = match ty {
+                                CanonicalType::Tuple(elements) => &elements[index],
+                                CanonicalType::Array { element, .. } => element,
+                                _ => return Err(AdmissionError::TypeMismatch),
+                            };
+                            context.compare_closed_types_at_depth(
+                                value_type(argument)?,
+                                expected,
+                                u16::from(target.bits()),
+                                budget,
+                                2,
+                            )?;
+                        }
+                    }
+                    PureOperation::ConstructVariant {
+                        definition,
+                        variant_ordinal,
+                    } => {
+                        let SsaType::Language(ty) = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        context.validate_closed_type(ty, u16::from(target.bits()), budget)?;
+                        budget.charge(1, true)?;
+                        let CanonicalType::Nominal {
+                            symbol,
+                            arguments: type_arguments,
+                        } = ty
+                        else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let declaration = context
+                            .declaration(symbol)
+                            .ok_or(AdmissionError::TypeMismatch)?;
+                        if definition != declaration.subject() {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                        let CheckedDeclarationShape::Enum(variants) = declaration.shape() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let (_, payload) = variants
+                            .get(*variant_ordinal as usize)
+                            .ok_or(AdmissionError::TypeMismatch)?;
+                        use anvl_type::CheckedDeclarationPayload;
+                        if matches!(payload, CheckedDeclarationPayload::Unit) {
+                            if !arguments.is_empty() {
+                                return Err(AdmissionError::TypeMismatch);
+                            }
+                            continue;
+                        }
+                        let [argument] = arguments.as_ref() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let actual = value_type(argument)?;
+                        let unary = matches!(payload, CheckedDeclarationPayload::Tuple(fields) if fields.len() == 1);
+                        let (actual_fields, depth) = if unary {
+                            (std::slice::from_ref(actual), 2)
+                        } else {
+                            budget.charge(2, false)?;
+                            let CanonicalType::Tuple(fields) = actual else {
+                                return Err(AdmissionError::TypeMismatch);
+                            };
+                            (fields.as_ref(), 3)
+                        };
+                        let length = match payload {
+                            CheckedDeclarationPayload::Tuple(fields) => fields.len(),
+                            CheckedDeclarationPayload::Record(fields) => fields.len(),
+                            CheckedDeclarationPayload::Unit => unreachable!(),
+                        };
+                        if actual_fields.len() != length {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                        for (index, actual) in actual_fields.iter().enumerate() {
+                            let template = match payload {
+                                CheckedDeclarationPayload::Tuple(fields) => &fields[index],
+                                CheckedDeclarationPayload::Record(fields) => &fields[index].1,
+                                CheckedDeclarationPayload::Unit => unreachable!(),
+                            };
+                            let expected = context.instantiate_closed_type_at_depth(
+                                template,
+                                type_arguments,
+                                u16::from(target.bits()),
+                                budget,
+                                depth,
+                            )?;
+                            context.compare_closed_types_at_depth(
+                                actual,
+                                &expected,
+                                u16::from(target.bits()),
+                                budget,
+                                depth,
+                            )?;
+                        }
+                    }
+                    PureOperation::ConstructRecord {
+                        definition,
+                        field_ordinals,
+                    } => {
+                        let SsaType::Language(result_type) = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        context.validate_closed_type(
+                            result_type,
+                            u16::from(target.bits()),
+                            budget,
+                        )?;
+                        let CanonicalType::Nominal {
+                            symbol,
+                            arguments: type_arguments,
+                        } = result_type
+                        else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let declaration = context
+                            .declaration(symbol)
+                            .ok_or(AdmissionError::TypeMismatch)?;
+                        let CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        if definition != declaration.subject()
+                            || fields.len() != arguments.len()
+                            || field_ordinals.len() != fields.len()
+                        {
+                            return Err(AdmissionError::TypeMismatch);
+                        }
+                        let mut seen = BTreeSet::new();
+                        for (ordinal, argument) in field_ordinals.iter().zip(arguments) {
+                            budget.charge(1, false)?;
+                            let index = usize::try_from(*ordinal)
+                                .map_err(|_| AdmissionError::TypeMismatch)?;
+                            let (_, template) =
+                                fields.get(index).ok_or(AdmissionError::TypeMismatch)?;
+                            if !seen.insert(*ordinal) {
+                                return Err(AdmissionError::TypeMismatch);
+                            }
+                            let expected = context.instantiate_closed_type(
+                                template,
+                                type_arguments,
+                                u16::from(target.bits()),
+                                budget,
+                            )?;
+                            context.compare_closed_types(
+                                value_type(argument)?,
+                                &expected,
+                                u16::from(target.bits()),
+                                budget,
+                            )?;
+                        }
+                    }
+                    PureOperation::ProjectField { field_ordinal } => {
+                        let [base] = arguments.as_ref() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let base = value_type(base)?;
+                        context.validate_closed_type(base, u16::from(target.bits()), budget)?;
+                        let CanonicalType::Nominal {
+                            symbol,
+                            arguments: type_arguments,
+                        } = base
+                        else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let declaration = context
+                            .declaration(symbol)
+                            .ok_or(AdmissionError::TypeMismatch)?;
+                        let CheckedDeclarationShape::Record(fields) = declaration.shape() else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        let (_, template) = fields
+                            .get(
+                                usize::try_from(*field_ordinal)
+                                    .map_err(|_| AdmissionError::TypeMismatch)?,
+                            )
+                            .ok_or(AdmissionError::TypeMismatch)?;
+                        let expected = context.instantiate_closed_type(
+                            template,
+                            type_arguments,
+                            u16::from(target.bits()),
+                            budget,
+                        )?;
+                        let SsaType::Language(result_type) = result_type else {
+                            return Err(AdmissionError::TypeMismatch);
+                        };
+                        context.compare_closed_types(
+                            result_type,
+                            &expected,
+                            u16::from(target.bits()),
+                            budget,
+                        )?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate every stored type, not just reachable/executed expressions.
+    /// Constructor, projection and other operation relationships are checked
+    /// separately; this rejects open or unregistered nominal type expressions.
+    pub fn admit_internal_types(
+        &self,
+        context: &Arc<anvl_semantic::CheckedNominalContext>,
+        target: TargetPointerWidth,
+        budget: &mut anvl_semantic::AdmissionBudget,
+    ) -> Result<(), anvl_semantic::AdmissionError> {
+        if context.target_pointer_width() != u16::from(target.bits())
+            || self
+                .nominal_context
+                .as_ref()
+                .is_some_and(|bound| !Arc::ptr_eq(bound, context))
+        {
+            return Err(anvl_semantic::AdmissionError::ContextMismatch);
+        }
+        for block in self.function.blocks_ref() {
+            budget.charge(1, false)?;
+            for parameter in block.parameters() {
+                if !parameter.ty().admit_closed(
+                    context,
+                    target,
+                    budget,
+                    parameter.ownership() == Ownership::Copy,
+                )? {
+                    return Err(anvl_semantic::AdmissionError::TypeMismatch);
+                }
+            }
+            for instruction in block.instructions() {
+                budget.charge(1, false)?;
+                for result in instruction.results() {
+                    if !result.ty().admit_closed(
+                        context,
+                        target,
+                        budget,
+                        result.ownership() == Ownership::Copy,
+                    )? {
+                        return Err(anvl_semantic::AdmissionError::TypeMismatch);
+                    }
+                }
+                match instruction.operation() {
+                    Operation::Checked { result_type, .. }
+                    | Operation::Pure { result_type, .. }
+                    | Operation::Allocate { result_type, .. }
+                    | Operation::Call { result_type, .. }
+                    | Operation::HostCall { result_type, .. } => {
+                        result_type.admit_closed(context, target, budget, false)?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Validate the signature against its exact checked definition with caller
+    /// fuel. This does not attach a context or validate the function's operations.
+    pub fn admit_signature(
+        &self,
+        context: &Arc<anvl_semantic::CheckedNominalContext>,
+        target: TargetPointerWidth,
+        budget: &mut anvl_semantic::AdmissionBudget,
+    ) -> Result<(), anvl_semantic::AdmissionError> {
+        use anvl_semantic::AdmissionError;
+        if context.target_pointer_width() != u16::from(target.bits())
+            || self
+                .nominal_context
+                .as_ref()
+                .is_some_and(|bound| !Arc::ptr_eq(bound, context))
+        {
+            return Err(AdmissionError::ContextMismatch);
+        }
+        let Some(CanonicalType::Function {
+            parameters,
+            result,
+            effects,
+        }) = context.function_type(self.function.subject())
+        else {
+            return Err(AdmissionError::ContextMismatch);
+        };
+        budget.charge(1, false)?;
+        budget.charge(1, false)?;
+        let signature = self.function.signature();
+        let parameter_copy = context
+            .function_parameter_copy(self.function.subject())
+            .ok_or(AdmissionError::ContextMismatch)?;
+        if signature.parameters().len() != parameters.len()
+            || self.function.declared_effects() != effects.as_ref()
+        {
+            return Err(AdmissionError::TypeMismatch);
+        }
+        for (index, (actual, expected)) in signature.parameters().iter().zip(parameters).enumerate()
+        {
+            let SsaType::Language(actual) = actual else {
+                return Err(AdmissionError::TypeMismatch);
+            };
+            context.compare_closed_types_at_depth(
+                actual,
+                &expected.ty,
+                u16::from(target.bits()),
+                budget,
+                2,
+            )?;
+            budget.charge(2, false)?;
+            let ownership = if *parameter_copy
+                .get(index)
+                .ok_or(AdmissionError::ContextMismatch)?
+            {
+                Ownership::Copy
+            } else {
+                Ownership::Affine
+            };
+            // Structural verification aligns explicit signature metadata with
+            // entry parameters. Legacy signatures have no metadata, so check
+            // the actual entry parameter instead of assuming Copy.
+            if self.function.blocks_ref()[0].parameters()[index].ownership() != ownership {
+                return Err(AdmissionError::TypeMismatch);
+            }
+            let mode = match expected.mode {
+                anvl_type::ParameterMode::Read => RuntimeParameterMode::Read,
+                anvl_type::ParameterMode::Write => RuntimeParameterMode::Inout,
+                anvl_type::ParameterMode::Take => RuntimeParameterMode::Take,
+            };
+            if signature
+                .parameter_modes()
+                .get(index)
+                .copied()
+                .unwrap_or(RuntimeParameterMode::Read)
+                != mode
+            {
+                return Err(AdmissionError::TypeMismatch);
+            }
+        }
+        let SsaType::Language(actual_result) = signature.result() else {
+            return Err(AdmissionError::TypeMismatch);
+        };
+        context.compare_closed_types_at_depth(
+            actual_result,
+            result,
+            u16::from(target.bits()),
+            budget,
+            2,
+        )
+    }
+
+    pub fn function(&self) -> &Function {
+        &self.function
+    }
+
+    pub fn block_count(&self) -> usize {
+        self.function.blocks.len()
+    }
+
+    pub const fn edge_count(&self) -> usize {
+        self.edge_count
+    }
+
+    pub fn immediate_dominator(&self, block: BlockId) -> Option<BlockId> {
+        usize::try_from(block.get())
+            .ok()
+            .and_then(|index| self.immediate_dominators.get(index))
+            .copied()
+            .flatten()
+    }
+
+    pub fn inferred_effects(&self) -> &[Effect] {
+        &self.inferred_effects
+    }
+}
+
+#[derive(Clone)]
+struct DraftBlock {
+    parameters: Vec<ResultDef>,
+    instructions: Vec<Instruction>,
+    terminator: Option<Terminator>,
+}
+
+enum CompileFlow {
+    Open(BlockId, ValueId),
+    Terminated,
+}
+
+#[derive(Clone)]
+struct LoopContext {
+    header: BlockId,
+    exit: Option<BlockId>,
+    binders: Box<[BinderId]>,
+    cleanup_depth: usize,
+}
+
+#[derive(Clone)]
+struct ReturnFinalizer {
+    block: BlockId,
+    result: ValueId,
+    inout: Box<[ValueId]>,
+}
+
+impl CompileFlow {
+    fn open(self) -> Result<(BlockId, ValueId), LoweringError> {
+        match self {
+            Self::Open(block, value) => Ok((block, value)),
+            Self::Terminated => Err(LoweringError::InvalidNode),
+        }
+    }
+}
+
+struct Lowerer<'graph> {
+    graph: &'graph ExecutableGraph,
+    blocks: Vec<DraftBlock>,
+    next_value: u32,
+    work: anvl_semantic::AdmissionBudget,
+    loops: Vec<LoopContext>,
+    source_subjects: BTreeMap<u32, NodeSubject>,
+    cleanup_scopes: Vec<BinderId>,
+    entry_inout: Box<[BinderId]>,
+    return_finalizer: Option<ReturnFinalizer>,
+}
+
+struct LoweredBody {
+    blocks: Box<[Block]>,
+    source_subjects: Box<[NodeSubject]>,
+}
+
+impl<'graph> Lowerer<'graph> {
+    fn new(
+        graph: &'graph ExecutableGraph,
+        path_work: usize,
+        entry_inout: impl IntoIterator<Item = BinderId>,
+    ) -> Self {
+        Self {
+            graph,
+            blocks: vec![DraftBlock {
+                parameters: Vec::new(),
+                instructions: Vec::new(),
+                terminator: None,
+            }],
+            next_value: 0,
+            work: anvl_semantic::AdmissionBudget::new(
+                anvl_semantic::AdmissionLimits::new(path_work, path_work, MAX_SAFE_LOWERING_DEPTH)
+                    .expect("validated positive lowering limits"),
+            ),
+            loops: Vec::new(),
+            source_subjects: BTreeMap::new(),
+            cleanup_scopes: Vec::new(),
+            entry_inout: entry_inout.into_iter().collect(),
+            return_finalizer: None,
+        }
+    }
+
+    fn terminal_inout(
+        &self,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<Box<[ValueId]>, LoweringError> {
+        self.entry_inout
+            .iter()
+            .map(|binder| {
+                environment
+                    .get(binder)
+                    .copied()
+                    .ok_or(LoweringError::Signature)
+            })
+            .collect::<Result<Box<[_]>, _>>()
+    }
+
+    fn return_terminator(
+        &self,
+        result: ValueId,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<Terminator, LoweringError> {
+        let inout = self.terminal_inout(environment)?;
+        if let Some(finalizer) = &self.return_finalizer {
+            return Ok(Terminator::Jump(Edge::new(
+                EdgeId::new(0),
+                finalizer.block,
+                std::iter::once(EdgeArgument::Value(result))
+                    .chain(inout.into_iter().map(EdgeArgument::Value)),
+            )));
+        }
+        Ok(if inout.is_empty() {
+            Terminator::Return(result)
+        } else {
+            Terminator::ReturnWithInout { result, inout }
+        })
+    }
+
+    fn panic_terminator(
+        &self,
+        info: ValueId,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<Terminator, LoweringError> {
+        let inout = self.terminal_inout(environment)?;
+        Ok(if inout.is_empty() {
+            Terminator::Panic(info)
+        } else {
+            Terminator::PanicWithInout { info, inout }
+        })
+    }
+
+    fn charge(&mut self) -> Result<(), LoweringError> {
+        self.work
+            .charge(1, false)
+            .map_err(|_| VerificationError::Incomplete(SsaLimit::PathWork).into())
+    }
+
+    fn checked_ownership(
+        &mut self,
+        ty: &SsaType,
+        requested: Ownership,
+    ) -> Result<Ownership, LoweringError> {
+        if requested == Ownership::Affine {
+            return Ok(requested);
+        }
+        let Some(context) = self.graph.nominal_context() else {
+            return Ok(requested);
+        };
+        let copy = ty
+            .admit_closed(
+                &context,
+                self.graph.target_pointer_width(),
+                &mut self.work,
+                true,
+            )
+            .map_err(|error| match error {
+                anvl_semantic::AdmissionError::Limit(_) => {
+                    LoweringError::Verification(VerificationError::Incomplete(SsaLimit::PathWork))
+                }
+                error => LoweringError::Admission(error),
+            })?;
+        Ok(if copy {
+            Ownership::Copy
+        } else {
+            Ownership::Affine
+        })
+    }
+
+    fn value(&mut self, ty: SsaType, ownership: Ownership) -> Result<ResultDef, LoweringError> {
+        let ownership = self.checked_ownership(&ty, ownership)?;
+        let id = ValueId::new(self.next_value);
+        self.next_value = self
+            .next_value
+            .checked_add(1)
+            .ok_or(VerificationError::Incomplete(SsaLimit::Values))?;
+        Ok(ResultDef::new(id, ty, ownership))
+    }
+
+    fn new_block(
+        &mut self,
+        parameter: Option<(SsaType, Ownership)>,
+    ) -> Result<BlockId, LoweringError> {
+        let id = u32::try_from(self.blocks.len())
+            .map(BlockId::new)
+            .map_err(|_| VerificationError::Incomplete(SsaLimit::Blocks))?;
+        let parameters = parameter
+            .map(|(ty, ownership)| self.value(ty, ownership))
+            .transpose()?
+            .into_iter()
+            .collect();
+        self.blocks.push(DraftBlock {
+            parameters,
+            instructions: Vec::new(),
+            terminator: None,
+        });
+        Ok(id)
+    }
+
+    fn add_parameter(
+        &mut self,
+        block: BlockId,
+        ty: SsaType,
+        ownership: Ownership,
+    ) -> Result<ValueId, LoweringError> {
+        let parameter = self.value(ty, ownership)?;
+        let id = parameter.id;
+        self.block_mut(block)?.parameters.push(parameter);
+        Ok(id)
+    }
+
+    fn value_definition(&self, value: ValueId) -> Option<&ResultDef> {
+        self.blocks.iter().find_map(|block| {
+            block
+                .parameters
+                .iter()
+                .find(|result| result.id == value)
+                .or_else(|| {
+                    block
+                        .instructions
+                        .iter()
+                        .flat_map(|instruction| instruction.results.iter())
+                        .find(|result| result.id == value)
+                })
+        })
+    }
+
+    fn set_value_ownership(
+        &mut self,
+        value: ValueId,
+        ownership: Ownership,
+    ) -> Result<(), LoweringError> {
+        let mut parameter_site = None;
+        for (block_index, block) in self.blocks.iter_mut().enumerate() {
+            if let Some(parameter_index) = block
+                .parameters
+                .iter()
+                .position(|result| result.id == value)
+            {
+                let result = block
+                    .parameters
+                    .get_mut(parameter_index)
+                    .ok_or(LoweringError::InvalidNode)?;
+                if !result.ty.is_language() {
+                    return Err(LoweringError::Signature);
+                }
+                result.ownership = ownership;
+                parameter_site = Some((block_index, parameter_index));
+                break;
+            }
+            if let Some(result) = block
+                .instructions
+                .iter_mut()
+                .flat_map(|instruction| instruction.results.iter_mut())
+                .find(|result| result.id == value)
+            {
+                if !result.ty.is_language() {
+                    return Err(LoweringError::Signature);
+                }
+                result.ownership = ownership;
+                return Ok(());
+            }
+        }
+        let Some((block_index, parameter_index)) = parameter_site else {
+            return Err(LoweringError::Signature);
+        };
+        let target = BlockId::new(
+            u32::try_from(block_index)
+                .map_err(|_| VerificationError::Incomplete(SsaLimit::Blocks))?,
+        );
+        let outcomes = self
+            .blocks
+            .iter()
+            .filter_map(|block| block.terminator.as_ref())
+            .flat_map(Terminator::edges)
+            .filter(|edge| edge.target == target)
+            .filter_map(|edge| edge.arguments.get(parameter_index))
+            .filter_map(|argument| match argument {
+                EdgeArgument::CheckedSuccess(outcome) => Some(*outcome),
+                _ => None,
+            })
+            .collect::<BTreeSet<_>>();
+        for outcome in outcomes {
+            let instruction = self
+                .blocks
+                .iter_mut()
+                .flat_map(|block| block.instructions.iter_mut())
+                .find(|instruction| {
+                    instruction
+                        .results
+                        .first()
+                        .is_some_and(|result| result.id == outcome)
+                })
+                .ok_or(LoweringError::InvalidNode)?;
+            let Operation::Checked {
+                result_ownership, ..
+            } = &mut instruction.operation
+            else {
+                return Err(LoweringError::InvalidNode);
+            };
+            *result_ownership = ownership;
+        }
+        Ok(())
+    }
+
+    fn emit_scope_cleanup(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        environment: &BTreeMap<BinderId, ValueId>,
+        from: usize,
+    ) -> Result<(), LoweringError> {
+        let binders = self
+            .cleanup_scopes
+            .get(from..)
+            .ok_or(LoweringError::InvalidNode)?
+            .iter()
+            .rev()
+            .cloned()
+            .collect::<Vec<_>>();
+        let mut dropped = BTreeSet::new();
+        for binder in binders {
+            let Some(value) = environment.get(&binder).copied() else {
+                continue;
+            };
+            if self
+                .value_definition(value)
+                .is_some_and(|definition| definition.ownership == Ownership::Affine)
+                && dropped.insert(value)
+            {
+                self.emit_no_result(block, node, Operation::Drop { value })?;
+            }
+        }
+        Ok(())
+    }
+
+    fn block_mut(&mut self, block: BlockId) -> Result<&mut DraftBlock, LoweringError> {
+        usize::try_from(block.get())
+            .ok()
+            .and_then(|index| self.blocks.get_mut(index))
+            .ok_or(LoweringError::InvalidNode)
+    }
+
+    fn emit(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        mut operation: Operation,
+        ty: SsaType,
+        mut ownership: Ownership,
+    ) -> Result<ValueId, LoweringError> {
+        if let Operation::Checked {
+            result_type,
+            result_ownership,
+            arguments,
+            argument_modes,
+            ..
+        } = &mut operation
+        {
+            *result_ownership = self.checked_ownership(result_type, *result_ownership)?;
+            if *result_ownership == Ownership::Affine
+                || arguments
+                    .iter()
+                    .zip(argument_modes.iter())
+                    .any(|(argument, mode)| {
+                        *mode == RuntimeParameterMode::Inout
+                            && self
+                                .value_definition(*argument)
+                                .is_some_and(|value| value.ownership == Ownership::Affine)
+                    })
+            {
+                ownership = Ownership::Affine;
+            }
+        }
+        let executable = usize::try_from(node.get())
+            .ok()
+            .and_then(|index| self.graph.nodes().get(index))
+            .ok_or(LoweringError::InvalidNode)?;
+        let result = self.value(ty, ownership)?;
+        let id = result.id;
+        let instruction = Instruction::new(
+            [result],
+            operation,
+            Some(executable.subject().clone()),
+            executable.facts().provenance_ordinal(),
+        );
+        self.block_mut(block)?.instructions.push(instruction);
+        Ok(id)
+    }
+
+    fn emit_results(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        operation: Operation,
+        results: impl IntoIterator<Item = (SsaType, Ownership)>,
+    ) -> Result<Box<[ValueId]>, LoweringError> {
+        let executable = usize::try_from(node.get())
+            .ok()
+            .and_then(|index| self.graph.nodes().get(index))
+            .ok_or(LoweringError::InvalidNode)?;
+        let results = results
+            .into_iter()
+            .map(|(ty, ownership)| self.value(ty, ownership))
+            .collect::<Result<Vec<_>, _>>()?;
+        let ids = results.iter().map(ResultDef::id).collect();
+        let instruction = Instruction::new(
+            results,
+            operation,
+            Some(executable.subject().clone()),
+            executable.facts().provenance_ordinal(),
+        );
+        self.block_mut(block)?.instructions.push(instruction);
+        Ok(ids)
+    }
+
+    fn drop_read_temporaries(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        operands: impl IntoIterator<Item = ValueId>,
+        environment: &BTreeMap<BinderId, ValueId>,
+    ) -> Result<(), LoweringError> {
+        let mut seen = BTreeSet::new();
+        for value in operands {
+            self.charge()?;
+            if seen.insert(value)
+                && !environment.values().any(|bound| *bound == value)
+                && self
+                    .value_definition(value)
+                    .is_some_and(|definition| definition.ownership == Ownership::Affine)
+            {
+                self.emit_no_result(block, node, Operation::Drop { value })?;
+            }
+        }
+        Ok(())
+    }
+
+    fn emit_no_result(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        operation: Operation,
+    ) -> Result<(), LoweringError> {
+        let executable = usize::try_from(node.get())
+            .ok()
+            .and_then(|index| self.graph.nodes().get(index))
+            .ok_or(LoweringError::InvalidNode)?;
+        let instruction = Instruction::new(
+            [],
+            operation,
+            Some(executable.subject().clone()),
+            executable.facts().provenance_ordinal(),
+        );
+        self.block_mut(block)?.instructions.push(instruction);
+        Ok(())
+    }
+
+    fn commit_entry_inout(
+        &mut self,
+        block: BlockId,
+        node: NodeIndex,
+        binder: &BinderId,
+        value: ValueId,
+    ) -> Result<(), LoweringError> {
+        let Some(ordinal) = self.entry_inout.iter().position(|entry| entry == binder) else {
+            return Ok(());
+        };
+        let ordinal =
+            u32::try_from(ordinal).map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
+        self.emit_no_result(block, node, Operation::CommitEntryInout { ordinal, value })
+    }
+
+    fn compile(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+    ) -> Result<CompileFlow, LoweringError> {
+        self.charge()?;
+        let executable = usize::try_from(node.get())
+            .ok()
+            .and_then(|index| self.graph.nodes().get(index))
+            .cloned()
+            .ok_or(LoweringError::InvalidNode)?;
+        self.source_subjects.insert(
+            executable.subject().structural_ordinal(),
+            executable.subject().clone(),
+        );
+        let ty = SsaType::Language(executable.facts().canonical_type().clone());
+        match executable.operation() {
+            SemanticOp::Literal(value) => {
+                let constant = lower_constant(value).ok_or(LoweringError::UnsupportedOperation)?;
+                if constant.ssa_type() != ty {
+                    return Err(LoweringError::Signature);
+                }
+                let result = self.emit(
+                    block,
+                    node,
+                    Operation::Constant(constant),
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(block, result))
+            }
+            SemanticOp::LocalRead { binder } => environment
+                .get(binder)
+                .copied()
+                .map(|value| CompileFlow::Open(block, value))
+                .ok_or(LoweringError::Signature),
+            SemanticOp::LocalWrite { binder, value } => {
+                let (current, value) = self.compile(*value, block, environment)?.open()?;
+                environment.insert(binder.clone(), value);
+                self.commit_entry_inout(current, node, binder, value)?;
+                let unit = self.emit(
+                    current,
+                    node,
+                    Operation::Constant(Constant::Unit),
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, unit))
+            }
+            SemanticOp::IndexWrite {
+                binder,
+                value,
+                index,
+            } => {
+                let (current, value) = self.compile(*value, block, environment)?.open()?;
+                let (current, index) = self.compile(*index, current, environment)?.open()?;
+                let base = *environment.get(binder).ok_or(LoweringError::Signature)?;
+                let array_type = self
+                    .value_definition(base)
+                    .ok_or(LoweringError::Signature)?
+                    .ty
+                    .clone();
+                let (current, updated) = self
+                    .compile_checked(
+                        node,
+                        current,
+                        CheckedOperation::ArrayUpdate,
+                        [base, index, value],
+                        array_type,
+                        environment,
+                    )?
+                    .open()?;
+                environment.insert(binder.clone(), updated);
+                self.commit_entry_inout(current, node, binder, updated)?;
+                let unit = self.emit(
+                    current,
+                    node,
+                    Operation::Constant(Constant::Unit),
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, unit))
+            }
+            SemanticOp::Block { statements, tail } => {
+                let mut current = block;
+                for statement in statements {
+                    match self.compile(*statement, current, environment)? {
+                        CompileFlow::Open(next, _) => current = next,
+                        CompileFlow::Terminated => return Ok(CompileFlow::Terminated),
+                    }
+                }
+                if let Some(tail) = tail {
+                    self.compile(*tail, current, environment)
+                } else {
+                    let result = self.emit(
+                        current,
+                        node,
+                        Operation::Constant(Constant::Unit),
+                        SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                        Ownership::Copy,
+                    )?;
+                    Ok(CompileFlow::Open(current, result))
+                }
+            }
+            SemanticOp::Let {
+                binder,
+                initializer,
+                body,
+                affine,
+            } => {
+                let (current, initializer) =
+                    self.compile(*initializer, block, environment)?.open()?;
+                let cleanup_depth = self.cleanup_scopes.len();
+                if *affine {
+                    self.set_value_ownership(initializer, Ownership::Affine)?;
+                    self.cleanup_scopes.push(binder.clone());
+                }
+                let previous = environment.insert(binder.clone(), initializer);
+                let result = self.compile(*body, current, environment)?;
+                let result = match result {
+                    CompileFlow::Open(current, value) => {
+                        self.emit_scope_cleanup(current, node, environment, cleanup_depth)?;
+                        CompileFlow::Open(current, value)
+                    }
+                    CompileFlow::Terminated => CompileFlow::Terminated,
+                };
+                self.cleanup_scopes.truncate(cleanup_depth);
+                if let Some(previous) = previous {
+                    environment.insert(binder.clone(), previous);
+                } else {
+                    environment.remove(binder);
+                }
+                Ok(result)
+            }
+            SemanticOp::Copy { operand } => {
+                let (current, source) = self.compile(*operand, block, environment)?.open()?;
+                let ownership = self
+                    .value_definition(source)
+                    .map(|definition| definition.ownership)
+                    .ok_or(LoweringError::Signature)?;
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Copy { value: source },
+                    ty,
+                    ownership,
+                )?;
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::Move { binder } => {
+                let source = environment
+                    .get(binder)
+                    .copied()
+                    .ok_or(LoweringError::Signature)?;
+                let ownership = self
+                    .value_definition(source)
+                    .map(|definition| definition.ownership)
+                    .ok_or(LoweringError::Signature)?;
+                let result = self.emit(
+                    block,
+                    node,
+                    Operation::Move { value: source },
+                    ty,
+                    ownership,
+                )?;
+                environment.remove(binder);
+                Ok(CompileFlow::Open(block, result))
+            }
+            SemanticOp::Drop { binder } => {
+                let source = environment.remove(binder).ok_or(LoweringError::Signature)?;
+                self.emit_no_result(block, node, Operation::Drop { value: source })?;
+                let unit = self.emit(
+                    block,
+                    node,
+                    Operation::Constant(Constant::Unit),
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(block, unit))
+            }
+            SemanticOp::ReplaceDrop { binder, value } => {
+                let (current, replacement) = self.compile(*value, block, environment)?.open()?;
+                let previous = environment
+                    .insert(binder.clone(), replacement)
+                    .ok_or(LoweringError::Signature)?;
+                self.commit_entry_inout(current, node, binder, replacement)?;
+                self.emit_no_result(current, node, Operation::Drop { value: previous })?;
+                let unit = self.emit(
+                    current,
+                    node,
+                    Operation::Constant(Constant::Unit),
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, unit))
+            }
+            SemanticOp::Loop { body } => self.compile_loop(*body, block, environment, ty),
+            SemanticOp::While { condition, body } => {
+                self.compile_while(node, *condition, *body, block, environment, ty)
+            }
+            SemanticOp::Break(value) => {
+                let context = self
+                    .loops
+                    .last()
+                    .cloned()
+                    .ok_or(LoweringError::InvalidNode)?;
+                let (current, result) = if let Some(value) = value {
+                    self.compile(*value, block, environment)?.open()?
+                } else {
+                    let unit = self.emit(
+                        block,
+                        node,
+                        Operation::Constant(Constant::Unit),
+                        SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                        Ownership::Copy,
+                    )?;
+                    (block, unit)
+                };
+                let mut arguments = vec![EdgeArgument::Value(result)];
+                for binder in &context.binders {
+                    arguments.push(EdgeArgument::Value(
+                        *environment.get(binder).ok_or(LoweringError::Signature)?,
+                    ));
+                }
+                self.emit_scope_cleanup(current, node, environment, context.cleanup_depth)?;
+                self.block_mut(current)?.terminator = Some(Terminator::Jump(Edge::new(
+                    EdgeId::new(0),
+                    context.exit.ok_or(LoweringError::InvalidNode)?,
+                    arguments,
+                )));
+                Ok(CompileFlow::Terminated)
+            }
+            SemanticOp::Continue => {
+                let context = self
+                    .loops
+                    .last()
+                    .cloned()
+                    .ok_or(LoweringError::InvalidNode)?;
+                let arguments = context
+                    .binders
+                    .iter()
+                    .map(|binder| {
+                        environment
+                            .get(binder)
+                            .copied()
+                            .map(EdgeArgument::Value)
+                            .ok_or(LoweringError::Signature)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                self.emit_scope_cleanup(block, node, environment, context.cleanup_depth)?;
+                self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
+                    EdgeId::new(0),
+                    context.header,
+                    arguments,
+                )));
+                Ok(CompileFlow::Terminated)
+            }
+            SemanticOp::If {
+                condition,
+                then_node,
+                else_node,
+            } => self.compile_if(
+                node,
+                *condition,
+                *then_node,
+                *else_node,
+                block,
+                environment,
+                ty,
+            ),
+            SemanticOp::Binary {
+                operator,
+                left,
+                right,
+            } => {
+                let (current, left) = self.compile(*left, block, environment)?.open()?;
+                let (current, right) = self.compile(*right, current, environment)?.open()?;
+                let operand_type = self
+                    .value_definition(left)
+                    .map(|definition| &definition.ty)
+                    .ok_or(LoweringError::Signature)?;
+                if binary_operation_can_panic(*operator, operand_type) {
+                    self.compile_checked(
+                        node,
+                        current,
+                        CheckedOperation::Binary(*operator),
+                        [left, right],
+                        ty,
+                        environment,
+                    )
+                } else {
+                    let result = self.emit(
+                        current,
+                        node,
+                        Operation::Pure {
+                            operation: PureOperation::Binary(*operator),
+                            arguments: Box::new([left, right]),
+                            result_type: ty.clone(),
+                        },
+                        ty,
+                        Ownership::Copy,
+                    )?;
+                    self.drop_read_temporaries(current, node, [left, right], environment)?;
+                    Ok(CompileFlow::Open(current, result))
+                }
+            }
+            SemanticOp::Unary { operator, operand } => {
+                let (current, operand) = self.compile(*operand, block, environment)?.open()?;
+                let operand_type = self
+                    .value_definition(operand)
+                    .map(|definition| &definition.ty)
+                    .ok_or(LoweringError::Signature)?;
+                if *operator == UnaryOperator::Negate && is_integer_type(operand_type) {
+                    self.compile_checked(
+                        node,
+                        current,
+                        CheckedOperation::Unary(*operator),
+                        [operand],
+                        ty,
+                        environment,
+                    )
+                } else {
+                    let result = self.emit(
+                        current,
+                        node,
+                        Operation::Pure {
+                            operation: PureOperation::Unary(*operator),
+                            arguments: Box::new([operand]),
+                            result_type: ty.clone(),
+                        },
+                        ty,
+                        Ownership::Copy,
+                    )?;
+                    self.drop_read_temporaries(current, node, [operand], environment)?;
+                    Ok(CompileFlow::Open(current, result))
+                }
+            }
+            SemanticOp::ShortCircuit {
+                operator,
+                left,
+                right,
+            } => self.compile_short_circuit(*operator, *left, *right, block, environment, ty),
+            SemanticOp::Tuple(elements) | SemanticOp::Array(elements) => {
+                let mut current = block;
+                let mut arguments = Vec::with_capacity(elements.len());
+                for element in elements {
+                    let (next, value) = self.compile(*element, current, environment)?.open()?;
+                    current = next;
+                    arguments.push(value);
+                }
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: if matches!(executable.operation(), SemanticOp::Tuple(_)) {
+                            PureOperation::Tuple
+                        } else {
+                            PureOperation::Array
+                        },
+                        arguments: arguments.into_boxed_slice(),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::ConstructRecord {
+                definition,
+                fields_in_evaluation_order,
+                ..
+            } => {
+                let mut current = block;
+                let mut ordinals = Vec::with_capacity(fields_in_evaluation_order.len());
+                let mut arguments = Vec::with_capacity(fields_in_evaluation_order.len());
+                for (ordinal, field) in fields_in_evaluation_order {
+                    let (next, value) = self.compile(*field, current, environment)?.open()?;
+                    current = next;
+                    ordinals.push(*ordinal);
+                    arguments.push(value);
+                }
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::ConstructRecord {
+                            definition: definition.clone(),
+                            field_ordinals: ordinals.into_boxed_slice(),
+                        },
+                        arguments: arguments.into_boxed_slice(),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::ProjectField {
+                base,
+                field_ordinal,
+            } => {
+                let (current, base) = self.compile(*base, block, environment)?.open()?;
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::ProjectField {
+                            field_ordinal: *field_ordinal,
+                        },
+                        arguments: Box::new([base]),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::ConstructVariant {
+                definition,
+                variant_ordinal,
+                payload,
+            } => {
+                let (current, arguments) = if let Some(payload) = payload {
+                    let (current, value) = self.compile(*payload, block, environment)?.open()?;
+                    (current, Box::new([value]) as Box<[ValueId]>)
+                } else {
+                    (block, Box::new([]) as Box<[ValueId]>)
+                };
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::ConstructVariant {
+                            definition: definition.clone(),
+                            variant_ordinal: *variant_ordinal,
+                        },
+                        arguments,
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::Match { scrutinee, arms } => {
+                self.compile_match(node, *scrutinee, arms, block, environment, ty)
+            }
+            SemanticOp::Index { base, index } => {
+                let (current, base) = self.compile(*base, block, environment)?.open()?;
+                let (current, index) = self.compile(*index, current, environment)?.open()?;
+                self.compile_checked(
+                    node,
+                    current,
+                    CheckedOperation::Bounds,
+                    [base, index],
+                    ty,
+                    environment,
+                )
+            }
+            SemanticOp::Propagate { family, operand } => {
+                let (current, operand) = self.compile(*operand, block, environment)?.open()?;
+                let (definition, success_ordinal) = match family {
+                    PropagationFamily::Option {
+                        definition,
+                        success_ordinal,
+                        ..
+                    }
+                    | PropagationFamily::Result {
+                        definition,
+                        success_ordinal,
+                        ..
+                    } => (definition.clone(), *success_ordinal),
+                };
+                let test = self.emit(
+                    current,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::PatternTest {
+                            pattern: PatternShape::Variant {
+                                definition,
+                                variant_ordinal: success_ordinal,
+                                payload: Some(Box::new(PatternShape::Wildcard)),
+                            },
+                        },
+                        arguments: Box::new([operand]),
+                        result_type: SsaType::Language(CanonicalType::Primitive(
+                            PrimitiveType::Bool,
+                        )),
+                    },
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool)),
+                    Ownership::Copy,
+                )?;
+                let success = self.new_block(None)?;
+                let failure = self.new_block(None)?;
+                self.block_mut(current)?.terminator = Some(Terminator::Branch {
+                    condition: test,
+                    then_edge: Edge::new(EdgeId::new(0), success, []),
+                    else_edge: Edge::new(EdgeId::new(0), failure, []),
+                });
+                let terminator = self.return_terminator(operand, environment)?;
+                self.block_mut(failure)?.terminator = Some(terminator);
+                let payload = self.emit(
+                    success,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::PatternProject {
+                            path: Box::new([PatternStep::VariantPayload]),
+                        },
+                        arguments: Box::new([operand]),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(success, payload))
+            }
+            SemanticOp::Call {
+                definition,
+                arguments,
+            } => {
+                let callee = usize::try_from(definition.get())
+                    .ok()
+                    .and_then(|index| self.graph.definitions().get(index))
+                    .map(|definition| definition.subject().clone())
+                    .ok_or(LoweringError::UnknownDefinition)?;
+                let mut current = block;
+                let mut values = Vec::with_capacity(arguments.len());
+                let mut argument_modes = Vec::with_capacity(arguments.len());
+                let mut access_tokens = Vec::with_capacity(arguments.len());
+                let mut inout_places = Vec::new();
+                for argument in arguments {
+                    let (next, mut value) = self
+                        .compile(argument.value(), current, environment)?
+                        .open()?;
+                    current = next;
+                    argument_modes.push(argument.mode());
+                    match argument.mode() {
+                        RuntimeParameterMode::Read => access_tokens.push(None),
+                        RuntimeParameterMode::Take => {
+                            let place = argument.place().ok_or(LoweringError::Signature)?;
+                            if environment.remove(place) != Some(value) {
+                                return Err(LoweringError::Signature);
+                            }
+                            let definition = self
+                                .value_definition(value)
+                                .cloned()
+                                .ok_or(LoweringError::Signature)?;
+                            value = self.emit(
+                                current,
+                                node,
+                                Operation::Move { value },
+                                definition.ty,
+                                definition.ownership,
+                            )?;
+                            access_tokens.push(None);
+                        }
+                        RuntimeParameterMode::Inout => {
+                            let place =
+                                argument.place().cloned().ok_or(LoweringError::Signature)?;
+                            let token = self.emit(
+                                current,
+                                node,
+                                Operation::BeginAccess {
+                                    root: value,
+                                    mode: AccessMode::Inout,
+                                },
+                                SsaType::AccessToken,
+                                Ownership::Affine,
+                            )?;
+                            access_tokens.push(Some(token));
+                            inout_places.push(place);
+                        }
+                    }
+                    values.push(value);
+                }
+                let effects = executable.facts().effects().to_vec().into_boxed_slice();
+                if effects.contains(&Effect::Panic) {
+                    self.compile_checked_call(
+                        node,
+                        current,
+                        callee,
+                        values,
+                        argument_modes,
+                        access_tokens,
+                        inout_places,
+                        ty,
+                        effects,
+                        environment,
+                    )
+                } else {
+                    let inout_results = values
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .map(|(value, _)| {
+                            self.value_definition(*value)
+                                .map(|definition| (definition.ty.clone(), definition.ownership))
+                                .ok_or(LoweringError::Signature)
+                        })
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let results = self.emit_results(
+                        current,
+                        node,
+                        Operation::Call {
+                            callee,
+                            arguments: values.into_boxed_slice(),
+                            argument_modes: argument_modes.into_boxed_slice(),
+                            access_tokens: access_tokens.clone().into_boxed_slice(),
+                            result_type: ty.clone(),
+                            effects,
+                        },
+                        std::iter::once((ty, Ownership::Copy)).chain(inout_results),
+                    )?;
+                    let result = results[0];
+                    for (place, value) in inout_places.into_iter().zip(results.iter().skip(1)) {
+                        self.commit_entry_inout(current, node, &place, *value)?;
+                        environment.insert(place, *value);
+                    }
+                    for token in access_tokens.into_iter().flatten() {
+                        self.emit_no_result(current, node, Operation::EndAccess { token })?;
+                    }
+                    Ok(CompileFlow::Open(current, result))
+                }
+            }
+            SemanticOp::HostCall {
+                capability,
+                operation,
+                arguments,
+            } => {
+                let mut current = block;
+                let mut values = Vec::with_capacity(arguments.len());
+                for argument in arguments {
+                    let (next, value) = self.compile(*argument, current, environment)?.open()?;
+                    current = next;
+                    values.push(value);
+                }
+                let effect = executable
+                    .facts()
+                    .effects()
+                    .iter()
+                    .copied()
+                    .find(|effect| *effect == Effect::Io)
+                    .ok_or(LoweringError::Signature)?;
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::HostCall {
+                        capability: capability.clone(),
+                        operation: operation.clone(),
+                        arguments: values.into_boxed_slice(),
+                        result_type: ty.clone(),
+                        effect,
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::Allocate {
+                operation,
+                arguments,
+            } => {
+                let mut current = block;
+                let mut values = Vec::with_capacity(arguments.len());
+                for argument in arguments {
+                    let (next, value) = self.compile(*argument, current, environment)?.open()?;
+                    current = next;
+                    values.push(value);
+                }
+                let result = self.emit(
+                    current,
+                    node,
+                    Operation::Allocate {
+                        operation: *operation,
+                        arguments: values.clone().into_boxed_slice(),
+                        result_type: ty.clone(),
+                    },
+                    ty,
+                    Ownership::Copy,
+                )?;
+                if !matches!(
+                    operation,
+                    AllocationOperation::Box | AllocationOperation::TryBox
+                ) {
+                    // Text allocation reads operands; temporary affine values
+                    // still need cleanup on the successful continuation. An
+                    // abrupt ResourceAbort never executes these drops. Box
+                    // operations instead transfer ownership of their operands.
+                    self.drop_read_temporaries(current, node, values, environment)?;
+                }
+                Ok(CompileFlow::Open(current, result))
+            }
+            SemanticOp::Assert { condition } => {
+                let (current, condition) = self.compile(*condition, block, environment)?.open()?;
+                self.compile_checked(
+                    node,
+                    current,
+                    CheckedOperation::Assert,
+                    [condition],
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                    environment,
+                )
+            }
+            SemanticOp::ContractCheck {
+                phase,
+                ordinal,
+                condition,
+                ..
+            } => {
+                let (current, condition) = self.compile(*condition, block, environment)?.open()?;
+                self.compile_checked(
+                    node,
+                    current,
+                    CheckedOperation::Contract {
+                        phase: *phase,
+                        ordinal: *ordinal,
+                    },
+                    [condition],
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit)),
+                    environment,
+                )
+            }
+            SemanticOp::Panic(payload) => {
+                let panic = self.emit(
+                    block,
+                    node,
+                    Operation::MakePanic {
+                        payload: Some(payload.clone()),
+                        message: None,
+                    },
+                    SsaType::PanicInfo,
+                    Ownership::Copy,
+                )?;
+                self.emit_scope_cleanup(block, node, environment, 0)?;
+                let terminator = self.panic_terminator(panic, environment)?;
+                self.block_mut(block)?.terminator = Some(terminator);
+                Ok(CompileFlow::Terminated)
+            }
+            SemanticOp::PanicExplicit { message } => {
+                let (current, message) = self.compile(*message, block, environment)?.open()?;
+                let panic = self.emit(
+                    current,
+                    node,
+                    Operation::MakePanic {
+                        payload: None,
+                        message: Some(message),
+                    },
+                    SsaType::PanicInfo,
+                    Ownership::Copy,
+                )?;
+                self.emit_scope_cleanup(current, node, environment, 0)?;
+                let terminator = self.panic_terminator(panic, environment)?;
+                self.block_mut(current)?.terminator = Some(terminator);
+                Ok(CompileFlow::Terminated)
+            }
+            SemanticOp::Return(value) => {
+                let (current, value) = self.compile(*value, block, environment)?.open()?;
+                self.emit_scope_cleanup(current, node, environment, 0)?;
+                let terminator = self.return_terminator(value, environment)?;
+                self.block_mut(current)?.terminator = Some(terminator);
+                Ok(CompileFlow::Terminated)
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_match(
+        &mut self,
+        node: NodeIndex,
+        scrutinee: NodeIndex,
+        arms: &[MatchArm],
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+        result_type: SsaType,
+    ) -> Result<CompileFlow, LoweringError> {
+        if arms.is_empty() {
+            return Err(LoweringError::Signature);
+        }
+        let (mut cursor, scrutinee) = self.compile(scrutinee, block, environment)?.open()?;
+        let mut cursor_environment = environment.clone();
+        let mut outcomes = Vec::<(BlockId, ValueId, BTreeMap<BinderId, ValueId>)>::new();
+
+        for (ordinal, arm) in arms.iter().enumerate() {
+            let last = ordinal + 1 == arms.len();
+            let shape = pattern_shape(arm.pattern()).ok_or(LoweringError::UnsupportedOperation)?;
+            let arm_block = self.new_block(None)?;
+            let mut arm_environment = cursor_environment.clone();
+            let arm_arguments = self.transfer_affine(arm_block, &mut arm_environment)?;
+            let mut next_environment = cursor_environment.clone();
+            let next = if last {
+                if !pattern_irrefutable(arm.pattern()) || arm.guard().is_some() {
+                    return Err(LoweringError::Signature);
+                }
+                self.block_mut(cursor)?.terminator = Some(Terminator::Jump(Edge::new(
+                    EdgeId::new(0),
+                    arm_block,
+                    arm_arguments,
+                )));
+                None
+            } else {
+                let test = self.emit(
+                    cursor,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::PatternTest { pattern: shape },
+                        arguments: Box::new([scrutinee]),
+                        result_type: SsaType::Language(CanonicalType::Primitive(
+                            PrimitiveType::Bool,
+                        )),
+                    },
+                    SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool)),
+                    Ownership::Copy,
+                )?;
+                let next = self.new_block(None)?;
+                let next_arguments = self.transfer_affine(next, &mut next_environment)?;
+                self.block_mut(cursor)?.terminator = Some(Terminator::Branch {
+                    condition: test,
+                    then_edge: Edge::new(EdgeId::new(0), arm_block, arm_arguments),
+                    else_edge: Edge::new(EdgeId::new(0), next, next_arguments),
+                });
+                Some(next)
+            };
+
+            let mut bindings = Vec::new();
+            pattern_bindings(arm.pattern(), &mut Vec::new(), &mut bindings)?;
+            let mut previous_bindings = Vec::new();
+            for (binder, path) in bindings {
+                let Some(binding_type) = self.binder_type(&binder)? else {
+                    continue;
+                };
+                let value = self.emit(
+                    arm_block,
+                    node,
+                    Operation::Pure {
+                        operation: PureOperation::PatternProject {
+                            path: path.into_boxed_slice(),
+                        },
+                        arguments: Box::new([scrutinee]),
+                        result_type: binding_type.clone(),
+                    },
+                    binding_type,
+                    Ownership::Copy,
+                )?;
+                previous_bindings.push((binder.clone(), arm_environment.insert(binder, value)));
+            }
+            let body_start = if let Some(guard) = arm.guard() {
+                let next = next.ok_or(LoweringError::Signature)?;
+                let (guard_end, guard_value) = self
+                    .compile(guard, arm_block, &mut arm_environment)?
+                    .open()?;
+                let body = self.new_block(None)?;
+                let mut fallback_arguments = Vec::new();
+                for (binder, value) in &next_environment {
+                    if self
+                        .value_definition(*value)
+                        .is_some_and(|definition| definition.ownership == Ownership::Affine)
+                    {
+                        fallback_arguments.push(EdgeArgument::Value(
+                            *arm_environment
+                                .get(binder)
+                                .ok_or(LoweringError::Signature)?,
+                        ));
+                    }
+                }
+                let body_arguments = self.transfer_affine(body, &mut arm_environment)?;
+                self.block_mut(guard_end)?.terminator = Some(Terminator::Branch {
+                    condition: guard_value,
+                    then_edge: Edge::new(EdgeId::new(0), body, body_arguments),
+                    else_edge: Edge::new(EdgeId::new(0), next, fallback_arguments),
+                });
+                body
+            } else {
+                arm_block
+            };
+            let flow = self.compile(arm.body(), body_start, &mut arm_environment)?;
+            for (binder, previous) in previous_bindings {
+                if let Some(previous) = previous {
+                    arm_environment.insert(binder, previous);
+                } else {
+                    arm_environment.remove(&binder);
+                }
+            }
+            if let CompileFlow::Open(end, value) = flow {
+                outcomes.push((end, value, arm_environment));
+            }
+            if let Some(next) = next {
+                cursor = next;
+                cursor_environment = next_environment;
+            }
+        }
+
+        if outcomes.is_empty() {
+            return Ok(CompileFlow::Terminated);
+        }
+        if outcomes.len() == 1 {
+            let (block, value, result_environment) =
+                outcomes.pop().ok_or(LoweringError::InvalidNode)?;
+            *environment = result_environment;
+            return Ok(CompileFlow::Open(block, value));
+        }
+        let ownership =
+            self.join_ownership(&result_type, outcomes.iter().map(|(_, value, _)| *value))?;
+        let join = self.new_block(Some((result_type, ownership)))?;
+        let result = self.block_mut(join)?.parameters[0].id;
+        let mut arguments = outcomes
+            .iter()
+            .map(|(_, value, _)| vec![EdgeArgument::Value(*value)])
+            .collect::<Vec<_>>();
+        let keys = outcomes[0].2.keys().cloned().collect::<Vec<_>>();
+        if outcomes
+            .iter()
+            .any(|(_, _, candidate)| candidate.keys().ne(keys.iter()))
+        {
+            return Err(LoweringError::Signature);
+        }
+        let mut merged = BTreeMap::new();
+        for binder in keys {
+            let values = outcomes
+                .iter()
+                .map(|(_, _, candidate)| {
+                    candidate
+                        .get(&binder)
+                        .copied()
+                        .ok_or(LoweringError::Signature)
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            if values.windows(2).all(|pair| pair[0] == pair[1]) {
+                merged.insert(binder, values[0]);
+                continue;
+            }
+            let definition = self
+                .value_definition(values[0])
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if values.iter().skip(1).any(|value| {
+                self.value_definition(*value).is_none_or(|candidate| {
+                    candidate.ty != definition.ty || candidate.ownership != definition.ownership
+                })
+            }) {
+                return Err(LoweringError::Signature);
+            }
+            let parameter = self.add_parameter(join, definition.ty, definition.ownership)?;
+            for (edge_arguments, value) in arguments.iter_mut().zip(values) {
+                edge_arguments.push(EdgeArgument::Value(value));
+            }
+            merged.insert(binder, parameter);
+        }
+        for ((end, _, _), edge_arguments) in outcomes.into_iter().zip(arguments) {
+            self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
+                EdgeId::new(0),
+                join,
+                edge_arguments,
+            )));
+        }
+        *environment = merged;
+        Ok(CompileFlow::Open(join, result))
+    }
+
+    fn binder_type(&mut self, binder: &BinderId) -> Result<Option<SsaType>, LoweringError> {
+        let mut found = None;
+        for node in self.graph.nodes() {
+            if matches!(node.operation(), SemanticOp::LocalRead { binder: actual } if actual == binder)
+            {
+                let ty = SsaType::Language(node.facts().canonical_type().clone());
+                if found.as_ref().is_some_and(|found| found != &ty) {
+                    return Err(LoweringError::Signature);
+                }
+                found = Some(ty);
+            }
+        }
+        Ok(found)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_loop(
+        &mut self,
+        body: NodeIndex,
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+        result_type: SsaType,
+    ) -> Result<CompileFlow, LoweringError> {
+        let binders = environment.keys().cloned().collect::<Vec<_>>();
+        let carried = binders
+            .iter()
+            .map(|binder| {
+                let value = *environment.get(binder).ok_or(LoweringError::Signature)?;
+                let definition = self
+                    .value_definition(value)
+                    .cloned()
+                    .ok_or(LoweringError::Signature)?;
+                Ok((value, definition.ty, definition.ownership))
+            })
+            .collect::<Result<Vec<_>, LoweringError>>()?;
+        let header = self.new_block(None)?;
+        let mut header_environment = BTreeMap::new();
+        for (binder, (_, ty, ownership)) in binders.iter().zip(carried.iter()) {
+            let parameter = self.add_parameter(header, ty.clone(), *ownership)?;
+            header_environment.insert(binder.clone(), parameter);
+        }
+        self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            header,
+            carried
+                .iter()
+                .map(|(value, _, _)| EdgeArgument::Value(*value)),
+        )));
+
+        let has_break = self.contains_current_loop_break(body)?;
+        if !has_break
+            && result_type != SsaType::Language(CanonicalType::Primitive(PrimitiveType::Never))
+        {
+            return Err(LoweringError::Signature);
+        }
+        let exit_data = if has_break {
+            let exit = self.new_block(Some((result_type, Ownership::Copy)))?;
+            let result = self.block_mut(exit)?.parameters[0].id;
+            let mut exit_environment = BTreeMap::new();
+            for (binder, (_, ty, ownership)) in binders.iter().zip(carried.iter()) {
+                let parameter = self.add_parameter(exit, ty.clone(), *ownership)?;
+                exit_environment.insert(binder.clone(), parameter);
+            }
+            Some((exit, result, exit_environment))
+        } else {
+            None
+        };
+        self.loops.push(LoopContext {
+            header,
+            exit: exit_data.as_ref().map(|(exit, _, _)| *exit),
+            binders: binders.clone().into_boxed_slice(),
+            cleanup_depth: self.cleanup_scopes.len(),
+        });
+        *environment = header_environment;
+        let body_flow = self.compile(body, header, environment)?;
+        self.loops.pop();
+        if let CompileFlow::Open(end, _) = body_flow {
+            let arguments = binders
+                .iter()
+                .map(|binder| {
+                    environment
+                        .get(binder)
+                        .copied()
+                        .map(EdgeArgument::Value)
+                        .ok_or(LoweringError::Signature)
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
+                EdgeId::new(0),
+                header,
+                arguments,
+            )));
+        }
+        if let Some((exit, result, exit_environment)) = exit_data {
+            *environment = exit_environment;
+            Ok(CompileFlow::Open(exit, result))
+        } else {
+            Ok(CompileFlow::Terminated)
+        }
+    }
+
+    fn contains_current_loop_break(&mut self, root: NodeIndex) -> Result<bool, LoweringError> {
+        let mut pending = vec![root];
+        let mut seen = BTreeSet::new();
+        while let Some(node) = pending.pop() {
+            self.charge()?;
+            if !seen.insert(node) {
+                continue;
+            }
+            let operation = usize::try_from(node.get())
+                .ok()
+                .and_then(|index| self.graph.nodes().get(index))
+                .map(|node| node.operation())
+                .ok_or(LoweringError::InvalidNode)?;
+            match operation {
+                SemanticOp::Break(_) => return Ok(true),
+                SemanticOp::Loop { .. } | SemanticOp::While { .. } => {}
+                SemanticOp::Block { statements, tail } => {
+                    pending.extend(statements.iter().copied());
+                    pending.extend(*tail);
+                }
+                SemanticOp::Let {
+                    initializer, body, ..
+                }
+                | SemanticOp::Binary {
+                    left: initializer,
+                    right: body,
+                    ..
+                }
+                | SemanticOp::ShortCircuit {
+                    left: initializer,
+                    right: body,
+                    ..
+                }
+                | SemanticOp::Index {
+                    base: initializer,
+                    index: body,
+                }
+                | SemanticOp::IndexWrite {
+                    value: initializer,
+                    index: body,
+                    ..
+                } => pending.extend([*initializer, *body]),
+                SemanticOp::If {
+                    condition,
+                    then_node,
+                    else_node,
+                } => pending.extend([*condition, *then_node, *else_node]),
+                SemanticOp::LocalWrite { value, .. }
+                | SemanticOp::Unary { operand: value, .. }
+                | SemanticOp::Copy { operand: value }
+                | SemanticOp::Propagate { operand: value, .. }
+                | SemanticOp::ContractCheck {
+                    condition: value, ..
+                }
+                | SemanticOp::Assert { condition: value }
+                | SemanticOp::PanicExplicit { message: value }
+                | SemanticOp::Return(value) => pending.push(*value),
+                SemanticOp::Call { arguments, .. } => {
+                    pending.extend(arguments.iter().map(|argument| argument.value()));
+                }
+                SemanticOp::ConstructRecord {
+                    fields_in_evaluation_order,
+                    ..
+                } => pending.extend(fields_in_evaluation_order.iter().map(|(_, value)| *value)),
+                SemanticOp::ProjectField { base, .. } => pending.push(*base),
+                SemanticOp::ConstructVariant { payload, .. } => pending.extend(*payload),
+                SemanticOp::Match { scrutinee, arms } => {
+                    pending.push(*scrutinee);
+                    for arm in arms {
+                        pending.extend(arm.guard());
+                        pending.push(arm.body());
+                    }
+                }
+                SemanticOp::Tuple(values)
+                | SemanticOp::Array(values)
+                | SemanticOp::HostCall {
+                    arguments: values, ..
+                }
+                | SemanticOp::Allocate {
+                    arguments: values, ..
+                } => pending.extend(values.iter().copied()),
+                SemanticOp::Literal(_)
+                | SemanticOp::LocalRead { .. }
+                | SemanticOp::Move { .. }
+                | SemanticOp::Drop { .. }
+                | SemanticOp::ReplaceDrop { .. }
+                | SemanticOp::Continue
+                | SemanticOp::Panic(_) => {}
+            }
+        }
+        Ok(false)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_while(
+        &mut self,
+        node: NodeIndex,
+        condition: NodeIndex,
+        body: NodeIndex,
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+        result_type: SsaType,
+    ) -> Result<CompileFlow, LoweringError> {
+        let unit_type = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit));
+        if result_type != unit_type {
+            return Err(LoweringError::Signature);
+        }
+        let binders = environment.keys().cloned().collect::<Vec<_>>();
+        let carried = binders
+            .iter()
+            .map(|binder| {
+                let value = *environment.get(binder).ok_or(LoweringError::Signature)?;
+                let definition = self
+                    .value_definition(value)
+                    .cloned()
+                    .ok_or(LoweringError::Signature)?;
+                Ok((value, definition.ty, definition.ownership))
+            })
+            .collect::<Result<Vec<_>, LoweringError>>()?;
+        let header = self.new_block(None)?;
+        let mut header_environment = BTreeMap::new();
+        for (binder, (_, ty, ownership)) in binders.iter().zip(carried.iter()) {
+            let parameter = self.add_parameter(header, ty.clone(), *ownership)?;
+            header_environment.insert(binder.clone(), parameter);
+        }
+        self.block_mut(block)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            header,
+            carried
+                .iter()
+                .map(|(value, _, _)| EdgeArgument::Value(*value)),
+        )));
+        *environment = header_environment;
+        let (condition_end, condition_value) =
+            self.compile(condition, header, environment)?.open()?;
+        let body_block = self.new_block(None)?;
+        let exit = self.new_block(Some((unit_type.clone(), Ownership::Copy)))?;
+        let result = self.block_mut(exit)?.parameters[0].id;
+        let mut exit_environment = BTreeMap::new();
+        for (binder, (_, ty, ownership)) in binders.iter().zip(carried.iter()) {
+            let parameter = self.add_parameter(exit, ty.clone(), *ownership)?;
+            exit_environment.insert(binder.clone(), parameter);
+        }
+        let unit = self.emit(
+            condition_end,
+            node,
+            Operation::Constant(Constant::Unit),
+            unit_type,
+            Ownership::Copy,
+        )?;
+        let mut exit_arguments = vec![EdgeArgument::Value(unit)];
+        for binder in &binders {
+            exit_arguments.push(EdgeArgument::Value(
+                *environment.get(binder).ok_or(LoweringError::Signature)?,
+            ));
+        }
+        self.block_mut(condition_end)?.terminator = Some(Terminator::Branch {
+            condition: condition_value,
+            then_edge: Edge::new(EdgeId::new(0), body_block, []),
+            else_edge: Edge::new(EdgeId::new(0), exit, exit_arguments),
+        });
+        self.loops.push(LoopContext {
+            header,
+            exit: Some(exit),
+            binders: binders.clone().into_boxed_slice(),
+            cleanup_depth: self.cleanup_scopes.len(),
+        });
+        let body_flow = self.compile(body, body_block, environment)?;
+        self.loops.pop();
+        if let CompileFlow::Open(end, _) = body_flow {
+            let backedge_arguments = binders
+                .iter()
+                .map(|binder| {
+                    environment
+                        .get(binder)
+                        .copied()
+                        .map(EdgeArgument::Value)
+                        .ok_or(LoweringError::Signature)
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            self.block_mut(end)?.terminator = Some(Terminator::Jump(Edge::new(
+                EdgeId::new(0),
+                header,
+                backedge_arguments,
+            )));
+        }
+        *environment = exit_environment;
+        Ok(CompileFlow::Open(exit, result))
+    }
+
+    fn join_ownership(
+        &self,
+        ty: &SsaType,
+        values: impl IntoIterator<Item = ValueId>,
+    ) -> Result<Ownership, LoweringError> {
+        let mut ownership = None;
+        for value in values {
+            let definition = self
+                .value_definition(value)
+                .ok_or(LoweringError::Signature)?;
+            if &definition.ty != ty
+                || ownership.is_some_and(|expected| expected != definition.ownership)
+            {
+                return Err(LoweringError::Signature);
+            }
+            ownership = Some(definition.ownership);
+        }
+        ownership.ok_or(LoweringError::Signature)
+    }
+
+    fn transfer_affine(
+        &mut self,
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+    ) -> Result<Vec<EdgeArgument>, LoweringError> {
+        let mut arguments = Vec::new();
+        for value in environment.values_mut() {
+            let definition = self
+                .value_definition(*value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if definition.ownership == Ownership::Affine {
+                arguments.push(EdgeArgument::Value(*value));
+                *value = self.add_parameter(block, definition.ty, Ownership::Affine)?;
+            }
+        }
+        Ok(arguments)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_if(
+        &mut self,
+        _node: NodeIndex,
+        condition: NodeIndex,
+        then_node: NodeIndex,
+        else_node: NodeIndex,
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+        ty: SsaType,
+    ) -> Result<CompileFlow, LoweringError> {
+        let (condition_block, condition) = self.compile(condition, block, environment)?.open()?;
+        let then_block = self.new_block(None)?;
+        let else_block = self.new_block(None)?;
+        let mut then_environment = environment.clone();
+        let mut else_environment = environment.clone();
+        let then_arguments = self.transfer_affine(then_block, &mut then_environment)?;
+        let else_arguments = self.transfer_affine(else_block, &mut else_environment)?;
+        self.block_mut(condition_block)?.terminator = Some(Terminator::Branch {
+            condition,
+            then_edge: Edge::new(EdgeId::new(0), then_block, then_arguments),
+            else_edge: Edge::new(EdgeId::new(0), else_block, else_arguments),
+        });
+
+        let then_flow = self.compile(then_node, then_block, &mut then_environment)?;
+        let else_flow = self.compile(else_node, else_block, &mut else_environment)?;
+
+        let (then_end, then_value, else_end, else_value) = match (then_flow, else_flow) {
+            (CompileFlow::Terminated, CompileFlow::Terminated) => {
+                return Ok(CompileFlow::Terminated);
+            }
+            (CompileFlow::Open(block, value), CompileFlow::Terminated) => {
+                *environment = then_environment;
+                return Ok(CompileFlow::Open(block, value));
+            }
+            (CompileFlow::Terminated, CompileFlow::Open(block, value)) => {
+                *environment = else_environment;
+                return Ok(CompileFlow::Open(block, value));
+            }
+            (CompileFlow::Open(then_end, then_value), CompileFlow::Open(else_end, else_value)) => {
+                (then_end, then_value, else_end, else_value)
+            }
+        };
+        let ownership = self.join_ownership(&ty, [then_value, else_value])?;
+        let join = self.new_block(Some((ty, ownership)))?;
+        let join_value = self.block_mut(join)?.parameters[0].id;
+        let mut then_arguments = vec![EdgeArgument::Value(then_value)];
+        let mut else_arguments = vec![EdgeArgument::Value(else_value)];
+        let merged = self.merge_environments(
+            join,
+            &then_environment,
+            &else_environment,
+            &mut then_arguments,
+            &mut else_arguments,
+        )?;
+        *environment = merged;
+        self.block_mut(then_end)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            join,
+            then_arguments,
+        )));
+        self.block_mut(else_end)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            join,
+            else_arguments,
+        )));
+        Ok(CompileFlow::Open(join, join_value))
+    }
+
+    fn compile_short_circuit(
+        &mut self,
+        operator: ShortCircuitOperator,
+        left: NodeIndex,
+        right: NodeIndex,
+        block: BlockId,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+        ty: SsaType,
+    ) -> Result<CompileFlow, LoweringError> {
+        let bool_type = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
+        if ty != bool_type {
+            return Err(LoweringError::Signature);
+        }
+        let (condition_block, left_value) = self.compile(left, block, environment)?.open()?;
+        let right_block = self.new_block(None)?;
+        let short_block = self.new_block(None)?;
+        let mut right_environment = environment.clone();
+        let mut short_environment = environment.clone();
+        let right_arguments = self.transfer_affine(right_block, &mut right_environment)?;
+        let short_arguments = self.transfer_affine(short_block, &mut short_environment)?;
+        let (then_target, then_arguments, else_target, else_arguments) = match operator {
+            ShortCircuitOperator::And => {
+                (right_block, right_arguments, short_block, short_arguments)
+            }
+            ShortCircuitOperator::Or => {
+                (short_block, short_arguments, right_block, right_arguments)
+            }
+        };
+        self.block_mut(condition_block)?.terminator = Some(Terminator::Branch {
+            condition: left_value,
+            then_edge: Edge::new(EdgeId::new(0), then_target, then_arguments),
+            else_edge: Edge::new(EdgeId::new(0), else_target, else_arguments),
+        });
+        let right_flow = self.compile(right, right_block, &mut right_environment)?;
+        let (right_end, right_value) = match right_flow {
+            CompileFlow::Open(block, value) => (block, value),
+            CompileFlow::Terminated => {
+                *environment = short_environment;
+                return Ok(CompileFlow::Open(short_block, left_value));
+            }
+        };
+        let join = self.new_block(Some((bool_type, Ownership::Copy)))?;
+        let join_value = self.block_mut(join)?.parameters[0].id;
+        let mut right_arguments = vec![EdgeArgument::Value(right_value)];
+        let mut short_arguments = vec![EdgeArgument::Value(left_value)];
+        *environment = self.merge_environments(
+            join,
+            &right_environment,
+            &short_environment,
+            &mut right_arguments,
+            &mut short_arguments,
+        )?;
+        self.block_mut(right_end)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            join,
+            right_arguments,
+        )));
+        self.block_mut(short_block)?.terminator = Some(Terminator::Jump(Edge::new(
+            EdgeId::new(0),
+            join,
+            short_arguments,
+        )));
+        Ok(CompileFlow::Open(join, join_value))
+    }
+
+    fn merge_environments(
+        &mut self,
+        join: BlockId,
+        left: &BTreeMap<BinderId, ValueId>,
+        right: &BTreeMap<BinderId, ValueId>,
+        left_arguments: &mut Vec<EdgeArgument>,
+        right_arguments: &mut Vec<EdgeArgument>,
+    ) -> Result<BTreeMap<BinderId, ValueId>, LoweringError> {
+        if left.keys().ne(right.keys()) {
+            return Err(LoweringError::Signature);
+        }
+        let mut merged = BTreeMap::new();
+        for (binder, left_value) in left {
+            let right_value = *right.get(binder).ok_or(LoweringError::Signature)?;
+            if *left_value == right_value {
+                merged.insert(binder.clone(), *left_value);
+                continue;
+            }
+            let left_definition = self
+                .value_definition(*left_value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            let right_definition = self
+                .value_definition(right_value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if left_definition.ty != right_definition.ty
+                || left_definition.ownership != right_definition.ownership
+            {
+                return Err(LoweringError::Signature);
+            }
+            let parameter =
+                self.add_parameter(join, left_definition.ty, left_definition.ownership)?;
+            left_arguments.push(EdgeArgument::Value(*left_value));
+            right_arguments.push(EdgeArgument::Value(right_value));
+            merged.insert(binder.clone(), parameter);
+        }
+        Ok(merged)
+    }
+
+    fn compile_checked(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        operation: CheckedOperation,
+        arguments: impl IntoIterator<Item = ValueId>,
+        result_type: SsaType,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+    ) -> Result<CompileFlow, LoweringError> {
+        self.compile_checked_with_cleanup(
+            node,
+            block,
+            operation,
+            arguments,
+            result_type,
+            [],
+            environment,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_checked_call(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        callee: DigestDescriptor,
+        arguments: Vec<ValueId>,
+        argument_modes: Vec<RuntimeParameterMode>,
+        access_tokens: Vec<Option<ValueId>>,
+        inout_places: Vec<BinderId>,
+        result_type: SsaType,
+        effects: Box<[Effect]>,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+    ) -> Result<CompileFlow, LoweringError> {
+        if arguments.len() != argument_modes.len()
+            || arguments.len() != access_tokens.len()
+            || argument_modes
+                .iter()
+                .filter(|mode| **mode == RuntimeParameterMode::Inout)
+                .count()
+                != inout_places.len()
+        {
+            return Err(LoweringError::Signature);
+        }
+        let inout_defs = arguments
+            .iter()
+            .zip(argument_modes.iter())
+            .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+            .map(|(value, _)| {
+                self.value_definition(*value)
+                    .cloned()
+                    .ok_or(LoweringError::Signature)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let outcome_type = SsaType::CheckedCall {
+            result: Box::new(result_type.clone()),
+            inout: inout_defs
+                .iter()
+                .map(|definition| definition.ty.clone())
+                .collect(),
+        };
+        let outcome = self.emit(
+            block,
+            node,
+            Operation::Checked {
+                operation: CheckedOperation::Call { callee, effects },
+                arguments: arguments.into_boxed_slice(),
+                argument_modes: argument_modes.into_boxed_slice(),
+                access_tokens: access_tokens.clone().into_boxed_slice(),
+                result_type: result_type.clone(),
+                result_ownership: Ownership::Copy,
+            },
+            outcome_type,
+            Ownership::Copy,
+        )?;
+        let success = self.new_block(None)?;
+        let panic = self.new_block(None)?;
+        let success_value = self.add_parameter(success, result_type, Ownership::Copy)?;
+        let panic_value = self.add_parameter(panic, SsaType::PanicInfo, Ownership::Copy)?;
+        let mut success_arguments = vec![EdgeArgument::CheckedSuccessAt { outcome, index: 0 }];
+        let mut panic_arguments = vec![EdgeArgument::CheckedPanicAt { outcome, index: 0 }];
+        let mut panic_environment = environment.clone();
+        for (ordinal, (place, definition)) in inout_places.iter().zip(inout_defs.iter()).enumerate()
+        {
+            let success_update =
+                self.add_parameter(success, definition.ty.clone(), definition.ownership)?;
+            let panic_update =
+                self.add_parameter(panic, definition.ty.clone(), definition.ownership)?;
+            let projection = u32::try_from(ordinal + 1)
+                .map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
+            success_arguments.push(EdgeArgument::CheckedSuccessAt {
+                outcome,
+                index: projection,
+            });
+            panic_arguments.push(EdgeArgument::CheckedPanicAt {
+                outcome,
+                index: projection,
+            });
+            self.commit_entry_inout(success, node, place, success_update)?;
+            self.commit_entry_inout(panic, node, place, panic_update)?;
+            environment.insert(place.clone(), success_update);
+            panic_environment.insert(place.clone(), panic_update);
+        }
+        let active_binders = self.cleanup_scopes.clone();
+        let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
+        for binder in active_binders {
+            let Some(value) = environment.get(&binder).copied() else {
+                continue;
+            };
+            let definition = self
+                .value_definition(value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if definition.ownership != Ownership::Affine {
+                continue;
+            }
+            let (success_transfer, panic_transfer) = if let Some(values) = transferred.get(&value) {
+                *values
+            } else {
+                let success_transfer =
+                    self.add_parameter(success, definition.ty.clone(), Ownership::Affine)?;
+                let panic_transfer = self.add_parameter(panic, definition.ty, Ownership::Affine)?;
+                success_arguments.push(EdgeArgument::Value(value));
+                panic_arguments.push(EdgeArgument::Value(value));
+                transferred.insert(value, (success_transfer, panic_transfer));
+                (success_transfer, panic_transfer)
+            };
+            environment.insert(binder.clone(), success_transfer);
+            panic_environment.insert(binder, panic_transfer);
+        }
+        for token in access_tokens.into_iter().flatten() {
+            let success_token =
+                self.add_parameter(success, SsaType::AccessToken, Ownership::Affine)?;
+            let panic_token = self.add_parameter(panic, SsaType::AccessToken, Ownership::Affine)?;
+            success_arguments.push(EdgeArgument::Value(token));
+            panic_arguments.push(EdgeArgument::Value(token));
+            self.emit_no_result(
+                success,
+                node,
+                Operation::EndAccess {
+                    token: success_token,
+                },
+            )?;
+            self.emit_no_result(panic, node, Operation::EndAccess { token: panic_token })?;
+        }
+        self.emit_scope_cleanup(panic, node, &panic_environment, 0)?;
+        self.block_mut(block)?.terminator = Some(Terminator::CheckedSwitch {
+            outcome,
+            success: Edge::new(EdgeId::new(0), success, success_arguments),
+            panic: Edge::new(EdgeId::new(0), panic, panic_arguments),
+        });
+        let terminator = self.panic_terminator(panic_value, &panic_environment)?;
+        self.block_mut(panic)?.terminator = Some(terminator);
+        Ok(CompileFlow::Open(success, success_value))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_checked_with_cleanup(
+        &mut self,
+        node: NodeIndex,
+        block: BlockId,
+        operation: CheckedOperation,
+        arguments: impl IntoIterator<Item = ValueId>,
+        result_type: SsaType,
+        cleanup_tokens: impl IntoIterator<Item = ValueId>,
+        environment: &mut BTreeMap<BinderId, ValueId>,
+    ) -> Result<CompileFlow, LoweringError> {
+        let outcome = self.emit(
+            block,
+            node,
+            Operation::Checked {
+                operation,
+                arguments: arguments.into_iter().collect(),
+                argument_modes: Box::new([]),
+                access_tokens: Box::new([]),
+                result_type: result_type.clone(),
+                result_ownership: Ownership::Copy,
+            },
+            SsaType::Checked(Box::new(result_type.clone())),
+            Ownership::Copy,
+        )?;
+        let success = self.new_block(Some((result_type, Ownership::Copy)))?;
+        let panic = self.new_block(Some((SsaType::PanicInfo, Ownership::Copy)))?;
+        let success_value = self.block_mut(success)?.parameters[0].id;
+        let panic_value = self.block_mut(panic)?.parameters[0].id;
+        let mut success_arguments = vec![EdgeArgument::CheckedSuccess(outcome)];
+        let mut panic_arguments = vec![EdgeArgument::CheckedPanic(outcome)];
+        let mut panic_environment = environment.clone();
+        let active_binders = self.cleanup_scopes.clone();
+        let mut transferred = BTreeMap::<ValueId, (ValueId, ValueId)>::new();
+        for binder in active_binders {
+            let Some(value) = environment.get(&binder).copied() else {
+                continue;
+            };
+            let definition = self
+                .value_definition(value)
+                .cloned()
+                .ok_or(LoweringError::Signature)?;
+            if definition.ownership != Ownership::Affine {
+                continue;
+            }
+            let (success_value, panic_value) = if let Some(values) = transferred.get(&value) {
+                *values
+            } else {
+                let success_value =
+                    self.add_parameter(success, definition.ty.clone(), Ownership::Affine)?;
+                let panic_value = self.add_parameter(panic, definition.ty, Ownership::Affine)?;
+                success_arguments.push(EdgeArgument::Value(value));
+                panic_arguments.push(EdgeArgument::Value(value));
+                transferred.insert(value, (success_value, panic_value));
+                (success_value, panic_value)
+            };
+            environment.insert(binder.clone(), success_value);
+            panic_environment.insert(binder, panic_value);
+        }
+        for token in cleanup_tokens {
+            let success_token =
+                self.add_parameter(success, SsaType::AccessToken, Ownership::Affine)?;
+            let panic_token = self.add_parameter(panic, SsaType::AccessToken, Ownership::Affine)?;
+            success_arguments.push(EdgeArgument::Value(token));
+            panic_arguments.push(EdgeArgument::Value(token));
+            self.emit_no_result(
+                success,
+                node,
+                Operation::EndAccess {
+                    token: success_token,
+                },
+            )?;
+            self.emit_no_result(panic, node, Operation::EndAccess { token: panic_token })?;
+        }
+        self.emit_scope_cleanup(panic, node, &panic_environment, 0)?;
+        self.block_mut(block)?.terminator = Some(Terminator::CheckedSwitch {
+            outcome,
+            success: Edge::new(EdgeId::new(0), success, success_arguments),
+            panic: Edge::new(EdgeId::new(0), panic, panic_arguments),
+        });
+        let terminator = self.panic_terminator(panic_value, &panic_environment)?;
+        self.block_mut(panic)?.terminator = Some(terminator);
+        Ok(CompileFlow::Open(success, success_value))
+    }
+
+    fn finish(mut self) -> Result<LoweredBody, LoweringError> {
+        let mut value_map = BTreeMap::new();
+        let mut next_value = 0u32;
+        for block in &mut self.blocks {
+            for result in block.parameters.iter_mut().chain(
+                block
+                    .instructions
+                    .iter_mut()
+                    .flat_map(|instruction| instruction.results.iter_mut()),
+            ) {
+                let replacement = ValueId::new(next_value);
+                next_value = next_value
+                    .checked_add(1)
+                    .ok_or(VerificationError::Incomplete(SsaLimit::Values))?;
+                value_map.insert(result.id, replacement);
+                result.id = replacement;
+            }
+        }
+        for block in &mut self.blocks {
+            for instruction in &mut block.instructions {
+                remap_operation(&mut instruction.operation, &value_map)?;
+            }
+            if let Some(terminator) = &mut block.terminator {
+                remap_terminator(terminator, &value_map)?;
+            }
+        }
+
+        let mut edge = 0u32;
+        let mut blocks = Vec::with_capacity(self.blocks.len());
+        for (index, draft) in self.blocks.iter_mut().enumerate() {
+            let mut terminator = draft.terminator.take().ok_or(LoweringError::InvalidNode)?;
+            for successor in terminator_edges_mut(&mut terminator) {
+                successor.id = EdgeId::new(edge);
+                edge = edge
+                    .checked_add(1)
+                    .ok_or(VerificationError::Incomplete(SsaLimit::Edges))?;
+            }
+            blocks.push(Block::new(
+                BlockId::new(
+                    u32::try_from(index)
+                        .map_err(|_| VerificationError::Incomplete(SsaLimit::Blocks))?,
+                ),
+                std::mem::take(&mut draft.parameters),
+                std::mem::take(&mut draft.instructions),
+                terminator,
+            ));
+        }
+        Ok(LoweredBody {
+            blocks: blocks.into_boxed_slice(),
+            source_subjects: self
+                .source_subjects
+                .into_values()
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
+        })
+    }
+}
+
+fn remapped(
+    value: &mut ValueId,
+    value_map: &BTreeMap<ValueId, ValueId>,
+) -> Result<(), LoweringError> {
+    *value = value_map
+        .get(value)
+        .copied()
+        .ok_or(LoweringError::InvalidNode)?;
+    Ok(())
+}
+
+fn remap_operation(
+    operation: &mut Operation,
+    value_map: &BTreeMap<ValueId, ValueId>,
+) -> Result<(), LoweringError> {
+    match operation {
+        Operation::Constant(_) => {}
+        Operation::Copy { value } | Operation::Move { value } | Operation::Drop { value } => {
+            remapped(value, value_map)?;
+        }
+        Operation::BeginAccess { root, .. } => remapped(root, value_map)?,
+        Operation::EndAccess { token } => remapped(token, value_map)?,
+        Operation::CommitEntryInout { value, .. } => remapped(value, value_map)?,
+        Operation::Checked {
+            arguments,
+            access_tokens,
+            ..
+        }
+        | Operation::Call {
+            arguments,
+            access_tokens,
+            ..
+        } => {
+            for argument in arguments {
+                remapped(argument, value_map)?;
+            }
+            for token in access_tokens.iter_mut().flatten() {
+                remapped(token, value_map)?;
+            }
+        }
+        Operation::Pure { arguments, .. }
+        | Operation::Allocate { arguments, .. }
+        | Operation::HostCall { arguments, .. } => {
+            for argument in arguments {
+                remapped(argument, value_map)?;
+            }
+        }
+        Operation::MakePanic { message, .. } => {
+            if let Some(message) = message {
+                remapped(message, value_map)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn remap_terminator(
+    terminator: &mut Terminator,
+    value_map: &BTreeMap<ValueId, ValueId>,
+) -> Result<(), LoweringError> {
+    match terminator {
+        Terminator::Return(value)
+        | Terminator::Panic(value)
+        | Terminator::Branch {
+            condition: value, ..
+        }
+        | Terminator::Switch {
+            scrutinee: value, ..
+        }
+        | Terminator::CheckedSwitch { outcome: value, .. } => remapped(value, value_map)?,
+        Terminator::ReturnWithInout { result, inout } => {
+            remapped(result, value_map)?;
+            for value in inout {
+                remapped(value, value_map)?;
+            }
+        }
+        Terminator::PanicWithInout { info, inout } => {
+            remapped(info, value_map)?;
+            for value in inout {
+                remapped(value, value_map)?;
+            }
+        }
+        Terminator::Jump(_) => {}
+    }
+    for edge in terminator_edges_mut(terminator) {
+        for argument in &mut edge.arguments {
+            let value = match argument {
+                EdgeArgument::Value(value)
+                | EdgeArgument::CheckedSuccess(value)
+                | EdgeArgument::CheckedPanic(value) => value,
+                EdgeArgument::CheckedSuccessAt { outcome, .. }
+                | EdgeArgument::CheckedPanicAt { outcome, .. } => outcome,
+            };
+            remapped(value, value_map)?;
+        }
+    }
+    Ok(())
+}
+
+pub fn lower_definition(
+    graph: &ExecutableGraph,
+    definition: DefinitionIndex,
+    signature: LoweringSignature,
+    limits: SsaLimits,
+) -> Result<VerifiedFunction, LoweringError> {
+    let definition = usize::try_from(definition.get())
+        .ok()
+        .and_then(|index| graph.definitions().get(index))
+        .ok_or(LoweringError::UnknownDefinition)?;
+    if definition.parameters().len() != signature.parameters.len()
+        || signature
+            .parameters
+            .iter()
+            .any(|parameter| !parameter.ty.is_language())
+        || !signature.result.is_language()
+        || definition
+            .parameters()
+            .iter()
+            .zip(signature.parameters.iter())
+            .any(|(actual, expected)| {
+                actual.binder() != &expected.binder || actual.mode() != expected.mode
+            })
+    {
+        return Err(LoweringError::Signature);
+    }
+    for root in definition
+        .requires()
+        .iter()
+        .copied()
+        .chain([definition.body()])
+        .chain(definition.ensures().iter().copied())
+    {
+        validate_lowering_depth(graph, root, limits.path_work)?;
+    }
+    let mut lowerer = Lowerer::new(
+        graph,
+        limits.path_work,
+        signature
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+            .map(|parameter| parameter.binder.clone()),
+    );
+    let mut environment = BTreeMap::new();
+    for parameter in &signature.parameters {
+        let result = lowerer.value(parameter.ty.clone(), parameter.ownership)?;
+        environment.insert(parameter.binder.clone(), result.id);
+        lowerer.blocks[0].parameters.push(result);
+    }
+    let entry_environment = environment.clone();
+    if !definition.ensures().is_empty() {
+        let block = lowerer.new_block(None)?;
+        let result = lowerer.add_parameter(block, signature.result.clone(), Ownership::Copy)?;
+        let inout = signature
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+            .map(|parameter| {
+                lowerer.add_parameter(block, parameter.ty.clone(), parameter.ownership)
+            })
+            .collect::<Result<Box<[_]>, _>>()?;
+        lowerer.return_finalizer = Some(ReturnFinalizer {
+            block,
+            result,
+            inout,
+        });
+    }
+
+    let mut current = BlockId::new(0);
+    for requires in definition.requires() {
+        let (next, _) = lowerer
+            .compile(*requires, current, &mut environment)?
+            .open()?;
+        current = next;
+    }
+    if let CompileFlow::Open(final_block, value) =
+        lowerer.compile(definition.body(), current, &mut environment)?
+    {
+        let terminator = lowerer.return_terminator(value, &environment)?;
+        lowerer.block_mut(final_block)?.terminator = Some(terminator);
+    }
+
+    if let Some(finalizer) = lowerer.return_finalizer.clone() {
+        let result_binder = definition
+            .result_binder()
+            .cloned()
+            .ok_or(LoweringError::Signature)?;
+        let mut final_environment = entry_environment;
+        for (parameter, value) in signature
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
+            .zip(finalizer.inout.iter().copied())
+        {
+            final_environment.insert(parameter.binder.clone(), value);
+        }
+        final_environment.insert(result_binder, finalizer.result);
+        let mut current = finalizer.block;
+        for ensures in definition.ensures() {
+            let (next, _) = lowerer
+                .compile(*ensures, current, &mut final_environment)?
+                .open()?;
+            current = next;
+        }
+        let inout = lowerer.terminal_inout(&final_environment)?;
+        lowerer.block_mut(current)?.terminator = Some(if inout.is_empty() {
+            Terminator::Return(finalizer.result)
+        } else {
+            Terminator::ReturnWithInout {
+                result: finalizer.result,
+                inout,
+            }
+        });
+    }
+    let lowered = lowerer.finish()?;
+    let function = Function::new(
+        definition.subject().clone(),
+        FunctionSignature::new(
+            signature
+                .parameters
+                .iter()
+                .map(|parameter| parameter.ty.clone()),
+            signature.result,
+        )
+        .with_parameter_metadata(
+            signature.parameters.iter().map(|parameter| parameter.mode),
+            signature
+                .parameters
+                .iter()
+                .map(|parameter| parameter.ownership),
+        ),
+        signature.declared_effects,
+    )
+    .source_subjects_unverified(lowered.source_subjects)
+    .blocks(lowered.blocks);
+    let context = graph.nominal_context();
+    let mut verified = verify_with_context(function, limits, context.as_deref())
+        .map_err(LoweringError::Verification)?;
+    verified.nominal_context = graph.nominal_context();
+    Ok(verified)
+}
+
+pub fn lower_program(
+    graph: &ExecutableGraph,
+    signatures: impl IntoIterator<Item = (DefinitionIndex, LoweringSignature)>,
+    limits: SsaLimits,
+) -> Result<VerifiedProgram, LoweringError> {
+    let mut signatures_by_index = BTreeMap::new();
+    for (index, signature) in signatures {
+        if signatures_by_index.insert(index.get(), signature).is_some() {
+            return Err(LoweringError::Signature);
+        }
+    }
+    if signatures_by_index.len() != graph.definitions().len()
+        || signatures_by_index
+            .keys()
+            .copied()
+            .ne(0..u32::try_from(graph.definitions().len())
+                .map_err(|_| LoweringError::Signature)?)
+    {
+        return Err(LoweringError::Signature);
+    }
+
+    let mut functions = Vec::with_capacity(graph.definitions().len());
+    for (index, signature) in signatures_by_index {
+        functions.push(lower_definition(
+            graph,
+            DefinitionIndex::new(index),
+            signature,
+            limits,
+        )?);
+    }
+    for (definition, function) in graph.definitions().iter().zip(functions.iter()) {
+        for contract in definition.requires().iter().chain(definition.ensures()) {
+            let subject = graph
+                .nodes()
+                .get(usize::try_from(contract.get()).map_err(|_| LoweringError::InvalidNode)?)
+                .ok_or(LoweringError::InvalidNode)?
+                .subject();
+            if !function.function().source_subjects().contains(subject) {
+                return Err(LoweringError::Signature);
+            }
+        }
+    }
+    let entry = graph
+        .definitions()
+        .get(usize::try_from(graph.entry().get()).map_err(|_| LoweringError::UnknownDefinition)?)
+        .ok_or(LoweringError::UnknownDefinition)?
+        .subject()
+        .clone();
+    link_program_with_context(
+        entry,
+        graph.target_pointer_width(),
+        graph.runtime_nominals().cloned(),
+        functions,
+        graph.nominal_context(),
+    )
+}
+
+pub fn link_program(
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: impl IntoIterator<Item = VerifiedFunction>,
+) -> Result<VerifiedProgram, LoweringError> {
+    link_program_with_context(
+        entry,
+        target_pointer_width,
+        runtime_nominals,
+        functions,
+        None,
+    )
+}
+
+/// Explicit-budget checked signature admission before linking. This route is
+/// being extended with nominal-operation admission; it is not yet the default
+/// lowering route and does not claim complete Decision 0047 operation coverage.
+pub fn link_program_with_admission(
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: impl IntoIterator<Item = VerifiedFunction>,
+    context: Arc<anvl_semantic::CheckedNominalContext>,
+    budget: &mut anvl_semantic::AdmissionBudget,
+) -> Result<VerifiedProgram, LoweringError> {
+    if context.target_pointer_width() != u16::from(target_pointer_width.bits()) {
+        return Err(LoweringError::Admission(
+            anvl_semantic::AdmissionError::ContextMismatch,
+        ));
+    }
+    if let Some(subjects) = &runtime_nominals {
+        subjects
+            .admit(&context, target_pointer_width, budget)
+            .map_err(LoweringError::Admission)?;
+    }
+    let mut admitted = BTreeMap::new();
+    for function in functions {
+        if !function
+            .nominal_context
+            .as_ref()
+            .is_some_and(|bound| Arc::ptr_eq(bound, &context))
+        {
+            return Err(LoweringError::Admission(
+                anvl_semantic::AdmissionError::ContextMismatch,
+            ));
+        }
+        budget.charge(1, false).map_err(LoweringError::Admission)?;
+        function
+            .admit_signature(&context, target_pointer_width, budget)
+            .map_err(LoweringError::Admission)?;
+        function
+            .admit_internal_types(&context, target_pointer_width, budget)
+            .map_err(LoweringError::Admission)?;
+        function
+            .admit_operations(&context, target_pointer_width, budget)
+            .map_err(LoweringError::Admission)?;
+        // Charge before growing the ordered index; duplicate subjects cannot
+        // silently replace an already admitted function.
+        if admitted
+            .insert(function.function().subject().clone(), function)
+            .is_some()
+        {
+            return Err(LoweringError::Signature);
+        }
+    }
+    if !admitted.contains_key(&entry) {
+        return Err(LoweringError::Signature);
+    }
+    let mut uses_fallible_allocation = false;
+    for function in admitted.values() {
+        budget.charge(1, false).map_err(LoweringError::Admission)?;
+        for block in function.function().blocks_ref() {
+            budget.charge(1, false).map_err(LoweringError::Admission)?;
+            for instruction in block.instructions() {
+                budget.charge(1, false).map_err(LoweringError::Admission)?;
+                match instruction.operation() {
+                    Operation::Call { callee, .. }
+                    | Operation::Checked {
+                        operation: CheckedOperation::Call { callee, .. },
+                        ..
+                    } => {
+                        // The checked catalog may contain more definitions than
+                        // this executable. A trusted signature is not a body.
+                        if !admitted.contains_key(callee) {
+                            return Err(LoweringError::Signature);
+                        }
+                    }
+                    Operation::Allocate { operation, .. } => {
+                        uses_fallible_allocation |= operation.is_fallible();
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    if runtime_nominals.is_some() != uses_fallible_allocation {
+        return Err(LoweringError::Signature);
+    }
+    let mut functions = Vec::new();
+    for function in admitted.into_values() {
+        budget.charge(1, false).map_err(LoweringError::Admission)?;
+        functions.push(function);
+    }
+    // Signatures and call relationships already passed bounded checked-context
+    // comparison. Do not repeat them through the legacy recursive comparator.
+    Ok(VerifiedProgram {
+        admitted: true,
+        nominal_context: Some(context),
+        entry,
+        target_pointer_width,
+        runtime_nominals,
+        functions: functions.into_boxed_slice(),
+    })
+}
+
+pub fn link_program_with_context(
+    entry: DigestDescriptor,
+    target_pointer_width: TargetPointerWidth,
+    runtime_nominals: Option<RuntimeNominalSubjects>,
+    functions: impl IntoIterator<Item = VerifiedFunction>,
+    nominal_context: Option<Arc<anvl_semantic::CheckedNominalContext>>,
+) -> Result<VerifiedProgram, LoweringError> {
+    if nominal_context.as_ref().is_some_and(|context| {
+        context.target_pointer_width() != u16::from(target_pointer_width.bits())
+    }) {
+        return Err(LoweringError::Admission(
+            anvl_semantic::AdmissionError::ContextMismatch,
+        ));
+    }
+    let mut functions = functions.into_iter().collect::<Vec<_>>();
+    // A checked-source function retains its process-local admission context.
+    // Relinking must not erase that binding or replace it with an equal-looking
+    // context from a different compilation. Nor may an unbound raw function
+    // acquire checked-source status merely by attaching a caller-held context.
+    // Complete structural/nominal operation admission is a separate obligation.
+    if functions.iter().any(|function| {
+        match (function.nominal_context.as_ref(), nominal_context.as_ref()) {
+            (Some(bound), Some(context)) => !Arc::ptr_eq(bound, context),
+            (None, None) => false,
+            _ => true,
+        }
+    }) {
+        return Err(LoweringError::Admission(
+            anvl_semantic::AdmissionError::ContextMismatch,
+        ));
+    }
+    functions.sort_by(|left, right| left.function().subject().cmp(right.function().subject()));
+    if functions.is_empty()
+        || functions
+            .windows(2)
+            .any(|pair| pair[0].function().subject() == pair[1].function().subject())
+        || functions
+            .iter()
+            .all(|function| function.function().subject() != &entry)
+    {
+        return Err(LoweringError::Signature);
+    }
+    let uses_fallible_allocation = functions.iter().any(|function| {
+        function.function().blocks_ref().iter().any(|block| {
+            block.instructions().iter().any(|instruction| {
+                matches!(
+                    instruction.operation(),
+                    Operation::Allocate { operation, .. } if operation.is_fallible()
+                )
+            })
+        })
+    });
+    if runtime_nominals.is_some() != uses_fallible_allocation {
+        return Err(LoweringError::Signature);
+    }
+    verify_program_calls(&functions)?;
+    Ok(VerifiedProgram {
+        admitted: false,
+        nominal_context,
+        entry,
+        target_pointer_width,
+        runtime_nominals,
+        functions: functions.into_boxed_slice(),
+    })
+}
+
+fn verify_program_calls(functions: &[VerifiedFunction]) -> Result<(), LoweringError> {
+    let signatures = functions
+        .iter()
+        .map(|function| {
+            (
+                function.function.subject().clone(),
+                (
+                    function.function.signature(),
+                    function.function.declared_effects(),
+                ),
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    for verified in functions {
+        let function = verified.function();
+        let definitions = function
+            .blocks_ref()
+            .iter()
+            .flat_map(|block| {
+                block
+                    .parameters()
+                    .iter()
+                    .chain(block.instructions().iter().flat_map(Instruction::results))
+            })
+            .map(|definition| (definition.id(), definition))
+            .collect::<BTreeMap<_, _>>();
+        for instruction in function.blocks_ref().iter().flat_map(Block::instructions) {
+            match instruction.operation() {
+                Operation::Call {
+                    callee,
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    result_type,
+                    effects,
+                } => {
+                    let Some((signature, declared_effects)) = signatures.get(callee) else {
+                        return Err(LoweringError::Signature);
+                    };
+                    if *declared_effects != effects.as_ref()
+                        || effects.contains(&Effect::Panic)
+                        || !call_shape_matches(
+                            arguments,
+                            argument_modes,
+                            access_tokens,
+                            signature,
+                            &definitions,
+                        )
+                        || result_type != signature.result()
+                    {
+                        return Err(LoweringError::Signature);
+                    }
+                }
+                Operation::Checked {
+                    operation: CheckedOperation::Call { callee, effects },
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    result_type,
+                    ..
+                } => {
+                    let Some((signature, declared_effects)) = signatures.get(callee) else {
+                        return Err(LoweringError::Signature);
+                    };
+                    if *declared_effects != effects.as_ref()
+                        || !effects.contains(&Effect::Panic)
+                        || !call_shape_matches(
+                            arguments,
+                            argument_modes,
+                            access_tokens,
+                            signature,
+                            &definitions,
+                        )
+                        || result_type != signature.result()
+                    {
+                        return Err(LoweringError::Signature);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(())
+}
+
+fn call_shape_matches(
+    arguments: &[ValueId],
+    modes: &[RuntimeParameterMode],
+    access_tokens: &[Option<ValueId>],
+    signature: &FunctionSignature,
+    definitions: &BTreeMap<ValueId, &ResultDef>,
+) -> bool {
+    arguments.len() == signature.parameters().len()
+        && modes == signature.parameter_modes()
+        && access_tokens.len() == arguments.len()
+        && arguments
+            .iter()
+            .zip(signature.parameters())
+            .all(|(argument, expected)| {
+                definitions
+                    .get(argument)
+                    .is_some_and(|definition| definition.ty() == expected)
+            })
+        && access_tokens
+            .iter()
+            .zip(modes)
+            .all(|(token, mode)| match mode {
+                RuntimeParameterMode::Inout => token.is_some_and(|token| {
+                    definitions
+                        .get(&token)
+                        .is_some_and(|definition| definition.ty() == &SsaType::AccessToken)
+                }),
+                RuntimeParameterMode::Read | RuntimeParameterMode::Take => token.is_none(),
+            })
+}
+
+fn validate_lowering_depth(
+    graph: &ExecutableGraph,
+    root: NodeIndex,
+    path_work: usize,
+) -> Result<(), LoweringError> {
+    let mut budget = Budget {
+        limit: path_work,
+        used: 0,
+    };
+    let mut deepest = BTreeMap::<NodeIndex, usize>::new();
+    let mut pending = vec![(root, 1usize)];
+    while let Some((node, depth)) = pending.pop() {
+        budget.charge()?;
+        if depth > MAX_SAFE_LOWERING_DEPTH {
+            return Err(VerificationError::Incomplete(SsaLimit::PathWork).into());
+        }
+        if deepest.get(&node).is_some_and(|known| *known >= depth) {
+            continue;
+        }
+        deepest.insert(node, depth);
+        let executable = usize::try_from(node.get())
+            .ok()
+            .and_then(|index| graph.nodes().get(index))
+            .ok_or(LoweringError::InvalidNode)?;
+        let next_depth = depth
+            .checked_add(1)
+            .ok_or(VerificationError::Incomplete(SsaLimit::PathWork))?;
+        for child in executable.operation().child_indexes().iter().rev() {
+            pending.push((*child, next_depth));
+        }
+    }
+    Ok(())
+}
+
+fn lower_constant(value: &RuntimeValue) -> Option<Constant> {
+    Some(match value {
+        RuntimeValue::Unit => Constant::Unit,
+        RuntimeValue::Bool(value) => Constant::Bool(*value),
+        RuntimeValue::Character(value) => Constant::Character(*value),
+        RuntimeValue::Signed { width, value } => Constant::Signed {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Unsigned {
+            width: width @ (IntegerWidth::Pointer32 | IntegerWidth::Pointer64),
+            value,
+        } => Constant::Usize {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Unsigned { width, value } => Constant::Unsigned {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Float32(value) => Constant::Float32(*value),
+        RuntimeValue::Float64(value) => Constant::Float64(*value),
+        RuntimeValue::Text(value) => Constant::Text(value.clone()),
+        RuntimeValue::Tuple(_)
+        | RuntimeValue::Array(_)
+        | RuntimeValue::Record { .. }
+        | RuntimeValue::Variant { .. }
+        | RuntimeValue::LogicalBox { .. } => return None,
+    })
+}
+
+fn pattern_shape(pattern: &CheckedPattern) -> Option<PatternShape> {
+    Some(match pattern {
+        CheckedPattern::Wildcard | CheckedPattern::Bind(_) => PatternShape::Wildcard,
+        CheckedPattern::Literal(value) => PatternShape::Literal(pattern_value(value)?),
+        CheckedPattern::Tuple(elements) => PatternShape::Tuple(
+            elements
+                .iter()
+                .map(pattern_shape)
+                .collect::<Option<Vec<_>>>()?
+                .into_boxed_slice(),
+        ),
+        CheckedPattern::Record {
+            definition,
+            fields_by_ordinal,
+        } => PatternShape::Record {
+            definition: definition.clone(),
+            fields: fields_by_ordinal
+                .iter()
+                .map(|(ordinal, pattern)| Some((*ordinal, pattern_shape(pattern)?)))
+                .collect::<Option<Vec<_>>>()?
+                .into_boxed_slice(),
+        },
+        CheckedPattern::Variant {
+            definition,
+            variant_ordinal,
+            payload,
+        } => PatternShape::Variant {
+            definition: definition.clone(),
+            variant_ordinal: *variant_ordinal,
+            payload: match payload.as_deref() {
+                Some(payload) => Some(Box::new(pattern_shape(payload)?)),
+                None => None,
+            },
+        },
+    })
+}
+
+fn pattern_irrefutable(pattern: &CheckedPattern) -> bool {
+    match pattern {
+        CheckedPattern::Wildcard | CheckedPattern::Bind(_) => true,
+        CheckedPattern::Tuple(elements) => elements.iter().all(pattern_irrefutable),
+        CheckedPattern::Record {
+            fields_by_ordinal, ..
+        } => fields_by_ordinal
+            .iter()
+            .all(|(_, pattern)| pattern_irrefutable(pattern)),
+        CheckedPattern::Literal(_) | CheckedPattern::Variant { .. } => false,
+    }
+}
+
+fn pattern_bindings(
+    pattern: &CheckedPattern,
+    path: &mut Vec<PatternStep>,
+    bindings: &mut Vec<(BinderId, Vec<PatternStep>)>,
+) -> Result<(), LoweringError> {
+    match pattern {
+        CheckedPattern::Bind(binder) => bindings.push((binder.clone(), path.clone())),
+        CheckedPattern::Tuple(elements) => {
+            for (ordinal, element) in elements.iter().enumerate() {
+                let ordinal = u32::try_from(ordinal)
+                    .map_err(|_| VerificationError::Incomplete(SsaLimit::Provenance))?;
+                path.push(PatternStep::Tuple(ordinal));
+                pattern_bindings(element, path, bindings)?;
+                path.pop();
+            }
+        }
+        CheckedPattern::Record {
+            fields_by_ordinal, ..
+        } => {
+            for (ordinal, field) in fields_by_ordinal {
+                path.push(PatternStep::Field(*ordinal));
+                pattern_bindings(field, path, bindings)?;
+                path.pop();
+            }
+        }
+        CheckedPattern::Variant { payload, .. } => {
+            if let Some(payload) = payload {
+                path.push(PatternStep::VariantPayload);
+                pattern_bindings(payload, path, bindings)?;
+                path.pop();
+            }
+        }
+        CheckedPattern::Wildcard | CheckedPattern::Literal(_) => {}
+    }
+    Ok(())
+}
+
+fn pattern_value(value: &RuntimeValue) -> Option<PatternValue> {
+    Some(match value {
+        RuntimeValue::Unit => PatternValue::Unit,
+        RuntimeValue::Bool(value) => PatternValue::Bool(*value),
+        RuntimeValue::Character(value) => PatternValue::Character(*value),
+        RuntimeValue::Signed { width, value } => PatternValue::Signed {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Unsigned { width, value } => PatternValue::Unsigned {
+            width: width.bits(),
+            value: *value,
+        },
+        RuntimeValue::Float32(value) => PatternValue::Float32(*value),
+        RuntimeValue::Float64(value) => PatternValue::Float64(*value),
+        RuntimeValue::Text(value) => PatternValue::Text(value.clone()),
+        RuntimeValue::Tuple(values) => PatternValue::Tuple(
+            values
+                .iter()
+                .map(pattern_value)
+                .collect::<Option<Vec<_>>>()?
+                .into_boxed_slice(),
+        ),
+        RuntimeValue::Array(values) => PatternValue::Array(
+            values
+                .iter()
+                .map(pattern_value)
+                .collect::<Option<Vec<_>>>()?
+                .into_boxed_slice(),
+        ),
+        RuntimeValue::Record { definition, fields } => PatternValue::Record {
+            definition: definition.clone(),
+            fields: fields
+                .iter()
+                .map(pattern_value)
+                .collect::<Option<Vec<_>>>()?
+                .into_boxed_slice(),
+        },
+        RuntimeValue::Variant {
+            definition,
+            variant_ordinal,
+            payload,
+        } => PatternValue::Variant {
+            definition: definition.clone(),
+            variant_ordinal: *variant_ordinal,
+            payload: match payload.as_deref() {
+                Some(payload) => Some(Box::new(pattern_value(payload)?)),
+                None => None,
+            },
+        },
+        RuntimeValue::LogicalBox { .. } => return None,
+    })
+}
+
+fn terminator_edges_mut(terminator: &mut Terminator) -> Box<[&mut Edge]> {
+    match terminator {
+        Terminator::Return(_)
+        | Terminator::ReturnWithInout { .. }
+        | Terminator::Panic(_)
+        | Terminator::PanicWithInout { .. } => Box::new([]),
+        Terminator::Jump(edge) => Box::new([edge]),
+        Terminator::Branch {
+            then_edge,
+            else_edge,
+            ..
+        } => Box::new([then_edge, else_edge]),
+        Terminator::Switch { cases, default, .. } => cases
+            .iter_mut()
+            .map(|case| &mut case.edge)
+            .chain([default])
+            .collect::<Vec<_>>()
+            .into_boxed_slice(),
+        Terminator::CheckedSwitch { success, panic, .. } => Box::new([success, panic]),
+    }
+}
+
+#[derive(Clone, Copy)]
+struct DefinitionSite {
+    block: usize,
+    instruction: Option<usize>,
+}
+
+struct Budget {
+    limit: usize,
+    used: usize,
+}
+
+impl Budget {
+    fn charge(&mut self) -> Result<(), VerificationError> {
+        self.used = self
+            .used
+            .checked_add(1)
+            .ok_or(VerificationError::Incomplete(SsaLimit::PathWork))?;
+        if self.used > self.limit {
+            Err(VerificationError::Incomplete(SsaLimit::PathWork))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+fn invalid(code: VerificationCode) -> VerificationError {
+    VerificationError::Invalid(code)
+}
+
+pub fn verify(
+    function: Function,
+    limits: SsaLimits,
+) -> Result<VerifiedFunction, VerificationError> {
+    verify_with_context(function, limits, None)
+}
+
+fn verify_with_context(
+    function: Function,
+    limits: SsaLimits,
+    context: Option<&anvl_semantic::CheckedNominalContext>,
+) -> Result<VerifiedFunction, VerificationError> {
+    if function.schema.as_ref() != CORE_SSA_SCHEMA {
+        return Err(invalid(VerificationCode::Version));
+    }
+    if function.subject.domain() != "definition-v2" {
+        return Err(invalid(VerificationCode::Subject));
+    }
+    if function.blocks.is_empty() {
+        return Err(invalid(VerificationCode::Empty));
+    }
+    if !function.signature.result.is_language()
+        || function
+            .signature
+            .parameters
+            .iter()
+            .any(|ty| !ty.is_language())
+    {
+        return Err(invalid(VerificationCode::Signature));
+    }
+
+    let mut block_parameters = 0usize;
+    let mut instructions = 0usize;
+    let mut values = 0usize;
+    let mut edges = 0usize;
+    let mut edge_arguments = 0usize;
+    let mut operands = 0usize;
+    let mut provenance = 0usize;
+    provenance = checked_add(
+        provenance,
+        function.source_subjects.len(),
+        SsaLimit::Provenance,
+    )?;
+    for block in &function.blocks {
+        block_parameters = checked_add(
+            block_parameters,
+            block.parameters.len(),
+            SsaLimit::BlockParameters,
+        )?;
+        instructions = checked_add(
+            instructions,
+            block.instructions.len(),
+            SsaLimit::Instructions,
+        )?;
+        values = checked_add(values, block.parameters.len(), SsaLimit::Values)?;
+        for instruction in &block.instructions {
+            values = checked_add(values, instruction.results.len(), SsaLimit::Values)?;
+            operands = checked_add(
+                operands,
+                instruction.operation.operands().len(),
+                SsaLimit::Operands,
+            )?;
+            provenance = checked_add(
+                provenance,
+                usize::from(instruction.report_provenance.is_some()),
+                SsaLimit::Provenance,
+            )?;
+        }
+        operands = checked_add(
+            operands,
+            block.terminator.direct_operands().len(),
+            SsaLimit::Operands,
+        )?;
+        let block_edges = block.terminator.edges();
+        edges = checked_add(edges, block_edges.len(), SsaLimit::Edges)?;
+        for edge in block_edges {
+            edge_arguments = checked_add(
+                edge_arguments,
+                edge.arguments.len(),
+                SsaLimit::EdgeArguments,
+            )?;
+            operands = checked_add(operands, edge.arguments.len(), SsaLimit::Operands)?;
+        }
+    }
+    for (actual, maximum, kind) in [
+        (function.blocks.len(), limits.blocks, SsaLimit::Blocks),
+        (
+            block_parameters,
+            limits.block_parameters,
+            SsaLimit::BlockParameters,
+        ),
+        (instructions, limits.instructions, SsaLimit::Instructions),
+        (values, limits.values, SsaLimit::Values),
+        (edges, limits.edges, SsaLimit::Edges),
+        (
+            edge_arguments,
+            limits.edge_arguments,
+            SsaLimit::EdgeArguments,
+        ),
+        (operands, limits.operands, SsaLimit::Operands),
+        (provenance, limits.provenance, SsaLimit::Provenance),
+    ] {
+        if actual > maximum {
+            return Err(VerificationError::Incomplete(kind));
+        }
+    }
+
+    let block_count = function.blocks.len();
+    let mut previous_source_ordinal = None;
+    for source in &function.source_subjects {
+        if source.owner() != &function.subject
+            || previous_source_ordinal
+                .is_some_and(|previous| previous >= source.structural_ordinal())
+        {
+            return Err(invalid(VerificationCode::Subject));
+        }
+        previous_source_ordinal = Some(source.structural_ordinal());
+    }
+    let mut definitions = BTreeMap::<ValueId, (ResultDef, DefinitionSite)>::new();
+    let mut expected_value = 0u32;
+    let mut expected_edge = 0u32;
+    let mut successors = vec![Vec::<usize>::new(); block_count];
+    let mut predecessors = vec![Vec::<usize>::new(); block_count];
+
+    for (block_index, block) in function.blocks.iter().enumerate() {
+        if usize::try_from(block.id.get()) != Ok(block_index) {
+            return Err(invalid(VerificationCode::EntityId));
+        }
+        for parameter in &block.parameters {
+            insert_definition(
+                &mut definitions,
+                parameter,
+                DefinitionSite {
+                    block: block_index,
+                    instruction: None,
+                },
+                &mut expected_value,
+            )?;
+        }
+        for (instruction_index, instruction) in block.instructions.iter().enumerate() {
+            for result in &instruction.results {
+                insert_definition(
+                    &mut definitions,
+                    result,
+                    DefinitionSite {
+                        block: block_index,
+                        instruction: Some(instruction_index),
+                    },
+                    &mut expected_value,
+                )?;
+            }
+        }
+        for edge in block.terminator.edges() {
+            if edge.id.get() != expected_edge {
+                return Err(invalid(VerificationCode::EdgeId));
+            }
+            expected_edge = expected_edge
+                .checked_add(1)
+                .ok_or(VerificationError::Incomplete(SsaLimit::Edges))?;
+            let target = usize::try_from(edge.target.get())
+                .ok()
+                .filter(|target| *target < block_count)
+                .ok_or_else(|| invalid(VerificationCode::EdgeTarget))?;
+            let parameters = &function.blocks[target].parameters;
+            if edge.arguments.len() != parameters.len() {
+                return Err(invalid(VerificationCode::EdgeArity));
+            }
+            successors[block_index].push(target);
+            predecessors[target].push(block_index);
+        }
+    }
+
+    let checked_result_ownership = function
+        .blocks
+        .iter()
+        .flat_map(|block| block.instructions.iter())
+        .filter_map(|instruction| match &instruction.operation {
+            Operation::Checked {
+                result_ownership, ..
+            } => instruction
+                .results
+                .first()
+                .map(|result| (result.id, *result_ownership)),
+            _ => None,
+        })
+        .collect::<BTreeMap<_, _>>();
+    let mut checked_call_inout_ownership = BTreeMap::<(ValueId, u32), Ownership>::new();
+    for instruction in function
+        .blocks
+        .iter()
+        .flat_map(|block| block.instructions.iter())
+    {
+        let Operation::Checked {
+            operation: CheckedOperation::Call { .. },
+            arguments,
+            argument_modes,
+            ..
+        } = &instruction.operation
+        else {
+            continue;
+        };
+        let Some(outcome) = instruction.results.first().map(ResultDef::id) else {
+            continue;
+        };
+        for (ordinal, argument) in arguments
+            .iter()
+            .zip(argument_modes.iter())
+            .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+            .map(|(argument, _)| argument)
+            .enumerate()
+        {
+            let index = u32::try_from(ordinal + 1)
+                .map_err(|_| VerificationError::Incomplete(SsaLimit::Values))?;
+            let ownership = definitions
+                .get(argument)
+                .map(|definition| definition.0.ownership)
+                .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+            checked_call_inout_ownership.insert((outcome, index), ownership);
+        }
+    }
+
+    let legacy_signature = function.signature.parameter_modes.is_empty()
+        && function.signature.parameter_ownerships.is_empty();
+    if (!legacy_signature
+        && (function.signature.parameter_modes.len() != function.signature.parameters.len()
+            || function.signature.parameter_ownerships.len()
+                != function.signature.parameters.len()))
+        || function.blocks[0].parameters.len() != function.signature.parameters.len()
+        || function.blocks[0]
+            .parameters
+            .iter()
+            .zip(function.signature.parameters.iter())
+            .any(|(parameter, ty)| parameter.ty != *ty)
+        || (!legacy_signature
+            && function.blocks[0]
+                .parameters
+                .iter()
+                .zip(function.signature.parameter_ownerships.iter())
+                .any(|(parameter, ownership)| parameter.ownership != *ownership))
+        || !predecessors[0].is_empty()
+    {
+        return Err(invalid(VerificationCode::Signature));
+    }
+
+    let mut nominal_work = anvl_semantic::AdmissionBudget::new(
+        anvl_semantic::AdmissionLimits::new(
+            limits.path_work,
+            limits.path_work,
+            MAX_SAFE_LOWERING_DEPTH,
+        )
+        .ok_or(VerificationError::Incomplete(SsaLimit::PathWork))?,
+    );
+    for (block_index, block) in function.blocks.iter().enumerate() {
+        for (instruction_index, instruction) in block.instructions.iter().enumerate() {
+            let mut checked_copy_update = false;
+            if let Some(context) = context
+                && let Operation::Checked {
+                    operation: CheckedOperation::ArrayUpdate,
+                    arguments,
+                    ..
+                } = &instruction.operation
+                && let Some((base, _)) = arguments.first().and_then(|base| definitions.get(base))
+                && let SsaType::Language(CanonicalType::Array { element, .. }) = &base.ty
+                && !index_update_copy_element(element)
+            {
+                // Extend only the nominal leaf excluded by the legacy filter;
+                // do not silently add other scalar/tuple element families.
+                let mut leaf = element.as_ref();
+                while let CanonicalType::Array { element, .. } = leaf {
+                    leaf = element;
+                }
+                checked_copy_update = matches!(leaf, CanonicalType::Nominal { .. })
+                    && context
+                        .is_copy_type_at_depth(
+                            element,
+                            context.target_pointer_width(),
+                            &mut nominal_work,
+                            1,
+                        )
+                        .map_err(|error| match error {
+                            anvl_semantic::AdmissionError::Limit(_) => {
+                                VerificationError::Incomplete(SsaLimit::PathWork)
+                            }
+                            _ => invalid(VerificationCode::Operation),
+                        })?;
+            }
+            verify_instruction(instruction, &function, &definitions, checked_copy_update)?;
+            for operand in instruction.operation.operands() {
+                verify_local_order(operand, block_index, instruction_index, &definitions)?;
+            }
+        }
+        for (instruction_index, instruction) in block.instructions.iter().enumerate() {
+            if matches!(instruction.operation, Operation::Checked { .. }) {
+                let outcome = instruction.results.first().map(ResultDef::id);
+                if instruction_index + 1 != block.instructions.len()
+                    || !matches!(
+                        block.terminator,
+                        Terminator::CheckedSwitch { outcome: actual, .. }
+                            if Some(actual) == outcome
+                    )
+                {
+                    return Err(invalid(VerificationCode::CheckedControl));
+                }
+            }
+        }
+        let terminator_position = block.instructions.len();
+        for operand in block.terminator.direct_operands() {
+            verify_local_order(operand, block_index, terminator_position, &definitions)?;
+        }
+        for edge in block.terminator.edges() {
+            let target = usize::try_from(edge.target.get())
+                .map_err(|_| invalid(VerificationCode::EdgeTarget))?;
+            for (argument, parameter) in edge
+                .arguments
+                .iter()
+                .zip(function.blocks[target].parameters.iter())
+            {
+                let (argument_id, argument_type) = edge_argument_type(argument, &definitions)?;
+                let valid_projection = match argument {
+                    EdgeArgument::Value(value) => {
+                        !definitions.get(value).is_some_and(|definition| {
+                            matches!(
+                                definition.0.ty,
+                                SsaType::Checked(_) | SsaType::CheckedCall { .. }
+                            )
+                        })
+                    }
+                    EdgeArgument::CheckedSuccess(value)
+                    | EdgeArgument::CheckedSuccessAt { outcome: value, .. } => {
+                        matches!(&block.terminator, Terminator::CheckedSwitch { outcome, success, .. } if value == outcome && edge.id == success.id)
+                    }
+                    EdgeArgument::CheckedPanic(value)
+                    | EdgeArgument::CheckedPanicAt { outcome: value, .. } => {
+                        matches!(&block.terminator, Terminator::CheckedSwitch { outcome, panic, .. } if value == outcome && edge.id == panic.id)
+                    }
+                };
+                if !valid_projection {
+                    return Err(invalid(VerificationCode::CheckedControl));
+                }
+                if argument_type != parameter.ty {
+                    return Err(invalid(VerificationCode::EdgeType));
+                }
+                let argument_ownership = match argument {
+                    EdgeArgument::Value(_) => definitions
+                        .get(&argument_id)
+                        .map(|definition| definition.0.ownership)
+                        .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?,
+                    EdgeArgument::CheckedSuccess(value) => checked_result_ownership
+                        .get(value)
+                        .copied()
+                        .ok_or_else(|| invalid(VerificationCode::CheckedControl))?,
+                    EdgeArgument::CheckedPanic(_) => Ownership::Copy,
+                    EdgeArgument::CheckedSuccessAt { outcome, index } if *index == 0 => {
+                        checked_result_ownership
+                            .get(outcome)
+                            .copied()
+                            .ok_or_else(|| invalid(VerificationCode::CheckedControl))?
+                    }
+                    EdgeArgument::CheckedPanicAt { index, .. } if *index == 0 => Ownership::Copy,
+                    EdgeArgument::CheckedSuccessAt { outcome, index }
+                    | EdgeArgument::CheckedPanicAt { outcome, index } => {
+                        checked_call_inout_ownership
+                            .get(&(*outcome, *index))
+                            .copied()
+                            .ok_or_else(|| invalid(VerificationCode::CheckedControl))?
+                    }
+                };
+                if argument_ownership != parameter.ownership {
+                    return Err(invalid(VerificationCode::Ownership));
+                }
+                verify_local_order(argument_id, block_index, terminator_position, &definitions)?;
+            }
+        }
+        verify_terminator_types(block, &function.signature, &definitions)?;
+    }
+
+    let mut budget = Budget {
+        limit: limits.path_work,
+        used: 0,
+    };
+    let reachable = reachable_blocks(&successors, &mut budget)?;
+    if reachable.iter().any(|reachable| !reachable) {
+        return Err(invalid(VerificationCode::Unreachable));
+    }
+    let rpo = reverse_postorder(&successors, &mut budget)?;
+    let idom = immediate_dominators(&predecessors, &rpo, &mut budget)?;
+    for (block_index, block) in function.blocks.iter().enumerate() {
+        for (instruction_index, instruction) in block.instructions.iter().enumerate() {
+            for operand in instruction.operation.operands() {
+                verify_dominance(
+                    operand,
+                    block_index,
+                    instruction_index,
+                    &definitions,
+                    &idom,
+                    &mut budget,
+                )?;
+            }
+        }
+        let position = block.instructions.len();
+        for operand in block.terminator.direct_operands() {
+            verify_dominance(
+                operand,
+                block_index,
+                position,
+                &definitions,
+                &idom,
+                &mut budget,
+            )?;
+        }
+        for edge in block.terminator.edges() {
+            for argument in &edge.arguments {
+                let id = edge_argument_id(argument);
+                verify_dominance(id, block_index, position, &definitions, &idom, &mut budget)?;
+            }
+        }
+    }
+
+    verify_ownership_and_access(&function, &definitions)?;
+
+    let mut inferred_effects = function
+        .blocks
+        .iter()
+        .flat_map(|block| block.instructions.iter())
+        .filter(|instruction| !proven_in_bounds(&instruction.operation, &function, &definitions))
+        .flat_map(|instruction| instruction.operation.effects())
+        .collect::<Vec<_>>();
+    inferred_effects.sort();
+    inferred_effects.dedup();
+    if inferred_effects
+        .iter()
+        .any(|effect| function.declared_effects.binary_search(effect).is_err())
+    {
+        return Err(invalid(VerificationCode::Effect));
+    }
+
+    Ok(VerifiedFunction {
+        nominal_context: None,
+        function,
+        immediate_dominators: idom
+            .into_iter()
+            .enumerate()
+            .map(|(block, dominator)| {
+                dominator
+                    .filter(|dominator| *dominator != block)
+                    .and_then(|value| u32::try_from(value).ok())
+                    .map(BlockId::new)
+            })
+            .collect(),
+        edge_count: edges,
+        inferred_effects: inferred_effects.into_boxed_slice(),
+    })
+}
+
+// Recompute the narrow constant proof from verified SSA definitions, never from
+// the source node's claimed effects. Dynamic indices retain their panic effect.
+fn proven_in_bounds(
+    operation: &Operation,
+    function: &Function,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> bool {
+    let Operation::Checked {
+        operation: checked @ (CheckedOperation::Bounds | CheckedOperation::ArrayUpdate),
+        arguments,
+        result_type,
+        ..
+    } = operation
+    else {
+        return false;
+    };
+    let [base, index, ..] = arguments.as_ref() else {
+        return false;
+    };
+    let Some((base, _)) = definitions.get(base) else {
+        return false;
+    };
+    let SsaType::Language(CanonicalType::Array { element, length }) = &base.ty else {
+        return false;
+    };
+    let expected = if matches!(checked, CheckedOperation::ArrayUpdate) {
+        base.ty.clone()
+    } else {
+        SsaType::Language((**element).clone())
+    };
+    if result_type != &expected {
+        return false;
+    }
+    let Some((_, site)) = definitions.get(index) else {
+        return false;
+    };
+    let Some(position) = site.instruction else {
+        return false;
+    };
+    matches!(
+        &function.blocks[site.block].instructions[position].operation,
+        Operation::Constant(Constant::Usize { value, .. }) if *value < u128::from(*length)
+    )
+}
+
+/// Independently recomputes full dominator sets for conformance checks.
+///
+/// This intentionally does not call the production Cooper-RPO implementation.
+pub fn recompute_dominator_sets(
+    verified: &VerifiedFunction,
+    limits: SsaLimits,
+) -> Result<Box<[Box<[BlockId]>]>, VerificationError> {
+    let blocks = &verified.function.blocks;
+    let block_count = blocks.len();
+    let mut predecessors = vec![Vec::<usize>::new(); block_count];
+    for (block_index, block) in blocks.iter().enumerate() {
+        for edge in block.terminator.edges() {
+            let target = usize::try_from(edge.target.get())
+                .ok()
+                .filter(|target| *target < block_count)
+                .ok_or_else(|| invalid(VerificationCode::EdgeTarget))?;
+            predecessors[target].push(block_index);
+        }
+    }
+    let universe = (0..block_count).collect::<BTreeSet<_>>();
+    let mut sets = vec![universe.clone(); block_count];
+    sets[0] = BTreeSet::from([0]);
+    let mut budget = Budget {
+        limit: limits.path_work,
+        used: 0,
+    };
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for block in 1..block_count {
+            budget.charge()?;
+            let mut incoming = predecessors[block].iter();
+            let Some(first) = incoming.next() else {
+                return Err(invalid(VerificationCode::Unreachable));
+            };
+            let mut next = sets[*first].clone();
+            for predecessor in incoming {
+                budget.charge()?;
+                next = next.intersection(&sets[*predecessor]).copied().collect();
+            }
+            next.insert(block);
+            if next != sets[block] {
+                sets[block] = next;
+                changed = true;
+            }
+        }
+    }
+    Ok(sets
+        .into_iter()
+        .map(|set| {
+            set.into_iter()
+                .map(|block| BlockId::new(u32::try_from(block).unwrap_or(u32::MAX)))
+                .collect()
+        })
+        .collect())
+}
+
+fn checked_add(left: usize, right: usize, kind: SsaLimit) -> Result<usize, VerificationError> {
+    left.checked_add(right)
+        .ok_or(VerificationError::Incomplete(kind))
+}
+
+fn insert_definition(
+    definitions: &mut BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    result: &ResultDef,
+    site: DefinitionSite,
+    expected: &mut u32,
+) -> Result<(), VerificationError> {
+    if result.id.get() != *expected
+        || definitions
+            .insert(result.id, (result.clone(), site))
+            .is_some()
+    {
+        return Err(invalid(VerificationCode::ValueDefinition));
+    }
+    *expected = expected
+        .checked_add(1)
+        .ok_or(VerificationError::Incomplete(SsaLimit::Values))?;
+    Ok(())
+}
+
+fn verify_instruction(
+    instruction: &Instruction,
+    function: &Function,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    checked_copy_update: bool,
+) -> Result<(), VerificationError> {
+    if instruction.operation.needs_subject() && instruction.semantic_subject.is_none() {
+        return Err(invalid(VerificationCode::Subject));
+    }
+    if instruction.report_provenance.is_some() && instruction.semantic_subject.is_none() {
+        return Err(invalid(VerificationCode::Provenance));
+    }
+    if instruction
+        .semantic_subject
+        .as_ref()
+        .is_some_and(|subject| {
+            subject.owner() != &function.subject
+                || (!function.source_subjects.is_empty()
+                    && function
+                        .source_subjects
+                        .iter()
+                        .all(|source| source != subject))
+        })
+    {
+        return Err(invalid(VerificationCode::Subject));
+    }
+    let result_types = instruction
+        .results
+        .iter()
+        .map(|result| &result.ty)
+        .collect::<Vec<_>>();
+    match &instruction.operation {
+        Operation::Constant(constant)
+            if constant.is_valid()
+                && result_types.as_slice() == [&constant.ssa_type()].as_slice() => {}
+        Operation::Copy { value } => {
+            let source = definitions
+                .get(value)
+                .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+            if result_types.as_slice() != [&source.0.ty].as_slice()
+                || instruction.results[0].ownership != source.0.ownership
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::Move { value } => {
+            let source = definitions
+                .get(value)
+                .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+            if result_types.as_slice() != [&source.0.ty].as_slice()
+                || instruction.results[0].ownership != source.0.ownership
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::Drop { value } => {
+            if !definitions.contains_key(value) || !instruction.results.is_empty() {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::BeginAccess { root, .. } => {
+            if !definitions.contains_key(root)
+                || result_types.as_slice() != [&SsaType::AccessToken].as_slice()
+                || instruction.results[0].ownership != Ownership::Affine
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::EndAccess { token } => {
+            if definitions
+                .get(token)
+                .is_none_or(|definition| definition.0.ty != SsaType::AccessToken)
+                || !instruction.results.is_empty()
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::CommitEntryInout { ordinal, value } => {
+            let expected = usize::try_from(*ordinal).ok().and_then(|ordinal| {
+                function
+                    .signature
+                    .parameters
+                    .iter()
+                    .zip(function.signature.parameter_modes.iter())
+                    .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                    .nth(ordinal)
+                    .map(|(ty, _)| ty)
+            });
+            if !instruction.results.is_empty()
+                || expected.is_none_or(|expected| {
+                    definitions
+                        .get(value)
+                        .is_none_or(|definition| &definition.0.ty != expected)
+                })
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::Checked {
+            operation,
+            arguments,
+            argument_modes,
+            access_tokens,
+            result_type,
+            result_ownership,
+        } => {
+            let legacy_call = matches!(operation, CheckedOperation::Call { .. })
+                && argument_modes.is_empty()
+                && access_tokens.is_empty()
+                // A modern zero-argument call also has empty metadata. Its
+                // declared result distinguishes the existing tuple contract.
+                && result_types.first().is_some_and(|ty| matches!(ty, SsaType::Checked(_)));
+            let expected = match operation {
+                CheckedOperation::Call { .. } if !legacy_call => SsaType::CheckedCall {
+                    result: Box::new(result_type.clone()),
+                    inout: arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .filter_map(|(argument, _)| {
+                            definitions
+                                .get(argument)
+                                .map(|definition| definition.0.ty.clone())
+                        })
+                        .collect(),
+                },
+                _ => SsaType::Checked(Box::new(result_type.clone())),
+            };
+            let metadata_valid = match operation {
+                CheckedOperation::Call { .. } if !legacy_call => call_metadata_matches_local(
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    definitions,
+                ),
+                _ => argument_modes.is_empty() && access_tokens.is_empty(),
+            };
+            if !metadata_valid
+                || !valid_checked_operation(
+                    operation,
+                    arguments,
+                    result_type,
+                    definitions,
+                    checked_copy_update,
+                )
+                || result_types.as_slice() != [&expected].as_slice()
+                || instruction.results[0].ownership
+                    != if *result_ownership == Ownership::Affine
+                        || arguments
+                            .iter()
+                            .zip(argument_modes.iter())
+                            .any(|(argument, mode)| {
+                                *mode == RuntimeParameterMode::Inout
+                                    && definitions.get(argument).is_some_and(|definition| {
+                                        definition.0.ownership == Ownership::Affine
+                                    })
+                            })
+                    {
+                        Ownership::Affine
+                    } else {
+                        Ownership::Copy
+                    }
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::Pure {
+            operation,
+            arguments,
+            result_type,
+        } => {
+            if arguments
+                .iter()
+                .any(|argument| !definitions.contains_key(argument))
+                || result_types.as_slice() != [result_type].as_slice()
+                || !valid_pure_operation(operation, arguments, result_type, definitions)
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::Allocate {
+            arguments,
+            result_type,
+            ..
+        } => {
+            if arguments
+                .iter()
+                .any(|argument| !definitions.contains_key(argument))
+                || result_types.as_slice() != [result_type].as_slice()
+                || !result_type.is_language()
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::Call {
+            arguments,
+            argument_modes,
+            access_tokens,
+            result_type,
+            effects,
+            ..
+        } => {
+            let expected_types = std::iter::once(result_type)
+                .chain(
+                    arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                        .filter_map(|(argument, _)| {
+                            definitions.get(argument).map(|definition| &definition.0.ty)
+                        }),
+                )
+                .collect::<Vec<_>>();
+            let expected_ownerships = arguments
+                .iter()
+                .zip(argument_modes.iter())
+                .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+                .filter_map(|(argument, _)| {
+                    definitions
+                        .get(argument)
+                        .map(|definition| definition.0.ownership)
+                })
+                .collect::<Vec<_>>();
+            if arguments
+                .iter()
+                .any(|argument| !definitions.contains_key(argument))
+                || !call_metadata_matches_local(
+                    arguments,
+                    argument_modes,
+                    access_tokens,
+                    definitions,
+                )
+                || result_types != expected_types
+                || instruction
+                    .results
+                    .iter()
+                    .skip(1)
+                    .map(ResultDef::ownership)
+                    .ne(expected_ownerships)
+                || !result_type.is_language()
+                || !effects.windows(2).all(|pair| pair[0] < pair[1])
+                || effects.contains(&Effect::Panic)
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::MakePanic { message, payload } => {
+            if result_types.as_slice() != [&SsaType::PanicInfo].as_slice()
+                || message.is_some_and(|value| {
+                    definitions.get(&value).is_none_or(|definition| {
+                        definition.0.ty
+                            != SsaType::Language(CanonicalType::Primitive(PrimitiveType::Text))
+                    })
+                })
+                || payload.is_some() == message.is_some()
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        Operation::HostCall {
+            capability,
+            operation,
+            arguments,
+            result_type,
+            ..
+        } => {
+            if capability.is_empty()
+                || operation.is_empty()
+                || arguments
+                    .iter()
+                    .any(|argument| !definitions.contains_key(argument))
+                || result_types.as_slice() != [result_type].as_slice()
+            {
+                return Err(invalid(VerificationCode::Operation));
+            }
+        }
+        _ => return Err(invalid(VerificationCode::Operation)),
+    }
+    Ok(())
+}
+
+fn call_metadata_matches_local(
+    arguments: &[ValueId],
+    modes: &[RuntimeParameterMode],
+    access_tokens: &[Option<ValueId>],
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> bool {
+    arguments.len() == modes.len()
+        && arguments.len() == access_tokens.len()
+        && access_tokens
+            .iter()
+            .zip(modes)
+            .all(|(token, mode)| match mode {
+                RuntimeParameterMode::Inout => token.is_some_and(|token| {
+                    definitions
+                        .get(&token)
+                        .is_some_and(|definition| definition.0.ty == SsaType::AccessToken)
+                }),
+                RuntimeParameterMode::Read | RuntimeParameterMode::Take => token.is_none(),
+            })
+}
+
+fn valid_pure_operation(
+    operation: &PureOperation,
+    arguments: &[ValueId],
+    result_type: &SsaType,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> bool {
+    let types = arguments
+        .iter()
+        .map(|argument| definitions.get(argument).map(|definition| &definition.0.ty))
+        .collect::<Option<Vec<_>>>();
+    let Some(types) = types else {
+        return false;
+    };
+    match operation {
+        PureOperation::Binary(operator) => {
+            if types.len() != 2 || types[0] != types[1] {
+                return false;
+            }
+            let bool_type = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
+            match operator {
+                BinaryOperator::Equal | BinaryOperator::NotEqual => {
+                    types[0].is_language() && result_type == &bool_type
+                }
+                BinaryOperator::Less
+                | BinaryOperator::LessEqual
+                | BinaryOperator::Greater
+                | BinaryOperator::GreaterEqual => {
+                    is_ordered_primitive(types[0]) && result_type == &bool_type
+                }
+                BinaryOperator::BitAnd | BinaryOperator::BitOr | BinaryOperator::BitXor => {
+                    is_integer_type(types[0]) && result_type == types[0]
+                }
+                BinaryOperator::Add
+                | BinaryOperator::Subtract
+                | BinaryOperator::Multiply
+                | BinaryOperator::Divide
+                | BinaryOperator::Remainder => is_float_type(types[0]) && result_type == types[0],
+                BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => false,
+            }
+        }
+        PureOperation::Unary(UnaryOperator::LogicalNot) => {
+            types.as_slice()
+                == [&SsaType::Language(CanonicalType::Primitive(
+                    PrimitiveType::Bool,
+                ))]
+                && result_type == types[0]
+        }
+        PureOperation::Unary(UnaryOperator::BitwiseNot) => {
+            types.len() == 1 && is_integer_type(types[0]) && result_type == types[0]
+        }
+        PureOperation::Unary(UnaryOperator::Negate) => false,
+        PureOperation::Tuple => match result_type {
+            SsaType::Language(CanonicalType::Tuple(elements)) => {
+                elements.len() == types.len()
+                    && elements
+                        .iter()
+                        .zip(types)
+                        .all(|(element, actual)| actual == &SsaType::Language(element.clone()))
+            }
+            _ => false,
+        },
+        PureOperation::Array => match result_type {
+            SsaType::Language(CanonicalType::Array { element, length }) => {
+                usize::try_from(*length) == Ok(types.len())
+                    && types
+                        .iter()
+                        .all(|actual| *actual == &SsaType::Language((**element).clone()))
+            }
+            _ => false,
+        },
+        PureOperation::ConstructRecord { field_ordinals, .. } => {
+            field_ordinals.len() == arguments.len()
+                && field_ordinals.windows(2).all(|pair| pair[0] != pair[1])
+                && result_type.is_language()
+        }
+        PureOperation::ProjectField { .. } => types.len() == 1 && result_type.is_language(),
+        PureOperation::ConstructVariant { .. } => types.len() <= 1 && result_type.is_language(),
+        PureOperation::PatternTest { .. } => {
+            types.len() == 1
+                && result_type == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool))
+        }
+        PureOperation::PatternProject { .. } => types.len() == 1 && result_type.is_language(),
+    }
+}
+
+fn valid_checked_operation(
+    operation: &CheckedOperation,
+    arguments: &[ValueId],
+    result_type: &SsaType,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    checked_copy_update: bool,
+) -> bool {
+    let types = arguments
+        .iter()
+        .map(|argument| definitions.get(argument).map(|definition| &definition.0.ty))
+        .collect::<Option<Vec<_>>>();
+    let Some(types) = types else {
+        return false;
+    };
+    match operation {
+        CheckedOperation::Binary(operator) => {
+            if types.len() != 2 {
+                return false;
+            }
+            if matches!(
+                operator,
+                BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight
+            ) {
+                return is_integer_type(types[0])
+                    && is_integer_type(types[1])
+                    && result_type == types[0];
+            }
+            let can_panic = matches!(
+                operator,
+                BinaryOperator::Add
+                    | BinaryOperator::Subtract
+                    | BinaryOperator::Multiply
+                    | BinaryOperator::Divide
+                    | BinaryOperator::Remainder
+            );
+            can_panic
+                && types[0] == types[1]
+                && is_integer_type(types[0])
+                && result_type == types[0]
+        }
+        CheckedOperation::Bounds => {
+            types.len() == 2 && is_integer_type(types[1]) && result_type.is_language()
+        }
+        CheckedOperation::ArrayUpdate => {
+            matches!(types.as_slice(), [SsaType::Language(CanonicalType::Array { element, .. }), index, replacement]
+                if **index == SsaType::Language(CanonicalType::Primitive(PrimitiveType::Usize))
+                && (index_update_copy_element(element) || checked_copy_update)
+                && **replacement == SsaType::Language((**element).clone())
+                && result_type == types[0])
+                && arguments.iter().all(|argument| {
+                    definitions
+                        .get(argument)
+                        .is_some_and(|(value, _)| value.ownership == Ownership::Copy)
+                })
+        }
+        CheckedOperation::Unary(UnaryOperator::Negate) => {
+            types.len() == 1 && is_integer_type(types[0]) && result_type == types[0]
+        }
+        CheckedOperation::Unary(_) => false,
+        CheckedOperation::Assert | CheckedOperation::Contract { .. } => {
+            types.as_slice()
+                == [&SsaType::Language(CanonicalType::Primitive(
+                    PrimitiveType::Bool,
+                ))]
+                && result_type == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Unit))
+        }
+        CheckedOperation::Call { effects, .. } => {
+            result_type.is_language()
+                && effects.contains(&Effect::Panic)
+                && effects.windows(2).all(|pair| pair[0] < pair[1])
+        }
+    }
+}
+
+fn verify_local_order(
+    value: ValueId,
+    block: usize,
+    use_position: usize,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> Result<(), VerificationError> {
+    let site = definitions
+        .get(&value)
+        .map(|entry| entry.1)
+        .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+    if site.block == block
+        && site
+            .instruction
+            .is_some_and(|position| position >= use_position)
+    {
+        Err(invalid(VerificationCode::Order))
+    } else {
+        Ok(())
+    }
+}
+
+fn edge_argument_id(argument: &EdgeArgument) -> ValueId {
+    match argument {
+        EdgeArgument::Value(value)
+        | EdgeArgument::CheckedSuccess(value)
+        | EdgeArgument::CheckedPanic(value) => *value,
+        EdgeArgument::CheckedSuccessAt { outcome, .. }
+        | EdgeArgument::CheckedPanicAt { outcome, .. } => *outcome,
+    }
+}
+
+fn edge_argument_type(
+    argument: &EdgeArgument,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> Result<(ValueId, SsaType), VerificationError> {
+    let id = edge_argument_id(argument);
+    let source = definitions
+        .get(&id)
+        .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+    let ty = match argument {
+        EdgeArgument::Value(_) => source.0.ty.clone(),
+        EdgeArgument::CheckedSuccess(_) => match &source.0.ty {
+            SsaType::Checked(inner) => (**inner).clone(),
+            _ => return Err(invalid(VerificationCode::EdgeType)),
+        },
+        EdgeArgument::CheckedPanic(_) => match source.0.ty {
+            SsaType::Checked(_) => SsaType::PanicInfo,
+            _ => return Err(invalid(VerificationCode::EdgeType)),
+        },
+        EdgeArgument::CheckedSuccessAt { index, .. } => match &source.0.ty {
+            SsaType::CheckedCall { result, inout } if *index == 0 => (**result).clone(),
+            SsaType::CheckedCall { inout, .. } => usize::try_from(index - 1)
+                .ok()
+                .and_then(|index| inout.get(index))
+                .cloned()
+                .ok_or_else(|| invalid(VerificationCode::EdgeType))?,
+            _ => return Err(invalid(VerificationCode::EdgeType)),
+        },
+        EdgeArgument::CheckedPanicAt { index, .. } => match &source.0.ty {
+            SsaType::CheckedCall { .. } if *index == 0 => SsaType::PanicInfo,
+            SsaType::CheckedCall { inout, .. } => usize::try_from(index - 1)
+                .ok()
+                .and_then(|index| inout.get(index))
+                .cloned()
+                .ok_or_else(|| invalid(VerificationCode::EdgeType))?,
+            _ => return Err(invalid(VerificationCode::EdgeType)),
+        },
+    };
+    Ok((id, ty))
+}
+
+fn verify_terminator_types(
+    block: &Block,
+    signature: &FunctionSignature,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> Result<(), VerificationError> {
+    let type_of = |value: &ValueId| {
+        definitions
+            .get(value)
+            .map(|entry| &entry.0.ty)
+            .ok_or_else(|| invalid(VerificationCode::ValueDefinition))
+    };
+    let inout_types = signature
+        .parameters
+        .iter()
+        .zip(signature.parameter_modes.iter())
+        .filter(|(_, mode)| **mode == RuntimeParameterMode::Inout)
+        .map(|(ty, _)| ty)
+        .collect::<Vec<_>>();
+    let matches_inout = |values: &[ValueId]| -> Result<bool, VerificationError> {
+        if values.len() != inout_types.len() {
+            return Ok(false);
+        }
+        for (value, expected) in values.iter().zip(inout_types.iter()) {
+            if type_of(value)? != *expected {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
+    match &block.terminator {
+        Terminator::Return(value)
+            if inout_types.is_empty() && type_of(value)? == &signature.result =>
+        {
+            Ok(())
+        }
+        Terminator::ReturnWithInout { result, inout }
+            if type_of(result)? == &signature.result && matches_inout(inout)? =>
+        {
+            Ok(())
+        }
+        Terminator::Branch { condition, .. }
+            if type_of(condition)?
+                == &SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool)) =>
+        {
+            Ok(())
+        }
+        Terminator::Switch {
+            scrutinee, cases, ..
+        } if is_integer_type(type_of(scrutinee)?)
+            && cases.windows(2).all(|pair| pair[0].value < pair[1].value) =>
+        {
+            Ok(())
+        }
+        Terminator::CheckedSwitch {
+            outcome,
+            success,
+            panic,
+        } => {
+            let fields = match type_of(outcome)? {
+                SsaType::Checked(_) => 1,
+                SsaType::CheckedCall { inout, .. } => inout
+                    .len()
+                    .checked_add(1)
+                    .ok_or(VerificationError::Incomplete(SsaLimit::EdgeArguments))?,
+                _ => return Err(invalid(VerificationCode::CheckedControl)),
+            };
+            for edge in [success, panic] {
+                let mut projected = BTreeSet::new();
+                for argument in &edge.arguments {
+                    let index = match argument {
+                        EdgeArgument::CheckedSuccess(value) | EdgeArgument::CheckedPanic(value)
+                            if value == outcome =>
+                        {
+                            Some(0)
+                        }
+                        EdgeArgument::CheckedSuccessAt {
+                            outcome: value,
+                            index,
+                        }
+                        | EdgeArgument::CheckedPanicAt {
+                            outcome: value,
+                            index,
+                        } if value == outcome => Some(*index),
+                        _ => None,
+                    };
+                    if let Some(index) = index
+                        && !projected.insert(index)
+                    {
+                        return Err(invalid(VerificationCode::Ownership));
+                    }
+                }
+                // Index range and edge polarity were checked in the edge pass.
+                // A complete product includes result/PanicInfo and every inout
+                // value, even when a Copy field will be discarded downstream.
+                if projected.len() != fields {
+                    return Err(invalid(VerificationCode::CheckedControl));
+                }
+            }
+            Ok(())
+        }
+        Terminator::Panic(value)
+            if inout_types.is_empty() && type_of(value)? == &SsaType::PanicInfo =>
+        {
+            Ok(())
+        }
+        Terminator::PanicWithInout { info, inout }
+            if type_of(info)? == &SsaType::PanicInfo && matches_inout(inout)? =>
+        {
+            Ok(())
+        }
+        Terminator::Jump(_) => Ok(()),
+        _ => Err(invalid(VerificationCode::Signature)),
+    }
+}
+
+fn verify_ownership_and_access(
+    function: &Function,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+) -> Result<(), VerificationError> {
+    for (block_index, block) in function.blocks.iter().enumerate() {
+        let mut live = BTreeSet::new();
+        let mut access_tokens = BTreeMap::<ValueId, (ValueId, AccessMode)>::new();
+        for parameter in &block.parameters {
+            if parameter.ownership == Ownership::Affine {
+                live.insert(parameter.id);
+            }
+        }
+        for instruction in &block.instructions {
+            for operand in instruction.operation.operands() {
+                if definitions
+                    .get(&operand)
+                    .is_some_and(|definition| definition.0.ownership == Ownership::Affine)
+                    && !live.contains(&operand)
+                {
+                    return Err(invalid(VerificationCode::Ownership));
+                }
+            }
+            match &instruction.operation {
+                Operation::Copy { value }
+                    if definitions
+                        .get(value)
+                        .is_some_and(|definition| definition.0.ownership == Ownership::Affine) =>
+                {
+                    return Err(invalid(VerificationCode::Ownership));
+                }
+                Operation::Move { value } | Operation::Drop { value } => {
+                    if definitions.get(value).is_some_and(|definition| {
+                        definition.1.block == block_index
+                            && definition.0.ownership == Ownership::Affine
+                    }) && !live.remove(value)
+                    {
+                        return Err(invalid(VerificationCode::Ownership));
+                    }
+                }
+                Operation::BeginAccess { root, mode } => {
+                    if access_tokens.values().any(|(active_root, active_mode)| {
+                        active_root == root
+                            && (*mode == AccessMode::Inout || *active_mode == AccessMode::Inout)
+                    }) {
+                        return Err(invalid(VerificationCode::Access));
+                    }
+                    let token = instruction
+                        .results
+                        .first()
+                        .map(ResultDef::id)
+                        .ok_or_else(|| invalid(VerificationCode::Operation))?;
+                    access_tokens.insert(token, (*root, *mode));
+                }
+                Operation::EndAccess { token } => {
+                    let transferred_parameter = definitions.get(token).is_some_and(|definition| {
+                        definition.1.block == block_index
+                            && definition.1.instruction.is_none()
+                            && definition.0.ty == SsaType::AccessToken
+                    });
+                    if access_tokens.remove(token).is_none() && !transferred_parameter {
+                        return Err(invalid(VerificationCode::Access));
+                    }
+                    live.remove(token);
+                }
+                Operation::Allocate {
+                    operation: AllocationOperation::Box | AllocationOperation::TryBox,
+                    arguments,
+                    ..
+                }
+                | Operation::Pure {
+                    operation:
+                        PureOperation::Tuple
+                        | PureOperation::Array
+                        | PureOperation::ConstructRecord { .. }
+                        | PureOperation::ConstructVariant { .. },
+                    arguments,
+                    ..
+                } => {
+                    for argument in arguments {
+                        if definitions
+                            .get(argument)
+                            .is_some_and(|definition| definition.0.ownership == Ownership::Affine)
+                            && !live.remove(argument)
+                        {
+                            return Err(invalid(VerificationCode::Ownership));
+                        }
+                    }
+                }
+                Operation::Call {
+                    arguments,
+                    argument_modes,
+                    ..
+                }
+                | Operation::Checked {
+                    arguments,
+                    argument_modes,
+                    ..
+                } => {
+                    for argument in arguments
+                        .iter()
+                        .zip(argument_modes.iter())
+                        .filter(|(_, mode)| **mode != RuntimeParameterMode::Read)
+                        .map(|(argument, _)| argument)
+                    {
+                        if definitions.get(argument).is_some_and(|definition| {
+                            definition.1.block == block_index
+                                && definition.0.ownership == Ownership::Affine
+                        }) && !live.remove(argument)
+                        {
+                            return Err(invalid(VerificationCode::Ownership));
+                        }
+                    }
+                }
+                _ => {}
+            }
+            for result in &instruction.results {
+                if result.ownership == Ownership::Affine {
+                    live.insert(result.id);
+                }
+            }
+            if let Operation::EndAccess { token } = instruction.operation {
+                live.remove(&token);
+            }
+        }
+        let transfers = |edge: &Edge| {
+            edge.arguments
+                .iter()
+                .map(edge_argument_id)
+                .collect::<BTreeSet<_>>()
+        };
+        for edge in block.terminator.edges() {
+            let mut affine = BTreeMap::<ValueId, BTreeSet<Option<u32>>>::new();
+            for argument in &edge.arguments {
+                let value = edge_argument_id(argument);
+                if definitions
+                    .get(&value)
+                    .is_some_and(|definition| definition.0.ownership == Ownership::Affine)
+                {
+                    if !live.contains(&value) {
+                        return Err(invalid(VerificationCode::Ownership));
+                    }
+                    let projection = match argument {
+                        EdgeArgument::Value(_) => None,
+                        EdgeArgument::CheckedSuccess(_) | EdgeArgument::CheckedPanic(_) => Some(0),
+                        EdgeArgument::CheckedSuccessAt { index, .. }
+                        | EdgeArgument::CheckedPanicAt { index, .. } => Some(*index),
+                    };
+                    let parts = affine.entry(value).or_default();
+                    // Decomposing a checked outcome transfers distinct fields,
+                    // not multiple copies of the entire affine outcome.
+                    if parts.contains(&None)
+                        || (projection.is_none() && !parts.is_empty())
+                        || !parts.insert(projection)
+                    {
+                        return Err(invalid(VerificationCode::Ownership));
+                    }
+                }
+            }
+        }
+        if matches!(
+            block.terminator,
+            Terminator::Return(_)
+                | Terminator::ReturnWithInout { .. }
+                | Terminator::Panic(_)
+                | Terminator::PanicWithInout { .. }
+        ) {
+            let mut transferred = BTreeSet::new();
+            for value in block.terminator.direct_operands() {
+                if let Some(definition) = definitions.get(&value)
+                    && definition.0.ownership == Ownership::Affine
+                    && (!transferred.insert(value) || !live.contains(&value))
+                {
+                    return Err(invalid(VerificationCode::Ownership));
+                }
+            }
+        }
+        let terminal_transfers = match &block.terminator {
+            Terminator::Return(value) | Terminator::Panic(value) => BTreeSet::from([*value]),
+            Terminator::ReturnWithInout { result, inout } => std::iter::once(*result)
+                .chain(inout.iter().copied())
+                .collect(),
+            Terminator::PanicWithInout { info, inout } => std::iter::once(*info)
+                .chain(inout.iter().copied())
+                .collect(),
+            Terminator::Jump(edge) => transfers(edge),
+            Terminator::Branch {
+                then_edge,
+                else_edge,
+                ..
+            } => transfers(then_edge)
+                .intersection(&transfers(else_edge))
+                .copied()
+                .collect(),
+            Terminator::Switch { cases, default, .. } => {
+                let mut common = transfers(default);
+                for case in cases {
+                    common = common
+                        .intersection(&transfers(&case.edge))
+                        .copied()
+                        .collect();
+                }
+                common
+            }
+            Terminator::CheckedSwitch { success, panic, .. } => transfers(success)
+                .intersection(&transfers(panic))
+                .copied()
+                .collect(),
+        };
+        if access_tokens
+            .keys()
+            .any(|token| !terminal_transfers.contains(token))
+        {
+            return Err(invalid(VerificationCode::Access));
+        }
+        for value in &live {
+            if let Some(definition) = definitions.get(value)
+                && definition.1.block == block_index
+                && !terminal_transfers.contains(value)
+            {
+                return Err(invalid(if definition.0.ty == SsaType::AccessToken {
+                    VerificationCode::Access
+                } else {
+                    VerificationCode::Ownership
+                }));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn is_integer_type(ty: &SsaType) -> bool {
+    matches!(
+        ty,
+        SsaType::Language(CanonicalType::Primitive(
+            PrimitiveType::I8
+                | PrimitiveType::I16
+                | PrimitiveType::I32
+                | PrimitiveType::I64
+                | PrimitiveType::I128
+                | PrimitiveType::U8
+                | PrimitiveType::U16
+                | PrimitiveType::U32
+                | PrimitiveType::U64
+                | PrimitiveType::U128
+                | PrimitiveType::Usize
+        ))
+    )
+}
+
+fn index_update_copy_element(mut ty: &CanonicalType) -> bool {
+    while let CanonicalType::Array { element, .. } = ty {
+        ty = element;
+    }
+    matches!(
+        ty,
+        CanonicalType::Primitive(
+            PrimitiveType::U8
+                | PrimitiveType::U32
+                | PrimitiveType::U64
+                | PrimitiveType::Usize
+                | PrimitiveType::Bool
+        )
+    )
+}
+
+fn is_float_type(ty: &SsaType) -> bool {
+    matches!(
+        ty,
+        SsaType::Language(CanonicalType::Primitive(
+            PrimitiveType::F32 | PrimitiveType::F64
+        ))
+    )
+}
+
+fn is_ordered_primitive(ty: &SsaType) -> bool {
+    is_integer_type(ty)
+        || is_float_type(ty)
+        || matches!(
+            ty,
+            SsaType::Language(CanonicalType::Primitive(
+                PrimitiveType::Char | PrimitiveType::Text
+            ))
+        )
+}
+
+fn binary_operation_can_panic(operator: BinaryOperator, operand_type: &SsaType) -> bool {
+    is_integer_type(operand_type)
+        && matches!(
+            operator,
+            BinaryOperator::Add
+                | BinaryOperator::Subtract
+                | BinaryOperator::Multiply
+                | BinaryOperator::Divide
+                | BinaryOperator::Remainder
+                | BinaryOperator::ShiftLeft
+                | BinaryOperator::ShiftRight
+        )
+}
+
+fn reachable_blocks(
+    successors: &[Vec<usize>],
+    budget: &mut Budget,
+) -> Result<Vec<bool>, VerificationError> {
+    let mut reachable = vec![false; successors.len()];
+    let mut pending = vec![0usize];
+    while let Some(block) = pending.pop() {
+        budget.charge()?;
+        if reachable[block] {
+            continue;
+        }
+        reachable[block] = true;
+        for successor in successors[block].iter().rev() {
+            pending.push(*successor);
+        }
+    }
+    Ok(reachable)
+}
+
+fn reverse_postorder(
+    successors: &[Vec<usize>],
+    budget: &mut Budget,
+) -> Result<Vec<usize>, VerificationError> {
+    let mut seen = vec![false; successors.len()];
+    let mut postorder = Vec::with_capacity(successors.len());
+    let mut stack = vec![(0usize, 0usize)];
+    seen[0] = true;
+    while let Some((block, next)) = stack.pop() {
+        budget.charge()?;
+        if next < successors[block].len() {
+            stack.push((block, next + 1));
+            let successor = successors[block][next];
+            if !seen[successor] {
+                seen[successor] = true;
+                stack.push((successor, 0));
+            }
+        } else {
+            postorder.push(block);
+        }
+    }
+    postorder.reverse();
+    Ok(postorder)
+}
+
+fn immediate_dominators(
+    predecessors: &[Vec<usize>],
+    rpo: &[usize],
+    budget: &mut Budget,
+) -> Result<Vec<Option<usize>>, VerificationError> {
+    let mut rank = vec![usize::MAX; predecessors.len()];
+    for (index, block) in rpo.iter().enumerate() {
+        rank[*block] = index;
+    }
+    let mut idom = vec![None; predecessors.len()];
+    idom[0] = Some(0);
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for block in rpo.iter().copied().skip(1) {
+            budget.charge()?;
+            let mut known = predecessors[block]
+                .iter()
+                .copied()
+                .filter(|predecessor| idom[*predecessor].is_some());
+            let Some(mut candidate) = known.next() else {
+                continue;
+            };
+            for predecessor in known {
+                candidate = intersect(candidate, predecessor, &idom, &rank, budget)?;
+            }
+            if idom[block] != Some(candidate) {
+                idom[block] = Some(candidate);
+                changed = true;
+            }
+        }
+    }
+    Ok(idom)
+}
+
+fn intersect(
+    mut left: usize,
+    mut right: usize,
+    idom: &[Option<usize>],
+    rank: &[usize],
+    budget: &mut Budget,
+) -> Result<usize, VerificationError> {
+    while left != right {
+        budget.charge()?;
+        while rank[left] > rank[right] {
+            left = idom[left].ok_or_else(|| invalid(VerificationCode::Dominance))?;
+        }
+        while rank[right] > rank[left] {
+            right = idom[right].ok_or_else(|| invalid(VerificationCode::Dominance))?;
+        }
+    }
+    Ok(left)
+}
+
+fn verify_dominance(
+    value: ValueId,
+    use_block: usize,
+    use_position: usize,
+    definitions: &BTreeMap<ValueId, (ResultDef, DefinitionSite)>,
+    idom: &[Option<usize>],
+    budget: &mut Budget,
+) -> Result<(), VerificationError> {
+    let site = definitions
+        .get(&value)
+        .map(|entry| entry.1)
+        .ok_or_else(|| invalid(VerificationCode::ValueDefinition))?;
+    if site.block == use_block {
+        return if site
+            .instruction
+            .is_none_or(|position| position < use_position)
+        {
+            Ok(())
+        } else {
+            Err(invalid(VerificationCode::Dominance))
+        };
+    }
+    let mut cursor = use_block;
+    loop {
+        budget.charge()?;
+        let parent = idom[cursor].ok_or_else(|| invalid(VerificationCode::Dominance))?;
+        if parent == site.block {
+            return Ok(());
+        }
+        if parent == cursor {
+            return Err(invalid(VerificationCode::Dominance));
+        }
+        cursor = parent;
+    }
+}
+
+#[allow(dead_code)]
+fn _closed_effect_set(effects: impl IntoIterator<Item = Effect>) -> BTreeSet<Effect> {
+    effects.into_iter().collect()
+}

@@ -1,0 +1,278 @@
+{
+  "id": "scheme",
+  "name": "Scheme",
+  "version_scope": "R7RS-small report (2021 edition) with Chez Scheme 10.0 implementation extensions; not all dialects.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "R7RS-small",
+      "url": "https://standards.scheme.org/official/r7rs.pdf",
+      "inspected": "Core forms, storage, tail calls, libraries, macros, numeric/data and continuation sections; not all formal derivations.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Chez system operations",
+      "url": "https://cisco.github.io/ChezScheme/csug10.0/system.html",
+      "inspected": "Collection requests, generations, object backreferences.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Chez foreign interface",
+      "url": "https://cisco.github.io/ChezScheme/csug10.0/foreign.html",
+      "inspected": "Foreign entry points, object locking and thread activation.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Chez threads",
+      "url": "https://cisco.github.io/ChezScheme/csug10.0/threads.html",
+      "inspected": "Mutex ownership, with-mutex exits/re-entry and condition waits.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Chez debugging",
+      "url": "https://cisco.github.io/ChezScheme/csug10.0/debug.html",
+      "inspected": "Condition, continuation and object inspection.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Lexical bindings, arithmetic and conditionals.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Recursion, iteration and continuation exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Records/lists; no universal exhaustive-ADT guarantee.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists/vectors/bytevectors; maps/sets are extensions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Strings/ports; regex and Unicode breadth unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Numeric tower; exact support varies.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Lexically scoped first-class procedures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Promises/lazy libraries; generators vary.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Rest parameters; broad named/default calls unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Lexical closures and library exports.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete methods/extensions family in the inspected scope.",
+      "sources": []
+    },
+    "F12": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete constrained polymorphism family in the inspected scope.",
+      "sources": []
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete runtime polymorphism family in the inspected scope.",
+      "sources": []
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete inheritance/delegation family in the inspected scope.",
+      "sources": []
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Dynamic reuse; no static inference claim.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete structural/nullable typing family in the inspected scope.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete advanced type relations family in the inspected scope.",
+      "sources": []
+    },
+    "F18": {
+      "support": "language",
+      "note": "Libraries and import/export declarations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete ownership/alias control family in the inspected scope.",
+      "sources": []
+    },
+    "F20": {
+      "support": "partial",
+      "note": "dynamic-wind; re-entry repeats transitions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Chez generational collection and backreferences.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Chez FFI requires pinned/locked foreign references.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions and continuation-based control.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete contracts/effects/authority family in the inspected scope.",
+      "sources": []
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Chez threads; structured cancellation unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Chez mutexes and condition variables.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete distributed recovery family in the inspected scope.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Hygienic pattern macro expansion.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Chez object/continuation introspection.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Ports/system operations; full ecosystem unreviewed.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F31": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete packages family in the inspected scope.",
+      "sources": []
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Chez debugger and inspectors.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Chez foreign entry/embedding; targets unqualified.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Inspectable runtime context; safe AI edits unproven.",
+      "sources": [
+        "S5"
+      ]
+    }
+  },
+  "review": {
+    "design": "A small lexical core combines proper tail recursion with first-class control and hygienic syntax [S1]. Dialect and implementation extensions must remain explicit.",
+    "implementation": "Chez supplies GC inspection, native foreign entry points and threaded synchronization beyond the small language [S2,S3,S4,S5].",
+    "strengths": "Small compositional primitives and explicit library boundaries support reusable abstractions [S1]. Debugger inspection connects failures to runtime state [S5].",
+    "tradeoffs": "Operand evaluation order is not ANVL's fixed order; continuation re-entry can repeat resource transitions [S1]. Foreign object pointers need lifetime locking [S3].",
+    "boundary": "Worked case: with-mutex releases on non-local exit and reacquires on continuation re-entry. External work already committed inside the first entry is not undone by reacquiring the lock [S4].",
+    "alternatives": "Compare explicit loop/state-machine control, one-shot callbacks and full continuations. Source generation is the baseline for macros; snapshot-bound source tools are the baseline for live inspection.",
+    "anvl_action": "B3/B5/B6 own resumption and cleanup; B9 owns expansion inputs/authority; B10 owns observable tail-space contracts. Preserve accepted source order.",
+    "experiment": "Freeze a tail-recursive scan and re-entered resource scope with literal acquire/write/release events. Compare stack/heap retention, duplicate effects and debugging visibility. Stop on invalid foreign handles before performance comparison.",
+    "ai_native": "Hygiene prevents name capture, not malicious build activity. Rich inspection does not grant agents permission to mutate live state; B8 must measure safe repair outcomes.",
+    "open_questions": "R7RS-small is not R6RS, Racket or every Scheme. Package compatibility, broader OOP/type libraries, target-specific foreign cleanup and resource limits remain open. No Scheme execution."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

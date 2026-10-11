@@ -1,0 +1,22 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+     Running tests\output_abort.rs (target\debug\deps\output_abort-496566e02f05795b.exe)
+
+running 1 test
+test denied_text_allocation_executes_abort_then_preserves_output_evidence ... FAILED
+
+failures:
+
+---- denied_text_allocation_executes_abort_then_preserves_output_evidence stdout ----
+
+thread 'denied_text_allocation_executes_abort_then_preserves_output_evidence' (29772) panicked at crates\anvl-elaborate\tests\output_abort.rs:153:10:
+called `Result::unwrap()` on an `Err` value: Verification(Invalid(Ownership))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    denied_text_allocation_executes_abort_then_preserves_output_evidence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test output_abort`

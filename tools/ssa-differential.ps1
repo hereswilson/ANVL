@@ -67,4 +67,4 @@ if (-not $SkipRust) {
     }
 }
 
-Write-Host "SSA differential conformance verified: 40 frozen obligations, $(@($ledger.feature_pairs).Count) feature pairs, 27 generated agreements, deterministic replay, and deterministic seeded reduction."
+Write-Host "SSA differential corpus metadata verified: 40 frozen obligations, $(@($ledger.feature_pairs).Count) declared feature pairs; Rust tests/generator execution skipped: $SkipRust."

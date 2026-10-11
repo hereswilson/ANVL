@@ -1,0 +1,286 @@
+{
+  "schema": "anvl-native-fill-runtime-closeout/1",
+  "checkpoint": "part32",
+  "date_utc": "2026-10-08",
+  "state": "passed",
+  "scope": "Owner-authorized missing memset prerequisite and bounded fill comparison. Experimental Linux x86-64 SysV update slice only; not whole native app, native Windows, public ABI, release or LOG005 closure.",
+  "selection": {
+    "candidate": "C",
+    "implementation": "Bounded scalar head/tail stores at lengths<=32; CLD/REP STOSB for larger fills. Existing copy leaf unchanged.",
+    "status": "Qualified and selected for this private native path; A remains the baseline and B remains comparative evidence.",
+    "reason": "C improves the confirmed labelled mixed batch beyond observed variation/0.01s timer floor, with comparable full-buffer results and no added helper allocation/stack storage. All original update fixtures requalify with C. No universal CPU or app-frequency claim.",
+    "instruction_text_bytes": {
+      "A": 15,
+      "B": 45,
+      "C": 119
+    },
+    "allocation_limit": "Leaves contain no allocation/syscall/stack-storage instructions. This is inspectable helper evidence, not measured whole-app peak memory."
+  },
+  "tests": {
+    "tdd": {
+      "red": "target/native-toolchain-tests/part32-fill-zon4c90o/primitive.json",
+      "red_kind": "Non-filling leaf linked/ran, then failed all47 nonzero fill rows; no compiler/setup red substituted.",
+      "green": "Three candidates each pass55 rows (50 valid/five invalid) and six deliberate faults."
+    },
+    "supplementary_boundaries": "Four shared4/5/6-byte store-width/page-end rows pass for each candidate in comparison preflight.",
+    "faults": [
+      "extent-fault",
+      "byte-fault",
+      "return-fault",
+      "register-fault",
+      "df-fault",
+      "overwrite-fault"
+    ],
+    "guard": "Both normal and overwrite-mutant ELF mapping verified; full-extent-plus-one faults before output. No new mmap/mprotect permission.",
+    "runtime_bindings": "Two valid binding forms verified;15 stale/missing/unknown copy/fill binding controls reject. --bindings-only output retained in this task; no separate guest run.",
+    "receipts": {
+      "checks": 41,
+      "hosts": [
+        "Windows",
+        "Ubuntu"
+      ],
+      "scope": "Closed receipt/plan/runtime/candidate pairings and exclusive publication; no SDK/guest execution.",
+      "registration": "experiments/native-backend-001/check.ps1"
+    },
+    "syntax": "Six changed Python sources and changed PowerShell gate parse.",
+    "native_update": {
+      "sources": 10,
+      "normal_artifacts": 20,
+      "fault_artifacts": 3,
+      "normal_rows": 98,
+      "control_rows": 17,
+      "baseline_state": "passed",
+      "selected_state": "passed",
+      "baseline_receipt": "target/native-toolchain-tests/part31-source-01/execution-update-runtime-part32.json",
+      "selected_receipt": "target/native-toolchain-tests/part31-source-01/execution-update-runtime-part32-C.json",
+      "reuse": "All23 original objects and source/IR/literal/PanicInfo/storage bindings retained; no Rust/object regeneration. Original failed part31 receipt remains unchanged."
+    }
+  },
+  "comparison": {
+    "state": "passed",
+    "receipt": "target/native-toolchain-tests/part32-bench-2f1ukuo5/comparison.json",
+    "cases": 14,
+    "screen_repetitions": 3,
+    "confirmation_repetitions": 5,
+    "samples": 221,
+    "host": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "model name\t: Intel(R) Core(TM) Ultra 9 185H",
+    "confirmation": [
+      {
+        "candidate": "A",
+        "case": [
+          2,
+          8388608,
+          0
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.05,
+          "median": 0.05,
+          "min": 0.05
+        }
+      },
+      {
+        "candidate": "A",
+        "case": [
+          9,
+          8388608,
+          0
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.1,
+          "median": 0.09,
+          "min": 0.09
+        }
+      },
+      {
+        "candidate": "A",
+        "case": [
+          8,
+          8192,
+          1
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.18,
+          "median": 0.17,
+          "min": 0.17
+        }
+      },
+      {
+        "candidate": "C",
+        "case": [
+          2,
+          8388608,
+          0
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.05,
+          "median": 0.03,
+          "min": 0.03
+        }
+      },
+      {
+        "candidate": "C",
+        "case": [
+          9,
+          8388608,
+          0
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.07,
+          "median": 0.07,
+          "min": 0.07
+        }
+      },
+      {
+        "candidate": "C",
+        "case": [
+          8,
+          8192,
+          1
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.17,
+          "median": 0.17,
+          "min": 0.16
+        }
+      },
+      {
+        "candidate": "N",
+        "case": [
+          2,
+          8388608,
+          0
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.02,
+          "median": 0.01,
+          "min": 0.01
+        }
+      },
+      {
+        "candidate": "N",
+        "case": [
+          9,
+          8388608,
+          0
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.02,
+          "median": 0.02,
+          "min": 0.02
+        }
+      },
+      {
+        "candidate": "N",
+        "case": [
+          8,
+          8192,
+          1
+        ],
+        "phase": "confirmation",
+        "wall_seconds": {
+          "max": 0.01,
+          "median": 0.01,
+          "min": 0
+        }
+      }
+    ],
+    "interpretation": "For8388608 mixed calls, A median0.09s (0.09..0.10), C0.07s (0.07..0.07): about22% lower batch wall time.16-byte C median0.03s vs A0.05s, but one C result overlaps A at0.05s. Rotating1179648-byte fills: both medians0.17s. B's mixed screening median0.20s vs A0.09s; not selected.",
+    "limits": "GNU time0.01s resolution. Whole contained batches include caller/loop/initialization/startup; empty-call control recorded, not blindly subtracted. Two-buffer rotation is not cold DRAM. Driver static storage2359424 bytes, not app scratch or isolated guest RSS. No per-call latency or real-log throughput claim.",
+    "stop": "One three-repetition screening and one five-repetition confirmation; no extra tuning session or threshold sweep."
+  },
+  "retained_setup_failure": {
+    "path": "target/native-toolchain-tests/part32-bench-te4nezxj/comparison.json",
+    "reason": "Windows-backed filesystem treats B qualification directory and b executable as the same name. Link setup failed before timing. Fixed executable names to timed-A/B/C/N; revalidated/reused passing B/C objects instead of repeating their qualifications."
+  },
+  "frozen_input_plan": "experiments/log-cli-001/native-fill-runtime-part32-plan.json",
+  "frozen_plan_status": "Plan remains the qualification input with its pre-implementation freeze label; this results file and owning Current execution section describe live completion. Do not edit the bound plan to update status.",
+  "bindings": [
+    {
+      "path": "experiments/log-cli-001/native-fill-runtime-part32-plan.json",
+      "sha256": "dde926907052e75274830e47091d7ab78b352ebc13f1cf591be239e4db22f6fd"
+    },
+    {
+      "path": "experiments/log-cli-001/native-fill-part32.s",
+      "sha256": "843c6cb86fab1bd6f4af3f656dfd81b6165943cce3aa033c7f9ed6f78eaf45fd"
+    },
+    {
+      "path": "experiments/log-cli-001/native-fill-part32-probe.c",
+      "sha256": "0e5f4e8c5c542a98a652ec6e8a28fd0dee99f8672612212065d9296109bceab1"
+    },
+    {
+      "path": "experiments/log-cli-001/native-fill-runtime-part32.py",
+      "sha256": "3cfd57ed3ff32a8a3f2157fd042a5ab64d75a309cbe3c3d1b60270dc92da2ff5"
+    },
+    {
+      "path": "experiments/log-cli-001/native-fill-part32-bench.c",
+      "sha256": "885bb01c43d9bec8e61a278d02b232316cb5fb65fc7c1d6eca0a948c10eb1b83"
+    },
+    {
+      "path": "experiments/log-cli-001/native-fill-part32-bench.py",
+      "sha256": "7597c24e160310dcd8f2b26c1e9c16a32517def7efd98dda8512442f854b1384"
+    },
+    {
+      "path": "experiments/log-cli-001/native-aggregate-part28.py",
+      "sha256": "7c2f5df59d8cf6cb84bb18ce930e20237c325d2346d6bc05be4a81fa81195a57"
+    },
+    {
+      "path": "experiments/log-cli-001/native-update-part31.py",
+      "sha256": "93133d3e9477baa5f6b1f0f44e44c0b5eb18ad57a7640276c36e57a4ccc298d5"
+    },
+    {
+      "path": "experiments/log-cli-001/native-memory-runtime-part30.py",
+      "sha256": "b7b6d16c23f611f51b7aba212c8eee0c2eb1047a3146641ce96a9bdf178c9d04"
+    },
+    {
+      "path": "experiments/log-cli-001/native-memory-part30-receipt-check.py",
+      "sha256": "afdf7fc14ad81d68cea21c7ad0581fa5b71c598b28300b82e4d933b593a05a0d"
+    },
+    {
+      "path": "experiments/native-backend-001/check.ps1",
+      "sha256": "c61b81c2c5426f6b798d26c68706fc30fe7702b7b44a2ceb28168bf8489578d2"
+    },
+    {
+      "path": "target/native-toolchain-tests/part32-fill-zon4c90o/primitive.json",
+      "sha256": "ecfa954c5d262ed54fcc3b14d39088d92bdee236078483bb511d817921154062"
+    },
+    {
+      "path": "target/native-toolchain-tests/part32-fill-01kw536d/primitive.json",
+      "sha256": "10e6fe26a2e4a3602b3b15e06c439a05398a13196547047f58a70f8b74e796be"
+    },
+    {
+      "path": "target/native-toolchain-tests/part32-bench-te4nezxj/B/primitive.json",
+      "sha256": "efad585b4b8b2edb4d6b6feac6cde3e017859f4ceca20d8e651a7ffba6e6cfb7"
+    },
+    {
+      "path": "target/native-toolchain-tests/part32-bench-te4nezxj/C/primitive.json",
+      "sha256": "2484858d3f09d67944782ea8b5a4f134cb0f35e6f7fe5794c81175dd8cfdb369"
+    },
+    {
+      "path": "target/native-toolchain-tests/part32-bench-te4nezxj/comparison.json",
+      "sha256": "dd847040ee794c348d7c2c0eb3d258ffd7142663981234950ab9a947406f0400"
+    },
+    {
+      "path": "target/native-toolchain-tests/part32-bench-2f1ukuo5/comparison.json",
+      "sha256": "e897535ede34ace0e2a4993bc3b101ee45d583dc0c39126a9ddcb381efa85ff5"
+    },
+    {
+      "path": "target/native-toolchain-tests/part31-source-01/execution-update-runtime-part32.json",
+      "sha256": "9f3f688f32d56d0a01a05fd3365416787061252128686d725021dbd74703360c"
+    },
+    {
+      "path": "target/native-toolchain-tests/part31-source-01/execution-update-runtime-part32-C.json",
+      "sha256": "21ff4a738a79fa0710cec904d1d289b9a47881b13aad739524fe4298366d5eac"
+    }
+  ],
+  "remaining": "Reachable private calls/result/inout destinations, alias/snapshot-safe normal and panic copyback, restricted hosts/real ANVL CLI and original LOG005 runtime/allocation/physical-memory gates remain. No active goal, new researcher, automation, full repo/SDK/Rust matrix rerun, commit or push.",
+  "reopen": "Measured material app fill cost, changed target/toolchain, relevant noisy/regressing measurements or contrary correctness evidence. Keep this removable private experiment; no speculative CPU dispatch, SIMD/SDK/dependency expansion."
+}

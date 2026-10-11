@@ -1,0 +1,138 @@
+{
+  "F01": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain checked scalar execution; qualify wider accepted operator/type combinations."
+  },
+  "F02": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain while; compare iterator, early-exit and for forms before selecting broader iteration."
+  },
+  "F03": {
+    "selection": "retain_and_evaluate",
+    "direction": "Complete accepted records/variants/matching combinations; evaluate richer generic data only at its gate."
+  },
+  "F04": {
+    "selection": "candidate",
+    "direction": "Seek practical collections; compare bounded buffers, growable sequences, maps and sets as library/API choices."
+  },
+  "F05": {
+    "selection": "candidate",
+    "direction": "Seek useful text/byte processing with explicit UTF-8 and binary contracts; regex and normalization remain separate choices."
+  },
+  "F06": {
+    "selection": "candidate",
+    "direction": "Retain checked integers; compare decimal, big-integer and vector libraries on actual numeric workloads."
+  },
+  "F07": {
+    "selection": "candidate",
+    "direction": "Compare scoped state/callbacks and escaping closures before callable/capture ABI selection."
+  },
+  "F08": {
+    "selection": "candidate",
+    "direction": "Compare pull iteration, generators and lazy/comprehension forms on bounded streaming and cleanup."
+  },
+  "F09": {
+    "selection": "candidate",
+    "direction": "Compare ordinary/options-record calls with named/default/variadic forms; none selected by brevity alone."
+  },
+  "F10": {
+    "selection": "candidate",
+    "direction": "Seek encapsulated state and reusable components; compare modules/opaque records with object-style construction."
+  },
+  "F11": {
+    "selection": "candidate",
+    "direction": "Compare free functions, methods, properties and extensions for discovery and resolution costs."
+  },
+  "F12": {
+    "selection": "deferred",
+    "direction": "Traits/protocols require the existing wider-abstraction gate; compare against explicit generic/static interfaces."
+  },
+  "F13": {
+    "selection": "deferred",
+    "direction": "Runtime dispatch/plugins remain gated; compare static providers and checked dynamic boundaries."
+  },
+  "F14": {
+    "selection": "candidate",
+    "direction": "Evaluate inheritance, delegation and composition on the same port; no commitment to a class hierarchy."
+  },
+  "F15": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain bounded inference/generics; qualify useful source-level reuse and specialization costs."
+  },
+  "F16": {
+    "selection": "candidate",
+    "direction": "Retain nominal variants/Option; compare checked adapters, structural typing and narrowing for actual external data."
+  },
+  "F17": {
+    "selection": "candidate",
+    "direction": "Evaluate associated types, GADTs/refinements/dependent relations only for a discriminating consumer; not all are targets."
+  },
+  "F18": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain hermetic modules and nominal identity; complete usable separate-build and abstraction workflows."
+  },
+  "F19": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain affine/read/inout rules; qualify lifetime and alias interactions before extending access semantics."
+  },
+  "F20": {
+    "selection": "deferred",
+    "direction": "General user cleanup/destructors remain gated; compare explicit scopes and library cleanup under failure/cancellation."
+  },
+  "F21": {
+    "selection": "deferred",
+    "direction": "Shared/cyclic memory families require their existing runtime/formal comparison; no universal GC or RC choice."
+  },
+  "F22": {
+    "selection": "deferred",
+    "direction": "General unsafe/FFI/atomics/freestanding support needs consumer and target contracts beyond bounded bridges."
+  },
+  "F23": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain typed absence/failure and abort distinctions; compare wider propagation/recovery, not automatic exception adoption."
+  },
+  "F24": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain bounded closed effects/contracts and external grants; compare richer effects/handlers only at existing gates."
+  },
+  "F25": {
+    "selection": "deferred",
+    "direction": "Source async, task lifetime and cancellation require accepted concurrency design and executable qualification."
+  },
+  "F26": {
+    "selection": "deferred",
+    "direction": "Compare channels, actors, immutable snapshots and controlled sharing; not every model must become a primitive."
+  },
+  "F27": {
+    "selection": "candidate",
+    "direction": "Retain derived-tool-state recovery; compare supervision and durable application recovery as separate consumer needs."
+  },
+  "F28": {
+    "selection": "deferred",
+    "direction": "Retain bounded constants; compare checked generation, derivation and macros before wider compile-time authority."
+  },
+  "F29": {
+    "selection": "deferred",
+    "direction": "Compare explicit/generated adapters with runtime reflection; no broad reflection API selected."
+  },
+  "F30": {
+    "selection": "candidate",
+    "direction": "Build a coherent useful standard/host library suite incrementally; algorithms, wrappers and grants have separate owners."
+  },
+  "F31": {
+    "selection": "deferred",
+    "direction": "Deliver supported reproducible package workflows at M4/M5/M7; no registry or general solver implied by identity research."
+  },
+  "F32": {
+    "selection": "retain_and_evaluate",
+    "direction": "Complete usable build/test/diagnose/debug/editor workflows while preserving bounded current tools."
+  },
+  "F33": {
+    "selection": "retain_and_evaluate",
+    "direction": "Retain qualified portable paths and selected native direction; qualify each actual target/ABI/embedding consumer."
+  },
+  "F34": {
+    "selection": "retain_and_evaluate",
+    "direction": "Pursue the AI-native contract with provider-independent tools and measured secure task outcomes; no universal advantage claim."
+  }
+}

@@ -1,0 +1,22 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 1 test
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... FAILED
+
+failures:
+
+---- typed_output_transfers_to_next_admitted_call_and_rejects_stale_context stdout ----
+
+thread 'typed_output_transfers_to_next_admitted_call_and_rejects_stale_context' (27184) panicked at crates\anvl-runtime\src\admission.rs:39:9:
+not yet implemented: consuming typed output transfer
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typed_output_transfers_to_next_admitted_call_and_rejects_stale_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test output_boundary`

@@ -1,0 +1,306 @@
+{
+  "id": "sun",
+  "name": "Sun",
+  "version_scope": "Rolling Sun documentation inspected 2026-10-05; selected design/toolchain/library sections, plus namo_complete's historical migration report naming fda0b191180f (author verification 2026-09-25). Website content is not bound to that compiler revision.",
+  "reviewed_on": "2026-10-05",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Sun introduction and toolchain workflow",
+      "url": "https://namo-robotics.github.io/sun/",
+      "inspected": "Introduction, explicit goals disclaimer, JIT/native commands, compiler inspection artifacts, source manifests, target settings, cached builds and bundled-library distribution.",
+      "limits": "Rolling documentation read 2026-10-05, recovered through direct public HTTP after web-tool failures. No compiler execution, measured build speed, full platform support or safety claim verified."
+    },
+    {
+      "id": "S2",
+      "title": "Sun ownership and memory-safety documentation",
+      "url": "https://namo-robotics.github.io/sun/memory-safety/",
+      "inspected": "Moves, primitive copies, field replacement and partial moves, scoped borrows, conservative returned-reference input relationships, ref-storing objects, named signature lifetimes and unsafe boundaries.",
+      "limits": "Selected sections, not a compiler audit or complete soundness model. Legacy comparison text says explicit lifetimes are never needed, while the named-lifetime section documents them. Scalar-owner writes during borrows differ from Rust-like exclusivity expectations; thread safety needs separate checks."
+    },
+    {
+      "id": "S3",
+      "title": "Sun threads and shared ownership",
+      "url": "https://namo-robotics.github.io/sun/threads/",
+      "inspected": "OS-thread spawn, typed arguments/results, owned handles joining on drop, captured-frame restrictions versus moved arguments, 8MiB stacks, Shared/SharedGuard and mutex/atomic descriptions.",
+      "limits": "Documentation only. Scoped lifetime, data-race freedom, cancellation and progress are separate. Introductory all-threads-scoped wording is qualified by later movable capture-free handles; no throughput, deadlock or reclamation test run."
+    },
+    {
+      "id": "S4",
+      "title": "Sun modules and precompiled Moon libraries",
+      "url": "https://namo-robotics.github.io/sun/modules/",
+      "inspected": "Manifest/path-resolution and compilation pipeline; precompiled code/type information, exact bundle identities, version aliases, compiler-format rebuild requirement and beginning of SHA256-pinned target-specific downloaded dependency section.",
+      "limits": "Partial page review, not full download/cache/archive validation, package-manager qualification or proof of portable binaries. The proposed safety-critical Moon package manager is not established as shipped."
+    },
+    {
+      "id": "S5",
+      "title": "Sun matrix library",
+      "url": "https://namo-robotics.github.io/sun/matrices/",
+      "inspected": "Matrix allocator/shape API, contiguous storage, indexing, views with shape/strides, library indexing hooks and explicit owner-lifetime requirement.",
+      "limits": "Full documentation page, no runtime or bounds/alias audit. A non-owning element view need not allocate zero metadata and lifetime prose is not enforcement evidence."
+    },
+    {
+      "id": "S6",
+      "title": "Sun optional NVIDIA GPU matrices",
+      "url": "https://namo-robotics.github.io/sun/cuda/",
+      "inspected": "Build/platform requirements, optional cuda.moon, explicit upload/allocation/copy APIs, synchronous operations, context retention, allocating versus into arithmetic forms and hardware-test caveats.",
+      "limits": "Selected first sections only. NVIDIA libraries/drivers remain external; documented first version excludes static/musl/cross-compiled GPU programs. No hardware run or performance comparison."
+    },
+    {
+      "id": "S7",
+      "title": "namo_complete language and migration feedback",
+      "url": "https://github.com/namo-robotics/namo_complete/blob/main/SUN_FEEDBACK.md",
+      "inspected": "Full report retrieved from raw main: initial b70da5b9a992 observations and fda0b191180f migration verified by its authors on 2026-09-25; borrow-induced copying, checked-access workaround, platform FFI gaps, blocked-pipe tests and macOS linker-version boundary.",
+      "limits": "Author-reported application evidence at named builds, not independently reproduced or proof that every issue remains in current Sun. Its exception-era APIs differ from current Result-oriented documentation; do not merge versions."
+    },
+    {
+      "id": "S8",
+      "title": "Sun language overview",
+      "url": "https://namo-robotics.github.io/sun/overview/",
+      "inspected": "Primitive types, binding/declaration forms, explicit arithmetic hooks, no-macro positioning and examples of captures/unsafe/packed classes.",
+      "limits": "Overview only, not full grammar or implementation qualification. Prose requiring explicit binding types conflicts with inferred-binding examples; no broad type-inference claim."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "partial",
+      "note": "Bindings, primitive operations and direct functions documented; full evaluation/initialization rules outside the inspected scope.",
+      "sources": [
+        "S8",
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "While and counted-for examples occur in threading/ownership documentation; all loop/exit contracts not reviewed.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Value classes and moved payload enums appear in ownership rules; complete pattern/variant semantics unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Library Matrix/MatrixView and selected Vec ownership operations documented; not a complete collections inventory.",
+      "sources": [
+        "S2",
+        "S5"
+      ]
+    },
+    "F05": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed integer/float types listed; advanced arithmetic, numeric safety and accelerator arithmetic equivalence unqualified.",
+      "sources": [
+        "S8",
+        "S6"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Functions and explicit closure captures described, with owned versus borrowed capture and escape distinctions.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F08": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F09": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Value classes, construction and field replacement described; complete encapsulation/object model unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Methods and explicit library indexing hooks documented; broader property/extension semantics unreviewed.",
+      "sources": [
+        "S5",
+        "S8"
+      ]
+    },
+    "F12": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F13": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F14": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Generic Matrix/Shared and callable spawn signatures documented; no solver, specialization or complexity audit.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Source manifests, modules and exact bundle-qualified exported identities documented; full module semantics unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Move ownership and scoped/inferred access with optional named lifetime relationships; conservative exclusions and scalar-owner mutation require independent assessment.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Field replacement, deinit, path-dependent drop flags and owned thread/guard cleanup described; all abort/cancellation paths unqualified.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Shared uses an atomic owner count plus a mutex; no general cycles/weak-reference/GC claims.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Explicit unsafe pointer/atomic and native-linkage boundaries described, not audited general FFI/ABI/freestanding support.",
+      "sources": [
+        "S2",
+        "S3",
+        "S1"
+      ]
+    },
+    "F23": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F24": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Owned thread handles join on drop and borrowed captures restrict escape; not general async, cancellation or deadline support.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "OS threads, Mutex and guarded Shared storage documented; no demonstrated data-race freedom or lightweight-task scaling.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Overview explicitly excludes macros; ordinary constant evaluation is mentioned but no complete staging review.",
+      "sources": [
+        "S8",
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F30": {
+      "support": "unknown",
+      "note": "Not established in this bounded Sun screening; unknown is not absence.",
+      "sources": []
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Config-owned dependencies and SHA256-pinned target bundles documented; future Moon manager and full sandbox/offline/reproducibility scope unqualified.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Run/build/test, installed LSP and AST/scope/IR inspection documented; cached unchanged builds are not a complete incremental compiler.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Documented JIT/native output, target configuration, conditional static linkage and optional CUDA; no local cross-target/hardware execution.",
+      "sources": [
+        "S1",
+        "S4",
+        "S6"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Human/agent intelligibility is a stated goal, not a measured agent advantage; application feedback offers version-bound counterevidence.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    }
+  },
+  "review": {
+    "design": "Systems/robotics language aiming for readable ownership, explicit compound moves/allocation and familiar classes. The homepage marks its headline properties as goals, not verified capability claims [S1,S2,S8].",
+    "implementation": "Documents an LLVM pipeline, JIT/native output and precompiled code/type bundles. Optional libraries separate matrices/GPU services from ordinary programs; no compiler or application was built in this screening [S1,S4,S5,S6].",
+    "strengths": "Concrete examples for conservative borrowing, exact compiled dependency identity, explicit accelerator transfers and a cohesive toolchain. A real application records upgrade friction and platform failures rather than hiding workarounds [S2,S4,S6,S7].",
+    "tradeoffs": "Conservative borrows can reject useful operations or encourage copying; lifetime relationships return for escaping callbacks. Joining owned threads can block, 8MiB OS-thread stacks have scaling cost, and scoped lifetimes do not prove race/deadlock freedom. Exact artifact identity and bundled native archives create rebuild/version/linker obligations [S2,S3,S4,S7].",
+    "boundary": "Source-derived falsifiers: helper stores a callback beyond its captured owner; a borrowed worker blocks while parent exits; same-name/layout type from another bundle reaches a client; a matrix view outlives its owner or an into operation aliases an input. Expected safety/progress contracts must be frozen before any execution; these are unrun checks, not discovered compiler vulnerabilities [S2,S3,S4,S5,S6].",
+    "alternatives": "Keep ANVL's accepted short-lived read/inout contract as ownership control; compare ordinary scoped joins and explicit cancellation/guarded sharing. Compare source builds/cached interfaces with precompiled packages, and ordinary CPU arrays with optional accelerators. No Sun syntax, GC policy, runtime or package format selected [S2,S3,S4,S6].",
+    "anvl_action": "See research/languages/sun.md for consumer routing: B3/B5/B6 ownership/task cleanup; B9/B7/B10 bundle/target integrity; B2/B7 numerical storage/transfer; B8 and existing LOG/Performance Lab/FORGE path for diagnostics and version-bound application feedback. Preserve accepted decisions and LOG005 priority; no new prerequisite [S1,S2,S3,S4,S5,S6,S7].",
+    "experiment": "At the existing consumer gate freeze outputs/event histories, a conservative baseline and a fault that the oracle must detect. Measure annotation/repair effort and rejected-valid cases; join/lock cancellation and resources; cold/rebuild/ABI costs and substituted bundles; numeric shape/alias/transfer costs. Stop on semantic/security failure or no worthwhile outcome; detailed routes and reopen triggers are in the dossier [S2,S3,S4,S5,S6,S7].",
+    "ai_native": "Readable conventions, small dependency surfaces and inspectable lowering are hypotheses for lower correct-change cost. Compare version-pinned human/agent tasks under existing approval, counting repair attempts, total tokens, compiler time and review effort. Neither AI application code nor marketing proves agent authoring benefit [S1,S7,S8].",
+    "open_questions": "Partial documentary review only: full compiler semantics/soundness, scheduler/cancellation/races, ABI/cache integrity, complete library coverage and current performance remain open. Resolve contradictory lifetime/type-annotation/scoped-thread wording against a pinned implementation before using it as a contract. A changed relevant release or activated ANVL consumer triggers a bounded recheck, not repeated blanket surveys [S1,S2,S3,S4,S7,S8]."
+  },
+  "review_status": "partial_review",
+  "executed": false
+}

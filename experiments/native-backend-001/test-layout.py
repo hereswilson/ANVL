@@ -1,5 +1,6 @@
 """Full fixed graph/SSA/independent matrix and corrupt response controls."""
 import copy
+import importlib
 import json
 import pathlib
 import subprocess
@@ -13,7 +14,7 @@ from native import HERE, ROOT, file_hash
 def main():
     if not __debug__: raise SystemExit("assertion-disabled replay is unsupported")
     producer = pathlib.Path(sys.argv[1]).resolve(strict=True)
-    for path,digest in CONTRACT["origin"].items(): assert file_hash(ROOT/path) == digest, path
+    importlib.import_module("test-layout-record").check_live_inputs()
     samples, cells = {}, []
     for case in CONTRACT["cases"]:
         for width in (32,64):

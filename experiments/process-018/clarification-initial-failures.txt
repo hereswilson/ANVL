@@ -1,0 +1,36 @@
+Command: cargo test --locked --offline -p anvl-elaborate --test authority_clarifications
+Host: Windows; validation-first discovery, not a production TDD red/green claim.
+Exit: 1
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 6 tests
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... FAILED
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... FAILED
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test successful_preparation_enters_callee ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+
+failures:
+
+---- omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates stdout ----
+
+thread 'omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates' (16328) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"signature\")"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- place_preparation_failure_keeps_earlier_updates_without_entering_callee stdout ----
+
+thread 'place_preparation_failure_keeps_earlier_updates_without_entering_callee' (17452) panicked at crates\anvl-elaborate\tests\authority_clarifications.rs:48:10:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("Unsupported(\"inout_place\")"))
+
+
+failures:
+    omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates
+    place_preparation_failure_keeps_earlier_updates_without_entering_callee
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test authority_clarifications`

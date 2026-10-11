@@ -1,0 +1,104 @@
+{
+  "date": "2026-10-01",
+  "task": "PROCESS-018",
+  "status": "complete_scoped",
+  "scope": "Link and ownership audit, explicit F/P-to-B-to-task/authority/code/test/evidence routes, selected hash-map freshness and generated gap reporting. No blanket code correctness or research adequacy inference.",
+  "tests": "Literal fixture inventories and independently known SHA-256 abc vector; missing/duplicate capabilities/routes, unreachable research, missing task/test links, permission-only versus exact versus scoped ownership, root/nested input maps, changed input hashes, producer artifact identities and deterministic report. Public write/verify controls require actual output, reject drift and preserve bytes on read-only failure. Strict reuse rejects open qualification gaps. Existing receipt/closure and documentation controls retain their distinct duties.",
+  "implementation": {
+    "checker": "tools/traceability.ps1",
+    "checker_sha256": "984b531328ce6aa9e2fde920d82a86d2de1bfb9e55088a8a57081a3f909bab18",
+    "tests": "tools/traceability.tests.ps1",
+    "tests_sha256": "8bc7827fe95d9b1441ede0757c2805fca56efe3f851abae768aa41bf9114690d",
+    "progress_helper_sha256": "19102d3597294bf5ff040b72ad96bebf112cb0ae1801a618e5e1a547b07c63d6",
+    "design_check_sha256": "ba66d4d72a06c7e8ab1349a360768c407ab5d106691269e5ec3e859fe18bd754",
+    "repository_check_sha256": "0e90c4b70942423b1b6dff85d75d90370e74b21906c7fdbcfee282eb524d16d6",
+    "cascade": "Review existing task/research/evidence owners, then tools/design-check.ps1 -RecordReview regenerates PROGRESS.md, the trace report and the design snapshot in that order. Normal design checks verify both generated views read-only. PROGRESS links the trace report without reading its values, avoiding a cycle. scripts/check.ps1 runs the focused tests in a separate pwsh process so expected negative-control exit codes do not leak into aggregate status. Existing CI already uses this entry point; no remote CI run or workflow edit in this slice.",
+    "reuse": "Uses progress.ps1 path containment, source reads and table/section parsing; no dependency, watcher, parallel status database or replacement for experiment/receipt/closure validators."
+  },
+  "development_cycle": {
+    "strategy": "tdd",
+    "command": "pwsh -NoProfile -File tools/traceability.tests.ps1",
+    "red": {
+      "exit_code": 1,
+      "expected_failure": "Research inventory must contain three reachable files.",
+      "cause": "The constant empty-report stub fails an independent literal fixture assertion, not setup.",
+      "source_snapshot": "traceability-evidence/red-checker.ps1",
+      "source_sha256": "d31051d8bee10941fa0c4f718e60218a7182879a26a580a9dee1cb525a20ff1a",
+      "test_snapshot": "traceability-evidence/red-tests.ps1",
+      "test_sha256": "bb71f969eb71e9344ef0fc2d83310eabd4c186f0245c4a3e38b5841d5e7abe67",
+      "log": "traceability-evidence/red-windows.log",
+      "log_sha256": "7a6a47f19e214b3409ee3b10dd7b6711da1c35028ec463dbdcd43a71927fdc56"
+    },
+    "green": {
+      "exit_code_each_host": 0,
+      "source_snapshot": "traceability-evidence/qualified-checker.ps1",
+      "test_snapshot": "traceability-evidence/qualified-tests.ps1",
+      "snapshot_scope": "Qualified names refer only to this tested checker snapshot, not language or task qualification.",
+      "windows_log": "traceability-evidence/restored-windows.log",
+      "windows_log_sha256": "35dbe5178a9440946eee859a6a156de8db0e5f23cdac07a43b09c45f36f2ed5d",
+      "ubuntu_log": "traceability-evidence/restored-ubuntu.log",
+      "ubuntu_log_sha256": "8583a53236d28e8b771d7357fb13f9d518a46092d14d788895deeb53c9e1893f",
+      "additional_suites": "Existing progress tests and design handbook tests passed on both hosts, including 21 stale/invalid design states and Ubuntu case-sensitive/backslash-name controls. Ubuntu is local WSL, not separate physical hardware."
+    },
+    "fault_control": {
+      "mutation": "Replace the expected/current source hash comparison with if ($false), silently suppressing stale-source observations.",
+      "tests_unchanged": true,
+      "exit_code": 1,
+      "expected_failure": "Changed code must be flagged stale.",
+      "source_snapshot": "traceability-evidence/mutant-checker.ps1",
+      "source_sha256": "5af1b24c423884332ab4b026fd0090e73995ca98192aca2cc631570e991a1b15",
+      "log": "traceability-evidence/mutant-windows.log",
+      "log_sha256": "7c50c8d3c51874d3f70e04ac8d27a5fd03a19ec43b21d805d21596b356456f4e",
+      "restoration": "Restored checker matched the saved tested snapshot byte-for-byte by SHA256 before the unchanged suite passed. No mutation remains."
+    },
+    "integration_control": {
+      "red_exit_code": 1,
+      "red_reason": "CI invocation inherited an expected negative-control exit code",
+      "red_log": "traceability-evidence/invocation-red-windows.log",
+      "red_log_sha256": "7514199bed213ee371ebc03b2f891c360474e5fe757d1dca7a8c8245189b3013",
+      "fix": "Use a separate pwsh process for this test suite, matching its successful public invocation; preserve all negative assertions.",
+      "green_exit_code": 0,
+      "green_log": "traceability-evidence/invocation-green-windows.log",
+      "green_log_sha256": "72a1db62e53d564b8cd9c0735746712c410a290ad3ed73d9c20d2105ddd68b09"
+    },
+    "iterations": [
+      "Public-command control caught helper-import parameter pollution causing silent CLI return; capture options before dot-sourcing. Existing assertions preserved.",
+      "Root-map and broad-change fixtures caught missing producer format and ownership categories; support existing formats and label broad changes distinctly, never count allowed_paths as ownership.",
+      "Artifact fixtures caught host binary: paths and bare binary/runner producer identities being treated as source files. Producer scripts were inspected; record these identities as unverified. The corrected real audit has six source-stale records, not the initially reported eight. This is an audit-classification correction, not a repaired compiler regression.",
+      "Two ad-hoc inspection expressions failed PowerShell parsing; the legacy dependency locator was unavailable; a non-escalated WSL process inspection was denied. Corrected inspection and the bundled Python/MCP locator succeeded. These setup/inspection failures are not behavioral red evidence."
+    ]
+  },
+  "audit": {
+    "research_files": 57,
+    "capabilities": 34,
+    "prospects": 9,
+    "batch_routes": 10,
+    "code_files": 225,
+    "exact_change_mentions": 154,
+    "declared_scope_only": 71,
+    "markdown_pages_followed": 199,
+    "linked_file_endpoints": 566,
+    "pending_quality_tasks": 8,
+    "selected_watchpoints": 8,
+    "source_stale_watchpoints": 6,
+    "source_matching_artifact_unverified_watchpoints": 2,
+    "unverified_artifact_entries": 12,
+    "interpretation": "Entries are not distinct binary counts. Exact change mentions and broad delivery scopes are recorded ownership, not per-function tests or correctness. All research/ files are reachable; JSON/source endpoints are not recursively interpreted. Known gaps remain explicit with owner tasks and required-before reuse gates in the existing feature/design audit.",
+    "follow_up": "LOG-003 owns metadata measurement requalification; PROCESS-016 owns SSA qualification; PROCESS-017 owns P03/native layout qualification; LOG-004 owns trusted binding artifact checks. Preserve original results and produce successor evidence only when those consumers execute."
+  },
+  "validation": {
+    "policy_log": "traceability-evidence/final-policy-windows.log",
+    "policy_log_sha256": "9dc4cdb7ec587f57d0df66d9017dd334d48d340bd2b4dbb2b54f3f31918cb2f6",
+    "policy_result": "Existing exact F/P/B/design and historical concept coverage plus missing/duplicate controls, authority schemas, development methods and git diff --check passed.",
+    "existing_validator_log": "traceability-evidence/existing-checks-windows.log",
+    "existing_validator_log_sha256": "9ad8d959b7fa2e8b64904521dae551f9847c27d650659501f70116da82896999",
+    "existing_validator_result": "Eight task-closure tests, seven receipt tests, 83-task closure policy and quality-cutover policy passed. Eight pending quality tasks remain pending.",
+    "strict_reuse_log": "traceability-evidence/strict-current-windows.log",
+    "strict_reuse_result": "-Verify -RequireFresh first matched saved report bytes then rejected current evidence reuse with trace evidence requires requalification. Wrapper asserted that exact expected failure; no gap was waived.",
+    "final_refresh_log": "traceability-evidence/final-refresh-verify-windows.log",
+    "final_refresh_result": "Final schema/development checks, integrated refresh and subsequent read-only Windows design/progress/trace verification passed. Snapshot binds the checker, tests, generated trace report and this validation record. Historical evidence and compiler code are unchanged by this slice.",
+    "optional_ubuntu_full_tree_log": "traceability-evidence/current-report-ubuntu.log",
+    "optional_ubuntu_full_tree_result": "Not verified: the read-only whole-repository report check on the Windows-mounted WSL workspace was stopped after exceeding eleven minutes without a final result. Focused Ubuntu checker/progress/design suites passed separately. No full-tree cross-platform byte-consistency claim; replay on a native Linux checkout or retain a completed mounted-tree run before making that claim. This is a validation limitation, not a demonstrated report mismatch."
+  },
+  "limits": "Watchpoints are explicit consumer evidence, not every historical hash in the repository. Inline local file links only: no fragment, external URL, arbitrary JSON, scientific-adequacy or per-function coverage validation. Matching hashes are not replayed experiments. No auto-repinning, semantic change, new approval, full compiler aggregate, runtime benchmark, external review, historical rerun, task closure, commit or push. Prior progress-dashboard.json and earlier evidence retain their historical snapshots; this scoped successor does not close PROCESS-018 or qualify the application."
+}

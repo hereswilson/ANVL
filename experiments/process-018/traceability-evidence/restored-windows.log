@@ -1,0 +1,5 @@
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability tests passed: literal hash/inventories, root maps, scoped versus exact ownership, duplicate/missing IDs and test/owner routes, unreachable research, changed code and unverified artifacts, strict/stale read-only CLI checks, new files, determinism and path containment.
+Progress tests passed: literal task/feature/program/native anchors and counts, compound task IDs, dependency and quality propagation, deterministic generation, stale/tampered rejection, new tasks, invalid identity/status, duplicate features/headings, changed execution, malformed tables, preserved inputs/output and link containment. Linux additionally checks symlink write refusal.
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.

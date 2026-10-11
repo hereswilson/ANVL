@@ -1,0 +1,16 @@
+
+running 10 tests
+test constant_repeat_charges_expanded_nodes_at_literal_boundaries ... ok
+test constant_repeat_evaluates_failing_seed_even_when_empty ... ok
+test constant_repeat_matches_independent_explicit_values ... ok
+test huge_zero_byte_constant_repeats_fail_before_materialization ... ok
+test nested_record_tuple_variant_and_unit_copy_seeds_are_accepted ... ok
+test repeat_context_and_inference_cover_zero_one_many_and_literal_spellings ... ok
+test repeat_length_is_a_literal_not_an_expression_or_runtime_value ... ok
+test repeat_length_is_target_sized_without_materializing_the_array ... ok
+test repeat_rejects_affine_seeds_even_at_zero_and_one ... ok
+test repeat_rejects_context_length_and_element_mismatches ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

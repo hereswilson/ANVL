@@ -1,0 +1,353 @@
+{
+  "date": "2026-09-26",
+  "scope": "Bounded Windows fault-sensitivity controls for the Rust-suite audit follow-through, not a complete mutation campaign or external certification.",
+  "method": "Each temporary mutation was applied with apply_patch, the unchanged named assertion had to fail with Cargo exit 101 and the recorded marker, then the mutation was reversed. Before/after SHA-256 equality confirms restoration. The source-fixture control intentionally supplies wrong-order effects; it is not a production evaluator mutation. Setup/compile failures do not count as kills. Final positive suites are recorded separately in follow-through.md.",
+  "cases": [
+    {
+      "id": "repair-snapshot",
+      "kind": "production mutation",
+      "file": "crates/anvl-diagnostic/src/lib.rs",
+      "remove": "    if document.snapshot != operation.document {",
+      "insert": "    if false {",
+      "test": "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "assertion_file_sha256": "f11d9b09ba38ce8c89a711b7dfbb62380b5f446a4dd55cb181191821f3360411",
+      "command": "cargo test --locked --offline -p anvl-diagnostic --test diagnostic_report repair_snapshot_and_validation_faults_fail_closed -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "operation_version",
+      "detected": true,
+      "log": "experiments/process-017/fault-repair-snapshot.log",
+      "log_sha256": "0cb5e880cece461f59a7e79b90a94285fc80b91d85e3d7e64bc154d0be9846bd",
+      "before_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "after_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "restored": true
+    },
+    {
+      "id": "repair-partial-receipt",
+      "kind": "production mutation",
+      "file": "crates/anvl-diagnostic/src/lib.rs",
+      "remove": "                receipt.kind == *required && receipt.accepted && receipt.completeness.is_complete()",
+      "insert": "                receipt.kind == *required && receipt.accepted",
+      "test": "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "assertion_file_sha256": "f11d9b09ba38ce8c89a711b7dfbb62380b5f446a4dd55cb181191821f3360411",
+      "command": "cargo test --locked --offline -p anvl-diagnostic --test diagnostic_report repair_snapshot_and_validation_faults_fail_closed -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "receipt_partial",
+      "detected": true,
+      "log": "experiments/process-017/fault-repair-partial-receipt.log",
+      "log_sha256": "d2ddec48e04128ab6c33649a4906888510adf39772b4fe247e426da9015f7466",
+      "before_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "after_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "restored": true
+    },
+    {
+      "id": "sarif-safety",
+      "kind": "production mutation",
+      "file": "crates/anvl-diagnostic/src/lib.rs",
+      "remove": "                        && repair.is_machine_applicable()",
+      "insert": "                        && true",
+      "test": "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "assertion_file_sha256": "f11d9b09ba38ce8c89a711b7dfbb62380b5f446a4dd55cb181191821f3360411",
+      "command": "cargo test --locked --offline -p anvl-diagnostic --test diagnostic_report sarif_projection_exports_only_verified_safe_fixes_and_never_authority -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "assertion `left == right` failed",
+      "detected": true,
+      "log": "experiments/process-017/fault-sarif-safety.log",
+      "log_sha256": "4f2bdf510ff550dbe9d4a4b9b41dd42b438d65fbbab44ac6a7ccd1d80ae189ca",
+      "before_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "after_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "restored": true
+    },
+    {
+      "id": "sarif-association",
+      "kind": "production mutation",
+      "file": "crates/anvl-diagnostic/src/lib.rs",
+      "remove": "                        && diagnostic.repair_ids.contains(&repair.id)",
+      "insert": "                        && true",
+      "test": "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "assertion_file_sha256": "f11d9b09ba38ce8c89a711b7dfbb62380b5f446a4dd55cb181191821f3360411",
+      "command": "cargo test --locked --offline -p anvl-diagnostic --test diagnostic_report sarif_projection_exports_only_verified_safe_fixes_and_never_authority -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "assertion `left == right` failed",
+      "detected": true,
+      "log": "experiments/process-017/fault-sarif-association.log",
+      "log_sha256": "0b6e8f20b893a58cd5f3614228d835a39832f21aa6d909b3e689b15dfcc13965",
+      "before_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "after_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "restored": true
+    },
+    {
+      "id": "diagnostic-presentation",
+      "kind": "production mutation",
+      "file": "crates/anvl-diagnostic/src/lib.rs",
+      "remove": "    let mut transcript = Transcript::new(\"anvl-diagnostic-v1\")?;",
+      "insert": "    let mut transcript = Transcript::new(\"anvl-diagnostic-v1\")?;\n    transcript.text(draft.message.template.as_str())?;",
+      "test": "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "assertion_file_sha256": "f11d9b09ba38ce8c89a711b7dfbb62380b5f446a4dd55cb181191821f3360411",
+      "command": "cargo test --locked --offline -p anvl-diagnostic --test diagnostic_report deterministic_order_and_identity_ignore_input_order_and_presentation -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "assertion `left == right` failed",
+      "detected": true,
+      "log": "experiments/process-017/fault-diagnostic-presentation.log",
+      "log_sha256": "f64d28987676f59a2a5fa7faa36a07841469acb64ffe72f0857652f51d2bcfa6",
+      "before_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "after_sha256": "cd8a13aa4d4bda16721de9eb968c206db680dfa3149965a7f08fa3a36e22c0ec",
+      "restored": true
+    },
+    {
+      "id": "constant-array-payload",
+      "kind": "production mutation",
+      "file": "crates/anvl-type/src/const_eval.rs",
+      "remove": "            state.value(ConstValue::Array(values), &expression.expression, checker)",
+      "insert": "            state.value(ConstValue::Array(values.into_vec().into_iter().rev().collect()), &expression.expression, checker)",
+      "test": "crates/anvl-type/src/const_eval.rs",
+      "assertion_file_sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4",
+      "command": "cargo test --locked --offline -p anvl-type --lib const_eval::tests::source_aggregate_constants_preserve_exact_payloads_and_tags -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "array, target 32",
+      "detected": true,
+      "log": "experiments/process-017/fault-constant-array-payload.log",
+      "log_sha256": "09b11951aa9873a40a4760ab367493313803eb8edc2a92be091390f5b671aa59",
+      "before_sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4",
+      "after_sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4",
+      "restored": true
+    },
+    {
+      "id": "constant-u16-bound",
+      "kind": "production mutation",
+      "file": "crates/anvl-type/src/const_eval.rs",
+      "remove": "        let text = if self.state.config.pointer_width == 32 {",
+      "insert": "        let text = if binding.path == \"u16::MAX\" { \"65534\" } else if self.state.config.pointer_width == 32 {",
+      "test": "crates/anvl-type/tests/constant_evaluation.rs",
+      "assertion_file_sha256": "b38ff572859e50991b2ad9fd18a11d17d5fa01b560ba6d75660b873b13eeaa5c",
+      "command": "cargo test --locked --offline -p anvl-type --test constant_evaluation every_generated_integer_boundary_matches_independent_bounds -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "u16::max, target 32",
+      "detected": true,
+      "log": "experiments/process-017/fault-constant-u16-bound.log",
+      "log_sha256": "e1d3ae8aed8ea025455db3076882bf3f9eb92bab13974eb1a3b0bbcd20f952cb",
+      "before_sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4",
+      "after_sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4",
+      "restored": true
+    },
+    {
+      "id": "record-trailing",
+      "kind": "production mutation",
+      "file": "crates/anvl-change/src/lib.rs",
+      "remove": "    if offset != bytes.len() {",
+      "insert": "    if false {",
+      "test": "crates/anvl-change/tests/verified_change.rs",
+      "assertion_file_sha256": "8397182a9598247bcbc007a48bc4f2b9a4619babfbccc66a51fb9072b60b9dce",
+      "command": "cargo test --locked --offline -p anvl-change --test verified_change private_records_round_trip_and_fail_closed_on_trailing_data -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "Some(InvalidRecord)",
+      "detected": true,
+      "log": "experiments/process-017/fault-record-trailing.log",
+      "log_sha256": "a47b6e02da5a1ca9f94f44de067ce3f5ccaa967814fac285f955b459c3837872",
+      "before_sha256": "7fa04f56a10549fb6cfd99881b52cfa32490f732779d4910574b9ca47d30dcfa",
+      "after_sha256": "7fa04f56a10549fb6cfd99881b52cfa32490f732779d4910574b9ca47d30dcfa",
+      "restored": true
+    },
+    {
+      "id": "source-size",
+      "kind": "production mutation",
+      "file": "crates/anvl-elaborate/src/pipeline.rs",
+      "remove": "    if bytes.len() > 65_536 {",
+      "insert": "    if false {",
+      "test": "crates/anvl-elaborate/tests/target.rs",
+      "assertion_file_sha256": "dbec6a9ca3cf0ee56030080ee8fc4cb181e97e506e00936a4df1df640fa2d35f",
+      "command": "cargo test --locked --offline -p anvl-elaborate --test target source_input_is_bounded_before_parsing -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "source exceeds 65536 bytes",
+      "detected": true,
+      "log": "experiments/process-017/fault-source-size.log",
+      "log_sha256": "d35bddad906bb6fd318d7a5d9a99eb387b48977a94d79d7599992a65cb0c1dc1",
+      "before_sha256": "ca1e2bc4f00ff2887bfc7ff6ca834efec6643dc9e85c85928e3131ebcde7041d",
+      "after_sha256": "ca1e2bc4f00ff2887bfc7ff6ca834efec6643dc9e85c85928e3131ebcde7041d",
+      "restored": true
+    },
+    {
+      "id": "mutation-reason",
+      "kind": "test-detector regression",
+      "file": "crates/anvl-ssa/tests/m1f_adapter.rs",
+      "remove": "    run_case_inner(case, true).err().as_deref() == Some(\"SSA lowering: Signature\")",
+      "insert": "    run_case_inner(case, true).is_err()",
+      "test": "crates/anvl-ssa/tests/independent_semantics.rs",
+      "assertion_file_sha256": "a58ec8f88b194368a28c7846f580b49b8c8e5891291a1bb2d8f65f434d66f793",
+      "command": "cargo test --locked --offline -p anvl-ssa --test independent_semantics source_to_ssa_read_to_take_mutation_is_rejected -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "assertion failed: !detects_u24(&malformed)",
+      "detected": true,
+      "log": "experiments/process-017/fault-mutation-reason.log",
+      "log_sha256": "ba005440a7b66e701fe6b1ad4338088e0abed9f68c257d23712a4f1b22f9b8f7",
+      "before_sha256": "09561c55fb30cd530e926a97470e3608791ea8fe8854395a81290a3a1b0c1dd1",
+      "after_sha256": "09561c55fb30cd530e926a97470e3608791ea8fe8854395a81290a3a1b0c1dd1",
+      "restored": true
+    },
+    {
+      "id": "hole-acceptance",
+      "kind": "production mutation",
+      "file": "crates/anvl-service/src/lib.rs",
+      "remove": "        if accepted {\n            candidates.push(json!({",
+      "insert": "        if true {\n            candidates.push(json!({",
+      "test": "crates/anvl-service/tests/protocol_service.rs",
+      "assertion_file_sha256": "afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a",
+      "command": "cargo test --locked --offline -p anvl-service --test protocol_service typed_hole_candidates_are_individually_checked_and_remain_ambiguous -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "left: Array [",
+      "detected": true,
+      "log": "experiments/process-017/fault-hole-acceptance.log",
+      "log_sha256": "bf9643abb1d40ef5ea34126870d5ad67309c4d0da33f3e7146933cae46384945",
+      "before_sha256": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "after_sha256": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "restored": true
+    },
+    {
+      "id": "recovery-error-equality",
+      "kind": "production mutation",
+      "file": "crates/anvl-service/src/lib.rs",
+      "remove": "        let (document, limits) = self.validate_query(&params)?;\n        match method {",
+      "insert": "        let (document, limits) = self.validate_query(&params)?;\n        if params.snapshot.document == \"untitled:anvl/recovery-b\" {\n            return Err(QueryError::InvalidParams(\"injected_parse_failure\"));\n        }\n        match method {",
+      "test": "crates/anvl-service/tests/protocol_service.rs",
+      "assertion_file_sha256": "afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a",
+      "command": "cargo test --locked --offline -p anvl-service --test protocol_service recovery_fault_sequences_preserve_other_documents_and_require_full_resync -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "injected_parse_failure",
+      "detected": true,
+      "log": "experiments/process-017/fault-recovery-error-equality.log",
+      "log_sha256": "6cdd8abcd73602991f3b9fc8e171333fd763bfcf0b3f1311e36493a7bce9eaae",
+      "before_sha256": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "after_sha256": "b7a597e26f4c39aaac247e23d4daa2fca7060344f99c74a6cf3401f54b91f48a",
+      "restored": true
+    },
+    {
+      "id": "w32-shared-frontend",
+      "kind": "production mutation",
+      "file": "crates/anvl-elaborate/src/pipeline.rs",
+      "remove": "    let source = SourceText::new(bytes.to_vec());",
+      "insert": "    let faulty_source = if target == TargetPointerWidth::W32 {\n        String::from_utf8_lossy(bytes).replace(\"41_u8\", \"40_u8\").into_bytes()\n    } else { bytes.to_vec() };\n    let source = SourceText::new(faulty_source);",
+      "test": "crates/anvl-elaborate/tests/inout.rs",
+      "assertion_file_sha256": "f8f5c5439ea46a4756792b10abc1af9eeb91d613f4bf43d5caecaade4f3f7afa",
+      "command": "cargo test --locked --offline -p anvl-elaborate --test inout nested_inout_calls_commit_updates_before_subsequent_statements -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "target-dependent return:",
+      "detected": true,
+      "log": "experiments/process-017/fault-w32-shared-frontend.log",
+      "log_sha256": "be6cb18f173dd1e13f029d02feab9ed353b2b12f45ec625adb9c18833644c8be",
+      "before_sha256": "ca1e2bc4f00ff2887bfc7ff6ca834efec6643dc9e85c85928e3131ebcde7041d",
+      "after_sha256": "ca1e2bc4f00ff2887bfc7ff6ca834efec6643dc9e85c85928e3131ebcde7041d",
+      "restored": true
+    },
+    {
+      "id": "reversed-shift-effects",
+      "kind": "wrong-behavior source fixture",
+      "file": "crates/anvl-elaborate/tests/authority_clarifications.rs",
+      "remove": "fn main(inout n: u8) -> u8 !{panic} { left(inout n) << right(inout n) }\";",
+      "insert": "fn main(inout n: u8) -> u8 !{panic} { let count = right(inout n); let value = left(inout n); value << count }\";",
+      "test": "crates/anvl-elaborate/tests/authority_clarifications.rs",
+      "assertion_file_sha256": "70fc27d6b00986b4ef596e71048c5bbcf8eee03fc2b25b19b91fb17e507b4cc6",
+      "command": "cargo test --locked --offline -p anvl-elaborate --test authority_clarifications invalid_shift_count_keeps_left_to_right_side_effects -- --exact --nocapture",
+      "exit_code": 101,
+      "intended_marker": "value: 22",
+      "detected": true,
+      "log": "experiments/process-017/fault-reversed-shift-effects.log",
+      "log_sha256": "2f1aef2f8f728f324df586e750182c7c00fa6896ab1f9b77a2a791ecfb283b70",
+      "before_sha256": "70fc27d6b00986b4ef596e71048c5bbcf8eee03fc2b25b19b91fb17e507b4cc6",
+      "after_sha256": "70fc27d6b00986b4ef596e71048c5bbcf8eee03fc2b25b19b91fb17e507b4cc6",
+      "restored": true
+    }
+  ],
+  "current_changed_rust_inputs": [
+    {
+      "path": "crates/anvl-change/tests/verified_change.rs",
+      "sha256": "8397182a9598247bcbc007a48bc4f2b9a4619babfbccc66a51fb9072b60b9dce"
+    },
+    {
+      "path": "crates/anvl-diagnostic/tests/diagnostic_report.rs",
+      "sha256": "f11d9b09ba38ce8c89a711b7dfbb62380b5f446a4dd55cb181191821f3360411"
+    },
+    {
+      "path": "crates/anvl-service/tests/protocol_service.rs",
+      "sha256": "afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a"
+    },
+    {
+      "path": "crates/anvl-type/tests/constant_evaluation.rs",
+      "sha256": "b38ff572859e50991b2ad9fd18a11d17d5fa01b560ba6d75660b873b13eeaa5c"
+    },
+    {
+      "path": "crates/anvl-type/tests/pattern_usefulness.rs",
+      "sha256": "89458fc4e2f51a0d3c456b2539f6aece598f91e0f73bdc9914f655800057a866"
+    },
+    {
+      "path": "crates/anvl-type/src/const_eval.rs",
+      "sha256": "63fcadba44c90ad95e0f49a70f37073a15d2daa54eb01e61211d3dd3b6fbb5a4"
+    },
+    {
+      "path": "crates/anvl-resolve/tests/resolution.rs",
+      "sha256": "6d6343dfe4dbc4002694f8db15e6c1b8d025530cd27d35c0220a108609942a95"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/authority_clarifications.rs",
+      "sha256": "70fc27d6b00986b4ef596e71048c5bbcf8eee03fc2b25b19b91fb17e507b4cc6"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/target.rs",
+      "sha256": "dbec6a9ca3cf0ee56030080ee8fc4cb181e97e506e00936a4df1df640fa2d35f"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/inout.rs",
+      "sha256": "f8f5c5439ea46a4756792b10abc1af9eeb91d613f4bf43d5caecaade4f3f7afa"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/source_unsigned.rs",
+      "sha256": "e3cd79ade948c254bed9e744c48cf679c8b405756d7fe7f2ca98e0605211188c"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/source_while.rs",
+      "sha256": "ca2bdec7f3cccb9d4b04b404356a497c2f29eacdd60a06699bd1a587f34df973"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/index_read_optimization.rs",
+      "sha256": "728b6489efbbffd46e4367166f664667adf9ba9c51db7bf7e9e12cf4dfa90936"
+    },
+    {
+      "path": "crates/anvl-elaborate/tests/log002_batch.rs",
+      "sha256": "5c5ad536956f639a83a059c8127bb5e0aaa8573036d633eb04f5ec85eeab0123"
+    },
+    {
+      "path": "crates/anvl-runtime/src/lib.rs",
+      "sha256": "d220e4d376f21e02f4ccd098f1bcb264bff9ef8caeb9debe564f45d9d9badbea"
+    },
+    {
+      "path": "crates/anvl-runtime/tests/core0_machine.rs",
+      "sha256": "2a162e44aff32290135af9215f9320353f0fabebae1e775bfadb112951371d61"
+    },
+    {
+      "path": "crates/anvl-ssa/src/interpreter.rs",
+      "sha256": "91a13b7e27ae318eb7bbfbf642f3865c795490458edf9c605a049caa1d340f24"
+    },
+    {
+      "path": "crates/anvl-ssa/src/lib.rs",
+      "sha256": "d7ec79a25203e773ff32b180451e7b80023d8be9ab33eb25a82564ff1f50761a"
+    },
+    {
+      "path": "crates/anvl-ssa/tests/m1f_adapter.rs",
+      "sha256": "09561c55fb30cd530e926a97470e3608791ea8fe8854395a81290a3a1b0c1dd1"
+    },
+    {
+      "path": "crates/anvl-ssa/tests/independent_semantics.rs",
+      "sha256": "a58ec8f88b194368a28c7846f580b49b8c8e5891291a1bb2d8f65f434d66f793"
+    },
+    {
+      "path": "crates/anvl-ssa/tests/ssa_execution.rs",
+      "sha256": "f886ad98939cad87a1fbf8dd3c5ef5c6ebfa7bd9e0560ba2788b188b63230248"
+    },
+    {
+      "path": "crates/anvl-semantic/src/lib.rs",
+      "sha256": "4bf5d66d134259392fcb2e9711ec3b86bb67156aa5147e4f50bc1b19b9977928"
+    },
+    {
+      "path": "crates/anvl-wasm/tests/rejections.rs",
+      "sha256": "33453beff99019b39d59c9df4d7633e54e300f325801c8d8e963ee7c886ad4c1"
+    }
+  ]
+}

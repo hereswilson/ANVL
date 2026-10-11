@@ -1,0 +1,15 @@
+{
+  "schema": "anvl-oracle-corpus/0.4.1",
+  "model": "checked-i8-add/1",
+  "authority": {
+    "specification_graph_hash": "sha256:7afbb48dadabc1289c8eee36742779a2681d4c0dcb86199db87c369161ec1f64",
+    "rule_set_hash": "sha256:452518cacddc31358e31043f70fef56c0fb2aedacaed1f576def09906f0e2a76",
+    "semantic_configuration_hash": "sha256:2358ca482aa4c357b2f4b85040d219d655725ab927e22752e077f769afc7102e"
+  },
+  "cases": [
+    {"id": "add-positive", "operation": "i8_add", "lhs": 1, "rhs": 2},
+    {"id": "add-bounds", "operation": "i8_add", "lhs": -128, "rhs": 127},
+    {"id": "overflow-positive", "operation": "i8_add", "lhs": 127, "rhs": 1},
+    {"id": "overflow-negative", "operation": "i8_add", "lhs": -128, "rhs": -1}
+  ]
+}

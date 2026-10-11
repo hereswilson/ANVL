@@ -1,0 +1,262 @@
+[
+  {
+    "id": "ada-spark",
+    "name": "Ada/SPARK"
+  },
+  {
+    "id": "apl",
+    "name": "APL"
+  },
+  {
+    "id": "bend2",
+    "name": "Bend 2"
+  },
+  {
+    "id": "c",
+    "name": "C"
+  },
+  {
+    "id": "csharp",
+    "name": "C#"
+  },
+  {
+    "id": "cpp",
+    "name": "C++"
+  },
+  {
+    "id": "chapel",
+    "name": "Chapel"
+  },
+  {
+    "id": "clu",
+    "name": "CLU"
+  },
+  {
+    "id": "cobol",
+    "name": "COBOL"
+  },
+  {
+    "id": "common-lisp",
+    "name": "Common Lisp"
+  },
+  {
+    "id": "dafny",
+    "name": "Dafny"
+  },
+  {
+    "id": "datalog-souffle",
+    "name": "Datalog/Souffle"
+  },
+  {
+    "id": "eiffel",
+    "name": "Eiffel"
+  },
+  {
+    "id": "elixir",
+    "name": "Elixir"
+  },
+  {
+    "id": "erlang",
+    "name": "Erlang"
+  },
+  {
+    "id": "forth",
+    "name": "Forth"
+  },
+  {
+    "id": "fortran",
+    "name": "Fortran"
+  },
+  {
+    "id": "futhark",
+    "name": "Futhark"
+  },
+  {
+    "id": "gleam",
+    "name": "Gleam"
+  },
+  {
+    "id": "go",
+    "name": "Go"
+  },
+  {
+    "id": "haskell",
+    "name": "Haskell"
+  },
+  {
+    "id": "hazel",
+    "name": "Hazel"
+  },
+  {
+    "id": "idris2",
+    "name": "Idris 2"
+  },
+  {
+    "id": "interlisp",
+    "name": "Interlisp"
+  },
+  {
+    "id": "java",
+    "name": "Java"
+  },
+  {
+    "id": "javascript",
+    "name": "JavaScript"
+  },
+  {
+    "id": "julia",
+    "name": "Julia"
+  },
+  {
+    "id": "koka",
+    "name": "Koka"
+  },
+  {
+    "id": "kotlin",
+    "name": "Kotlin"
+  },
+  {
+    "id": "lustre",
+    "name": "Lustre"
+  },
+  {
+    "id": "ocaml",
+    "name": "OCaml"
+  },
+  {
+    "id": "oberon",
+    "name": "Oberon"
+  },
+  {
+    "id": "perl",
+    "name": "Perl"
+  },
+  {
+    "id": "pharo-smalltalk",
+    "name": "Pharo/Smalltalk"
+  },
+  {
+    "id": "php",
+    "name": "PHP"
+  },
+  {
+    "id": "pony",
+    "name": "Pony"
+  },
+  {
+    "id": "prolog",
+    "name": "Prolog"
+  },
+  {
+    "id": "python",
+    "name": "Python"
+  },
+  {
+    "id": "racket",
+    "name": "Racket"
+  },
+  {
+    "id": "roc",
+    "name": "Roc"
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby"
+  },
+  {
+    "id": "rust",
+    "name": "Rust"
+  },
+  {
+    "id": "scala",
+    "name": "Scala"
+  },
+  {
+    "id": "scheme",
+    "name": "Scheme"
+  },
+  {
+    "id": "self",
+    "name": "Self"
+  },
+  {
+    "id": "swift",
+    "name": "Swift"
+  },
+  {
+    "id": "typescript",
+    "name": "TypeScript"
+  },
+  {
+    "id": "unison",
+    "name": "Unison"
+  },
+  {
+    "id": "zig",
+    "name": "Zig"
+  },
+  {
+    "id": "lean",
+    "name": "Lean"
+  },
+  {
+    "id": "wuffs",
+    "name": "Wuffs"
+  },
+  {
+    "id": "clojure",
+    "name": "Clojure"
+  },
+  {
+    "id": "lua",
+    "name": "Lua"
+  },
+  {
+    "id": "fsharp",
+    "name": "F#"
+  },
+  {
+    "id": "ballerina",
+    "name": "Ballerina"
+  },
+  {
+    "id": "e",
+    "name": "E"
+  },
+  {
+    "id": "mercury",
+    "name": "Mercury"
+  },
+  {
+    "id": "hylo",
+    "name": "Hylo"
+  },
+  {
+    "id": "effekt",
+    "name": "Effekt"
+  },
+  {
+    "id": "mojo",
+    "name": "Mojo"
+  },
+  {
+    "id": "nix",
+    "name": "Nix"
+  },
+  {
+    "id": "dhall",
+    "name": "Dhall"
+  },
+  {
+    "id": "sun",
+    "name": "Sun"
+  },
+  {
+    "id": "vx",
+    "name": "Vx"
+  },
+  {
+    "id": "kaikai",
+    "name": "Kaikai"
+  }
+]

@@ -1,0 +1,25 @@
+
+running 11 tests
+test exact_semantic_boundaries_and_one_below_are_distinct ... small W32: nodes=2, provenance=2
+small W64: nodes=2, provenance=2
+ok
+test explicit_defaults_preserve_identity_output_and_failure_phases ... ok
+test explicit_frontend_capacity_keeps_defaults_and_exact_boundaries ... ok
+test explicit_semantic_limits_are_enforced_before_admission_or_execution ... ok
+test explicit_stage_boundaries_reject_before_admission_and_execution ... stage boundary W32: executable=3, SSA instructions=3
+stage boundary W64: executable=3, SSA instructions=3
+ok
+test explicit_type_limits_enforce_response_and_operation_boundaries ... type boundary W32: TypeMetrics { operations: 39, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 55 }
+type boundary W64: TypeMetrics { operations: 39, inference_variables: 0, evidence: 0, diagnostics: 0, explanation_operations: 0, response_bytes: 55 }
+ok
+test historical_json_kernel_preserves_default_and_explicit_stage_boundaries ... kernel W32: nodes=1839, provenance=1839, executable=2617, functions=15, SSA instructions=1350
+kernel W64: nodes=1839, provenance=1839, executable=2617, functions=15, SSA instructions=1350
+ok
+test larger_type_response_budget_reaches_the_unchanged_semantic_limit ... ok
+test record_frontend_capacity_probe ... ignored, bounded frontend diagnosis; not a production profile
+test trusted_frontend_capacity_charges_library_catalog_identities_and_host_declarations ... ok
+test type_limit_configuration_preserves_default_and_invalid_source_rejections ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.91s
+
+

@@ -19,7 +19,13 @@ def check(record):
         require(record["schema"] == "anvl-native-host-evidence/1" and record["scope"] == "host_effects_passed_width_layout_and_architecture_pending", "host native scope")
         require(set(record["input_hashes"]) == set(PINS), "host native input inventory")
         for path,expected in record["input_hashes"].items():
-            require(digest(expected) and file_hash(HERE/path) == expected,"changed host native input: "+path)
+            if path == "local-sdk.json":
+                actual = file_hash(HERE/"local-sdk-before-part33.json")
+            elif path in ("native.py", "host-native.py"):
+                actual = importlib.import_module("test-layout-record").historical_file_hash("experiments/native-backend-001/"+path)
+            else:
+                actual = file_hash(HERE/path)
+            require(digest(expected) and actual == expected,"changed host native input: "+path)
         freeze = json.loads((HERE/"host-fixture-freeze.json").read_bytes())
         corpus = {(c["id"],c["width"]):c for c in freeze["cells"]}
         plan = json.loads((HERE/"host-native-plan.json").read_bytes())["compiled_mutations"]

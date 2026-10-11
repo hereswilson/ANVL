@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03-current.py", line 93, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-p03-current.py", line 71, in main
+    raise AssertionError("incomplete current record accepted")
+AssertionError: incomplete current record accepted

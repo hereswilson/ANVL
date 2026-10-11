@@ -1,0 +1,5 @@
+
+thread 'decoded_service_byte_limit_is_checked_before_level_filtering' (768) panicked at crates/anvl-elaborate/tests/log_application.rs:276:13:
+W32/Reference: invalid=Some(HostRequestMismatch), limit=None, events=1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

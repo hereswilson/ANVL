@@ -1,0 +1,90 @@
+{
+  "status": "qualified_at_bounded_scope",
+  "final_consolidation": "../delivery-closure-001/results.json",
+  "capture_scope": "Intermediate blocks retain their at-capture pending statements. Current acceptance-audit.md and final_consolidation supersede those lifecycle statements without rebinding old outputs. Decision 0045's frozen acceptance-time implementation note is likewise not the current task status.",
+  "later_integration_repairs": {
+    "tail_4": "Remaining gate stages passed with exit 0, including M1 reconciliation, M2/M3 evidence checks, strict Clippy, and task/evidence validation. This is a partial gate, not a full aggregate rerun.",
+    "tail_4_log": "target/recovery-closure-001/integration-tail-042-4.log",
+    "tail_4_sha256": "d9259db5f2920d4a6fb579756331bcdb990e1d2f6273b289976fad98cc8c4996",
+    "tail_repairs": "First tail invocation terminated after conformance because LASTEXITCODE was uninitialized; it is not a pass of later stages. Corrected invocation found stale current graph bindings in M1 reconciliation and README. Updated those references; preserved the dated M1 assessment as explicitly historical. No obligation claims or old scored records changed.",
+    "gate_5": "Exit 1 after Rust and protocol conformance checks: current conformance manifests still bound to the old graph. Updated only their graph authority; case entries, obligation claims, rule hash and semantic configuration unchanged. Full rerun remains required.",
+    "gate_5_log_sha256": "a52898133b77eea8ba9f1fe6cbd6f4509338eff758486e3b13f9117a1c334ff5",
+    "gate_3": "Stopped at formatting of new assertions; cargo fmt corrected it.",
+    "gate_4": "Passed protocol/current adapter and Rust tests, then found old independent seed corpus bound to the previous graph.",
+    "oracle_repair": "Separate -0045 corpus/expected fixtures retain exactly the same cases, arithmetic outcomes, rule hash and semantic-configuration hash; only graph authority changes. tools/oracle-check.ps1 checks that equality, replay determinism and stale-authority rejection.",
+    "oracle_log": "target/recovery-closure-001/oracle-0045-check.log",
+    "oracle_sha256": "d11bc23e2ff2e0a1126aa782f43aad5f882588a460b9b0a7f72b7aa149c09aae",
+    "aggregate": "A full gate rerun after the explicit oracle successor remains required."
+  },
+  "final_adapter": {
+    "preparation_replay": "target/agent-workflow-closure-001/protocol-042-final-authority/results.json",
+    "preparation_sha256": "79219146935ddf843ae17228409316097c2dfa00184e0992d6889f608ca182fd",
+    "current_test": "experiments/recovery-closure-001/adapter-current-tests.ps1",
+    "test_log": "target/recovery-closure-001/adapter-current-tests-1.log",
+    "test_sha256": "cd9e7ca1a50dc17d4e4a5cebd645d3afb4045cbc3030f52209788a9ab53f695c",
+    "result": "Final-authority adapter preparation and full synthetic test-host workflow pass. Original codex-mcp-tests.ps1 remains frozen; current checker routes later compiler profiles to the successor test. Full usability checker passed without rescoring."
+  },
+  "bound_authority_requalification": {
+    "discovered_gap": "Earlier migration runs still used stale generated Rust authority bindings. They are intermediate evidence, not final graph requalification.",
+    "repair": "tools/bindgen.ps1 regenerated the existing bindings; no hand-edited generated code.",
+    "graph": "sha256:4b6aaac41c760a54dbd5135420a40f15d982009109e4643e178a4e07fddc7728",
+    "tests_passed_each": 35,
+    "windows_log": "target/recovery-closure-001/bound-authority-windows.log",
+    "windows_sha256": "f98a7d1b2d9a2f709510e9296ef9191b6f0527f23af031fd6d4bbdd16d8ad0ce",
+    "ubuntu_log": "target/recovery-closure-001/bound-authority-ubuntu.log",
+    "ubuntu_sha256": "f56a6143e99a5c49eab150f0ecad1e7c885601b6b0e88e883145862426abe3f8",
+    "integration_gate": "First gate stopped at missing Decision 0045 ledger coverage. Coverage and result counts/hash synchronized; focused schema-ledger check now passes. Aggregate rerun remains required.",
+    "ledger_check_sha256": "6020ae27a8854a3f9150cdc917a02f5f90e54d67c8bcf00a478c50b499da6b55",
+    "adapter": "Earlier adapter replay predates regenerated bindings; repeat with the final rebuilt adapter before closure."
+  },
+  "expanded_acceptance": {
+    "tests_passed_each": 35,
+    "windows_log": "target/recovery-closure-001/acceptance-windows-2.log",
+    "windows_sha256": "82ee577e293bb4d475be00b9c47d4222f6b9a14e7610386d177c582a48bfe841",
+    "ubuntu_log": "target/recovery-closure-001/acceptance-ubuntu-2.log",
+    "ubuntu_sha256": "d62dba39c2a43ede24f1af35069bf1d296b6279f59180f4771e6f1132658d6fa",
+    "additional_windows_control": "target/recovery-closure-001/pre-close-mutation-control.log",
+    "additional_control_sha256": "ee442b74a1b1e71e39c42bb190ca8bcb7a6c6fb116637a849966d6a7c14abdfb",
+    "scope": "Three new negative-control tests passed without production changes. The later pre-close mutation assertion passed on Windows; rerun its final exact form on Ubuntu during consolidation."
+  },
+  "adapter_requalification": {
+    "kind": "deterministic_retained_preparation_replay_not_new_participants",
+    "logical_calls": 6,
+    "compiler_acceptance": [true, false, false, true],
+    "proposal_and_validation": "accepted",
+    "approval_and_apply_calls": 0,
+    "results": "target/agent-workflow-closure-001/protocol-042-requalification/results.json",
+    "results_sha256": "c9ae29372bddf27d42936536da465f50a65f946ec1007fdf7a43c6e3c3322370",
+    "audit_sha256": "1943782a8e740db276dd4fefc45c2753a8e04a21a0cd672d77e9dc6381661b7a",
+    "limitations": "Windows current-adapter replay; source checks use the existing CLI artifact. No fresh benchmark score, productivity or Ubuntu adapter claim."
+  },
+  "date": "2026-09-06",
+  "protocol": "0.4.2",
+  "decision": "spec/decisions/0045-bounded-service-session-state.md",
+  "identity_tdd": {
+    "test": "recovery_retained_limits_are_bound_into_proposal_identity",
+    "red_exit_code": 101,
+    "red_log": "target/recovery-closure-001/limits-identity-red.log",
+    "red_sha256": "480a897fbdbab1edeefe280dcf7e00a3dc9d7e847500e966f21eb38215215240",
+    "green_exit_code": 0,
+    "green_log": "target/recovery-closure-001/limits-identity-green-2.log",
+    "green_sha256": "d20bea1a5ffd0445c2fa0ad07fb695067ec8ad9a69930642edc8d8e31b78ce40",
+    "retained_failed_attempt": "limits-identity-green.log records an incorrectly located patch causing a compile error; corrected before passing."
+  },
+  "validation": {
+    "tests_passed_each": 32,
+    "tests_ignored_each": 3,
+    "windows": "sha256:96e1e483d2a3c7151817068ad9e48c0bb708e588d7a44b80dd79ad5e1387fa59",
+    "windows_log": "target/recovery-closure-001/protocol-042-windows.log",
+    "ubuntu": "sha256:e5fd89a5ee7f285197fdbceb469556544be8b471b77bc236b8696ec389e87723",
+    "ubuntu_log": "target/recovery-closure-001/protocol-042-ubuntu.log",
+    "specgen_verify": "sha256:2c07b0306f3c0a0a5a9ca07239af20ebd5e767eb67ebdd57ceac693eed470680",
+    "specgen_log": "target/recovery-closure-001/spec-042-verify.log",
+    "clippy": "sha256:0b5418c1b67a8ee753004ab8c80bdb3d4033f30ff2d1775a42daf02382b9dfd5",
+    "clippy_log": "target/recovery-closure-001/protocol-042-clippy.log"
+  },
+  "historical_preservation": "Existing tracked schema files and protocol-methods.json have no diff. Successors are separate files. Frozen study outputs and pilot scores were not regenerated.",
+  "schema_test_correction": "The initial envelope assertion selected parse_result, which is an unchanged inner result. Corrected to slice_result, an actual protocol envelope; no production schema weakened.",
+  "remaining": [],
+  "commit_or_push": false
+}

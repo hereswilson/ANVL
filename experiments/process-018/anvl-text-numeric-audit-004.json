@@ -1,0 +1,167 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "004",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending; author cannot accept own packet",
+  "scope": {
+    "owner": "research/language-matrix/anvl-details.json",
+    "families": [
+      "F05",
+      "F06"
+    ],
+    "reviewed_count": 30,
+    "reviewed_ids": [
+      "F05.byte_string",
+      "F05.unicode_text",
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.saturating_arithmetic",
+      "F06.big_integer",
+      "F06.binary_float",
+      "F06.decimal",
+      "F06.rational",
+      "F06.complex",
+      "F06.simd",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "baseline_explicit": 12,
+    "baseline_implicit": 18,
+    "untouched_scoped_ids": [],
+    "coverage": "Documentary per-question evidence/intent review, not thirty implemented or executed features."
+  },
+  "inspected_hashes": {
+    "research/language-matrix/anvl-details.json": "424bfb61f0855f1d495a1081818d5fd19faca5a91f3bd4c6a9e450f2a30801a5",
+    "crates/anvl-elaborate/src/lib.rs": "556ba8c2c681d1b94380cc256a9cd6e38fedeb062d86af80f249a13c410db0e7",
+    "crates/anvl-runtime/src/lib.rs": "971f9341a2ce0667468ff1f1138f4b88e06bf3ecae3a618e3eb3a0e35842d448",
+    "crates/anvl-elaborate/tests/authority_clarifications.rs": "983ca43ed481b33f03f5aa47a4492a9e2d45ca89830221bd4cb8d8d0b92437a5",
+    "crates/anvl-elaborate/tests/source_records_text.rs": "007ccfb0b468278f9b0bd5c05d69fc13620b8120e6383791104a27f9088bc236",
+    "crates/anvl-elaborate/tests/source_unsigned.rs": "e3cd79ade948c254bed9e744c48cf679c8b405756d7fe7f2ca98e0605211188c",
+    "examples/log-analysis/kernel.anvl": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+    "crates/anvl-elaborate/tests/log003_kernel.rs": "5d35ed7d5955a5155e1c2d1a72067300415478e14bd17372461a08ec1a05e895",
+    "crates/anvl-elaborate/tests/support/render.rs": "e790e7938779d458a896b6001a9885e8c62ca94bdd2d5e89f39e04be39c61578",
+    "spec/decisions/0048-checked-count-fixed-width-shifts.md": "b60463f4744acecbf5d7ef1c4eea5dbed20998f28f644a114fdaab2d6d36331e"
+  },
+  "findings": [
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic"
+      ],
+      "result": "Retain bounded claims; literal text/escape/move tests and selected unsigned overflow tests were inspected. No blanket Unicode or all-width/backend promotion."
+    },
+    {
+      "ids": [
+        "F06.shifts"
+      ],
+      "result": "specified to bounded: authority_clarifications.rs literal 128u8<<1=0, 255u8<<1=254, 128u8>>7=1, mixed count widths, left/right side effects and oversized-count rejection on reference/SSA W32/W64. Inspection only; no fresh runtime pass."
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion"
+      ],
+      "result": "implicit unassessed to bounded application-local evidence; intent remains unselected. decimal validates spans/digits and compares against maximum/10 and maximum%10 before multiplication. Literal u64 max/overflow/malformed inputs and append_u64 output/capacity/no-write tests are independent expected results, not a second decoder as oracle. Diagnostic test budgets do not establish default qualification."
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float"
+      ],
+      "result": "Retain specified source status. Runtime signed/float operators exist, but source supported_copy_type excludes these primitive families and integer literal lowering is unsigned. Runtime implementation is not source readiness."
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.scalar_iteration",
+        "F05.text_slicing"
+      ],
+      "result": "Explicit unassessed/unselected. Application byte arrays, UTF-8 decoding and span checks do not supply general byte-string, scalar-iterator or Text slicing APIs."
+    },
+    {
+      "ids": [
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.regex",
+        "F05.binary_packing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding"
+      ],
+      "result": "Named text/lowering/runtime and LOG application routes inspected; no complete general public contracts established. Preserve existing candidate intents for normalization/regex/binary_packing; other intents unselected. Not a global absence claim."
+    },
+    {
+      "ids": [
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.big_integer",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "result": "Runtime checked primitives and application aggregation do not establish these general APIs. Keep existing candidates big_integer/decimal/simd; other intents unselected. Shift bit truncation is not general wrapping arithmetic; sum/max is not a statistics library."
+    }
+  ],
+  "handoff": {
+    "owners": [
+      "research/language-feature-inventory-2026.md#F05",
+      "research/language-feature-inventory-2026.md#F06",
+      "experiments/log-cli-001/plan.md",
+      "research/feature-comparison-and-prospects-2026.md"
+    ],
+    "next": "Reuse existing numeric/UTF-8 literals in the next required text/library consumer. Choose API semantics at that consumer, not from matrix coverage alone.",
+    "falsifiers": [
+      "Public generality requires owned API/error/index/encoding contracts, not private helper names.",
+      "Reject conversion promotion if current-input execution fails or the stated diagnostic/default-budget boundary is omitted.",
+      "Keep distinct source, runtime IR, test definition, dated execution and target qualification."
+    ]
+  },
+  "preservation": {
+    "outside_scope_claim_objects_equal": true,
+    "existing_source_objects_equal": true,
+    "changed_authority": false,
+    "implementation_edits": 0
+  },
+  "validation": {
+    "json_readback": "pass",
+    "scope_unique_ids": 30,
+    "exact_scope": "pass",
+    "new_sources": 4,
+    "fresh_runtime_executions": 0,
+    "ignored_probes_counted": false,
+    "performance_claims": false
+  },
+  "effort": {
+    "start": "2026-10-03 15:41:32 UTC",
+    "freeze": "2026-10-03 15:50:46 UTC",
+    "combined_root_audit_and_historical_elapsed_seconds": 554,
+    "exclusive_per_packet_seconds": null,
+    "note": "Shared coordinator interval, excludes earlier setup; do not sum it again for historical packet. Some routed reads failed before corrected paths; no failed read counted as evidence."
+  }
+}

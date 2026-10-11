@@ -3,14 +3,16 @@
 use std::{
     collections::BTreeMap,
     env, fs,
-    io::{self, BufRead, Cursor, Write},
+    io::{self, BufRead, Cursor, Read, Write},
     path::PathBuf,
 };
 
 use anvl_change::{
-    ChangeClass, ChangeMode, ChangeTask, propose as propose_change, validate as validate_change,
+    ChangeClass, ChangeError, ChangeMode, ChangeTask, propose_with_admission as propose_change,
+    validate_with_admission as validate_change,
 };
 use anvl_resolve::{ModuleInput, ResolveLimits, resolve_graph};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_service::{
     ApprovalGrantV2, HostAuthority, ServiceLimits, TransactionProposalV2, ValidationReceiptV2,
     approval_grant_id, content_hash, current_context, serve, serve_with_authority,
@@ -30,12 +32,17 @@ fn main() {
 }
 
 fn run() -> Result<(), String> {
+    let limits = ServiceLimits::default();
     let mut arguments = env::args().skip(1);
     let first = next(&mut arguments, "mode")?;
     if first == "--raw-context" {
         require(&mut arguments, "--source")?;
-        let source = fs::read_to_string(next(&mut arguments, "source path")?)
-            .map_err(|error| error.to_string())?;
+        let source = String::from_utf8(bounded_bytes(
+            fs::File::open(next(&mut arguments, "source path")?)
+                .map_err(|error| error.to_string())?,
+            limits.max_source_bytes,
+        )?)
+        .map_err(|error| error.to_string())?;
         if arguments.next().is_some() {
             return Err("unexpected argument".into());
         }
@@ -65,19 +72,26 @@ fn run() -> Result<(), String> {
     let oracle_path = PathBuf::from(next(&mut arguments, "oracle path")?);
     require(&mut arguments, "--audit")?;
     let audit_path = PathBuf::from(next(&mut arguments, "audit path")?);
+    let admission = admission_budget(&mut arguments)?;
     if arguments.next().is_some() {
         return Err("unexpected argument".into());
     }
-    let source = fs::read_to_string(&source_path).map_err(|error| error.to_string())?;
-    let oracle: Value =
-        serde_json::from_slice(&fs::read(&oracle_path).map_err(|error| error.to_string())?)
-            .map_err(|error| error.to_string())?;
+    let source = String::from_utf8(bounded_bytes(
+        fs::File::open(&source_path).map_err(|error| error.to_string())?,
+        limits.max_source_bytes,
+    )?)
+    .map_err(|error| error.to_string())?;
+    let oracle: Value = serde_json::from_slice(&bounded_bytes(
+        fs::File::open(&oracle_path).map_err(|error| error.to_string())?,
+        limits.max_message_bytes,
+    )?)
+    .map_err(|error| error.to_string())?;
     validate_hidden_oracle(&oracle, &source)?;
-    let mut state = State::new(condition, source, oracle, audit_path);
+    let mut state = State::new(condition, source, oracle, audit_path, admission);
     let stdin = io::stdin();
+    let mut stdin = stdin.lock();
     let mut stdout = io::stdout().lock();
-    for line in stdin.lock().lines() {
-        let line = line.map_err(|error| error.to_string())?;
+    while let Some(line) = bounded_line(&mut stdin, limits.max_message_bytes)? {
         if line.trim().is_empty() {
             continue;
         }
@@ -91,7 +105,37 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
+fn bounded_bytes(reader: impl Read, max_bytes: usize) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    reader
+        .take(max_bytes as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| error.to_string())?;
+    if bytes.len() > max_bytes {
+        return Err("input_byte_limit".into());
+    }
+    Ok(bytes)
+}
+
+fn bounded_line(reader: &mut impl BufRead, max_bytes: usize) -> Result<Option<String>, String> {
+    let mut bytes = Vec::new();
+    reader
+        .take(max_bytes as u64 + 1)
+        .read_until(b'\n', &mut bytes)
+        .map_err(|error| error.to_string())?;
+    if bytes.len() > max_bytes {
+        return Err("input_byte_limit".into());
+    }
+    if bytes.is_empty() {
+        return Ok(None);
+    }
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|error| error.to_string())
+}
+
 struct State {
+    admission: AdmissionBudget,
     condition: String,
     source: String,
     hidden_oracle: Value,
@@ -104,8 +148,15 @@ struct State {
 }
 
 impl State {
-    fn new(condition: String, source: String, hidden_oracle: Value, audit_path: PathBuf) -> Self {
+    fn new(
+        condition: String,
+        source: String,
+        hidden_oracle: Value,
+        audit_path: PathBuf,
+        admission: AdmissionBudget,
+    ) -> Self {
         Self {
+            admission,
             condition,
             source,
             hidden_oracle,
@@ -225,7 +276,7 @@ impl State {
         Ok(ordinary_check(source))
     }
 
-    fn hidden_test(&self, arguments: &Value) -> Result<Value, String> {
+    fn hidden_test(&mut self, arguments: &Value) -> Result<Value, String> {
         let kind = string_argument(arguments, "kind")?;
         let expected_kind = self
             .hidden_oracle
@@ -240,7 +291,7 @@ impl State {
                 kind == "source_change"
                     && arguments.get("answer").is_some_and(Value::is_null)
                     && arguments.get("reason_code").is_some_and(Value::is_null)
-                    && self.hidden_source_accepted(candidate)
+                    && self.hidden_source_accepted(candidate)?
             }
             "structured_answer" => {
                 kind == "structured_answer"
@@ -272,7 +323,7 @@ impl State {
         Ok(json!({"outcome":if passed { "pass" } else { "fail" }}))
     }
 
-    fn hidden_source_accepted(&self, candidate: &str) -> bool {
+    fn hidden_source_accepted(&mut self, candidate: &str) -> Result<bool, String> {
         let Some(class) = self
             .hidden_oracle
             .get("change_class")
@@ -284,7 +335,7 @@ impl State {
                 _ => None,
             })
         else {
-            return false;
+            return Err("invalid_hidden_oracle".into());
         };
         let Some(expected) = self.hidden_oracle["accepted_observations"]
             .as_array()
@@ -292,15 +343,13 @@ impl State {
             .and_then(Value::as_u64)
             .and_then(|value| u8::try_from(value).ok())
         else {
-            return false;
+            return Err("invalid_hidden_oracle".into());
         };
         let Some(task_id) = self.hidden_oracle.get("task_id").and_then(Value::as_str) else {
-            return false;
+            return Err("invalid_hidden_oracle".into());
         };
-        let Ok(task) = ChangeTask::new(task_id, class, expected) else {
-            return false;
-        };
-        let Ok(proposal) = propose_change(
+        let task = ChangeTask::new(task_id, class, expected).map_err(|error| error.to_string())?;
+        let proposal = match propose_change(
             &task,
             ChangeMode::TextPatch,
             1,
@@ -308,11 +357,25 @@ impl State {
             candidate.as_bytes(),
             "agent:benchmark-hidden-test",
             ["workspace.write:task.anvl"],
-        ) else {
-            return false;
+            &mut self.admission,
+        ) {
+            Ok(proposal) => proposal,
+            Err(ChangeError::RejectedValidation) => return Ok(false),
+            Err(error) => return Err(error.to_string()),
         };
-        validate_change(&task, 1, self.source.as_bytes(), &proposal, 100_000)
-            .is_ok_and(|receipt| receipt.complete() && receipt.accepted())
+        match validate_change(
+            &task,
+            1,
+            self.source.as_bytes(),
+            &proposal,
+            100_000,
+            &mut self.admission,
+        ) {
+            Ok(receipt) if receipt.complete() => Ok(receipt.accepted()),
+            Ok(_) => Err(ChangeError::IncompleteValidation.to_string()),
+            Err(ChangeError::RejectedValidation) => Ok(false),
+            Err(error) => Err(error.to_string()),
+        }
     }
 
     fn query(&self, method: &str, arguments: &Value) -> Result<Value, String> {
@@ -581,7 +644,7 @@ fn invoke_service(
 ) -> Result<Value, String> {
     let context = serde_json::to_value(current_context()).map_err(|error| error.to_string())?;
     let values = vec![
-        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"capabilities":{"general":{"positionEncodings":["utf-8"]}},"initializationOptions":{"anvl":{"context":context,"required_schemas":["anvl-protocol-payloads/1"],"requested_limits":ServiceLimits::default()}}}}),
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"capabilities":{"general":{"positionEncodings":["utf-8"]}},"initializationOptions":{"anvl":{"context":context,"required_schemas":["anvl-protocol-payloads/2"],"requested_limits":ServiceLimits::default()}}}}),
         json!({"jsonrpc":"2.0","method":"initialized","params":{}}),
         json!({"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":URI,"languageId":"anvl","version":1,"text":source},"anvl":{"content_hash":content_hash(source.as_bytes())}}}),
         json!({"jsonrpc":"2.0","id":2,"method":method,"params":params}),
@@ -862,5 +925,164 @@ fn require(arguments: &mut impl Iterator<Item = String>, expected: &str) -> Resu
         Ok(())
     } else {
         Err(format!("expected {expected}, found {actual}"))
+    }
+}
+
+fn admission_budget(
+    arguments: &mut impl Iterator<Item = String>,
+) -> Result<AdmissionBudget, String> {
+    require(arguments, "--admission-budget")?;
+    let text = next(arguments, "admission-budget NODES,INSTANTIATIONS,DEPTH")?;
+    let parts = text.splitn(4, ',').collect::<Vec<_>>();
+    let invalid = || "admission-budget requires three positive decimal integers".to_owned();
+    if parts.len() != 3 {
+        return Err(invalid());
+    }
+    let mut values = [0; 3];
+    for (value, text) in values.iter_mut().zip(parts) {
+        if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(invalid());
+        }
+        *value = text.parse::<usize>().map_err(|_| invalid())?;
+    }
+    Ok(AdmissionBudget::new(
+        AdmissionLimits::new(values[0], values[1], values[2]).ok_or_else(invalid)?,
+    ))
+}
+
+#[cfg(test)]
+mod admission_tests {
+    use super::*;
+
+    const BASE: &str = "module task; fn main() -> u8 !{panic} { 40 + 2 }";
+    const CANDIDATE: &str = "module task; fn main() -> u8 !{panic} { 42 }";
+
+    #[test]
+    fn file_collection_stops_at_one_over_limit() {
+        assert_eq!(bounded_bytes(Cursor::new(b"abcd"), 4).unwrap(), b"abcd");
+        let mut input = Cursor::new(b"abcdefghi");
+        assert_eq!(
+            bounded_bytes(&mut input, 4).unwrap_err(),
+            "input_byte_limit"
+        );
+        assert_eq!(input.position(), 5);
+    }
+
+    #[test]
+    fn line_collection_bounds_bytes_and_preserves_following_frames() {
+        let mut input = Cursor::new("é\r\n{}\nlast".as_bytes());
+        assert_eq!(
+            bounded_line(&mut input, 4).unwrap().as_deref(),
+            Some("é\r\n")
+        );
+        assert_eq!(
+            bounded_line(&mut input, 3).unwrap().as_deref(),
+            Some("{}\n")
+        );
+        assert_eq!(
+            bounded_line(&mut input, 4).unwrap().as_deref(),
+            Some("last")
+        );
+        assert!(bounded_line(&mut input, 4).unwrap().is_none());
+        let mut oversized = Cursor::new(b"abcdefghi\n");
+        assert_eq!(
+            bounded_line(&mut oversized, 4).unwrap_err(),
+            "input_byte_limit"
+        );
+        assert_eq!(oversized.position(), 5);
+        assert!(bounded_line(&mut Cursor::new(b"\xff\n"), 2).is_err());
+    }
+
+    fn state(nodes: usize) -> State {
+        State::new(
+            "C0".into(),
+            BASE.into(),
+            json!({
+                "task_id":"MCP-ADMISSION", "success_kind":"source_change",
+                "change_class":"semantics_preserving_refactor", "accepted_observations":[42]
+            }),
+            PathBuf::from("unused-test-audit"),
+            AdmissionBudget::new(AdmissionLimits::new(nodes, 10_000, 128).unwrap()),
+        )
+    }
+
+    fn evaluate(state: &mut State, source: &str) -> Result<Value, String> {
+        state.hidden_test(&json!({"kind":"source_change", "source":source,
+            "answer":null, "reason_code":null}))
+    }
+
+    #[test]
+    fn explicit_positive_admission_limits_are_required() {
+        for values in [
+            vec![],
+            vec!["--source", "missing"],
+            vec!["--admission-budget"],
+            vec!["--admission-budget", "0,1,1"],
+            vec!["--admission-budget", "1,0,1"],
+            vec!["--admission-budget", "1,1,0"],
+            vec!["--admission-budget", "1,2"],
+            vec!["--admission-budget", "1,2,3,4"],
+            vec!["--admission-budget", "+1,2,3"],
+            vec!["--admission-budget", "1, 2,3"],
+            vec!["--admission-budget", "999999999999999999999999,2,3"],
+        ] {
+            assert!(admission_budget(&mut values.into_iter().map(str::to_owned)).is_err());
+        }
+        assert!(
+            admission_budget(
+                &mut ["--admission-budget", "100000,10000,128"]
+                    .into_iter()
+                    .map(str::to_owned)
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn real_exhaustion_is_not_an_incorrect_candidate() {
+        let error = evaluate(&mut state(1), CANDIDATE).unwrap_err();
+        assert!(error.contains("Admission(Limit"), "{error}");
+        assert_eq!(
+            evaluate(&mut state(100_000), CANDIDATE).unwrap(),
+            json!({"outcome":"pass"})
+        );
+        assert_eq!(
+            evaluate(
+                &mut state(100_000),
+                "module task; fn main() -> u8 !{panic} { 41 }"
+            )
+            .unwrap(),
+            json!({"outcome":"fail"})
+        );
+    }
+
+    #[test]
+    fn repeated_calls_share_session_admission_fuel() {
+        let mut state = state(512);
+        assert_eq!(
+            evaluate(&mut state, CANDIDATE).unwrap(),
+            json!({"outcome":"pass"})
+        );
+        let failure = (0..40)
+            .find_map(|_| evaluate(&mut state, CANDIDATE).err())
+            .expect("session fuel was reset");
+        assert!(failure.contains("Admission(Limit"), "{failure}");
+        assert!(
+            evaluate(&mut state, CANDIDATE)
+                .unwrap_err()
+                .contains("Admission(Limit")
+        );
+    }
+
+    #[test]
+    fn invalid_host_oracle_is_not_candidate_failure() {
+        let mut state = state(100_000);
+        state.hidden_oracle["task_id"] = json!("");
+        assert_eq!(evaluate(&mut state, CANDIDATE).unwrap_err(), "InvalidName");
+        state.hidden_oracle["task_id"] = json!("MCP-ADMISSION");
+        assert_eq!(
+            evaluate(&mut state, "not ANVL source").unwrap(),
+            json!({"outcome":"fail"})
+        );
     }
 }

@@ -16,3 +16,8 @@ anvl-syntax = { path = "../anvl-syntax" }
 anvl-type = { path = "../anvl-type" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
+
+[dev-dependencies]
+anvl-elaborate = { path = "../anvl-elaborate" }
+anvl-runtime = { path = "../anvl-runtime" }
+anvl-ssa = { path = "../anvl-ssa" }

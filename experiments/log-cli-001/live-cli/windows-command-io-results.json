@@ -1,0 +1,49 @@
+{
+  "status": "selected_windows_command_io_qualified_not_LOG005_complete",
+  "date_utc": "2026-10-05",
+  "plan": "experiments/log-cli-001/live-cli/windows-command-io-batch.json",
+  "requirement": "Actual composed Windows command termination/reaping with pending stdin, full stdout and full ANVL-runtime error stderr. Earlier synthetic/private-worker and cancellation checks did not establish these exact paths.",
+  "implementation": "Test harness only: extend the existing windows-launcher-probe.py and windows-launcher.tests.ps1. Test-side observation copies bounded actual native/worker receipts after real supervision, before normal private scratch cleanup. Output fixtures fill through a rejected one-byte write and restore blocking mode. No altered production arguments, return values, containment or application logic.",
+  "unchanged": "Verified byte-identical anvl_log.py, windows_supervisor.py, windows-launcher.ps1, windows-supervisor.cs, Rust worker source and Windows executable against windows-launcher-results.json. No rebuild, dependency, unsafe API, semantics, grants or profile change. Native1GiB/60s/one-task/output1MiB and all original logical work limits remain. Separate32B/64B/32M capacity proposal is still pending and unexecuted.",
+  "positive_scenarios": {
+    "distinct": 7,
+    "released_controls": "Three released counterparts pass. After exact worker/parent, waiting-thread and stable-CPU observation, close only stdin or drain only the selected output. stdin/stdout then produce literal14-byte empty JSON, return0 and required flush; FF0A input with released stderr produces literal26-byte encoding diagnostic, validated return2 and no stdout. The stderr path is an ANVL-runtime error, not an invocation-only diagnostic. Worker boundary/adapter fields remain clear.",
+    "deadline_cases": "Leave each obstruction in place. The real command's unchanged60s native watchdog returns124 with deadline/reaped evidence; launcher returns125, exact held helper/worker process objects independently report exit, and both output pipes reach EOF before fixture fallback cleanup. Stdout/stderr drains contain only their4096-byte known filler; stdin case has no output. Worker receipt placeholders are exactly0 bytes, not completed results.",
+    "affected_regression": "Existing post-spawn descriptor-close failure passes with the shared probe/harness changes. It is one retained scenario, not a new capability.",
+    "witness_limit": "Paired release supports dependence on the selected pipe obstruction. Exact executable/parent, waiting-thread and stable CPU observations do not identify every sample as an I/O syscall or provide a Windows kernel stack/wait-channel trace. No such claim is made."
+  },
+  "measurements": [
+    {"case": "release-stdin", "native_ms": 1850, "job_peak_commit_bytes": 134197248, "launcher_exit": 0},
+    {"case": "release-stdout", "native_ms": 1867, "job_peak_commit_bytes": 134086656, "launcher_exit": 0},
+    {"case": "release-stderr", "native_ms": 1898, "job_peak_commit_bytes": 233336832, "launcher_exit": 2},
+    {"case": "deadline-stdin", "native_ms": 60019, "job_peak_commit_bytes": 125845504, "launcher_exit": 125},
+    {"case": "deadline-stdout", "native_ms": 60019, "job_peak_commit_bytes": 134123520, "launcher_exit": 125},
+    {"case": "deadline-stderr", "native_ms": 60023, "job_peak_commit_bytes": 233504768, "launcher_exit": 125}
+  ],
+  "measurement_scope": "Single local Windows64 W64/reference samples. Deadline time is intentional blocked waiting, not performance. Job commit is neither working set/RSS nor Linux cgroup/allocator accounting. This does not establish representative stream-memory, throughput, stable limits or full-line capacity.",
+  "negative_control": "Force stdout draining after the waiting witness while retaining the unchanged deadline oracle. Native/launcher completion is0 rather than timeout124/125; the test fails specifically real command deadline not observed. Executed before and after fixture correction, both preserved. This is one false-coverage control type, not two independent mutation kills or a production defect.",
+  "fixture_correction": "Initial three deadline checks failed because the oracle required the worker receipt path to be absent. Source inspection at anvl-log-worker.rs lines60-76 shows create_new occurs before run, while receipt bytes are written only after return. All three native deadlines/reaps occurred, but the test mislabeled their0-byte placeholders as completion. Corrected oracle accepts absent or exactly0 bytes and rejects every nonempty receipt. Production read_receipt already rejects emptiness; no success rule was weakened. Preserve initial0/3 receipt and archived harness. New harness also preserves captured ASCII stream text before later assertions. Replayed the three cases to execute their previously unreached output assertions; do not relabel the original run green.",
+  "receipts": [
+    {"directory": "target/log-windows-command-io/released-controls", "passed": 4, "failed": 0, "archived_inputs": 11, "sha256": "d9935f67ba722bc4651d498910e16e9d730b58329b494ce0637a1b3a7eef17b8"},
+    {"directory": "target/log-windows-command-io/released-deadline-negative", "passed": 0, "failed": 1, "archived_inputs": 11, "sha256": "607309516d1d0fbae0b82895277baddc96d65355acac13155285e406c20613a5"},
+    {"directory": "target/log-windows-command-io/deadlines", "passed": 0, "failed": 3, "archived_inputs": 11, "sha256": "bb5b032b49fc34b93a2ff127ed55bac5d2a735a1772465a8f48a650e70dacb77"},
+    {"directory": "target/log-windows-command-io/negative-final", "passed": 0, "failed": 1, "archived_inputs": 11, "sha256": "3272573202bb1a8d548615124b0c3ed261c74f55a214482d3385eebca78b8e51"},
+    {"directory": "target/log-windows-command-io/deadlines-final", "passed": 3, "failed": 0, "archived_inputs": 11, "sha256": "020d065c6f1e0501577980c7582be96e9b720d965e34a5ea9a0941aa094cf01c"}
+  ],
+  "reconciliation": "Five run receipts and55 archived input bindings verified. Final native copies match the enclosing receipt, all three worker placeholders are0 bytes and captured stdout/stderr text matches independent literal filler/empty expectations. Production bindings remain unchanged. The three released controls and old cleanup case precede the deadline-only oracle correction; no behavior/assertion change to them. No old15-case campaign, Linux/compiler/full repository rerun for Windows harness-only changes.",
+  "final_harness_sha256": {
+    "windows-launcher.tests.ps1": "6b9287d4f7ee34b12b9f33e10a5241fc059bfee45729268ea30eb46250aed497",
+    "windows-launcher-probe.py": "9bc6382d920663365363c08f241b1c817c3b2e80082f1687c429f1de1ea08de8",
+    "windows-command-io-batch.json": "77c69b1eb4ba5d10582d02dc82170d4f638b52f01a006bffdb29c833b36aad54"
+  },
+  "replay": {
+    "base": "From repo root in PowerShell7: & ./experiments/log-cli-001/live-cli/windows-launcher.tests.ps1 -Python 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -EvidenceDirectory <fresh-directory>",
+    "controls": "Add -Only @('release-stdin','release-stdout','release-stderr','close-failure'); expect4/0.",
+    "deadlines": "Add -Only @('deadline-stdin','deadline-stdout','deadline-stderr'); expect3/0, about60s per case, serial.",
+    "negative": "Add -Only deadline-stdout -ReleaseStreams; expect0/1 with real command deadline not observed. This deliberately fails coverage, not production.",
+    "prerequisites": "Reuse the installed Python/PowerShell and fixed release Windows worker bound in windows-launcher-results.json. No install/build/profile variation. All evidence directories must be new."
+  },
+  "review": "Existing live_boundary_review inspected design, receipt-lifecycle correction and final receipts without executing or editing. No unresolved material issue; required the selected-pipe rather than syscall-location claim. Actual model/effort/usage unavailable. This is agent review, not external-person certification or approval.",
+  "process": "Progress: new actual-command deadline coverage and discriminating released controls. No production fix indicated. A mistaken receipt-lifecycle assumption cost three extra60s runs; inspect construction/write timing before future completion assertions. Retained all failed observations and corrected only the oracle supported by source and empty-file evidence. Root-owned serial runs, one existing read-only reviewer, no extra researcher or repeated literature search. Refresh existing delivery records/cascades once; no commit/push/status promotion.",
+  "remaining": "This closes only the selected Windows command I/O paths. Interactive consoles, flush-only blocking, potentially blocking selected-file opening beyond existing creation-time containment evidence, larger/hostile capacity, representative whole-stream memory, measured owner-approved stable profile, build-from-empty and current A1/P03/full repository/LOG005 gates remain separately unqualified. The original seven/16-record and full-line failures persist; capacity experiment awaits separate approval."
+}

@@ -1,0 +1,86 @@
+{
+  "date": "2026-09-25",
+  "task_id": "LOG-003",
+  "status": "implemented_qualification_pending",
+  "scope": "Private reference-interpreter indexed reads; no source or limit policy change",
+  "capabilities": [
+    "F02",
+    "F03",
+    "F05",
+    "F06",
+    "F32"
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:7ff7de64a6428eadea2a71c44727592716c5d437f4a10bc33e4e3057c2577129",
+      "expected_failure": "264814764 requested bytes exceed the frozen <150000000-byte large-read ceiling."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7ef1fa4648d0cda459e2d6bff87e8557df25f79d221b7510eec015ebbc3d7303"
+    }
+  },
+  "full_aggregate": {
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "scripts/check.ps1"
+    ],
+    "exit_code": 1,
+    "output_hash": "sha256:52b56b94d4038417502ebf5fec8959ec29975cdc1660addb7bcdf23e7630f830"
+  },
+  "artifacts_directory": "experiments/log-cli-001/read-optimization-evidence",
+  "input_sha256": {
+    "crates/anvl-runtime/src/lib.rs": "5567df2e18fcc6d74fc679f40b7eb04e5c32e716016c37baf5d50c55c61c1c09",
+    "crates/anvl-elaborate/examples/measure_index_reads.rs": "742b36ea7701602efa576603ff230beef3aaf237fa2382811af0f5bbc4c2ccd4",
+    "crates/anvl-elaborate/tests/index_read_optimization.rs": "74eda70395a7e9fff03d358701a9df29e45d13acb061873dfe990b4c9cc251a3"
+  },
+  "output_sha256": {
+    "combined-live-gate-windows.log": "a116a8b4cceb12f485b919cd9da85666511c43a1b54b1071f2c2dd41a28c0d49",
+    "combined-live-gate-ubuntu.log": "bf739505f39e6ee14a0a22a383399eb3d475d65ad70a13cb4189704e92aa1cbd",
+    "allocation-red.log": "7ff7de64a6428eadea2a71c44727592716c5d437f4a10bc33e4e3057c2577129",
+    "clippy-green.log": "f003c94b7480a906b578bf7d2670cf511329c083791e10b5728215690515c7eb",
+    "regression-windows.log": "9edcb0349fca4d0dfc42df14bbb1b221c006cf44f64e42dbbd33fe1d62493ae1",
+    "index-write-gate-ubuntu.log": "5830262ecbc7f3e5c781f2f7038120564dc3d6b4547a79f9bb4760e50ce1de34",
+    "isolated-ubuntu.log": "3255da21263105eda23f6ab30270d848a8a43ef99d3ec88b59a9e10a7195dd46",
+    "regression-ubuntu.log": "f6067c494effacc4ecaef18f06a00b4634ceeb9b25451ff2f8dfb6ae803b1aba",
+    "index-write-gate-windows.log": "66ee75245b9404afacabc36390994025dd1ef96be073f6bd7e022819390fda3c",
+    "isolated-windows.log": "0dae59d1f1c3acfa14255d5a69b6bb4db928b30c01411e41eea1ad99eb1093d6"
+  },
+  "review": "Exact logical accounting retained; pure local/literal indices only. Larger expressions keep snapshot fallback. Default reference budget exhaustion and full-line capacity remain unresolved. Freshness failure is not waived.",
+  "scope_limits": [
+    "Current checks are local Windows/WSL, not hosted CI or independent review.",
+    "Baseline was captured in the existing dirty working tree, not a separately committed reproducible checkout.",
+    "Read comparator negative controls were added validation-first; the production optimization had the actual fail-first allocation gate.",
+    "Current source/SSA P03 capture is not native generated-code execution or a rebound current record."
+  ]
+}

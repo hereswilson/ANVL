@@ -1,0 +1,4158 @@
+{
+  "id": "rust",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling stable Rust Reference and std 1.99.0 (b940084d7 2026-09-28), inspected 2026-10-03; edition 2024 differences, named external providers and nightly exceptions stated separately. No new execution.",
+  "coverage_note": "F01-F04: all 68 frozen questions source-reviewed in checkpoint 002; 66 classified, 2 investigated unknowns. Source scope is not whole-language completion. Other families retain inherited evidence, not revalidation; receipt: experiments/process-018/rust-basics-review-002.json. Checkpoint 004 freshly reviews all 30 F05-F06 questions (including 8 inherited cells): 30 classified, 0 unknown; separate-agent acceptance pending. Receipt: experiments/process-018/rust-go-text-numeric-review-004.json. Other families are not revalidated by checkpoint 004.",
+  "sources": [
+    {
+      "id": "D7",
+      "title": "Rust slice sorting, selection, searching and indexing",
+      "url": "https://doc.rust-lang.org/std/primitive.slice.html",
+      "inspected": "std 1.99.0 (b940084d7 2026-09-28): sort/by/key/cached_key, unstable variants, binary_search, partition_point, select_nth_unstable, get/get_unchecked; current implementation and panic sections.",
+      "limits": "Stable runtime APIs only; const stability is separate. partial_sort_unstable and sort_floats are nightly. No execution or measured complexity."
+    },
+    {
+      "id": "D4",
+      "title": "Rust Reference: functions",
+      "url": "https://doc.rust-lang.org/reference/items/functions.html",
+      "inspected": "Named function calls, parameters, return types, tail expressions and explicit return.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D5",
+      "title": "Rust Reference: if expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/if-expr.html",
+      "inspected": "Boolean and pattern branches, else and expression results.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D6",
+      "title": "Rust by Example: linked-list testcase",
+      "url": "https://doc.rust-lang.org/rust-by-example/custom_types/enum/testcase_linked_list.html",
+      "inspected": "Cons/Nil single-link construction with Box and explicitly recursive len/stringify.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D1",
+      "title": "std::collections::LinkedList",
+      "url": "https://doc.rust-lang.org/std/collections/struct.LinkedList.html",
+      "inspected": "Doubly linked nodes, end operations, append, iterators; nightly APIs distinguished.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "Statements and let bindings",
+      "url": "https://doc.rust-lang.org/reference/statements.html",
+      "inspected": "Local bindings, mutability, patterns and initializer rules.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D3",
+      "title": "Standard collections",
+      "url": "https://doc.rust-lang.org/std/collections/index.html",
+      "inspected": "Vector, deque, hashing, ordered trees, heap and iterator contracts.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D8",
+      "title": "Rust Reference: variables",
+      "url": "https://doc.rust-lang.org/reference/variables.html",
+      "inspected": "Local/parameter mutability; initialization through every reachable path.",
+      "limits": "Safe initialized bindings; not an audit of unsafe uninitialized storage."
+    },
+    {
+      "id": "D9",
+      "title": "Rust Reference: scopes",
+      "url": "https://doc.rust-lang.org/reference/names/scopes.html",
+      "inspected": "Pattern binding scope, item boundaries and shadowing exceptions.",
+      "limits": "Lexical-name rules, not an exhaustive dynamic-context library review."
+    },
+    {
+      "id": "D10",
+      "title": "Rust Reference: constants",
+      "url": "https://doc.rust-lang.org/reference/items/constant-items.html",
+      "inspected": "Typed constant items, evaluation and inlining rather than storage identity.",
+      "limits": "Constants are not immutable runtime let bindings."
+    },
+    {
+      "id": "D11",
+      "title": "Rust Reference: operators",
+      "url": "https://doc.rust-lang.org/reference/expressions/operator-expr.html",
+      "inspected": "Borrow lifetime, lazy booleans, assignment result/order and primitive versus trait compound assignment.",
+      "limits": "Current Reference rules; no execution or optimizer qualification."
+    },
+    {
+      "id": "D12",
+      "title": "Rust Reference: expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions.html",
+      "inspected": "Expression grammar and left-to-right operand/call evaluation list.",
+      "limits": "Assignment and conditional operands use their own rules."
+    },
+    {
+      "id": "D13",
+      "title": "Rust by Example: loop",
+      "url": "https://doc.rust-lang.org/rust-by-example/flow_control/loop.html",
+      "inspected": "Body increment/output followed by conditional break, with continue example.",
+      "limits": "Documented postcondition construction, not do-while syntax; continue skips later tests."
+    },
+    {
+      "id": "D14",
+      "title": "Rust Unstable Book: explicit tail calls",
+      "url": "https://doc.rust-lang.org/unstable-book/language-features/explicit-tail-calls.html",
+      "inspected": "become expression and explicit_tail_calls feature gate.",
+      "limits": "Unstable experiment, not a stable Rust guarantee."
+    },
+    {
+      "id": "D15",
+      "title": "rustc explicit-tail-call tracking issue",
+      "url": "https://github.com/rust-lang/rust/issues/112788",
+      "inspected": "Current experimental status, implementation history and unresolved target/ABI/by-value concerns.",
+      "limits": "RFC 3407 is not accepted according to this issue; not execution or stabilization evidence."
+    },
+    {
+      "id": "D16",
+      "title": "Verus: loops and invariants",
+      "url": "https://verus-lang.github.io/verus/guide/while.html",
+      "inspected": "Rolling guide loop_triangle: invariant, decreases and modular loop isolation.",
+      "limits": "Separate Verus verification tool and annotated subset; release/toolchain not pinned or executed."
+    },
+    {
+      "id": "D17",
+      "title": "Rust Reference: structs",
+      "url": "https://doc.rust-lang.org/reference/items/structs.html",
+      "inspected": "Named-field nominal products, tuple structs and unspecified default layout.",
+      "limits": "Product semantics do not establish a C ABI layout."
+    },
+    {
+      "id": "D18",
+      "title": "Rust Reference: enumerations",
+      "url": "https://doc.rust-lang.org/reference/items/enumerations.html",
+      "inspected": "Unit, tuple and struct variants; discriminants.",
+      "limits": "Ordinary enums, not an FFI encoding guarantee."
+    },
+    {
+      "id": "D19",
+      "title": "Rust Reference: tuples",
+      "url": "https://doc.rust-lang.org/reference/types/tuple.html",
+      "inspected": "Heterogeneous positional types, numeric fields and unit.",
+      "limits": "Not nominal tuple structs."
+    },
+    {
+      "id": "D20",
+      "title": "Rust Reference: match expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/match-expr.html",
+      "inspected": "Scrutinee matching, arm binding compatibility and guard evaluation/move timing.",
+      "limits": "Computed scrutinees and guards do not by themselves qualify reusable active patterns."
+    },
+    {
+      "id": "D21",
+      "title": "Rust compiler guide: exhaustiveness",
+      "url": "https://rustc-dev-guide.rust-lang.org/pat-exhaustive-checking.html",
+      "inspected": "Usefulness, irrefutability, non-exhaustive diagnostics, check_match/rustc_pattern_analysis and empty-type caveats.",
+      "limits": "Implementation description, not proof of the checker or all unsafe empty-place cases."
+    },
+    {
+      "id": "D22",
+      "title": "Rust Reference: struct expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/struct-expr.html",
+      "inspected": "Functional update syntax, same-type base, field visibility, move/copy of omitted fields.",
+      "limits": "No promise of a deep copy or continued usability of moved fields."
+    },
+    {
+      "id": "D23",
+      "title": "Rust Reference: arrays and indexing",
+      "url": "https://doc.rust-lang.org/reference/expressions/array-expr.html",
+      "inspected": "Repeat evaluation, const exceptions, nested two-dimensional examples and checked indexing.",
+      "limits": "Nested fixed arrays, not a runtime-rank tensor API."
+    },
+    {
+      "id": "D24",
+      "title": "Rust Reference: array types",
+      "url": "https://doc.rust-lang.org/reference/types/array.html",
+      "inspected": "Extent in [T; N], constant usize length, initialized elements and safe access.",
+      "limits": "Placement is separate from fixed extent."
+    },
+    {
+      "id": "D25",
+      "title": "Rust Reference: slice types",
+      "url": "https://doc.rust-lang.org/reference/types/slice.html",
+      "inspected": "Unsized [T], shared/mutable borrowed views and owned Box<[T]>.",
+      "limits": "A slice type is not inherently borrowed; pointer form matters."
+    },
+    {
+      "id": "D26",
+      "title": "Rust std: Vec",
+      "url": "https://doc.rust-lang.org/std/vec/struct.Vec.html",
+      "inspected": "1.99.0 capacity/reallocation, guarantees, raw-pointer validity, dedup/by/by_key and insertion shifts.",
+      "limits": "No fixed growth factor; safe borrows and raw-pointer obligations differ."
+    },
+    {
+      "id": "D27",
+      "title": "Rust std: Iterator",
+      "url": "https://doc.rust-lang.org/std/iter/trait.Iterator.html",
+      "inspected": "1.99.0 find/position, partition and nightly partition_in_place; cloned.",
+      "limits": "Iterator consumption is not mutation of a borrowed input; arbitrary Extend targets need their own order contract."
+    },
+    {
+      "id": "D28",
+      "title": "ndarray crate documentation",
+      "url": "https://docs.rs/ndarray/latest/ndarray/",
+      "inspected": "Displayed 0.17.2: dimensionality, shape/strides, owned arrays/views, indexing and feature flags.",
+      "limits": "External rust-ndarray provider; optional BLAS needs configuration; no install, audit or performance qualification."
+    },
+    {
+      "id": "D29",
+      "title": "intrusive-collections crate documentation",
+      "url": "https://docs.rs/intrusive-collections/latest/intrusive_collections/",
+      "inspected": "Displayed 0.10.3: links/adapters, cursors, scoped borrowed collections and lifetime obligations.",
+      "limits": "External intrusive-collections project; custom unsafe adapters remain a trust boundary; no install or audit."
+    },
+    {
+      "id": "D30",
+      "title": "im immutable collections",
+      "url": "https://docs.rs/im/latest/im/",
+      "inspected": "Displayed 15.1.0: persistent structures, structural sharing and copy-on-write.",
+      "limits": "External im project; documentation speed comparisons were not adopted as measurements."
+    },
+    {
+      "id": "D31",
+      "title": "im persistent Vector",
+      "url": "https://docs.rs/im/latest/im/struct.Vector.html",
+      "inspected": "15.1.0 Vector RRB representation, update(&self) and copy-on-write operations.",
+      "limits": "Clone bounds and retained versions matter; deep immutability of element referents is not promised."
+    },
+    {
+      "id": "D32",
+      "title": "itertools sorted iterator APIs",
+      "url": "https://docs.rs/itertools/latest/itertools/trait.Itertools.html",
+      "inspected": "Displayed 0.15.0: sorted/by and borrowed-versus-consuming iteration contract.",
+      "limits": "External rust-itertools provider; eager allocation, not streaming or deep-copy semantics."
+    },
+    {
+      "id": "D33",
+      "title": "Rust std: LocalKey",
+      "url": "https://doc.rust-lang.org/std/thread/struct.LocalKey.html",
+      "inspected": "1.99.0 explicit TLS key, with closure, Cell access and platform cleanup caveats.",
+      "limits": "Thread-local storage is not caller-environment name resolution."
+    },
+    {
+      "id": "D34",
+      "title": "Rust core Iterator partition implementation",
+      "url": "https://doc.rust-lang.org/src/core/iter/traits/iterator.rs.html",
+      "inspected": "1.99.0 iterator.rs source lines 2267-2294: fold and Extend::extend_one dispatch.",
+      "limits": "Current default implementation with Vec targets; generic Extend has no universal sequence-order contract."
+    },
+    {
+      "id": "D35",
+      "title": "Rust Reference: ranges",
+      "url": "https://doc.rust-lang.org/reference/expressions/range-expr.html",
+      "inspected": "Half-open/inclusive endpoints and for-range example.",
+      "limits": "Only iteratable ranges qualify for for; range syntax alone does not make every type iterable."
+    },
+    {
+      "id": "D36",
+      "title": "Rust std: HashSet",
+      "url": "https://doc.rust-lang.org/std/collections/struct.HashSet.html",
+      "inspected": "1.99.0 HashMap-backed set, Eq/Hash consistency, mutation logic errors and seeded hashing.",
+      "limits": "Custom hashers can weaken HashDoS protection; not a security audit."
+    },
+    {
+      "id": "D37",
+      "title": "Rust std: BTreeSet",
+      "url": "https://doc.rust-lang.org/std/collections/struct.BTreeSet.html",
+      "inspected": "1.99.0 Ord-based key contract, sorted iteration and key mutation logic errors.",
+      "limits": "Logical ordering errors are distinct from memory-unsafe behavior."
+    },
+    {
+      "id": "D38",
+      "title": "Rust str UTF-8 and string operations",
+      "url": "https://doc.rust-lang.org/std/primitive.str.html",
+      "inspected": "std 1.99.0: UTF-8 invariant, from_utf8, chars/char_indices, get/range indexing, find and split; D7 slice join was also re-inspected.",
+      "limits": "Documentary contract review only; no execution, benchmark, numerical-accuracy measurement or deployment qualification."
+    },
+    {
+      "id": "D39",
+      "title": "Rust formatting",
+      "url": "https://doc.rust-lang.org/std/fmt/index.html",
+      "inspected": "std 1.99.0: format!, named arguments, width/precision, traits and localization.",
+      "limits": "Literal format checking is compile-time; argument evaluation and formatter/writer callbacks execute at runtime. No callback-cost or allocation bound."
+    },
+    {
+      "id": "D40",
+      "title": "Rust numeric types",
+      "url": "https://doc.rust-lang.org/reference/types/numeric.html",
+      "inspected": "Rolling Reference inspected 2026-10-03: integer widths, pointer-sized integers, f32/f64.",
+      "limits": "Documentary contract review only; no execution, benchmark, numerical-accuracy measurement or deployment qualification."
+    },
+    {
+      "id": "D41",
+      "title": "Rust i32 numeric and byte APIs",
+      "url": "https://doc.rust-lang.org/std/primitive.i32.html",
+      "inspected": "std 1.99.0: checked/wrapping/saturating arithmetic, strict_add, checked_shl, endian byte conversions and from_str_radix.",
+      "limits": "i32 exemplars do not imply identical const stabilization across all methods/types; invalid count checks are not checks for shifted-out bits."
+    },
+    {
+      "id": "D42",
+      "title": "Rust binary32 semantics",
+      "url": "https://doc.rust-lang.org/std/primitive.f32.html",
+      "inspected": "std 1.99.0: IEEE-754 binary32, arithmetic rounding and NaN bit-pattern nondeterminism.",
+      "limits": "No portable NaN payload/sign identity or bitwise equivalence across all compiler modes inferred."
+    },
+    {
+      "id": "D43",
+      "title": "Rust binary64 mathematical APIs",
+      "url": "https://doc.rust-lang.org/std/primitive.f64.html",
+      "inspected": "std 1.99.0: sqrt, logarithms/trigonometry/powers, round and round_ties_even precision and special cases.",
+      "limits": "Correct rounding for sqrt is not a guarantee for transcendental functions or arbitrary decimal-text round trips."
+    },
+    {
+      "id": "D44",
+      "title": "Rust constant evaluation",
+      "url": "https://doc.rust-lang.org/reference/const_eval.html",
+      "inspected": "Rolling Reference: constant contexts reject overflow and out-of-bounds evaluation.",
+      "limits": "Runtime checks and compile-time errors are distinct; D11 overflow/operator sections freshly re-inspected for compiler flags."
+    },
+    {
+      "id": "D45",
+      "title": "Rust portable SIMD",
+      "url": "https://doc.rust-lang.org/std/simd/index.html",
+      "inspected": "std 1.99.0 page: portable_simd nightly feature #86656, Simd<T,N>, target-specific arch alternative and portability caveats.",
+      "limits": "Nightly experiment is not stable Rust; vector API does not guarantee hardware instruction selection or speedup."
+    },
+    {
+      "id": "D46",
+      "title": "unicode-segmentation API",
+      "url": "https://docs.rs/unicode-segmentation/latest/unicode_segmentation/",
+      "inspected": "Displayed unicode-segmentation 1.13.3: UnicodeSegmentation::graphemes(true), borrowed extended grapheme clusters under UAX #29.",
+      "limits": "External crate; user-perceived characters are the documented segmentation model, not universal linguistic agreement."
+    },
+    {
+      "id": "D47",
+      "title": "unicode-segmentation Unicode tables",
+      "url": "https://docs.rs/unicode-segmentation/latest/src/unicode_segmentation/tables.rs.html",
+      "inspected": "Displayed 1.13.3 source: UNICODE_VERSION = (17, 0, 0).",
+      "limits": "Versioned observation of generated data, not a fresh conformance test."
+    },
+    {
+      "id": "D48",
+      "title": "unicode-normalization normalization forms",
+      "url": "https://docs.rs/unicode-normalization/latest/unicode_normalization/trait.UnicodeNormalization.html",
+      "inspected": "Displayed unicode-normalization 0.1.25: nfd/nfkd/nfc/nfkc iterators and optional stream_safe transformation.",
+      "limits": "External Unicode-rs provider; stream-safe insertion is an additional transformation, not a UTF-8 storage invariant."
+    },
+    {
+      "id": "D49",
+      "title": "Rust regex engine",
+      "url": "https://docs.rs/regex/latest/regex/",
+      "inspected": "Displayed regex 1.13.1: syntax restrictions, untrusted-pattern/input guidance, O(m*n) single-search and quadratic all-match iteration limits.",
+      "limits": "m denotes compiled expression size and n input length; documentary bounds are not measured timings or an application budget."
+    },
+    {
+      "id": "D50",
+      "title": "encoding_rs transcoding contracts",
+      "url": "https://docs.rs/encoding_rs/latest/encoding_rs/struct.Encoding.html",
+      "inspected": "Displayed encoding_rs 0.8.42: named WHATWG encodings, decode/BOM/error policy, no-replacement decode, encode unmappable policy and streaming constructors.",
+      "limits": "External encoding_rs provider; replacement/numeric-reference output is not lossless transcoding; whole-buffer calls cannot substitute blindly for streaming state."
+    },
+    {
+      "id": "D51",
+      "title": "base64 engines",
+      "url": "https://docs.rs/base64/latest/base64/",
+      "inspected": "Displayed base64 0.23.1: STANDARD/NO_PAD, configured alphabets/padding, decode errors and allocating/caller-buffer APIs.",
+      "limits": "External crate; selected engine configuration is part of the wire-format contract."
+    },
+    {
+      "id": "D52",
+      "title": "ICU4X collation",
+      "url": "https://docs.rs/icu_collator/latest/icu_collator/",
+      "inspected": "Displayed icu_collator 2.3.1: Collator::try_new locale preferences, strength and compare.",
+      "limits": "External ICU4X provider; selected locale/options and data provider must be fixed for reproducible ordering."
+    },
+    {
+      "id": "D53",
+      "title": "ICU4X compiled collation data",
+      "url": "https://docs.rs/icu_collator_data/latest/icu_collator_data/",
+      "inspected": "Displayed icu_collator_data 2.3.0: CLDR 48.2.1, ICU release-78.1-rc, LSTM v0.1.0 input data.",
+      "limits": "Latest-page observation, not a dependency-lock audit. Search snippets showed older versions; page body governs this observation."
+    },
+    {
+      "id": "D54",
+      "title": "num-bigint integers",
+      "url": "https://docs.rs/num-bigint/latest/num_bigint/",
+      "inspected": "Displayed num-bigint 0.5.1: BigInt/BigUint, sign/digit storage, arithmetic and heap allocation even without std.",
+      "limits": "External num-rs provider; unbounded mathematical width remains limited by memory/time; no constant-time guarantee inferred."
+    },
+    {
+      "id": "D55",
+      "title": "num-rational rational arithmetic",
+      "url": "https://docs.rs/num-rational/latest/num_rational/",
+      "inspected": "Displayed num-rational 0.4.2: Ratio and BigRational alias with num-bigint support.",
+      "limits": "BigRational requires its appropriate dependency/feature; this does not assert it uses the independently reviewed num-bigint 0.5.1."
+    },
+    {
+      "id": "D56",
+      "title": "num-rational construction and failure",
+      "url": "https://docs.rs/num-rational/latest/num_rational/struct.Ratio.html",
+      "inspected": "Displayed 0.4.2: new, new_raw, reduced, reciprocal and denominator-zero/zero-reciprocal panic sections.",
+      "limits": "Exact rational value is not preservation of an unreduced input pair; fixed-width Ratio<T> does not acquire arbitrary precision."
+    },
+    {
+      "id": "D57",
+      "title": "num-complex arithmetic",
+      "url": "https://docs.rs/num-complex/0.4.6/num_complex/struct.Complex.html",
+      "inspected": "num-complex 0.4.6: Cartesian re/im components, arithmetic and norm_sqr.",
+      "limits": "External num-rs provider; component type determines overflow/rounding and resource behavior."
+    },
+    {
+      "id": "D58",
+      "title": "rust_decimal arithmetic",
+      "url": "https://docs.rs/rust_decimal/1.43.0/rust_decimal/struct.Decimal.html",
+      "inspected": "rust_decimal 1.43.0: 96-bit coefficient, MAX_SCALE/constructors, checked operations, round_dp and rescale rounding policies.",
+      "limits": "Finite scale/precision; ties-even round_dp must not be confused with rescale's midpoint-away-from-zero policy."
+    },
+    {
+      "id": "D59",
+      "title": "statrs descriptive statistics",
+      "url": "https://docs.rs/statrs/latest/statrs/statistics/trait.Statistics.html",
+      "inspected": "Displayed statrs 0.19.1: mean, variance and population_variance, NaN and empty/short-input contracts.",
+      "limits": "External statrs provider. f64 calculations and example tolerances are not universal forward-error bounds; no algorithm benchmark or independent numerical audit."
+    },
+    {
+      "id": "D60",
+      "title": "FnOnce consuming call interface",
+      "url": "https://doc.rust-lang.org/std/ops/trait.FnOnce.html",
+      "inspected": "std 1.99.0: by-value call operator, Fn/FnMut subtraits, consume_with_relish moved-capture example and nightly-only call_once tuple API.",
+      "limits": "Calling syntax and inferred FnOnce are stable; direct call_once remains marked fn_traits experimental. A consuming value is not an exactly-once effect guarantee."
+    },
+    {
+      "id": "D61",
+      "title": "Partial application macro",
+      "url": "https://docs.rs/partial_application/latest/partial_application/macro.partial.html",
+      "inspected": "Displayed partial_application 0.2.1: partial! syntax, underscore forwarding, expression insertion and move closure expansion.",
+      "limits": "External macro; bound expressions can run at invocation, not necessarily at wrapper creation. No execution or compatibility audit."
+    },
+    {
+      "id": "D62",
+      "title": "Stackful coroutine construction and features",
+      "url": "https://docs.rs/corosensei/latest/corosensei/",
+      "inspected": "Displayed corosensei 0.3.4: new/resume/suspend example, supported targets, panic propagation, linked backtraces, stack cleanup and default-stack/unwind feature boundaries.",
+      "limits": "Separate stack and provider-specific assembly/OS support. Default unwind cleanup is conditional; no multishot continuation or cross-thread safety claim."
+    },
+    {
+      "id": "D63",
+      "title": "Coroutine resumption and drop contracts",
+      "url": "https://docs.rs/corosensei/latest/corosensei/struct.Coroutine.html",
+      "inspected": "corosensei 0.3.4: new/with_stack 'static bounds; unchecked borrow obligations; resume, done, panic-after-completion, Drop/force_unwind and non-Send rationale.",
+      "limits": "Single live coroutine state; safe constructors do not capture arbitrary caller continuations. Forced-unwind failure aborts; unsafe lifetime/send extensions remain caller obligations."
+    },
+    {
+      "id": "D64",
+      "title": "Async stream generator macros",
+      "url": "https://docs.rs/async-stream/latest/async_stream/",
+      "inspected": "async-stream 0.3.6: stream!/try_stream!, pinning and next().await examples, await in accept loop, yield-to-send.await implementation.",
+      "limits": "Third-party procedural macros usable without unstable features; Stream is supplied by the futures ecosystem, not a guaranteed async cleanup protocol."
+    },
+    {
+      "id": "D65",
+      "title": "Asynchronous next-step stream protocol",
+      "url": "https://docs.rs/futures-core/latest/futures_core/stream/trait.Stream.html",
+      "inspected": "Displayed futures-core 0.3.34: Pin/Context poll_next, Pending notification, Ready(Some)/Ready(None), post-exhaustion restrictions and fuse alternative.",
+      "limits": "No universal cancellation/close method or allocation bound; polling after None may panic or block but must remain memory-safe."
+    },
+    {
+      "id": "D66",
+      "title": "Comprehension macro documented construction",
+      "url": "https://docs.rs/comprende/latest/comprende/",
+      "inspected": "Indexed primary API text identified comprende 1.0.0 and its c! vector/map/statement examples, nested for/if clauses and left-to-right expansion.",
+      "limits": "Full page and pinned source fetches failed; capability is bounded to the retrieved primary API examples, not source expansion/compatibility/performance verification."
+    },
+    {
+      "id": "D67",
+      "title": "Map adapter implementation",
+      "url": "https://doc.rust-lang.org/src/core/iter/adapters/map.rs.html",
+      "inspected": "Current std 1.99.0 source: Map fields/new, lazy next, forward/reverse side-effect examples, map_fold/map_try_fold and delegation to source fold/try_fold.",
+      "limits": "Inspected implementation, not a universal optimizer or allocation guarantee. Callback/source/terminal collection may allocate."
+    },
+    {
+      "id": "D68",
+      "title": "Filter adapter implementation",
+      "url": "https://doc.rust-lang.org/src/core/iter/adapters/filter.rs.html",
+      "inspected": "Current std 1.99.0 source: Filter fields/new, next via find, filter_fold/filter_try_fold and delegated fold/try_fold; DoubleEndedIterator scope.",
+      "limits": "No intermediate result collection in the selected adapter paths; internal specialized methods and generated machine code were not audited."
+    },
+    {
+      "id": "D69",
+      "title": "Bon named function builder",
+      "url": "https://bon-rs.com/guide/overview",
+      "inspected": "Rolling Bon v3 guide: #[builder] function example, named setters, optional arguments, call() finisher and compile-time-checked builder description.",
+      "limits": "Generated method-chain API, not Rust native keyword arguments; unpinned v3 guide and no macro execution."
+    },
+    {
+      "id": "D70",
+      "title": "Bon defaults and evaluation context",
+      "url": "https://bon-rs.com/reference/builder/member/default",
+      "inspected": "Rolling Bon v3: default/default=expression, lazy evaluation inside finishing method, maybe_ setter None behavior, declaration-order references to earlier members; tuple-returning function example.",
+      "limits": "Default expressions retain ordinary user-code effects/failures. This is generated builder behavior, not definition-time evaluation or a core parameter rule."
+    },
+    {
+      "id": "D71",
+      "title": "Bon positional versus named members",
+      "url": "https://bon-rs.com/guide/basics/positional-members",
+      "inspected": "Rolling Bon v3: ordinary named builder members contrasted with start_fn and finish_fn positional members; function and method examples.",
+      "limits": "Named-only interface is relative to generated builder API; original/raw escape hatches or custom visibility configurations are not a native keyword-only guarantee."
+    },
+    {
+      "id": "D72",
+      "title": "Rust external variadic calls",
+      "url": "https://doc.rust-lang.org/reference/items/external-blocks.html",
+      "inspected": "Rolling Reference inspected 2026-10-03: items.extern.variadic and .conventions, final variadic tail, supported ABI strings and unsafe argument-type/count warning.",
+      "limits": "Claim concerns documented extern variadic call boundary, not stable general Rust variadic definitions or every target's ABI. Rolling Functions and Unstable Book definition examples differ in explicit feature gating."
+    },
+    {
+      "id": "D73",
+      "title": "Iterator optimization rationale",
+      "url": "https://doc.rust-lang.org/book/ch13-04-performance.html",
+      "inspected": "Current Book: loop versus iterator search example, bounded historical benchmark, optimization toward the same assembly in many cases.",
+      "limits": "Not a fresh measurement or all-target optimizer contract; paired with inspected Map/Filter fold implementations rather than extrapolating benchmark numbers."
+    },
+    {
+      "id": "D74",
+      "title": "Rust object-oriented facilities and inheritance boundary",
+      "url": "https://doc.rust-lang.org/book/ch18-01-what-is-oo.html",
+      "inspected": "Rolling Book inspected 2026-10-03: Objects Contain Data and Behavior; Encapsulation with private-field AveragedCollection; Inheritance as a Type System and as Code Sharing.",
+      "limits": "Struct/impl and default-trait constructions, not a native class construct, class storage inheritance or performance measurement."
+    },
+    {
+      "id": "D75",
+      "title": "Implementation blocks and coherence",
+      "url": "https://doc.rust-lang.org/reference/items/implementations.html",
+      "inspected": "Rolling stable Reference: inherent implementations, trait implementations, overlapping implementations and orphan-rule conditions including uncovered parameters and fundamental types.",
+      "limits": "Selected source-level rules; no nightly specialization, machine-level dictionary or ABI qualification."
+    },
+    {
+      "id": "D76",
+      "title": "Field expressions and automatic dereferencing",
+      "url": "https://doc.rust-lang.org/reference/expressions/field-expr.html",
+      "inspected": "expr.field intro/struct-tuple selection, automatic dereferencing via Deref/DerefMut, borrowing and move-out restrictions.",
+      "limits": "Establishes a limited field-access hook, not general per-property getters/setters."
+    },
+    {
+      "id": "D77",
+      "title": "Method-call resolution",
+      "url": "https://doc.rust-lang.org/reference/expressions/method-call-expr.html",
+      "inspected": "Receiver candidate construction, autoderef/autoref, inherent/visible trait search order, ambiguity and qualified calls; &self trait versus &mut self inherent example.",
+      "limits": "Source-level lookup, not general overload sets or runtime multimethod selection."
+    },
+    {
+      "id": "D78",
+      "title": "Operator traits",
+      "url": "https://doc.rust-lang.org/std/ops/index.html",
+      "inspected": "std 1.99.0 page: overloadable trait-associated operators, Point Add example, excluded assignment/short-circuit operators and value/reference operand consequences.",
+      "limits": "Targeted API documentation; no new operators or algebraic-law proof inferred."
+    },
+    {
+      "id": "D79",
+      "title": "IndexMut place-based indexing",
+      "url": "https://doc.rust-lang.org/std/ops/trait.IndexMut.html",
+      "inspected": "std 1.99.0 IndexMut: indexing desugaring, BalanceSide/Balance Index and IndexMut example, required index_mut and panics.",
+      "limits": "Returned references define places; not arbitrary setters, bounded-time dispatch or a freshly executed example."
+    },
+    {
+      "id": "D80",
+      "title": "Pointer equality and identity limits",
+      "url": "https://doc.rust-lang.org/std/ptr/fn.eq.html",
+      "inspected": "std 1.99.0 ptr::eq: address versus referent equality, wide-pointer metadata and trait-object vtable duplication/deduplication warning.",
+      "limits": "Address identity only; no stable identity across relocation."
+    },
+    {
+      "id": "D81",
+      "title": "Copy, moves and Clone distinction",
+      "url": "https://doc.rust-lang.org/std/marker/trait.Copy.html",
+      "inspected": "std 1.99.0 Copy examples, moves versus bitwise copies, explicit Clone and eligibility/reference/resource restrictions.",
+      "limits": "Copying references does not copy their referents; no universal deep-copy guarantee."
+    },
+    {
+      "id": "D82",
+      "title": "Checked Any downcasts",
+      "url": "https://doc.rust-lang.org/std/any/trait.Any.html",
+      "inspected": "std 1.99.0 Any: 'static bound, is, downcast_ref/downcast_mut Option results, separate unchecked/nightly methods.",
+      "limits": "Concrete-type recovery, not unrestricted trait-to-trait conversion or non-'static type erasure."
+    },
+    {
+      "id": "D83",
+      "title": "Explicit construction",
+      "url": "https://doc.rust-lang.org/nomicon/constructors.html",
+      "inspected": "Nomicon Constructors: initializing all fields, ordinary new-associated-function convention, no copy/move/assignment constructors.",
+      "limits": "Only these construction statements used; other dated advice on the rolling page is not a current allocation/default-trait survey."
+    },
+    {
+      "id": "D84",
+      "title": "Sealing and representation-hiding forwarding",
+      "url": "https://rust-lang.github.io/api-guidelines/future-proofing.html",
+      "inspected": "API Guidelines: C-SEALED private::Sealed supertrait construction; C-NEWTYPE-HIDE MyTransformResult private field and Iterator::next forwarding.",
+      "limits": "Concrete manual constructions; sealing limits downstream extension, not future additions by the owner or exhaustive matching of trait objects."
+    },
+    {
+      "id": "D85",
+      "title": "double-dyn multiple-argument dispatch",
+      "url": "https://docs.rs/double-dyn/latest/double_dyn/",
+      "inspected": "Primary indexed docs display double-dyn 0.1.1: macro-generated pair traits/implementations, commutative option, shared declaration site, all prototype bodies, no generics/blanket impls/owned arguments.",
+      "limits": "Direct latest and fixed-version retrieval failed; indexed Usage and Limitations were inspected. Historical lack-of-stable-trait-upcasting remark is not used as current Rust evidence; no installed/compiler compatibility test."
+    },
+    {
+      "id": "D86",
+      "title": "Verus trait behavioral contracts",
+      "url": "https://verus-lang.github.io/verus/guide/traits.html",
+      "inspected": "Rolling Traits guide: trait requires/ensures inheritance, stronger implementation ensures, forbidden extra requires, Distance metric identity/symmetry/triangle proof obligations and P implementation.",
+      "limits": "Separate verifier/subset and its assumptions, not ordinary rustc enforcement; guide proof example read, not rerun or independently soundness-audited."
+    },
+    {
+      "id": "D87",
+      "title": "libloading dynamic library lifecycle",
+      "url": "https://docs.rs/libloading/latest/libloading/struct.Library.html",
+      "inspected": "Displayed libloading 0.9.0: unsafe new/get, initialization/termination safety, Unix/Windows support, symbol signature/lifetime contract, close failure/no-op and ignored Drop errors.",
+      "limits": "No safe-code sandbox, stable Rust ABI or unconditional unload guarantee."
+    },
+    {
+      "id": "D88",
+      "title": "abi_stable FFI plugin boundary",
+      "url": "https://docs.rs/abi_stable/latest/abi_stable/",
+      "inspected": "Displayed abi_stable 0.11.3 crate overview: cross-compiler Rust-to-Rust FFI, StableAbi layout checks, ffi-safe trait objects and explicit no-unloading scope.",
+      "limits": "Primary indexed crate description plus directly inspected RootModule API; restricted provider contract, not native Rust ABI stability."
+    },
+    {
+      "id": "D89",
+      "title": "abi_stable root-module load checks",
+      "url": "https://docs.rs/abi_stable/latest/abi_stable/library/trait.RootModule.html",
+      "inspected": "0.11.3 RootModule load_from_file/load_from_directory and Errors: invalid header, incompatible version/layout, open/symbol/initialization failures, cached root load and static-initializer warning.",
+      "limits": "Layout/version admission is not proof of behavioral compatibility or authority isolation."
+    },
+    {
+      "id": "D90",
+      "title": "Hot reload and live-state limitations",
+      "url": "https://docs.rs/hot-lib-reloader/latest/hot_lib_reloader/index.html",
+      "inspected": "Displayed 0.8.2: reload events, host State example and serialization across reload; limitations on changed signatures/layouts, generic functions, globals and TypeId.",
+      "limits": "Provider/platform build required. Inspected API and targeted active-lock search did not qualify arbitrary frame migration or quiescence guarantees; no execution."
+    },
+    {
+      "id": "D91",
+      "title": "Trait-object representation and dispatch",
+      "url": "https://doc.rust-lang.org/reference/types/trait-object.html",
+      "inspected": "Rolling Reference: one non-auto dyn-compatible base trait, lifetime bounds, unsized object behind pointer, data pointer/vtable and indirect method calls.",
+      "limits": "Representation description does not establish a cross-version plugin ABI or mandatory heap allocation."
+    },
+    {
+      "id": "D92",
+      "title": "Visibility and restricted publication",
+      "url": "https://doc.rust-lang.org/reference/visibility-and-privacy.html",
+      "inspected": "Rolling Reference: private/public access, accessible paths and pub(in path)/pub(crate)/pub(super)/pub(self) restrictions.",
+      "limits": "Module-level visibility, not confidentiality from unsafe code or a capability security proof."
+    },
+    {
+      "id": "D93",
+      "title": "Fallible conversion as construction",
+      "url": "https://doc.rust-lang.org/std/convert/trait.TryFrom.html",
+      "inspected": "std 1.99.0 TryFrom: Result contract and GreaterThanZero(i32) example rejecting non-positive input.",
+      "limits": "Concrete fallible constructor pattern; external-effect rollback and allocation failure policy remain separate."
+    },
+    {
+      "id": "D94",
+      "title": "Rust subtyping and variance",
+      "url": "https://doc.rust-lang.org/reference/subtyping.html",
+      "inspected": "Rolling Reference: lifetime/HRTB subtyping, variance table, composite field positions and conflicting-variance example.",
+      "limits": "Not general class subtyping or a provider-specific binary-layout guarantee."
+    },
+    {
+      "id": "D95",
+      "title": "Nominal and structural Rust types",
+      "url": "https://doc.rust-lang.org/reference/types.html",
+      "inspected": "Rolling Reference: nominal struct/enum/union types, structural type categories, type-definition and recursive-type rules.",
+      "limits": "Structural tuples/arrays do not establish open-record row polymorphism."
+    },
+    {
+      "id": "D96",
+      "title": "Rust inferred types",
+      "url": "https://doc.rust-lang.org/reference/types/inferred.html",
+      "inspected": "Rolling Reference: inferred type _ and surrounding inference; prohibition in item signatures.",
+      "limits": "No global principal-type generalization claim inferred from local placeholders."
+    },
+    {
+      "id": "D97",
+      "title": "Rust trait, lifetime and higher-ranked bounds",
+      "url": "https://doc.rust-lang.org/reference/trait-bounds.html",
+      "inspected": "Rolling Reference: bound satisfaction, enabled operations, where clauses, for<'a> scope and call_on_ref_zero example.",
+      "limits": "Higher-ranked example quantifies lifetimes, not arbitrary type constructors or semantic laws."
+    },
+    {
+      "id": "D98",
+      "title": "Associated type declarations, definitions and generics",
+      "url": "https://doc.rust-lang.org/reference/items/associated-items.html",
+      "inspected": "Rolling Reference, associated types: trait signatures, impl definitions, projections, generic parameters and required where clauses; inherent-impl/default restrictions.",
+      "limits": "Selected current rules, not stabilization of every historical GAT proposal feature."
+    },
+    {
+      "id": "D99",
+      "title": "Unstable specialization",
+      "url": "https://doc.rust-lang.org/unstable-book/language-features/specialization.html",
+      "inspected": "Rolling Unstable Book: specialization feature, tracking issue 31844 and RFC 1210 link.",
+      "limits": "Unstable feature status; no current stable-Rust overlapping-impl permission."
+    },
+    {
+      "id": "D100",
+      "title": "rustc monomorphization implementation",
+      "url": "https://rustc-dev-guide.rust-lang.org/backend/monomorph.html",
+      "inspected": "Rolling rustc development guide: collection of concrete generic instances, codegen units and consumer-crate instantiation.",
+      "limits": "Implementation account, not stable ABI, code-size or speed qualification."
+    },
+    {
+      "id": "D101",
+      "title": "GAT type-constructor family encoding",
+      "url": "https://rust-lang.github.io/rfcs/1598-generic_associated_types.html",
+      "inspected": "RFC 1598, type-parameter associated constructors: PointerFamily, ArcFamily/RcFamily; restrictions on constructor bounds and higher-ranked type bounds.",
+      "limits": "Historical design example cross-checked against current associated-item rules; not all RFC aspirations are claimed stabilized."
+    },
+    {
+      "id": "D102",
+      "title": "typewit equality witnesses",
+      "url": "https://docs.rs/typewit/latest/typewit/",
+      "inspected": "typewit 1.15.2: type witnesses, TypeEq and MessageWitness/message examples selecting a finite set of concrete types.",
+      "limits": "Library GADT-like equality evidence; not automatic native enum-result refinement or all possible types."
+    },
+    {
+      "id": "D103",
+      "title": "Flux length-indexed refined vectors",
+      "url": "https://flux-rs.github.io/flux/tutorial/05-vectors.html",
+      "inspected": "Rolling Flux book, vectors: refined_by length, trusted opaque RVec API, non-empty pop obligation, rejected third pop and zeros dependent-result exercise.",
+      "limits": "External checker with trusted wrappers. The zeros exercise is intentionally incorrect, not an accepted verified implementation; no arbitrary-Rust completeness claim."
+    },
+    {
+      "id": "D104",
+      "title": "Verus proof functions and proof blocks",
+      "url": "https://verus-lang.github.io/verus/guide/proof_functions.html",
+      "inspected": "Rolling Verus guide: requires/ensures lemma_min, proof blocks, ghost erasure and assert-by proof scoping.",
+      "limits": "Separate verifier pipeline, not rustc checking or an independent kernel audit."
+    },
+    {
+      "id": "D105",
+      "title": "Verus trusted assumptions",
+      "url": "https://verus-lang.github.io/verus/guide/tcb.html",
+      "inspected": "Rolling Verus guide, primary indexed page text: assume, external_body, external specifications and external trait/function boundaries.",
+      "limits": "Indexed primary text inspected; no implementation or solver audit. Trusted assumptions can invalidate conclusions."
+    },
+    {
+      "id": "D106",
+      "title": "Verus executable-function termination limits",
+      "url": "https://verus-lang.github.io/verus/guide/exec_termination.html",
+      "inspected": "Rolling Verus guide: spec/proof termination, exec decreases as a lightweight lint assuming callees terminate, exec_allows_no_decreases_clause.",
+      "limits": "Does not prove whole-program executable totality or all external-function termination."
+    },
+    {
+      "id": "D107",
+      "title": "Verus decreases clauses",
+      "url": "https://verus-lang.github.io/verus/guide/reference-decreases.html",
+      "inspected": "Rolling Verus reference, primary indexed text: recursive SCC measures, decreases when/via and floor_log2 proof obligations.",
+      "limits": "Spec/proof rules; executable checking retains the separately documented lint limitation."
+    },
+    {
+      "id": "D108",
+      "title": "Dialectic typed channel transitions",
+      "url": "https://docs.rs/dialectic/latest/dialectic/struct.Chan.html",
+      "inspected": "Dialectic 0.4.1 Chan: consuming send/receive/choice states, transport Result, call/split continuation and SessionIncomplete requirements.",
+      "limits": "State sequencing is not exact-use static enforcement, completion, deadlock freedom or transport reliability."
+    },
+    {
+      "id": "D109",
+      "title": "linear_type runtime enforcement boundary",
+      "url": "https://docs.rs/linear_type/latest/linear_type/",
+      "inspected": "linear_type 0.8.0: Linear consumption, must_use, drop panic, explicit inability to detect all dropping statically and drop_unchecked feature.",
+      "limits": "Runtime panic/check configuration is not a statically enforced exactly-once type."
+    },
+    {
+      "id": "D110",
+      "title": "Frunk coproduct subsets and remainders",
+      "url": "https://docs.rs/frunk/latest/frunk/coproduct/enum.Coproduct.html",
+      "inspected": "Frunk 0.5.0 Coproduct: Coprod! injection, missing/duplicate-type inference failures, CoproductSubsetter/subset and typed Target/Remainder example.",
+      "limits": "Generic tagged-alternative encoding; no native open-record row syntax or untagged union representation claim."
+    },
+    {
+      "id": "D111",
+      "title": "Rust optional values and checked access",
+      "url": "https://doc.rust-lang.org/std/option/enum.Option.html",
+      "inspected": "std 1.99.0 Option: Some/None and unwrap panic contract.",
+      "limits": "Optional wrapper, not proof of raw-pointer validity or general non-null references."
+    },
+    {
+      "id": "D112",
+      "title": "Rust namespaces",
+      "url": "https://doc.rust-lang.org/reference/names/namespaces.html",
+      "inspected": "Rolling Reference: type, value, macro, lifetime and label namespaces, qualifications and independent name reuse.",
+      "limits": "Naming mechanism, not independently compiled module signatures."
+    },
+    {
+      "id": "D113",
+      "title": "Rust imports and re-exports",
+      "url": "https://doc.rust-lang.org/reference/items/use-declarations.html",
+      "inspected": "Rolling Reference: local import aliases, public re-exports and erroneous cyclic, unresolved or ambiguous re-export redirections.",
+      "limits": "A re-export cycle is not evidence for every form of intra-crate or crate-dependency cycle."
+    },
+    {
+      "id": "D114",
+      "title": "Rust linkage and rlib metadata",
+      "url": "https://doc.rust-lang.org/reference/linkage.html",
+      "inspected": "Rolling Reference: crate output forms and rlib metadata consumed by later compiler/linker stages.",
+      "limits": "Crate-level mechanism; no stable cross-compiler metadata or native Rust ABI promise."
+    },
+    {
+      "id": "D115",
+      "title": "Rust ownership and moves",
+      "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+      "inspected": "Rolling Book, inspected 2026-10-03: String assignment/use-after-move rejection, ownership transfer through calls and Copy contrast.",
+      "limits": "Safe checked Rust; this is not an exactly-once consumption or universal cleanup promise."
+    },
+    {
+      "id": "D116",
+      "title": "Rust references, mutation and dangling references",
+      "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+      "inspected": "Rolling Book: change(&mut String), conflicting mutable/shared borrow examples, last-use regions and rejected dangle return.",
+      "limits": "Unsafe code retains obligations; alias existence and conflicting usable access are distinct."
+    },
+    {
+      "id": "D117",
+      "title": "Rust UnsafeCell aliasing contract",
+      "url": "https://doc.rust-lang.org/std/cell/struct.UnsafeCell.html",
+      "inspected": "std 1.99.0 displayed: shared-reference interior mutability, unchanged mutable-reference uniqueness and data-race restrictions.",
+      "limits": "Documentation explicitly describes exact aliasing rules as still in flux; not a complete formal alias model."
+    },
+    {
+      "id": "D118",
+      "title": "Rust reference and raw pointer types",
+      "url": "https://doc.rust-lang.org/reference/types/pointer.html",
+      "inspected": "Rolling Reference: shared/mutable references, non-Copy mutable references, raw-pointer liveness and unsafe dereference.",
+      "limits": "Raw pointer creation/copy does not establish validity, ownership or lifetime."
+    },
+    {
+      "id": "D119",
+      "title": "Rust unsafe keyword obligations",
+      "url": "https://doc.rust-lang.org/reference/unsafe-keyword.html",
+      "inspected": "Rolling Reference: unsafe function caller obligations, unsafe block discharge and unsafe_op_in_unsafe_fn lint.",
+      "limits": "An explicit boundary records obligations; it does not prove them or grant external authority."
+    },
+    {
+      "id": "D120",
+      "title": "bumpalo scoped arena allocation",
+      "url": "https://docs.rs/bumpalo/latest/bumpalo/",
+      "inspected": "bumpalo 3.20.3 displayed: chunk allocation, mass reset, no individual deallocation and no automatic Drop; boxed feature wrapper and arena-backed collections.",
+      "limits": "Third-party allocation discipline; reset does not run all stored destructors and allocation is not a fixed resource cap."
+    },
+    {
+      "id": "D121",
+      "title": "scopeguard deferred scope cleanup",
+      "url": "https://docs.rs/scopeguard/latest/scopeguard/",
+      "inspected": "scopeguard 1.2.0: guard and defer! normal/unwinding examples, owned file sync_all scope-guard example.",
+      "limits": "Panic-abort bypasses the closure; file example deliberately discards sync_all failure, not a durability guarantee."
+    },
+    {
+      "id": "D122",
+      "title": "Rust Drop failure semantics",
+      "url": "https://doc.rust-lang.org/std/ops/trait.Drop.html",
+      "inspected": "std 1.99.0: Drop::drop signature and Panics section, double-panic warning and considered-dropped value.",
+      "limits": "The page says panicking during unwinding will likely abort; no promise of error aggregation or async cleanup."
+    },
+    {
+      "id": "D123",
+      "title": "Tokio task cancellation and cleanup",
+      "url": "https://docs.rs/tokio/latest/tokio/task/index.html",
+      "inspected": "Tokio 1.53.2, rt feature: task abort/yield cancellation, local destructors, waiting through JoinHandle, completion races and spawn_blocking exclusion.",
+      "limits": "Cancellation is scheduler/provider-specific; abort request is not completion and started blocking tasks cannot be aborted."
+    },
+    {
+      "id": "D124",
+      "title": "Rust experimental AsyncDrop",
+      "url": "https://doc.rust-lang.org/std/future/trait.AsyncDrop.html",
+      "inspected": "std 1.99.0: nightly-only async_drop #126482, asynchronous drop, implicit invocation and deallocation after method completion.",
+      "limits": "The inspected API page does not qualify cancellation/masking of a suspended destructor; not credited as a stable cancellation-safe contract."
+    },
+    {
+      "id": "D125",
+      "title": "gc crate tracing collector API",
+      "url": "https://docs.rs/gc/latest/gc/",
+      "inspected": "gc 0.5.1: thread-local Gc, GcCell, Trace/Finalize and force_collect on the current thread.",
+      "limits": "Third-party thread-confined collector, not a general Rust runtime requirement or a hard latency/memory bound."
+    },
+    {
+      "id": "D126",
+      "title": "rust-gc tracing and finalization implementation guidance",
+      "url": "https://github.com/Manishearth/rust-gc",
+      "inspected": "Rolling upstream README inspected 2026-10-03: mark-and-sweep, concrete cyclic Foo/GcCell example, Trace derivation, Finalize versus Drop, resurrection and concurrency limitation.",
+      "limits": "Unpinned upstream guidance for the gc provider; unsound Trace/ignored fields and finalizer access rules remain user obligations."
+    },
+    {
+      "id": "D127",
+      "title": "Rust Pin library contract",
+      "url": "https://doc.rust-lang.org/std/pin/index.html",
+      "inspected": "std 1.99.0: pinning versus compiler magic, Unpin escape, owned and borrowed pinned pointers and unsafe obligations.",
+      "limits": "Pin constrains movement of the pointee, not movement of the pointer; borrowed pinning is not independent ownership."
+    },
+    {
+      "id": "D128",
+      "title": "Rust Rc and Weak",
+      "url": "https://doc.rust-lang.org/std/rc/index.html",
+      "inspected": "std 1.99.0: non-atomic shared ownership, last strong pointer drops value, downgrade/upgrade, Weak backing-allocation retention and strong cycles.",
+      "limits": "Single-threaded; strong cycles leak unless broken or handled by another collector."
+    },
+    {
+      "id": "D129",
+      "title": "Rust Arc atomic reference counting",
+      "url": "https://doc.rust-lang.org/std/sync/struct.Arc.html",
+      "inspected": "std 1.99.0: atomic shared ownership, target_has_atomic pointer support, Send/Sync bounds and interior mutation requirements.",
+      "limits": "Atomic reference counts do not make an arbitrary payload thread-safe; no measured speed claim."
+    },
+    {
+      "id": "D130",
+      "title": "Rust atomic access model",
+      "url": "https://doc.rust-lang.org/std/sync/atomic/index.html",
+      "inspected": "std 1.99.0: atomic integer/bool/pointer operations, per-operation Ordering, C++20-derived access model without consume, data races and mixed-size conflicts.",
+      "limits": "Target availability and operation ordering restrictions apply; atomicity alone is not a complete synchronization protocol."
+    },
+    {
+      "id": "D131",
+      "title": "Rust volatile device reads",
+      "url": "https://doc.rust-lang.org/std/ptr/fn.read_volatile.html",
+      "inspected": "std 1.99.0: externally observable reads, separate allocated-memory and outside-allocation MMIO safety rules, alignment and non-trapping obligations.",
+      "limits": "Volatile is not atomic and does not synchronize threads; hardware side effects must obey the stated memory restrictions."
+    },
+    {
+      "id": "D132",
+      "title": "Rust explicit representation and layout",
+      "url": "https://doc.rust-lang.org/reference/type-layout.html",
+      "inspected": "Rolling Reference: repr(C) struct offset algorithm, align and packed interactions, misaligned references and transparent representation.",
+      "limits": "repr(C) is target-dependent and does not make arbitrary field types FFI-safe; packed alone does not specify field order."
+    },
+    {
+      "id": "D133",
+      "title": "Rust inline assembly contract",
+      "url": "https://doc.rust-lang.org/reference/inline-assembly.html",
+      "inspected": "Rolling Reference: asm! operands/register constraints/options and Rules for inline assembly, including preserved registers, no unwinding and target validity.",
+      "limits": "Compiler constraints are necessary but not sufficient; invalid assembly or false promises can cause undefined behavior."
+    },
+    {
+      "id": "D134",
+      "title": "Rust embedded no_std execution",
+      "url": "https://docs.rust-embedded.org/book/intro/no-std.html",
+      "inspected": "Rolling Embedded Book: no_std/core environment, firmware entry/startup and lack of hosted standard-library facilities.",
+      "limits": "Target/platform startup and required runtime services remain application/toolchain obligations; not blanket portability."
+    },
+    {
+      "id": "D135",
+      "title": "Rust atomic memory orderings",
+      "url": "https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html",
+      "inspected": "std 1.99.0: Relaxed, Release, Acquire, AcqRel and SeqCst variants and operation applicability; non-exhaustive enum.",
+      "limits": "Relaxed supplies atomicity without ordering; invalid ordering choices are not a synchronization protocol."
+    },
+    {
+      "id": "D136",
+      "title": "Rust recoverable-error boundary",
+      "url": "https://doc.rust-lang.org/book/ch09-00-error-handling.html",
+      "inspected": "Rolling Book, Error Handling introduction inspected 2026-10-04: Result versus panic and explicit exception distinction.",
+      "limits": "Core error model, not an ecosystem absence survey."
+    },
+    {
+      "id": "D137",
+      "title": "Rust Result and propagation",
+      "url": "https://doc.rust-lang.org/std/result/index.html",
+      "inspected": "std 1.99.0: Result variants, must_use warning and the question-mark operator examples.",
+      "limits": "Typed return alternative is not a checked declaration of panic families; warnings can be ignored."
+    },
+    {
+      "id": "D138",
+      "title": "Rust causal errors",
+      "url": "https://doc.rust-lang.org/std/error/trait.Error.html",
+      "inspected": "std 1.99.0: Error::source and SuperError example.",
+      "limits": "Causal links are supplied by implementations, not automatically captured."
+    },
+    {
+      "id": "D139",
+      "title": "Rust unwind interception",
+      "url": "https://doc.rust-lang.org/std/panic/fn.catch_unwind.html",
+      "inspected": "std 1.99.0: catch_unwind, UnwindSafe, Notes and foreign-unwind/payload-drop cautions.",
+      "limits": "Only unwinding panics are caught; abort and foreign-unwind behavior have separate contracts."
+    },
+    {
+      "id": "D140",
+      "title": "Rust process abort",
+      "url": "https://doc.rust-lang.org/std/process/fn.abort.html",
+      "inspected": "std 1.99.0: abnormal termination, destructor/buffer omissions and panic-hook distinction.",
+      "limits": "Not cleanup or recoverable failure."
+    },
+    {
+      "id": "D141",
+      "title": "Corophage effect composition",
+      "url": "https://github.com/romac/corophage",
+      "inspected": "Rolling upstream README inspected 2026-10-04, dependency example 0.6.0: Effects/Program/Yielder, resume/cancel handlers, effectful composition and forwarding.",
+      "limits": "README scope is separate from retrieved 0.5.0 API. Encoded yields, not a prohibition on ordinary Rust I/O; no runtime qualification."
+    },
+    {
+      "id": "D142",
+      "title": "Corophage typed program API",
+      "url": "https://docs.rs/corophage/latest/corophage/struct.Program.html",
+      "inspected": "Retrieved page identifies 0.5.0: generic Effs and Remaining, new/new_send, handle/handle_all subset removal, run only with CNil remainder.",
+      "limits": "Version differs from rolling README's 0.6.0 example. Generic carrier/handler bookkeeping is not whole-language effect checking."
+    },
+    {
+      "id": "D143",
+      "title": "Verus mode separation",
+      "url": "https://verus-lang.github.io/verus/guide/modes.html",
+      "inspected": "Rolling guide inspected 2026-10-04: spec/proof/exec modes and call-permission matrix.",
+      "limits": "Checked ghost/spec subset, not a purity promise for arbitrary executable Rust; trusted assumptions remain."
+    },
+    {
+      "id": "D144",
+      "title": "Capability-oriented Rust standard-library wrapper",
+      "url": "https://docs.rs/cap-std/latest/cap_std/",
+      "inspected": "cap-std 4.0.3 Overview: Dir relative filesystem authority, Pool network addresses and AmbientAuthority.",
+      "limits": "Explicit ambient-authority opt-in remains; this library does not remove other ambient APIs."
+    },
+    {
+      "id": "D145",
+      "title": "Cocoon static information-flow prototype",
+      "url": "https://github.com/PLaSSticity/Cocoon-implementation",
+      "inspected": "Rolling research implementation README: Secret labels, MoreSecretThan, secret_block checks, trusted function allowlist and restricted macro/destructor behavior.",
+      "limits": "Nightly-dependent prototype for a supported confidentiality subset; no whole-Rust, side-channel or dynamic-label guarantee."
+    },
+    {
+      "id": "D146",
+      "title": "Rust await expressions",
+      "url": "https://doc.rust-lang.org/reference/expressions/await-expr.html",
+      "inspected": "Rolling Reference: async-context restriction, IntoFuture/poll/Pin desugaring and Pending suspension; edition 2018 availability.",
+      "limits": "Language suspension does not select an executor or task cancellation policy."
+    },
+    {
+      "id": "D147",
+      "title": "Rust Future polling contract",
+      "url": "https://doc.rust-lang.org/std/future/trait.Future.html",
+      "inspected": "std 1.99.0: poll, Pending/Ready, current Waker, inert futures and post-completion polling.",
+      "limits": "No default scheduler, progress deadline or universal cancellation-by-drop guarantee."
+    },
+    {
+      "id": "D148",
+      "title": "Tokio task-local context",
+      "url": "https://docs.rs/tokio/latest/tokio/task/struct.LocalKey.html",
+      "inspected": "Tokio 1.53.2: scope/TaskLocalFuture, with/try_with, completion drop and reentrant-poll panic.",
+      "limits": "Context must be explicitly scoped; shared payload synchronization is not supplied by the key."
+    },
+    {
+      "id": "D149",
+      "title": "Tokio bounded asynchronous channels",
+      "url": "https://docs.rs/tokio/latest/tokio/sync/mpsc/index.html",
+      "inspected": "Tokio 1.53.2: bounded versus unbounded, disconnection and close-then-drain shutdown.",
+      "limits": "Capacity counts messages, not all payload/producer memory; unbounded channels do not backpressure."
+    },
+    {
+      "id": "D150",
+      "title": "Tokio timeout contract",
+      "url": "https://docs.rs/tokio/latest/tokio/time/fn.timeout.html",
+      "inspected": "Tokio 1.53.2: future-first polling, non-yielding timeout overrun, drop cancellation and timer-runtime panics.",
+      "limits": "Timeout is not preemptive execution termination or rollback of external work."
+    },
+    {
+      "id": "D151",
+      "title": "Tokio task-set joining",
+      "url": "https://docs.rs/tokio/latest/tokio/task/struct.JoinSet.html",
+      "inspected": "Tokio 1.53.2: drop aborts tasks, join_next example, shutdown abort-and-join, join_all failure behavior.",
+      "limits": "Explicit awaited shutdown/join is not an unconditional lexical child-lifetime guarantee."
+    },
+    {
+      "id": "D152",
+      "title": "Rust safe concurrent transfer and sharing",
+      "url": "https://doc.rust-lang.org/nomicon/send-and-sync.html",
+      "inspected": "Rolling Rustonomicon inspected 2026-10-04: Send/Sync automatic derivation, unsafe implementation, Rc/UnsafeCell exceptions and Carton exclusivity example.",
+      "limits": "Safety relies on sound unsafe implementations; this is not deadlock freedom or isolation from ambient OS authority."
+    },
+    {
+      "id": "D153",
+      "title": "Rust native thread lifecycle",
+      "url": "https://doc.rust-lang.org/std/thread/index.html",
+      "inspected": "Rust std 1.99.0 b940084d7: threading model, spawn/join, detached handles, main-thread termination and configurable stack size.",
+      "limits": "Target native-thread support; no universal termination or parent-child lifetime guarantee."
+    },
+    {
+      "id": "D154",
+      "title": "Rust synchronous and buffered channels",
+      "url": "https://doc.rust-lang.org/std/sync/mpsc/index.html",
+      "inspected": "Rust std 1.99.0: FIFO MPSC, channel versus sync_channel including zero capacity, disconnection and thread example.",
+      "limits": "Process-local queues, not durable delivery; unbounded logical buffering is not a resource bound."
+    },
+    {
+      "id": "D155",
+      "title": "Rust lock poisoning and guards",
+      "url": "https://doc.rust-lang.org/std/sync/struct.Mutex.html",
+      "inspected": "Rust std 1.99.0: lock/try_lock, RAII guard, Poisoning and into_inner; skipped panic detection cases.",
+      "limits": "Poisoning is advisory and cannot be relied upon for unsafe-code soundness."
+    },
+    {
+      "id": "D156",
+      "title": "Rust condition-variable waits",
+      "url": "https://doc.rust-lang.org/std/sync/struct.Condvar.html",
+      "inspected": "Rust std 1.99.0: wait, wait_timeout, mutex release/reacquisition and spurious wakeup predicate requirement.",
+      "limits": "Wakeup/timeout does not establish application predicate truth."
+    },
+    {
+      "id": "D157",
+      "title": "Ractor actor state and lifecycle",
+      "url": "https://docs.rs/ractor/latest/ractor/",
+      "inspected": "ractor 0.16.5: PingPong State/handle example, Supervision, prioritized Signals/Stop/SupervisionEvent/Messages.",
+      "limits": "Actor state can deliberately contain shared synchronized references; panic=abort bypasses supervision and pre_start failures occur before linking."
+    },
+    {
+      "id": "D158",
+      "title": "Ractor configured supervision policies",
+      "url": "https://docs.rs/ractor-supervisor/latest/ractor_supervisor/",
+      "inspected": "ractor-supervisor 0.2.0: static/dynamic/task supervisors, OneForOne/OneForAll/RestForOne, restart modes, max_restarts/max_window meltdown and named spawn requirements.",
+      "limits": "Provider policy; meltdown is abnormal shutdown, not recovery from arbitrary corrupted persistent state."
+    },
+    {
+      "id": "D159",
+      "title": "Rayon parallel iterator API",
+      "url": "https://docs.rs/rayon/latest/rayon/iter/index.html",
+      "inspected": "Rayon 1.12.0: par_iter/par_iter_mut examples, map/sum and collection operations, Try early exit and non-dyn-compatible iterator traits.",
+      "limits": "Concurrent API, not a measured speedup or fixed allocation/thread-count promise."
+    },
+    {
+      "id": "D160",
+      "title": "Rust composable transactional memory",
+      "url": "https://docs.rs/stm/latest/stm/",
+      "inspected": "stm 0.4.0: atomically/TVar/Transaction, retry and or, transaction safety, panic abort and nested-atomically panic.",
+      "limits": "External effects and interior mutation are outside rollback; conflicts can starve and logs incur work."
+    },
+    {
+      "id": "D161",
+      "title": "Restate Rust durable handlers",
+      "url": "https://docs.rs/restate-sdk/latest/restate_sdk/",
+      "inspected": "restate-sdk 0.12.1: SDK overview, Context journaling, virtual-object state, workflow run handler, error retry and ingress server requirement.",
+      "limits": "Separate Restate service/runtime; selected API page, not an operational durability or deployment audit."
+    },
+    {
+      "id": "D162",
+      "title": "Restate Rust journaled effects",
+      "url": "https://docs.rs/restate-sdk/latest/restate_sdk/context/trait.ContextSideEffects.html",
+      "inspected": "restate-sdk 0.12.1: execution log/replay, run serialized results, deterministic RNG/UUID, retry_policy and immediate-await requirement.",
+      "limits": "Unrecorded external work can repeat; a completed journal result differs from an external action's exactly-once effect."
+    },
+    {
+      "id": "D163",
+      "title": "Restate Rust distributed calls",
+      "url": "https://docs.rs/restate-sdk/latest/restate_sdk/context/trait.ContextClient.html",
+      "inspected": "restate-sdk 0.12.1: request-response/send clients, journaled retry, idempotency keys/scopes and object ordering.",
+      "limits": "Runtime proxies and storage are required; service errors and deadlocks are not erased."
+    },
+    {
+      "id": "D164",
+      "title": "Restate deployment and replay compatibility",
+      "url": "https://docs.restate.dev/services/versioning",
+      "inspected": "Rolling Restate docs inspected 2026-10-04: immutable deployments, journal mismatch errors, state compatibility and pause/resume on a new deployment.",
+      "limits": "Endpoint pinning is not arbitrary state migration; reordered context operations can fail replay."
+    },
+    {
+      "id": "D165",
+      "title": "Restate ingress deduplication window",
+      "url": "https://docs.restate.dev/services/invocation/http",
+      "inspected": "Rolling Restate docs: explicit Idempotency-Key, retained response default 24 hours/configuration, Restate 1.7 internal keys versus actual ingress deduplication.",
+      "limits": "Identity must be reused by callers; retention expiration and external side effects are separate boundaries."
+    },
+    {
+      "id": "D166",
+      "title": "Kube resource reconciliation controller",
+      "url": "https://docs.rs/kube/latest/kube/runtime/struct.Controller.html",
+      "inspected": "Rolling kube API inspected 2026-10-04: runtime feature, owns/watches, run polling, reconcile/error_policy and requeue example.",
+      "limits": "Application reconciliation is required; retries and watches are not a convergence proof."
+    },
+    {
+      "id": "D167",
+      "title": "Kube ConfigMap reconstruction example",
+      "url": "https://github.com/kube-rs/kube/blob/main/examples/configmapgen_controller.rs",
+      "inspected": "Rolling main example: ConfigMapGeneratorSpec.content copied into desired ConfigMap, controller owner reference, server-side Patch::Apply and requeue.",
+      "limits": "Concrete Kubernetes-provider construction; API errors/conflicts and persistent authority remain operational concerns."
+    },
+    {
+      "id": "D168",
+      "title": "Stateright model checking boundary",
+      "url": "https://docs.rs/stateright/latest/stateright/",
+      "inspected": "Rolling API inspected 2026-10-04: Model/ActorModel, Checker, Property and always/eventually/sometimes predicates.",
+      "limits": "A checker framework is not an inspected closure/convergence proof for a stated Rust recovery protocol and arbitrary initial faults."
+    },
+    {
+      "id": "D169",
+      "title": "Cackle build sandbox mechanism",
+      "url": "https://github.com/cackle-rs/cackle",
+      "inspected": "Rolling upstream README inspected 2026-10-04: Linux-only Cackle, bubblewrap build-script/filesystem/network sandbox, rustc/proc-macro sandbox.",
+      "limits": "Opt-in tooling, not Rust's default authority policy; proc-macro permissions share the rustc sandbox."
+    },
+    {
+      "id": "D170",
+      "title": "Cackle sandbox configuration",
+      "url": "https://github.com/cackle-rs/cackle/blob/main/CONFIG.md",
+      "inspected": "Rolling CONFIG: Bubblewrap, per-build disable/network allowances, writable paths, environment and config-v2 rustc sandbox.",
+      "limits": "Relaxed policy can restore authority; process execution is not independently prohibited by the cited file/network controls."
+    },
+    {
+      "id": "D171",
+      "title": "Rust enforced compile-time limits",
+      "url": "https://doc.rust-lang.org/reference/attributes/limits.html",
+      "inspected": "Rolling Reference: recursion_limit default128, type_length_limit substitutions and nightly -Zenforce-type-length-limit requirement.",
+      "limits": "Not a total CPU/memory/fuel budget for arbitrary procedural macro code."
+    },
+    {
+      "id": "D172",
+      "title": "Rust declarative macro bindings",
+      "url": "https://doc.rust-lang.org/reference/macros-by-example.html",
+      "inspected": "Rolling Reference: matching/transcription, fragment substitution, mixed-site hygiene, separate invocation locals and $crate visibility.",
+      "limits": "Mixed-site hygiene is not fully hygienic resolution of every symbol; procedural macros have a different contract."
+    },
+    {
+      "id": "D173",
+      "title": "Rust configuration-selected forms",
+      "url": "https://doc.rust-lang.org/reference/conditional-compilation.html",
+      "inspected": "Rolling Reference: cfg/cfg_attr, compiler-set and external options, conditional inclusion and Cargo feature convention.",
+      "limits": "Build configuration selection is not runtime reflection or dynamic loading."
+    },
+    {
+      "id": "D174",
+      "title": "Gluon checked staged compiler pipeline",
+      "url": "https://docs.rs/gluon/latest/gluon/compiler_pipeline/index.html",
+      "inspected": "Direct rendered API identifies gluon 0.18.2: Typecheckable, TypecheckValue and ordered continuation to compilation/execution.",
+      "limits": "Indexed search advertised 0.18.4; claim is scoped to inspected 0.18.2 API and embedded Gluon, not typed quotation of arbitrary Rust."
+    },
+    {
+      "id": "D175",
+      "title": "Rust declaration attributes",
+      "url": "https://doc.rust-lang.org/reference/attributes.html",
+      "inspected": "Rolling Reference: inner/outer attributes, metadata input, built-in/proc-macro/helper/tool kinds and unsafe attributes.",
+      "limits": "Compiler/tool interpretation; metadata is not automatically retained for runtime querying."
+    },
+    {
+      "id": "D176",
+      "title": "Rhai embedded evaluation API",
+      "url": "https://docs.rs/rhai/latest/rhai/struct.Engine.html",
+      "inspected": "Rhai 1.26.1: eval/eval_with_scope return value/error, native registration and set_module_resolver.",
+      "limits": "Embedded Rhai rather than arbitrary Rust evaluation; exposed host functions and resolvers determine reachable authority."
+    },
+    {
+      "id": "D177",
+      "title": "Rhai evaluation operation budget",
+      "url": "https://rhai.rs/book/safety/max-operations.html",
+      "inspected": "Rolling Rhai book: set_max_operations, zero/unlimited default, error on exceeding count and unchecked feature bypass.",
+      "limits": "Operation counts are coarse; a native function can consume unbounded time within one counted operation."
+    },
+    {
+      "id": "D178",
+      "title": "Rhai safety escape hatches",
+      "url": "https://rhai.rs/book/safety/index.html",
+      "inspected": "Rolling book: resource/private-data threats, module loading, internals and unchecked features, documented panic boundary.",
+      "limits": "Not an OS isolation claim; unsafe host exposure can defeat intended protection."
+    },
+    {
+      "id": "D179",
+      "title": "Bevy reflected and dynamic values",
+      "url": "https://docs.rs/bevy_reflect/latest/bevy_reflect/",
+      "inspected": "bevy_reflect 0.19.1: Reflect/PartialReflect, derive requirements, Struct::field, DynamicStruct.insert and dynamic-to-concrete conversion.",
+      "limits": "Opt-in reflectable representations; DynamicStruct is not the represented concrete Rust type."
+    },
+    {
+      "id": "D180",
+      "title": "Serde serialization attributes",
+      "url": "https://serde.rs/attributes.html",
+      "inspected": "Rolling Serde guide: derived Serialize/Deserialize container/variant/field attributes, rename/default/deny_unknown_fields example.",
+      "limits": "Wire compatibility follows the chosen data format and attributes, not Rust's memory layout."
+    },
+    {
+      "id": "D181",
+      "title": "Schemars generated JSON schema",
+      "url": "https://docs.rs/schemars/latest/schemars/",
+      "inspected": "Schemars 1.2.2: JsonSchema derive, schema_for, Serde attribute compatibility and less-precise schema_for_value.",
+      "limits": "Default schema dialect currently2020-12 can change; generated schema does not prove custom serializer equivalence."
+    },
+    {
+      "id": "D182",
+      "title": "Rust runtime backtrace accuracy",
+      "url": "https://docs.rs/backtrace/latest/backtrace/",
+      "inspected": "backtrace 0.3 API: trace/resolve_frame, programmatic frames/symbols, missing unwind/debug information and unsupported-platform limitations.",
+      "limits": "Best effort under optimization/unwind metadata; corrupt unwind information can even cause native faults."
+    },
+    {
+      "id": "D183",
+      "title": "Rust incomplete typed-context placeholder",
+      "url": "https://doc.rust-lang.org/std/macro.todo.html",
+      "inspected": "Rust std 1.99.0: placeholder passes type analysis, Foo typed-return example executes completed method while others remain todo, unconditional panic on reaching todo.",
+      "limits": "Partial incomplete-program support, not a typed-hole goal or resumable hole evaluation."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "Local let bindings prohibit reassignment unless mut; this is not deep immutability of referenced state.",
+      "sources": [
+        "D2",
+        "D8",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Bindings follow source scopes and may shadow earlier locals. Const/static items, const parameters and struct/enum constructors cannot be shadowed by pattern bindings; local scope does not extend into nested items.",
+      "sources": [
+        "D2",
+        "D9"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "unknown",
+      "note": "Reference scopes establish lexical locals; LocalKey supplies explicitly named thread-local storage, not caller-environment name resolution. No dynamic-binding construction was qualified in this packet.",
+      "sources": [
+        "D9",
+        "D33"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "language",
+      "note": "A local may be declared without an initializer, but reads require initialization along every reachable control-flow path.",
+      "sources": [
+        "D2",
+        "D8"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants"
+      ],
+      "support": "language",
+      "note": "A typed const item is evaluated as a constant and inlined at use sites; unlike let, it need not designate one storage location.",
+      "sources": [
+        "D10"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "if/else and if let are expressions with compatible branch results; chained let conditions require edition 2024. A missing else produces unit.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "Boolean && skips its right operand when false; || skips it when true.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Named fn calls pass parameters and return values; explicit return exits before the body tail expression.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "The documented list methods recursively call themselves. This qualifies ordinary self-recursion, not bounded stack consumption or a termination proof.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.assignment_expression"
+      ],
+      "support": "language",
+      "note": "Assignment is an expression usable within another expression, but its result is unit (), not the assigned value.",
+      "sources": [
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "language",
+      "note": "Listed operands, including call arguments, run left-to-right. Simple assignment evaluates RHS before the target; compound assignment differs for primitive operands versus trait dispatch. Short-circuit operands are conditional.",
+      "sources": [
+        "D11",
+        "D12"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_each",
+        "F02.infinite_loop",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "while tests before entry; for consumes IntoIterator; loop repeats unconditionally. Nested loops allow labeled break/continue. Labels target enclosing loops, not arbitrary program positions.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "for can consume integer ranges: a..b excludes b, a..=b includes b; ranges are not C-style three-clause for syntax.",
+      "sources": [
+        "S10",
+        "D35"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_value"
+      ],
+      "support": "language",
+      "note": "break EXPR yields a value from loop or a labeled block. Ordinary while/for expressions return unit.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "constructible",
+      "note": "Rust by Example performs body work then conditionally breaks from loop. This supplies postcondition behavior without do-while syntax, not a syntax-preserving translation: continue before the test skips it, so continue/break paths need explicit preservation.",
+      "sources": [
+        "D13",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_else"
+      ],
+      "support": "absent",
+      "note": "The complete stable loop grammar has loop/while/for/labeled-block forms but no exhaustion-else clause. Explicit state or value exits are alternatives, not completion syntax.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "partial",
+      "note": "Nightly explicit_tail_calls supplies experimental become tail transfers. The tracking issue records target/ABI and by-value constraints and unaccepted RFC status; ordinary stable recursive calls have no qualified bounded-stack guarantee here.",
+      "sources": [
+        "D14",
+        "D15"
+      ]
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "support": "tooling",
+      "note": "The separate Verus verifier's rolling guide checks annotated Rust-subset while invariants and decreases obligations. Loop isolation requires explicit facts; this is not built-in stable rustc checking. No Verus release/toolchain or proof run qualified.",
+      "sources": [
+        "D16"
+      ]
+    },
+    {
+      "ids": [
+        "F02.goto"
+      ],
+      "support": "absent",
+      "note": "Stable expression/statement grammar supplies structured break, continue and return, not arbitrary label jumps. Loop labels only identify enclosing breakable constructs; this claim excludes macro DSLs and FFI.",
+      "sources": [
+        "D12",
+        "D2",
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records"
+      ],
+      "support": "language",
+      "note": "Nominal structs provide named typed fields; default physical field layout is unspecified unless an appropriate repr is selected.",
+      "sources": [
+        "D17"
+      ]
+    },
+    {
+      "ids": [
+        "F03.tuples"
+      ],
+      "support": "language",
+      "note": "Tuple types are heterogeneous positional products with numbered fields; unit is the zero-field tuple.",
+      "sources": [
+        "D19"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.enums"
+      ],
+      "support": "language",
+      "note": "Enums declare unit alternatives or alternatives carrying tuple/named-field payloads. Discriminants do not alone promise a foreign representation.",
+      "sources": [
+        "D18"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring"
+      ],
+      "support": "language",
+      "note": "Struct/tuple/enum patterns bind components. Plain let requires an irrefutable pattern unless paired with diverging else; borrowing/moves follow binding modes, with edition-2024 restrictions.",
+      "sources": [
+        "S15",
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "language",
+      "note": "match selects arms by structural patterns against a scrutinee; value/place matching affects moving versus borrowing.",
+      "sources": [
+        "S15",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "rustc rejects non-exhaustive match coverage and refutable plain bindings through usefulness checking. Empty-type/unsafe-place subtleties and experimental pattern extensions are not a proof of all semantic reachability.",
+      "sources": [
+        "D21"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_guards"
+      ],
+      "support": "language",
+      "note": "An arm's if guard refines a successful pattern; failure proceeds to later matches. With or-patterns a side-effecting guard can run more than once; successful movement follows the guard.",
+      "sources": [
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "The documented recursive enum stores its next List behind Box, avoiding an infinitely sized inline value.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Struct { field: value, ..base } moves or copies omitted fields from the same struct type. All fields must be visible; non-Copy fields need not leave base fully usable.",
+      "sources": [
+        "D22"
+      ]
+    },
+    {
+      "ids": [
+        "F03.or_patterns"
+      ],
+      "support": "language",
+      "note": "p | q alternatives must introduce the same bindings with matching types/modes; implicit coercion does not reconcile incompatible alternatives.",
+      "sources": [
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F03.view_patterns"
+      ],
+      "support": "unknown",
+      "note": "Patterns and match rules qualify ordinary destructuring, computed scrutinees and guards, but not a reusable representation-hiding active/view-pattern mechanism. No named macro/provider construction was established.",
+      "sources": [
+        "S15",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "language",
+      "note": "[T; N] has compile-time fixed usize extent; allocation location is independent of extent.",
+      "sources": [
+        "D24"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array"
+      ],
+      "support": "standard_library",
+      "note": "Vec owns contiguous elements; push is amortized O(1), with reallocation at exhausted capacity. No particular growth factor is guaranteed; reallocation invalidates raw element pointers.",
+      "sources": [
+        "D3",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "language",
+      "note": "&[T] and &mut [T] borrow sequence views without copying. [T] is unsized; Box<[T]> owns storage, so slice type alone does not imply borrowing.",
+      "sources": [
+        "D25"
+      ]
+    },
+    {
+      "ids": [
+        "F04.multidimensional_array"
+      ],
+      "support": "language",
+      "note": "Reference examples construct nested fixed arrays and index as a[i][j]; shape is encoded by nested extents, not runtime rank. External ndarray 0.17.2 separately supplies dynamic dimensions, shape/strides and views.",
+      "sources": [
+        "D23",
+        "D24",
+        "D28"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "The documented Cons(value, Box<List>)/Nil construction has one next link per node; it is not a std singly-linked container.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "standard_library",
+      "note": "LinkedList owns doubly linked nodes with end operations and append; nightly cursor APIs are not counted as stable.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "support": "third_party",
+      "note": "intrusive-collections 0.10.3 embeds Link fields in user elements via adapters. Box/Rc or borrowed storage determines ownership; borrowed elements must outlive the list. External dependency and unsafe custom-adapter obligations remain.",
+      "sources": [
+        "D29"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "third_party",
+      "note": "im 15.1.0 Vector uses an RRB persistent representation; update(&self) returns a modified version while preserving the original. Structural sharing/copy-on-write requires Clone; retained versions retain storage, not deep-frozen element referents.",
+      "sources": [
+        "D30",
+        "D31"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.ordered_map"
+      ],
+      "support": "standard_library",
+      "note": "HashMap is hashing-based with no sorted traversal promise; BTreeMap traverses in key order. Expected hash costs differ from ordered-tree costs.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.set"
+      ],
+      "support": "standard_library",
+      "note": "HashSet uses Eq plus consistent Hash; BTreeSet uses Ord and sorted traversal. Changing a stored key's equality/hash/order is a logic error, including through interior mutability.",
+      "sources": [
+        "D36",
+        "D37"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deque",
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "VecDeque supports both ends; BinaryHeap exposes highest-priority removal. These are named standard collections, not linked-list synonyms.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Safe array/slice indexing checks bounds and panics on failure; get returns None instead. Unsafe get_unchecked out-of-bounds is UB even without dereferencing its result.",
+      "sources": [
+        "D23",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "standard_library",
+      "note": "Borrowing iterators block conflicting structural mutation while their safe borrow remains live; iter_mut permits element mutation. Raw pointers have separate invalidation duties; Vec growth can invalidate them.",
+      "sources": [
+        "D3",
+        "D11",
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F04.array_repetition"
+      ],
+      "support": "language",
+      "note": "[expr; N] evaluates ordinary expr once then copies (Copy needed when N>1); const blocks/const-item paths evaluate per element, zero times at N=0. Ordinary expr still evaluates at N=0.",
+      "sources": [
+        "D23"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort"
+      ],
+      "support": "standard_library",
+      "note": "sort_unstable mutates without allocation, may reorder ties, and guarantees worst-case O(n log n). Panic preserves elements, not original order.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_copy"
+      ],
+      "support": "third_party",
+      "note": "itertools 0.15.0 sorted eagerly collects and sorts iterator elements. Borrowed iteration leaves input order intact; cloned/copied iteration creates owned elements as requested. Allocation and Clone semantics are explicit, not deep-copy or streaming guarantees.",
+      "sources": [
+        "D32",
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.stable_sort",
+        "F04.sort_comparator"
+      ],
+      "support": "standard_library",
+      "note": "sort/by preserves ties, may allocate, and requires total ordering; invalid comparisons may panic or leave unspecified order. Float NaNs need an ordering such as total_cmp.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.sort_key"
+      ],
+      "support": "standard_library",
+      "note": "sort_by_key may recompute keys; sort_by_cached_key uses temporary storage and at most one key call per element, in unspecified call order.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.linear_search"
+      ],
+      "support": "standard_library",
+      "note": "Iterator::find/position scans until the first predicate match and returns Some(value/index), otherwise None; the iterator is consumed through the match.",
+      "sources": [
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F04.binary_search"
+      ],
+      "support": "standard_library",
+      "note": "binary_search is logarithmic on sorted input; duplicates may return any matching index, misses an insertion index. Unsorted input makes the result meaningless.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.search_boundaries"
+      ],
+      "support": "standard_library",
+      "note": "partition_point finds a true/false boundary; sorted <key and <=key predicates yield lower/upper bounds. Input must already be partitioned.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.partition"
+      ],
+      "support": "standard_library",
+      "note": "Iterator::partition creates two collections; the inspected default implementation with Vec targets appends in traversal order and may allocate. Arbitrary Extend targets need separate order rules. In-place unstable partition_in_place remains nightly.",
+      "sources": [
+        "D27",
+        "D34"
+      ]
+    },
+    {
+      "ids": [
+        "F04.selection"
+      ],
+      "support": "standard_library",
+      "note": "Stable-channel API select_nth_unstable is in-place O(n): the nth value is positioned with <= and >= unsorted sides. It does not preserve tie order. Invalid index panics; nightly partial_sort_unstable is not included.",
+      "sources": [
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F04.deduplication"
+      ],
+      "support": "standard_library",
+      "note": "Vec::dedup/by/by_key compacts adjacent equal runs, retaining the first occurrence; separated repeats remain. Sorting first changes the meaning of first unless stable; this is not automatic global uniqueness.",
+      "sources": [
+        "D26"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "standard_library",
+      "note": "[u8] and Vec<u8> permit arbitrary bytes; str/String represent UTF-8 text. from_utf8 validates a byte slice rather than reinterpreting arbitrary data as text.",
+      "sources": [
+        "D38"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "standard_library",
+      "note": "Safe str/String APIs maintain well-formed UTF-8, not normalization or grapheme invariants; unsafe construction must uphold that invariant.",
+      "sources": [
+        "D38"
+      ]
+    },
+    {
+      "ids": [
+        "F05.scalar_iteration"
+      ],
+      "support": "standard_library",
+      "note": "chars traverses Unicode scalar values; char_indices additionally gives byte offsets. Neither yields grapheme clusters.",
+      "sources": [
+        "D38"
+      ]
+    },
+    {
+      "ids": [
+        "F05.graphemes"
+      ],
+      "support": "third_party",
+      "note": "unicode-segmentation 1.13.3 supplies graphemes(true) for borrowed extended UAX #29 clusters, with Unicode 17.0.0 tables.",
+      "sources": [
+        "D46",
+        "D47"
+      ]
+    },
+    {
+      "ids": [
+        "F05.normalization"
+      ],
+      "support": "third_party",
+      "note": "unicode-normalization 0.1.25 explicitly supplies NFC/NFD/NFKC/NFKD iterators. Optional stream_safe may insert CGJ; storing UTF-8 alone normalizes nothing.",
+      "sources": [
+        "D48"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation"
+      ],
+      "support": "standard_library",
+      "note": "format! captures named bindings or evaluates supplied argument expressions, e.g. format!(\"{x}\", x = 1 + 2). Arbitrary Rust expressions are not parsed inside replacement braces.",
+      "sources": [
+        "D39"
+      ]
+    },
+    {
+      "ids": [
+        "F05.formatting"
+      ],
+      "support": "standard_library",
+      "note": "fmt macros provide type-sensitive traits and width/precision, checking literal formats at compile time. Formatting is locale-independent; runtime formatter/writer callbacks can have effects and costs, while format! produces owned text.",
+      "sources": [
+        "D39"
+      ]
+    },
+    {
+      "ids": [
+        "F05.regex"
+      ],
+      "support": "third_party",
+      "note": "regex 1.13.1 omits backreferences/lookaround. A search has documented O(m*n) cost; find_iter/captures_iter can be quadratic in input length. Runtime compilation can fail; pattern/output limits still need application policy.",
+      "sources": [
+        "D49"
+      ]
+    },
+    {
+      "ids": [
+        "F05.binary_packing"
+      ],
+      "support": "standard_library",
+      "note": "Integer to/from_be_bytes and le_bytes specify endian conversion; i32 input is exactly [u8;4]. Native-endian methods are target-dependent. These APIs do not serialize arbitrary Rust struct layout.",
+      "sources": [
+        "D41"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "str ranges use byte offsets and require UTF-8 boundaries: get returns None for invalid bounds/boundaries; indexing panics. Scalar and grapheme positions require separate traversal.",
+      "sources": [
+        "D38"
+      ]
+    },
+    {
+      "ids": [
+        "F05.substring_search"
+      ],
+      "support": "standard_library",
+      "note": "str::find with a literal &str reports a byte offset or None. It searches the supplied text without implicit normalization or locale collation.",
+      "sources": [
+        "D38"
+      ]
+    },
+    {
+      "ids": [
+        "F05.split_join"
+      ],
+      "support": "standard_library",
+      "note": "split yields borrowed substrings, retaining empty fields; an empty separator splits at scalar boundaries with empty ends. split_whitespace differs. Slice join on strings builds owned text; allocation costs are not measured.",
+      "sources": [
+        "D38",
+        "D7"
+      ]
+    },
+    {
+      "ids": [
+        "F05.numeric_conversion"
+      ],
+      "support": "standard_library",
+      "note": "from_str_radix accepts bases 2..36, sign and ASCII digits; malformed/overflow input is an error and invalid radix panics. Integer formatting/parsing can preserve values, not spelling. fmt is locale-independent; arbitrary float round-trip/NaN-payload guarantees are not established here.",
+      "sources": [
+        "D41",
+        "D39",
+        "D43"
+      ]
+    },
+    {
+      "ids": [
+        "F05.locale_collation"
+      ],
+      "support": "third_party",
+      "note": "ICU4X icu_collator 2.3.1 accepts locale preferences and strength. Reviewed icu_collator_data 2.3.0 identifies CLDR 48.2.1/ICU 78.1-rc data; an actual deployment must pin its chosen provider, not assume Unicode storage determines ordering.",
+      "sources": [
+        "D52",
+        "D53"
+      ]
+    },
+    {
+      "ids": [
+        "F05.encoding_conversion"
+      ],
+      "support": "third_party",
+      "note": "encoding_rs 0.8.42 names WHATWG encodings. Decode can replace malformed input and flag errors or use no-replacement failure; encode uses numeric character references for unmappable input and flags loss. Streaming requires retained decoder state.",
+      "sources": [
+        "D50"
+      ]
+    },
+    {
+      "ids": [
+        "F05.base_encoding"
+      ],
+      "support": "third_party",
+      "note": "base64 0.23.1 selects alphabet/padding through engines: STANDARD and NO_PAD differ, and NO_PAD rejects padded input. Decoding returns errors; caller-buffer and allocating APIs have different storage requirements.",
+      "sources": [
+        "D51"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer"
+      ],
+      "support": "language",
+      "note": "i8/i16/i32/i64/i128 are two's-complement; isize is pointer-sized. Width does not select checked versus wrapping operator behavior.",
+      "sources": [
+        "D40",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F06.unsigned_integer"
+      ],
+      "support": "language",
+      "note": "u8/u16/u32/u64/u128 and pointer-sized usize supply arithmetic and bitwise operations; ordinary overflowing arithmetic remains subject to Rust's checking mode.",
+      "sources": [
+        "D40",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "standard_library",
+      "note": "checked_add/sub/mul report overflow as None; strict_add always panics. Ordinary operator checks depend on -C overflow-checks/debug mode, with signed MIN/-1 division still checked. Overflow during required constant evaluation is a compile error.",
+      "sources": [
+        "D41",
+        "D11",
+        "D44"
+      ]
+    },
+    {
+      "ids": [
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "standard_library",
+      "note": "wrapping_add/sub/mul explicitly compute modular results independently of overflow-check flags. A build mode's unchecked ordinary operators are not a substitute for an explicit cross-build contract.",
+      "sources": [
+        "D41",
+        "D11"
+      ]
+    },
+    {
+      "ids": [
+        "F06.saturating_arithmetic"
+      ],
+      "support": "standard_library",
+      "note": "saturating_add/sub/mul clamp integer results to the applicable minimum/maximum rather than reporting overflow or modular wrap.",
+      "sources": [
+        "D41"
+      ]
+    },
+    {
+      "ids": [
+        "F06.big_integer"
+      ],
+      "support": "third_party",
+      "note": "num-bigint 0.5.1 supplies signed BigInt and unsigned BigUint with dynamically stored digits and arithmetic. Heap/time limits remain; no fixed-width or constant-time guarantee follows.",
+      "sources": [
+        "D54"
+      ]
+    },
+    {
+      "ids": [
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "f32/f64 are IEEE binary32/binary64; ordinary arithmetic rounds ties-to-even with infinities, signed zero and NaNs. NaN payload/sign propagation is not a portable deterministic contract.",
+      "sources": [
+        "D40",
+        "D42"
+      ]
+    },
+    {
+      "ids": [
+        "F06.decimal"
+      ],
+      "support": "third_party",
+      "note": "rust_decimal 1.43.0 uses a 96-bit coefficient and scale up to 28, not arbitrary precision. checked operations expose failure; round_dp uses ties-even while rescale can round midpoint-away-from-zero.",
+      "sources": [
+        "D58"
+      ]
+    },
+    {
+      "ids": [
+        "F06.rational"
+      ],
+      "support": "third_party",
+      "note": "num-rational 0.4.2 BigRational supplies exact rational values using big-integer components, subject to resources. Reduced representation need not preserve the original pair; zero denominator/zero reciprocal panic. Fixed-width Ratio<T> is different.",
+      "sources": [
+        "D55",
+        "D56"
+      ]
+    },
+    {
+      "ids": [
+        "F06.complex"
+      ],
+      "support": "third_party",
+      "note": "num-complex 0.4.6 supplies Complex<T> Cartesian components and arithmetic. Component types control overflow, floating approximation and available operations; this is not a built-in complex primitive.",
+      "sources": [
+        "D57"
+      ]
+    },
+    {
+      "ids": [
+        "F06.simd"
+      ],
+      "support": "partial",
+      "note": "std::simd exposes portable lanes only under nightly portable_simd; stable target-specific std::arch is a separate route. Scalar fallback and target-dependent subnormal behavior defeat blanket hardware-speed or identical-results assumptions.",
+      "sources": [
+        "D45"
+      ]
+    },
+    {
+      "ids": [
+        "F06.shifts"
+      ],
+      "support": "language",
+      "note": "Signed >> is arithmetic and unsigned >> logical. Negative or width-or-larger counts are overflow cases under operator checking. checked_shl takes an unsigned count and returns None for excessive counts, not for value bits shifted out; wrapping shifts explicitly mask counts.",
+      "sources": [
+        "D11",
+        "D41"
+      ]
+    },
+    {
+      "ids": [
+        "F06.math_functions"
+      ],
+      "support": "standard_library",
+      "note": "f64 offers roots, powers, logs and trigonometry. sqrt has correctly rounded results and negative-input NaN; transcendental precision is unspecified and can vary by target/version/call. round and round_ties_even use distinct tie rules.",
+      "sources": [
+        "D43"
+      ]
+    },
+    {
+      "ids": [
+        "F06.statistics"
+      ],
+      "support": "third_party",
+      "note": "statrs 0.19.1 provides f64 mean, sample variance (N-1) and population variance (N). Empty mean/population variance or fewer than two sample observations yield NaN, as does NaN input; no universal numerical-error bound is supplied.",
+      "sources": [
+        "D59"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values"
+      ],
+      "support": "language",
+      "note": "Function items are first-class zero-sized values; function pointers and closure values can be stored, passed and returned. Capturing closures have their own environment-bearing types, not a uniform function-pointer representation.",
+      "sources": [
+        "D4",
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lambdas"
+      ],
+      "support": "language",
+      "note": "Closure expressions define anonymous callable values. Parameter/result inference and capture analysis apply at the expression; a noncapturing, non-async closure can coerce to a matching function pointer.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture"
+      ],
+      "support": "language",
+      "note": "Closures capture used places from their lexical environment by shared, unique-immutable or mutable borrow, or by value. Capture precision and the body's use determine the retained places; move requests by-value capture, including copying a reference rather than owning its referent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.mutable_capture"
+      ],
+      "support": "language",
+      "note": "FnMut calls borrow the closure mutably and may mutate captured state; capture borrowing still enforces alias rules. Fn/FnMut classification follows body use, not merely move syntax; interior mutability can change state even through shared access, so Fn is not a purity or synchronization promise.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.escaping_closure"
+      ],
+      "support": "language",
+      "note": "An environment is part of the closure value and can move out of the defining call if every retained borrow remains valid. Moving owned captures permits escape without a mandatory heap box; move does not extend a borrowed referent's lifetime. Captured fields are dropped with their owning closure subject to ordinary drop rules.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Typed Fn, FnMut and FnOnce bounds accept callable parameters; closure values can be returned with a suitable concrete/opaque or boxed interface. FnOnce's consume_with_relish example invokes a supplied closure through its declared argument/result contract, not a dynamic arity check.",
+      "sources": [
+        "S1",
+        "D60"
+      ]
+    },
+    {
+      "ids": [
+        "F07.partial_application"
+      ],
+      "support": "third_party",
+      "note": "partial_application 0.2.1 partial!(foo => 2, _) generates a closure supplying the fixed expression and forwarding the remaining argument. Bound expressions are inserted in the call, not necessarily evaluated at wrapper creation; move selects owning capture. This is a macro construction, not a built-in currying rule.",
+      "sources": [
+        "D61"
+      ]
+    },
+    {
+      "ids": [
+        "F07.once_callable"
+      ],
+      "support": "language",
+      "note": "FnOnce uses a by-value receiver: a closure that moves out a non-Copy capture cannot be invoked again through that consumed value. Fn/FnMut also implement FnOnce, and Copy/Clone values may have other callable copies; the bound neither guarantees exactly one invocation nor globally deduplicates an operation.",
+      "sources": [
+        "S1",
+        "D60"
+      ]
+    },
+    {
+      "ids": [
+        "F07.continuations"
+      ],
+      "support": "partial",
+      "note": "corosensei 0.3.4 supplies delimited stackful suspension: Yielder::suspend saves the coroutine's current stack and resume(&mut self, input) continues it. Resumptions advance one live state, not clonable multi-shot snapshots or arbitrary caller-stack call/cc. Coroutine::new/with_stack require 'static captures; Coroutine is not Send, and resuming after completion panics.",
+      "sources": [
+        "D62",
+        "D63"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "standard_library",
+      "note": "Iterator::next(&mut self) returns Option<Item>. None marks an exhausted step, but the base trait permits later Some; fuse() supplies permanent exhaustion. Neither that adapter nor FusedIterator means optimization of a pipeline.",
+      "sources": [
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "standard_library",
+      "note": "Map and Filter retain their source and callback and perform work on consumption, not when the adapter is created. They do not cache results for repeated traversals; eagerness and allocation of a terminal collect depend on the chosen collection.",
+      "sources": [
+        "D27",
+        "D67",
+        "D68"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators"
+      ],
+      "support": "third_party",
+      "note": "corosensei 0.3.4 runs a closure on a separate stack, returning successive Yield values to resume calls and finally Return; supported targets and stack/unwind features constrain use. async-stream 0.3.6 instead expands stream! yield sites into await-based suspension without unstable features.",
+      "sources": [
+        "D62",
+        "D63",
+        "D64"
+      ]
+    },
+    {
+      "ids": [
+        "F08.async_iterator"
+      ],
+      "support": "third_party",
+      "note": "futures-core 0.3.34 Stream::poll_next uses Pin<&mut Self> and a task Context to return Pending, Ready(Some(item)) or Ready(None); pending implementations arrange wakeup. After None, further polling is not generally valid; fuse is needed for a repeatable termination contract. async-stream shows next().await consuming a pinned stream.",
+      "sources": [
+        "D65",
+        "D64"
+      ]
+    },
+    {
+      "ids": [
+        "F08.map"
+      ],
+      "support": "standard_library",
+      "note": "Iterator::map is lazy and transforms each item as demanded in the consumer's traversal direction; rev can reverse source visitation while callback side effects still occur per visit. Map stores source/callback without a result collection; collect chooses final allocation, and callback work may itself allocate or panic.",
+      "sources": [
+        "D27",
+        "D67"
+      ]
+    },
+    {
+      "ids": [
+        "F08.filter"
+      ],
+      "support": "standard_library",
+      "note": "Iterator::filter is lazy: forward next searches successive source items with FnMut(&Item), yielding those accepted and possibly testing many items for one result. Reverse traversal is supported when the source is double-ended and changes predicate order. No filtered collection is materialized by Filter itself.",
+      "sources": [
+        "D27",
+        "D68"
+      ]
+    },
+    {
+      "ids": [
+        "F08.fold"
+      ],
+      "support": "standard_library",
+      "note": "fold consumes in forward order with an explicit initial accumulator, left-associatively; an empty iterator returns that initial value. rfold on a double-ended iterator is the rightward alternative. This sequential contract does not authorize parallel reassociation, and an infinite input need not terminate.",
+      "sources": [
+        "D27"
+      ]
+    },
+    {
+      "ids": [
+        "F08.comprehension"
+      ],
+      "support": "third_party",
+      "note": "The inspected comprende 1.0.0 API documents c![expression for pattern in input if predicate] vector comprehensions, map forms and nested for/if clauses evaluated left-to-right. This is external macro syntax constructing a collection, not a Rust core expression form or a lazy/parallel guarantee; full source retrieval was unavailable.",
+      "sources": [
+        "D66"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_cleanup"
+      ],
+      "support": "partial",
+      "note": "Leaving an owned iterator's drop scope drops its stored resources; breaking iteration over a borrowed iterator need not destroy the underlying value, and Iterator has no universal close hook. Forget/abort can skip destructors. corosensei unwinds a suspended stack on Drop only with its unwind feature enabled (default) and compilation with -C panic=unwind, aborting if forced unwind fails; dropping a suspended coroutine without both conditions aborts. Dropping a stream is not a promise to run its async body to completion.",
+      "sources": [
+        "S8",
+        "D62",
+        "D63",
+        "D65"
+      ]
+    },
+    {
+      "ids": [
+        "F08.stream_fusion"
+      ],
+      "support": "partial",
+      "note": "In the inspected std 1.99.0 Map/Filter implementation, fold/try_fold compose callbacks and delegate to the source fold, avoiding intermediate collections and per-adapter next traversal for that path. The Book documents optimization toward hand-written loops, not guaranteed elimination of every adapter/allocation for every compiler setting or boxed iterator.",
+      "sources": [
+        "D67",
+        "D68",
+        "D73"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments"
+      ],
+      "support": "third_party",
+      "note": "Bon v3 generates function builders with #[builder(default)] or default = expression. An omitted value is computed lazily in the finishing call()/build(); declaration order permits defaults to refer to earlier members. These are generated builder semantics, not defaults substituted by ordinary Rust call syntax.",
+      "sources": [
+        "D69",
+        "D70"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "third_party",
+      "note": "Bon v3 #[builder] turns a function into a named-setter builder, e.g. greet().name(value).level(value).call(). Setters identify parameters by name and may be ordered independently; this is generated method chaining, not language-level keyword arguments.",
+      "sources": [
+        "D69"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments"
+      ],
+      "support": "partial",
+      "note": "Rust's documented C-family extern variadic calls accept a varying tail of ABI arguments, without a homogeneous slice-type contract. Wrong argument counts/types may cause undefined behavior; even a safe extern qualifier is restricted to functions that never access that tail. This does not establish a safe general variadic Rust callable or qualify every target ABI.",
+      "sources": [
+        "D72"
+      ]
+    },
+    {
+      "ids": [
+        "F09.argument_spread"
+      ],
+      "support": "partial",
+      "note": "FnOnce::call_once(self, args: Args) exposes tuple-supplied arguments through the experimental fn_traits API; the current std docs explicitly mark direct use nightly-only. This is a concrete gated tuple-call interface, not stable ordinary-call spreading of arbitrary tuples or slices.",
+      "sources": [
+        "D60"
+      ]
+    },
+    {
+      "ids": [
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "Rust functions return one value of their output type; a heterogeneous tuple such as (u32, String, String) is the documented multiple-result convention and can be destructured or field-indexed. Bon's function example demonstrates the tuple return; it is not a distinct multi-value calling form.",
+      "sources": [
+        "D4",
+        "D19",
+        "D70"
+      ]
+    },
+    {
+      "ids": [
+        "F09.keyword_only"
+      ],
+      "support": "partial",
+      "note": "Bon v3's generated builder requires ordinary required members to be provided through named setter methods before finishing; #[builder(start_fn)] or finish_fn instead selects positional members. This gives a declaration-controlled named-only builder interface, not a keyword-only parameter category in native Rust calls.",
+      "sources": [
+        "D69",
+        "D71"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes"
+      ],
+      "support": "partial",
+      "note": "Structs/enums plus impl blocks package state and receiver behavior; the Book's private-field AveragedCollection is a concrete encapsulated object. Rust has no class/base-class construct: trait defaults reuse behavior without inheriting another struct's fields.",
+      "sources": [
+        "D74",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F10.composition"
+      ],
+      "support": "language",
+      "note": "Struct fields contain other values; the Book's AveragedCollection contains a Vec and a cached average. Containment neither grants the enclosing type its field type's methods nor establishes a subtype relationship.",
+      "sources": [
+        "D74"
+      ]
+    },
+    {
+      "ids": [
+        "F10.constructors"
+      ],
+      "support": "language",
+      "note": "For ordinary struct construction, all fields must be initialized; new is an ordinary associated-function convention. TryFrom's GreaterThanZero example rejects invalid input with Result before returning the value. Ordinary scope exit drops initialized owned fields/locals; this is not transactional rollback of external effects or an abort-cleanup guarantee.",
+      "sources": [
+        "D83",
+        "D93",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Fields can remain private while the containing type and selected methods are public; pub(crate), pub(super) and pub(in path) restrict access by module scope. Public type visibility does not expose private fields or authorize external struct-literal construction.",
+      "sources": [
+        "D74",
+        "D92"
+      ]
+    },
+    {
+      "ids": [
+        "F10.object_identity"
+      ],
+      "support": "standard_library",
+      "note": "std::ptr::eq compares addresses rather than referents' PartialEq values. This is identity of the addressed storage, not a stable object ID across moves; wide pointers also compare metadata, and trait-object pointer equality can mislead because vtables may be duplicated or deduplicated.",
+      "sources": [
+        "D80"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types"
+      ],
+      "support": "constructible",
+      "note": "The API Guidelines' public MyTransformResult newtype has a private iterator field and implements Iterator by forwarding next. Clients use the public abstraction without naming or constructing its internal iterator representation; this is an inspected wrapper construction, not secrecy from unsafe memory inspection.",
+      "sources": [
+        "D84"
+      ]
+    },
+    {
+      "ids": [
+        "F10.value_semantics"
+      ],
+      "support": "language",
+      "note": "Non-Copy assignment/pass transfers ownership and prevents subsequent use of the moved binding. Copy duplicates bits only for eligible types; copied shared references still alias. Explicit Clone may duplicate owned buffers or share resources according to its implementation, so assignment is not universal deep copying.",
+      "sources": [
+        "D81"
+      ]
+    },
+    {
+      "ids": [
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Inherent and trait impls define receiver methods. Method calls search autoderef/autoref receiver candidates, then inherent and visible trait candidates under the documented order; ambiguity requires disambiguation, and the selected receiver must still satisfy borrowing and other validity checks.",
+      "sources": [
+        "D75",
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F11.extension_methods"
+      ],
+      "support": "language",
+      "note": "An impl block is separate from the type declaration. Inherent impls require the type's defining crate; a local extension trait can instead be implemented for a foreign type under the orphan rule, with the trait visible for method lookup. Competing visible traits may require qualified calls.",
+      "sources": [
+        "D75",
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F11.operator_overloading"
+      ],
+      "support": "language",
+      "note": "Implemented std::ops traits select behavior for the corresponding operators, such as Add for Point. Only designated operators are overloadable: assignment itself and short-circuit &&/|| are not, and new operators cannot be introduced. By-value signatures can consume operands; reference implementations are separate choices.",
+      "sources": [
+        "D78"
+      ]
+    },
+    {
+      "ids": [
+        "F11.overload_resolution"
+      ],
+      "support": "partial",
+      "note": "Same-named trait/inherent methods participate in receiver-driven lookup with autoderef/autoref and trait bounds; this is not general free-function overloading by argument list. Lookup can select an &self trait candidate before an &mut self inherent candidate, and unresolved multiple candidates are errors rather than arbitrary winners.",
+      "sources": [
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F11.multiple_dispatch"
+      ],
+      "support": "third_party",
+      "note": "double-dyn 0.1.1 generates double dispatch over two borrowed trait-object arguments. Its documented macro requires all definitions/implementations together and each prototype method in every impl; no generic methods, blanket impls or owned dispatch arguments are supported. This is a bounded external macro mechanism, not native multimethod dispatch.",
+      "sources": [
+        "D85"
+      ]
+    },
+    {
+      "ids": [
+        "F11.indexer"
+      ],
+      "support": "language",
+      "note": "Index/IndexMut supply custom indexing: immutable indexing dereferences index's returned reference; mutable indexing uses index_mut. The BalanceSide example maps a user enum index to separate stored fields. The API returns places, not an unrestricted setter callback, and implementors may panic for invalid indices.",
+      "sources": [
+        "D79"
+      ]
+    },
+    {
+      "ids": [
+        "F11.properties"
+      ],
+      "support": "partial",
+      "note": "Field expressions can invoke user-defined Deref/DerefMut while locating an accessible field, so limited field-like access can run behavior. The result remains a field place of the dereferenced value; this is not a general per-field computed getter/setter declaration.",
+      "sources": [
+        "D76"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces"
+      ],
+      "support": "language",
+      "note": "Traits declare required functions and associated items separately from impls. Each trait has Self and can have additional parameters and bounds; an impl must supply required items. A generic trait abstraction need not be dyn-compatible or usable as a runtime trait object.",
+      "sources": [
+        "S2",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F12.structural_conformance"
+      ],
+      "support": "absent",
+      "note": "For ordinary user traits, matching inherent method names/signatures does not establish conformance: the Reference specifies separate trait implementations for types, with required items checked there. This core conclusion does not exclude compiler-provided auto traits, derived impl generation or explicit adapters.",
+      "sources": [
+        "S2",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F12.default_methods"
+      ],
+      "support": "language",
+      "note": "A trait function with a body supplies the default when an impl does not replace it; required functions have no body. Supertrait bounds make their operations available to defaults, but a subtrait does not itself implement the supertrait for a type or inherit storage.",
+      "sources": [
+        "S2",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F12.retroactive_conformance"
+      ],
+      "support": "language",
+      "note": "Trait impls may be separate from both declarations, but orphan/coherence rules apply: the trait must be local or a qualifying local type must appear with the prescribed uncovered-parameter restrictions. A foreign trait on an arbitrary foreign type is rejected; a local newtype changes the represented type rather than globally patching it.",
+      "sources": [
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "language",
+      "note": "Generic trait bounds provide checked evidence permitting trait operations, and trait implementations select the applicable behavior; the Reference's Seq<T> implementations illustrate parameterized selection. This is dictionary-like source-level evidence, not a promise of an exposed dictionary representation, dynamic dispatch or a particular monomorphization ABI.",
+      "sources": [
+        "S2",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F12.coherence"
+      ],
+      "support": "language",
+      "note": "Overlapping trait impls and impls failing orphan rules are incoherent. The rules constrain cross-crate implementation ownership and intersections; they do not prevent two different traits from having the same method name, which can still require qualified call syntax.",
+      "sources": [
+        "D75",
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F12.behavioral_laws"
+      ],
+      "support": "tooling",
+      "note": "Verus's trait guide expresses a Distance metric through spec functions and proof obligations for identity, symmetry and triangle inequality. Trait impls inherit requires/ensures, cannot add preconditions, and can strengthen postconditions. This resolves the earlier gap within Verus's separately verified Rust subset, not ordinary rustc signature checking or an audited proof of every external assumption.",
+      "sources": [
+        "D86"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "A dyn-compatible trait object carries a data pointer and vtable behind a pointer/reference; calls choose the underlying implementation at runtime. Generic methods and other dyn-incompatible items restrict this surface. Borrowed trait objects need not allocate; Box ownership is a separate storage choice.",
+      "sources": [
+        "D91",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F13.type_erasure"
+      ],
+      "support": "language",
+      "note": "Different concrete implementors can be used through one dyn trait-object interface, hiding their concrete type from the caller while retaining checked operations and lifetime bounds. The object is unsized and accessed through a pointer; only one non-auto base trait is allowed, with dyn-compatibility restrictions.",
+      "sources": [
+        "D91",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F13.dynamic_loading"
+      ],
+      "support": "third_party",
+      "note": "libloading 0.9.0 Library::new loads a shared library after startup on its supported Unix/Windows platforms and returns a Result. Loading runs initialization code; typed symbol retrieval is unsafe because callers must establish the correct ABI/signature. Library close can fail or be ineffective, and Drop ignores close errors.",
+      "sources": [
+        "D87"
+      ]
+    },
+    {
+      "ids": [
+        "F13.plugin_abi"
+      ],
+      "support": "third_party",
+      "note": "abi_stable 0.11.3 supplies an explicit Rust-to-Rust FFI plugin boundary using StableAbi layouts, ffi-safe interfaces and RootModule loading checks. It diagnoses incompatible versions/layouts and initialization failures; this is its restricted API/type contract, not Rust's native ABI. The crate explicitly does not support unloading.",
+      "sources": [
+        "D88",
+        "D89"
+      ]
+    },
+    {
+      "ids": [
+        "F13.checked_downcast"
+      ],
+      "support": "standard_library",
+      "note": "Any provides is and downcast_ref/downcast_mut, returning Option for checked concrete-type recovery. Any requires 'static types, excluding values containing non-'static references. This does not supply arbitrary trait-to-trait conversion; unchecked downcasts have a different unsafe contract.",
+      "sources": [
+        "D82"
+      ]
+    },
+    {
+      "ids": [
+        "F13.hot_reload"
+      ],
+      "support": "partial",
+      "note": "hot-lib-reloader 0.8.2 watches/reloads a dynamic library and documents host-owned state plus reload events for explicit serialization. Signature changes may crash and layout changes may cause undefined behavior; globals and TypeIds can change. No arbitrary live-value migration or existing-stack-frame replacement guarantee was established from the inspected API.",
+      "sources": [
+        "D90"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance"
+      ],
+      "support": "partial",
+      "note": "Rust does not let a struct inherit another struct's fields and methods as a base class. Trait defaults provide the Book's documented limited alternative for sharing behavior, without a class-subobject relationship or inherited storage.",
+      "sources": [
+        "D74",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F14.multiple_inheritance"
+      ],
+      "support": "partial",
+      "note": "A type may implement multiple traits and use their default bodies, but this is not multiple base-class/storage inheritance. Same-named operations from different traits can be ambiguous and need qualified calls; supertrait requirements do not automatically provide implementations.",
+      "sources": [
+        "D74",
+        "S2",
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F14.overriding"
+      ],
+      "support": "partial",
+      "note": "A trait impl can replace a default body while satisfying that trait's required signature/bounds. This is interface-default replacement, not a subclass overriding inherited class state or an impl specializing an overlapping blanket impl; ordinary coherence restrictions remain.",
+      "sources": [
+        "S2",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F14.mixins"
+      ],
+      "support": "partial",
+      "note": "Default trait methods can compose reusable behavior using required self/supertrait operations, as in the Reference's Circle/Shape example. Multiple such traits can be implemented, but there is no inherited field bundle or automatic conflict linearization; callers may need trait qualification.",
+      "sources": [
+        "S2",
+        "D77"
+      ]
+    },
+    {
+      "ids": [
+        "F14.delegation"
+      ],
+      "support": "constructible",
+      "note": "The API Guidelines' MyTransformResult wrapper implements Iterator::next by forwarding to its private iterator field. This is explicit documented delegation with a checked return type; it does not automatically forward every method or alter coherence rules.",
+      "sources": [
+        "D84"
+      ]
+    },
+    {
+      "ids": [
+        "F14.sealed_hierarchy"
+      ],
+      "support": "constructible",
+      "note": "The API Guidelines seal a public trait with a supertrait inside an inaccessible module and explicit permitted impls. External crates cannot implement the sealing trait, limiting extension to the defining crate's chosen types. That crate can later change the set; this is not an exhaustive-match promise for dyn values.",
+      "sources": [
+        "D84"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types"
+      ],
+      "support": "language",
+      "note": "Structs, enums, unions, traits and aliases can have type, lifetime and restricted const parameters. The Reference's Ref<'a,T> and InnerArray<T,const N:usize> provide concrete type constructors; bounds and well-formedness still apply.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "Functions declare type/lifetime/const parameters and can use bounded operations in their bodies. Parameters belong to that item's scope and are not implicitly inherited by nested item definitions.",
+      "sources": [
+        "S3",
+        "D97"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Trait and lifetime bounds plus where clauses constrain admissible arguments and enable required methods and associated types in generic bodies. Bounds are checked at their documented definition/use points; they are not proofs of arbitrary semantic laws.",
+      "sources": [
+        "D97"
+      ]
+    },
+    {
+      "ids": [
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Const generics accept the listed integer types, bool and char, with constant-expression arguments or inferred consts. Stable Reference rules require standalone parameters in type/array-repeat positions, rejecting N+1 there; ordinary runtime variables and arbitrary value types are not const parameters.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.type_inference"
+      ],
+      "support": "language",
+      "note": "The inferred type _ asks the compiler to solve surrounding constraints, including generic argument positions; unconstrained cases need annotations. The Reference prohibits _ in item signatures, so local inference does not remove public type contracts.",
+      "sources": [
+        "D96",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.global_inference"
+      ],
+      "support": "absent",
+      "note": "In the documented core scope, polymorphic item signatures are not synthesized by global principal-type generalization: generic parameters are declared and the inferred type _ is forbidden in item signatures. Local inference within a declared generic contract is a different facility.",
+      "sources": [
+        "D96",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F15.specialization"
+      ],
+      "support": "partial",
+      "note": "rustc's documented backend monomorphizes needed generic instances, but that implementation description is not a speed, code-size or stable ABI guarantee. Explicit overlapping-impl specialization remains an Unstable Book feature; stable impl coherence otherwise rejects overlaps.",
+      "sources": [
+        "D100",
+        "D99",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F15.variance"
+      ],
+      "support": "language",
+      "note": "Subtyping is restricted to lifetimes and higher-ranked lifetimes. Shared references are covariant; mutable references are invariant in the referent type, and function inputs/outputs have contra-/covariance. Composite variance follows field positions; conflicting uses make a parameter invariant.",
+      "sources": [
+        "D94"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nominal_typing"
+      ],
+      "support": "language",
+      "note": "Structs, enums and unions are nominal types; giving two declarations the same fields does not identify their types. This differs from aliases and structural tuple/array type constructors.",
+      "sources": [
+        "D95"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing"
+      ],
+      "support": "partial",
+      "note": "The Reference distinguishes structural types such as tuples and arrays from nominal structs/enums/unions. Structural composite types can match by their component types, but an unrelated struct's matching fields or methods do not establish nominal identity or an ordinary trait implementation.",
+      "sources": [
+        "D95",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F16.union_types"
+      ],
+      "support": "third_party",
+      "note": "Frunk 0.5.0 Coprod!(A,B,...) denotes a recursively tagged generic coproduct without declaring a new user enum. inject selects a member by type; absent members are rejected and duplicate types make inferred injection ambiguous. It is a library sum encoding, not native untagged union subtyping.",
+      "sources": [
+        "D110"
+      ]
+    },
+    {
+      "ids": [
+        "F16.intersection_types"
+      ],
+      "support": "language",
+      "note": "A generic bound such as T:A+B requires both traits, and lifetime bounds can be combined with them. This is simultaneous constraint evidence; it does not imply arbitrary intersection-value syntax or erase the restrictions on runtime trait objects.",
+      "sources": [
+        "D97"
+      ]
+    },
+    {
+      "ids": [
+        "F16.nullability"
+      ],
+      "support": "standard_library",
+      "note": "Option<T> distinguishes None from Some(T), with pattern matching and checked accessors. unwrap on None panics. This explicit optional wrapper is separate from raw-pointer validity and does not make all pointer-like values non-null.",
+      "sources": [
+        "D111",
+        "D20"
+      ]
+    },
+    {
+      "ids": [
+        "F16.flow_narrowing"
+      ],
+      "support": "partial",
+      "note": "match patterns and guards introduce arm-local bindings to selected variant payloads; Any::downcast_ref yields an Option<&T> after a runtime type check. The original scrutinee does not globally acquire a different nominal type, and failed guards do not commit a by-value move.",
+      "sources": [
+        "D20",
+        "D82"
+      ]
+    },
+    {
+      "ids": [
+        "F16.gradual_typing"
+      ],
+      "support": "partial",
+      "note": "Any supplies a bounded dynamic-value island inside static Rust: 'static values can be tested/downcast with checked Option results. It does not allow arbitrary dynamically typed operations or gradual annotation erasure; unsafe unchecked downcasts are a separate contract.",
+      "sources": [
+        "D82"
+      ]
+    },
+    {
+      "ids": [
+        "F16.row_polymorphism"
+      ],
+      "support": "partial",
+      "note": "Frunk's generic CoproductSubsetter/subset abstracts over alternatives and returns either the requested subset or its statically typed Remainder. The inspected example extracts (C,A) from (A,B,C,D) while retaining (B,D); this is an encoded alternative-row mechanism, not native open-record syntax.",
+      "sources": [
+        "D110"
+      ]
+    },
+    {
+      "ids": [
+        "F17.higher_kinded"
+      ],
+      "support": "partial",
+      "note": "Generic associated types support the documented PointerFamily encoding, abstracting over Rc<T> versus Arc<T> through a selected family type. Current associated-item rules permit type/lifetime/const parameters; the RFC does not provide unrestricted first-class constructor bounds or type-quantified HRTBs.",
+      "sources": [
+        "D98",
+        "D101"
+      ]
+    },
+    {
+      "ids": [
+        "F17.associated_types"
+      ],
+      "support": "language",
+      "note": "Traits declare associated type signatures and impls choose definitions, accessed through <Type as Trait>::Assoc. They can have generic parameters and required where clauses; the stable Reference disallows definitions in inherent impls and associated-type defaults in traits.",
+      "sources": [
+        "D98"
+      ]
+    },
+    {
+      "ids": [
+        "F17.rank_polymorphism"
+      ],
+      "support": "partial",
+      "note": "for<'a> bounds and higher-ranked function pointers/trait objects permit callable values valid for every selected lifetime, as call_on_ref_zero demonstrates. This qualifies lifetime-rank polymorphism, not arbitrary for<T> first-class type-polymorphic functions.",
+      "sources": [
+        "D97",
+        "D94"
+      ]
+    },
+    {
+      "ids": [
+        "F17.dependent_types"
+      ],
+      "support": "partial",
+      "note": "Flux's separate checker indexes refined RVec types by logical lengths and specifies zeros(n:usize)->RVec<i32>[n], relating the return to an ordinary argument. This is restricted refinement-index checking, not general dependent Rust; the opaque vector API uses explicitly trusted specifications.",
+      "sources": [
+        "D103"
+      ]
+    },
+    {
+      "ids": [
+        "F17.refinement_types"
+      ],
+      "support": "tooling",
+      "note": "Flux annotates values/types with logical indices and predicates, such as a non-empty RVec required for pop. The tutorial rejects a third pop after two pushes; trusted opaque wrappers are assumed, not verified. No claim extends this external checker to arbitrary Rust, unsafe bodies or all runtime failure modes.",
+      "sources": [
+        "D103"
+      ]
+    },
+    {
+      "ids": [
+        "F17.gadts"
+      ],
+      "support": "partial",
+      "note": "typewit 1.15.2 provides witness enums whose variants carry TypeEq<T,Concrete>; matching the witness permits checked conversion of T to that concrete type. This is a documented GADT-like equality-witness encoding over a finite selected set, not native enum constructors with automatic parameter refinement.",
+      "sources": [
+        "D102"
+      ]
+    },
+    {
+      "ids": [
+        "F17.type_level_functions"
+      ],
+      "support": "language",
+      "note": "Associated type definitions and generic associated types compute selected result types through impl selection, e.g. <T as Trait>::Assoc<...>. Bounds, coherence and required where clauses constrain reduction; it is not unrestricted runtime evaluation in the type checker.",
+      "sources": [
+        "D98",
+        "S3",
+        "D75"
+      ]
+    },
+    {
+      "ids": [
+        "F17.linear_types"
+      ],
+      "support": "unknown",
+      "note": "linear_type 0.8.0 explicitly uses must_use plus a drop panic and says stable Rust cannot detect all dropping statically; its drop_unchecked feature can disable enforcement. Dialectic also documents runtime SessionIncomplete cases. Neither route established an exact-once static contract distinct from affine use; B6 needs a pinned rejection witness.",
+      "sources": [
+        "D109",
+        "D108"
+      ]
+    },
+    {
+      "ids": [
+        "F17.session_types"
+      ],
+      "support": "third_party",
+      "note": "Dialectic 0.4.1 Chan<S,Tx,Rx> consumes a channel state and returns the next state through typed send/receive/choice methods, with transport errors explicit. call/split can report SessionIncomplete when continuations drop or retain endpoints incorrectly. Protocol sequencing is not guaranteed completion, deadlock freedom or reliable delivery.",
+      "sources": [
+        "D108"
+      ]
+    },
+    {
+      "ids": [
+        "F17.proof_terms"
+      ],
+      "support": "tooling",
+      "note": "Verus proof functions and proof blocks carry requires/ensures and reusable lemmas, then erase ghost code before execution. Checked results depend on Verus's verifier/solver pipeline and declared assumptions; assume and external_body specifications enter the trusted boundary. This is not ordinary rustc proof-term checking or an independently audited small kernel.",
+      "sources": [
+        "D104",
+        "D105"
+      ]
+    },
+    {
+      "ids": [
+        "F17.termination_checking"
+      ],
+      "support": "tooling",
+      "note": "Verus requires decreases for recursive spec/proof functions. Its exec decreases check is explicitly a lightweight lint assuming callees terminate, not whole-program totality, and exec_allows_no_decreases_clause disables it. Trusted assumptions and external functions remain distinct from proved termination.",
+      "sources": [
+        "D106",
+        "D107",
+        "D105"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules"
+      ],
+      "support": "language",
+      "note": "mod declares named containers in a crate's module tree, inline or loaded from source files. Nesting and paths organize items; a source-file module is not by itself a separately linked crate or initialized runtime object.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Modules provide qualified paths, while Rust also separates type, value, macro, lifetime and label namespaces. use creates local aliases and pub use re-exports names; duplicate bindings and ambiguous/cyclic re-export resolution are compile-time errors.",
+      "sources": [
+        "S9",
+        "D112",
+        "D113"
+      ]
+    },
+    {
+      "ids": [
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "Items are private by default with pub and pub(crate)/pub(super)/pub(in path) restrictions. Public re-exports can expose accessible items through a different path, but visibility is not proof of capability confinement.",
+      "sources": [
+        "D92",
+        "D113"
+      ]
+    },
+    {
+      "ids": [
+        "F18.signature_files"
+      ],
+      "support": "partial",
+      "note": "External blocks declare functions/statics implemented outside the current crate, permitting separate interface declarations at an ABI boundary. The Reference calls these unchecked imports: declarations do not verify the foreign implementation. This is not an ML-style checked signature file for an arbitrary native Rust module.",
+      "sources": [
+        "D72"
+      ]
+    },
+    {
+      "ids": [
+        "F18.functors"
+      ],
+      "support": "unknown",
+      "note": "The module-tree and generic-associated-type family routes were inspected. PointerFamily constructs parameterized values/types, not an inspected module-valued functor with independently checked module parameters. B3/B9 should retain explicit traits/crates until a concrete module-construction witness is qualified.",
+      "sources": [
+        "S9",
+        "D101"
+      ]
+    },
+    {
+      "ids": [
+        "F18.separate_compilation"
+      ],
+      "support": "tooling",
+      "note": "rustc emits rlib artifacts containing metadata used by downstream compilation/linkage; generic instantiations may still be generated in a consumer crate. This qualifies crate-level separate compilation, not independent compilation of every mod file or stable cross-toolchain metadata/ABI.",
+      "sources": [
+        "D114",
+        "D100"
+      ]
+    },
+    {
+      "ids": [
+        "F18.cyclic_modules"
+      ],
+      "support": "unknown",
+      "note": "Module trees and use-declaration resolution were inspected; cyclic re-export redirections are explicitly errors. Those rules do not establish the complete requested contract for cyclic module dependencies plus initialization. B9 must distinguish intra-crate cross-references, re-export cycles and crate dependency cycles before relying on a recursive-module design.",
+      "sources": [
+        "S9",
+        "D113"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership"
+      ],
+      "support": "language",
+      "note": "Checked Rust moves non-Copy owned values, rejecting subsequent use of a moved binding. Copy values instead duplicate. This is at-most-once usable ownership, not mandatory consumption: leaks and deliberate destructor suppression remain possible.",
+      "sources": [
+        "D115",
+        "D81",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "language",
+      "note": "Shared references restrict mutation except through UnsafeCell; mutable references require exclusive usable access. UnsafeCell relaxes shared immutability, not mutable uniqueness or data-race rules. The library explicitly cautions that the precise unsafe alias model is not fully settled.",
+      "sources": [
+        "D116",
+        "D117"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "language",
+      "note": "Copy permits implicit bitwise duplication; implementation requires Copy components and is incompatible with Drop. Deriving Copy can impose generic parameter bounds. Shared references are Copy even to non-Copy data, but mutable references are not; Clone is an explicit potentially arbitrary operation.",
+      "sources": [
+        "D81"
+      ]
+    },
+    {
+      "ids": [
+        "F19.exclusive_borrow"
+      ],
+      "support": "language",
+      "note": "An &mut borrow prevents conflicting mutable or shared accesses while it is in use; the Book demonstrates compiler rejection and last-use lifetimes. Interior mutability does not license aliasing live &mut references. Unsafe operations must preserve these conditions themselves.",
+      "sources": [
+        "D116",
+        "D117"
+      ]
+    },
+    {
+      "ids": [
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "Passing &mut String in the documented change example mutates the caller's String directly. The caller explicitly grants mutable access under borrow rules; this is reference-based mutation, not an implicit copy-in/copy-out parameter convention.",
+      "sources": [
+        "D116"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes"
+      ],
+      "support": "language",
+      "note": "Borrow checking rejects a reference returned to a local String that is about to be destroyed; references must remain within their referent's valid lifetime. Returning the owned String instead transfers ownership. Raw-pointer FFI and unsafe code must establish validity separately.",
+      "sources": [
+        "D116",
+        "D118",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F19.moves"
+      ],
+      "support": "language",
+      "note": "Assignment or a by-value call transfers a non-Copy String, making the old binding unavailable until reinitialized. Copy types are the explicit exception. Moving ownership need not copy the heap payload and does not itself grant concurrent access.",
+      "sources": [
+        "D115",
+        "D81"
+      ]
+    },
+    {
+      "ids": [
+        "F19.regions"
+      ],
+      "support": "third_party",
+      "note": "bumpalo 3.20.3 allocates in arena chunks and reclaims them together on reset/drop; arena-backed collections borrow the arena. Individual frees are not supplied and bulk reset does not run stored Drop implementations. The optional boxed wrapper runs its value's destructor, not individual arena deallocation.",
+      "sources": [
+        "D120"
+      ]
+    },
+    {
+      "ids": [
+        "F19.shared_borrow"
+      ],
+      "support": "language",
+      "note": "Multiple shared borrows are permitted while conflicting mutable access is excluded, with borrow extent ending at last use where checked. This is not deep immutability: UnsafeCell-based abstractions can permit controlled interior mutation without relaxing race or exclusive-reference obligations.",
+      "sources": [
+        "D116",
+        "D117"
+      ]
+    },
+    {
+      "ids": [
+        "F20.async_cleanup"
+      ],
+      "support": "unknown",
+      "note": "Nightly-only AsyncDrop documents suspension and delaying deallocation until drop completes, but its inspected page does not establish cancellation/masking of suspended cleanup. Tokio cancellation documents synchronous local destructors instead. A pinned implementation and interrupted-async-drop contract remain needed before qualifying the full question.",
+      "sources": [
+        "D124",
+        "D123"
+      ]
+    },
+    {
+      "ids": [
+        "F20.cancellation_cleanup"
+      ],
+      "support": "third_party",
+      "note": "Tokio 1.53.2 abort requests cancellation at a yield and runs local destructors when the task is dropped. Awaiting its JoinHandle establishes cleanup completion; abort alone does not. Completion can win the race, and an already-started spawn_blocking task cannot be aborted. This does not promise suspending Drop.",
+      "sources": [
+        "D123"
+      ]
+    },
+    {
+      "ids": [
+        "F20.defer"
+      ],
+      "support": "third_party",
+      "note": "scopeguard 1.2.0 supplies defer! and guard closures that execute on ordinary scope exit and panic unwinding. Panic-abort bypasses this mechanism. The documented file guard attempts sync_all but discards its error, so registration is not a successful-release or durability guarantee.",
+      "sources": [
+        "D121"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors"
+      ],
+      "support": "language",
+      "note": "Exiting a drop scope destroys initialized locals/temporaries; partial initialization drops only initialized components. Unwinding follows drop scopes, but safe forget/ManuallyDrop, leaks, process exit and panic-abort defeat universal destruction. Resource safety must tolerate destructors not running.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup"
+      ],
+      "support": "language",
+      "note": "Drop returns no Result. Its documentation warns that panicking during an existing unwind will likely abort; it recommends avoiding destructor panics and says a value is considered dropped even when its destructor panics. No automatic suppressed-error collection follows from Drop.",
+      "sources": [
+        "D122",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F20.finally"
+      ],
+      "support": "third_party",
+      "note": "scopeguard's concrete guard/defer! mechanisms run a closure after either ordinary exit or panic unwinding. This provides the cleanup behavior without a finally keyword; panic-abort and leaked/suppressed guards are outside the ordinary drop-path guarantee.",
+      "sources": [
+        "D121",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "User types implement Drop to pair a resource with its owner's drop scope; initialized fields are then destroyed according to the Reference. scopeguard's owned-file example supplies a concrete library wrapper. Suppressed drops/abort remain possible, and the example's ignored sync error is not successful cleanup.",
+      "sources": [
+        "S8",
+        "D121"
+      ]
+    },
+    {
+      "ids": [
+        "F21.cycle_collection"
+      ],
+      "support": "third_party",
+      "note": "gc 0.5.1's thread-local tracing provider uses mark-and-sweep; its README constructs a cycle through GcCell, which does not rely on a strong-count reaching zero. Correct Trace implementations are essential. Ordinary Rc strong cycles are not reclaimed merely by reference counting.",
+      "sources": [
+        "D125",
+        "D126",
+        "D128"
+      ]
+    },
+    {
+      "ids": [
+        "F21.finalizers"
+      ],
+      "support": "third_party",
+      "note": "The gc provider supplies Finalize separately from ordinary Drop. Its guidance allows finalization without immediate destruction because another finalizer can resurrect a cycle, and warns against dereferencing Gc/GcCell from Drop during sweep. This is not deterministic resource release or a bounded finalization deadline.",
+      "sources": [
+        "D125",
+        "D126"
+      ]
+    },
+    {
+      "ids": [
+        "F21.gc_controls"
+      ],
+      "support": "third_party",
+      "note": "gc 0.5.1 exposes force_collect to trigger collection on the current thread. That is an explicit collection control for this provider, not a documented heap cap or pause-time guarantee; no such quantitative bounds were established by the inspected API/README.",
+      "sources": [
+        "D125",
+        "D126"
+      ]
+    },
+    {
+      "ids": [
+        "F21.pinning"
+      ],
+      "support": "standard_library",
+      "note": "Pin restricts moving the pointee through safe interfaces unless it is Unpin; unsafe construction must uphold the address-stability contract. Pin<Box<T>> carries ownership, whereas Pin<&mut T> borrows it, so pinning is distinct from independent keep-alive. Moving the pointer itself is permitted.",
+      "sources": [
+        "D127"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting"
+      ],
+      "support": "standard_library",
+      "note": "Rc clones share a non-atomic count and drop the value when the last strong owner disappears. Arc supplies atomic counts on supported targets, but needs appropriate payload Send/Sync and mutation discipline. Strong cycles can retain allocations; counting is not cycle collection.",
+      "sources": [
+        "D128",
+        "D129"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "third_party",
+      "note": "gc 0.5.1 documents a thread-local tracing Gc<T> provider with Trace/Finalize and a mark-and-sweep implementation. It is not Rust's mandatory runtime; tracing completeness and provider restrictions matter, and the inspected provider is not a concurrent cross-thread collector.",
+      "sources": [
+        "D125",
+        "D126"
+      ]
+    },
+    {
+      "ids": [
+        "F21.weak_references"
+      ],
+      "support": "standard_library",
+      "note": "Rc::downgrade produces Weak, which does not keep the inner value alive. upgrade returns None after that value is dropped, although weak pointers retain its backing allocation. Weak edges can break ownership cycles; they do not make an all-strong cycle collectible.",
+      "sources": [
+        "D128"
+      ]
+    },
+    {
+      "ids": [
+        "F22.atomics"
+      ],
+      "support": "standard_library",
+      "note": "std::sync::atomic supplies load/store, compare-exchange and read-modify-write operations with Relaxed, Acquire, Release, AcqRel or SeqCst ordering where applicable. The model derives from C++20 without consume, with Rust access-based adjustments. Unsynchronized conflicting accesses are undefined when at least one access is non-atomic; unsynchronized conflicting atomic accesses also may not partially overlap. Target support and ordering restrictions apply.",
+      "sources": [
+        "D130",
+        "D135"
+      ]
+    },
+    {
+      "ids": [
+        "F22.explicit_layout"
+      ],
+      "support": "language",
+      "note": "repr(C) specifies a target C-compatible struct offset/alignment algorithm; repr(align), repr(packed) and transparent representation address other layout needs. Packed alone does not fix field order, and creating misaligned references is invalid. Representation does not make arbitrary fields FFI-safe or establish a universal binary ABI.",
+      "sources": [
+        "D132",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "language",
+      "note": "extern ABI declarations and explicit C-compatible interfaces call foreign code, but callers must establish valid layouts, pointers and lifetimes. Nomicon distinguishes C from C-unwind: Rust panic across a non-unwinding boundary aborts, while a foreign exception entering Rust there is undefined behavior. This is not cross-toolchain ABI stability.",
+      "sources": [
+        "S5",
+        "D132"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi_callbacks"
+      ],
+      "support": "language",
+      "note": "Nomicon demonstrates extern C callback registration with a target/context pointer. If foreign code retains it, the target must remain valid and destruction must unregister and ensure no later callback; callbacks from foreign threads additionally require synchronization. An ABI-compatible function pointer alone does not solve retained lifetime or unwinding.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.freestanding"
+      ],
+      "support": "language",
+      "note": "#![no_std] selects core-based execution without the hosted standard library; the Embedded Book describes firmware without an OS and application-provided startup. Target support, entry/panic behavior and any allocation services must be arranged separately; this does not promise every std-dependent crate runs freestanding.",
+      "sources": [
+        "D134"
+      ]
+    },
+    {
+      "ids": [
+        "F22.inline_assembly"
+      ],
+      "support": "language",
+      "note": "asm! embeds target instructions with explicit input/output registers, clobber-related constraints and options. The Reference requires preserved undeclared outputs and forbids unwinding from the assembly; compiler acceptance does not validate all architectural behavior. Incorrect operands/options or instruction behavior can make the program undefined.",
+      "sources": [
+        "D133"
+      ]
+    },
+    {
+      "ids": [
+        "F22.raw_pointers"
+      ],
+      "support": "language",
+      "note": "*const T and *mut T can represent addresses without reference liveness guarantees. Copying or dropping a raw pointer does not manage its pointee, and dereferencing is unsafe and requires validity/alignment/aliasing obligations. Conversion to a raw pointer does not extend allocation lifetime.",
+      "sources": [
+        "D118"
+      ]
+    },
+    {
+      "ids": [
+        "F22.unsafe_boundary"
+      ],
+      "support": "language",
+      "note": "unsafe functions declare caller obligations and unsafe blocks mark where otherwise forbidden operations are justified; unsafe_op_in_unsafe_fn controls implicit body treatment. These boundaries document and localize unsafe reasoning, not prove it, sandbox hardware/FFI, or authorize external effects.",
+      "sources": [
+        "D119",
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F22.volatile"
+      ],
+      "support": "standard_library",
+      "note": "read_volatile expresses externally observable device reads, including documented MMIO addresses outside Rust allocations under alignment, non-trapping and hardware-side-effect conditions. Within allocations normal validity rules apply. Volatile accesses are neither atomic nor thread synchronization and do not replace an inter-thread memory protocol.",
+      "sources": [
+        "D131"
+      ]
+    },
+    {
+      "ids": [
+        "F33.c_abi"
+      ],
+      "support": "language",
+      "note": "Unsafe foreign interfaces require layout, callback-lifetime and unwind compatibility; C ABI exports are explicit.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.sockets",
+        "F30.time"
+      ],
+      "support": "standard_library",
+      "note": "std supplies filesystem, process, socket and wall/monotonic time APIs; host capabilities vary.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.workspace"
+      ],
+      "support": "tooling",
+      "note": "Cargo manages packages and workspaces; this is not a dependency safety proof.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "tooling",
+      "note": "rustc red-green query invalidation reuses unchanged results; this is not an agent recovery guarantee.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.checked_exceptions"
+      ],
+      "support": "absent",
+      "note": "Rust's documented core model has typed Result returns, not checked declarations of propagated exception families. Panic interception accepts an untyped payload rather than a statically enumerated throws contract; this absence claim is limited to core Rust, not all tools or libraries.",
+      "sources": [
+        "D136",
+        "D139"
+      ]
+    },
+    {
+      "ids": [
+        "F23.conditions_restarts"
+      ],
+      "support": "unknown",
+      "note": "catch_unwind observes an already-unwound failure; corophage demonstrates ordinary single-shot effect resumption, not an inspected handler selecting failure-site retry/use-value restarts. Targeted restart-library searches also surfaced SIM runtime APIs without a retrieved qualifying protocol. A concrete failure-site witness remains unqualified.",
+      "sources": [
+        "D139",
+        "D141"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_causes"
+      ],
+      "support": "standard_library",
+      "note": "Error::source returns an optional underlying Error; the documented SuperError wrapper exposes its lower-level cause. Implementations must retain/provide this link: a display message alone does not automatically preserve causal structure.",
+      "sources": [
+        "D138"
+      ]
+    },
+    {
+      "ids": [
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "The ? operator in the Result example forwards an error by returning early while extracting a successful value. This is typed return propagation, not interception of a panic or a guarantee that every Result must be handled.",
+      "sources": [
+        "D137"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "standard_library",
+      "note": "For this question's nonlocal-transfer meaning, catch_unwind catches an unwinding panic and returns its payload after stack unwinding. UnwindSafe expresses the boundary and AssertUnwindSafe can override it. Aborting panics are not caught; foreign unwind and dropping the caught payload have additional hazards.",
+      "sources": [
+        "D139"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "standard_library",
+      "note": "Option<T> explicitly distinguishes None from Some(T); callers can pattern-match or use checked combinators. Absence is represented in the type, without claiming that choosing a panicking extraction method is statically forbidden.",
+      "sources": [
+        "D111"
+      ]
+    },
+    {
+      "ids": [
+        "F23.panic_abort"
+      ],
+      "support": "language",
+      "note": "Result is ordinary recoverable failure; panic may unwind or abort according to panic strategy. process::abort immediately terminates without stack destructors or normal buffer flushing, while an aborting panic still runs the panic hook. Neither abort route is catch_unwind recovery.",
+      "sources": [
+        "D136",
+        "D139",
+        "D140"
+      ]
+    },
+    {
+      "ids": [
+        "F23.result"
+      ],
+      "support": "standard_library",
+      "note": "Result<T,E> distinguishes Ok(T) and Err(E), allowing a concrete error type. Its must_use diagnostic is a warning, not mandatory recovery; a caller can deliberately discard the value or choose a panicking extraction.",
+      "sources": [
+        "D137"
+      ]
+    },
+    {
+      "ids": [
+        "F24.capabilities"
+      ],
+      "support": "third_party",
+      "note": "cap-std 4.0.3 uses a Dir value for relative filesystem operations and a Pool for permitted network addresses. Passing those values controls access through these APIs; AmbientAuthority is an explicit opt-in, and unrelated ambient Rust APIs remain available.",
+      "sources": [
+        "D144"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "tooling",
+      "note": "Verus checks requires/ensures specifications, including trait implementations obeying a trait's preconditions and guarantees. This applies to verified supported code; assume and external-body specifications create trusted obligations rather than proved implementation behavior.",
+      "sources": [
+        "D86",
+        "D105"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_handlers"
+      ],
+      "support": "third_party",
+      "note": "Corophage's rolling README (0.6.0 example) yields typed operations to installed handlers, which explicitly resume with a value or cancel the computation. Its handlers are single-shot, not replayable continuations; ordinary Rust operations outside that protocol remain ordinary effects.",
+      "sources": [
+        "D141"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_polymorphism"
+      ],
+      "support": "partial",
+      "note": "The retrieved corophage 0.5.0 Program API is generic over Effs and Remaining: new carries the supplied effect set, and handle/handle_all preserve Effs while removing handled subsets from Remaining. This is concrete effect-carrier abstraction, not polymorphism over every observable Rust effect.",
+      "sources": [
+        "D142"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "Corophage 0.5.0 indexes Program by declared and remaining effects and exposes execution only after Remaining becomes CNil. This constrains encoded effect operations and handler completeness, not arbitrary I/O inside Rust bodies; the separately read rolling README must not be treated as the same API version.",
+      "sources": [
+        "D142",
+        "D141"
+      ]
+    },
+    {
+      "ids": [
+        "F24.formal_verification"
+      ],
+      "support": "tooling",
+      "note": "Verus mechanically checks specifications/proofs for its supported Rust model. Trust includes the verifier/toolchain and explicit assume, external_body and external-function specifications; external trait implementations require care. Acceptance is not a proof of arbitrary unsafe/foreign code, termination or deployment behavior.",
+      "sources": [
+        "D105",
+        "D86"
+      ]
+    },
+    {
+      "ids": [
+        "F24.information_flow"
+      ],
+      "support": "partial",
+      "note": "Cocoon's nightly-dependent research implementation uses Secret labels, MoreSecretThan and checked secret_block macros to restrict confidentiality flows. Its supported subset excludes certain macros/destructors and trusts allowlisted calls; this is not a whole-Rust or side-channel noninterference guarantee.",
+      "sources": [
+        "D145"
+      ]
+    },
+    {
+      "ids": [
+        "F24.invariants"
+      ],
+      "support": "tooling",
+      "note": "Verus loop invariants must hold initially and be preserved; the tutorial's idx<n invariant fails at the final iteration whereas the appropriate boundary allows termination. These are checked annotated-state obligations within the verifier model, not automatic runtime invariants on every Rust value.",
+      "sources": [
+        "D16",
+        "D105"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "tooling",
+      "note": "Verus separates spec, proof and exec modes; spec-mode calls are restricted to spec functions rather than arbitrary executable operations. This enforces a specification subset, not purity of general Rust functions, and trusted external specifications/assumptions can invalidate the model's intended meaning.",
+      "sources": [
+        "D143",
+        "D105"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "language",
+      "note": "Within an async context, .await converts to a future and polls it; Pending suspends the enclosing computation and preserves resumable state. This source-level construct, available since edition 2018, does not itself choose an executor or make blocking calls nonblocking.",
+      "sources": [
+        "D146"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_context"
+      ],
+      "support": "third_party",
+      "note": "Tokio 1.53.2 LocalKey::scope binds a value to a particular future and drops it on completion; with accesses it by shared reference and try_with reports missing context. Explicit scoping avoids a shared global variable, but aliased mutable payloads still need synchronization and access outside scope can panic.",
+      "sources": [
+        "D148"
+      ]
+    },
+    {
+      "ids": [
+        "F25.backpressure"
+      ],
+      "support": "third_party",
+      "note": "Tokio's bounded mpsc send waits for receiver capacity; unbounded send does not. Dropping the receiver rejects further sends and drops unread messages; close followed by draining is the documented clean shutdown. The message-count bound is not a bound on payload size or all producers' retained memory.",
+      "sources": [
+        "D149"
+      ]
+    },
+    {
+      "ids": [
+        "F25.cancellation"
+      ],
+      "support": "third_party",
+      "note": "Tokio abort schedules shutdown at a yielded await; local destructors run, and awaiting the JoinHandle observes completion. A task may finish normally before observing abort. Already-running spawn_blocking work cannot be aborted, so this is neither immediate preemption nor rollback of external effects.",
+      "sources": [
+        "D123"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "third_party",
+      "note": "corosensei 0.3.4 preserves a separate stack and lets a coroutine suspend from nested calls, yielding values and accepting resume input. Supported targets are enumerated. Suspended-stack Drop unwinding requires both the unwind feature and -C panic=unwind; panic propagation completes the coroutine rather than permitting resumption.",
+      "sources": [
+        "D62",
+        "D63"
+      ]
+    },
+    {
+      "ids": [
+        "F25.deadlines"
+      ],
+      "support": "third_party",
+      "note": "Tokio timeout returns Elapsed if its future remains pending past the duration, but the inspected contract polls the future first: non-yielding work can overrun and still succeed. Dropping the timeout cancels that future, not necessarily separately spawned or external work; a configured timer runtime is required.",
+      "sources": [
+        "D150"
+      ]
+    },
+    {
+      "ids": [
+        "F25.futures"
+      ],
+      "support": "standard_library",
+      "note": "Future::poll returns Pending or Ready(Output) and registers the current waker for progress. Futures are generally inert without polling; post-completion polling has no useful general contract. This value-level protocol does not itself supply a scheduler, bounded completion or universal cancellation semantics.",
+      "sources": [
+        "D147"
+      ]
+    },
+    {
+      "ids": [
+        "F25.structured_tasks"
+      ],
+      "support": "partial",
+      "note": "Tokio JoinSet groups tasks; the documented join_next loop waits for completion, and shutdown aborts then joins all members. Dropping the set aborts without awaiting completion, so the type alone does not enforce lexical joining on every exit; non-yielding or started blocking work can delay shutdown.",
+      "sources": [
+        "D151",
+        "D123"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors"
+      ],
+      "support": "third_party",
+      "note": "Ractor 0.16.5 supplies actors with queued messages, typed private State and a handler receiving mutable state; its PingPong example changes a u8 counter. Actor serialization is not a capability boundary: state can contain shared handles, and kill signals can interrupt work. Actor lifecycle and supervision are provider contracts, not a Rust actor primitive.",
+      "sources": [
+        "D157"
+      ]
+    },
+    {
+      "ids": [
+        "F26.channels"
+      ],
+      "support": "standard_library",
+      "note": "std 1.99 mpsc channels send typed values between threads: channel is conceptually unbounded, sync_channel has a fixed buffer and blocks senders when full, and capacity zero is a rendezvous. Disconnection is returned as an error; buffered messages do not provide durable delivery or a byte bound for payloads.",
+      "sources": [
+        "D154"
+      ]
+    },
+    {
+      "ids": [
+        "F26.data_race_checking"
+      ],
+      "support": "language",
+      "note": "Safe Rust combines exclusive mutable access with Send and Sync bounds to exclude data races in its sound safe subset. These unsafe traits may be implemented by library authors, so the guarantee depends on sound unsafe code and FFI; it does not exclude deadlock, atomic logical races or incorrect protocols.",
+      "sources": [
+        "D152"
+      ]
+    },
+    {
+      "ids": [
+        "F26.distributed_execution"
+      ],
+      "support": "third_party",
+      "note": "Restate Rust SDK 0.12.1 service/object/workflow clients route calls through a durable runtime and return results or handler errors. Retryable handler failures are retried by default, while TerminalError ends that retry path; a configured side-effect retry policy can bound attempts or duration. This requires the Restate service infrastructure and is not guaranteed network progress or rollback of arbitrary external actions.",
+      "sources": [
+        "D161",
+        "D162",
+        "D163"
+      ]
+    },
+    {
+      "ids": [
+        "F26.isolation"
+      ],
+      "support": "language",
+      "note": "Send controls safe ownership transfer and Sync controls shared-reference transfer across threads; UnsafeCell and Rc examples show why unrestricted shared mutation is rejected. Exclusive borrows and sound synchronization wrappers constrain concurrent access, but unsafe implementations can violate their obligations and these types do not remove ambient filesystem or process authority.",
+      "sources": [
+        "D152"
+      ]
+    },
+    {
+      "ids": [
+        "F26.mutex"
+      ],
+      "support": "standard_library",
+      "note": "std Mutex provides guard-based mutual exclusion; dropping the guard unlocks. Poisoning after panic is advisory, may be skipped in documented situations and can be explicitly recovered, so it is not an unsafe-code soundness barrier. Condvar waits atomically release and reacquire the lock, can wake spuriously and require rechecking the predicate.",
+      "sources": [
+        "D155",
+        "D156"
+      ]
+    },
+    {
+      "ids": [
+        "F26.parallel_collections"
+      ],
+      "support": "third_party",
+      "note": "Rayon 1.12 parallel iterators provide par_iter/par_iter_mut with map, reductions and for_each; the documented operations divide collection work among workers. The API and trait bounds qualify concurrency, not a universal speedup, stable execution order or constant allocation cost.",
+      "sources": [
+        "D159"
+      ]
+    },
+    {
+      "ids": [
+        "F26.stm"
+      ],
+      "support": "third_party",
+      "note": "stm 0.4 composes TVar reads and writes inside atomically; a transaction validates and commits its logged changes together or retries. retry and alternatives permit blocking/composition, and panic abandons the transaction. Arbitrary I/O or mutation outside TVars is not rolled back; nested atomically is rejected and starvation is not ruled out.",
+      "sources": [
+        "D160"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads"
+      ],
+      "support": "standard_library",
+      "note": "std 1.99 spawns native OS threads sharing process memory through sound owned/shared data; JoinHandle::join waits and reports a thread panic as a result. Dropping a handle detaches rather than joins, and main-thread termination ends other threads without guaranteeing their destructors run.",
+      "sources": [
+        "D153"
+      ]
+    },
+    {
+      "ids": [
+        "F27.deterministic_replay"
+      ],
+      "support": "third_party",
+      "note": "Restate journals context operations and side-effect results so retries replay recorded outcomes; ContextSideEffects::run must be awaited as documented and may not nest context actions. Deployment endpoints are pinned for in-flight invocations; changing journaled operation order is not automatically compatible. Unrecorded nondeterminism and an external effect repeated before its result is journaled remain explicit hazards.",
+      "sources": [
+        "D162",
+        "D164"
+      ]
+    },
+    {
+      "ids": [
+        "F27.durable_workflow"
+      ],
+      "support": "third_party",
+      "note": "Restate SDK 0.12.1 exposes workflows, durable state and journaled context operations backed by the Restate runtime; invocation progress can be recovered after worker failure instead of relying on a Rust stack surviving. Retryable errors may retry indefinitely by default. Durability is scoped to runtime-recorded operations and storage configuration, not arbitrary process memory or all external side effects.",
+      "sources": [
+        "D161",
+        "D162"
+      ]
+    },
+    {
+      "ids": [
+        "F27.idempotency"
+      ],
+      "support": "third_party",
+      "note": "Restate accepts explicit idempotency keys on requests and deduplicates matching invocation identities, retaining the response for the configured retention window (the HTTP guide's default is 24 hours). Internal-call keys added by newer runtimes identify their originating invocation; they do not merge different incoming operations. Expiry or a different key permits another execution, and arbitrary external effects still need their own identity contract.",
+      "sources": [
+        "D163",
+        "D165"
+      ]
+    },
+    {
+      "ids": [
+        "F27.reconciliation"
+      ],
+      "support": "third_party",
+      "note": "kube's Controller runs a continuously polled reconciliation loop with watch/ownership triggers and error requeue policy. Its ConfigMap-generator example reads desired content from the custom resource and applies an owned ConfigMap, with a 300-second reschedule. This is a concrete authoritative-spec-to-derived-object repair pattern; idempotency, deletion policy and successful API access remain application obligations.",
+      "sources": [
+        "D166",
+        "D167"
+      ]
+    },
+    {
+      "ids": [
+        "F27.restart_policy"
+      ],
+      "support": "third_party",
+      "note": "ractor-supervisor 0.2 defines permanent/transient/temporary child policies, restart strategies, backoff and a max_restarts/max_window intensity limit whose breach causes abnormal supervisor shutdown. Ractor distinguishes graceful stop from interrupting kill; pre-start failure and panic=abort are outside ordinary linked panic recovery. No bounded graceful shutdown for arbitrary noncooperating work is established.",
+      "sources": [
+        "D158",
+        "D157"
+      ]
+    },
+    {
+      "ids": [
+        "F27.self_stabilization"
+      ],
+      "support": "unknown",
+      "note": "Investigated Stateright's always/eventually model-checking properties and kube's concrete reconciliation loop, plus a targeted upstream stabilization search. Neither inspected route establishes both closure and convergence from a stated corrupted-state set with fairness assumptions for a Rust protocol. No stabilization credit is assigned; reopen with a pinned protocol model and its fault-state invariant/convergence proof, not merely successful retry.",
+      "sources": [
+        "D168",
+        "D166"
+      ]
+    },
+    {
+      "ids": [
+        "F27.state_migration"
+      ],
+      "support": "partial",
+      "note": "hot-lib-reloader documents a concrete stable host State carrying serde_json::Value while reloaded code decodes an InnerState and writes it back, with before/after reload notifications for serialization. This permits application-defined schema conversion at a controlled boundary. Changed exported signatures/layouts, arbitrary live frames and unsynchronized outstanding values are not transparently migrated; Rust ABI stability is not supplied by the loader.",
+      "sources": [
+        "D90"
+      ]
+    },
+    {
+      "ids": [
+        "F27.supervision"
+      ],
+      "support": "third_party",
+      "note": "ractor-supervisor 0.2 creates static OneForOne, OneForAll or RestForOne relationships and dynamic OneForOne supervision; child restart policy and supervisor failure determine propagation. Children must be started through the provider's required named supervision path, not an arbitrary linked spawn. Base Ractor pre_start panics return spawn failures before linkage rather than linked supervision events; ractor-supervisor handles such spawn errors through its restart strategy. panic=abort remains outside recoverable supervision.",
+      "sources": [
+        "D158",
+        "D157"
+      ]
+    },
+    {
+      "ids": [
+        "F28.build_authority"
+      ],
+      "support": "tooling",
+      "note": "Rust procedural macros normally inherit compiler authority, but Cackle provides an opt-in Linux bubblewrap sandbox for build scripts and rustc. Configuration can deny network access and restrict writable paths/environment; permissions can also be loosened or sandboxing disabled. Proc-macro permissions apply to the rustc process collectively, not a separate per-macro security principal, and this is not Rust's default build behavior.",
+      "sources": [
+        "D169",
+        "D170",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits"
+      ],
+      "support": "partial",
+      "note": "Rust's recursion_limit enforces a compiler recursion-depth budget (default 128) for operations such as macro expansion. type_length_limit enforcement additionally requires the documented nightly -Z flag; its attribute alone is not a portable enforced budget. These are not CPU, memory or wall-time fuel for arbitrary procedural macros, which can still loop indefinitely.",
+      "sources": [
+        "D171",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F28.conditional_compilation"
+      ],
+      "support": "language",
+      "note": "cfg and cfg_attr select forms and attributes using configuration predicates before normal compilation; target and user-supplied configuration are explicit inputs. Cargo feature names are a convention of that build system, not automatic dependency isolation. A cfg! boolean expression does not itself remove otherwise type-checked code.",
+      "sources": [
+        "D173"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation"
+      ],
+      "support": "language",
+      "note": "Specified constant contexts must evaluate supported expressions at compile time, including permitted const fn calls; other contexts need not do so. The Reference restricts operands and operations, including Drop-related cases and non-async const functions, and overflow or out-of-bounds evaluation is an error in required const contexts. This is not arbitrary compile-time host execution.",
+      "sources": [
+        "D44"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "language",
+      "note": "Custom derive procedural macros receive the token stream of a struct, enum or union and emit additional items, with declared helper attributes available to the derive. Generated implementations are checked as Rust; successful generation does not establish the semantic laws of a trait. A separate proc-macro crate and ordinary compiler authority are part of the mechanism.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F28.hygienic_macros"
+      ],
+      "support": "partial",
+      "note": "macro_rules uses mixed-site hygiene: local variables and loop/block labels resolve at the definition site, while other symbols resolve at the invocation site; separate invocations do not share such locals. $crate addresses the defining crate but does not bypass visibility. Procedural macros are explicitly unhygienic, so Rust does not give one uniform capture-avoidance rule to every macro facility.",
+      "sources": [
+        "D172",
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F28.procedural_macros"
+      ],
+      "support": "language",
+      "note": "Procedural macros execute Rust code during compilation over TokenStreams and can generate items or transform annotated syntax; derives are one form. Their crate/use restrictions and compiler checking are specified, but generated tokens are unhygienic, a panic becomes a compilation error, and an endless macro loop can hang the compiler.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F28.staging"
+      ],
+      "support": "partial",
+      "note": "Gluon's embedded-language compiler pipeline exposes a Typecheckable stage that yields checked TypecheckValue before later compilation/execution. This is a concrete checked multi-stage DSL API hosted in Rust, not typed quotation of arbitrary Rust syntax or proof that generated native code preserves Rust source semantics. The rendered API inspected is 0.18.2, despite a newer version in the search index.",
+      "sources": [
+        "D174"
+      ]
+    },
+    {
+      "ids": [
+        "F28.text_macros"
+      ],
+      "support": "language",
+      "note": "macro_rules matches token trees/syntax fragments and substitutes a transcriber before ordinary checking. This is token-level preprocessing with Rust fragment and repetition rules, not an unrestricted C-style raw-line preprocessor; expansion still must parse and type-check in its destination.",
+      "sources": [
+        "D172"
+      ]
+    },
+    {
+      "ids": [
+        "F29.annotations"
+      ],
+      "support": "language",
+      "note": "Rust attributes attach structured metadata to items and other permitted forms, including builtin, tool, derive-helper and procedural attribute uses. Inner/outer placement and meta-item syntax are specified; tool consumption and unsafe-attribute obligations are distinct from runtime retention, which is not automatic.",
+      "sources": [
+        "D175"
+      ]
+    },
+    {
+      "ids": [
+        "F29.dynamic_eval"
+      ],
+      "support": "third_party",
+      "note": "Rhai 1.26.1 Engine compiles/interprets runtime-provided scripts and returns evaluation errors; registered native functions, scope values and module resolver determine reachable host authority. Operation limits are configurable but default to unlimited, count a native call as one operation and can be disabled by unchecked mode. This is an embedded DSL, not an OS sandbox or a wall-time bound on host callbacks.",
+      "sources": [
+        "D176",
+        "D177",
+        "D178"
+      ]
+    },
+    {
+      "ids": [
+        "F29.dynamic_members"
+      ],
+      "support": "third_party",
+      "note": "Bevy Reflect 0.19.1 derives structural reflection and supplies name-based field access plus DynamicStruct::insert for runtime-selected member sets. Such a dynamic value may represent a concrete type without actually being that type; treating it as the represented concrete instance can fail. Reflection requires the documented trait/field bounds and does not mutate an existing Rust struct's layout.",
+      "sources": [
+        "D179"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "standard_library",
+      "note": "std::any::Any exposes the runtime TypeId of an underlying 'static value and checked downcasts through trait objects. This is useful runtime type inspection, not builtin enumeration of arbitrary fields or method bodies; borrowed non-'static payloads are outside Any's bound. Field-oriented reflection requires an additional opted-in provider.",
+      "sources": [
+        "D82"
+      ]
+    },
+    {
+      "ids": [
+        "F29.serialization_metadata"
+      ],
+      "support": "third_party",
+      "note": "Serde derive attributes describe field naming, omission/default and unknown-field behavior; Schemars 1.2.2 derives JsonSchema and schema_for! produces an explicit JSON schema aligned with supported Serde attributes. Value-derived schemas can be less precise than type-derived schemas, and the default schema dialect is not a permanent version promise. This describes serialized shape, not native memory layout.",
+      "sources": [
+        "D180",
+        "D181"
+      ]
+    },
+    {
+      "ids": [
+        "F29.stack_inspection"
+      ],
+      "support": "third_party",
+      "note": "backtrace 0.3 exposes frame tracing and symbol resolution for a running program. Frames/names/locations are best-effort and depend on target, unwind tables, debug information and optimization; unsupported targets and missing metadata can yield little information, and corrupt unwind data may cause a native fault. This does not recover all optimized-away frames or live local variables.",
+      "sources": [
+        "D182"
+      ]
+    },
+    {
+      "ids": [
+        "F29.typed_holes"
+      ],
+      "support": "partial",
+      "note": "todo! can occupy an expression in an otherwise typed function and lets other completed paths compile and execute, as the standard macro's example demonstrates. Reaching the placeholder always panics; it does not resume with a typed hole value or provide a proof-assistant-style list of local goals. It is a typed-context placeholder with deliberately failing execution.",
+      "sources": [
+        "D183"
+      ]
+    }
+  ]
+}

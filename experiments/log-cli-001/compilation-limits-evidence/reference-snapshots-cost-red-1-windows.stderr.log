@@ -1,0 +1,7 @@
+REFERENCE_CALL_COST,W32,calls=1,requests=923156,peak=462052,live_delta=-393312
+REFERENCE_CALL_COST,W32,calls=8,requests=4379784,peak=462052,live_delta=-393312
+
+thread 'repeated_read_calls_do_not_recopy_large_payloads' (169468) panicked at crates\anvl-elaborate\tests\reference_call_snapshots.rs:137:9:
+W32: seven additional calls request 3456628 bytes, ceiling 2000000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

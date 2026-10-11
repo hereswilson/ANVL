@@ -1,0 +1,289 @@
+{
+  "schema": "comparative-research-review-v1",
+  "checkpoint": "016",
+  "status": "frozen_author_proposal_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "rust",
+      "go"
+    ],
+    "families": [
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "exact_ids": {
+      "F07": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.escaping_closure",
+        "F07.higher_order",
+        "F07.partial_application",
+        "F07.once_callable",
+        "F07.continuations"
+      ],
+      "F08": [
+        "F08.iterator_protocol",
+        "F08.lazy_sequence",
+        "F08.generators",
+        "F08.async_iterator",
+        "F08.map",
+        "F08.filter",
+        "F08.fold",
+        "F08.comprehension",
+        "F08.iterator_cleanup",
+        "F08.stream_fusion"
+      ],
+      "F09": [
+        "F09.default_arguments",
+        "F09.named_arguments",
+        "F09.variadic_arguments",
+        "F09.argument_spread",
+        "F09.multiple_returns",
+        "F09.keyword_only"
+      ]
+    },
+    "pairs": 50,
+    "partitions": {
+      "rust": {
+        "total": 25,
+        "inherited_reviewed": [
+          "F07.function_values",
+          "F07.lambdas",
+          "F07.lexical_capture",
+          "F07.mutable_capture",
+          "F07.escaping_closure",
+          "F07.higher_order",
+          "F07.once_callable",
+          "F08.iterator_protocol",
+          "F08.lazy_sequence"
+        ],
+        "new_explicit_classifications": [
+          "F07.partial_application",
+          "F07.continuations",
+          "F08.generators",
+          "F08.async_iterator",
+          "F08.map",
+          "F08.filter",
+          "F08.fold",
+          "F08.comprehension",
+          "F08.iterator_cleanup",
+          "F08.stream_fusion",
+          "F09.default_arguments",
+          "F09.named_arguments",
+          "F09.variadic_arguments",
+          "F09.argument_spread",
+          "F09.multiple_returns",
+          "F09.keyword_only"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_investigated_unknowns": [],
+        "inherited_label_changes": [],
+        "inherited_refinements": "Split inherited groups; precise capture/affine/escape clauses; replace broad collections D3 with inspected Iterator D27."
+      },
+      "go": {
+        "total": 25,
+        "inherited_reviewed": [
+          "F07.function_values",
+          "F07.lambdas",
+          "F07.lexical_capture",
+          "F07.mutable_capture",
+          "F07.escaping_closure",
+          "F09.variadic_arguments",
+          "F09.argument_spread",
+          "F09.multiple_returns",
+          "F09.named_arguments",
+          "F09.default_arguments"
+        ],
+        "new_explicit_classifications": [
+          "F07.higher_order",
+          "F07.partial_application",
+          "F07.continuations",
+          "F08.iterator_protocol",
+          "F08.lazy_sequence",
+          "F08.generators",
+          "F08.async_iterator",
+          "F08.map",
+          "F08.filter",
+          "F08.fold",
+          "F08.iterator_cleanup",
+          "F08.stream_fusion",
+          "F09.keyword_only"
+        ],
+        "prior_unknown_resolutions": [],
+        "new_investigated_unknowns": [
+          "F07.once_callable",
+          "F08.comprehension"
+        ],
+        "inherited_label_changes": [],
+        "inherited_refinements": "Split inherited groups; shared-variable/race/escape rules, variadic slice aliasing and multiple-result convention; scope core absence with affirmative design and call-rule evidence."
+      }
+    },
+    "totals": {
+      "new_explicit_classifications": 29,
+      "prior_unknown_resolutions": 0,
+      "new_investigated_unknowns": 2,
+      "inherited_reviewed": 19,
+      "inherited_label_changes": 0
+    }
+  },
+  "method": "Read every exact question and inherited claim, current owner records, README and bounded campaign method. Documentary primary-source review with source-coherent batches and implementation witnesses; no source execution, installation, benchmark, generator, semantic adoption or self-acceptance.",
+  "versions": {
+    "rust": "Existing metadata retained: rolling Reference and displayed std 1.99.0 (b940084d7 2026-09-28), edition 2024. Providers: partial_application 0.2.1, corosensei 0.3.4, async-stream 0.3.6, futures-core 0.3.34, comprende 1.0.0 indexed API; Bon rolling v3. fn_traits direct call_once remains documented experimental.",
+    "go": "Existing Go 1.27 specification / displayed go1.27.1 package scope retained, not a claim to identify the latest release. samber/lo v1.53.0 fixed source; iter implementation rolling. Historical design articles are corroborated by current public contracts, not treated as release adoption."
+  },
+  "source_accounting": {
+    "cited_language_source_entries": 30,
+    "distinct_cited_urls": 30,
+    "appended_entries": 21,
+    "freshly_reused_entries": 9,
+    "appended_ids": {
+      "rust": "D60-D73 (14)",
+      "go": "D40-D46 (7)"
+    },
+    "reused_ids": {
+      "rust": [
+        "S1",
+        "S8",
+        "D4",
+        "D19",
+        "D27"
+      ],
+      "go": [
+        "S1",
+        "S2",
+        "S4",
+        "D12"
+      ]
+    },
+    "inspection_limit": "Selected relevant sections, not whole-source audits. 28 cited URL pages read directly in selected scope; Go D12's pinned file was read through its raw-content mirror; Rust D66 was read as substantial indexed primary API text after page/source retrieval failed. Other exploratory pages are not counted as capability evidence.",
+    "pinned_mirror": "https://raw.githubusercontent.com/samber/lo/v1.53.0/slice.go"
+  },
+  "source_groups": [
+    {
+      "ids": "F07.*; Rust F09.argument_spread",
+      "sources": "Rust S1, D4, D60-D63; Go S1/S2, D40-D42",
+      "inspected": "Capture modes/precision and call traits; FnOnce moved-capture witness; partial! expansion; Coroutine resume/Drop/Send and stack feature limits; Go function literals/method values/Calls, race rules, runtime Once wrappers and iter coroutine switches.",
+      "counterevidence": "Fn also implements FnOnce; copies/clones are not logical exactly-once effects. A move closure can still borrow through moved references. Go Once wrappers remain repeatably callable. Coroutine::new/with_stack require 'static, but the provider also exposes a distinct ScopedCoroutine path; no blanket claim that all safe coroutines require 'static."
+    },
+    {
+      "ids": "F08.*",
+      "sources": "Rust D27, D62-D68, D73, S8; Go D12, D40-D43, D46, S1/S4",
+      "inspected": "Iterator next/fuse/map/filter/fold; actual Map/Filter state and fold forwarding; coroutine yield/return; Stream Pending/wakeup/termination; async-stream transformation; comprehension API examples; Go Pull stop/panic contracts, concrete channel pipeline cancellation, lo eager Map/Filter/Reduce and FilterMap bodies.",
+      "counterevidence": "Rust None need not be final; async Stream post-None polling is not generally permitted. Break over a borrowed iterator need not drop its owner. corosensei suspended-stack Drop unwinding requires both its unwind feature and compilation with -C panic=unwind; otherwise suspended-drop aborts. Go channel abandonment can leak goroutines. FusedIterator means exhaustion, not optimization. Scoped fusion claims distinguish callback-composed/manual loops from a promised universal compiler rewrite."
+    },
+    {
+      "ids": "F09.*",
+      "sources": "Rust D4/D19/D60/D69-D72; Go S1/D44/D45",
+      "inspected": "Tuple output convention; experimental tuple call_once; C-family extern variadic warnings; Bon default computation in finisher and declaration-order environment, named setters and positional member controls; Go positional call rules, explicit no-default design account, historical named proposal, variadic backing array versus slice spread and sole multi-result call.",
+      "counterevidence": "Bon is generated builder syntax, not native keyword calls. Default expressions can fail or have effects. Rust variadic wrong-type/count calls may be undefined; current Reference definition examples and Unstable Book c_variadic gating were not used to assert stable definition support. Go options-field names are not function-parameter names."
+    }
+  ],
+  "gaps": [
+    {
+      "language": "go",
+      "id": "F07.once_callable",
+      "attempts": [
+        "Inspected current function types/Calls and method-value semantics in S1; no consuming call rule in the inspected contract.",
+        "Inspected sync OnceFunc/OnceValue/OnceValues and searched primary package routes for affine/linear once-callable types; the documented wrappers enforce runtime suppression, not type-level non-reuse."
+      ],
+      "consequence": "Do not substitute sync.Once for an affine callback type or exactly-once delivery contract.",
+      "next_check": "At an existing B3 consumer requiring statically single-use callbacks, inspect a named checker/provider with accepted and rejected second-invocation/alias examples, exact version and escape boundary."
+    },
+    {
+      "language": "go",
+      "id": "F08.comprehension",
+      "attempts": [
+        "Inspected current range rules and the official Filter/Collect construction; these establish callback/loop APIs, not comprehension syntax.",
+        "Inspected lo v1.53.0 FilterMap and the Go+/XGo route; current upstream identifies a separate source language and does not supply a qualified ordinary-Go comprehension witness."
+      ],
+      "consequence": "No comprehension-form comparison or ecosystem-wide absence claim is admitted from equivalent loops alone.",
+      "next_check": "Reopen for a consumer needing comprehension source forms when a specific Go library/generator supplies an inspected construction, version and evaluation/cleanup contract."
+    }
+  ],
+  "retrieval_and_remaining_limits": [
+    "Rust comprehension docs: direct list_comprehension route failed; comprende latest/pinned source and alternative list_comp/iter-comprehensions pages also failed through the reader. Search returned the primary comprende 1.0.0 API's full concrete c! examples and nesting explanation. This supports only the written provider API claim; expansion, hygiene, exact allocation and compatibility remain unqualified. Recheck the pinned source before adopting it.",
+    "Bon field/default and typestate guessed routes failed; linked member/default and typestate-api pages succeeded. Tupleops call_fn route failed; inspected FnOnce tuple-call API instead, preserving its nightly-only status. No stable tuple-spread claim follows.",
+    "Go FAQ search did not establish defaults; the official Go at Google no-default section plus current Calls did. Historical proposal status was not used alone as language absence.",
+    "Provider/rolling compiler optimization and allocation effects remain unmeasured. No source/library was installed or run; no broad continuation safety, async cancellation atomicity or semantic equivalence proof was performed."
+  ],
+  "consumer_handoff": [
+    {
+      "route": "Existing B3 callable/type consumers; B6 obligations and LOG callback lifecycle",
+      "alternatives": "Rust owning/borrowed Fn family versus Go function values plus explicit runtime Once guard; pass an explicit state/receiver when capture obscures lifetime.",
+      "falsifier": "A B3 comparison should freeze independent accept/reject cases for second call, copied aliases, escaped borrow and zero calls. If a claimed consuming callable is callable again through the same non-Copy value, or a runtime once guard is accepted as a type proof, reject the lesson. Include panic before/after a side effect; exactly-once delivery requires separate evidence.",
+      "measurements": "When execution is separately authorized: rejection accuracy, retained environments/bytes, authority held by capture, compile diagnostics and repair effort; no speed or safety adoption here."
+    },
+    {
+      "route": "Existing B3/B6 iteration/resource consumers and LOG ingestion",
+      "alternatives": "Explicit eager loop/materialized slice, lazy pull adapters, channel producer with cancellation, or scoped stackful generator. Share the comparison across languages rather than introduce per-provider features.",
+      "falsifier": "Use noncommutative fold and ordered callback trace, empty/infinite sources, break before/after first yield, producer panic, cancellation while blocked, borrowed iterator retained after break, and drop/stop omitted. Rust post-None resumption and Go Pull permanent exhaustion are independent expected behaviors. Failure to free only under a documented abort/forget case must not be misreported as ordinary-break cleanup.",
+      "measurements": "Future consumer-owned probes record produced/consumed counts, cleanup events, retained resources, stop latency and allocations. Compare Map/Filter materialization with composed fold/FilterMap; disallow claiming machine-code fusion from source names or the old Book benchmark."
+    },
+    {
+      "route": "Existing B3 call-convention and B7 native-boundary consumers",
+      "alternatives": "Explicit tuple/record return, options record or generated named builder, ordinary positional wrapper, and a narrowly typed FFI shim.",
+      "falsifier": "Count default-expression evaluation with omitted/provided arguments; vary declaration/setter order, alias a spread slice, and contrast tuple value with Go's sole multi-result argument form. A stable-only Rust consumer must reject reliance on direct fn_traits call_once. Never execute intentionally mismatched C varargs in-process as a benign conformance test.",
+      "measurements": "Consumer authorization must precede compile/runtime checks; record API clarity, diagnostics, value copying/aliasing and parameter-evaluation effects before any adoption."
+    }
+  ],
+  "preservation": {
+    "baseline": {
+      "path": "experiments/process-018/comparative-research-baseline-016.json",
+      "sha256": "b06c603231d85fe797ecb1b6ac7c663bd9bbb5f9d5d4878b910e2a04d57b69ea"
+    },
+    "canonicalization": "Baseline helper: ordinal-sorted object keys, compact JSON arrays preserving order, System.Text.Json UnsafeRelaxedJsonEscaping, explicit UTF-8 and SHA256. Expanded outside cells omit ids; metadata excludes claims and sources. Original source prefix/order retained.",
+    "rust": {
+      "outside_cells": 145,
+      "outside_sha256": "f3a6f12d87bcc65085349c7a718a5d41dbba979a0dca087374e9129c1a049670",
+      "old_sources": 59,
+      "old_sources_sha256": "290a6d065f106111f29ef98319348b748b75daf2a29798afa303fa4a6720871b",
+      "metadata_sha256": "ea63a0c018697db48291229db3e0735f476932423d28104dccf80291f942c355"
+    },
+    "go": {
+      "outside_cells": 138,
+      "outside_sha256": "42a1a532e7dd9c3497786966e42ed92b531e638c8da08dda346f0fe612e61bbd",
+      "old_sources": 39,
+      "old_sources_sha256": "10ec775954833e6fd60b8e15bfa9baf306845d88a78b3c20b27b387c93e0ba7a",
+      "metadata_sha256": "65468e2d0789a41c8d64b9f558a46790e02b509a1536016083c3330def417664"
+    },
+    "checks": "JSON parse, all 25 exact IDs per owner, no duplicate claims/source IDs, all references resolved, canonical outside/source/metadata replay and git diff --check passed. Read-only bundled Python -B tools/language_matrix.py --summary exited 0; no generated output or concurrent-owner parse error.",
+    "editing_notes": "Initial patch verification rejected a missing trailing comma in the expected whole-object context, before any file change; hashes were checked, then the scoped patch succeeded. Pre-freeze self-read narrowed Coroutine constructors and made disabled-unwind abort explicit; no inherited labels changed."
+  },
+  "input_hashes": {
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "research/language-matrix/README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "experiments/process-018/comparative-research-campaign.md": "d52de48d8b5e47c86fa82b5efa724f8758dd0a2705504afa1209b71e73211963",
+    "research/language-matrix/records/rust.json": "fec769a68aad5029fee7556611000e5196dd4e6f4acc8232841a56cdc7f801cd",
+    "research/language-matrix/records/go.json": "72fe1dfae64e75af09911a9f11cd273ea3babfcf54f3bf4048403cf0ceb29f2f"
+  },
+  "final_owner_sha256": {
+    "research/language-matrix/details/rust.json": "cb34c11b20aaf10dcde440eb2f73c2a0cfcbd744736ffc9d2c6d33b46e354d27",
+    "research/language-matrix/details/go.json": "4882f3fe8059dde1438939bd456db1a204426477a9936b89fffb5de87cc3d519"
+  },
+  "timing": {
+    "author_started_utc": "2026-10-03 22:11:09 UTC",
+    "author_and_admission_ended_utc": "2026-10-03 22:20:59 UTC",
+    "author_and_admission_seconds": 590,
+    "receipt_started_utc": "2026-10-03 22:20:59 UTC",
+    "receipt_finalized_utc": "2026-10-03 22:22:34 UTC",
+    "receipt_seconds": 95,
+    "handoff": "Final serialization/hash readback interval is measured separately in the freeze message; peer review is not part of author timing."
+  },
+  "independent_review_repair": {
+    "started_utc": "2026-10-03 22:28:16 UTC",
+    "source_note_and_preservation_ended_utc": "2026-10-03 22:28:57 UTC",
+    "source_note_and_preservation_seconds": 41,
+    "scope": "Only Rust F08.iterator_cleanup note, this receipt's matching counterevidence and Rust hash binding. Labels, references, all source objects, other claims and Go are unchanged.",
+    "evidence": "Freshly re-read existing D63 corosensei 0.3.4 Coroutine::force_unwind Unwinding: a suspended stack requires both enabled unwind feature and compilation with -C panic=unwind. The default feature alone is insufficient.",
+    "verification": "All 283 outside cells, 98 old source objects/order and metadata replay-match immutable baseline016; JSON and scoped diff check pass. Counts/source accounting unchanged. Receipt serialization/hash handoff is timed separately; independent review still required."
+  },
+  "independent_review": {
+    "reviewer": "campaign_js_ts_text_numeric",
+    "status": "requested after final freeze; author cannot accept this packet",
+    "scope": "All 50 exact claim/question pairs, receipt partition/bindings/preservation, consequence-sampled primary source checks; no execution qualification."
+  }
+}

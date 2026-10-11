@@ -1,0 +1,9 @@
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 137 local references, 47 decisions, 83 task states. Prose correctness remains a review obligation.
+Reviewed changed handbook input: experiments/process-018/migration-lessons.md
+Reviewed changed handbook input: research/feature-comparison-and-prospects-2026.md
+Reviewed changed handbook input: research/feature-design-evidence-audit-2026.md
+Reviewed changed handbook input: tasks/PROCESS-018.json
+Design handbook tests passed: valid review, deterministic snapshot, 18 rejected stale/invalid states.
+Design handbook verified: 137 local references, 47 decisions, 83 task states. Prose correctness remains a review obligation.
+PASS: 47 decision and guide graph bindings unchanged; scoped documentation review only.

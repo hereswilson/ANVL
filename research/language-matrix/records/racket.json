@@ -1,0 +1,413 @@
+{
+  "id": "racket",
+  "name": "Racket",
+  "version_scope": "Racket 9.3-labelled rolling Guide/Reference and selected Typed Racket dialect docs retrieved 2026-10-03; CS/BC implementation distinctions, no executable release pin.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Evaluation model",
+      "url": "https://docs.racket-lang.org/reference/eval-model.html",
+      "inspected": "Evaluation, locations, procedures, modules and compilation model.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Contracts and boundaries",
+      "url": "https://docs.racket-lang.org/guide/contract-boundaries.html",
+      "inspected": "Boundary checks, blame and module contracts.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Compile/run phases",
+      "url": "https://docs.racket-lang.org/guide/stx-phases.html",
+      "inspected": "Phase imports, helper bindings and failing expansion example.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Classes and objects",
+      "url": "https://docs.racket-lang.org/guide/classes.html",
+      "inspected": "Interfaces, classes, methods, mixins and traits.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Concurrency",
+      "url": "https://docs.racket-lang.org/guide/concurrency.html",
+      "inspected": "Threads, channels, events and custodians.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Parallelism",
+      "url": "https://docs.racket-lang.org/guide/parallelism.html",
+      "inspected": "Futures and places; concurrency not identical to parallel execution.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Sandboxed evaluation",
+      "url": "https://docs.racket-lang.org/reference/Sandboxed_Evaluation.html",
+      "inspected": "Returned-value hazards, resource limits and OS-containment boundary.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Numbers",
+      "url": "https://docs.racket-lang.org/guide/numbers.html",
+      "inspected": "Exact integers/rationals/complex, inexact IEEE numbers, conversion/equality and allocation/performance tradeoffs; timing examples not reproduced.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S9",
+      "title": "Unicode strings",
+      "url": "https://docs.racket-lang.org/guide/strings.html",
+      "inspected": "Character-array strings, literal immutability versus mutable construction, indexing, locale-independent and locale-sensitive operations, separate byte encodings.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S10",
+      "title": "Foreign interface overview",
+      "url": "https://docs.racket-lang.org/foreign/intro.html",
+      "inspected": "Unsafe declarations, struct/pointer/buffer distinctions, manual versus movable GC allocation, retention hazards, allocator/deallocator finalizers and custodian guidance; thread/place caveats.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S11",
+      "title": "Packages",
+      "url": "https://docs.racket-lang.org/pkg/getting-started.html",
+      "inspected": "Collection versus package mapping, checksum identities, sources/catalogs, dependencies, linked development, publishing and additive-compatibility policy.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S12",
+      "title": "Typed Racket occurrence typing",
+      "url": "https://docs.racket-lang.org/ts-guide/occurrence-typing.html",
+      "inspected": "Union refinement and predicate propositions, one-sided predicates, runtime assertions, mutable/REPL restrictions and immutable-field/let aliasing.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S13",
+      "title": "Iterations and comprehensions",
+      "url": "https://docs.racket-lang.org/guide/for.html",
+      "inspected": "Sequence family, parallel versus nested traversal, list/vector aggregation, break/final behavior and specialized fast-clause rationale.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S14",
+      "title": "Generators",
+      "url": "https://docs.racket-lang.org/reference/Generators.html",
+      "inspected": "Generator creation, yield/resumption arguments, final results and repeat calls, restricted argument forms; not abandoned-resource safety.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S15",
+      "title": "Performance/runtime guide",
+      "url": "https://docs.racket-lang.org/guide/performance.html",
+      "inspected": "DrRacket instrumentation caveats, CS/Chez versus BC/JIT compilation, cached machine/portable formats, regex compilation, generational GC, closure allocation and reachability.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S16",
+      "title": "Procedure arguments",
+      "url": "https://docs.racket-lang.org/guide/lambda.html",
+      "inspected": "Fixed/rest, optional defaults and keyword parameters with arity errors and default expressions referring to earlier arguments.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S17",
+      "title": "Pattern matching",
+      "url": "https://docs.racket-lang.org/guide/match.html",
+      "inspected": "Ordered matching over literals/lists/pairs/vectors/structs, bound variables and equality patterns, else-shadowing counterexample.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S18",
+      "title": "Typed-untyped interactions",
+      "url": "https://docs.racket-lang.org/ts-guide/typed-untyped-interaction.html",
+      "inspected": "Typed imports/opaque predicates; Deep contracts, Shallow local shape checks and Optional unchecked interactions; costs and optimization distinctions.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    },
+    {
+      "id": "S19",
+      "title": "RackUnit quick start",
+      "url": "https://docs.racket-lang.org/rackunit/quick-start.html",
+      "inspected": "Independent expected-value checks, failure locations, test cases and per-case early stop. Examples are documentation, not this pass executing tests.",
+      "limits": "Primary documentary source; no Racket execution, benchmark reproduction or all-package security audit."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Expression evaluation, definitions and procedure application.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "For/for* traverse sequences together or nested; filters, folds and break/final clauses have explicit early-stop behavior.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Structures, list/vector/pair patterns and ordered destructuring; base dynamic matching is not a static exhaustiveness guarantee.",
+      "sources": [
+        "S4",
+        "S17"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists/vectors/hash tables and strings participate in sequence iteration; complete collection cost/immutability surface not audited.",
+      "sources": [
+        "S13",
+        "S17"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Unicode-character strings, bytes/encoding distinction, formatting and regex operations; grapheme/normalization and all packing APIs unqualified.",
+      "sources": [
+        "S9",
+        "S15"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Arbitrary exact integers/rationals/complex plus IEEE inexact reals/complex; no specialized decimal/SIMD portfolio claim.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "First-class procedures and lexical locations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "library",
+      "note": "Stateful yielding generators and sequence/comprehension traversal; repeated post-completion calls return final values rather than restarting.",
+      "sources": [
+        "S13",
+        "S14"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Required/rest, optional defaults and keywords for procedures; generator formals separately disallow keyword/optional arguments.",
+      "sources": [
+        "S16",
+        "S14"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Classes, modules and contracts support composition.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods, fields and class extension.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Interfaces and mixin constraints.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F13": {
+      "support": "language",
+      "note": "Runtime object dispatch and dynamic class values.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Inheritance, mixins and traits.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Dynamic reusable abstractions; selected Typed Racket parameterized structures/inference are separate dialect mechanisms, not automatic base-Racket checking.",
+      "sources": [
+        "S4",
+        "S12"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Typed Racket supports unions and predicate-driven occurrence narrowing; mutable variables and open REPL bindings restrict refinement.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete advanced type relations family in the inspected scope.",
+      "sources": []
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules and phase-specific imports.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Immutable data and place/resource isolation offer alias boundaries; Typed Racket disables refinements invalidated by mutation, not a general borrow checker.",
+      "sources": [
+        "S5",
+        "S6",
+        "S9",
+        "S12"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Custodians and FFI allocator/deallocator wrappers handle resources; GC finalization is not deterministic release of scarce resources.",
+      "sources": [
+        "S5",
+        "S10"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "CS and ordinary BC use generational GC; closure reachability and foreign-held addresses still affect lifetime/safety.",
+      "sources": [
+        "S10",
+        "S15"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Unsafe C FFI exposes layout, pointers and manual/GC allocation; incorrect declarations/retained movable pointers are programmer hazards.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Exceptions in sandbox and contract violations; full failure surface unreviewed.",
+      "sources": [
+        "S2",
+        "S7"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Contracts and sandbox controls; Typed Racket Deep/Shallow/Optional enforce different boundaries, not identical static authority guarantees.",
+      "sources": [
+        "S2",
+        "S7",
+        "S18"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Threads/custodians; structured cancellation policy requires library-specific review.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F26": {
+      "support": "library",
+      "note": "Channels, synchronizable events and places.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete distributed recovery family in the inspected scope.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Macros with phase-specific bindings and expansion.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Class adaptation and impersonator/custom behavior; full reflection unreviewed.",
+      "sources": [
+        "S4",
+        "S7"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Resource-managed IO examples; broad system suite unreviewed.",
+      "sources": [
+        "S5",
+        "S7"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Raco packages/catalogs/source archives, checksum identities, linked development and dependencies; compatibility is policy, not proof.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Interactive/compiled modules, DrRacket instrumentation, raco compile/setup and RackUnit located failures; no verified AI edit transactions.",
+      "sources": [
+        "S1",
+        "S15",
+        "S19"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "CS/Chez machine code versus BC/JIT and separate portable intermediate format; FFI differs, with no measured cross-target equivalence here.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Language-aware transformations possible; sandbox output itself remains untrusted.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    }
+  },
+  "review": {
+    "design": "Racket combines lexical procedures, rich dynamic data, class/interface/mixin composition and modules with explicit expansion phases [S1,S3,S4]. Required/rest/default/keyword calls and sequence-based comprehensions supply ordinary programming ergonomics [S13,S16]. Exact/inexact numerics and Unicode-character versus byte strings make representation distinctions visible [S8,S9]. Typed Racket is a separate dialect: occurrence typing refines unions from predicate propositions but rejects refinements invalidated by mutation [S12].",
+    "implementation": "The default CS implementation uses Chez Scheme; BC uses a different runtime/JIT, and cached compiled forms may be machine-specific. Both ordinary variants use generational GC; IDE instrumentation can distort measurements [S15]. Threads, futures and places differ in isolation/parallelism [S5,S6]. FFI declarations are unsafe: movable objects retained by C, allocation mode and callback/thread behavior need explicit ownership handling [S10].",
+    "strengths": "Contract blame exposes boundary responsibility, while phase-aware hygienic expansion supports DSLs [S2,S3]. Generator and sequence APIs separate traversal from collection shape [S13,S14]. Typed-untyped interop can select Deep contracts or Shallow local shape checks, making enforcement costs explicit; Optional typing is deliberately unenforced [S18]. Package metadata identifies sources/checksums and dependency relationships independently of collection paths [S11].",
+    "tradeoffs": "Expansion adds executable dependencies. A sandbox-produced value may execute custom printing/equality behavior in the recipient [S3,S7]. Exact numeric precision can incur substantial allocation, and string locale choices affect reproducibility [S8,S9]. Deep higher-order boundaries can be expensive; Shallow checks accumulate inside computational modules and Optional checks provide no runtime protection [S18]. FFI finalizers do not replace custodian management of scarce resources [S10].",
+    "boundary": "A macro importing its helper only at runtime fails during batch expansion despite an apparently successful interactive session [S3]. A custom printer returned from sandbox evaluation must not execute with diagnostic-host authority [S7]. An untyped function annotated Integer-to-Integer can return a string: Deep rejects the interface, Shallow checks local use, Optional does not enforce it [S18]. A generator's repeated terminal value must not be mistaken for replay of its input sequence [S14].",
+    "alternatives": "Ordinary libraries and checked generators remain controls for DSL proposals; isolated process/component adapters are stronger containment comparators than in-process evaluation. Compare explicit tagged values and mandatory boundary decoding with gradual typing, and compare fixed pull-state iterators with continuation-backed generators.",
+    "anvl_action": "B6/F24/F28 and B9/F18/F31 require a concrete schema consumer before adding staging, with expansion dependencies in build identity. B7/F20/F22 keeps foreign authority/cleanup explicit. B8/F32/F34 preserves source mappings and data-only diagnostics; B4/F16 examines mutation-safe refinement. This is candidate evidence, not approval of a new ANVL dialect or runtime.",
+    "experiment": "Freeze one schema adapter with name capture, duplicate argument effects, wrong phase, denied IO and hostile-printer faults; independent outputs/effect traces judge behavior before usability. Add a lying typed import, mutable refinement and generator terminal/abandonment cases. Compare plain libraries, checked generators and macros under the same frozen oracle; measure clean versus warm builds outside the instrumented IDE [S3,S7,S12,S14,S15,S18].",
+    "ai_native": "Task-specific notation can reduce repeated glue, but context must include phase, package identity and enforcement mode. An agent must not infer that typed code, catalog publication or sandbox-returned values are universally trusted [S7,S11,S18]. B8 uses separate semantic/authority oracles; no model or Racket-to-ANVL productivity win is claimed.",
+    "open_questions": "Broad documentary review now covers core data/control/objects, phases, contracts, Typed Racket boundary choices, GC/FFI, concurrency, packages and testing. Full dependent/type-family facilities, distributed supervision, all library costs and backend-specific embedding/security audits remain bounded follow-ups. Current pages are labelled 9.3 but no runtime/version artifact was executed; documentary support is not production or AI performance qualification."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

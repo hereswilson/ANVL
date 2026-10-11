@@ -1,0 +1,347 @@
+{
+  "id": "gleam",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Gleam tour; stdlib 1.0.5 / OTP 1.3.0 inherited review; Erlang and JavaScript targets differ.",
+  "coverage_note": "Immutable bindings/lists and core exclusions are explicit. A callback use expression is not automatically a cleanup guarantee.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Gleam lists",
+      "url": "https://tour.gleam.run/basics/lists/",
+      "inspected": "Immutable singly linked List and positional-access costs.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    },
+    {
+      "id": "D2",
+      "title": "Gleam assignments",
+      "url": "https://tour.gleam.run/basics/assignments/",
+      "inspected": "Immutable let bindings and shadowing.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.conditionals"
+      ],
+      "support": "language",
+      "note": "case selects an expression by matched data shape and checks pattern exhaustiveness; conditional behavior does not require if syntax.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "let names immutable values; reusing a name shadows the previous binding.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "absent",
+      "note": "Core bindings/data are immutable; shadowing does not mutate captured bindings.",
+      "sources": [
+        "D2",
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Functions recurse directly; collection algorithms use recursion and higher-order functions.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue"
+      ],
+      "support": "absent",
+      "note": "Gleam deliberately uses recursion instead of loop statements; library traversal is separate.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F03.variants",
+        "F03.records",
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "support": "language",
+      "note": "Nominal custom types have constructors and fields; case coverage is checked.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "Generic List is immutable singly linked storage optimized for head/tail operations, not random indexing.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.byte_string",
+        "F05.binary_packing"
+      ],
+      "support": "language",
+      "note": "Bit arrays describe segment sizes and endianness; supported operations differ by target.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F06.checked_arithmetic"
+      ],
+      "support": "partial",
+      "note": "int library provides checked division distinct from core zero-division behavior; not general overflow coverage.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Functions are passed explicitly; use desugars callback continuation syntax.",
+      "sources": [
+        "S5",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments"
+      ],
+      "support": "language",
+      "note": "Labels are public call names independent of internal parameter names.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments"
+      ],
+      "support": "absent",
+      "note": "Optional arguments are an explicit excluded core feature in the FAQ.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility"
+      ],
+      "support": "language",
+      "note": "Opaque custom types hide constructors outside the defining module.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "Core object-oriented class inheritance is excluded; records/functions supply composition.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F12.type_classes"
+      ],
+      "support": "absent",
+      "note": "FAQ excludes type classes/traits; explicit callbacks and variants supply alternatives.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.generic_functions"
+      ],
+      "support": "language",
+      "note": "List(a)/Decoder(a) and polymorphic combinators parameterize checked value relationships.",
+      "sources": [
+        "D1",
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility"
+      ],
+      "support": "language",
+      "note": "File modules import explicit names/aliases; opaque exports protect constructors.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F17.linear_types"
+      ],
+      "support": "absent",
+      "note": "Affine/linear ownership types are explicitly excluded from the core.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "use can call a resource-scoping callback API; use alone supplies no cleanup promise.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection"
+      ],
+      "support": "partial",
+      "note": "Memory is managed by selected Erlang/JavaScript runtimes; collector behavior is not a new Gleam guarantee.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi"
+      ],
+      "support": "language",
+      "note": "Externals specify Erlang/JavaScript names and representations; incorrect declarations are trusted hazards.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option",
+        "F23.result"
+      ],
+      "support": "language",
+      "note": "Option and Result represent typed absence/failure; dynamic values need explicit decoders.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity"
+      ],
+      "support": "absent",
+      "note": "Gleam is intentionally impure; immutability does not imply effect-free functions.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F26.actors",
+        "F26.channels"
+      ],
+      "support": "third_party",
+      "note": "gleam_otp actor APIs provide typed message/selector workflows on Erlang; not JS target parity.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F13.hot_reload"
+      ],
+      "support": "partial",
+      "note": "Erlang hot loading is usable but running old/new code cannot be checked together for upgrade type safety.",
+      "sources": [
+        "S14"
+      ]
+    },
+    {
+      "ids": [
+        "F28.derivation"
+      ],
+      "support": "tooling",
+      "note": "Language-server decoder generation produces ordinary code; no general macro system follows.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager",
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "CLI/Hex manages manifest.toml for applications; published libraries do not impose that manifest on consumers.",
+      "sources": [
+        "S12",
+        "S15"
+      ]
+    },
+    {
+      "ids": [
+        "F32.formatter",
+        "F32.test_runner",
+        "F32.language_server"
+      ],
+      "support": "tooling",
+      "note": "Integrated formatting/testing and language services are documented; fix is currently no-op.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm"
+      ],
+      "support": "tooling",
+      "note": "Erlang target runs on BEAM; JavaScript output uses its selected host runtime.",
+      "sources": [
+        "S11"
+      ]
+    }
+  ]
+}

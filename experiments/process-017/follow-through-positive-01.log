@@ -1,0 +1,20 @@
+   Compiling anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+   Compiling anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+   Compiling anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+   Compiling anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+   Compiling anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+   Compiling anvl-host v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-host)
+error[E0433]: cannot find type `Outcome` in this scope
+    --> crates\anvl-ssa\tests\ssa_execution.rs:1502:15
+     |
+1502 |         Some(&Outcome::Return(RuntimeValue::Signed {
+     |               ^^^^^^^ use of undeclared type `Outcome`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `anvl-ssa` (test "ssa_execution") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

@@ -28,7 +28,32 @@ fn main() {
     println!("cargo:rerun-if-changed={}", contract_path.display());
     let contract: serde_json::Value =
         serde_json::from_slice(&fs::read(contract_path).unwrap()).unwrap();
-    for (path, expected) in contract["fixture_origin"].as_object().unwrap() {
+    let live_path = package.join("../host-live-inputs.json");
+    println!("cargo:rerun-if-changed={}", live_path.display());
+    let live: serde_json::Value = serde_json::from_slice(&fs::read(live_path).unwrap()).unwrap();
+    assert_eq!(live["schema"], "anvl-host-live-inputs/1");
+    assert_eq!(
+        live["origin"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>(),
+        contract["fixture_origin"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>()
+    );
+    for (path, expected) in live["origin"].as_object().unwrap() {
+        // Reviewed live fixture/model pins do not replace the frozen campaign inputs.
+        if path != "crates/anvl-wasm/tests/component_host.rs"
+            && path != "semantics/independent/m1f_model.py"
+        {
+            assert_eq!(
+                expected, &contract["fixture_origin"][path],
+                "unreviewed origin change"
+            );
+        }
         let path = root.join(path);
         println!("cargo:rerun-if-changed={}", path.display());
         let actual: String = Sha256::digest(fs::read(path).unwrap())
@@ -38,11 +63,22 @@ fn main() {
         assert_eq!(
             actual,
             expected.as_str().unwrap(),
-            "frozen host input changed"
+            "live host input changed"
         );
     }
     let builder =
         fs::read_to_string(root.join("crates/anvl-wasm/tests/component_host.rs")).unwrap();
+    // The only reviewed origin change is the approved definition-domain migration.
+    // Reversing that exact single delta must reproduce the frozen input hash.
+    let historical = replace_once(builder.clone(), "\"definition-v2\"", "\"definition-v1\"");
+    let historical_hash: String = Sha256::digest(historical.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    assert_eq!(
+        historical_hash,
+        contract["fixture_origin"]["crates/anvl-wasm/tests/component_host.rs"]
+    );
     let builder = between(
         &builder,
         "use anvl_runtime::{",

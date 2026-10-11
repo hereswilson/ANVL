@@ -1,0 +1,40 @@
+diff --git a/examples/log-analysis/kernel.anvl b/examples/log-analysis/kernel.anvl
+index 11bbab8..519779f 100644
+--- a/examples/log-analysis/kernel.anvl
++++ b/examples/log-analysis/kernel.anvl
+@@ -726,6 +726,12 @@ fn scan_value(input: [u8; 65536], start: usize, end: usize, depth: usize) -> Jso
+                 cursor = skip_json_space(input, start + 1_usize, end);
+                 var done = false;
+                 if cursor < end && input[cursor] == closing { cursor = cursor + 1_usize; done = true; };
++                // Cache spans only within this object. Overflow keeps the old
++                // scan, so eight entries never becomes a permitted-key limit.
++                // ponytail: comparisons remain quadratic; measure before sorting/hashing.
++                var key_starts = [0_usize; 8];
++                var key_ends = [0_usize; 8];
++                var cached_keys = 0_usize;
+                 while status == 0_u8 && done == false {
+                     if object {
+                         let key_start = cursor;
+@@ -736,7 +742,21 @@ fn scan_value(input: [u8; 65536], start: usize, end: usize, depth: usize) -> Jso
+                             cursor = skip_json_space(input, key.next, end);
+                             if cursor == end || input[cursor] != 58_u8 { status = 2_u8; }
+                             else {
+-                                if duplicate_or_invalid_prefix(input, start + 1_usize, key_start, key.next - 1_usize) { status = 2_u8; };
++                                if cached_keys < 8_usize {
++                                    var previous = 0_usize;
++                                    while status == 0_u8 && previous < cached_keys {
++                                        let comparison = decoded_key_equal(input, key_starts[previous], key_ends[previous], key_start + 1_usize, key.next - 1_usize);
++                                        if comparison.valid == false || comparison.equal { status = 2_u8; };
++                                        previous = previous + 1_usize;
++                                    };
++                                    if status == 0_u8 {
++                                        key_starts[cached_keys] = key_start + 1_usize;
++                                        key_ends[cached_keys] = key.next - 1_usize;
++                                        cached_keys = cached_keys + 1_usize;
++                                    };
++                                } else {
++                                    if duplicate_or_invalid_prefix(input, start + 1_usize, key_start, key.next - 1_usize) { status = 2_u8; };
++                                };
+                                 cursor = skip_json_space(input, cursor + 1_usize, end);
+                             };
+                         };

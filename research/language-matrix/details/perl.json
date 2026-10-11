@@ -1,0 +1,327 @@
+{
+  "id": "perl",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Rolling Perl 5 manuals (5.44-era) and separate Carton tooling; native class syntax remains experimental.",
+  "coverage_note": "Fresh control-flow review plus source-qualified library/runtime records. Scalar/list contexts, foreach aliasing, traditional blessed objects and experimental native classes are kept distinct; uninspected linked representations stay unknown.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "my creates lexical mutable bindings; inner declarations may shadow. Localizing a package variable is a different operation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "support": "language",
+      "note": "local temporarily localizes package state for the dynamic call extent; it is not a lexical my declaration.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "Unassigned scalars can contain undef; warnings and strictness are not general static definite-assignment proofs.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.early_return",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "Conditional statement/modifier forms and subroutine calls/returns support ordinary control and recursive functions.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "while/until, C-style for and foreach coexist; last/next/redo may target loop labels. next skips onward while redo restarts the current body.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.do_while"
+      ],
+      "support": "partial",
+      "note": "do BLOCK with a trailing while/until condition is a postcondition idiom, but is not an ordinary loop for last/next/redo.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map"
+      ],
+      "support": "language",
+      "note": "Arrays are resizable indexed collections and hashes keyed collections; scalar/list context changes expression meaning. No contiguous-storage guarantee is inferred.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.iterator_invalidation"
+      ],
+      "support": "partial",
+      "note": "foreach aliases the iterated lvalue; modifying an array's length during iteration is specifically discouraged, not a stable-iterator contract.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list",
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "References allow graph structures, but no inspected linked-list implementation qualifies these variants.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Anonymous subs capture lexicals; closures can share mutable captured state. Calling conventions can alias arguments.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "language",
+      "note": "Modern signatures support defaults and slurpy parameters; older prototypes are not equivalent parameter contracts.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "Subroutines can return lists, whose interpretation depends on the caller's scalar/list context.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F10.constructors",
+        "F11.methods",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "language",
+      "note": "Traditional objects are blessed references dispatched through packages; construction is an ordinary subroutine convention.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F10.field_visibility"
+      ],
+      "support": "partial",
+      "note": "New native class fields are lexical with generated construction/accessor facilities, but the reviewed class feature is explicitly experimental.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance"
+      ],
+      "support": "language",
+      "note": "Traditional package inheritance supports method lookup; new experimental classes also document a single superclass.",
+      "sources": [
+        "S4",
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "language",
+      "note": "Packages namespace symbols and reusable modules are loaded separately from runtime objects.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors",
+        "F20.failure_cleanup"
+      ],
+      "support": "partial",
+      "note": "DESTROY runs through reference destruction with documented exception handling and global-destruction ordering caveats; not universal reliable cleanup.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F21.reference_counting",
+        "F21.weak_references"
+      ],
+      "support": "language",
+      "note": "References increment counts; weakened references do not keep targets alive and become undef after reclamation.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F21.cycle_collection"
+      ],
+      "support": "absent",
+      "note": "The documented reference-counted model does not reclaim unreachable strong-reference cycles automatically; weak links can break cycles.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F05.binary_packing"
+      ],
+      "support": "standard_library",
+      "note": "pack/unpack templates encode fields with explicit size/layout choices; portable wire layouts require deliberately chosen templates.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F26.threads",
+        "F26.isolation"
+      ],
+      "support": "standard_library",
+      "note": "ithreads use separate interpreter state; sharing must be explicit and is not unrestricted shared-object threading.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F24.information_flow"
+      ],
+      "support": "partial",
+      "note": "Taint checking restricts selected uses of external input under configured operation; not general information-flow noninterference.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F29.stack_inspection",
+        "F32.debugger"
+      ],
+      "support": "tooling",
+      "note": "The source debugger provides breakpoints, tracing and backtraces; program compilation precedes interactive debugging.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "standard_library",
+      "note": "CPAN.pm fetches/builds/installs modules; checksum/signature options do not remove installer-code authority.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile",
+        "F31.offline_build"
+      ],
+      "support": "third_party",
+      "note": "Carton snapshots resolution and can bundle deployment dependencies; interpreter/core-module compatibility remains a prerequisite.",
+      "sources": [
+        "S13"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.embedding"
+      ],
+      "support": "standard_library",
+      "note": "Perl's embedding API manages interpreter initialization and C-host lifecycle; untrusted evaluation needs a separate security boundary.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F33.c_abi"
+      ],
+      "support": "unknown",
+      "note": "Embedding Perl in a C host does not itself qualify C ABI exports from libraries authored in Perl.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "Perl runtime hosts execute compiled/interpreted program state; this does not establish a native standalone AOT output.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F34.authority_separation"
+      ],
+      "support": "unknown",
+      "note": "Taint checks and dependency locks do not establish an agent permission model.",
+      "sources": []
+    }
+  ]
+}

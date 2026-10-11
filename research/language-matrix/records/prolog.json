@@ -1,0 +1,411 @@
+{
+  "id": "prolog",
+  "name": "Prolog (SWI-Prolog)",
+  "version_scope": "SWI-Prolog rolling 10.1.16 manual; optional XPCE library documented separately from ISO/core Prolog (XPCE guide includes 2005 baseline and later maintained pages).",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Tabled execution",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=tabling",
+      "inspected": "SLD versus SLG, memoized answers, recursion and memory/update tradeoffs.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "Incremental tabling",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=tabling-incremental",
+      "inspected": "Dependency graph invalidation, on-demand bottom-up re-evaluation and unchanged-answer cutoff.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Tabling restraints",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=tabling-restraints",
+      "inspected": "Tripwires versus hard errors, bounded rationality and undefined answers.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Resource cleanup",
+      "url": "https://www.swi-prolog.org/pldoc/man?predicate=setup_call_cleanup/3",
+      "inspected": "Exactly-once cleanup after goal completion/cut/failure/exception and protected acquisition.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Foreign interface",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=foreign",
+      "inspected": "C embedding, nondeterministic predicates and nested queries.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Threads",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=threads",
+      "inspected": "Native threads, private stacks/shared global data and message/synchronization facilities.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Modules",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=modules",
+      "inspected": "Public predicate/operator interfaces, meta-predicates and dialect compatibility.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Packs",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=packs",
+      "inspected": "Pack structure, native plugins, applications and search-path resolution.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Arithmetic",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=arith",
+      "inspected": "Numeric evaluation and integer/rational/float facilities.",
+      "limits": "No numeric performance trial."
+    },
+    {
+      "id": "S10",
+      "title": "Character representation",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=chars",
+      "inspected": "Text representation/encoding overview.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S11",
+      "title": "Lists",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=ext-lists",
+      "inspected": "SWI list representation and incompatibilities with treating lists as ordinary compounds.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S12",
+      "title": "Rational trees",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=cyclic",
+      "inspected": "Cycle-safe predicate list; assert and arithmetic rejection of cyclic terms.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S13",
+      "title": "Garbage collection",
+      "url": "https://www.swi-prolog.org/pldoc/man?section=gc",
+      "inspected": "Global/trail stacks, atom/blob/clause collection; erased generations and active-thread clause references.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S14",
+      "title": "Term expansion",
+      "url": "https://www.swi-prolog.org/pldoc/man?predicate=term_expansion%2F2",
+      "inspected": "Replacement terms/directives, module-user-system pipeline, source locations and explicitly documented global-hook/composition problems.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S15",
+      "title": "Pengine application authority",
+      "url": "https://www.swi-prolog.org/pengines/AppLogic.html",
+      "inspected": "Whitelisted calls, untrackable meta-call rejection, foreign-code trust and manually reviewed safe declarations.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S16",
+      "title": "Sandbox RDF confidentiality boundary",
+      "url": "https://www.swi-prolog.org/pldoc/doc/_SWI_/library/ext/semweb/semweb/rdf_sandbox.pl?public_only=false",
+      "inspected": "Side-effect-free RDF reads can still leak hidden data; scoped graph wrappers and load-order declaration binding.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S17",
+      "title": "XPCE user classes",
+      "url": "https://www.swi-prolog.org/packages/xpce/UserGuide/udc.html",
+      "inspected": "User-defined classes share native classes' storage and dynamic message-resolution mechanism.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S18",
+      "title": "XPCE class declaration semantics",
+      "url": "https://www.swi-prolog.org/packages/xpce/UserGuide/sec-7.1.html",
+      "inspected": "Superclass/metaclass, instance-slot access, named typed methods, delegation and class templates.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    },
+    {
+      "id": "S19",
+      "title": "Sandbox expansion boundary",
+      "url": "https://www.swi-prolog.org/pldoc/doc_for?object=prolog%3Asandbox_allowed_expansion%2F1",
+      "inspected": "Compiler callback safety hook; externally defined expansion rules assumed trustworthy.",
+      "limits": "Primary documentation read; no Prolog/XPCE execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "partial",
+      "note": "Predicates, unification and arithmetic; not imperative assignment semantics.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Recursion, backtracking and repeat/cut control.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Compound terms and list patterns; no audited static exhaustiveness.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Lists and answer tables; full map/array API not reviewed.",
+      "sources": [
+        "S1",
+        "S11"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character encodings/text representations; regex/binary libraries unreviewed.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Integer/rational/floating arithmetic; decimal/vector APIs unreviewed.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Meta-predicates and dynamically called goals; closure-library syntax unreviewed.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F08": {
+      "support": "language",
+      "note": "Backtracking enumerates answers and can suspend tabled goals.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Core predicate arity; optional XPCE adds named typed method arguments and slot defaults, not universal Prolog named calls.",
+      "sources": [
+        "S5",
+        "S18"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Predicate modules plus optional XPCE classes/instance slots with declared access; no universal object encapsulation across all Prologs.",
+      "sources": [
+        "S7",
+        "S18"
+      ]
+    },
+    "F11": {
+      "support": "library",
+      "note": "Optional XPCE defines get/send methods, accessors and dynamic method lookup.",
+      "sources": [
+        "S17",
+        "S18"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "XPCE inherited method interfaces and typed slots; not static trait/generic constraints in core Prolog.",
+      "sources": [
+        "S18"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Dynamic predicates/modules, native plugins and optional XPCE runtime dispatch; lifecycle remains implementation-specific.",
+      "sources": [
+        "S7",
+        "S8",
+        "S17"
+      ]
+    },
+    "F14": {
+      "support": "library",
+      "note": "XPCE superclass inheritance, class templates and delegated variables; not ISO Prolog syntax.",
+      "sources": [
+        "S18"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Term-general predicates operate across inputs; not static parametric type inference.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Runtime term distinctions; structural static narrowing not established.",
+      "sources": [
+        "S5",
+        "S11"
+      ]
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No inspected static type-level relationship mechanism.",
+      "sources": []
+    },
+    "F18": {
+      "support": "language",
+      "note": "Module predicate/operator interfaces and meta-predicate context.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Thread-local stacks isolate terms; shared global data still needs coordination.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "setup_call_cleanup handles success, failure, cuts and exceptions.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "SWI manages term stacks and cyclic terms; atoms/clauses have distinct collection rules and cycle support is predicate-specific.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C FFI supports nondeterministic queries; foreign code obeys runtime handle rules.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Logical failure differs from thrown exceptions.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Library sandbox whitelists analyzable calls; trusted declarations, foreign functions and confidentiality still need review.",
+      "sources": [
+        "S15",
+        "S16",
+        "S19"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Native worker threads/interrupts; structured-task guarantees unreviewed.",
+      "sources": [
+        "S6",
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Message queues and synchronization; shared globals are not automatically race-free.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Incremental answer consistency is local recovery, not distributed supervision.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F28": {
+      "support": "language",
+      "note": "term_expansion transforms load-time code/directives with source-location support; hook interactions are documented hazards.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F29": {
+      "support": "language",
+      "note": "Module/meta-predicate reflection and optional XPCE metaclasses can dynamically alter behavior.",
+      "sources": [
+        "S7",
+        "S18"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Files and foreign host integration; full network/database/crypto packages unreviewed.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Packs provide libraries, native plugins and apps.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Interactive queries and debug tripwires; test/editor stack not deeply reviewed.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Embeddable native logical engine; browser target not qualified in this pass.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Explicit unknown answers and dependency provenance can constrain agent decisions; not an automatic trust boundary.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    }
+  },
+  "review": {
+    "design": "Prolog separates relational goals from search strategy; SWI tabling changes repeated/recursive goal evaluation into memoized suspension and resumption [S1]. Modules and foreign calls are implementation facilities, not assumptions about every Prolog dialect [S5,S7]. Optional XPCE adds dynamic objects and delegation as a library; it is not evidence that ordinary ISO Prolog provides static OO typing [S17,S18].",
+    "implementation": "Incremental tables track dependencies, invalidate after updates and re-evaluate on demand. Unchanged answer sets stop unnecessary propagation, but invalidation remains table-granular [S2]. Threads have private stacks and shared global data [S6]. Stack GC is distinct from atom and clause reclamation; erased clauses remain available to active logical views. Rational trees work for many term operations but cannot simply be asserted or arithmetically evaluated [S12,S13].",
+    "strengths": "Declarative relations suit dependency/reachability queries. Tabling avoids repeated work and some recursion loops while retaining goal-directed evaluation; cleanup handles nonlocal backtracking exits [S1,S4]. Expansion source locations and XPCE runtime-derived class interfaces provide useful tool integration points [S14,S17,S18].",
+    "tradeoffs": "Unbounded terms/answer sets still diverge or exhaust memory. Ordinary cached tables become stale when facts change. Mutable global effects and C code need separate safety controls [S1,S3,S5]. Load-time expansion can execute directives; global hooks compose poorly and complicate source tools [S14]. Sandbox safety declarations cannot prove foreign code and side-effect-free reads can still disclose private facts [S15,S16,S19].",
+    "boundary": "After deriving reachability a-to-c from a-to-b and b-to-c, retract b-to-c. A nonincremental cached answer may persist; an incremental declaration must recompute. A truncated search must return unknown rather than conclude no path [S2,S3]. Second falsifier: whitelist an RDF reader with no writes, then request a confidential graph. Side-effect safety is insufficient; the API must restrict readable graphs. Compiler expansions need their own trusted boundary [S16,S19].",
+    "alternatives": "Compare demand-driven tabling with Souffle bottom-up relations and a straightforward work-list algorithm. Favor the simplest model with independently checked update semantics for compiler facts [S1,S2]. Compare explicit transformations with ambient expansion hooks; compare plain relational modules with XPCE only when GUI/object identity is required [S14,S18].",
+    "anvl_action": "B8/F27-F34: prototype explicit complete/unknown/invalidated analysis states, not general Prolog integration. B5/F20: include cut/abandonment-style exits in resource lifetime tests [S3,S4]. B6/F28 tracks transformation provenance and load-time authority; B8/F24/F34 tests data confidentiality separately from mutation safety. Do not import XPCE/Prolog as a required ANVL runtime [S14,S16].",
+    "experiment": "Freeze finite graphs, insertions/deletions and a trusted fresh BFS oracle. Compare cached/incremental/work-list results after every edit, force resource exhaustion, and count recomputation and memory. Prior finite ANVL/host trials remain inherited, not a fresh SWI benchmark [S2,S3]. Add a read-only confidential-fact fixture and interacting expansion hooks; expected denial and original source spans are fixed independently of implementation. Fresh execution remains false [S14,S16].",
+    "ai_native": "Never let generated logic turn timeout/undefined into false. Preserve query assumptions, fact versions and source provenance; importing a native pack grants code execution and requires normal supply-chain review [S3,S8]. Untrusted generated terms must not acquire privileges through trusted expansion hooks or broad read-only declarations [S16,S19].",
+    "open_questions": "Documentary scope covers SWI search/tabling, control/cleanup, memory/cycles, modules, FFI/threads, staging/sandbox, packs and a concrete optional OO library. Other Prolog dialects, static type extensions (F17), all package APIs and production sandbox escape/performance testing remain outside this bounded review; no claim of universal dialect or execution coverage."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

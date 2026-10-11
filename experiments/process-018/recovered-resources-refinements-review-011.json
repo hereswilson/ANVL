@@ -1,0 +1,98 @@
+{
+  "schema": "anvl-comparative-research-audit/1",
+  "date": "2026-10-03",
+  "checkpoint": "011",
+  "status": "frozen_author_proposals_pending_independent_review",
+  "writer": "coordinator",
+  "reviewer": "pending",
+  "author_interval": {
+    "started_utc": "2026-10-03 19:23:04 UTC",
+    "content_frozen_utc": "2026-10-03 19:40:05 UTC",
+    "elapsed_seconds": 1021,
+    "scope": "Combined ANVL/recovered-idea source/code/test reading, selected PDF inspection, drafting and preservation; count once. Includes coordination/tool latency, not active CPU time or ETA."
+  },
+  "workflow_observations": [
+    "No compiler/runtime/dependency/authority changes or fresh execution; existing tests/results are dated evidence.",
+    "Two scoped RI patches failed harmlessly because source objects were compact single-line JSON and the match omitted a trailing comma; exact raw-object patch then succeeded. No full registry rewrite.",
+    "Primary PDF extraction was usable for linear types/regions despite failed direct download/screenshot routes. Only refinements pages were visually inspected. No historical benchmark numbers reused."
+  ],
+  "scope": {
+    "owner": "research/recovered-ideas-portfolio-2026.json",
+    "reviewed_ids": [
+      "RI-LINEAR-RESOURCES",
+      "RI-REGIONS",
+      "RI-REFINEMENTS"
+    ],
+    "reviewed_count": 3
+  },
+  "inspected_hashes": {
+    "research/recovered-ideas-portfolio-2026.json": "71d5082c286c50195b23fe09de83d4d3603ad536657a382e5f626e3fd4a1de9e"
+  },
+  "source_review": {
+    "reused_ids": [
+      "RI-S04",
+      "RI-S05",
+      "RI-S06"
+    ],
+    "new_ids": [],
+    "successful_substantive_primary_documents": 3,
+    "failed_routes": [
+      "Wadler author PS failed; original mirrored PDF extracted through web, local403 and screenshot cache miss.",
+      "Region PDF web text read; direct TLS failure and screenshot cache miss.",
+      "Refinement web screenshot cache miss; direct PDF download and local rendering succeeded."
+    ],
+    "local_pdfs": [
+      {
+        "url": "https://www.cs.cmu.edu/~fp/papers/pldi91.pdf",
+        "sha256": "68316f13c11be9d6441bcda7906b1c1d775fd42a297d92e7bc993f26d6eb6ec8",
+        "pages": 10,
+        "visually_inspected_one_based": [
+          1,
+          2,
+          5,
+          8
+        ],
+        "text_pages": [
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "downloads": 1,
+    "rendered_pages": 4,
+    "dependency_installs": 0,
+    "scratch": "tmp/pdfs/campaign-011; retain for independent sample then remove only thisPDF/fourPNGs.",
+    "fresh_execution": 0
+  },
+  "findings": [
+    "Strict linear obligations differ from ANVL affine consumption; implicit drop, host revocation and crash exactly-once effects stay separate.",
+    "Region lifetime inference can retain memory and require source restructuring; compare retained space as well as peak/live allocation and throughput, not universal no-GC or hard-real-time claims.",
+    "1991 finite refinement lattices are not modern arbitrary-predicate SMT refinements. Include the cheaper finite competitor, higher-order growth and expressiveness negative controls before any adoption."
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-011.json",
+    "baseline_sha256": "326275f20ff7b01f0eaf95d2f6bb7122427ad99a3ac3db9b99ded99a18a11446",
+    "outside_ideas": 48,
+    "unchanged_source_objects": 50,
+    "all_source_ids_order": "preserved",
+    "all51_dispositions": "preserved",
+    "all13_synthesized_experiments": "preserved",
+    "all10_disciplines": "preserved",
+    "disposition_summary": "preserved",
+    "result": "canonical replay match"
+  },
+  "handoff": {
+    "owners": [
+      "B4",
+      "B5",
+      "B6",
+      "B10",
+      "M6",
+      "RX-TYPED-TEMPORAL-PROTOCOLS",
+      "RX-MEMORY-PORTFOLIO"
+    ],
+    "next": "Refine existing consumer experiments; no new duplicated experiment register. Six portfolio ideas cumulatively reviewed,45 ideas plus synthesized experiments/disciplines and broader lanes remain. All dispositions retained;3 reviewed ideas are not3 executed probes."
+  }
+}
+

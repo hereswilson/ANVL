@@ -1,0 +1,22 @@
+
+thread 'accepted_response_survives_later_value_budget_failure' (284940) panicked at crates\anvl-runtime\tests\live_dispatch.rs:93:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'both_limits_stop_before_the_next_callback' (19424) panicked at crates\anvl-runtime\tests\live_dispatch.rs:61:17:
+assertion `left == right` failed
+  left: None
+ right: Some(TraceEvents)
+
+thread 'live_callback_runs_once_per_request_in_order_and_keeps_a_bounded_summary' (194960) panicked at crates\anvl-runtime\tests\live_dispatch.rs:39:9:
+assertion `left == right` failed
+  left: 0
+ right: 3
+
+thread 'rejected_callback_stops_and_preserves_prior_attempts' (74876) panicked at crates\anvl-runtime\tests\live_dispatch.rs:79:9:
+assertion `left == right` failed
+  left: 0
+ right: 3
+

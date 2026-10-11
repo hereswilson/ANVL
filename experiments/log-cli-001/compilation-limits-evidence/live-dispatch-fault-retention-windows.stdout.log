@@ -1,0 +1,12 @@
+
+running 1 test
+test live::tests::repeated_callbacks_and_scope_drops_do_not_accumulate_history ... FAILED
+
+failures:
+
+failures:
+    live::tests::repeated_callbacks_and_scope_drops_do_not_accumulate_history
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+

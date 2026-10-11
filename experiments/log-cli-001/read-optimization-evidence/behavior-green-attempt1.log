@@ -1,0 +1,14 @@
+   Compiling anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+   Compiling anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.09s
+     Running tests\index_read_optimization.rs (target\debug\deps\index_read_optimization-0fa2fb3ecd319d58.exe)
+
+running 2 tests
+accounting W32: AuditCounters { transitions: 9, maximum_continuations: 4, maximum_locals: 2, maximum_call_frames: 0, heap_objects: 0, value_bytes: 18, value_elements: 14, drops: [], temporary_drops: [] }
+accounting W64: AuditCounters { transitions: 9, maximum_continuations: 4, maximum_locals: 2, maximum_call_frames: 0, heap_objects: 0, value_bytes: 26, value_elements: 14, drops: [], temporary_drops: [] }
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

@@ -1,0 +1,57 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "probe_restored_bounded_scaling_measured_algorithm_not_changed",
+  "plan": "experiments/log-cli-001/live-cli/layer-cost-part2-plan.json",
+  "delivered": "The existing JSON cost probe compiles the current kernel again. A nonignored readiness test shares its exact compilation path and checks logical W32/W64 through compilation and program admission. scripts/check.ps1 already runs workspace/all-target tests, so no extra gate command or framework is needed. Diagnostic and allocation surveys remain ignored in normal tests.",
+  "diagnosis": {
+    "tdd_red": "The new Windows release readiness test failed T3007 with the unchanged probe settings (0.12 seconds). The earlier part1 bounded failure remains independent dated evidence. Actual red and checker output are in this thread's command transcript, not new native runner receipts.",
+    "type_budget": "On both logical widths, default response allowance65536 rejects with T3007 after79341 total operations would be required; raising only the response allowance to the already approved262144 accepts. Accepted response accounting is141854 bytes; exactly141854 accepts and141853 rejects. These are logical checker-response metrics, not measured physical heap consumption. The failed default records32355 operations and65526 response bytes before rejection.",
+    "next_stage": "The response-only variant then fails LimitExceeded(PropertyBytes). Instead of serially guessing each remaining cap, the final probe adopts the private worker's existing semantic and executable ceilings. Current compiled source has56817 bytes,4052 semantic nodes and5825 executable nodes; its old node2048/executable4096 ceilings were also inadequate.",
+    "profile_scope": "Only this opt-in probe's type response, semantic and executable ceilings changed. Source/resolver limits, SSA limits, admission and runtime budgets remain unchanged; no production defaults, worker profile, compiler algorithm, runtime or application source changed. The chosen ceilings match the existing private worker, not newly proven minimal or production-qualified limits.",
+    "controls": "Direct checker comparison changes only the response allowance; exact/one-below checks discriminate the boundary. The ordinary readiness check fails on the actual stale compilation path, not a mocked compiler or implementation-generated semantic expected output.",
+    "retained_variants": "target/layer-cost-part2/json_costs-red.rs retains the default-profile diagnostic variant (including the subsequently added checker-only test); json_costs-type-only.rs retains the executed PropertyBytes failure variant. The first readiness-red output is transcript evidence, not claimed to have an exact full-input archive. Part1 retains its exact original full-input archive.",
+    "readiness": {"windows_release_seconds": 2.17, "ubuntu_release_seconds": 2.05, "windows_ordinary_debug_seconds": 10.91, "windows_debug_build_seconds": 16.44, "ordinary_test_result": "1 passed,8 ignored; both logical widths covered by the one readiness test"},
+    "cost_tradeoff": "The normal debug check adds about11 seconds in this local sample, excluding build overhead, to prevent an entire ignored measurement path silently becoming unusable. This is not a zero-cost gate or a statistically established CI bound. The response diagnosis stays opt-in."
+  },
+  "measurement": {
+    "host": "Ubuntu via WSL, logicalW64, optimized instrumented test",
+    "method": "Existing 1/4/16 unique three-character shared-prefix keys with zero values, fixed65536-element backing buffer; one warm-up plus three recorded samples, alternating engine order. Same reference128M/SSA16M element budgets,1GiB logical-byte allowance and default transitions. Existing runner60s/1MiB-output bounds; exited0, no truncation,6.53-second test duration.",
+    "oracle": "Completed rows validate exact JsonScan status0, next=input length, unicode_valid=true and object kind0. Stopped rows require a limit with no accepted outcome/invalid result. Repeated logical results/counters must match. Passing the survey does not imply every workload completed.",
+    "rows": [
+      {"engine":"reference","keys":1,"samples":3,"complete":true,"median_run_ns":8313851,"range_run_ns":[8112308,8629881],"requested_bytes":45274192,"peak_extra_bytes":6293616,"transitions":1036},
+      {"engine":"reference","keys":4,"samples":3,"complete":true,"median_run_ns":69194538,"range_run_ns":[66532224,78593394],"requested_bytes":342779236,"peak_extra_bytes":6293616,"transitions":17629},
+      {"engine":"reference","keys":16,"samples":3,"complete":false,"limit":"ValueElements","median_run_ns":539920552,"range_run_ns":[513022211,636859222],"requested_bytes":2512734596,"peak_extra_bytes":6293616,"transitions":152862},
+      {"engine":"ssa","keys":1,"samples":3,"complete":true,"median_run_ns":2256522,"range_run_ns":[2252426,2982915],"requested_bytes":7359012,"peak_extra_bytes":6357248},
+      {"engine":"ssa","keys":4,"samples":3,"complete":true,"median_run_ns":32318852,"range_run_ns":[32304096,32588692],"requested_bytes":13602696,"peak_extra_bytes":6357248},
+      {"engine":"ssa","keys":16,"samples":3,"complete":true,"median_run_ns":604586806,"range_run_ns":[555137866,616732545],"requested_bytes":102689200,"peak_extra_bytes":6357248}
+    ],
+    "interpretation": "For completed SSA work,4->16 keys multiplies median runtime18.71x and requested allocation7.55x. Reference1->4 multiplies transitions17.02x. This supports investigating repeated work, not a formal asymptotic proof or an attribution of all time to duplicate checking. Reference16 is stopped and cannot be a completed-work timing ratio or an engine-speed comparison.",
+    "memory_tradeoff": "Requested allocation traffic grows while measured extra live heap remains about6.0MiB per engine in this survey. Peak extra heap is relative to a post-input baseline, excludes compilation and already-live input/graphs, and is not process RSS/cgroup peak. A key index might reduce traffic/time yet increase peak memory; measure both.",
+    "limits": "Only one tiny-width synthetic family on one host, not real-record throughput, large nested values, full-line or Windows performance qualification. No cross-date speedup inferred from older source/compiler/profile receipts."
+  },
+  "decision": {
+    "next_candidate": "A bounded per-object key-span cache in ANVL with the existing scanner as overflow fallback is the first candidate to measure, not an adopted implementation. It can avoid rescanning previous values without materializing a full tree or adding a hard key-count rejection. Select/freeze cache capacity and fixtures before implementation; do not tune it to these three sample sizes alone.",
+    "alternatives": "A span list with linear equality still has quadratic key comparisons. Sort-once plus adjacent decoded-key comparison offers O(k log k) comparisons and O(k) span storage but needs collection, comparison and precedence handling. Binary search in an incrementally sorted array still entails O(k) insertion shifts. A hash index offers expected costs and requires collision equality and adversarial-work controls. No automatic claim that flattening, sorting or hashing wins in this interpreter.",
+    "smallest_discriminating_next_check": "Preserve the baseline, add independent escaped/literal duplicate and nested-scope/error-precedence tests first, then compare one cache candidate on small/wide and long-nested-value inputs, cache overflow and deep empty objects. Reuse existing log003_kernel duplicate/fault tests. Compare completed-run transitions, allocation traffic, peak extra heap and paired timing; preserve defaults and stop on compiler/runtime bounds. Keep only a worthwhile net gain without correctness/resource regressions.",
+    "research": [
+      {"url":"https://doc.rust-lang.org/std/collections/index.html","application":"Operation mix matters: array insertion can be linear even when lookup is logarithmic; hash costs are expected, not unconditional worst-case guarantees. These are comparison models, not claims ANVL has Rust collections."},
+      {"url":"https://datatracker.ietf.org/doc/html/rfc8259#section-8.3","application":"Compare decoded JSON member names, not raw escaped spelling. Existing ANVL duplicate rejection and error precedence remain the local contract; the RFC is not authority to change them."}
+    ],
+    "research_stop": "Reused cost-model research plus these primary sources suffices to choose the next bounded experiment. No additional survey or general-purpose sort/hash framework is justified now."
+  },
+  "reproduction": {
+    "windows_ready": "cargo test --locked --offline -p anvl-elaborate --test json_costs",
+    "checker_diagnosis": "cargo test --release --locked --offline -p anvl-elaborate --test json_costs json_probe_type_budget -- --exact --ignored --nocapture --test-threads=1",
+    "ubuntu_build": "wsl -d Ubuntu -- bash -lc 'cargo test --release --locked --offline -p anvl-elaborate --test json_costs --no-run'",
+    "bounded_run": "experiments/log-cli-001/compilation-limits-evidence/run.ps1 -Platform ubuntu -Binary /mnt/c/Users/Wilson/dev/repos/AILang/target/layer-cost-part2/json_costs -Label UNIQUE_LABEL -Test json_cost_w64_wide -Ignored -AdditionalInputs experiments/log-cli-001/live-cli/layer-cost-part2-plan.json",
+    "archive": "target/layer-cost-part2/final-archive plus frozen json_costs/anvl-runner siblings. Receipts in experiments/log-cli-001/compilation-limits-evidence/layer-cost-part2-{ready,wide}-ubuntu.*",
+    "verified_bindings": "372 per receipt,744 total, all archived hashes match; exactly one crates/spec/examples source differs from part1: json_costs.rs",
+    "ready_envelope_sha256": "b4094974540b8ad16ce2fd3953b06f6bb692c2f3b0965268dd77f650befa91e7",
+    "wide_envelope_sha256": "245b084819ec67ab3f714a5492601d303439fcdd0766bbce03e6a9f04f929290",
+    "wide_inputs_sha256": "7423a8e2cf6802797932de7684a00e753cfad2ec0263aaaffbeb0472afd31cb7",
+    "probe_sha256": "f237bab17ec043d044b04d33a81b80a10ecfcca3767efc8d7f6a871f9bc77883",
+    "binary_sha256": "33c7d02ef888fdec4949b22dc4b799028422d1c38f3b2fdb3f43e4b374c65785"
+  },
+  "tracker_refresh": "Plan, results, quality evidence and current delivery pointer updated. tools/design-check.ps1 -RecordReview failed twice at tools/progress.ps1:225 because Windows reports a user-mapped section open on PROGRESS.md. Matrix generation completed, but progress/traceability/design snapshots were not confirmed refreshed. No process was terminated, file lock bypassed or manual derived-view replacement attempted. Release the file mapping, then rerun the existing recorder; no research or measurements need repeating for this lock alone.",
+  "closure": "Part2 complete at probe-readiness/measurement scope; derived documentation refresh remains blocked by the recorded file lock. No algorithm speedup delivered, no full CI/LOG005 completion, no commit/push or app-goal state change. Existing goal remains blocked separately from this owner-authorized slice. Larger-stream/cross-host stable-profile and compiler subphase work remain later."
+}

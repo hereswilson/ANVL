@@ -1,0 +1,8 @@
+PASS valid exit=0
+PASS stale-fixture exit=1
+PASS stale-expected exit=1
+PASS old-matrix exit=1
+PASS wrong-left-result exit=1
+PASS wrong-diagnostic exit=1
+PASS missing-failure exit=1
+Operator controls passed: one valid current run and six isolated freshness/output corruptions rejected.

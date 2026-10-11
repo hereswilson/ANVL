@@ -15,6 +15,8 @@
         "node-v1",
         "definition-v1",
         "recursive-component-v1",
+        "definition-v2",
+        "recursive-component-v2",
         "core0-source-interface-v1",
         "anvl-rule-set-v1",
         "anvl-semantic-configuration-v1",

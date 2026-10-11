@@ -1,0 +1,31 @@
+{
+  "id": "control-flow-probe-002",
+  "registered_on": "2026-10-03",
+  "status": "preregistered_before_implementation",
+  "question": "Does a bottom-tested while-True construction preserve native do/while event order when a body continues, breaks or fails? Can a first-iteration flag with a top test preserve these bounded observations?",
+  "owners": ["F02.do_while", "F02.continue", "F02.break", "F01.short_circuit", "B1"],
+  "consumer": "Existing B1 source-lowering and B8 agent-transformation tests before accepting control-flow rewrites; no new ANVL syntax or semantic approval.",
+  "sources": [
+    {"url": "https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-do-while-statement", "inspected": "Rolling ECMAScript 2027 draft, 14.7.2.2 plus LoopContinues: ordinary continue proceeds to the condition; break does not.", "limit": "Documentary contract, not universal engine qualification."},
+    {"url": "https://docs.python.org/3.12/reference/compound_stmts.html#the-while-statement", "inspected": "Python 3.12 documentation displayed 3.12.15: continue returns to the while condition, not an inner test later in its suite.", "limit": "Local installed interpreter is 3.12.14; neither this probe nor these docs requalify Python 3.14 matrix claims."},
+    {"url": "https://peps.python.org/pep-0315/", "inspected": "Rejected status, Notice recommending while-True/inner-if-break, and proposal-only continue semantics.", "limit": "Rejected do syntax is not an implemented Python feature. This does not claim the recommendation promises arbitrary syntax-preserving translation."}
+  ],
+  "alternatives": {
+    "native_js": "Installed Node executes actual do/while. Useful comparison, but literal expected traces are the oracle, not this engine alone.",
+    "bottom_test_python": "Simple documented construction, strong baseline for fallthrough bodies; hypothesis: an untranslated continue skips the later test and breaks equivalence.",
+    "first_flag_python": "Use a fresh hidden first flag and while first or condition. Hypothesis: same-loop continue rechecks the condition while initial entry skips it. Extra state/name hygiene cost; not a verified compiler transformation."
+  },
+  "oracle": "Hand-authored finite event traces from the control-flow contracts, frozen before runner implementation. Compare intermediate events, not only final counters. No implementation generates these expected values.",
+  "cases": [
+    {"id": "initially_false", "limit": 0, "action": "normal", "expected": ["body:1", "test:1"]},
+    {"id": "two_iterations", "limit": 2, "action": "normal", "expected": ["body:1", "test:1", "body:2", "test:2"]},
+    {"id": "continue_first", "limit": 1, "action": "continue", "expected": ["body:1", "test:1"], "bottom_test_counterexample": ["body:1", "body:2", "test:2"]},
+    {"id": "break_first", "limit": 3, "action": "break", "expected": ["body:1"]},
+    {"id": "condition_failure_after_continue", "limit": 3, "action": "continue", "fail_condition": true, "expected": ["body:1", "test:1", "error:condition"], "bottom_test_counterexample": ["body:1", "body:2", "test:2", "error:condition"]},
+    {"id": "body_failure", "limit": 3, "action": "fail", "expected": ["body:1", "error:body"]}
+  ],
+  "controls": "The unchanged exact-trace assertion must reject both registered bottom-test counterexamples, while that baseline must pass the other four cases. Missing runtime, no emitted results, malformed output or unexecuted cases fail, not skip. Use a finite emergency body bound and subprocess timeout; hitting either is a test failure, never success.",
+  "measurement": "Correctness/event counts only. Capture exact interpreter versions and input hashes. No timing, memory or production benchmark claims.",
+  "stop": "Stop after all six frozen cases run for all three variants and both fault controls reach the unchanged assertions; record failures and limits. No packages, compiler installs or language changes.",
+  "limits": "No ANVL runtime execution, arbitrary code translation proof, labeled/nested transfers, cleanup/finally, concurrency, cancellation, lexical binding equivalence or token/productivity/performance claim. A real lowering or agent repair needs those additional consumer tests."
+}

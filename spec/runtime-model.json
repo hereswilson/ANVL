@@ -35,7 +35,7 @@
     ],
     "match_order": "source_order",
     "operation_shape": "closed_kind_specific_named_roles",
-    "schema": "anvl-tsg-exec/0.2",
+    "schema": "anvl-tsg-exec/0.3",
     "target_pointer_width": "explicit_32_or_64_never_host_inferred",
     "v1_direct_execution": false
   },

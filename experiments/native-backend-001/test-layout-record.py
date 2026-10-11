@@ -1,13 +1,56 @@
 """Recorded layout source/admission evidence, not native execution evidence."""
 import copy
+import functools
 import json
 import re
+import subprocess
 import tomllib
 
 from bridge import canonical, sha256
 from layout import CONTRACT, inputs
 from lower import keys, require
 from native import HERE, ROOT, file_hash
+
+
+HISTORICAL_REVISION = "ec9216086f957bfa0d928dbeb66aa6242f1b96db"
+
+
+@functools.cache
+def historical_file_hash(path):
+    """Hash Git content in its captured checkout form, not a substituted digest."""
+    require(isinstance(path, str) and re.fullmatch(r"[A-Za-z0-9_./-]+", path)
+            and not path.startswith("/") and all(p not in ("", ".", "..") for p in path.split("/")),
+            "invalid historical layout path")
+    result = subprocess.run(["git", "-C", str(ROOT), "show", HISTORICAL_REVISION + ":" + path],
+                            capture_output=True, timeout=10)
+    require(result.returncode == 0, "historical layout bytes unavailable: " + path)
+    content = result.stdout
+    # This one frozen receipt captured a CRLF-generated corpus; Git stores LF.
+    # Reconstruct that exact checkout from immutable content, not today's file.
+    if path == "experiments/independent-semantics-001/production-corpus.json":
+        require(b"\r" not in content, "historical corpus Git line endings changed")
+        content = content.replace(b"\n", b"\r\n")
+    return sha256(content)
+
+
+def check_live_inputs(record=None):
+    """Current build inputs are not evidence of rerunning the historical campaign."""
+    if record is None:
+        record = json.loads((HERE / "layout-live-inputs.json").read_bytes())
+    keys(record, "schema historical_revision frozen_contract_sha256 origin producer_inputs")
+    require(record["schema"] == "anvl-layout-live-inputs/1" and
+            record["historical_revision"] == HISTORICAL_REVISION, "live layout identity")
+    require(record["frozen_contract_sha256"] == file_hash(HERE / "p03-layout-contract.json"),
+            "live layout contract binding")
+    freeze = json.loads((HERE / "layout-fixture-freeze.json").read_bytes())
+    require(set(record["origin"]) == set(CONTRACT["origin"]), "live layout origin inventory")
+    require(set(record["producer_inputs"]) == set(freeze["input_hashes"]) | {"test-layout-record.py"},
+            "live layout producer inventory")
+    for base, field in ((ROOT, "origin"), (HERE, "producer_inputs")):
+        for path, expected in record[field].items():
+            require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected)
+                    and file_hash(base / path) == expected, "changed live layout input: " + path)
+    return record
 
 
 def check(record):
@@ -31,8 +74,9 @@ def check(record):
         equal(freeze["native_executions"],0,"freeze native count")
         equal(sorted(freeze["input_hashes"]),sorted(("layout-bridge/Cargo.toml","layout-bridge/Cargo.lock","layout-bridge/build.rs",
               "layout-bridge/src/main.rs","layout.py","test-layout.py","p03-layout-contract.json")),"producer pin inventory")
-        for path,expected in freeze["input_hashes"].items(): equal(file_hash(HERE/path),expected,"producer input: "+path)
-        for path,expected in CONTRACT["origin"].items(): equal(file_hash(ROOT/path),expected,"origin: "+path)
+        check_live_inputs()
+        for path,expected in freeze["input_hashes"].items(): equal(historical_file_hash("experiments/native-backend-001/"+path),expected,"historical producer input: "+path)
+        for path,expected in CONTRACT["origin"].items(): equal(historical_file_hash(path),expected,"historical origin: "+path)
         expected_cells = {(c["id"],w):len(inputs(c,w)) for c in CONTRACT["cases"] for w in (32,64)}
         equal(sorted(record["hosts"]),["ubuntu_wsl","windows"],"host inventory")
         for name,host in record["hosts"].items():

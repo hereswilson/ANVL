@@ -1,0 +1,188 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-003",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Source-written application TDD using existing admitted execution paths; no new semantics, host grants, commit or push."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "REPRO-001"
+    ],
+    "context_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9"
+  },
+  "changes": {
+    "files": [
+      "tasks/LOG-003.json",
+      "evidence/agent/LOG-003.json",
+      "evidence/quality/LOG-003.json",
+      "examples/log-analysis/kernel.anvl",
+      "crates/anvl-elaborate/tests/log003_kernel.rs",
+      "crates/anvl-runtime/src/lib.rs",
+      "crates/anvl-elaborate/tests/index_read_optimization.rs",
+      "crates/anvl-elaborate/examples/measure_index_reads.rs",
+      "experiments/log-cli-001/check_read_budget.py",
+      "experiments/log-cli-001/index-read-results.md",
+      "experiments/log-cli-001/plan.md",
+      "experiments/log-cli-001/results.json",
+      "experiments/log-cli-001/log003-decimal-results.md",
+      "DESIGN.md",
+      "design-review.json",
+      "experiments/log-cli-001/test_read_budget.py",
+      "experiments/log-cli-001/check-live-budget.ps1",
+      "experiments/log-cli-001/index-read-checkpoint.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:fb2066859f09726b972280a0166f9d52bd7fa28268db0d6a66a2e69709444783"
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:780256d8b7fecabf913cce6ef393e3e7bce8189abc46d6403fa3c7a5dcc43831"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --locked --offline -p anvl-elaborate --test log003_kernel -- --nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:55191cbbe87237ec5c3a27c18d590bdcdf33774dac30ff075a6692b681a7d35e"
+    },
+    {
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--example",
+        "measure_index_reads",
+        "--",
+        "--gate"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:7ff7de64a6428eadea2a71c44727592716c5d437f4a10bc33e4e3057c2577129"
+    },
+    {
+      "argv": [
+        "target/release/examples/measure_index_reads.exe",
+        "--gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0dae59d1f1c3acfa14255d5a69b6bb4db928b30c01411e41eea1ad99eb1093d6"
+    },
+    {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/c/Users/Wilson/dev/repos/AILang && target/release/examples/measure_index_reads --gate"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3255da21263105eda23f6ab30270d848a8a43ef99d3ec88b59a9e10a7195dd46"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:52b56b94d4038417502ebf5fec8959ec29975cdc1660addb7bcdf23e7630f830"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:fb2066859f09726b972280a0166f9d52bd7fa28268db0d6a66a2e69709444783",
+      "expected_failure": "Admitted source stub returns invalid for valid decimal token 0; fixture compilation and target-width admission mistakes are separate preceding failures."
+    },
+    "green": {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "anvl-elaborate",
+        "--test",
+        "log003_kernel",
+        "--",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:780256d8b7fecabf913cce6ef393e3e7bce8189abc46d6403fa3c7a5dcc43831"
+    }
+  },
+  "external_validations": [],
+  "results": {
+    "tests_passed": 536,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "2026-09-24/25 read-copy slice: 268 passing scoped Rust test invocations per host (536 combined), plus two comparator tests per host. Allocation red/green, measured deltas and unchanged accounting are recorded in index-read-results.md and index-read-checkpoint.json. Full aggregate exit 1: stale P03 current-input inventory, not a demonstrated behavioral mismatch; downstream qualification remains pending.",
+    "Historical decimal checkpoint: one integration test on each host, 19 cases x 2 logical widths x reference/SSA = 76 diagnostic executions per host, not features. LOG-003 remains in progress.",
+    "The two 20-digit cases on each width stop at ValueElements in the default reference-budget diagnostic. Larger harness-only budgets establish bounded correctness, NOT default-budget qualification or an efficiency improvement.",
+    "No full JSON parsing, UTF-8 validation, duplicate keys, filtering, aggregation, rendering, frozen-oracle agreement or LOG-004 host I/O claim. Default SSA budgets, invalid spans and application-scale measurements remain to be checked.",
+    "Retained logs: experiments/log-cli-001/log003-evidence. Existing A1 completed receipts were archived; their broad input inventories require fresh qualification after this batch. No prior completed checkpoint is erased."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "Scoped read optimization reviewed against snapshot/evaluation-order, exact counters, limits and cross-platform allocation controls. Full aggregate failed the P03 freshness check; a fresh Windows capture passes 1058 source/SSA observations but stored dependent receipts were not rebound. No independent review or full qualification claim."
+  }
+}

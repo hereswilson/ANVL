@@ -1,0 +1,28 @@
+{
+  "status": "initial_two_candidate_capture_superseded_by_three_candidate_cross_environment_measurement",
+  "successor": "source-comparison-results.json",
+  "compact_result": "348 source bytes; 711-byte Core identical to baseline; 1347-byte Component with a different entry-identity export name. All three sources pass the two-engine comparison on Windows and Ubuntu.",
+  "producer": "target/release/anvl-wasm.exe",
+  "producer_sha256": "855d2c8c7bcc794f840615cb8b7943025818993e3faae6554de31cf19b2f157a",
+  "command": "anvl-wasm component SOURCE NEW_OUTPUT_DIRECTORY",
+  "exit_codes": [0, 0],
+  "baseline": {
+    "directory": "target/delivery-closure-001/baseline-component-1",
+    "source": "examples/telemetry-validation/validator.anvl",
+    "core_bytes": 711,
+    "component_bytes": 1347,
+    "core_sha256": "f2a149a1600a6a0837d5e8a6d4b2ef71764cb4722c62c9d000fffae811c80e91",
+    "component_sha256": "62ae04cc1810369b344e4cb3e3dfcbb6bd5c0543378d70436d2c995329c4a5d9"
+  },
+  "inline": {
+    "directory": "target/delivery-closure-001/inline-component-1",
+    "source": "experiments/delivery-closure-001/telemetry-inline.anvl",
+    "source_sha256": "b3117739a215cbac3ba387dabfe7967c736dc8412c9834c80fae2cf7c00a9a4f",
+    "core_bytes": 627,
+    "component_bytes": 1263,
+    "core_sha256": "037ba2081f4530dc06222effe4d9689ed0dee42a9492918b958f7e0d92a16133",
+    "component_sha256": "0aca52fecbeffd1a3de44e0c42c5a3fea006ce86cd9b68b22e110828d94ef3d3"
+  },
+  "interpretation": "Inlining saves 84 bytes in both artifacts for this workload. Packaging validates nested bytes and resources, not execution equivalence. Keep the readable baseline; no speed, token efficiency or general optimization claim.",
+  "remaining": ["Final delivery audit reconciliation and full aggregate gate; source-cost comparison itself is complete at the stated scope"]
+}

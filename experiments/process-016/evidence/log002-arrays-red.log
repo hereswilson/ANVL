@@ -1,0 +1,29 @@
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+     Running tests\source_arrays.rs (target\debug\deps\source_arrays-63093edd8d79d8a9.exe)
+
+running 2 tests
+test source_usize_literal_range_follows_target_not_host ... FAILED
+test source_fixed_arrays_index_with_target_sized_loop_counters ... FAILED
+
+failures:
+
+---- source_usize_literal_range_follows_target_not_host stdout ----
+
+thread 'source_usize_literal_range_follows_target_not_host' (13024) panicked at crates\anvl-elaborate\tests\source_arrays.rs:35:5:
+Unsupported("signature")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- source_fixed_arrays_index_with_target_sized_loop_counters stdout ----
+
+thread 'source_fixed_arrays_index_with_target_sized_loop_counters' (33020) panicked at crates\anvl-elaborate\tests\source_arrays.rs:14:70:
+called `Result::unwrap()` on an `Err` value: "Unsupported(\"array_expression\")"
+
+
+failures:
+    source_fixed_arrays_index_with_target_sized_loop_counters
+    source_usize_literal_range_follows_target_not_host
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test source_arrays`

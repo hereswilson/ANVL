@@ -1,0 +1,492 @@
+{
+  "id": "java-csharp-library-review-014",
+  "campaign": "PROCESS-018 comprehensive comparative research",
+  "checkpoint": "014",
+  "status": "author_proposal_pending_independent_review",
+  "writer": "campaign_java_csharp_control_005",
+  "designated_reviewer": "campaign_c_cpp_control_005",
+  "started_at_utc": "2026-10-03 21:05:51 UTC",
+  "ended_at_utc": "2026-10-03 21:26:33 UTC",
+  "elapsed_seconds": 1242,
+  "time_basis": "Observed inclusive research/drafting/owner-admission interval, including context handling and readback. Not an API-search speed benchmark. Receipt finalization/handoff are recorded separately.",
+  "phases": {
+    "research_and_drafting": {
+      "started_at_utc": "2026-10-03 21:05:51 UTC",
+      "ended_at_utc": "2026-10-03 21:24:02 UTC",
+      "elapsed_seconds": 1091
+    },
+    "owner_edits_selected_readback_and_admission": {
+      "started_at_utc": "2026-10-03 21:24:02 UTC",
+      "ended_at_utc": "2026-10-03 21:26:33 UTC",
+      "elapsed_seconds": 151
+    }
+  },
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F30"
+    ],
+    "exact_question_ids": [
+      "F30.files",
+      "F30.processes",
+      "F30.sockets",
+      "F30.http",
+      "F30.json",
+      "F30.database",
+      "F30.time",
+      "F30.randomness",
+      "F30.cryptography",
+      "F30.configuration",
+      "F30.logging",
+      "F30.serialization",
+      "F30.buffered_io",
+      "F30.paths",
+      "F30.directory_walk",
+      "F30.temporary_files",
+      "F30.atomic_file_replace",
+      "F30.file_watching",
+      "F30.cli_arguments",
+      "F30.subprocess_pipes",
+      "F30.tcp",
+      "F30.udp",
+      "F30.dns",
+      "F30.url_processing",
+      "F30.tls",
+      "F30.http_client",
+      "F30.http_server",
+      "F30.http_streaming",
+      "F30.http_pooling",
+      "F30.http_timeouts",
+      "F30.http_redirects",
+      "F30.http_cookies",
+      "F30.websockets",
+      "F30.csv",
+      "F30.xml",
+      "F30.toml",
+      "F30.compression",
+      "F30.archives",
+      "F30.database_driver_api",
+      "F30.embedded_database",
+      "F30.database_transactions",
+      "F30.monotonic_clock",
+      "F30.calendar_timezones",
+      "F30.secure_random",
+      "F30.hashing",
+      "F30.metrics"
+    ],
+    "questions_per_language": 46,
+    "cells": 92,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-library-review-014.json"
+    ],
+    "excluded_actions": "No runtime, compiler, test, benchmark, install, generator, shared-doc, ledger, authority/adoption or commit/push work. The authorized --summary is read-only documentary admission, not full generation."
+  },
+  "counts": {
+    "java": {
+      "reviewed_pairs": 46,
+      "new_classifications": 42,
+      "new_explicit_classifications": 42,
+      "investigated_unknowns": 0,
+      "inherited_classifications": 4,
+      "prior_unknown_resolutions": 0,
+      "inherited_ids": [
+        "F30.files",
+        "F30.sockets",
+        "F30.time",
+        "F30.cryptography"
+      ],
+      "inherited_label_changes": 0
+    },
+    "csharp": {
+      "reviewed_pairs": 46,
+      "new_classifications": 46,
+      "new_explicit_classifications": 46,
+      "investigated_unknowns": 0,
+      "inherited_classifications": 0,
+      "prior_unknown_resolutions": 0,
+      "inherited_ids": []
+    },
+    "total": {
+      "reviewed_pairs": 92,
+      "new_classifications": 88,
+      "new_explicit_classifications": 88,
+      "investigated_unknowns": 0,
+      "inherited_classifications": 4,
+      "prior_unknown_resolutions": 0
+    },
+    "disjoint_partition": "92 = 88 newly classified missing cells + 0 investigated unknown cells + 4 revalidated inherited classifications. No previously unknown cell resolves in this scope. Partial provider/resource coverage is explicitly classified, not silently expanded.",
+    "inherited_corrections": "Four coarse Java source blocks replaced by independently worded exact-question claims; labels stay standard_library. Outside facts and old source objects remain untouched."
+  },
+  "source_accounting": {
+    "used_primary_urls": 131,
+    "new_source_definitions": 130,
+    "reused_source_definitions": 1,
+    "scope": "Counts are distinct primary URLs actually inspected and cited by these claims, not all visits/search results. Selected API/implementation sections only; no claim of reading every linked page or all APIs.",
+    "java": {
+      "used_primary_urls": 54,
+      "new_source_definitions": 53,
+      "reused_ids": [
+        "D95"
+      ],
+      "used_ids": [
+        "D153",
+        "D161",
+        "D160",
+        "D162",
+        "D163",
+        "D164",
+        "D168",
+        "D177",
+        "D179",
+        "D180",
+        "D191",
+        "D192",
+        "D193",
+        "D95",
+        "D200",
+        "D202",
+        "D203",
+        "D204",
+        "D167",
+        "D205",
+        "D181",
+        "D197",
+        "D196",
+        "D157",
+        "D158",
+        "D155",
+        "D156",
+        "D154",
+        "D159",
+        "D182",
+        "D165",
+        "D166",
+        "D169",
+        "D171",
+        "D172",
+        "D170",
+        "D173",
+        "D174",
+        "D175",
+        "D176",
+        "D178",
+        "D183",
+        "D184",
+        "D187",
+        "D185",
+        "D186",
+        "D188",
+        "D189",
+        "D190",
+        "D194",
+        "D195",
+        "D201",
+        "D198",
+        "D199"
+      ],
+      "new_id_range": "D153-D205",
+      "old_sources_preserved": 152,
+      "final_sources": 205
+    },
+    "csharp": {
+      "used_primary_urls": 77,
+      "new_source_definitions": 77,
+      "reused_ids": [],
+      "used_ids": [
+        "D196",
+        "D199",
+        "D209",
+        "D210",
+        "D211",
+        "D266",
+        "D213",
+        "D214",
+        "D221",
+        "D231",
+        "D230",
+        "D234",
+        "D235",
+        "D236",
+        "D245",
+        "D246",
+        "D247",
+        "D255",
+        "D259",
+        "D258",
+        "D261",
+        "D263",
+        "D262",
+        "D265",
+        "D250",
+        "D251",
+        "D252",
+        "D207",
+        "D208",
+        "D267",
+        "D197",
+        "D237",
+        "D198",
+        "D200",
+        "D201",
+        "D203",
+        "D202",
+        "D204",
+        "D205",
+        "D206",
+        "D212",
+        "D272",
+        "D215",
+        "D217",
+        "D216",
+        "D218",
+        "D219",
+        "D220",
+        "D222",
+        "D224",
+        "D223",
+        "D270",
+        "D271",
+        "D225",
+        "D226",
+        "D227",
+        "D228",
+        "D229",
+        "D232",
+        "D269",
+        "D233",
+        "D242",
+        "D243",
+        "D239",
+        "D240",
+        "D241",
+        "D244",
+        "D238",
+        "D268",
+        "D248",
+        "D249",
+        "D256",
+        "D257",
+        "D260",
+        "D264",
+        "D253",
+        "D254"
+      ],
+      "new_id_range": "D196-D272",
+      "old_sources_preserved": 195,
+      "final_sources": 272
+    },
+    "reused_section": {
+      "id": "java D95",
+      "url": "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/System.html",
+      "inspected": "Fresh Java 25 System currentTimeMillis and nanoTime elapsed-domain contract; preserved old source object."
+    }
+  },
+  "versions_and_tool_routes": [
+    "Java SE/JDK 25 API and security guides; OpenJDK jdk-25-ga source for redirect credential boundaries. jdk.httpserver is separately identified as JDK platform module, not Java syntax or a complete web framework.",
+    "Gson 2.13.2 pinned builder plus current author troubleshooting; Lightbend Config current README; picocli 4.7.7; Commons CSV 1.14.2-SNAPSHOT API separately paired with 1.14.1 lexer; Tomlj current README and explicitly titled 1.3.0 API; Commons Compress 1.28.0; H2 2.5.252 dated 2026-09-23; Micrometer 1.17.1 documentation.",
+    ".NET 10 API selectors and dotnet/runtime v10.0.0 implementation files. Microsoft Learn pages can include inherited Framework or later-version material: do not import old Framework permissions or .NET 11 TLS AIA defaults into .NET 10. ASP.NET Core sources explicitly use aspnetcore-10.0.",
+    "System.CommandLine and Microsoft.Extensions components are first-party external packages/shared-framework components, not core syntax. Configuration example names net10 and 10.0.12 packages. Microsoft.Data.Sqlite engine version is separately chosen by SQLitePCLRaw deployment, not inferred from runtime major.",
+    "CsvHelper 33.1.0 implementation; Tomlyn 0.19.0 README pins TOML 1.0 and its API, deliberately not current main v1/TOML 1.1. Linux rename(2) supports only the named Linux namespace-atomic step, not all filesystem/durability behavior.",
+    "dotnet-inspect skill read completely; CLI unavailable. No dnx invocation, package fetch or installation authorized/performed. Official API documentation and pinned runtime source were the fallback."
+  ],
+  "hard_cases": [
+    {
+      "ids": [
+        "F30.files",
+        "F30.paths",
+        "F30.directory_walk",
+        "F30.temporary_files",
+        "F30.atomic_file_replace",
+        "F30.file_watching",
+        "F30.archives"
+      ],
+      "finding": "Lexical path containment, atomic namespace replacement, crash durability, symlink traversal and watch completeness are different contracts.",
+      "counterevidence": "Java ATOMIC_MOVE can reject an existing target and ignores other options. .NET Unix replacement checks/backup are separate from rename. ZIP extraction follows existing parent links and can leave partial output; both watcher APIs lose/coalesce events.",
+      "alternative": "Controlled extraction root and explicit link/output policy; rescan authoritative filesystem state after watcher invalidation; require a named filesystem/provider for replacement."
+    },
+    {
+      "ids": [
+        "F30.processes",
+        "F30.subprocess_pipes",
+        "F30.buffered_io",
+        "F30.tcp",
+        "F30.udp"
+      ],
+      "finding": "Short I/O, limited pipes, datagram truncation and completion are observable boundaries.",
+      "counterevidence": "Draining only stdout can deadlock on stderr. A timed wait does not kill a process; .NET whole-tree kill may skip inaccessible descendants. UDP truncation is not a continuation stream; successful local send is not peer delivery.",
+      "alternative": "Separate drain/termination/reaping policy with bounded capture and count-aware I/O; explicit datagram size failure rather than silent parse."
+    },
+    {
+      "ids": [
+        "F30.http",
+        "F30.http_client",
+        "F30.http_server",
+        "F30.http_streaming",
+        "F30.http_pooling",
+        "F30.http_timeouts",
+        "F30.http_redirects",
+        "F30.http_cookies",
+        "F30.websockets",
+        "F30.tls",
+        "F30.dns",
+        "F30.url_processing"
+      ],
+      "finding": "Client, server framework, host resolver/trust and policy layers stay separate.",
+      "counterevidence": "Header completion can leave body waits outside client timeout. Cancellation cannot undo remote effects. JDK and .NET redirect filters do not sanitize every custom secret; WebSocket receive demand/fragments are not byte quotas. Raw JSSE sockets need hostname configuration; .NET machine/custom trust must be explicit.",
+      "alternative": "Manual restricted redirects, finite body budgets, explicit close/drain, named trust inputs and server request budgets before production qualification."
+    },
+    {
+      "ids": [
+        "F30.json",
+        "F30.configuration",
+        "F30.serialization",
+        "F30.csv",
+        "F30.xml",
+        "F30.toml",
+        "F30.compression"
+      ],
+      "finding": "Format version, target numeric type and parser options define acceptance, not a format name.",
+      "counterevidence": "Gson legacy leniency and Double conversion; System.Text.Json core versus web defaults; CSV leniency callbacks; XML external authority/zero-unlimited budgets; evolving Tomlj/Tomlyn releases. Compression APIs can stream without bounding expanded output.",
+      "alternative": "Version-pinned strict decoder with explicit numeric/row/schema/resource policy and a literal independent accepted/rejected corpus."
+    },
+    {
+      "ids": [
+        "F30.database",
+        "F30.database_driver_api",
+        "F30.embedded_database",
+        "F30.database_transactions"
+      ],
+      "finding": "Driver-neutral interface is not an installed driver or engine, and async/cancel is not transaction rollback.",
+      "counterevidence": "H2 warns about interrupting embedded I/O. Microsoft.Data.Sqlite async methods execute synchronously and SQLite serializes writers; isolation requests can be promoted.",
+      "alternative": "Explicit provider/engine pins and commit/rollback records; server isolation alternative where embedded interruption risks matter."
+    },
+    {
+      "ids": [
+        "F30.time",
+        "F30.monotonic_clock",
+        "F30.calendar_timezones",
+        "F30.randomness",
+        "F30.secure_random",
+        "F30.cryptography",
+        "F30.hashing",
+        "F30.logging",
+        "F30.metrics"
+      ],
+      "finding": "Elapsed domains, civil zone data, simulation PRNGs, cryptographic providers and telemetry are independently qualified.",
+      "counterevidence": "Clock suspend/domain behavior is target-specific; zone data is not fixed by runtime major; native RNG can fail; digest is not authentication; instruments alone do not bound tag cardinality or install an exporter.",
+      "alternative": "Record host/provider/data versions and explicit failure/cardinality policy; avoid claiming universal security or telemetry adequacy from API presence."
+    }
+  ],
+  "investigated_unknowns": [],
+  "route_failures_and_remaining_qualification": [
+    {
+      "route": "Java WatchService direct retrieval failed; the official indexed primary body recovered queue/reset, loss and implementation restrictions.",
+      "consequence": "No unknown or absence inference: classification is based on recovered official content.",
+      "next_check": "Pin an actual filesystem watcher implementation only if a consumer requires exact event latency/loss behavior."
+    },
+    {
+      "route": "Older Tomlj 1.1.1 tagged/raw documentation routes failed; author releases and current README/API instead establish a separately versioned 1.3.0 route.",
+      "consequence": "Do not attach current TOML 1.1 behavior to the older 1.1.1 artifact.",
+      "next_check": "Consumer deployment must pin the selected artifact and recheck matching source before execution."
+    },
+    {
+      "route": "POSIX/Open Group rename pages returned access failure; Linux manual and pinned .NET Unix implementation were inspected.",
+      "consequence": "Atomicity claim restricted to the Linux rename step; no all-target or crash-durability conclusion.",
+      "next_check": "If B/LOG needs durable replacement, qualify target mount/filesystem, sync protocol and failure model independently."
+    },
+    {
+      "route": "Selected official contracts and pinned implementation were inspected; no runtime probes were authorized.",
+      "consequence": "No demonstrated performance, bounded memory under arbitrary hostile input, provider certification or production readiness.",
+      "next_check": "Only a separately authorized consumer experiment may measure declared workloads and falsifiers."
+    }
+  ],
+  "consumer_handoffs": [
+    {
+      "consumer": "Existing B6 cleanup/lifecycle and LOG I/O consumers",
+      "baseline": "Synchronous finite read/write with explicit ownership, output cap and separately enumerated final state.",
+      "alternative": "Buffered/asynchronous streams, watched invalidations or pooled HTTP only where the workload needs them.",
+      "falsifier": "Use a child filling stderr while stdout is drained; a one-byte-at-a-time stream; an HTTP body that stalls after headers; a watch overflow followed by a removed file. Compare literal byte/event/error/closed-resource histories and final independent enumeration, not just successful future completion.",
+      "decision": "Proposed and unrun; no automatic ANVL adoption or cancellation-to-cleanup proof."
+    },
+    {
+      "consumer": "Existing B8 freshness/replay and LOG artifact/serialization consumers",
+      "baseline": "Full authoritative rescan and strict fixed-schema decoder.",
+      "alternative": "Watch invalidations, external parsers or incremental pooled transport with explicit revision/body policy.",
+      "falsifier": "Parse an integer beyond 2^53 into the chosen target; include malformed CSV quotes, XML external entities, a ZIP parent symlink and an oversized compressed entry. Independent expected accept/reject/value/output-root oracles must catch rounding, network authority or escaped output.",
+      "decision": "A parse success, hash or lexical prefix alone cannot certify schema truth, containment or freshness."
+    },
+    {
+      "consumer": "Existing B9/FORGE dependency and artifact handoffs",
+      "baseline": "Explicit pinned dependency/provider inventory and a serial host operation with declared authority.",
+      "alternative": "First-party external config/database/server packages or third-party format/metrics providers with named deployment contract.",
+      "falsifier": "Remove the JDBC/ADO provider while leaving its interface; change SQLite native bundle or zone database; redirect to another origin carrying a custom secret header; fail a native random provider. Expected missing-provider/changed-rules/denied-forwarding/failure outcomes must be independent of wrapper success.",
+      "decision": "Do not infer installed components, safety certification or permissions from source-level API names."
+    },
+    {
+      "consumer": "Existing B4/B6 representation and recovery boundaries",
+      "baseline": "Explicit transaction completion record and deterministic seeded simulation input.",
+      "alternative": "Named embedded database transaction/provider and separately chosen cryptographic source.",
+      "falsifier": "Cancel after an externally visible write but before receipt, contend two writers, inject rollback failure and retry with the same logical operation ID. Check durable state independently; any duplicated effect or assumed rollback falsifies the stronger guarantee.",
+      "decision": "Future scoped experiment only; no fresh runtime execution or durable-recovery guarantee in this packet."
+    }
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-014.json",
+    "baseline_sha256": "82d257277317bfd6281b4c920b167b8f5c63d01a7493a4b60d3d9fa20308b234",
+    "canonicalization": "SHA256 of sorted-key compact UTF-8 JSON, ensure_ascii=false, no newline; expanded claims omit ids field. Source arrays preserve order.",
+    "outside_cells_preserved": 600,
+    "old_source_objects_preserved": 347,
+    "old_source_order_preserved": true,
+    "owners": [
+      {
+        "path": "research/language-matrix/details/java.json",
+        "before_sha256": "d2b728cefa282f2dc4a6add16fc9062c853bd96c761dab49e647c2b544af7003",
+        "outside_cell_count": 299,
+        "outside_cells_sha256": "108fd2c5b7ba82b29187a85d241f8a3ff8e9dba16aee6c2d054763b8bc5f174e",
+        "sources_before_count": 152,
+        "sources_before_sha256": "edbc6057ccd2e95d09999b4d60de250d3c8111ae47024781433cbe0e1a96fc02",
+        "final_source_count": 205,
+        "checks_passed": true
+      },
+      {
+        "path": "research/language-matrix/details/csharp.json",
+        "before_sha256": "7a589ba0034d831c26206e367a442d26e36399aa4480c1bae77be510981bd8a3",
+        "outside_cell_count": 301,
+        "outside_cells_sha256": "1af60b14df215acc9dee8c68e54a95047b641ee4bc92de90cc1573667e3cdbf0",
+        "sources_before_count": 195,
+        "sources_before_sha256": "668fa935291b92ea2963e199897c04ed2511ad3fe27e2ea4c92475fcbe52e7f1",
+        "final_source_count": 272,
+        "checks_passed": true
+      }
+    ],
+    "method": "Expanded every claim ID, removed ids from each body, hashed sorted-key compact UTF-8 canonical JSON; compared original ordered source prefix. No baseline refresh. Minimal apply_patch updates preserve unrelated top-level metadata."
+  },
+  "verification": {
+    "exact_ids_match": true,
+    "duplicate_ids": 0,
+    "unresolved_source_references": 0,
+    "scope_pairs": 92,
+    "json_parse": "passed",
+    "matrix_summary": "passed; read-only structural admission, not full documentary cascade or source acceptance",
+    "diff_check": "passed for two owners",
+    "executed": false,
+    "independent_review": "pending designated C/C++ worker; author cannot self-accept",
+    "limits": "Metadata/contract checks do not execute libraries or establish operational guarantees. Concurrent other-owner changes explain changing global --summary totals; only this packet's disjoint delta is claimed."
+  },
+  "finalization": {
+    "started_at_utc": "2026-10-03 21:26:33 UTC",
+    "ended_at_utc": "2026-10-03 21:27:58 UTC",
+    "elapsed_seconds": 85,
+    "status": "receipt assembled and saved; final metadata readback/handoff follows",
+    "total_author_and_receipt_seconds": 1327
+  },
+  "file_hashes": {
+    "research/language-matrix/details/java.json": "ec8f7cc909052945e8f36513dc795c594c9230f778204bd4526ab6174372e6e3",
+    "research/language-matrix/details/csharp.json": "d36c121ed2c836753a941ac396398ec2f373fe0ab49385d20aed3fcec7ebf9c1"
+  }
+}

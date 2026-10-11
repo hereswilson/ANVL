@@ -1,0 +1,5 @@
+
+thread 'measure_extra_terminal_render_controller_replay' (53488) panicked at crates\anvl-elaborate\tests\log_application.rs:278:13:
+W32/Reference: invalid=Some(ExtraHostResponse), limit=None, events=7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

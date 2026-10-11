@@ -1,0 +1,19 @@
+
+running 13 tests
+test formatter_and_reparse_preserve_record_rest ... ok
+test formatter_has_one_canonical_layout_and_is_idempotent ... ok
+test formatter_keeps_empty_source_empty ... ok
+test formatter_keeps_token_boundaries_and_does_not_wrap_long_lines ... ok
+test formatter_preserves_comments_and_normalizes_only_their_line_endings ... ok
+test formatter_rejects_non_buildable_trees_and_is_deterministically_bounded ... ok
+test formatter_round_trip_covers_the_complete_grammar_fixture ... ok
+test generated_formatter_property_covers_varied_tokens_and_trivia ... ok
+test generated_utf8_boundary_edits_match_full_clean_trees ... ok
+test incremental_reparse_handles_insert_delete_and_recovery_like_a_clean_parse ... ok
+test incremental_reparse_matches_clean_parse_and_reuses_unchanged_items ... ok
+test incremental_reparse_rejects_invalid_edits_and_invalid_prior_state ... ok
+test measure_stage0_syntax_baseline ... ignored, manual release-mode performance baseline
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

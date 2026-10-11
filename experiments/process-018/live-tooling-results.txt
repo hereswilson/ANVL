@@ -1,0 +1,42 @@
+PROCESS-018 current-service tooling replay
+Date: 2026-09-29
+Preregistration: live-tooling-screening.md before results append
+Preregistration SHA256: 5b552b043f64475e5bec004b470943447baa40ca75bb65cdae8645f811acdab8
+One attempt; three existing tests, no source/test changes, no install or network.
+
+COMMAND:
+$liveReplayClock = [Diagnostics.Stopwatch]::StartNew()
+cargo test --locked --offline -p anvl-service --test protocol_service -- --exact --test-threads=1 --nocapture analysis_exposes_holes_without_accepting_a_build_and_cost_is_attributed typed_hole_candidates_are_individually_checked_and_remain_ambiguous canonical_transcripts_and_context_are_deterministic
+$liveReplayExit = $LASTEXITCODE
+$liveReplayClock.Stop()
+"ElapsedSeconds=$($liveReplayClock.Elapsed.TotalSeconds.ToString('F3',[Globalization.CultureInfo]::InvariantCulture)) Exit=$liveReplayExit"
+exit $liveReplayExit
+EXIT: 0
+OUTPUT:
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.24s
+     Running tests\protocol_service.rs (target\debug\deps\protocol_service-eaa82ffa817cb821.exe)
+
+running 3 tests
+test analysis_exposes_holes_without_accepting_a_build_and_cost_is_attributed ... ok
+test canonical_transcripts_and_context_are_deterministic ... canonical_transcript_sha256=sha256:9d1cf2be2891207440e6b05f5e84e4e60b4afee641ebb0e69c685ed5d93dec03 canonical_transcript_bytes=10712
+ok
+test typed_hole_candidates_are_individually_checked_and_remain_ambiguous ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.04s
+
+ElapsedSeconds=6.369 Exit=0
+
+SOURCE RECHECK COMMAND:
+$liveSourcePaths = @((rg --files crates spec | Where-Object { $_ -match '\.(rs|toml|json|anvl)$' } | ForEach-Object { $_ -replace '\\','/' }) + @('Cargo.toml','Cargo.lock','rust-toolchain.toml')) | Sort-Object -Unique
+$liveHashLines = @($liveSourcePaths | ForEach-Object { $_ + ':' + (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() })
+$liveSourceRoot = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($liveHashLines -join "`n") + "`n"))).ToLowerInvariant()
+if ($liveSourcePaths.Count -ne 261 -or $liveSourceRoot -ne 'f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e') { throw 'Source binding changed' }
+"PASS: source binding unchanged; count=$($liveSourcePaths.Count); root=$liveSourceRoot"
+Get-FileHash crates/anvl-service/tests/protocol_service.rs,Cargo.lock | ForEach-Object { "$($_.Path):$($_.Hash.ToLowerInvariant())" }
+EXIT: 0
+OUTPUT:
+PASS: source binding unchanged; count=261; root=f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+C:\Users\Wilson\dev\repos\AILang\crates\anvl-service\tests\protocol_service.rs:afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a
+C:\Users\Wilson\dev\repos\AILang\Cargo.lock:4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af
+
+Interpretation: exact three selected tests passed, 35 filtered out. Build/analysis separation, reconstructible checked candidates, remaining-hole negative/complete counterpart, and nonempty valid deterministic transcript are narrow current-path evidence. Shared compiler components are not an independent semantics oracle. Logical W32/W64 are not two physical targets. No foreign execution, LLM/user study, runtime live-edit, calibrated cost or benchmark claim.

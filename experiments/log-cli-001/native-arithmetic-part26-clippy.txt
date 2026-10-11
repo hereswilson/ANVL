@@ -1,0 +1,2 @@
+    Checking anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.83s

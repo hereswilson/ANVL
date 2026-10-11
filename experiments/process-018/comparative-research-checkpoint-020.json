@@ -1,0 +1,329 @@
+{
+  "schema": "anvl-comparative-research-checkpoint/1",
+  "checkpoint": "020",
+  "date": "2026-10-04",
+  "status": "validated",
+  "goal": "Active; no completion, authority or implementation claim.",
+  "previous_checkpoint": {
+    "receipt": "experiments/process-018/comparative-research-checkpoint-019.json",
+    "receipt_sha256": "e1975cf18a036ef3d936d2638cb6953ddf8d74ee992cab53f05500fea887219a",
+    "bound_input_hashes_checked": 21,
+    "mismatches": 0,
+    "previous_goal_turn": "progress"
+  },
+  "baseline": "experiments/process-018/comparative-research-baseline-020.json",
+  "baseline_sha256": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347",
+  "scope": "Rust/Go F23-F25; Swift/Kotlin F30; Racket/Clojure F26-F29; four recovered extensibility/family ideas. Exact208 pairs frozen before edits; ANVL365 baseline retained.",
+  "planned_delta": {
+    "comparator_pairs": 208,
+    "broader_units": 4
+  },
+  "limits": "All four documentary packets independently accepted; structural cascade and delta integration passed. This is not runtime qualification, semantic adoption or completion of the full goal.",
+  "independent_reviews": {
+    "rg": {
+      "status": "accept",
+      "reviewer": "campaign_js_ts_text_numeric",
+      "started_utc": "2026-10-04 00:17:16 UTC",
+      "finished_utc": "2026-10-04 00:18:54 UTC",
+      "elapsed_seconds": 98,
+      "scope": "All 50 exact pairs and full receipt; 20 selected primary URLs across corophage, Verus, Cocoon, Tokio, Rust unwind, Kont, Gobra, Go FAQ/spec/Context/errgroup/os.Root, go-flow-levee, mo and effect-golang.",
+      "preservation": "Independent baseline020 replay: 480 outside all-non-ids-field cells, 202 original source objects/order and two metadata hashes. Exact 50=40 new+3 unknown+7 inherited; 38 cited URLs=24 appended+14 reused.",
+      "corrections": [],
+      "hashes": {
+        "rust": "f344ec8958cd637e9a11919a311762c7996eeb8eed8001b5ea8f0ddc152cd98c",
+        "go": "07403c29de34ec05f90edc8d260b41a2027b51f032d5766d29ac815e68876442",
+        "receipt": "b96edcc87a4f41f6a565f50c0894e36cafc0318d95417f1f2a46980ff8dc5687"
+      },
+      "limits": "Selected primary sections, not whole-provider/security or runtime qualification. Failed effect-golang routes not re-searched."
+    },
+    "sk": {
+      "status": "accept",
+      "reviewer": "campaign_c_cpp_control_005",
+      "started_utc": "2026-10-04 00:21:02 UTC",
+      "finished_utc": "2026-10-04 00:23:11 UTC",
+      "elapsed_seconds": 129,
+      "repair_review_started_utc": "2026-10-04 00:28:00 UTC",
+      "repair_review_finished_utc": "2026-10-04 00:28:46 UTC",
+      "repair_review_elapsed_seconds": 46,
+      "scope": "All 92 exact pairs and full receipt; 21 initial primary URLs plus four added SwiftNIO source files independently sampled. File replacement, streaming/cleanup, pooling, parsing, persistence, randomness and time contracts challenged.",
+      "preservation": "Independent baseline020 replay: 564 outside all-non-ids-field cells, 320 old source objects/order, two metadata hashes. Exact inverse of two Swift claim blocks, D160 inspected field and four appended sources recreates the original reviewed Swift byte hash; Kotlin unchanged. Receipt structural delta limited to expected counts/source scopes/gap revision/bindings/repair record.",
+      "corrections": [
+        "Foundation atomic replacement temporary file is not unconditionally a sibling; platform replacement-directory branch retained.",
+        "Coordinator challenge found SwiftNIO buffered-file contracts after Foundation-only investigation; tentative020 unknown becomes partial, not a prior-checkpoint unknown resolution. Short-I/O/error-precedence qualification remains open."
+      ],
+      "hashes": {
+        "swift": "123212e73bbb99af1a405044151360d75bb7fd48609ebd6e888c622c73978cf4",
+        "kotlin": "83b8790845c7c8ce3449232af5519089ce763e16d179c56db3b569893c7700a6",
+        "receipt": "9af24151ddae0daa1fdda9e9dc7c3dbc3acead099b9a755ea40c179498ddf732"
+      },
+      "limits": "25 selected primary URLs, not whole-provider audit or execution. Reader short→EOF, writer threshold and ignored delegated write count remain scoped; SystemFileHandle deployment/error precedence needs consumer qualification."
+    },
+    "rc": {
+      "status": "accept",
+      "reviewer": "root",
+      "started_utc": "2026-10-04 00:17:18 UTC",
+      "finished_utc": "2026-10-04 00:20:21 UTC",
+      "elapsed_seconds": 183,
+      "scope": "All 66 exact question/claim pairs and complete receipt. Selected sections from 17 cited primary URLs: Racket futures/distributed places/Goblins/places/sandbox/serialization/hash-reader/continuation marks, Pie checker, Clojure agents/reflect/reader/tools.namespace/noisy-hole, Temporal workflow chapter and indexed 2.3.0 child/retry contracts. An additional indexed workflow API corroborated the child options.",
+      "preservation": "Independent full-non-ids baseline020 replay: 507 outside cells, 222 original source objects/order, two metadata hashes. 66=47 new+6 unknown+13 inherited; two inherited layer corrections, no extra coverage or resolutions. Final byte hashes match.",
+      "corrections": [],
+      "hashes": {
+        "racket": "012516dcb1491ab0d328890bc06053a85c359f566265986f7d1cf12e97986f1b",
+        "clojure": "2bcbc218b6e662c413f8a84dfe8225ba4f227e9f64e94a2315a32b72edf86b2c",
+        "receipt": "c37ad46d4e3674beccb30fee529f80f1fd7f722345768e17898cdbc13ab313f0"
+      },
+      "limits": "Consequence-sampled source sections, not full manuals, all deployments or runtime qualification. Two Temporal sources remain indexed-only; rolling source chapters not silently release-pinned. Truncated mixed owner output read back in focused sections."
+    },
+    "ri": {
+      "status": "accept",
+      "reviewer": "campaign_java_csharp_control_005",
+      "started_utc": "2026-10-04 00:21:03 UTC",
+      "finished_utc": "2026-10-04 00:23:45 UTC",
+      "elapsed_seconds": 162,
+      "scope": "All four ideas/campaign reviews, five source annotations and full receipt. Independently viewed 16 selected original pages: Engler4/6/7, Wahbe3/4/5/6, SPIN4/5/6, Parnas1/2, Kiczales1992 1/5/6/8; selected official Wasmtime security and Config50.0.0-dev host-blocking, bulk-copy/epoch and stack boundaries.",
+      "preservation": "Independent baseline020 replay: 47 outside ideas, 48 unchanged sources, 53 source order, original scoped fields, 51 dispositions, 13 RX, 10 disciplines and summary. Seven bound files and all 25 scratch hashes match.",
+      "corrections": [],
+      "hashes": {
+        "owner": "2851c203307868ebab71238af581cfdc86915351386e4587a5b30cd753789cbf",
+        "receipt": "4b147a51c9cb56b95a76a04fbd119f8188b8f239d52ba71ce88e2a634057c1e0"
+      },
+      "limits": "Selected originals, not whole papers/proofs. Prior019 consumer inspections retained through unchanged hashes; no new execution/enforcement audit."
+    }
+  },
+  "current_counts": {
+    "anvl": {
+      "current": {
+        "bounded": 54,
+        "deferred": 51,
+        "excluded": 4,
+        "specified": 46,
+        "unassessed": 210
+      },
+      "explicit_dispositions": 365,
+      "intent": {
+        "candidate": 45,
+        "deferred": 29,
+        "exclude": 2,
+        "retain": 85,
+        "unselected": 204
+      },
+      "questions": 365,
+      "without_individual_disposition": 0
+    },
+    "comparators": {
+      "cells": 22630,
+      "classified": 6414,
+      "explicit_unknown": 357,
+      "questions": 365,
+      "subjects": 62,
+      "total_unknown": 16216,
+      "unreviewed": 15859
+    },
+    "campaign": {
+      "reviewed_comparator_pairs": 3572,
+      "newly_accepted_classifications": 2495,
+      "newly_explicit_classifications": 2489,
+      "resolved_prior_unknowns": 6,
+      "investigated_new_unknowns": 242,
+      "inherited_classifications_reviewed": 835,
+      "anvl_questions_reviewed": 365,
+      "broader_units_reviewed": 59,
+      "accepted_packets": 85
+    },
+    "delta": {
+      "comparator_pairs": 208,
+      "new_classifications": 178,
+      "new_explicit_classifications": 178,
+      "resolved_prior_unknowns": 0,
+      "new_investigated_unknowns": 9,
+      "inherited_classifications_reviewed": 21,
+      "inherited_label_corrections": 2,
+      "anvl_new_reviews": 0,
+      "anvl_new_explicit_entries": 0,
+      "broader_units": 4,
+      "new_packets": 4
+    },
+    "meaning": "Fresh review, documented availability, ANVL implementation and executed qualification remain distinct; not a language-completion score."
+  },
+  "preservation": {
+    "outside_comparator_cells": 1551,
+    "original_comparator_source_objects": 744,
+    "comparator_metadata_digests": 6,
+    "anvl_owner_unchanged": true,
+    "ri_outside_ideas": 47,
+    "ri_unchanged_sources": 48,
+    "ri_dispositions": 51,
+    "ri_synthesized_experiments": 13,
+    "ri_disciplines": 10,
+    "limits": "Immutable020 baseline covers every non-ids field; independent peers replayed outside cells, original sources/order and metadata. Original scoped RI fields retained; annotations only. Hashes do not replace source interpretation."
+  },
+  "retained_validation": {
+    "receipt": "experiments/process-018/comparative-research-checkpoint-002.json",
+    "not_rerun": [
+      "17 matrix-tool tests",
+      "Ubuntu matrix freshness check",
+      "six-case loop-transfer probe"
+    ],
+    "reason": "Tool/probe/platform code unchanged; no new execution claims. Current documentary inputs receive one frozen structural cascade."
+  },
+  "remaining": "Continue untouched comparator cells, 11 recovered ideas, 13 synthesized experiments, 10 disciplines and other frozen AI/architecture/security/assurance/ecosystem/application lanes.",
+  "monitoring_checkpoint": {
+    "automation": "anvl-research-progress-review",
+    "scheduled_run": "Existing four-hour read-only monitor retained; no new scheduled-run outcome observed.",
+    "manual_review": "208 disjoint comparisons and four recovered ideas accepted. Two inherited layer corrections earn no new coverage; Swift source wording and an inadequately explored provider route were corrected before acceptance. ANVL baseline unchanged. Independent 122-second integration accepted the delta and caught one stale checkpoint-only status sentence, now corrected.",
+    "efficiency": "Three disjoint workers, reused evidence and all-pair/consequence-sampled review. One planned frozen cascade; no unchanged tool/runtime reruns. Author intervals672/953/749/548s; receipt64/74/50/45s. Initial peers98/129/183/162s; SK repair221s plus46s independent readback. No reliable per-packet model/token/dollar attribution; intervals can overlap and are not an ETA. Frozen cascade75.4121267s versus01973.5340104s; one run, no retry. Independent integration122s versus019132s, overlapped the cascade. Single-run timings are not speedup claims. Final read-only verification1.7468213s, zero mismatches.",
+    "next_adjustment": "Keep immutable all-field baselines and filename-only rollovers. Before declaring a library gap, check a relevant named adjacent provider rather than only one framework. Use selected output fields instead of dumping full histories. Retain platform-branch qualifiers and independent short-I/O/cleanup oracles.",
+    "scratch_cleanup": {
+      "remaining_files": 0,
+      "pdfs": 5,
+      "pngs": 20,
+      "removed": 25,
+      "directory_retained": true
+    }
+  },
+  "timing_boundary": "Wall intervals include source latency, coordination and review; not worker rankings or campaign ETA.",
+  "workflow_repairs": [
+    "Strict-eval helper scope failure before writes fixed with explicit Function return.",
+    "An incorrect previous-receipt path was corrected from required_outputs; no mutation.",
+    "Large mixed/raw outputs truncated; focused stored-value sections used. One oversized raw ledger read was not reused for editing; full pre-write in-memory ledger and exact patch contexts retained.",
+    "Swift Foundation temporary-location wording narrowed to actual platform branches; adjacent SwiftNIO buffered-file route resolved tentative unknown, independently reviewed before acceptance.",
+    "Independent integration caught a stale checkpoint-only status sentence; corrected without changing bound research inputs or rerunning the cascade."
+  ],
+  "next_batch_proposal": {
+    "checkpoint": "021",
+    "status": "proposal_only_not_assigned_or_counted",
+    "prerequisite": "Final020 verification and new immutable exact-question/full-field baseline before any owner edit.",
+    "comparator_pairs": 236,
+    "packets": [
+      {
+        "languages": [
+          "rust",
+          "go"
+        ],
+        "families": [
+          "F26",
+          "F27",
+          "F28",
+          "F29"
+        ],
+        "questions_per_language": 33,
+        "pairs": 66
+      },
+      {
+        "languages": [
+          "swift",
+          "kotlin"
+        ],
+        "families": [
+          "F31",
+          "F32",
+          "F33",
+          "F34"
+        ],
+        "questions_per_language": 39,
+        "pairs": 78
+      },
+      {
+        "languages": [
+          "racket",
+          "clojure"
+        ],
+        "families": [
+          "F30"
+        ],
+        "questions_per_language": 46,
+        "pairs": 92
+      }
+    ],
+    "broader_ideas": [
+      "RI-DECLARATIVE-ADVICE",
+      "RI-FRAMES",
+      "RI-EXPLANATION-LEARNING",
+      "RI-LAYERED-COMPETENCE"
+    ],
+    "limits": "Recheck exact IDs and disjointness against accepted scopes before assignment. Provider-rich library packet may split by observed source cost; no assumed approval, implementation or execution."
+  },
+  "checks": [
+    {
+      "command": "language_matrix.py --summary",
+      "result": "pass",
+      "limits": "Post-repair read-only admission; not runtime qualification."
+    },
+    {
+      "command": "immutable baseline full-field replay",
+      "result": "pass",
+      "observed": "1551 outside comparator cells, 744 original source objects/order, six metadata digests; RI scoped/original/outside/disposition/experiment preservation independently checked."
+    },
+    {
+      "command": "tools/design-check.ps1 -RecordReview",
+      "result": "pass",
+      "elapsed_seconds": 75.4121267,
+      "finished_utc": "2026-10-04 00:32:25 UTC",
+      "observed": "381 research files, 10 routes, 238 code files; 200 local references, 438 Markdown files, 49 decisions, 83 task states. Eight inherited stale execution watchpoints retained.",
+      "limits": "Structural freshness, not prose correctness, authority approval or runtime qualification."
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass",
+      "limits": "Tracked whitespace only."
+    }
+  ],
+  "input_sha256": {
+    "experiments/process-018/comparative-research-campaign.md": "f3ac83fdf7a16cce6113de1c9753b1f5a10702e2084748ceb9fb7179753100ad",
+    "research/language-matrix/subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "experiments/process-018/recovered-extensibility-families-review-020.json": "4b147a51c9cb56b95a76a04fbd119f8188b8f239d52ba71ce88e2a634057c1e0",
+    "research/language-matrix/details/go.json": "07403c29de34ec05f90edc8d260b41a2027b51f032d5766d29ac815e68876442",
+    "research/language-matrix/details/racket.json": "012516dcb1491ab0d328890bc06053a85c359f566265986f7d1cf12e97986f1b",
+    "experiments/process-018/comparative-research-baseline-020.json": "f3dc128e285be2774bcbab1112d82a7ead366dd317a619ba9470cdf037cba347",
+    "research/language-matrix/details/rust.json": "f344ec8958cd637e9a11919a311762c7996eeb8eed8001b5ea8f0ddc152cd98c",
+    "tasks/PROCESS-018.json": "a801c77418e978672a795cdbfd642800d2ec066666d0b2fea170abb1ecea86e0",
+    "experiments/process-018/comparative-research-progress.json": "12d792dc7ad32874d6688060d9020a98685ee074c011b304577810b7bbc833da",
+    "research/language-matrix/details/kotlin.json": "83b8790845c7c8ce3449232af5519089ce763e16d179c56db3b569893c7700a6",
+    "research/feature-comparison-and-prospects-2026.md": "680d6248952f1bc73193a23a13abffa663184043bf36a2ec649973df447884ea",
+    "research/language-matrix/roster.json": "c67312c5e93103a42fff9c1ce3d98bdd742fd2067d55c1b689e50b1b3ec4d7d3",
+    "research/language-feature-inventory-2026.md": "989f9536489d3285010e241c7a85fdc17ce97925b177bd379a8138e9b36327b3",
+    "research/recovered-ideas-portfolio-2026.json": "2851c203307868ebab71238af581cfdc86915351386e4587a5b30cd753789cbf",
+    "research/language-matrix/anvl-details.json": "8017e607a85555702d57e62d5fb5bd7195003b0f93cb423a7262900f9dbc1a57",
+    "experiments/process-018/swift-kotlin-library-platform-review-020.json": "9af24151ddae0daa1fdda9e9dc7c3dbc3acead099b9a755ea40c179498ddf732",
+    "research/language-matrix/details/swift.json": "123212e73bbb99af1a405044151360d75bb7fd48609ebd6e888c622c73978cf4",
+    "experiments/process-018/rust-go-errors-effects-async-review-020.json": "b96edcc87a4f41f6a565f50c0894e36cafc0318d95417f1f2a46980ff8dc5687",
+    "research/language-matrix/details/clojure.json": "2bcbc218b6e662c413f8a84dfe8225ba4f227e9f64e94a2315a32b72edf86b2c",
+    "experiments/process-018/racket-clojure-concurrency-tooling-review-020.json": "c37ad46d4e3674beccb30fee529f80f1fd7f722345768e17898cdbc13ab313f0",
+    "design-review.json": "9df64242ba2b30be3db453198a6eef2de211280b00d6049ed180ada34999ca26"
+  },
+  "validated_on": "2026-10-04",
+  "cascade_runs": [
+    {
+      "command": "tools/design-check.ps1 -RecordReview",
+      "result": "pass",
+      "elapsed_seconds": 75.4121267,
+      "finished_utc": "2026-10-04 00:32:25 UTC",
+      "observed": "381 research files, 10 routes, 238 code files; 200 local references, 438 Markdown files, 49 decisions, 83 task states. Eight inherited stale execution watchpoints retained.",
+      "limits": "Structural freshness, not prose correctness, authority approval or runtime qualification."
+    }
+  ],
+  "total_cascade_elapsed_seconds": 75.4121267,
+  "cascade_timing_limit": "One frozen cascade; no retries. Wall time includes child generators/checks.",
+  "independent_integration_review": {
+    "status": "accept",
+    "reviewer": "campaign_java_csharp_control_005",
+    "started_utc": "2026-10-04 00:31:00 UTC",
+    "finished_utc": "2026-10-04 00:33:02 UTC",
+    "elapsed_seconds": 122,
+    "reviewed_ledger_sha256": "12d792dc7ad32874d6688060d9020a98685ee074c011b304577810b7bbc833da",
+    "reviewed_checkpoint_draft_sha256": "7f1b953611009563de2df9bbab6c65f2ba5c023b2777f9320d0895670e926eee",
+    "scope": "20 current bindings, previous019 validated receipt, 85 unique packets, exact208 disjoint baseline/question/receipt IDs and six partition unions. 178+9+21 extends019 to3572=2495(2489+6)+242+835; live6414+357+15859=22630. Four RI IDs disjoint; 59 broader=19HC+40RI and11 remaining. ANVL/roster/questions/inventory unchanged;262 unique outputs include six new paths, four handoffs and both reconciliation hashes.",
+    "preservation": "Current-vs-baseline partition independently derived. Full-field outside/source/order/metadata preservation1551/744/6 reuses recorded independent comparator peers; unchanged hash-bound RI47/48/original-fields/dispositions/RX/disciplines replay retained. No duplicate source research.",
+    "corrections": [
+      "Stale checkpoint limits sentence described totals retaining019; replaced at finalization with accepted020 and completed-validation scope. Checkpoint-only, not a snapshot input."
+    ],
+    "limits": "Source reviews reused without self-acceptance. Root's concurrent cascade not certified or repeated by reviewer. Focused metadata checks corrected helper syntax/truncation issues; no mutations."
+  },
+  "post_record_verification": {
+    "status": "pass",
+    "elapsed_seconds": 1.7468213,
+    "finished_utc": "2026-10-04 00:33:51 UTC",
+    "scope": "Read-only Assert-DesignReview, 21 bound input hashes, protected legacy PROCESS-018 evidence hash and git diff --check; zero mismatches. No second cascade.",
+    "limits": "This final annotation changes only the checkpoint, which is not a snapshot input and does not bind itself."
+  }
+}

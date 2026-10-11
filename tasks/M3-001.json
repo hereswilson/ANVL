@@ -1,0 +1,42 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "in_progress",
+  "id": "M3-001",
+  "objective": "Admit checked native inputs and qualify a closed x86-64 Linux target/tool/private-ABI boundary for the bounded log-delivery native path.",
+  "rules": ["GOV-001", "GOV-002", "ENG-002", "LLVM-001", "REPRO-001", "SUPPLY-001", "TST-001", "TST-003"],
+  "constraints": {"semantic_change": false, "public_schema_change": false, "network": "allowed"},
+  "completion_dependencies": {"agent_executable": true, "external": []},
+  "depends_on": ["M3-GATE"],
+  "non_goals": [
+    "No native execution/support claim from input admission alone; LLVM emission and restricted execution require their own current evidence.",
+    "No public/stable ABI or schema, new source semantics, host grants, permanent profiles or SDK installations.",
+    "No automatic full M3/platform coverage, commits, push or release."
+  ],
+  "allowed_paths": [
+    "Cargo.toml", "Cargo.lock", "supply-chain/sbom.spdx.json",
+    "crates/anvl-native/**", "tasks/M3-*.json", "tasks/LOG-005.json",
+    "evidence/agent/M3-*.json", "evidence/quality/M3-*.json",
+    "experiments/log-cli-001/**", "experiments/native-backend-001/**",
+    "experiments/process-018/comparative-research-progress.json",
+    "PROGRESS.md", "design-review.json", "experiments/process-018/progress-dashboard.json",
+    "experiments/process-018/traceability.json"
+  ],
+  "acceptance": [
+    "Consume verified SSA through checked source-context re-admission using the existing caller budget; contextless/invalid inputs, exhausted budgets and incompatible source target widths fail closed.",
+    "Freeze the exact x86-64 Linux target, data layout, compiler-versioned private ABI, supported subset and incompatible/unsupported outcomes before native execution; keep build host/tool host/emitted target distinct.",
+    "Admit pinned tools and resolved runtime closure through trusted configured paths; reject missing/stale/escaped tools or closure before execution, with no shell, ambient PATH fallback, manifest-supplied flags, installation or unavailable-tool substitution.",
+    "Build arguments from closed operation/optimization choices and generated artifact names; distinguish admission, tool, artifact and unsupported outcomes. Input or SDK admission does not grant execution authority.",
+    "Run focused TDD and actual negative controls for input, SDK, identity/authority and bool/integer boundaries. Preserve failures/source bindings and retain pending scalar/layout/runtime obligations explicitly."
+  ],
+  "required_outputs": [
+    "crates/anvl-native/src/lib.rs",
+    "crates/anvl-native/tests/admission.rs",
+    "experiments/log-cli-001/native-delivery-plan.md",
+    "experiments/log-cli-001/native-contract-results.json"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Freeze independent admission failures and test real bypass controls before implementing the private native boundary; qualify the SDK/closed adapter separately."
+  }
+}

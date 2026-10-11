@@ -1,0 +1,12 @@
+
+running 1 test
+test report::sorted_sequences_w32 ... FAILED
+
+failures:
+
+failures:
+    report::sorted_sequences_w32
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 147 filtered out; finished in 2.20s
+
+

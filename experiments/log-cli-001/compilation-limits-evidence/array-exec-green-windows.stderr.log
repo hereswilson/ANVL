@@ -1,0 +1,5 @@
+
+thread 'raw_nominal_payload_cannot_smuggle_affine_fields_into_repeat' (131068) panicked at crates\anvl-elaborate\tests\array_repeat.rs:174:70:
+called `Result::unwrap()` on an `Err` value: "source rejected: [ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 37, end: 37 }, expected: Some(Comma), found: Some(RightBrace) }]"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

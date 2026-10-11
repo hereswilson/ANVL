@@ -1,0 +1,27 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 1 test
+test utf8_capacity_probe ... engine,width,span,profile,complete,limit,transitions,elements,bytes
+reference,32,8,default,true,None,614,590292,590725
+ssa,32,8,default,true,None,NA,NA,NA
+reference,32,8,diagnostic,true,None,614,590292,590725
+ssa,32,8,diagnostic,true,None,NA,NA,NA
+reference,32,32,default,false,Some(ValueElements),1060,983838,984578
+ssa,32,32,default,true,None,NA,NA,NA
+reference,32,32,diagnostic,true,None,2390,2164500,2166157
+ssa,32,32,diagnostic,true,None,NA,NA,NA
+reference,32,65536,diagnostic,false,Some(ValueElements),17932,15938814,15951182
+reference,64,8,default,true,None,614,590292,591433
+ssa,64,8,default,true,None,NA,NA,NA
+reference,64,8,diagnostic,true,None,614,590292,591433
+ssa,64,8,diagnostic,true,None,NA,NA,NA
+reference,64,32,default,false,Some(ValueElements),1060,983838,985790
+ssa,64,32,default,true,None,NA,NA,NA
+reference,64,32,diagnostic,true,None,2390,2164500,2168881
+ssa,64,32,diagnostic,true,None,NA,NA,NA
+reference,64,65536,diagnostic,false,Some(ValueElements),17932,15938814,15971546
+Survey complete; engine limits have different units. Full-line/profile qualification remains open.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 3.28s

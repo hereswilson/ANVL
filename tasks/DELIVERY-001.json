@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "complete",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "TST-006",
+    "REPRO-001",
+    "AGENT-006"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Freeze acceptance before behavioral implementation; capture an actual failing check, implement the smallest change, rerun that check, and retain independent expectations and negative controls. Planned work has no fabricated execution evidence."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "DELIVERY-001",
+  "objective": "Enable honest planned-task records using the existing gates, reconcile current-stage audit findings and stale summaries, and bind every finding to a concrete delivery task or explicit later trigger without claiming implementation completion.",
+  "non_goals": [
+    "No new tracking service, authority schema, source semantics, backend choice, benchmark result, or invented TDD evidence.",
+    "No rewriting completed milestones or frozen experiments; no commit, push, remote campaign, paid service, or unrelated PDF access."
+  ],
+  "depends_on": [
+    "PROCESS-014",
+    "M3-GATE"
+  ],
+  "allowed_paths": [
+    "tools/development-check.ps1",
+    "scripts/check.ps1",
+    "tasks/DELIVERY-*.json",
+    "evidence/agent/DELIVERY-001.json",
+    "experiments/design-coverage-001/**",
+    "DESIGN.md",
+    "design-review.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "target/delivery-closure-001/**"
+  ],
+  "acceptance": [
+    "Classified planned tasks may omit execution evidence; active and complete tasks retain existing TDD, validation, schema, identity and external-attestation requirements. Both development and aggregate record gates enforce the distinction.",
+    "Fail-first controls reject bypasses, missing active/completed evidence, invalid planned classifications and supplied false evidence.",
+    "Correct current Decision 0035 and frontier summaries against scored evidence while preserving frozen benchmark inputs and historical records.",
+    "A bounded delivery plan maps the audit and relevant recovered-idea activation gaps to exact implementation tasks, evidence and deferral/kill triggers. No portfolio idea is counted implemented just because its research record exists.",
+    "Focused gates reproduce on Windows and Ubuntu; schemas, handbook snapshot and full repository checks pass."
+  ],
+  "required_outputs": [
+    "experiments/design-coverage-001/delivery-plan.md",
+    "tasks/DELIVERY-002.json",
+    "tasks/DELIVERY-003.json",
+    "tasks/DELIVERY-004.json",
+    "tasks/DELIVERY-005.json",
+    "evidence/agent/DELIVERY-001.json"
+  ]
+}

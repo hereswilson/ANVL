@@ -1,0 +1,87 @@
+{
+  "date": "2026-10-06",
+  "task": "LOG-005",
+  "status": "first_accounting_slice_and_preflight_implemented_full_capacity_still_fails",
+  "plan": "accounting-part19-plan.json",
+  "approval": "owner-approval-accounting-and-output.json",
+  "implementation": {
+    "policy": "Explicit reference-only BorrowedIndexV1, preserving Legacy as default in raw, admitted and live source paths. Borrowed literal/local index bases retain full exact-version validation and depth checks but charge one root element and zero payload bytes. Selected aggregates, construction/repetition, owned reads, call snapshots and copy paths retain existing proportional charges. No SSA counter, shared default, grant or public JSON schema change.",
+    "preflight": "Retain UTF8 first; combine framing and lexical-depth scans. Defer a depth error until later CR has had priority. Reuse the existing UTF8 implementation instead of duplicating its state machine for full one-pass fusion. No input validation removed.",
+    "files": ["crates/anvl-runtime/src/lib.rs", "crates/anvl-runtime/src/live.rs", "crates/anvl-elaborate/src/log_stream.rs", "crates/anvl-elaborate/src/lib.rs", "crates/anvl-host/examples/support/log_cli_adapter.rs", "examples/log-analysis/kernel.anvl"],
+    "remaining": "This is not the complete accounting migration: arithmetic/effectful indices and read/inout helper snapshots still have full-base charges. Removing those requires explicit proportional materialization/COW preflight, snapshot and failure-order qualification. No current evidence warrants native-backend expansion or another blanket budget increase."
+  },
+  "tests": {
+    "tdd": "Two meaningful pre-fix failures: fixed-cost exact budget stops at ValueElements; extra-read charge grows from40 to520 when capacity grows16 to256. A third initial test wrongly expected runtime depth rejection although input admission rejects first; corrected rather than counted as an intended red.",
+    "oracles": "Independent legacy9/14/18-or-26/4 and candidate9/12/16-or-24/4 counters, exact/one-below limits, fixed returned bytes, capacity-independent marginal charges16/256/4096/65536, SSA semantic controls, old-value79, alias/mutation/bounds/index-panic/copyback/recursion, unchanged bulk repetition and unselected-target admission. Typed live source forwarding tested at the exact candidate allowance.",
+    "review_correction": "Read-only review found depth/wrong-target tests stopped at admission before the modified path. Added a private read_local fixture after admission for full-base depth/target checks, cache-hit budget exhaustion and atomic counter overflow. Deliberately replacing retained depth by1 fails the new guard assertion (exit101), then restored source passes. Admission tests are not relabeled as direct path coverage.",
+    "preflight": "Existing three full-kernel precedence/exact-budget tests pass on Windows (254.02s). New focused test runs nine overlapping-error literals at start0,1 and end-of-buffer on W32/W64, both reference policies and SSA, on both hosts. No claim of rerunning the expensive full-kernel matrix on Ubuntu.",
+    "output_candidate": "Actual ANVL loops stream2048 4KiB chunks across stdout/stderr: exactly8MiB succeeds with required flushes and return7; allowance8MiB-minus1 clips the last accepted prefix and stops; one extra byte at an exhausted8MiB cap stops before another transport write. Bounded checking sinks do not retain the whole output. Both hosts pass. Existing nine adapter tests retain short-write/error/flush controls. This does not qualify maximum report rendering or the launcher at8MiB; normal launcher/worker defaults remain1MiB.",
+    "files": ["crates/anvl-elaborate/tests/index_read_optimization.rs", "crates/anvl-elaborate/tests/preflight_accounting.rs", "crates/anvl-host/tests/log_output_capacity.rs"],
+    "commands": [
+      "cargo test --release --locked --offline -p anvl-runtime --lib --tests",
+      "cargo test --release --locked --offline -p anvl-elaborate --test index_read_optimization --test preflight_accounting --test reference_call_snapshots --test reference_inout_return --test array_repeat --test log_stream_live --test log_stream_source_boundary -- --test-threads=1",
+      "cargo test --release --locked --offline -p anvl-host --test log_output_capacity --test log_cli_adapter -- --test-threads=1",
+      "cargo test --release --locked --offline -p anvl-elaborate --test log003_kernel line_preflight -- --test-threads=1 (Windows only this batch)"
+    ],
+    "lint": "Scoped strict clippy passes on both hosts after replacing a constant-assert harness warning.119 distinct ordinary affected tests pass per host, plus the three full-kernel preflight tests on Windows only. Existing isolated allocation measurements were not rerun merely for freshness."
+  },
+  "preflight_probe": {
+    "harness": "crates/anvl-elaborate/examples/measure_preflight.rs",
+    "method": "Real source UTF8/preflight functions extracted from each kernel, W64 reference, release/offline. Compile/input preparation excluded; measured execution includes existing entry validation. One warmup plus three samples, policy order alternates; baseline then fused source, not randomized source order. 64/4096 ASCII bytes; independent ready0 expectation. Allocator requested/extra-peak measures are not OS memory.",
+    "input_4096": {
+      "legacy_before_elements": 805945442,
+      "borrowed_before_elements": 573538,
+      "legacy_after_elements": 537456736,
+      "borrowed_after_elements": 520288,
+      "transitions_before_after": [581753, 520311],
+      "requested_allocation_bytes_before_after": [29896516, 26341136],
+      "peak_extra_heap_bytes_both": 1052192,
+      "windows_median_ms_legacy_before_after": [243.9295, 200.81],
+      "windows_median_ms_borrowed_before_after": [241.2831, 211.273],
+      "linux_median_ms_legacy_before_after": [130.677899, 109.590737],
+      "linux_median_ms_borrowed_before_after": [148.576022, 115.791195]
+    },
+    "interpretation": "Fusion saves10.56% of interpreter transitions and11.89% of allocation traffic on this probe, with unchanged peak. Timings overlap/are noisy, especially64-byte cells. Cost-policy selection alone changes counters, not allocations or algorithmic work. No whole-CLI speedup inferred. Raw samples retained, including slower samples.",
+    "raw": ["target/accounting-part19/preflight-before-windows.csv", "target/accounting-part19/preflight-after-windows.csv", "target/accounting-part19/preflight-before-linux.csv", "target/accounting-part19/preflight-after-linux.csv"]
+  },
+  "actual_delivery": {
+    "profile": "Temporary BorrowedIndexV1/8MiB output,32B elements/64B logical bytes/32M transitions. Original native1GiB/60s/one-task limits and compilation/admission unchanged. The actual CLI retains1MiB checking;85-byte successful reports are a subset, not8MiB launcher qualification.",
+    "records128": {
+      "input_sha256": "11da57b33ae407cab91eef1015c243b258052bd2821d6f339bc6b2a8e80e3313",
+      "linux_worker_ms": 7668,
+      "linux_cli_ms": 7780.234478,
+      "linux_cgroup_peak_bytes": 234872832,
+      "windows_worker_ms": 12780,
+      "windows_cli_ms": 14265,
+      "windows_job_peak_commit_bytes": 233152512,
+      "transitions_both_hosts": 4539410,
+      "value_elements_both_hosts": 1363288508,
+      "value_bytes_both_hosts": 1405382541,
+      "outcome": "Independent85-byte output, validated return0, stdout flush, no boundary/adapter failure,7 matching host counts and clean native reaping on both hosts. One worker/CLI pair per host. Dated part11 CLI7.714s/14.250s is reused honestly, not a fresh matched baseline; no material end-to-end speedup demonstrated."
+    },
+    "groups4096": {
+      "host": "Ubuntu WSL",
+      "outcome": "failed capacity acceptance; stopped at Transitions, no output/flush/validated return",
+      "transitions": 32000000,
+      "value_elements": 7654241404,
+      "value_bytes": 7921597455,
+      "worker_elapsed_ms": 40934,
+      "supervisor_elapsed_ms": 41123,
+      "cgroup_peak_bytes": 235409408,
+      "deadline_exceeded": false,
+      "reaped": true,
+      "interpretation": "The old32B-element barrier no longer fails first, but interpreter work still fails the frozen ceiling. This is a rejected prefix, not a completed4096 throughput result. Different stopping points make old45.732s versus current41.123s invalid as a speedup comparison. No limit increase or capacity rerun."
+    }
+  },
+  "provenance": {
+    "raw_root": "target/accounting-part19",
+    "candidate_receipts": ["linux-128/results.json", "windows-128/results.json", "linux-4096/results.json"],
+    "verified_candidate_archive_bindings": 1215,
+    "verified_normal_archive_bindings": 810,
+    "worker_source_restored_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "normal_closure": "Both rebuilt normal workers pass contained file-two-records with original limits. Normal worker source restored exactly; binaries rebuilt for retained runtime/preflight changes rather than restoring obsolete binaries. Candidate source and both candidate binaries archived. Normal closures:target/accounting-part19/normal-linux/results.json and normal-windows/results.json.",
+    "limits": "Detailed build/test/measurement archives are local target artifacts, not a portable published qualification. Later private-test additions do not change candidate production behavior; archived source is authoritative for those runs. No commits or pushes."
+  },
+  "documentation": "Documentation cascade passed: dashboard, traceability and design snapshot refreshed; the former mapped-file failure did not recur.205 local references,448 Markdown files,49 decisions and83 task states verified. Eight pre-existing stale qualification watchpoints remain honestly open. Raw command output:target/accounting-part19/documentation.log. A final documentary-only refresh binds this recorded outcome; no runtime tests or measurements are repeated. LOG005 and earlier reopened A1/P03/routes/stable-profile/clean-setup gates remain open. App goal remains blocked; direct owner approval authorized this batch without goal replacement/resumption.",
+  "next": "Retain this bounded first slice and two-pass preflight. Next address actual interpreter work/copies and helper snapshot accounting together with explicit materialization/COW guards, not another broad research/profiling campaign or blanket limit increase. Full worst-case rendering,8MiB launcher/native qualification and final LOG005 acceptance remain unproven."
+}

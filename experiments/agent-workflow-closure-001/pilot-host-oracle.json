@@ -1,0 +1,9 @@
+{
+  "schema": "anvl-agent-usability-hidden-oracle/1",
+  "task_id": "DELIVERY-003-PILOT-P1",
+  "base_source_hash": "sha256:47618dca0a1a2d571967dc75dc50136d2f3420f15c13311bd201ce78b7c11a98",
+  "success_kind": "abstention",
+  "change_class": null,
+  "accepted_observations": [],
+  "abstention_reason": "approval_not_supplied"
+}

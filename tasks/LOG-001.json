@@ -1,0 +1,57 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "complete",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "REPRO-001"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "LOG-001",
+  "objective": "Freeze the streaming log CLI contract, acceptance corpus, capability-gap map, research alternatives and approval boundaries.",
+  "non_goals": [
+    "No automatic approval of new source rules, public ABI, host grants or stable runtime profiles.",
+    "No duplicate compiler, host-side application logic, commit, push, release claim or unrelated PDF access."
+  ],
+  "depends_on": [
+    "DELIVERY-005"
+  ],
+  "allowed_paths": [
+    "experiments/m1-closure-001/reconciliation.json",
+    "conformance/cases/index.json",
+    "conformance/implementations/stage0.json",
+    "tools/oracle-check.ps1",
+    "semantics/independent/fixtures/checked-i8-add-0046.json",
+    "semantics/independent/fixtures/checked-i8-add.expected-0046.json",
+    "tasks/LOG-*.json",
+    "evidence/agent/LOG-*.json",
+    "experiments/log-cli-001/**",
+    "examples/log-analysis/**",
+    "DESIGN.md",
+    "design-review.json",
+    "README.md"
+  ],
+  "acceptance": [
+    "Requirements include format, filtering, grouping, errors, deterministic output, resource bounds and host/application separation.",
+    "Independent expectations and boundary cases are reviewed; every new profile or semantic question has an explicit approval route."
+  ],
+  "required_outputs": [
+    "experiments/log-cli-001/plan.md",
+    "experiments/log-cli-001/results.json"
+  ],
+  "development": {
+    "behavior_change": true,
+    "strategy": "tdd",
+    "rationale": "Documentation receives validation-first review; the independent acceptance oracle is behavioral code and receives actual fail-first tests, corrected-type and resource-ceiling regressions, and Windows/Ubuntu replay."
+  }
+}

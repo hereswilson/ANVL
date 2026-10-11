@@ -1,0 +1,75 @@
+{
+  "schema": "anvl-documentation-checkpoint/1",
+  "date": "2026-10-02",
+  "task": "PROCESS-018",
+  "status": "documentation_integration_validated_experiments_unrun",
+  "method": "Validation-first research/documentation; no behavioral TDD cycle is manufactured.",
+  "scope": "Selected primary-source research, owner routing and documentation integration only. No compiler change, fresh runtime/security trial, proof or qualification.",
+  "research": "security-composition.md owns seven selected primary-source entries, assumptions, alternatives, existing evidence, five unrun consumer checks and authority boundaries.",
+  "commands": [
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1"],
+      "phase": "before_edits",
+      "exit_code": 1,
+      "observation": "Progress passed; the existing traceability report was stale before this documentation slice. This is not a behavioral TDD red or evidence of a new runtime regression."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+      "exit_code": 0,
+      "observation": "22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 49 decision reviews and 34 frontier triggers."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/development-check.ps1"],
+      "exit_code": 0,
+      "observation": "71 enforced tasks, 13 method checks, 43 completion-classified tasks and 8 completion-dependency checks."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "experiments/process-018/check-coverage.ps1"],
+      "exit_code": 0,
+      "observation": "Exact 34-feature, 9-prospect, 10-batch and 14-dimension coverage; existing missing/duplicate F04 controls rejected. Historical idea/frontier fields and references pass."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.tests.ps1"],
+      "exit_code": 0,
+      "observation": "Existing inventory/hash/order/determinism tests and 21 rejected stale/invalid states pass."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/progress.tests.ps1"],
+      "exit_code": 0,
+      "observation": "Existing literal anchors, propagation, stale/tampered/malformed input, determinism, link containment and preserved-input tests pass on Windows; Linux-only symlink test not claimed."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/traceability.tests.ps1"],
+      "exit_code": 0,
+      "observation": "Existing exact/scoped ownership, missing/duplicate routes, unreachable research, changed code, unverified artifact, strict/stale CLI, determinism and path-containment tests pass."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1", "-RecordReview"],
+      "exit_code": 0,
+      "observation": "Final reviewed cascade passed after the goal-status wording correction: 190 direct handbook references, 239 Markdown files, 49 decisions and 83 task states. Progress contains the new live-path checks; 8 stale evidence watchpoints remain explicitly open."
+    },
+    {
+      "argv": ["pwsh", "-NoProfile", "-File", "tools/design-check.ps1"],
+      "phase": "after_final_refresh",
+      "exit_code": 0,
+      "observation": "Standalone read-only progress, traceability and design verification passed against the final owning documents. This verifies cascading record freshness, not runtime qualification."
+    },
+    {
+      "argv": ["git", "diff", "--check"],
+      "exit_code": 0,
+      "observation": "Working-tree tracked diff whitespace check passed. The separate local check also covered this slice's untracked Markdown."
+    }
+  ],
+  "local_review": {
+    "method": "Read back edited sections and the complete new dossier; one-off read-only PowerShell checks of inline local targets, source URL and route counts, exact task/change ownership, new heading targets and whitespace. This is not a new CI harness or scientific-adequacy validator.",
+    "result": "612 local file references across six documents resolved; seven distinct inspected primary URLs; five consumer experiment rows; unchanged PROCESS-018 in_progress status; new outputs and exact change-evidence routes present.",
+    "scope_review": "Source findings are separated from ANVL inferences. All five new trials are unrun; existing replay is not live authorization. Authority, rollback, acknowledgement truth, resource and proof assumptions remain explicit. No new support labels or acceptance denominator.",
+    "generated_view_review": "PROGRESS.md contains the new source-to-live-handle checks. The trace report retains 8 of 8 stale watchpoints, 12 unverified host artifacts and 8 pending-quality tasks. It now inventories 236 code files rather than the earlier stale report's 234, with 72 declared-scope-only and 164 exact mentions; this slice added no code and does not convert those broader declarations into qualification. Historical input hashes and selectors were not rebound."
+  },
+  "limitations": [
+    "PROCESS-018, LOG-004/005 and the application goal are not completed by this slice.",
+    "Historical runtime results and freshness watchpoints are not rebound or requalified.",
+    "No dependency, new grant, source semantics, stable limit, commit or push.",
+    "Full scripts/check.ps1 and runtime/OS experiments were not rerun: this is documentation-only validation, not resolution of existing application/profile or current-input qualification gaps."
+  ]
+}

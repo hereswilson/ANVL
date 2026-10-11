@@ -1,0 +1,1 @@
+{"schema":"anvl-ssa-conformance-results/1","case":"typed-same-target-diamond","status":"verified","blocks":2,"edges":2,"values":4,"instructions":2,"effects":0,"deterministic":true,"independent_dominance_agrees":true}

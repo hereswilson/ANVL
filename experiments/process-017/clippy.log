@@ -1,0 +1,16 @@
+    Checking anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Checking anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Checking anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Checking anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\anvl-type\tests\operator_typing.rs:278:16
+    |
+278 |     let cases: &[(&str, &[&str], &str, EvaluationMode, &[FailureMode])] = &[
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.96.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `anvl-type` (test "operator_typing") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

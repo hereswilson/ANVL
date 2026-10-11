@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-10-06",
+  "local_checkpoint": "October5 part8",
+  "status": "combined_owned_handoff_moves_retained",
+  "plan": "experiments/log-cli-001/live-cli/ownership-plan.json",
+  "scope": "Reference interpreter owned input/final-inout handoffs only. No representation, language, accounting, admission, dependency, unsafe, host-grant or worker-profile change. LOG005 remains open.",
+  "decision": "Both entry and exit moves have deterministic allocation benefit and together avoid two unnecessary payload copies. Reuse StoredValue::into_owned: shared snapshots still clone when required. Keep the combined small implementation; do not generalize this result to hot-loop/whole-application throughput.",
+  "measurement": {
+    "host": "Windows x64; W64 logical target shown below; W32 and256/4096/65536-element Read/Inout cases also measured",
+    "workload": "65536-element patterned u8 array passed to an ANVL function returning9; final inout equals the full original pattern",
+    "samples": "One warmup then7 samples per cell; four variants,12 cells each. Serial, not randomized/interleaved; timing is screening, not a confidence interval. Compilation, MachineInput validation/creation, fixture clones and output comparison are excluded. Allocation instrumentation is enabled identically.",
+    "rows": [
+      {"variant":"baseline","requested_bytes":13111504,"incremental_peak_bytes":6295224,"median_ms":3.5927,"range_ms":[3.3907,3.7007]},
+      {"variant":"entry_move_only","requested_bytes":6820048,"incremental_peak_bytes":6295224,"median_ms":2.987,"range_ms":[2.4335,3.4913]},
+      {"variant":"exit_move_only","requested_bytes":6820048,"incremental_peak_bytes":6293808,"median_ms":2.1355,"range_ms":[1.9373,4.2328]},
+      {"variant":"both","requested_bytes":528592,"incremental_peak_bytes":526328,"median_ms":0.3422,"range_ms":[0.2883,0.5431]}
+    ],
+    "interpretation": "Exactly12582912 fewer requested bytes: two65536*96-byte expanded RuntimeValue payload copies removed. About96.0% fewer requested bytes and91.6% smaller incremental allocation peak in this interval, NOT process RSS/total retained memory. Target validation still scans the payload and allocates a pointer stack; end-to-end complexity is still O(n), not constant time. The already-owned array remains allocated.",
+    "cross_host": "Ubuntu combined W32/W64 has identical allocation counts; W64 inout median0.216757ms, range0.177995-0.320321ms. No Ubuntu baseline campaign or cross-host performance superiority claim.",
+    "raw_summary": "target/ownership-part8/summary.json",
+    "raw_summary_sha256": "ea0ac7c36cc6c9851c8da4d453f2eb4722dcc84b7554c3f88600ec40602c3599"
+  },
+  "tdd_and_review": {
+    "red": "Corrected original fails the independently derived540672-byte allocation bound with13111504 requested; entry-only and exit-only each still fail with6820048. Combined passes with528592. Those single-sided variants are also reintroduced-copy fault controls. Threshold never relaxed.",
+    "oracle": "Full patterned output equality, literal return9, exact one transition/two charged bytes/two elements, empty event/drop histories. Independent literal recursive/permuted/abrupt expectations and existing SSA comparisons remain; no implementation-generated expected arrays.",
+    "regressions": "80 ordinary tests (61 runtime,19 affected source/output tests) and5 isolated tests/probes per host. Cover raw arity and moved-away outputs, duplicate caller targets, early snapshots/later mutation, recursive copyback, panic/resource abort/limit and typed output boundary. Release-only ignored guard is automatically selected by existing check-live-budget.ps1; no new CI plumbing.",
+    "setup_corrections": "Preserved initial fixture failures: charge expectation mistakenly counted only literal, not completed return; raw error expectation initially missed a reference. Neither is a production bug or qualifying TDD red. Strict lint later rejected constant assert guards; equivalent if/panic guards were used, without weakening thresholds, and isolated tests rerun. Original benchmark and executed binaries archived before that test-only cleanup.",
+    "safety_reasoning": "Graph admission requires unique parameter binders, so removing each final inout in declared order cannot erase another declared output. Missing/moved binders retain filter_map behavior. Machine::new retains original argument count before consuming its owned input; short/extra arguments still fail identically. No validation or logical charges bypassed; snapshot uniqueness is checked by existing Rc::unwrap_or_clone, not assumed."
+  },
+  "integration": {
+    "profile": "Original private limits unchanged; no temporary resource profile in this batch",
+    "cases": "One actual contained two-record file case per host; literal output plus independent oracle, typed return, flush, OS exit and native reaping pass",
+    "shared_metrics": {"transitions":77666,"value_elements":80825664,"value_bytes":82802105,"host_attempts":7,"host_responses":7,"stdout_bytes":145},
+    "linux": {"worker_ms":1789,"supervisor_ms":2075,"cgroup_peak_bytes":234590208},
+    "windows": {"worker_ms":1954,"supervisor_ms":2205,"job_commit_peak_bytes":231952384},
+    "limit": "Validation controls only, not paired throughput benchmarks. CLI has a256-element Read filter argument, scalar configuration and no final inout; thus only one24576-byte copy is removed at entry, not a per-record bottleneck. Neither native metric proves arbitrary-stream memory bounds."
+  },
+  "provenance": {
+    "variant_receipts": ["target/ownership-part8/windows-baseline/receipt.json","target/ownership-part8/windows-baseline-corrected/receipt.json","target/ownership-part8/windows-entry/receipt.json","target/ownership-part8/windows-exit/receipt.json","target/ownership-part8/windows-both/receipt.json","target/ownership-part8/linux-both/receipt.json"],
+    "worker_receipts": ["target/ownership-part8/windows-worker/results.json","target/ownership-part8/linux-worker/results.json"],
+    "verified_bindings": {"variant_source_archives":2136,"worker_archives":798},
+    "verification": "All new archived input bindings, probe binaries and command-log hashes verified once by target/ownership-part8/summarize.py. Test executables named in validation logs copied to checked-test-binaries before test-only lint cleanup. Dated prior-part archives not rechecked.",
+    "runtime_sha256": "0c0db7d84804defded7defd94a2d09a64f4255dbe047924470b49d4622a70e19",
+    "unchanged_worker_source_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "linux_worker_sha256": "f8994924684dbec634c8bc4d3b2ea80dd9d1acf8399f56e72eb69cbf495fc8ab",
+    "windows_worker_sha256": "f6234fa257e6ad22d8947888a221040713841d09e76a5c340365ca2abb65e3bb",
+    "availability": "Detailed raw receipts, scripts, binaries and archives are local target artifacts, not committed portable evidence. This checked-in-path record preserves summary/reproduction; no commit was made. Source/test hashes vary across documented fixture/guard corrections; do not relabel older receipts as final-source runs."
+  },
+  "reproduction": [
+    "cargo test --release --locked --offline -p anvl-runtime --lib --tests",
+    "cargo test --release --locked --offline -p anvl-elaborate --test reference_inout_return --test reference_call_snapshots --test index_read_optimization --test output_abort --test output_boundary --test output_identity",
+    "cargo test --release --locked --offline -p anvl-elaborate --test reference_inout_return --test reference_call_snapshots -- --ignored --nocapture --test-threads=1",
+    "cargo clippy --release --locked --offline -p anvl-runtime --lib --test inout_return_move -p anvl-elaborate --test reference_inout_return --no-deps -- -D warnings",
+    "python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker <matching rebuilt original-profile worker> --evidence <new directory> --case file-two-records"
+  ],
+  "next": "Attribute remaining copies/metadata scans inside the real log-program run before implementing compact byte storage, broader COW or fused metadata checks. Compare meaningful alternatives under equal full-validation/lifetime/accounting contracts; packed storage would require admission/host/SSA compatibility controls. No automatic128-record campaign, native VM rewrite, permanent budget increase or claim that the seconds-scale bottleneck is solved. Remaining hostile/group-distribution/stable-profile/backend/finalLOG005 gates stay open.",
+  "process": "Ponytail kept this to existing owned moves, allocator and worker harness rather than a new storage framework. Source-owner reconciliation for part7 now succeeded with its saved patch; no old measurements repeated. Part8 tracking and one documentation cascade follow, with outcome in ownership-documentation.json. Historical research/support/completion counters stay unchanged. App-owned blocked goal not changed; no commit/push/release."
+}

@@ -15,7 +15,7 @@ PINS = ("fixtures-p03-source.json", "p03-contract.md", "bridge/src/bin/p03.rs", 
         "../../crates/anvl-wasm/tests/common/mod.rs", "../../semantics/independent/m1f_model.py")
 
 
-def check_record(record, observed):
+def check_record(record, observed, input_hash=None):
     def require(ok, message):
         if not ok:
             raise ValueError(f"P03 recorded/fresh mismatch: {message}")
@@ -24,7 +24,8 @@ def check_record(record, observed):
                 and record["status"] == "source_export_and_independent_replay_passed_native_pending", "scope")
         require(set(record["input_hashes"]) == set(PINS), "input inventory")
         for path, expected in record["input_hashes"].items():
-            require(sha256((HERE / path).read_bytes()) == expected, "changed input " + path)
+            actual = input_hash(path) if input_hash is not None else sha256((HERE / path).read_bytes())
+            require(actual == expected, "changed input " + path)
         baseline = record["baseline"]
         fresh = {key:value for key, value in observed.items() if key not in ("producer_sha256", "record_controls")}
         require(canonical(fresh) == canonical(baseline), "complete fresh corpus/controls")

@@ -1,0 +1,7 @@
+
+thread 'constant_repeat_charges_expanded_nodes_at_literal_boundaries' (171992) panicked at crates\anvl-type\tests\array_repeat.rs:275:13:
+assertion `left == right` failed
+  left: 8
+ right: 14
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

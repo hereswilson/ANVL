@@ -1,0 +1,69 @@
+fn fold_record(inout groups: [Group; 4096], inout order: [usize; 4096], used: usize, record: SelectedRecord, maximum_groups: usize, counter_max: u64) -> FoldResult !{panic} {
+    // Private statuses: propagate record failures;7 group cap,8 overflow,9 bad state.
+    // counter_max is a test seam; the application supplies the full u64 maximum.
+    var status = 9_u8;
+    var next_used = used;
+    if maximum_groups > 0_usize && maximum_groups <= 4096_usize && used <= maximum_groups && counter_max > 0_u64 {
+        status = record.status;
+        if status == 0_u8 && record.selected {
+            if record.length == 0_usize || record.length > 256_usize || record.duration_ms > 4294967295_u64 || record.level > 3_u8 { status = 9_u8; }
+            else {
+                let key = ServiceKey { status: 0_u8, length: record.length, bytes: record.bytes };
+                var slot = used;
+                var low = 0_usize;
+                var high = used;
+                // Private active order is a sorted permutation, established from empty.
+                // Use local indices: computed indices can snapshot whole arrays.
+                while status == 0_u8 && slot == used && low < high {
+                    let mid = low + (high - low) / 2_usize;
+                    let row = order[mid];
+                    if row >= used { status = 9_u8; }
+                    else {
+                        let old = groups[row];
+                        let comparison = compare_service(ServiceKey { status: 0_u8, length: old.length, bytes: old.bytes }, key);
+                        if comparison == 3_u8 { status = 9_u8; }
+                        else {
+                            if comparison == 1_u8 { slot = row; }
+                            else {
+                                if comparison == 0_u8 { low = mid + 1_usize; }
+                                else { high = mid; };
+                            };
+                        };
+                    };
+                };
+                if status == 0_u8 {
+                    if slot == used && used == maximum_groups { status = 7_u8; }
+                    else {
+                        var count = 0_u64;
+                        var sum = 0_u64;
+                        var maximum = 0_u64;
+                        var length = record.length;
+                        var bytes = record.bytes;
+                        if slot < used {
+                            let old = groups[slot];
+                            count = old.count; sum = old.sum; maximum = old.maximum;
+                            length = old.length; bytes = old.bytes;
+                        };
+                        if count >= counter_max || sum > counter_max || record.duration_ms > counter_max - sum { status = 8_u8; }
+                        else {
+                            if record.duration_ms > maximum { maximum = record.duration_ms; };
+                            groups[slot] = Group { length: length, bytes: bytes, count: count + 1_u64, sum: sum + record.duration_ms, maximum: maximum };
+                            if slot == used {
+                                // ponytail: shifts at most4095 small indices; measure maintenance.
+                                var cursor = used;
+                                while cursor > low {
+                                    let previous = cursor - 1_usize;
+                                    order[cursor] = order[previous];
+                                    cursor = previous;
+                                };
+                                order[low] = used;
+                                next_used = used + 1_usize;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    FoldResult { status: status, used: next_used }
+}

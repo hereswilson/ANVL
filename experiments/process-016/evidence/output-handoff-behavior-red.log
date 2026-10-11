@@ -1,0 +1,23 @@
+    Blocking waiting for file lock on build directory
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.48s
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 1 test
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... FAILED
+
+failures:
+
+---- typed_output_transfers_to_next_admitted_call_and_rejects_stale_context stdout ----
+
+thread 'typed_output_transfers_to_next_admitted_call_and_rejects_stale_context' (21104) panicked at crates\anvl-elaborate\tests\output_boundary.rs:29:180:
+called `Result::unwrap()` on an `Err` value: TypedInputFailure { arguments: [ValidatedValue { payload: Bool(true), root_type: Primitive(Bool), context: CheckedNominalContext { authority: HashContext { edition: "core0-2026", semantic_schema: "anvl-semantic/1", rule_set: DigestDescriptor { schema: "anvl-digest/1", domain: "anvl-rule-set-v1", algorithm: "sha256", digest: "9f3056841fa992a59a2433ae4529acc91a83479c769d46bacf172390bc1fb314" }, semantic_configuration: DigestDescriptor { schema: "anvl-digest/1", domain: "anvl-semantic-configuration-v1", algorithm: "sha256", digest: "e4eef9f1892c6ffb39ed7fe6efa16674980542d3bddc542412238ce3fcda8717" } }, sources: CheckedSourceBinding { snapshots: {("pkg:cli", "main"): "sha256:1616d4d102cdda6fa87b5245623864f7a6fcd82e61da156c380cb1aabf4792e0"}, target_pointer_width: 32 }, target_pointer_width: 32, declarations: {}, functions: {DigestDescriptor { schema: "anvl-digest/1", domain: "definition-v2", algorithm: "sha256", digest: "5ab5446c30b9e0ccab9227f7711b936d120794fe7e742c76e72ddd10619dbd80" }: (Function { parameters: [FunctionParameter { mode: Read, ty: Primitive(Bool) }], result: Primitive(Bool), effects: [] }, [true])} } }], reason: Reservation }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    typed_output_transfers_to_next_admitted_call_and_rejects_stale_context
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p anvl-elaborate --test output_boundary`

@@ -1,0 +1,12 @@
+
+running 1 test
+test rejects_ambiguous_module_paths_and_duplicate_supplied_inputs ... FAILED
+
+failures:
+
+failures:
+    rejects_ambiguous_module_paths_and_duplicate_supplied_inputs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+
+

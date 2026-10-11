@@ -1,0 +1,382 @@
+{
+  "id": "swift",
+  "name": "Swift",
+  "version_scope": "Rolling official Swift book sources; SE-0306 implementation baseline Swift 5.5, not a claim that proposal text covers all current isolation modes.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Swift basics",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/TheBasics.md",
+      "inspected": "Bindings, tuples, optional values, checked conversions and assertions.",
+      "limits": "Rolling source includes editorial/test material."
+    },
+    {
+      "id": "S2",
+      "title": "Protocols",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Protocols.md",
+      "inspected": "Requirements, properties, methods, extensions and conformance.",
+      "limits": "No complete ABI or optimizer audit."
+    },
+    {
+      "id": "S3",
+      "title": "Concurrency",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Concurrency.md",
+      "inspected": "Async tasks, groups, actor isolation and cooperative cancellation.",
+      "limits": "Runtime scheduling costs unmeasured."
+    },
+    {
+      "id": "S4",
+      "title": "ARC",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/AutomaticReferenceCounting.md",
+      "inspected": "Reference counting, closure cycles and weak/unowned captures.",
+      "limits": "Not general cycle collection."
+    },
+    {
+      "id": "S5",
+      "title": "SE-0306",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0306-actors.md",
+      "inspected": "Actor reentrancy rationale and non-reentrant alternatives.",
+      "limits": "Historical proposal, not blanket FIFO guarantee."
+    },
+    {
+      "id": "S6",
+      "title": "Functions",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Functions.md",
+      "inspected": "Argument labels/defaults/variadics, function values and inout.",
+      "limits": "No general foreign ABI contract."
+    },
+    {
+      "id": "S7",
+      "title": "Control flow",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/ControlFlow.md",
+      "inspected": "Iteration, pattern switch, guard and early exits.",
+      "limits": "Selected core mechanisms."
+    },
+    {
+      "id": "S8",
+      "title": "Generics",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Generics.md",
+      "inspected": "Generic constraints and associated types.",
+      "limits": "No specialization benchmark."
+    },
+    {
+      "id": "S9",
+      "title": "Error handling",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/ErrorHandling.md",
+      "inspected": "Throw/try/catch and deferred cleanup.",
+      "limits": "No external-effect rollback."
+    },
+    {
+      "id": "S10",
+      "title": "Inherited Swift dossier",
+      "url": "../../languages/swift.md",
+      "inspected": "Prior actor/ARC comparison and ANVL routing.",
+      "limits": "No Swift execution; package-doc access gap resolved via repository source S11."
+    },
+    {
+      "id": "S11",
+      "title": "Swift Package Manager",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-package-manager/main/README.md",
+      "inspected": "Dependency/build workflow and toolchain integration.",
+      "limits": "Repository overview; no resolver security audit."
+    },
+    {
+      "id": "S12",
+      "title": "Macros",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Macros.md",
+      "inspected": "Freestanding/attached expansion, SwiftSyntax and expansion tests.",
+      "limits": "AST transformation contract, not a complete authority/sandbox analysis."
+    },
+    {
+      "id": "S13",
+      "title": "C++ interoperability",
+      "url": "https://www.swift.org/documentation/cxx-interop/",
+      "inspected": "Bidirectional bridging, dependent views and safe-mode annotations.",
+      "limits": "Swift6.2 safe-mode notes distinct from legacy bridging; foreign annotations are trusted."
+    },
+    {
+      "id": "S14",
+      "title": "Access control",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/AccessControl.md",
+      "inspected": "Module/package/file/private access and export boundaries.",
+      "limits": "Source visibility is not ambient authority containment."
+    },
+    {
+      "id": "S15",
+      "title": "Memory safety",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/MemorySafety.md",
+      "inspected": "Exclusive access conflicts and overlapping inout/self examples.",
+      "limits": "Unsafe interop and all noncopyable extensions not covered."
+    },
+    {
+      "id": "S16",
+      "title": "Corelibs Foundation",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-corelibs-foundation/main/README.md",
+      "inspected": "Foundation portability and split Foundation ecosystem.",
+      "limits": "Platform library availability differs; not every Apple API portable."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, functions, checked arithmetic.",
+      "sources": [
+        "S1",
+        "S6"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loops, guard and early exits.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Tuples/enum patterns and exhaustive switch.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F04": {
+      "support": "library",
+      "note": "Array/Set/Dictionary; detailed cost unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "String/interpolation; regex/packing library unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed numerics; decimal/big-number bundle unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Function values and capturing closures.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Async sequences; full generator bundle unreviewed.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F09": {
+      "support": "language",
+      "note": "Labels, defaults and variadic calls.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Class/value composition; full access-control chapter unreviewed.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods/properties/protocol extensions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Protocols and constrained conformance.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Protocol values; plugin boundary separate.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Class/protocol inheritance; complete override rules unreviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Generics, inference and constraints.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Optionals and pattern narrowing; structural unions unestablished.",
+      "sources": [
+        "S1",
+        "S7"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Associated types/where constraints; dependent types unestablished.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Module/package/file access levels.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Value semantics, inout exclusivity; noncopyable coverage separate.",
+      "sources": [
+        "S6",
+        "S15"
+      ]
+    },
+    "F20": {
+      "support": "language",
+      "note": "defer cleanup on scope exits.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "ARC with explicit weak/unowned cycle management.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C/C++ bridging with view/lifetime obligations.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Optional absence and throw/try/catch.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Assertions/preconditions; full effects/authority system unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F25": {
+      "support": "language",
+      "note": "Async/task groups; cooperative cancellation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Actors and isolation; reentrancy remains.",
+      "sources": [
+        "S3",
+        "S5"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "Durable recovery/supervision not established.",
+      "sources": []
+    },
+    "F28": {
+      "support": "language",
+      "note": "Typed macro expansion via SwiftSyntax.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Compile-time syntax structure; runtime reflection unreviewed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Foundation service/data libraries; platform coverage differs.",
+      "sources": [
+        "S16"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "SwiftPM dependency and build workflow.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Compiler diagnostic examples; full workflow unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native cross-platform foundation/interop; ABI target-specific.",
+      "sources": [
+        "S13",
+        "S16"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Structured SwiftSyntax edits; agent correctness unestablished.",
+      "sources": [
+        "S12"
+      ]
+    }
+  },
+  "review": {
+    "design": "Value-oriented APIs and protocols coexist with reference objects and actors; safety rules must be considered across these boundaries [S2,S3,S4].",
+    "implementation": "ARC and actor scheduling impose different lifetime/interleaving contracts; cancellation handlers can run while work is still active [S3,S4].",
+    "strengths": "Argument labels, constrained protocols and explicit absence expose intent; structured child tasks provide lifecycle structure [S1,S2,S3,S6].",
+    "tradeoffs": "Closure cycles, cooperative cancellation and reentrant actors leave application invariants to deliberate design. Inout is not unrestricted aliasing [S4,S5,S6].",
+    "boundary": "Worked case: an actor checks balance, awaits authorization, then debits. Another request can change balance during suspension; data-race freedom does not prevent overspending. Revalidate/version state or use a short synchronous commit [S5]. Independently, calling a mutating method with the same value as its inout argument conflicts. A foreign annotation claiming a view is independent is trusted and can misdescribe lifetime [S13,S15].",
+    "alternatives": "Compare sequential owner, bounded message ownership and checked state phases. Non-reentrant actors can instead introduce cyclic waits [S5,S10].",
+    "anvl_action": "F07/F12/F19/F21/F25/F26 route B3/B4/B5/B6/B7; defer mandatory actors/ARC until a consumer justifies them [S10].",
+    "experiment": "B5: reproduce overspend and A-to-B-to-A waits against independent histories; charge retained captures, cancellation completion and queue capacity before latency claims [S10].",
+    "ai_native": "B8/P02 may expose suspension and state-validity boundaries to agents; suggestions cannot authorize retries or equate isolation with transactionality [S5,S10].",
+    "open_questions": "Source access gaps are resolved for packages, macros, exclusivity and C++ bridging. Every noncopyable extension, macro sandbox configuration, platform-specific ABI and model performance remains outside this bounded review; no Swift execution claimed [S11,S12,S13,S15]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

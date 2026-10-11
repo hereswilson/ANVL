@@ -1,0 +1,374 @@
+{
+  "schema": "anvl-comparative-review/1",
+  "checkpoint": "010",
+  "packet": "Ada/SPARK and Eiffel basics/control flow",
+  "status": "author-frozen-pending-independent-review",
+  "scope": {
+    "families": [
+      "F01",
+      "F02"
+    ],
+    "exact_questions_per_language": 28,
+    "claim_question_pairs": 56,
+    "question_authority": "research/language-matrix/subfeatures.json",
+    "ids": [
+      "F01.mutable_binding",
+      "F01.immutable_binding",
+      "F01.lexical_scope",
+      "F01.dynamic_scope",
+      "F01.shadowing",
+      "F01.definite_initialization",
+      "F01.constants",
+      "F01.conditionals",
+      "F01.short_circuit",
+      "F01.direct_functions",
+      "F01.early_return",
+      "F01.recursion",
+      "F01.assignment_expression",
+      "F01.evaluation_order",
+      "F02.while",
+      "F02.do_while",
+      "F02.for_counted",
+      "F02.for_each",
+      "F02.infinite_loop",
+      "F02.break",
+      "F02.continue",
+      "F02.labeled_exit",
+      "F02.loop_value",
+      "F02.tail_calls",
+      "F02.nested_loops",
+      "F02.loop_else",
+      "F02.loop_contracts",
+      "F02.goto"
+    ],
+    "inherited_classifications_reviewed": 26,
+    "new_classifications": 28,
+    "new_investigated_unknowns": 2,
+    "prior_explicit_unknowns_resolved": 0,
+    "matrix_explicit_cell_delta": 30
+  },
+  "method": {
+    "read_before_browsing": [
+      "research/language-matrix/README.md",
+      "experiments/process-018/comparative-research-campaign.md",
+      "research/language-matrix/subfeatures.json selected exact questions",
+      "research/language-matrix/records/ada-spark.json and records/eiffel.json",
+      "research/languages/ada-spark.md and languages/eiffel.md",
+      "both detail owners and immutable baseline010"
+    ],
+    "boundary": "Documentary author proposal only: no runtime/probe/compiler/prover execution, installs, generator, performance measurement, semantic adoption or shared-authority write. Every inherited pair was reread rather than inherited from a parent feature.",
+    "skill": "PDF reading guidance applied to ECMA source; screenshots were unavailable, so selected parsed normative text was read. No visual-layout or complete-standard review claim."
+  },
+  "languages": {
+    "ada-spark": {
+      "inherited_classifications_reviewed": 14,
+      "new_classifications": 13,
+      "new_investigated_unknowns": 1,
+      "prior_explicit_unknowns_resolved": 0,
+      "inherited_ids": [
+        "F01.conditionals",
+        "F01.constants",
+        "F01.direct_functions",
+        "F01.early_return",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.mutable_binding",
+        "F01.recursion",
+        "F02.break",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.infinite_loop",
+        "F02.nested_loops",
+        "F02.while"
+      ],
+      "new_ids": [
+        "F01.assignment_expression",
+        "F01.definite_initialization",
+        "F01.dynamic_scope",
+        "F01.evaluation_order",
+        "F01.shadowing",
+        "F01.short_circuit",
+        "F02.continue",
+        "F02.do_while",
+        "F02.goto",
+        "F02.labeled_exit",
+        "F02.loop_contracts",
+        "F02.loop_else",
+        "F02.loop_value",
+        "F02.tail_calls"
+      ],
+      "unknown_ids": [
+        "F02.tail_calls"
+      ],
+      "support_counts": {
+        "absent": 4,
+        "constructible": 2,
+        "language": 19,
+        "tooling": 2,
+        "unknown": 1
+      },
+      "label_changes": [
+        {
+          "id": "F02.for_each",
+          "before": "standard_library",
+          "after": "language"
+        }
+      ],
+      "all_scoped_notes": "Freshly replaced by exact-question notes; classifications changed only as listed. No outside claim, old source object or old source order changed."
+    },
+    "eiffel": {
+      "inherited_classifications_reviewed": 12,
+      "new_classifications": 15,
+      "new_investigated_unknowns": 1,
+      "prior_explicit_unknowns_resolved": 0,
+      "inherited_ids": [
+        "F01.conditionals",
+        "F01.definite_initialization",
+        "F01.direct_functions",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.mutable_binding",
+        "F02.break",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.loop_contracts",
+        "F02.nested_loops",
+        "F02.while"
+      ],
+      "new_ids": [
+        "F01.assignment_expression",
+        "F01.constants",
+        "F01.dynamic_scope",
+        "F01.early_return",
+        "F01.evaluation_order",
+        "F01.recursion",
+        "F01.shadowing",
+        "F01.short_circuit",
+        "F02.continue",
+        "F02.do_while",
+        "F02.goto",
+        "F02.infinite_loop",
+        "F02.labeled_exit",
+        "F02.loop_else",
+        "F02.loop_value",
+        "F02.tail_calls"
+      ],
+      "unknown_ids": [
+        "F02.tail_calls"
+      ],
+      "support_counts": {
+        "absent": 10,
+        "constructible": 1,
+        "language": 12,
+        "partial": 4,
+        "unknown": 1
+      },
+      "label_changes": [],
+      "all_scoped_notes": "Freshly replaced by exact-question notes; classifications changed only as listed. No outside claim, old source object or old source order changed."
+    }
+  },
+  "sources": {
+    "cited_primary_urls_freshly_inspected": 29,
+    "new_detail_source_objects": 21,
+    "reused_source_entries": 8,
+    "ada-spark": {
+      "new_ids": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21"
+      ],
+      "reused_ids": [
+        "D4",
+        "S1",
+        "S3"
+      ],
+      "inspections": [
+        {
+          "id_group": "D5-D16,D20 and reused D4",
+          "scope": "Ada 2022 ARM object/constant/default-init definitions; scope/hiding; expression/assignment/operator/call order; if/case expressions; bare/while/range/generalized loops; exit/goto/return legality and transfer. Selected chapters/sections named in owner source entries, not all ARM."
+        },
+        {
+          "id_group": "D17; reused S1",
+          "scope": "SPARK RM 28.0w statements 5.1-5.8 and UG assurance levels 8.1.2-8.1.4: replacement iterator protocol, forward goto, loop pragmas, flow/init exclusions and stronger proof assumptions."
+        },
+        {
+          "id_group": "D18",
+          "scope": "GNAT UG 28.0w 6.3.1.3-.4 optimization levels and target/release variability, investigated for tail-call guarantee."
+        },
+        {
+          "id_group": "D19,D21; reused S3",
+          "scope": "AdaCore Continue construction and Conditions/Loops sections; S3 forward-declared mutually recursive subprogram example."
+        }
+      ],
+      "versions": "Ada 2022 normative edition; live 28.0w GNAT/SPARK manuals observed 2026-10-03 are rolling documentation, not a released-toolchain qualification. Tutorials illustrate constructions, not all profiles."
+    },
+    "eiffel": {
+      "new_ids": [
+        "D7",
+        "D8",
+        "D9",
+        "D10"
+      ],
+      "reused_ids": [
+        "D1",
+        "D5",
+        "D6",
+        "S6",
+        "S10"
+      ],
+      "inspections": [
+        {
+          "id_group": "D7",
+          "scope": "ECMA-367 June 2006: 8.8.4-10; 8.17.16-17; constant-attribute portion of 8.18; 8.19.7,13-18; 8.23.22-28; expression grammar and strict/semistrict portion of 8.28. Includes VRLV, VEVI, call target/actual order and recursive once behavior."
+        },
+        {
+          "id_group": "D1,D5,D6",
+          "scope": "Instruction guide: base/across loops, cursor/range construction, until and runtime loop assertions; routine/local feature rules; current simplified syntax for entities, assignments, instructions, loop and Boolean quantification forms."
+        },
+        {
+          "id_group": "D8,D9,D10",
+          "scope": "Implementation differences from standard; conditional expressions/common result type; documented until-False console loop and explicit Windows signal-handling exception."
+        },
+        {
+          "id_group": "S6,S10",
+          "scope": "Compilation modes/bytecode/native C/.NET and finalizing; void-safety levels, initialization and full-class-checking configuration."
+        }
+      ],
+      "versions": "Fixed ECMA June 2006 semantics are not equated with current EiffelStudio. Live pages carry 25.12 navigation but are not immutable release snapshots; historical examples/compilation text remain scoped."
+    },
+    "unsuccessful_routes": "Ada 2022 4.5.1 and number-declaration direct-page routes did not resolve; actual alternative expression/object chapters and AdaCore condition guide supplied the retained claims. Guessed Eiffel ET expression/routine routes were replaced by actual standard/syntax/feature chapters. PDF screenshots failed. These failures are not evidence of absence; no secondary sources or search-only capability adoption."
+  },
+  "alternatives_and_counterevidence": [
+    {
+      "group": "Bindings and initialization",
+      "alternatives": "Ada constant views plus GNATprove flow obligations versus Eiffel read-only entities plus configured void-safety/default initialization.",
+      "counterevidence": "Neither read-only view freezes an arbitrary object graph; proof-suppressed/error paths and Eiffel non-Complete modes block universal initialization claims."
+    },
+    {
+      "group": "Evaluation and transfer",
+      "alternatives": "Ada arbitrary ordinary operand/actual order with explicit short-circuit forms versus ECMA call target/actual sequencing and separately compiler-chosen ordinary expression operand order.",
+      "counterevidence": "Association is not effect order; setting Eiffel Result or a loop stop flag does not immediately skip subsequent statements."
+    },
+    {
+      "group": "Loop syntax and verification",
+      "alternatives": "Ada native named exit and documented post-test/continue constructions; Eiffel pretested until/across with runtime-configured invariant/variant checks.",
+      "counterevidence": "SPARK forbids more than Ada but explicitly permits forward goto and substitutes its Iterable protocol. Eiffel Boolean all/some expressions are not arbitrary value-bearing exits. Assertion syntax alone is not completed static proof or bounded resource use."
+    }
+  ],
+  "unknowns": [
+    {
+      "language": "ada-spark",
+      "id": "F02.tail_calls",
+      "routes": [
+        "D11/D4 Ada 2022 call and return semantics",
+        "D18 GNAT 28.0w optimization levels/release-target variability"
+      ],
+      "gap": "No bounded-stack guarantee for a specified tail-call class was established after these two distinct primary routes.",
+      "consequence": "B1/LOG cannot treat recursive source shape as a stack bound.",
+      "next_check": "Obtain a pinned GNAT/backend guarantee stating eligible tail calls, finalization/exception restrictions and target scope; a future qualified execution study would be separate authorization."
+    },
+    {
+      "language": "eiffel",
+      "id": "F02.tail_calls",
+      "routes": [
+        "D7 ECMA ordinary/once recursive call execution",
+        "S6 EiffelStudio compilation modes and finalization/backend distinctions"
+      ],
+      "gap": "No guaranteed tail-call class or bounded-stack contract established by either route.",
+      "consequence": "B1/B10 cannot substitute finalize/inline marketing or C-backend possibility for a semantic stack contract.",
+      "next_check": "Locate a release-specific compiler contract for tail calls with contracts, rescue, once and native/.NET modes before making any resource guarantee."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "consumer": "B1 core execution; LOG-002/LOG-003 source execution",
+      "existing_owner": "experiments/process-018/core-execution-review.md; experiments/log-cli-001/plan.md",
+      "use": "Retain accepted ANVL semantics; compare explicit sequencing and transfer lowering, including zero-iteration, post-test, nested named exit and first-iteration failure.",
+      "literal_falsifier": "A claimed short-circuit guard invokes the skipped failing callback; a claimed immediate break runs the body suffix; a null/initially-stopped loop executes its body.",
+      "bounds": "Proposed independent source-result oracles only, not executed here. Ada/Eiffel semantics are comparison alternatives, not an adoption queue."
+    },
+    {
+      "consumer": "B8 tooling/recovery; DELIVERY-003/004; PROCESS-018",
+      "existing_owner": "experiments/process-018/tooling-query-review.md",
+      "use": "Keep native syntax, documented construction, proof/configuration and investigated unknown separate in compiler-service explanations; preserve exact source/version provenance.",
+      "literal_falsifier": "A query reports general Ada proof from SPARK-only evidence, silently labels Eiffel Result assignment early return, or calls a rolling documentation label a qualified toolchain.",
+      "bounds": "No durable query-engine change or productivity claim."
+    },
+    {
+      "consumer": "B10 backend/assurance; existing compiler/SSA owners",
+      "existing_owner": "experiments/process-018/backend-assurance-review.md",
+      "use": "Bind check configuration and proof premises separately from backend optimization or stack assumptions.",
+      "literal_falsifier": "A termination/init assurance remains accepted after Skip_Flow_And_Proof or reduced Eiffel checking changes its premises, or recursive depth is accepted as bounded solely because optimization is enabled.",
+      "bounds": "No codegen execution, proof renewal, backend promotion or all-target guarantee."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-010.json",
+    "baseline_sha256": "a708163d1e9231c21d7a5b6aa5523386074a73a2249a4af20b41afee44f56fbc",
+    "canonicalization": "SHA256 of UTF-8 JSON, sorted keys, compact separators, ensure_ascii=false, no final newline. Expanded claims exclude ids; old source arrays retain original order.",
+    "outside_cells": 97,
+    "old_source_objects": 10,
+    "owners": {
+      "ada-spark": {
+        "outside_count": 42,
+        "outside_cells_sha256": "4f5bc44e36044a1191967a2a721391c038ceb38d02e70cbb4d9c513a717d6016",
+        "old_source_count": 4,
+        "old_sources_sha256": "3737aba481db361e0b0cd353ce2f22f5c0265193a05b4ba336ba9aadaf425b14",
+        "old_source_order": [
+          "D3",
+          "D4",
+          "D1",
+          "D2"
+        ],
+        "final_owner_sha256": "9f98339c03b29a8025ecf265f4d02b660d3bf176cc1ba69c5ead8747c09b9f9a"
+      },
+      "eiffel": {
+        "outside_count": 55,
+        "outside_cells_sha256": "b2698962e46afc68a420cc6c179bafc0506ccfaec42ab5fae79338b4ecd4c67e",
+        "old_source_count": 6,
+        "old_sources_sha256": "a6d2e2a864fc2222bedd61ab4fdfb8a29d8b0d3276b85cc6961754f7f0024c12",
+        "old_source_order": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+        ],
+        "final_owner_sha256": "6af855af81d0115ead8f32dc7aebb7947d008ef36c80bce73c41f750fde08e38"
+      }
+    },
+    "checks": "Exact 28-question set per language, no duplicate expanded IDs, every scoped source reference resolved, baseline outside/source digests and source order replayed, JSON parsed and scoped git diff --check passed. Read-only structural helper, not a generator or language/runtime probe."
+  },
+  "timing": {
+    "author_start_utc": "2026-10-03 18:49:26 UTC",
+    "author_end_utc": "2026-10-03 19:04:06 UTC",
+    "author_elapsed_seconds": 880,
+    "receipt_serialization": "Starts after author_end; receipt/final-hash readback interval reported separately in freeze handoff, not hidden in author elapsed."
+  },
+  "peer_requested_correction": {
+    "requested_by": "root independent reviewer",
+    "scope": "One Ada F01.definite_initialization identifier and matching receipt falsifier: Skip_Flow -> Skip_Flow_And_Proof.",
+    "source_rechecked": "Reused S1 SPARK UG 28.0w, Bronze Costs and Limitations, states Skip_Flow_And_Proof exclusions; no source object was changed.",
+    "start_utc": "2026-10-03 19:09:26 UTC",
+    "owner_repair_checked_utc": "2026-10-03 19:09:44 UTC",
+    "owner_repair_elapsed_seconds": 18,
+    "unchanged": "All classifications, source references and source objects/order; all other claims/top-level owner fields; Eiffel owner hash; baseline010. Receipt additionally updates its Ada hash and records this correction.",
+    "final_readback": "Receipt serialization and final readback after 19:09:44 reported in handoff; separate root acceptance required."
+  },
+  "acceptance": "Separate root review required; author cannot self-accept. Receipt hash is supplied externally to avoid self-reference."
+}

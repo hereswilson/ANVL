@@ -1,0 +1,4 @@
+Verified 14 intended-failure logs, unchanged assertion hashes and 23 final Rust inputs.
+windows: 595 passed, 0 failed, 10 ignored.
+ubuntu: 595 passed, 0 failed, 10 ignored.
+Task/evidence schemas valid; PROCESS-017 remains in progress with a pending quality receipt.

@@ -1,0 +1,18 @@
+{
+  "date_utc": "2026-10-05",
+  "requirement": "LOG005 performance investigation: remove unnecessary physical copies without changing logical accounting, isolation, validation or limits.",
+  "authority": "Owner: Okay let's try a few different versions and see what works best. Bounded private optimization comparison, not permanent-profile, native-backend or goal-status authority.",
+  "reuse": "Existing CountedSystem allocator with self-check, reference_inout_return tests, raw inout/snapshot controls and supervised worker harness. Reuse part7 rejection; do not repeat generic traversal. Prior Rust Rc, Swift COW, Bytes, simdjson and DuckDB research motivates avoiding redundant copies but does not prove this implementation faster.",
+  "sources": [
+    "https://doc.rust-lang.org/std/rc/struct.Rc.html#method.unwrap_or_clone",
+    "https://github.com/swiftlang/swift/blob/main/docs/OptimizationTips.rst",
+    "https://docs.rs/bytes/latest/bytes/struct.Bytes.html",
+    "https://duckdb.org/docs/current/internals/vector"
+  ],
+  "hypothesis": "Machine::new consumes its input but deep-clones arguments. Machine::finish consumes the environment but deep-clones inout outputs. Moving these owned values can eliminate one payload copy at each boundary. Shared outputs must still clone when another snapshot owns the value; no global unique-ownership assumption.",
+  "variants": ["baseline", "entry move only", "exit remove/into_owned only", "both"],
+  "tdd": "Add literal semantics and a separate ignored allocation regression before implementation; original must fail the allocation bound for a65536-byte logical array. Input admission/compilation/fixture clone excluded from measured interval. The bound allows pointer-stack metadata and slack, but less than one RuntimeValue payload copy. Literal full-array and exact one-node accounting checks prevent empty-output cheats. Existing normal/panic/limit/resource-abort/alias/snapshot controls remain mandatory; add raw arity/moved-entry controls.",
+  "measurement": "Serial release/offline builds on Windows; each variant uses identical frozen tests, one warmup then7 samples for256/4096/65536-element Read and Inout entries on W32/W64. Save raw requests, incremental peak and elapsed samples; timer excludes input construction/admission and output assertion. Adopt only exact semantic/accounting parity plus reduced allocation; report timing scope honestly. Run final affected tests/isolated allocation checks on Windows and Ubuntu and one original-profile contained two-record integration control per host. No larger-profile or128-record rerun: actual CLI only has a256-element filter entry and no final inout, so it cannot demonstrate a meaningful throughput improvement from this candidate.",
+  "counterevidence": "Moves may have no measurable small-input/time benefit. Retained Rc aliases still require copying; output extraction mutates only a dying environment. The application bottleneck remains inner execution/representation, not this handoff. Packed byte storage would touch public values, admission, host/SSA and mutation semantics; defer implementation until attributed hot-copy evidence discriminates it. No new dependency, custom allocator or unsafe code.",
+  "stop_reopen": "Stop/reject on output/accounting/admission regression or unclear benefit. At most the four stated variants; no threshold adjustment to manufacture success. Keep normal worker limits. Record source/binary provenance and scoped results; attempt pending documentation reconciliation once, reporting any write failure without repeated retries or full validation. LOG005 remains open; no commit/push, goal replacement or support inflation."
+}

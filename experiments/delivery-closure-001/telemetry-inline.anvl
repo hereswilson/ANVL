@@ -1,0 +1,17 @@
+module main;
+
+fn main(reading: u8, low: u8, high: u8, valid: bool, enabled: bool) -> u8 !{} {
+    if low > high {
+        2_u8
+    } else {
+        if valid && enabled {
+            if reading >= low && reading <= high {
+                0_u8
+            } else {
+                if reading < low { 3_u8 } else { 4_u8 }
+            }
+        } else {
+            1_u8
+        }
+    }
+}

@@ -1,0 +1,1623 @@
+PROCESS-018 B8 finite-query comparison, 2026-09-29
+Preregistration SHA256553a4f7541068b29defa48ffb632dd3c5eb8c420b8f5814dec35ea6a0b135d23; tooling-query-review.md.
+Measured query source SHA2565e73a9dbcb4efb4231a6c8cb8c042014bb1878598be9db63c864e5a0388db2d7.
+Final query source after test-only strengthening SHA256b1195522805c91711f1dd2d4b22d40483127cc36374c76499bda05fea05177db.
+Bridge source SHA25652ead1d8db93c96197124a128848dd761706e47595a60c7f8d7cc3038a16f7e6.
+No production/query-interface authority changed. Fixed finite rules only; unsupported negative-recursive/growing rule-program IDs reject before evaluation, not a general rule parser/stratifier.
+First release build failed on unused test-only display helper; added cfg(test), retaining failure. No measurements preceded that repair.
+Post-measurement tests strengthen admission bounds, mid-analysis/checker exhaustion and exact binding under unchanged answer. Non-test text is identical; no second timing run.
+
+=== Initial stub red COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+New-Item -ItemType Directory -Force target/process-018-b8 | Out-Null
+Run-Bounded rustc @('--edition=2024','--test','experiments/process-018/finite-query.rs','-o','target/process-018-b8/query-red.exe') 60
+if($script:probeExit -ne 0){throw 'red compile failure'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query-red.exe') @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'red unexpectedly passed'}
+
+
+=== Initial stub red OUTPUT; shell exit=0 ===
+COMMAND rustc --edition=2024 --test experiments/process-018/finite-query.rs -o target/process-018-b8/query-red.exe
+EXIT 0
+warning: unused import: `std::collections::VecDeque`
+ --> experiments/process-018/finite-query.rs:8:5
+  |
+8 | use std::collections::VecDeque;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `left` and `spent` are never read
+  --> experiments/process-018/finite-query.rs:21:17
+   |
+21 | struct Budget { left: u64, spent: u64 }
+   |        ------   ^^^^       ^^^^^
+   |        |
+   |        fields in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `tick` is never used
+  --> experiments/process-018/finite-query.rs:24:8
+   |
+22 | impl Budget {
+   | ----------- method in this implementation
+23 |     fn new(left: u64) -> Self { Self { left, spent: 0 } }
+24 |     fn tick(&mut self, n: usize) -> Result<(),Error> {
+   |        ^^^^
+
+warning: field `snapshot` is never read
+  --> experiments/process-018/finite-query.rs:50:22
+   |
+50 | struct Certificate { snapshot: Graph, rules: u32, query: usize, reached: Vec<(usize,Option<usize>)>, paths: [Option<Vec<usize>>;3], ...
+   |        -----------   ^^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = note: `Certificate` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: 4 warnings emitted
+
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\query-red.exe --test-threads=1
+EXIT 101
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... FAILED
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... FAILED
+test tests::demanded_literals ... FAILED
+test tests::edits_remove_alternate_then_last_support ... FAILED
+test tests::evidence_binds_snapshot_content_and_revision ... FAILED
+test tests::evidence_rejects_missing_invented_and_false_facts ... FAILED
+test tests::exhaustive_three_node_graphs ... FAILED
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... FAILED
+test tests::worklist_literals ... FAILED
+
+failures:
+
+---- tests::admission_and_exhaustion_are_not_absence stdout ----
+
+thread 'tests::admission_and_exhaustion_are_not_absence' (19580) panicked at experiments/process-018/finite-query.rs:95:13:
+assertion `left == right` failed
+  left: Err(Incomplete)
+ right: Err(Exhausted)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::checked_paths_and_bounded_display stdout ----
+
+thread 'tests::checked_paths_and_bounded_display' (7288) panicked at experiments/process-018/finite-query.rs:104:118:
+called `Result::unwrap()` on an `Err` value: Evidence
+
+---- tests::demanded_literals stdout ----
+
+thread 'tests::demanded_literals' (38348) panicked at experiments/process-018/finite-query.rs:71:53:
+called `Result::unwrap()` on an `Err` value: Incomplete
+
+---- tests::edits_remove_alternate_then_last_support stdout ----
+
+thread 'tests::edits_remove_alternate_then_last_support' (6684) panicked at experiments/process-018/finite-query.rs:89:53:
+called `Result::unwrap()` on an `Err` value: Incomplete
+
+---- tests::evidence_binds_snapshot_content_and_revision stdout ----
+
+thread 'tests::evidence_binds_snapshot_content_and_revision' (37400) panicked at experiments/process-018/finite-query.rs:104:118:
+called `Result::unwrap()` on an `Err` value: Evidence
+
+---- tests::evidence_rejects_missing_invented_and_false_facts stdout ----
+
+thread 'tests::evidence_rejects_missing_invented_and_false_facts' (45928) panicked at experiments/process-018/finite-query.rs:104:118:
+called `Result::unwrap()` on an `Err` value: Evidence
+
+---- tests::exhaustive_three_node_graphs stdout ----
+
+thread 'tests::exhaustive_three_node_graphs' (30304) panicked at experiments/process-018/finite-query.rs:84:78:
+called `Result::unwrap()` on an `Err` value: Incomplete
+
+---- tests::rules_literals stdout ----
+
+thread 'tests::rules_literals' (46552) panicked at experiments/process-018/finite-query.rs:71:53:
+called `Result::unwrap()` on an `Err` value: Incomplete
+
+---- tests::worklist_literals stdout ----
+
+thread 'tests::worklist_literals' (45208) panicked at experiments/process-018/finite-query.rs:71:53:
+called `Result::unwrap()` on an `Err` value: Incomplete
+
+
+failures:
+    tests::admission_and_exhaustion_are_not_absence
+    tests::checked_paths_and_bounded_display
+    tests::demanded_literals
+    tests::edits_remove_alternate_then_last_support
+    tests::evidence_binds_snapshot_content_and_revision
+    tests::evidence_rejects_missing_invented_and_false_facts
+    tests::exhaustive_three_node_graphs
+    tests::rules_literals
+    tests::worklist_literals
+
+test result: FAILED. 2 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+=== Initial green and fault controls COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/finite-query.rs') 60
+if($script:probeExit -ne 0){throw 'format failed'}
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','experiments/process-018/finite-query.rs','-o','target/process-018-b8/query-green.exe') 60
+if($script:probeExit -ne 0){throw 'green compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query-green.exe') @('--test-threads=1') 60
+if($script:probeExit -ne 0){throw 'green failed'}
+foreach($fault in @('b8_drop_last','b8_ignore_binding')){
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','--cfg',$fault,'experiments/process-018/finite-query.rs','-o',"target/process-018-b8/$fault.exe") 60
+if($script:probeExit -ne 0){throw 'fault compile failed'}
+Run-Bounded (Join-Path $PWD "target/process-018-b8/$fault.exe") @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'fault survived'}
+}
+
+
+=== Initial green and fault controls OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/finite-query.rs
+EXIT 0
+
+COMMAND rustc --edition=2024 --test -Dwarnings experiments/process-018/finite-query.rs -o target/process-018-b8/query-green.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\query-green.exe --test-threads=1
+EXIT 0
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... ok
+test tests::evidence_binds_snapshot_content_and_revision ... ok
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... ok
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b8_drop_last experiments/process-018/finite-query.rs -o target/process-018-b8/b8_drop_last.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\b8_drop_last.exe --test-threads=1
+EXIT 101
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... FAILED
+test tests::evidence_binds_snapshot_content_and_revision ... ok
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... FAILED
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... FAILED
+
+failures:
+
+---- tests::edits_remove_alternate_then_last_support stdout ----
+
+thread 'tests::edits_remove_alternate_then_last_support' (41476) panicked at experiments/process-018/finite-query.rs:491:17:
+assertion `left == right` failed: Worklist revision=2
+  left: [0]
+ right: [4]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::exhaustive_three_node_graphs stdout ----
+
+thread 'tests::exhaustive_three_node_graphs' (9860) panicked at experiments/process-018/finite-query.rs:478:21:
+assertion `left == right` failed: edges=2 seeds=2 Worklist
+  left: [0, 4, 0]
+ right: [4, 4, 0]
+
+---- tests::worklist_literals stdout ----
+
+thread 'tests::worklist_literals' (38760) panicked at experiments/process-018/finite-query.rs:438:13:
+assertion `left == right` failed: grounded Worklist
+  left: [0, 0, 4]
+ right: [4, 4, 4]
+
+
+failures:
+    tests::edits_remove_alternate_then_last_support
+    tests::exhaustive_three_node_graphs
+    tests::worklist_literals
+
+test result: FAILED. 8 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b8_ignore_binding experiments/process-018/finite-query.rs -o target/process-018-b8/b8_ignore_binding.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\b8_ignore_binding.exe --test-threads=1
+EXIT 101
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... ok
+test tests::evidence_binds_snapshot_content_and_revision ... FAILED
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... ok
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... ok
+
+failures:
+
+---- tests::evidence_binds_snapshot_content_and_revision stdout ----
+
+thread 'tests::evidence_binds_snapshot_content_and_revision' (30112) panicked at experiments/process-018/finite-query.rs:596:9:
+assertion `left == right` failed: stale revision
+  left: Ok(())
+ right: Err(Evidence)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::evidence_binds_snapshot_content_and_revision
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+
+=== First release build failed before measurements COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustc @('--version','--verbose') 30
+Run-Bounded rustc @('--edition=2024','-O','-Dwarnings','experiments/process-018/finite-query.rs','-o','target/process-018-b8/query.exe') 60
+if($script:probeExit -ne 0){throw 'measurement compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query.exe') @() 60
+if($script:probeExit -ne 0){throw 'frozen measurements failed'}
+
+
+=== First release build failed before measurements OUTPUT; shell exit=1 ===
+COMMAND rustc --version --verbose
+EXIT 0
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-pc-windows-msvc
+release: 1.96.0
+LLVM version: 22.1.2
+
+COMMAND rustc --edition=2024 -O -Dwarnings experiments/process-018/finite-query.rs -o target/process-018-b8/query.exe
+EXIT 1
+error: function `display` is never used
+   --> experiments/process-018/finite-query.rs:403:4
+    |
+403 | fn display(path: &[usize], max: usize) -> (&[usize], bool) {
+    |    ^^^^^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: aborting due to 1 previous error
+
+
+Exception: 
+Line |
+  29 |  if($script:probeExit -ne 0){throw 'measurement compile failed'}
+     |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | measurement compile failed
+
+=== Frozen measurement matrix COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustc @('--version','--verbose') 30
+Run-Bounded rustc @('--edition=2024','-O','-Dwarnings','experiments/process-018/finite-query.rs','-o','target/process-018-b8/query.exe') 60
+if($script:probeExit -ne 0){throw 'measurement compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query.exe') @() 60
+if($script:probeExit -ne 0){throw 'frozen measurements failed'}
+
+
+=== Frozen measurement matrix OUTPUT; shell exit=0 ===
+COMMAND rustc --version --verbose
+EXIT 0
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-pc-windows-msvc
+release: 1.96.0
+LLVM version: 22.1.2
+
+COMMAND rustc --edition=2024 -O -Dwarnings experiments/process-018/finite-query.rs -o target/process-018-b8/query.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\query.exe 
+EXIT 0
+CELL round=0 n=32 family=chain queries=one mode=Worklist analyses=20 ns=38400 steps=5040 requested=41620 peak=2081 residual=0 retained=1 checksum=140
+CELL round=0 n=32 family=chain queries=one mode=Rules analyses=20 ns=66100 steps=81300 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=0 n=32 family=chain queries=one mode=Demanded analyses=20 ns=95300 steps=15820 requested=100180 peak=3361 residual=0 retained=1 checksum=140
+CELL round=0 n=32 family=chain queries=all mode=Worklist analyses=20 ns=35100 steps=5660 requested=42240 peak=2112 residual=0 retained=32 checksum=4480
+CELL round=0 n=32 family=chain queries=all mode=Rules analyses=20 ns=67500 steps=81920 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=0 n=32 family=chain queries=all mode=Demanded analyses=20 ns=2173600 steps=297920 requested=2479360 peak=3392 residual=0 retained=32 checksum=4480
+CELL round=0 n=32 family=ring queries=one mode=Worklist analyses=20 ns=35100 steps=5120 requested=42260 peak=2113 residual=0 retained=1 checksum=140
+CELL round=0 n=32 family=ring queries=one mode=Rules analyses=20 ns=69900 steps=83240 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=0 n=32 family=ring queries=one mode=Demanded analyses=20 ns=90800 steps=15940 requested=100500 peak=3377 residual=0 retained=1 checksum=140
+CELL round=0 n=32 family=ring queries=all mode=Worklist analyses=20 ns=41400 steps=5740 requested=42880 peak=2144 residual=0 retained=32 checksum=4480
+CELL round=0 n=32 family=ring queries=all mode=Rules analyses=20 ns=68200 steps=83860 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=0 n=32 family=ring queries=all mode=Demanded analyses=20 ns=2698800 steps=380500 requested=2891520 peak=3408 residual=0 retained=32 checksum=4480
+CELL round=0 n=32 family=split queries=one mode=Worklist analyses=20 ns=33200 steps=4920 requested=40980 peak=2049 residual=0 retained=1 checksum=80
+CELL round=0 n=32 family=split queries=one mode=Rules analyses=20 ns=57300 steps=69600 requested=1940 peak=97 residual=0 retained=1 checksum=80
+CELL round=0 n=32 family=split queries=one mode=Demanded analyses=20 ns=41400 steps=5860 requested=40180 peak=1945 residual=0 retained=1 checksum=80
+CELL round=0 n=32 family=split queries=all mode=Worklist analyses=20 ns=32800 steps=5540 requested=41600 peak=2080 residual=0 retained=32 checksum=4240
+CELL round=0 n=32 family=split queries=all mode=Rules analyses=20 ns=57500 steps=70220 requested=2560 peak=128 residual=0 retained=32 checksum=4240
+CELL round=0 n=32 family=split queries=all mode=Demanded analyses=20 ns=1983400 steps=257180 requested=2234240 peak=3384 residual=0 retained=32 checksum=4240
+CELL round=0 n=128 family=chain queries=one mode=Worklist analyses=20 ns=147300 steps=20400 requested=168340 peak=8417 residual=0 retained=1 checksum=140
+CELL round=0 n=128 family=chain queries=one mode=Rules analyses=20 ns=936600 steps=1308180 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=0 n=128 family=chain queries=one mode=Demanded analyses=20 ns=320400 steps=63820 requested=411220 peak=13441 residual=0 retained=1 checksum=140
+CELL round=0 n=128 family=chain queries=all mode=Worklist analyses=20 ns=145600 steps=22940 requested=170880 peak=8544 residual=0 retained=128 checksum=17920
+CELL round=0 n=128 family=chain queries=all mode=Rules analyses=20 ns=909400 steps=1310720 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=0 n=128 family=chain queries=all mode=Demanded analyses=20 ns=29046400 steps=4755200 requested=40858240 peak=13568 residual=0 retained=128 checksum=17920
+CELL round=0 n=128 family=ring queries=one mode=Worklist analyses=20 ns=161100 steps=20480 requested=168980 peak=8449 residual=0 retained=1 checksum=140
+CELL round=0 n=128 family=ring queries=one mode=Rules analyses=20 ns=990700 steps=1315880 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=0 n=128 family=ring queries=one mode=Demanded analyses=20 ns=343100 steps=63940 requested=411540 peak=13457 residual=0 retained=1 checksum=140
+CELL round=0 n=128 family=ring queries=all mode=Worklist analyses=20 ns=149900 steps=23020 requested=171520 peak=8576 residual=0 retained=128 checksum=17920
+CELL round=0 n=128 family=ring queries=all mode=Rules analyses=20 ns=949500 steps=1318420 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=0 n=128 family=ring queries=all mode=Demanded analyses=20 ns=37378800 steps=6068500 requested=47437440 peak=13584 residual=0 retained=128 checksum=17920
+CELL round=0 n=128 family=split queries=one mode=Worklist analyses=20 ns=152200 steps=20280 requested=167700 peak=8385 residual=0 retained=1 checksum=80
+CELL round=0 n=128 family=split queries=one mode=Rules analyses=20 ns=928200 steps=1260000 requested=7700 peak=385 residual=0 retained=1 checksum=80
+CELL round=0 n=128 family=split queries=one mode=Demanded analyses=20 ns=142000 steps=21220 requested=151540 peak=7417 residual=0 retained=1 checksum=80
+CELL round=0 n=128 family=split queries=all mode=Worklist analyses=20 ns=153100 steps=22820 requested=170240 peak=8512 residual=0 retained=128 checksum=17680
+CELL round=0 n=128 family=split queries=all mode=Rules analyses=20 ns=920300 steps=1262540 requested=10240 peak=512 residual=0 retained=128 checksum=17680
+CELL round=0 n=128 family=split queries=all mode=Demanded analyses=20 ns=28338300 steps=4578140 requested=39799040 peak=13560 residual=0 retained=128 checksum=17680
+CELL round=1 n=32 family=chain queries=one mode=Rules analyses=20 ns=69200 steps=81300 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=1 n=32 family=chain queries=one mode=Demanded analyses=20 ns=98300 steps=15820 requested=100180 peak=3361 residual=0 retained=1 checksum=140
+CELL round=1 n=32 family=chain queries=one mode=Worklist analyses=20 ns=36000 steps=5040 requested=41620 peak=2081 residual=0 retained=1 checksum=140
+CELL round=1 n=32 family=chain queries=all mode=Rules analyses=20 ns=68100 steps=81920 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=1 n=32 family=chain queries=all mode=Demanded analyses=20 ns=2111800 steps=297920 requested=2479360 peak=3392 residual=0 retained=32 checksum=4480
+CELL round=1 n=32 family=chain queries=all mode=Worklist analyses=20 ns=36100 steps=5660 requested=42240 peak=2112 residual=0 retained=32 checksum=4480
+CELL round=1 n=32 family=ring queries=one mode=Rules analyses=20 ns=70200 steps=83240 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=1 n=32 family=ring queries=one mode=Demanded analyses=20 ns=96100 steps=15940 requested=100500 peak=3377 residual=0 retained=1 checksum=140
+CELL round=1 n=32 family=ring queries=one mode=Worklist analyses=20 ns=36500 steps=5120 requested=42260 peak=2113 residual=0 retained=1 checksum=140
+CELL round=1 n=32 family=ring queries=all mode=Rules analyses=20 ns=69600 steps=83860 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=1 n=32 family=ring queries=all mode=Demanded analyses=20 ns=2651200 steps=380500 requested=2891520 peak=3408 residual=0 retained=32 checksum=4480
+CELL round=1 n=32 family=ring queries=all mode=Worklist analyses=20 ns=37400 steps=5740 requested=42880 peak=2144 residual=0 retained=32 checksum=4480
+CELL round=1 n=32 family=split queries=one mode=Rules analyses=20 ns=59600 steps=69600 requested=1940 peak=97 residual=0 retained=1 checksum=80
+CELL round=1 n=32 family=split queries=one mode=Demanded analyses=20 ns=40500 steps=5860 requested=40180 peak=1945 residual=0 retained=1 checksum=80
+CELL round=1 n=32 family=split queries=one mode=Worklist analyses=20 ns=35300 steps=4920 requested=40980 peak=2049 residual=0 retained=1 checksum=80
+CELL round=1 n=32 family=split queries=all mode=Rules analyses=20 ns=59400 steps=70220 requested=2560 peak=128 residual=0 retained=32 checksum=4240
+CELL round=1 n=32 family=split queries=all mode=Demanded analyses=20 ns=1898500 steps=257180 requested=2234240 peak=3384 residual=0 retained=32 checksum=4240
+CELL round=1 n=32 family=split queries=all mode=Worklist analyses=20 ns=35000 steps=5540 requested=41600 peak=2080 residual=0 retained=32 checksum=4240
+CELL round=1 n=128 family=chain queries=one mode=Rules analyses=20 ns=972200 steps=1308180 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=1 n=128 family=chain queries=one mode=Demanded analyses=20 ns=381000 steps=63820 requested=411220 peak=13441 residual=0 retained=1 checksum=140
+CELL round=1 n=128 family=chain queries=one mode=Worklist analyses=20 ns=146800 steps=20400 requested=168340 peak=8417 residual=0 retained=1 checksum=140
+CELL round=1 n=128 family=chain queries=all mode=Rules analyses=20 ns=952100 steps=1310720 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=1 n=128 family=chain queries=all mode=Demanded analyses=20 ns=29407300 steps=4755200 requested=40858240 peak=13568 residual=0 retained=128 checksum=17920
+CELL round=1 n=128 family=chain queries=all mode=Worklist analyses=20 ns=145100 steps=22940 requested=170880 peak=8544 residual=0 retained=128 checksum=17920
+CELL round=1 n=128 family=ring queries=one mode=Rules analyses=20 ns=1019000 steps=1315880 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=1 n=128 family=ring queries=one mode=Demanded analyses=20 ns=345200 steps=63940 requested=411540 peak=13457 residual=0 retained=1 checksum=140
+CELL round=1 n=128 family=ring queries=one mode=Worklist analyses=20 ns=167100 steps=20480 requested=168980 peak=8449 residual=0 retained=1 checksum=140
+CELL round=1 n=128 family=ring queries=all mode=Rules analyses=20 ns=961700 steps=1318420 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=1 n=128 family=ring queries=all mode=Demanded analyses=20 ns=37759900 steps=6068500 requested=47437440 peak=13584 residual=0 retained=128 checksum=17920
+CELL round=1 n=128 family=ring queries=all mode=Worklist analyses=20 ns=146900 steps=23020 requested=171520 peak=8576 residual=0 retained=128 checksum=17920
+CELL round=1 n=128 family=split queries=one mode=Rules analyses=20 ns=942100 steps=1260000 requested=7700 peak=385 residual=0 retained=1 checksum=80
+CELL round=1 n=128 family=split queries=one mode=Demanded analyses=20 ns=143700 steps=21220 requested=151540 peak=7417 residual=0 retained=1 checksum=80
+CELL round=1 n=128 family=split queries=one mode=Worklist analyses=20 ns=147200 steps=20280 requested=167700 peak=8385 residual=0 retained=1 checksum=80
+CELL round=1 n=128 family=split queries=all mode=Rules analyses=20 ns=936100 steps=1262540 requested=10240 peak=512 residual=0 retained=128 checksum=17680
+CELL round=1 n=128 family=split queries=all mode=Demanded analyses=20 ns=29919300 steps=4578140 requested=39799040 peak=13560 residual=0 retained=128 checksum=17680
+CELL round=1 n=128 family=split queries=all mode=Worklist analyses=20 ns=148000 steps=22820 requested=170240 peak=8512 residual=0 retained=128 checksum=17680
+CELL round=2 n=32 family=chain queries=one mode=Demanded analyses=20 ns=95700 steps=15820 requested=100180 peak=3361 residual=0 retained=1 checksum=140
+CELL round=2 n=32 family=chain queries=one mode=Worklist analyses=20 ns=35600 steps=5040 requested=41620 peak=2081 residual=0 retained=1 checksum=140
+CELL round=2 n=32 family=chain queries=one mode=Rules analyses=20 ns=68500 steps=81300 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=2 n=32 family=chain queries=all mode=Demanded analyses=20 ns=2141700 steps=297920 requested=2479360 peak=3392 residual=0 retained=32 checksum=4480
+CELL round=2 n=32 family=chain queries=all mode=Worklist analyses=20 ns=36800 steps=5660 requested=42240 peak=2112 residual=0 retained=32 checksum=4480
+CELL round=2 n=32 family=chain queries=all mode=Rules analyses=20 ns=70200 steps=81920 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=2 n=32 family=ring queries=one mode=Demanded analyses=20 ns=92400 steps=15940 requested=100500 peak=3377 residual=0 retained=1 checksum=140
+CELL round=2 n=32 family=ring queries=one mode=Worklist analyses=20 ns=37200 steps=5120 requested=42260 peak=2113 residual=0 retained=1 checksum=140
+CELL round=2 n=32 family=ring queries=one mode=Rules analyses=20 ns=72700 steps=83240 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=2 n=32 family=ring queries=all mode=Demanded analyses=20 ns=2715000 steps=380500 requested=2891520 peak=3408 residual=0 retained=32 checksum=4480
+CELL round=2 n=32 family=ring queries=all mode=Worklist analyses=20 ns=37300 steps=5740 requested=42880 peak=2144 residual=0 retained=32 checksum=4480
+CELL round=2 n=32 family=ring queries=all mode=Rules analyses=20 ns=75100 steps=83860 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=2 n=32 family=split queries=one mode=Demanded analyses=20 ns=40500 steps=5860 requested=40180 peak=1945 residual=0 retained=1 checksum=80
+CELL round=2 n=32 family=split queries=one mode=Worklist analyses=20 ns=36400 steps=4920 requested=40980 peak=2049 residual=0 retained=1 checksum=80
+CELL round=2 n=32 family=split queries=one mode=Rules analyses=20 ns=60200 steps=69600 requested=1940 peak=97 residual=0 retained=1 checksum=80
+CELL round=2 n=32 family=split queries=all mode=Demanded analyses=20 ns=1929000 steps=257180 requested=2234240 peak=3384 residual=0 retained=32 checksum=4240
+CELL round=2 n=32 family=split queries=all mode=Worklist analyses=20 ns=36100 steps=5540 requested=41600 peak=2080 residual=0 retained=32 checksum=4240
+CELL round=2 n=32 family=split queries=all mode=Rules analyses=20 ns=60000 steps=70220 requested=2560 peak=128 residual=0 retained=32 checksum=4240
+CELL round=2 n=128 family=chain queries=one mode=Demanded analyses=20 ns=326200 steps=63820 requested=411220 peak=13441 residual=0 retained=1 checksum=140
+CELL round=2 n=128 family=chain queries=one mode=Worklist analyses=20 ns=147100 steps=20400 requested=168340 peak=8417 residual=0 retained=1 checksum=140
+CELL round=2 n=128 family=chain queries=one mode=Rules analyses=20 ns=959900 steps=1308180 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=2 n=128 family=chain queries=all mode=Demanded analyses=20 ns=29667900 steps=4755200 requested=40858240 peak=13568 residual=0 retained=128 checksum=17920
+CELL round=2 n=128 family=chain queries=all mode=Worklist analyses=20 ns=141600 steps=22940 requested=170880 peak=8544 residual=0 retained=128 checksum=17920
+CELL round=2 n=128 family=chain queries=all mode=Rules analyses=20 ns=937600 steps=1310720 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=2 n=128 family=ring queries=one mode=Demanded analyses=20 ns=336500 steps=63940 requested=411540 peak=13457 residual=0 retained=1 checksum=140
+CELL round=2 n=128 family=ring queries=one mode=Worklist analyses=20 ns=147100 steps=20480 requested=168980 peak=8449 residual=0 retained=1 checksum=140
+CELL round=2 n=128 family=ring queries=one mode=Rules analyses=20 ns=973200 steps=1315880 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=2 n=128 family=ring queries=all mode=Demanded analyses=20 ns=38029500 steps=6068500 requested=47437440 peak=13584 residual=0 retained=128 checksum=17920
+CELL round=2 n=128 family=ring queries=all mode=Worklist analyses=20 ns=145700 steps=23020 requested=171520 peak=8576 residual=0 retained=128 checksum=17920
+CELL round=2 n=128 family=ring queries=all mode=Rules analyses=20 ns=950200 steps=1318420 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=2 n=128 family=split queries=one mode=Demanded analyses=20 ns=145000 steps=21220 requested=151540 peak=7417 residual=0 retained=1 checksum=80
+CELL round=2 n=128 family=split queries=one mode=Worklist analyses=20 ns=149700 steps=20280 requested=167700 peak=8385 residual=0 retained=1 checksum=80
+CELL round=2 n=128 family=split queries=one mode=Rules analyses=20 ns=918600 steps=1260000 requested=7700 peak=385 residual=0 retained=1 checksum=80
+CELL round=2 n=128 family=split queries=all mode=Demanded analyses=20 ns=28885900 steps=4578140 requested=39799040 peak=13560 residual=0 retained=128 checksum=17680
+CELL round=2 n=128 family=split queries=all mode=Worklist analyses=20 ns=145400 steps=22820 requested=170240 peak=8512 residual=0 retained=128 checksum=17680
+CELL round=2 n=128 family=split queries=all mode=Rules analyses=20 ns=925100 steps=1262540 requested=10240 peak=512 residual=0 retained=128 checksum=17680
+CELL round=3 n=32 family=chain queries=one mode=Worklist analyses=20 ns=38500 steps=5040 requested=41620 peak=2081 residual=0 retained=1 checksum=140
+CELL round=3 n=32 family=chain queries=one mode=Rules analyses=20 ns=71900 steps=81300 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=3 n=32 family=chain queries=one mode=Demanded analyses=20 ns=92700 steps=15820 requested=100180 peak=3361 residual=0 retained=1 checksum=140
+CELL round=3 n=32 family=chain queries=all mode=Worklist analyses=20 ns=36700 steps=5660 requested=42240 peak=2112 residual=0 retained=32 checksum=4480
+CELL round=3 n=32 family=chain queries=all mode=Rules analyses=20 ns=69200 steps=81920 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=3 n=32 family=chain queries=all mode=Demanded analyses=20 ns=2227600 steps=297920 requested=2479360 peak=3392 residual=0 retained=32 checksum=4480
+CELL round=3 n=32 family=ring queries=one mode=Worklist analyses=20 ns=38400 steps=5120 requested=42260 peak=2113 residual=0 retained=1 checksum=140
+CELL round=3 n=32 family=ring queries=one mode=Rules analyses=20 ns=71700 steps=83240 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=3 n=32 family=ring queries=one mode=Demanded analyses=20 ns=94000 steps=15940 requested=100500 peak=3377 residual=0 retained=1 checksum=140
+CELL round=3 n=32 family=ring queries=all mode=Worklist analyses=20 ns=39800 steps=5740 requested=42880 peak=2144 residual=0 retained=32 checksum=4480
+CELL round=3 n=32 family=ring queries=all mode=Rules analyses=20 ns=71100 steps=83860 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=3 n=32 family=ring queries=all mode=Demanded analyses=20 ns=2717800 steps=380500 requested=2891520 peak=3408 residual=0 retained=32 checksum=4480
+CELL round=3 n=32 family=split queries=one mode=Worklist analyses=20 ns=37200 steps=4920 requested=40980 peak=2049 residual=0 retained=1 checksum=80
+CELL round=3 n=32 family=split queries=one mode=Rules analyses=20 ns=62000 steps=69600 requested=1940 peak=97 residual=0 retained=1 checksum=80
+CELL round=3 n=32 family=split queries=one mode=Demanded analyses=20 ns=43700 steps=5860 requested=40180 peak=1945 residual=0 retained=1 checksum=80
+CELL round=3 n=32 family=split queries=all mode=Worklist analyses=20 ns=40600 steps=5540 requested=41600 peak=2080 residual=0 retained=32 checksum=4240
+CELL round=3 n=32 family=split queries=all mode=Rules analyses=20 ns=60500 steps=70220 requested=2560 peak=128 residual=0 retained=32 checksum=4240
+CELL round=3 n=32 family=split queries=all mode=Demanded analyses=20 ns=1924400 steps=257180 requested=2234240 peak=3384 residual=0 retained=32 checksum=4240
+CELL round=3 n=128 family=chain queries=one mode=Worklist analyses=20 ns=150200 steps=20400 requested=168340 peak=8417 residual=0 retained=1 checksum=140
+CELL round=3 n=128 family=chain queries=one mode=Rules analyses=20 ns=994400 steps=1308180 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=3 n=128 family=chain queries=one mode=Demanded analyses=20 ns=361000 steps=63820 requested=411220 peak=13441 residual=0 retained=1 checksum=140
+CELL round=3 n=128 family=chain queries=all mode=Worklist analyses=20 ns=148700 steps=22940 requested=170880 peak=8544 residual=0 retained=128 checksum=17920
+CELL round=3 n=128 family=chain queries=all mode=Rules analyses=20 ns=966900 steps=1310720 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=3 n=128 family=chain queries=all mode=Demanded analyses=20 ns=30204800 steps=4755200 requested=40858240 peak=13568 residual=0 retained=128 checksum=17920
+CELL round=3 n=128 family=ring queries=one mode=Worklist analyses=20 ns=150900 steps=20480 requested=168980 peak=8449 residual=0 retained=1 checksum=140
+CELL round=3 n=128 family=ring queries=one mode=Rules analyses=20 ns=1007400 steps=1315880 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=3 n=128 family=ring queries=one mode=Demanded analyses=20 ns=323300 steps=63940 requested=411540 peak=13457 residual=0 retained=1 checksum=140
+CELL round=3 n=128 family=ring queries=all mode=Worklist analyses=20 ns=148800 steps=23020 requested=171520 peak=8576 residual=0 retained=128 checksum=17920
+CELL round=3 n=128 family=ring queries=all mode=Rules analyses=20 ns=988100 steps=1318420 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=3 n=128 family=ring queries=all mode=Demanded analyses=20 ns=37935000 steps=6068500 requested=47437440 peak=13584 residual=0 retained=128 checksum=17920
+CELL round=3 n=128 family=split queries=one mode=Worklist analyses=20 ns=316600 steps=20280 requested=167700 peak=8385 residual=0 retained=1 checksum=80
+CELL round=3 n=128 family=split queries=one mode=Rules analyses=20 ns=1959700 steps=1260000 requested=7700 peak=385 residual=0 retained=1 checksum=80
+CELL round=3 n=128 family=split queries=one mode=Demanded analyses=20 ns=192500 steps=21220 requested=151540 peak=7417 residual=0 retained=1 checksum=80
+CELL round=3 n=128 family=split queries=all mode=Worklist analyses=20 ns=199200 steps=22820 requested=170240 peak=8512 residual=0 retained=128 checksum=17680
+CELL round=3 n=128 family=split queries=all mode=Rules analyses=20 ns=921500 steps=1262540 requested=10240 peak=512 residual=0 retained=128 checksum=17680
+CELL round=3 n=128 family=split queries=all mode=Demanded analyses=20 ns=27519000 steps=4578140 requested=39799040 peak=13560 residual=0 retained=128 checksum=17680
+CELL round=4 n=32 family=chain queries=one mode=Rules analyses=20 ns=71700 steps=81300 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=4 n=32 family=chain queries=one mode=Demanded analyses=20 ns=90500 steps=15820 requested=100180 peak=3361 residual=0 retained=1 checksum=140
+CELL round=4 n=32 family=chain queries=one mode=Worklist analyses=20 ns=36000 steps=5040 requested=41620 peak=2081 residual=0 retained=1 checksum=140
+CELL round=4 n=32 family=chain queries=all mode=Rules analyses=20 ns=68700 steps=81920 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=4 n=32 family=chain queries=all mode=Demanded analyses=20 ns=2123400 steps=297920 requested=2479360 peak=3392 residual=0 retained=32 checksum=4480
+CELL round=4 n=32 family=chain queries=all mode=Worklist analyses=20 ns=35800 steps=5660 requested=42240 peak=2112 residual=0 retained=32 checksum=4480
+CELL round=4 n=32 family=ring queries=one mode=Rules analyses=20 ns=70600 steps=83240 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=4 n=32 family=ring queries=one mode=Demanded analyses=20 ns=89500 steps=15940 requested=100500 peak=3377 residual=0 retained=1 checksum=140
+CELL round=4 n=32 family=ring queries=one mode=Worklist analyses=20 ns=37100 steps=5120 requested=42260 peak=2113 residual=0 retained=1 checksum=140
+CELL round=4 n=32 family=ring queries=all mode=Rules analyses=20 ns=69100 steps=83860 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=4 n=32 family=ring queries=all mode=Demanded analyses=20 ns=2682600 steps=380500 requested=2891520 peak=3408 residual=0 retained=32 checksum=4480
+CELL round=4 n=32 family=ring queries=all mode=Worklist analyses=20 ns=36900 steps=5740 requested=42880 peak=2144 residual=0 retained=32 checksum=4480
+CELL round=4 n=32 family=split queries=one mode=Rules analyses=20 ns=61400 steps=69600 requested=1940 peak=97 residual=0 retained=1 checksum=80
+CELL round=4 n=32 family=split queries=one mode=Demanded analyses=20 ns=41300 steps=5860 requested=40180 peak=1945 residual=0 retained=1 checksum=80
+CELL round=4 n=32 family=split queries=one mode=Worklist analyses=20 ns=35600 steps=4920 requested=40980 peak=2049 residual=0 retained=1 checksum=80
+CELL round=4 n=32 family=split queries=all mode=Rules analyses=20 ns=60700 steps=70220 requested=2560 peak=128 residual=0 retained=32 checksum=4240
+CELL round=4 n=32 family=split queries=all mode=Demanded analyses=20 ns=1929300 steps=257180 requested=2234240 peak=3384 residual=0 retained=32 checksum=4240
+CELL round=4 n=32 family=split queries=all mode=Worklist analyses=20 ns=35000 steps=5540 requested=41600 peak=2080 residual=0 retained=32 checksum=4240
+CELL round=4 n=128 family=chain queries=one mode=Rules analyses=20 ns=959800 steps=1308180 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=4 n=128 family=chain queries=one mode=Demanded analyses=20 ns=335300 steps=63820 requested=411220 peak=13441 residual=0 retained=1 checksum=140
+CELL round=4 n=128 family=chain queries=one mode=Worklist analyses=20 ns=142700 steps=20400 requested=168340 peak=8417 residual=0 retained=1 checksum=140
+CELL round=4 n=128 family=chain queries=all mode=Rules analyses=20 ns=946900 steps=1310720 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=4 n=128 family=chain queries=all mode=Demanded analyses=20 ns=29216500 steps=4755200 requested=40858240 peak=13568 residual=0 retained=128 checksum=17920
+CELL round=4 n=128 family=chain queries=all mode=Worklist analyses=20 ns=141800 steps=22940 requested=170880 peak=8544 residual=0 retained=128 checksum=17920
+CELL round=4 n=128 family=ring queries=one mode=Rules analyses=20 ns=963500 steps=1315880 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=4 n=128 family=ring queries=one mode=Demanded analyses=20 ns=321200 steps=63940 requested=411540 peak=13457 residual=0 retained=1 checksum=140
+CELL round=4 n=128 family=ring queries=one mode=Worklist analyses=20 ns=149400 steps=20480 requested=168980 peak=8449 residual=0 retained=1 checksum=140
+CELL round=4 n=128 family=ring queries=all mode=Rules analyses=20 ns=950300 steps=1318420 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=4 n=128 family=ring queries=all mode=Demanded analyses=20 ns=37633900 steps=6068500 requested=47437440 peak=13584 residual=0 retained=128 checksum=17920
+CELL round=4 n=128 family=ring queries=all mode=Worklist analyses=20 ns=142000 steps=23020 requested=171520 peak=8576 residual=0 retained=128 checksum=17920
+CELL round=4 n=128 family=split queries=one mode=Rules analyses=20 ns=925200 steps=1260000 requested=7700 peak=385 residual=0 retained=1 checksum=80
+CELL round=4 n=128 family=split queries=one mode=Demanded analyses=20 ns=143500 steps=21220 requested=151540 peak=7417 residual=0 retained=1 checksum=80
+CELL round=4 n=128 family=split queries=one mode=Worklist analyses=20 ns=144900 steps=20280 requested=167700 peak=8385 residual=0 retained=1 checksum=80
+CELL round=4 n=128 family=split queries=all mode=Rules analyses=20 ns=912600 steps=1262540 requested=10240 peak=512 residual=0 retained=128 checksum=17680
+CELL round=4 n=128 family=split queries=all mode=Demanded analyses=20 ns=28629400 steps=4578140 requested=39799040 peak=13560 residual=0 retained=128 checksum=17680
+CELL round=4 n=128 family=split queries=all mode=Worklist analyses=20 ns=141100 steps=22820 requested=170240 peak=8512 residual=0 retained=128 checksum=17680
+CELL round=5 n=32 family=chain queries=one mode=Demanded analyses=20 ns=90100 steps=15820 requested=100180 peak=3361 residual=0 retained=1 checksum=140
+CELL round=5 n=32 family=chain queries=one mode=Worklist analyses=20 ns=35800 steps=5040 requested=41620 peak=2081 residual=0 retained=1 checksum=140
+CELL round=5 n=32 family=chain queries=one mode=Rules analyses=20 ns=66800 steps=81300 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=5 n=32 family=chain queries=all mode=Demanded analyses=20 ns=2283000 steps=297920 requested=2479360 peak=3392 residual=0 retained=32 checksum=4480
+CELL round=5 n=32 family=chain queries=all mode=Worklist analyses=20 ns=35500 steps=5660 requested=42240 peak=2112 residual=0 retained=32 checksum=4480
+CELL round=5 n=32 family=chain queries=all mode=Rules analyses=20 ns=68100 steps=81920 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=5 n=32 family=ring queries=one mode=Demanded analyses=20 ns=92900 steps=15940 requested=100500 peak=3377 residual=0 retained=1 checksum=140
+CELL round=5 n=32 family=ring queries=one mode=Worklist analyses=20 ns=37200 steps=5120 requested=42260 peak=2113 residual=0 retained=1 checksum=140
+CELL round=5 n=32 family=ring queries=one mode=Rules analyses=20 ns=71500 steps=83240 requested=1940 peak=97 residual=0 retained=1 checksum=140
+CELL round=5 n=32 family=ring queries=all mode=Demanded analyses=20 ns=2843800 steps=380500 requested=2891520 peak=3408 residual=0 retained=32 checksum=4480
+CELL round=5 n=32 family=ring queries=all mode=Worklist analyses=20 ns=36900 steps=5740 requested=42880 peak=2144 residual=0 retained=32 checksum=4480
+CELL round=5 n=32 family=ring queries=all mode=Rules analyses=20 ns=69700 steps=83860 requested=2560 peak=128 residual=0 retained=32 checksum=4480
+CELL round=5 n=32 family=split queries=one mode=Demanded analyses=20 ns=39700 steps=5860 requested=40180 peak=1945 residual=0 retained=1 checksum=80
+CELL round=5 n=32 family=split queries=one mode=Worklist analyses=20 ns=35000 steps=4920 requested=40980 peak=2049 residual=0 retained=1 checksum=80
+CELL round=5 n=32 family=split queries=one mode=Rules analyses=20 ns=59300 steps=69600 requested=1940 peak=97 residual=0 retained=1 checksum=80
+CELL round=5 n=32 family=split queries=all mode=Demanded analyses=20 ns=1952800 steps=257180 requested=2234240 peak=3384 residual=0 retained=32 checksum=4240
+CELL round=5 n=32 family=split queries=all mode=Worklist analyses=20 ns=35200 steps=5540 requested=41600 peak=2080 residual=0 retained=32 checksum=4240
+CELL round=5 n=32 family=split queries=all mode=Rules analyses=20 ns=59700 steps=70220 requested=2560 peak=128 residual=0 retained=32 checksum=4240
+CELL round=5 n=128 family=chain queries=one mode=Demanded analyses=20 ns=327300 steps=63820 requested=411220 peak=13441 residual=0 retained=1 checksum=140
+CELL round=5 n=128 family=chain queries=one mode=Worklist analyses=20 ns=150000 steps=20400 requested=168340 peak=8417 residual=0 retained=1 checksum=140
+CELL round=5 n=128 family=chain queries=one mode=Rules analyses=20 ns=947000 steps=1308180 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=5 n=128 family=chain queries=all mode=Demanded analyses=20 ns=29074600 steps=4755200 requested=40858240 peak=13568 residual=0 retained=128 checksum=17920
+CELL round=5 n=128 family=chain queries=all mode=Worklist analyses=20 ns=144200 steps=22940 requested=170880 peak=8544 residual=0 retained=128 checksum=17920
+CELL round=5 n=128 family=chain queries=all mode=Rules analyses=20 ns=923700 steps=1310720 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=5 n=128 family=ring queries=one mode=Demanded analyses=20 ns=333100 steps=63940 requested=411540 peak=13457 residual=0 retained=1 checksum=140
+CELL round=5 n=128 family=ring queries=one mode=Worklist analyses=20 ns=151300 steps=20480 requested=168980 peak=8449 residual=0 retained=1 checksum=140
+CELL round=5 n=128 family=ring queries=one mode=Rules analyses=20 ns=957400 steps=1315880 requested=7700 peak=385 residual=0 retained=1 checksum=140
+CELL round=5 n=128 family=ring queries=all mode=Demanded analyses=20 ns=38627800 steps=6068500 requested=47437440 peak=13584 residual=0 retained=128 checksum=17920
+CELL round=5 n=128 family=ring queries=all mode=Worklist analyses=20 ns=143900 steps=23020 requested=171520 peak=8576 residual=0 retained=128 checksum=17920
+CELL round=5 n=128 family=ring queries=all mode=Rules analyses=20 ns=945800 steps=1318420 requested=10240 peak=512 residual=0 retained=128 checksum=17920
+CELL round=5 n=128 family=split queries=one mode=Demanded analyses=20 ns=142300 steps=21220 requested=151540 peak=7417 residual=0 retained=1 checksum=80
+CELL round=5 n=128 family=split queries=one mode=Worklist analyses=20 ns=145300 steps=20280 requested=167700 peak=8385 residual=0 retained=1 checksum=80
+CELL round=5 n=128 family=split queries=one mode=Rules analyses=20 ns=920700 steps=1260000 requested=7700 peak=385 residual=0 retained=1 checksum=80
+CELL round=5 n=128 family=split queries=all mode=Demanded analyses=20 ns=29066000 steps=4578140 requested=39799040 peak=13560 residual=0 retained=128 checksum=17680
+CELL round=5 n=128 family=split queries=all mode=Worklist analyses=20 ns=135500 steps=22820 requested=170240 peak=8512 residual=0 retained=128 checksum=17680
+CELL round=5 n=128 family=split queries=all mode=Rules analyses=20 ns=867300 steps=1262540 requested=10240 peak=512 residual=0 retained=128 checksum=17680
+EDIT round=0 mode=Worklist histories=20 snapshots=100 ns=35400 steps=2460 requested=22020 peak=233 residual=0 checksum=240
+EDIT round=0 mode=Rules histories=20 snapshots=100 ns=28300 steps=3800 requested=1300 peak=13 residual=0 checksum=240
+EDIT round=0 mode=Demanded histories=20 snapshots=100 ns=163000 steps=6660 requested=40580 peak=389 residual=0 checksum=240
+EDIT round=1 mode=Rules histories=20 snapshots=100 ns=27800 steps=3800 requested=1300 peak=13 residual=0 checksum=240
+EDIT round=1 mode=Demanded histories=20 snapshots=100 ns=163300 steps=6660 requested=40580 peak=389 residual=0 checksum=240
+EDIT round=1 mode=Worklist histories=20 snapshots=100 ns=93300 steps=2460 requested=22020 peak=233 residual=0 checksum=240
+EDIT round=2 mode=Demanded histories=20 snapshots=100 ns=147900 steps=6660 requested=40580 peak=389 residual=0 checksum=240
+EDIT round=2 mode=Worklist histories=20 snapshots=100 ns=79500 steps=2460 requested=22020 peak=233 residual=0 checksum=240
+EDIT round=2 mode=Rules histories=20 snapshots=100 ns=23000 steps=3800 requested=1300 peak=13 residual=0 checksum=240
+EDIT round=3 mode=Worklist histories=20 snapshots=100 ns=78100 steps=2460 requested=22020 peak=233 residual=0 checksum=240
+EDIT round=3 mode=Rules histories=20 snapshots=100 ns=23200 steps=3800 requested=1300 peak=13 residual=0 checksum=240
+EDIT round=3 mode=Demanded histories=20 snapshots=100 ns=247300 steps=6660 requested=40580 peak=389 residual=0 checksum=240
+EDIT round=4 mode=Rules histories=20 snapshots=100 ns=10400 steps=3800 requested=1300 peak=13 residual=0 checksum=240
+EDIT round=4 mode=Demanded histories=20 snapshots=100 ns=58900 steps=6660 requested=40580 peak=389 residual=0 checksum=240
+EDIT round=4 mode=Worklist histories=20 snapshots=100 ns=33000 steps=2460 requested=22020 peak=233 residual=0 checksum=240
+EDIT round=5 mode=Demanded histories=20 snapshots=100 ns=141600 steps=6660 requested=40580 peak=389 residual=0 checksum=240
+EDIT round=5 mode=Worklist histories=20 snapshots=100 ns=77400 steps=2460 requested=22020 peak=233 residual=0 checksum=240
+EDIT round=5 mode=Rules histories=20 snapshots=100 ns=23900 steps=3800 requested=1300 peak=13 residual=0 checksum=240
+
+
+=== Actual ANVL source bridge COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/finite-query-anvl.rs') 60
+if($script:probeExit -ne 0){throw 'bridge format failed'}
+$watch=[Diagnostics.Stopwatch]::StartNew()
+$buildOutput = @(Run-Bounded cargo @('build','--locked','--offline','-p','anvl-type','--message-format=json') 180)
+$watch.Stop()
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+"LIBRARY_BUILD elapsed_ms=$($watch.ElapsedMilliseconds) exit=$script:probeExit"
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Dwarnings','experiments/process-018/finite-query-anvl.rs','-L','dependency=target/debug/deps','-o','target/process-018-b8/query-anvl.exe')
+foreach($name in 'anvl_type','anvl_resolve','anvl_syntax'){
+ $matches=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($matches.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($matches[0].filenames | Where-Object {$_ -match '\.rlib
+})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'bridge compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query-anvl.exe') @() 60
+if($script:probeExit -ne 0){throw 'ANVL bridge failed'}
+
+
+=== Actual ANVL source bridge OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/finite-query-anvl.rs
+EXIT 0
+
+LIBRARY_BUILD elapsed_ms=168 exit=0
+ARTIFACT anvl_type C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_type.rlib SHA256=f24700fc9c568e388f6ad02b3eb1a416fb4086546cf1bbeb936a5c3ff750d60a
+ARTIFACT anvl_resolve C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_resolve-eccb26df4e1b9f38.rlib SHA256=c1f16b13b9b249a409e39764afb657b8da4d3340ae3c3cdaadc4ca4c1cc4a0b8
+ARTIFACT anvl_syntax C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_syntax-4ad660c405cbbd40.rlib SHA256=1df647224d4493ec7152f7782bfd9e604478605d2b03a742c49592289a5201a3
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/finite-query-anvl.rs -L dependency=target/debug/deps -o target/process-018-b8/query-anvl.exe --extern anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\libanvl_type.rlib --extern anvl_resolve=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_resolve-eccb26df4e1b9f38.rlib --extern anvl_syntax=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_syntax-4ad660c405cbbd40.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\query-anvl.exe 
+EXIT 0
+SOURCE name=empty width=32 nodes=0 bytes=127 expected=[]
+SOURCE name=empty width=64 nodes=0 bytes=127 expected=[]
+SOURCE name=ungrounded width=32 nodes=3 bytes=214 expected=[0, 0, 0]
+SOURCE name=ungrounded width=64 nodes=3 bytes=214 expected=[0, 0, 0]
+SOURCE name=grounded width=32 nodes=3 bytes=228 expected=[4, 4, 4]
+SOURCE name=grounded width=64 nodes=3 bytes=228 expected=[4, 4, 4]
+SOURCE name=diamond width=32 nodes=4 bytes=257 expected=[4, 4, 4, 4]
+SOURCE name=diamond width=64 nodes=4 bytes=257 expected=[4, 4, 4, 4]
+SOURCE name=mixed width=32 nodes=5 bytes=296 expected=[7, 3, 4, 4, 0]
+SOURCE name=mixed width=64 nodes=5 bytes=296 expected=[7, 3, 4, 4, 0]
+SOURCE name=disconnected width=32 nodes=6 bytes=322 expected=[1, 1, 2, 2, 4, 4]
+SOURCE name=disconnected width=64 nodes=6 bytes=322 expected=[1, 1, 2, 2, 4, 4]
+SOURCE name=edit-0 width=32 nodes=4 bytes=245 expected=[0, 0, 0, 4]
+SOURCE name=edit-0 width=64 nodes=4 bytes=245 expected=[0, 0, 0, 4]
+SOURCE name=edit-1 width=32 nodes=4 bytes=257 expected=[4, 4, 4, 4]
+SOURCE name=edit-1 width=64 nodes=4 bytes=257 expected=[4, 4, 4, 4]
+SOURCE name=edit-2 width=32 nodes=4 bytes=251 expected=[4, 0, 4, 4]
+SOURCE name=edit-2 width=64 nodes=4 bytes=251 expected=[4, 0, 4, 4]
+SOURCE name=edit-3 width=32 nodes=4 bytes=245 expected=[0, 0, 0, 4]
+SOURCE name=edit-3 width=64 nodes=4 bytes=245 expected=[0, 0, 0, 4]
+SOURCE name=edit-4 width=32 nodes=4 bytes=251 expected=[4, 4, 0, 4]
+SOURCE name=edit-4 width=64 nodes=4 bytes=251 expected=[4, 4, 0, 4]
+REJECT declared-body-mismatch width=32 code=E5001
+REJECT declared-body-mismatch width=64 code=E5001
+BRIDGE source_checks=22 rejected_sources=2
+
+
+=== Stronger boundary assertions COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/finite-query.rs') 60
+if($script:probeExit -ne 0){throw 'format failed'}
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','experiments/process-018/finite-query.rs','-o','target/process-018-b8/query-green.exe') 60
+if($script:probeExit -ne 0){throw 'green compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query-green.exe') @('--test-threads=1') 60
+if($script:probeExit -ne 0){throw 'green failed'}
+foreach($fault in @('b8_drop_last','b8_ignore_binding')){
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','--cfg',$fault,'experiments/process-018/finite-query.rs','-o',"target/process-018-b8/$fault.exe") 60
+if($script:probeExit -ne 0){throw 'fault compile failed'}
+Run-Bounded (Join-Path $PWD "target/process-018-b8/$fault.exe") @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'fault survived'}
+}
+
+
+=== Stronger boundary assertions OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/finite-query.rs
+EXIT 0
+
+COMMAND rustc --edition=2024 --test -Dwarnings experiments/process-018/finite-query.rs -o target/process-018-b8/query-green.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\query-green.exe --test-threads=1
+EXIT 0
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... ok
+test tests::evidence_binds_snapshot_content_and_revision ... ok
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... ok
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b8_drop_last experiments/process-018/finite-query.rs -o target/process-018-b8/b8_drop_last.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\b8_drop_last.exe --test-threads=1
+EXIT 101
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... FAILED
+test tests::evidence_binds_snapshot_content_and_revision ... ok
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... FAILED
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... FAILED
+
+failures:
+
+---- tests::edits_remove_alternate_then_last_support stdout ----
+
+thread 'tests::edits_remove_alternate_then_last_support' (32704) panicked at experiments/process-018/finite-query.rs:492:17:
+assertion `left == right` failed: Worklist revision=2
+  left: [0]
+ right: [4]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::exhaustive_three_node_graphs stdout ----
+
+thread 'tests::exhaustive_three_node_graphs' (33236) panicked at experiments/process-018/finite-query.rs:479:21:
+assertion `left == right` failed: edges=2 seeds=2 Worklist
+  left: [0, 4, 0]
+ right: [4, 4, 0]
+
+---- tests::worklist_literals stdout ----
+
+thread 'tests::worklist_literals' (30380) panicked at experiments/process-018/finite-query.rs:439:13:
+assertion `left == right` failed: grounded Worklist
+  left: [0, 0, 4]
+ right: [4, 4, 4]
+
+
+failures:
+    tests::edits_remove_alternate_then_last_support
+    tests::exhaustive_three_node_graphs
+    tests::worklist_literals
+
+test result: FAILED. 8 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b8_ignore_binding experiments/process-018/finite-query.rs -o target/process-018-b8/b8_ignore_binding.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\b8_ignore_binding.exe --test-threads=1
+EXIT 101
+
+running 11 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... ok
+test tests::evidence_binds_snapshot_content_and_revision ... FAILED
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... ok
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... ok
+
+failures:
+
+---- tests::evidence_binds_snapshot_content_and_revision stdout ----
+
+thread 'tests::evidence_binds_snapshot_content_and_revision' (36064) panicked at experiments/process-018/finite-query.rs:619:9:
+assertion `left == right` failed: stale revision
+  left: Ok(())
+ right: Err(Evidence)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::evidence_binds_snapshot_content_and_revision
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+
+=== Final separately observable binding controls COMMAND ===$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/finite-query.rs') 60
+if($script:probeExit -ne 0){throw 'format failed'}
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','experiments/process-018/finite-query.rs','-o','target/process-018-b8/query-green.exe') 60
+if($script:probeExit -ne 0){throw 'green compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b8/query-green.exe') @('--test-threads=1') 60
+if($script:probeExit -ne 0){throw 'green failed'}
+foreach($fault in @('b8_drop_last','b8_ignore_binding')){
+Run-Bounded rustc @('--edition=2024','--test','-Dwarnings','--cfg',$fault,'experiments/process-018/finite-query.rs','-o',"target/process-018-b8/$fault.exe") 60
+if($script:probeExit -ne 0){throw 'fault compile failed'}
+Run-Bounded (Join-Path $PWD "target/process-018-b8/$fault.exe") @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'fault survived'}
+}
+
+
+=== Final separately observable binding controls OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/finite-query.rs
+EXIT 0
+
+COMMAND rustc --edition=2024 --test -Dwarnings experiments/process-018/finite-query.rs -o target/process-018-b8/query-green.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\query-green.exe --test-threads=1
+EXIT 0
+
+running 12 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... ok
+test tests::evidence_binds_snapshot_content_and_revision ... ok
+test tests::evidence_binds_unchanged_answer_to_exact_input ... ok
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... ok
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b8_drop_last experiments/process-018/finite-query.rs -o target/process-018-b8/b8_drop_last.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\b8_drop_last.exe --test-threads=1
+EXIT 101
+
+running 12 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... FAILED
+test tests::evidence_binds_snapshot_content_and_revision ... ok
+test tests::evidence_binds_unchanged_answer_to_exact_input ... ok
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... FAILED
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... FAILED
+
+failures:
+
+---- tests::edits_remove_alternate_then_last_support stdout ----
+
+thread 'tests::edits_remove_alternate_then_last_support' (24652) panicked at experiments/process-018/finite-query.rs:492:17:
+assertion `left == right` failed: Worklist revision=2
+  left: [0]
+ right: [4]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::exhaustive_three_node_graphs stdout ----
+
+thread 'tests::exhaustive_three_node_graphs' (16420) panicked at experiments/process-018/finite-query.rs:479:21:
+assertion `left == right` failed: edges=2 seeds=2 Worklist
+  left: [0, 4, 0]
+ right: [4, 4, 0]
+
+---- tests::worklist_literals stdout ----
+
+thread 'tests::worklist_literals' (32244) panicked at experiments/process-018/finite-query.rs:439:13:
+assertion `left == right` failed: grounded Worklist
+  left: [0, 0, 4]
+ right: [4, 4, 4]
+
+
+failures:
+    tests::edits_remove_alternate_then_last_support
+    tests::exhaustive_three_node_graphs
+    tests::worklist_literals
+
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND rustc --edition=2024 --test -Dwarnings --cfg b8_ignore_binding experiments/process-018/finite-query.rs -o target/process-018-b8/b8_ignore_binding.exe
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b8\b8_ignore_binding.exe --test-threads=1
+EXIT 101
+
+running 12 tests
+test tests::admission_and_exhaustion_are_not_absence ... ok
+test tests::allocator_counter_self_check ... ok
+test tests::checked_paths_and_bounded_display ... ok
+test tests::demanded_literals ... ok
+test tests::edits_remove_alternate_then_last_support ... ok
+test tests::evidence_binds_snapshot_content_and_revision ... FAILED
+test tests::evidence_binds_unchanged_answer_to_exact_input ... FAILED
+test tests::evidence_rejects_missing_invented_and_false_facts ... ok
+test tests::exhaustive_three_node_graphs ... ok
+test tests::oracle_literal_answers ... ok
+test tests::rules_literals ... ok
+test tests::worklist_literals ... ok
+
+failures:
+
+---- tests::evidence_binds_snapshot_content_and_revision stdout ----
+
+thread 'tests::evidence_binds_snapshot_content_and_revision' (29188) panicked at experiments/process-018/finite-query.rs:619:9:
+assertion `left == right` failed: stale revision
+  left: Ok(())
+ right: Err(Evidence)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::evidence_binds_unchanged_answer_to_exact_input stdout ----
+
+thread 'tests::evidence_binds_unchanged_answer_to_exact_input' (30568) panicked at experiments/process-018/finite-query.rs:635:9:
+assertion `left == right` failed: same revision changed unrelated input without changed query answer
+  left: Ok(())
+ right: Err(Evidence)
+
+
+failures:
+    tests::evidence_binds_snapshot_content_and_revision
+    tests::evidence_binds_unchanged_answer_to_exact_input
+
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+
+=== Non-test source equality COMMAND ===$ErrorActionPreference='Stop'
+$prior=@'
+//! B8 research probe: fixed finite effect queries, not ANVL authority.
+#![deny(unsafe_code)]
+#[allow(unsafe_code, dead_code)]
+#[path = "../../crates/anvl-elaborate/examples/support/admission_alloc.rs"]
+pub mod allocation;
+#[global_allocator]
+static ALLOC: allocation::CountedSystem = allocation::CountedSystem;
+use std::collections::VecDeque;
+use std::hint::black_box;
+use std::time::Instant;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Node {
+    pub direct: u8,
+    pub declared: Option<u8>,
+    pub calls: Vec<usize>,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Graph {
+    pub revision: u64,
+    pub rules: u32,
+    pub complete: bool,
+    pub nodes: Vec<Node>,
+}
+#[derive(Clone, Copy, Debug)]
+pub enum Mode {
+    Worklist,
+    Rules,
+    Demanded,
+}
+pub const MODES: [Mode; 3] = [Mode::Worklist, Mode::Rules, Mode::Demanded];
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    Invalid,
+    Incomplete,
+    Unsupported,
+    Exhausted,
+    Evidence,
+}
+struct Budget {
+    left: u64,
+    spent: u64,
+}
+impl Budget {
+    fn new(left: u64) -> Self {
+        Self { left, spent: 0 }
+    }
+    fn tick(&mut self, n: usize) -> Result<(), Error> {
+        if n as u64 > self.left {
+            return Err(Error::Exhausted);
+        }
+        self.left -= n as u64;
+        self.spent += n as u64;
+        Ok(())
+    }
+}
+pub fn graph(rows: &[(u8, Option<u8>, &[usize])]) -> Graph {
+    Graph {
+        revision: 1,
+        rules: 1,
+        complete: true,
+        nodes: rows
+            .iter()
+            .map(|(direct, declared, calls)| Node {
+                direct: *direct,
+                declared: *declared,
+                calls: calls.to_vec(),
+            })
+            .collect(),
+    }
+}
+pub fn fixtures() -> Vec<(&'static str, Graph, Vec<u8>)> {
+    vec![
+        ("empty", graph(&[]), vec![]),
+        (
+            "ungrounded",
+            graph(&[(0, None, &[1]), (0, None, &[2]), (0, None, &[0])]),
+            vec![0, 0, 0],
+        ),
+        (
+            "grounded",
+            graph(&[(0, None, &[1]), (0, None, &[2]), (4, None, &[0])]),
+            vec![4, 4, 4],
+        ),
+        (
+            "diamond",
+            graph(&[
+                (0, None, &[1, 2]),
+                (0, None, &[3]),
+                (0, None, &[3]),
+                (4, None, &[]),
+            ]),
+            vec![4, 4, 4, 4],
+        ),
+        (
+            "mixed",
+            graph(&[
+                (0, None, &[1, 2]),
+                (0, Some(3), &[]),
+                (0, None, &[3, 4]),
+                (4, None, &[]),
+                (0, Some(0), &[]),
+            ]),
+            vec![7, 3, 4, 4, 0],
+        ),
+        (
+            "disconnected",
+            graph(&[
+                (0, None, &[1]),
+                (1, None, &[]),
+                (0, None, &[3]),
+                (2, None, &[]),
+                (0, None, &[5]),
+                (4, None, &[]),
+            ]),
+            vec![1, 1, 2, 2, 4, 4],
+        ),
+    ]
+}
+// Structurally separate Boolean transitive-closure oracle; no candidate helper.
+pub fn oracle(g: &Graph) -> Vec<u8> {
+    let n = g.nodes.len();
+    let mut reach = vec![vec![false; n]; n];
+    for i in 0..n {
+        reach[i][i] = true;
+        if g.nodes[i].declared.is_none() {
+            for &j in &g.nodes[i].calls {
+                reach[i][j] = true;
+            }
+        }
+    }
+    for k in 0..n {
+        for i in 0..n {
+            for j in 0..n {
+                reach[i][j] |= reach[i][k] && reach[k][j];
+            }
+        }
+    }
+    (0..n)
+        .map(|i| {
+            (0..n).filter(|&j| reach[i][j]).fold(0, |a, j| {
+                a | g.nodes[j].declared.unwrap_or(g.nodes[j].direct)
+            })
+        })
+        .collect()
+}
+#[derive(Clone, Debug)]
+struct Certificate {
+    snapshot: Graph,
+    rules: u32,
+    query: usize,
+    reached: Vec<(usize, Option<usize>)>,
+    paths: [Option<Vec<usize>>; 3],
+    mask: u8,
+}
+fn admit(g: &Graph, queries: &[usize], b: &mut Budget) -> Result<(), Error> {
+    if !g.complete {
+        return Err(Error::Incomplete);
+    }
+    if g.rules != 1 {
+        return Err(Error::Unsupported);
+    }
+    let n = g.nodes.len();
+    if n > 256 || queries.len() > 256 || queries.iter().any(|&q| q >= n) {
+        return Err(Error::Invalid);
+    }
+    b.tick(1 + n + queries.len())?;
+    let mut edges = 0;
+    for node in &g.nodes {
+        if node.direct > 7 || node.declared.is_some_and(|m| m > 7) {
+            return Err(Error::Invalid);
+        }
+        edges += node.calls.len();
+        if edges > 2048 {
+            return Err(Error::Invalid);
+        }
+        b.tick(node.calls.len())?;
+        if node.calls.iter().any(|&j| j >= n) {
+            return Err(Error::Invalid);
+        }
+    }
+    Ok(())
+}
+fn certificate(g: &Graph, q: usize, b: &mut Budget) -> Result<Certificate, Error> {
+    let n = g.nodes.len();
+    let mut seen = vec![false; n];
+    let mut parents = vec![None; n];
+    let mut queue = VecDeque::from([q]);
+    seen[q] = true;
+    let mut c = Certificate {
+        snapshot: g.clone(),
+        rules: 1,
+        query: q,
+        reached: Vec::new(),
+        paths: [None, None, None],
+        mask: 0,
+    };
+    b.tick(n + g.nodes.iter().map(|n| n.calls.len()).sum::<usize>())?;
+    while let Some(i) = queue.pop_front() {
+        b.tick(1)?;
+        c.reached.push((i, parents[i]));
+        let node = &g.nodes[i];
+        let seed = node.declared.unwrap_or(node.direct);
+        for bit in 0..3 {
+            b.tick(1)?;
+            if seed & (1 << bit) != 0 && c.paths[bit].is_none() {
+                let mut path = vec![i];
+                let mut cursor = i;
+                while let Some(parent) = parents[cursor] {
+                    b.tick(1)?;
+                    path.push(parent);
+                    cursor = parent;
+                }
+                path.reverse();
+                c.paths[bit] = Some(path);
+                c.mask |= 1 << bit;
+            }
+        }
+        if node.declared.is_none() {
+            let mut children = node.calls.clone();
+            children.sort_unstable();
+            for child in children {
+                b.tick(1)?;
+                if !seen[child] {
+                    seen[child] = true;
+                    parents[child] = Some(i);
+                    queue.push_back(child);
+                }
+            }
+        }
+    }
+    Ok(c)
+}
+fn verify(g: &Graph, q: usize, c: &Certificate, b: &mut Budget) -> Result<(), Error> {
+    admit(g, &[q], b)?;
+    b.tick(g.nodes.len() + g.nodes.iter().map(|n| n.calls.len()).sum::<usize>())?;
+    if (!cfg!(b8_ignore_binding) && c.snapshot != *g)
+        || c.rules != 1
+        || c.query != q
+        || c.reached.is_empty()
+        || c.reached.len() > g.nodes.len()
+        || c.reached[0] != (q, None)
+    {
+        return Err(Error::Evidence);
+    }
+    let mut seen = vec![false; g.nodes.len()];
+    let mut actual = 0;
+    for (index, &(node, parent)) in c.reached.iter().enumerate() {
+        b.tick(1)?;
+        if node >= seen.len() || seen[node] {
+            return Err(Error::Evidence);
+        }
+        if index > 0 {
+            let p = parent.ok_or(Error::Evidence)?;
+            if p >= seen.len() || !seen[p] || g.nodes[p].declared.is_some() {
+                return Err(Error::Evidence);
+            }
+            b.tick(g.nodes[p].calls.len())?;
+            if !g.nodes[p].calls.contains(&node) {
+                return Err(Error::Evidence);
+            }
+        }
+        seen[node] = true;
+        actual |= g.nodes[node].declared.unwrap_or(g.nodes[node].direct);
+    }
+    for &(node, _) in &c.reached {
+        if g.nodes[node].declared.is_none() {
+            for &child in &g.nodes[node].calls {
+                b.tick(1)?;
+                if !seen[child] {
+                    return Err(Error::Evidence);
+                }
+            }
+        }
+    }
+    if c.mask != actual {
+        return Err(Error::Evidence);
+    }
+    for bit in 0..3 {
+        b.tick(1)?;
+        let Some(path) = &c.paths[bit] else {
+            if actual & (1 << bit) != 0 {
+                return Err(Error::Evidence);
+            }
+            continue;
+        };
+        if actual & (1 << bit) == 0
+            || path.is_empty()
+            || path.len() > g.nodes.len()
+            || path[0] != q
+            || path.iter().any(|&i| i >= g.nodes.len())
+        {
+            return Err(Error::Evidence);
+        }
+        for pair in path.windows(2) {
+            b.tick(1 + g.nodes[pair[0]].calls.len())?;
+            if g.nodes[pair[0]].declared.is_some() || !g.nodes[pair[0]].calls.contains(&pair[1]) {
+                return Err(Error::Evidence);
+            }
+        }
+        let end = &g.nodes[*path.last().unwrap()];
+        if end.declared.unwrap_or(end.direct) & (1 << bit) == 0 {
+            return Err(Error::Evidence);
+        }
+    }
+    Ok(())
+}
+pub fn solve(
+    g: &Graph,
+    queries: &[usize],
+    mode: Mode,
+    limit: u64,
+) -> Result<(Vec<u8>, u64), Error> {
+    let mut b = Budget::new(limit);
+    admit(g, queries, &mut b)?;
+    let result = match mode {
+        Mode::Worklist => {
+            let mut values: Vec<u8> = g
+                .nodes
+                .iter()
+                .map(|n| n.declared.unwrap_or(n.direct))
+                .collect();
+            let mut reverse = vec![Vec::new(); g.nodes.len()];
+            for (i, node) in g.nodes.iter().enumerate() {
+                b.tick(1)?;
+                if node.declared.is_none() {
+                    let count = node
+                        .calls
+                        .len()
+                        .saturating_sub(usize::from(cfg!(b8_drop_last)));
+                    for &j in node.calls.iter().take(count) {
+                        b.tick(1)?;
+                        reverse[j].push(i);
+                    }
+                }
+            }
+            let mut queue: VecDeque<usize> = (0..g.nodes.len()).collect();
+            let mut queued = vec![true; g.nodes.len()];
+            while let Some(j) = queue.pop_front() {
+                b.tick(1)?;
+                queued[j] = false;
+                for &i in &reverse[j] {
+                    b.tick(1)?;
+                    let next = values[i] | values[j];
+                    if next != values[i] {
+                        values[i] = next;
+                        if !queued[i] {
+                            queued[i] = true;
+                            queue.push_back(i);
+                        }
+                    }
+                }
+            }
+            queries.iter().map(|&q| values[q]).collect()
+        }
+        Mode::Rules => {
+            let mut facts: Vec<[bool; 3]> = g
+                .nodes
+                .iter()
+                .map(|n| {
+                    let seed = n.declared.unwrap_or(n.direct);
+                    [seed & 1 != 0, seed & 2 != 0, seed & 4 != 0]
+                })
+                .collect();
+            loop {
+                let mut changed = false;
+                for (caller, node) in g.nodes.iter().enumerate() {
+                    b.tick(1)?;
+                    if node.declared.is_some() {
+                        continue;
+                    }
+                    for &callee in &node.calls {
+                        for bit in 0..3 {
+                            b.tick(1)?;
+                            if facts[callee][bit] && !facts[caller][bit] {
+                                facts[caller][bit] = true;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                if !changed {
+                    break;
+                }
+            }
+            queries
+                .iter()
+                .map(|&q| (0..3).filter(|&e| facts[q][e]).fold(0, |a, e| a | (1 << e)))
+                .collect()
+        }
+        Mode::Demanded => {
+            let mut answers = Vec::with_capacity(queries.len());
+            for &q in queries {
+                let c = certificate(g, q, &mut b)?;
+                verify(g, q, &c, &mut b)?;
+                answers.push(c.mask);
+            }
+            answers
+        }
+    };
+    Ok((result, b.spent))
+}
+#[cfg(test)]
+fn display(path: &[usize], max: usize) -> (&[usize], bool) {
+    (&path[..path.len().min(max)], path.len() > max)
+}
+pub fn history() -> Vec<Graph> {
+    let mut g = fixtures().remove(3).1;
+    g.nodes[1].calls.clear();
+    g.nodes[2].calls.clear();
+    let mut out = vec![g.clone()];
+    g.revision += 1;
+    g.nodes[1].calls.push(3);
+    g.nodes[2].calls.push(3);
+    out.push(g.clone());
+    g.revision += 1;
+    g.nodes[1].calls.clear();
+    out.push(g.clone());
+    g.revision += 1;
+    g.nodes[2].calls.clear();
+    out.push(g.clone());
+    g.revision += 1;
+    g.nodes[1].calls.push(3);
+    out.push(g);
+    out
+}
+fn family(n: usize, kind: &str) -> Graph {
+    let mut g = Graph {
+        revision: 1,
+        rules: 1,
+        complete: true,
+        nodes: vec![
+            Node {
+                direct: 0,
+                declared: None,
+                calls: vec![]
+            };
+            n
+        ],
+    };
+    for i in 0..n - 1 {
+        g.nodes[i].calls.push(i + 1);
+    }
+    g.nodes[n - 1].direct = 7;
+    match kind {
+        "chain" => {}
+        "ring" => g.nodes[n - 1].calls.push(0),
+        "split" => {
+            g.nodes[3].calls.clear();
+            g.nodes[3].direct = 4;
+        }
+        _ => panic!("unknown family"),
+    }
+    g
+}
+fn main() {
+    allocation::self_check();
+    for round in 0..6 {
+        for n in [32, 128] {
+            for kind in ["chain", "ring", "split"] {
+                let g = family(n, kind);
+                let expected = oracle(&g);
+                for query_kind in ["one", "all"] {
+                    let queries = if query_kind == "one" {
+                        vec![0]
+                    } else {
+                        (0..n).collect()
+                    };
+                    let expected_query: Vec<u8> = queries.iter().map(|&q| expected[q]).collect();
+                    for index in 0..3 {
+                        let mode = MODES[(round + index) % 3];
+                        assert_eq!(
+                            solve(&g, &queries, mode, 2_000_000).unwrap().0,
+                            expected_query
+                        );
+                        let base = allocation::reset();
+                        let start = Instant::now();
+                        let mut checksum = 0u64;
+                        let mut steps = 0;
+                        for _ in 0..20 {
+                            let (answer, work) =
+                                solve(black_box(&g), black_box(&queries), mode, 2_000_000).unwrap();
+                            steps += work;
+                            checksum += answer.iter().map(|&v| v as u64).sum::<u64>();
+                            black_box(answer);
+                        }
+                        let ns = start.elapsed().as_nanos();
+                        let usage = allocation::snapshot(base);
+                        assert_eq!(
+                            checksum,
+                            20 * expected_query.iter().map(|&v| v as u64).sum::<u64>()
+                        );
+                        assert_eq!(usage[2], 0);
+                        assert!(usage[0] <= 20 * 16 * 1024 * 1024 && usage[1] <= 4 * 1024 * 1024);
+                        // A separate untimed retained-answer observation, after temporary proofs are dropped.
+                        let retained_base = allocation::reset();
+                        let answer = solve(&g, &queries, mode, 2_000_000).unwrap().0;
+                        let retained = allocation::snapshot(retained_base)[2];
+                        drop(answer);
+                        assert_eq!(allocation::snapshot(retained_base)[2], 0);
+                        println!(
+                            "CELL round={round} n={n} family={kind} queries={query_kind} mode={mode:?} analyses=20 ns={ns} steps={steps} requested={} peak={} residual={} retained={retained} checksum={checksum}",
+                            usage[0], usage[1], usage[2]
+                        );
+                    }
+                }
+            }
+        }
+    }
+    let edits = history();
+    for round in 0..6 {
+        for index in 0..3 {
+            let mode = MODES[(round + index) % 3];
+            let base = allocation::reset();
+            let start = Instant::now();
+            let mut checksum = 0u64;
+            let mut steps = 0;
+            for _ in 0..20 {
+                for (g, expected) in edits.iter().zip([0, 4, 4, 0, 4]) {
+                    let (answer, work) = solve(black_box(g), &[0], mode, 2_000_000).unwrap();
+                    assert_eq!(answer, [expected]);
+                    checksum += answer[0] as u64;
+                    steps += work;
+                }
+            }
+            let ns = start.elapsed().as_nanos();
+            let usage = allocation::snapshot(base);
+            assert_eq!(checksum, 240);
+            assert_eq!(usage[2], 0);
+            println!(
+                "EDIT round={round} mode={mode:?} histories=20 snapshots=100 ns={ns} steps={steps} requested={} peak={} residual={} checksum={checksum}",
+                usage[0], usage[1], usage[2]
+            );
+        }
+    }
+}
+'@
+$current=(Get-Content -Raw experiments/process-018/finite-query.rs).Replace("`r`n","`n")
+$current=[regex]::Replace($current,'#\[cfg\(test\)\]\nmod tests \{[\s\S]*?\n\}\nfn family\(','fn family(')
+if($prior.TrimEnd() -cne $current.TrimEnd()){throw 'Non-test implementation differs from measured source'}
+$hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($current.TrimEnd()+"`n"))).ToLowerInvariant()
+"PASS: exact non-test text unchanged from measured source; SHA256=$hash"
+
+
+=== Non-test source equality OUTPUT; shell exit=0 ===
+PASS: exact non-test text unchanged from measured source; SHA256=9fd4837543e15bf359d91314258e148c0ac06df0df4e35f459d17ded0d7a9879

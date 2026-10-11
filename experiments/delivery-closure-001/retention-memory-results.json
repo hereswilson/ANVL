@@ -1,0 +1,33 @@
+{
+  "status": "bounded_cancellation_measurement_complete_other_delivery_work_pending",
+  "date": "2026-09-06",
+  "plan_sha256": "5a3ae3b44b8f489f63760bf28d1d4c50246ffc505f5d066d5d091f797e18d40a",
+  "script_sha256": "db5e05b93c4ee79361d2e4366a3547dfca89a65f32bd5bb0b12a8bafa2624388",
+  "graph": "sha256:4b6aaac41c760a54dbd5135420a40f15d982009109e4643e178a4e07fddc7728",
+  "revision": "working tree based on ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "samples_per_environment": 20,
+  "counts": [0, 1024, 4096, 4097],
+  "repetitions_each": 5,
+  "windows": {
+    "log": "target/delivery-closure-001/retention-memory-windows-1.jsonl",
+    "sha256": "0b45d210dde0ee525982332748aaedcdd860f9eef3aa05c3a7d495cec8be2c41",
+    "exit_code": 0,
+    "at_4096_private_committed_delta_bytes": {"median": 106496, "minimum": 106496, "maximum": 110592},
+    "at_4096_working_set_delta_bytes": {"median": 180224, "minimum": 180224, "maximum": 184320}
+  },
+  "ubuntu": {
+    "log": "target/delivery-closure-001/retention-memory-ubuntu-1.jsonl",
+    "sha256": "2bf5e6872c3fc2f2c37ea0191593bc36d48337c5582a9035a237b5b9357e2c8e",
+    "exit_code": 0,
+    "at_4096_private_resident_delta_bytes": {"median": 229376, "minimum": 184320, "maximum": 233472},
+    "at_4096_rss_delta_bytes": {"median": 229376, "minimum": 184320, "maximum": 233472}
+  },
+  "controls": "All 40 fresh processes returned the expected response before/after ingestion and exited cleanly. All ten 4097-ID runs returned nonretryable budget_limited. No initialization or mutation authority supplied.",
+  "interpretation": "Real process memory exceeds the 32768-byte integer payload proxy. Noise, allocator reuse and page granularity prevent exact per-ID allocation inference. Windows commit and Linux residency are different metrics; no cross-platform ranking or optimal-cap claim.",
+  "limitations": [
+    "The integration gate and release builds ran concurrently on the host; ingestion wall time is retained but not treated as a controlled latency benchmark.",
+    "Linux 1024-ID samples are noisy and overlap or exceed larger-count observations; do not infer monotonic per-ID cost from this small sample.",
+    "Applied-ID memory, equivalent-program costs, token availability and full integration remain separate required work.",
+    "Only cancellation state was measured; these numbers do not establish whole-service memory bounds or DoS immunity."
+  ]
+}

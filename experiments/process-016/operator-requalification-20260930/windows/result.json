@@ -1,0 +1,11 @@
+{
+  "host_id": "windows",
+  "powershell_version": "7.6.6",
+  "operating_system": "Microsoft Windows 10.0.26200",
+  "input_count": 141,
+  "inputs_unchanged": true,
+  "expected_canonical_equality": true,
+  "before_sha256": "44ed92cb41284a27214641d12d988862eaed661de7b5025c7ee5c4be68adf81f",
+  "after_sha256": "44ed92cb41284a27214641d12d988862eaed661de7b5025c7ee5c4be68adf81f",
+  "commands_sha256": "7a8655579942d5e0bfb1f271aeb2f026227fc94e796c7bdd2acc262bbe0616b5"
+}

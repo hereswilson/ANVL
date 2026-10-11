@@ -1,0 +1,904 @@
+{
+  "schema": "anvl-record-validation-successor/1",
+  "date": "2026-09-30",
+  "status": "scoped_two_host_pass",
+  "scope": "TypeLimits forwarding/default preservation and ANVL record validation with helper regressions. Windows plus local WSL Ubuntu, both logical pointer widths; not physical 32-bit hardware, full LOG-003/004/005, release or production resource qualification.",
+  "owner_approval": "Okay do that: narrow existing TypeLimits configuration through CompilationLimits, with all defaults/accounting unchanged. Earlier approval block resolved; full LOG-005 goal remains incomplete.",
+  "source_sha256": "510df0fa030f34e8b110f16de152e09fe8d54b16677a74f2e47e49c1ca09f6ed",
+  "pipeline_sha256": "04b4b5834bd89fa9228772d630a8c84e90044f59e6139f8725d2859496e90a45",
+  "configuration_tests_sha256": "ab6645c4057b9b0a3027dd3effa34eb1748931c00fdbc8a2f48d2feee0cde5a8",
+  "shared_source_input_count": 326,
+  "ordinary_tests_per_host": 52,
+  "opt_in_compiler_probes_per_host": 1,
+  "successful_envelopes": 84,
+  "record_observations_per_host": {
+    "paired_literals_and_spans": 272,
+    "paired_faults_and_original_controls": 24,
+    "completed_engine_executions": 592,
+    "faulty_engine_executions": 16,
+    "original_control_engine_executions": 32
+  },
+  "structural_counts_per_width_and_host": {
+    "semantic_nodes": 2256,
+    "child_edges": 2231,
+    "provenance": 2256,
+    "executable_nodes": 3197,
+    "functions": 18,
+    "ssa_instructions": 1676
+  },
+  "preservation": "Seven checker defaults remain128/100000/1024/4096/128/4096/65536. Other production defaults, syntax/resolution, runtime accounting, admission, source-owned context/output and host authority unchanged. Existing Rust entrypoint signatures remain; exhaustive CompilationLimits literals need the new field or Default update.",
+  "diagnostic_profile": "Only record-harness type response131072 and semantic nodes/child edges/provenance4096 increased after retained measured failures. Existing elaboration4096, SSA defaults, reference128M/SSA16M elements, logical1GiB and60s/1MiB child bounds unchanged. Structural counts are not RSS, an optimum or a stable CLI profile.",
+  "tdd": {
+    "type_red": "../compilation-limits-evidence/type-red-windows.envelope.json",
+    "failed_patch_attempt": "../compilation-limits-evidence/type-green-windows.envelope.json",
+    "record_red": "../compilation-limits-evidence/record-red-windows.envelope.json",
+    "record_stage_stops": [
+      "../compilation-limits-evidence/record-green-attempt1-windows.envelope.json",
+      "../compilation-limits-evidence/record-green-attempt2-windows.envelope.json",
+      "../compilation-limits-evidence/record-green-attempt3-windows.envelope.json",
+      "../compilation-limits-evidence/record-green-attempt4-windows.envelope.json"
+    ],
+    "controls": "Independent literal42/default/error-phase witnesses, exact/one-below operation and response forwarding, invalid type rejection, above-old-ceiling propagation. Record faults: widened duration maximum, scalar rather than UTF-8-byte count, accepted empty service, premature capacity precedence; exact wrong fields required on both engines, bracketed originals."
+  },
+  "test_only_partition": {
+    "path": "crates/anvl-elaborate/tests/log003_kernel.rs",
+    "before_snapshot": "record-green-tests.rs",
+    "before_sha256": "f3686403034100fa01dc41de5482f2d4835759dc9d133c25ac06488320434f87",
+    "after_snapshot": "record-partition-tests.rs",
+    "after_sha256": "48c02d5489540cb7704ee8e8c368b3f73460dde72569c179e185679c6a46cf00",
+    "reason": "Windows and Ubuntu combined preflight reached60s; split its unchanged204 paired observations by width. Also split the remaining combined UTF-8 matrix (prior Windows48.37s), preserving192 paired observations. Only entrypoint/loop partition changed; fixtures, expectations, engine adapters, source and bounds unchanged. Test-entrypoint count increases2, not behavioral coverage.",
+    "receipts_with_historical_test_only_hash": 72,
+    "receipts_with_final_inventory": 12,
+    "reconciliation": "Every envelope/decoded log,326 source/tool keys and actual binary/runner hash checked. Earlier72 receipts differ from the final inventory only at this test file and retain the exact frozen before hash; old executed binaries preserved under target/log-cli-001/record-preflight-before. All other test functions unchanged; six final checks per host cover both partitioned matrices and remaining faults. No blind repinning or double counting."
+  },
+  "retained_timeouts": [
+    "../compilation-limits-evidence/record-regression-json_numbers_validate_grammar_w32-ubuntu.envelope.json",
+    "../compilation-limits-evidence/record-regression-line_preflight_preserves_error_precedence_and_lexical_depth-windows.envelope.json",
+    "../compilation-limits-evidence/record-isolated-line_preflight_preserves_error_precedence_and_lexical_depth-ubuntu.envelope.json"
+  ],
+  "timeout_followup": "Number grammar passes unchanged in an isolated Ubuntu successor at44.48s; precise cause not established. Width-partitioned preflight and UTF-8 pass both hosts under unchanged60s bounds. Their local elapsed times are not a benchmark claim.",
+  "review": "Read-only reviewer found no concrete production defect; suggested above-old-ceiling test added and passing. Root reviewed the test-only partition diff and reconciled evidence. Strict scoped Clippy and formatting pass both hosts/current source. Not independent external certification.",
+  "next": "Owned decoded service keys, then ANVL filtering/grouping/rendering. Line-local service spans cannot be retained through buffer reuse. LOG-004 live I/O, LOG-005 full-workload profile/physical memory/containment and broad A1/P03 reconciliation remain open.",
+  "runs": [
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_extract_decoded_root_fields_w32-windows.envelope.json",
+      "envelope_sha256": "7d8c12f0d8e418d6f4028ef6dc5927b0d5f8be2e7eaa5d7c44d8a155e022539f",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_extract_decoded_root_fields_w64-windows.envelope.json",
+      "envelope_sha256": "c2e06516330a0300080ffb3e615ad951443494dd73c9d0248189c29c24fb53d5",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_missing_fields_names_and_types_w32-windows.envelope.json",
+      "envelope_sha256": "3bccce1ed85245f63ee2a9f5e89892be2156748553def77a73093220aa927199",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_missing_fields_names_and_types_w64-windows.envelope.json",
+      "envelope_sha256": "7304bd80699217e97afb99e2a92e78452f8e4ba3a88cdc796fbf84fcd20b0171",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_enum_and_duration_coercions_w32-windows.envelope.json",
+      "envelope_sha256": "f6dd0daff32fd6bac536a7d0d16ee344b39f1463102bbc0b2a1ec186cf5bce3a",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_enum_and_duration_coercions_w64-windows.envelope.json",
+      "envelope_sha256": "e6ee0ed25ce643e587438b0e54aa085a1b43e09ceef03be8cd427f7159ff8905",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_count_decoded_utf8_before_service_capacity_w32-windows.envelope.json",
+      "envelope_sha256": "247fe65b5c0b319bb8defc9e57414cf3aaf5486de645d38baf3a6146def3045e",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_count_decoded_utf8_before_service_capacity_w64-windows.envelope.json",
+      "envelope_sha256": "088846b9ad77e1fd9b50520d1f8880fd8bc7f022648eb96b38736f48fdd3f0af",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_preserve_json_unicode_record_capacity_precedence_w32-windows.envelope.json",
+      "envelope_sha256": "ee4fb299048eda3e47ea71d9fae0777b5bcb21c0532ed00c101a98a41171a557",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_preserve_json_unicode_record_capacity_precedence_w64-windows.envelope.json",
+      "envelope_sha256": "4387e34e64825f012e3bc8aed9c602120c5780110c834bc8288df7151b400b9c",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_validate_options_and_do_not_read_outside_span-windows.envelope.json",
+      "envelope_sha256": "5067298f83fb3b0414e534598aaaca0ebae588f7c9285ba13854cff39353124e",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_fault_controls_w32-windows.envelope.json",
+      "envelope_sha256": "71c52f37a872cb242edb08afbd669a9545ba252f21bd7c5c9c82c344a0689136",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-focused-records_fault_controls_w64-windows.envelope.json",
+      "envelope_sha256": "77ff914b03752e6c465a85d95f91c32c65dab6821985794e5a5667b164de14c7",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-arbitrary_keys_do_not_inherit_service_name_length_cap-windows.envelope.json",
+      "envelope_sha256": "378f52a5fe7e3c476a292e5bb45ad4b0075f538ec6e2b7291d0d16fb65b43676",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-windows.envelope.json",
+      "envelope_sha256": "510aff39e7b7d06eb92115ad970fa5c4061cd51c4d9b9729c75c6964c1ac9213",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-windows.envelope.json",
+      "envelope_sha256": "7be9eaa798e56a3b05f89b2a34f8a9c301591c4c92bc6a22aee59952a8b42815",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_unit_fault_controls_require_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "3aa3c4398fb0b5bf8015b22e725ff8e9c3705cb578566d958959776fb67f6f60",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_units_preserve_codepoints_and_cursors_w32-windows.envelope.json",
+      "envelope_sha256": "3e4df8338622ef49effd4c6d76a3738e27bbc19f2de21a869013429d5e096c6c",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_units_preserve_codepoints_and_cursors_w64-windows.envelope.json",
+      "envelope_sha256": "bc48120535315284da3ae92c3c6f8f048dc868fee470e36ef69dfc9a34ef2aa9",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_container_depth_composes_with_preflight-windows.envelope.json",
+      "envelope_sha256": "498ba68c6b9700c1f087ca2c8d7fda3904781a93aa0c1a1fb02473d9073f2365",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_duplicates_are_decoded_and_scoped_to_each_object-windows.envelope.json",
+      "envelope_sha256": "688f9069696eb6d0788e9e51827ddc15cf26adb4c731e4375ac4910255cee4c2",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_faults_expose_duplicate_scope_skip_and_error_precedence-windows.envelope.json",
+      "envelope_sha256": "9849ac8c93b7055f3d3c9fd0da3b6ebfa47fd0804e187ae6ebf586260391a11c",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_numbers_validate_grammar_w32-windows.envelope.json",
+      "envelope_sha256": "10d6951df46df2199d3d5b36612270c1b55413e772d791c93244dfce7c9618ca",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_numbers_validate_grammar_w64-windows.envelope.json",
+      "envelope_sha256": "14e65005fa4409134346cece893bc97eae198cc2e28b59c0e3b46efa284c13cb",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_retains_prior_reference_stop_and_accepts_long_keys-windows.envelope.json",
+      "envelope_sha256": "e8e6a83bdcc052c11e77c8a9f9eb9e6a69821735f0bd4481ed9ec3c4b2fa65b6",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_spans_do_not_read_completing_bytes_outside_end-windows.envelope.json",
+      "envelope_sha256": "6da72d3e0b6d66a62e4bfba2be724b6697240ff8c60c7679437dbaafb3180334",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_string_scanning_preserves_spans_w32-windows.envelope.json",
+      "envelope_sha256": "4dfda68e1d7b0bb852876f99104f6d07785f6638a21751ab0ded9e8a56cad168",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_string_scanning_preserves_spans_w64-windows.envelope.json",
+      "envelope_sha256": "28b8c6fa0816d89b8a271609eded8be69191223aabae71cd84f71fc76eca6dc6",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_syntax_and_duplicates_precede_deferred_unicode_errors-windows.envelope.json",
+      "envelope_sha256": "db6b679652d6bfb09c4ea8596b4775f1069ffb0a0354fad0c0e32bd12b2d72cf",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-json_values_validate_nested_grammar_and_complete_input-windows.envelope.json",
+      "envelope_sha256": "2b98cf849e4c7c5128f3b8cdd542f8cc7a8ebcf81cae606a71d8de22b281175f",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-key_equality_faults_return_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "cdb68f54bde7adffb24ecdbbf030016ac93c0461df18a8e6d3e72ec7f3eba637",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-regression-line_preflight_obeys_exact_and_one_below_reference_budgets-windows.envelope.json",
+      "envelope_sha256": "95cea9c90426ae345cd2f178dcc8b03d496297a4d5823caf9536da25c9eadfb0",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-partition-line_preflight_preserves_error_precedence_and_lexical_depth_w32-windows.envelope.json",
+      "envelope_sha256": "adcda98014def033868624353d0e5066fd6f1fd82c88674b217f5407ed9ff26f",
+      "inputs_sha256": "8a09f3f5b2e13ac926de5852c95a0baed29cc24055697ae8d34c7ee1b591b52a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "//?/target/release/deps/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-partition-line_preflight_preserves_error_precedence_and_lexical_depth_w64-windows.envelope.json",
+      "envelope_sha256": "11bacb0fa1feac96b4d693a63e53c9717cb3f4bd2cbd939ce53c8494765dda2f",
+      "inputs_sha256": "8a09f3f5b2e13ac926de5852c95a0baed29cc24055697ae8d34c7ee1b591b52a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "//?/target/release/deps/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-partition-number_grammar_faults_produce_specific_wrong_tokens-windows.envelope.json",
+      "envelope_sha256": "ebea89e4c4faafb92acce2f5ee0fbe448fe40fc290b3a6964b678678ed38c68b",
+      "inputs_sha256": "8a09f3f5b2e13ac926de5852c95a0baed29cc24055697ae8d34c7ee1b591b52a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "//?/target/release/deps/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-partition-string_scan_fault_controls_require_specific_wrong_results-windows.envelope.json",
+      "envelope_sha256": "e3e628fb4cc21afd9db96974892b7d670eea9cdb1d2a53e490f8bab9785262a3",
+      "inputs_sha256": "8a09f3f5b2e13ac926de5852c95a0baed29cc24055697ae8d34c7ee1b591b52a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "//?/target/release/deps/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-partition-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes_w32-windows.envelope.json",
+      "envelope_sha256": "de22e2e85ddcb5dcbe9620ddd6f30e635101f29d755e3f809e2b77ff26dd4903",
+      "inputs_sha256": "8a09f3f5b2e13ac926de5852c95a0baed29cc24055697ae8d34c7ee1b591b52a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "//?/target/release/deps/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-partition-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes_w64-windows.envelope.json",
+      "envelope_sha256": "43187625bdfcaaff69f78e48e27dbc612898db8b6cd954b725050caab98a9235",
+      "inputs_sha256": "8a09f3f5b2e13ac926de5852c95a0baed29cc24055697ae8d34c7ee1b591b52a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "//?/target/release/deps/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/type-qualified-configuration-windows.envelope.json",
+      "envelope_sha256": "d0f03cb6df419987f5ed72c73ead927fed1b858ffbd64fd4cab538d531582623",
+      "inputs_sha256": "3832c13665cb441074afc2a943e883cc39fe2542efbfc9fb6c90de7107b2266c",
+      "passed": 8,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "//?/target/release/deps/compilation_limits-d7c1356488934113.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/type-qualified-source-output-windows.envelope.json",
+      "envelope_sha256": "a236c650c77a3dce50ae69aafa51acd2be725cf107904fe2988e77da54d6ea69",
+      "inputs_sha256": "fe63eea9f0f7944ecfb44b182bd95728ca8c3a7e82cfe433acf57ad625927bc3",
+      "passed": 2,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "//?/target/release/deps/source_output-3f7ed1434fddfdd7.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/type-qualified-target-windows.envelope.json",
+      "envelope_sha256": "d9aa49a3c79c9bff3c3f16a0b145a5c1196bc8aa243aee59da05759518cbc40c",
+      "inputs_sha256": "441ec58be04820b80c10f57bc45f3d87f366d47a0ccc71aaf603a42c66696147",
+      "passed": 4,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "//?/target/release/deps/target-8edd516da350c024.exe"
+    },
+    {
+      "platform": "windows",
+      "envelope": "../compilation-limits-evidence/record-capacity-windows.envelope.json",
+      "envelope_sha256": "47365ceac08d9baedafc8e14d66dc617e3ec66e5fe5fe8719684748a6aa3c8bd",
+      "inputs_sha256": "0888ff37071b666913728c2a3a22743d2d6a49121fe8d1e1e4563f9d9b343404",
+      "passed": 1,
+      "opt_in": true,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-8169cecf16046872.exe"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_extract_decoded_root_fields_w32-ubuntu.envelope.json",
+      "envelope_sha256": "b67a546e5cedff583452d4fa7e7d502108836e8d8436245726a13ddaa9535fba",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_extract_decoded_root_fields_w64-ubuntu.envelope.json",
+      "envelope_sha256": "2a2ec4c82e78220d7cb22d3ef474ab3cdcdc9bf29cd528f984831005d15c651c",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_missing_fields_names_and_types_w32-ubuntu.envelope.json",
+      "envelope_sha256": "e385e40991a757b0040952b230bad372d215568662e5505f56b109cd3a8ca9b4",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_missing_fields_names_and_types_w64-ubuntu.envelope.json",
+      "envelope_sha256": "dba24f5231bf707616f8ce12ac49fa9791c764c5966824b71f06288e4f3cb940",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_enum_and_duration_coercions_w32-ubuntu.envelope.json",
+      "envelope_sha256": "0e60f936b71e648c1fc92107c554d8123adb202b46cac66637c14d8753aa6a0d",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_reject_enum_and_duration_coercions_w64-ubuntu.envelope.json",
+      "envelope_sha256": "46e1bfa80b5ecdc835829a8306085543b5d8af027fe4c42096af9dc4fa89ef31",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_count_decoded_utf8_before_service_capacity_w32-ubuntu.envelope.json",
+      "envelope_sha256": "dd3a062a4fac22fd45982d9478a597fed3f700ab952c3a59e2f0b60ceb643b9a",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_count_decoded_utf8_before_service_capacity_w64-ubuntu.envelope.json",
+      "envelope_sha256": "27c0884b586695504525f6734fbe5465f9512cb9cbe7b06c0d685ec06014483c",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_preserve_json_unicode_record_capacity_precedence_w32-ubuntu.envelope.json",
+      "envelope_sha256": "26771671194772964972abbb98eaf32665de5f8a87f370a000ae8e350f86a344",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_preserve_json_unicode_record_capacity_precedence_w64-ubuntu.envelope.json",
+      "envelope_sha256": "3b14b39dde810ceeb0ba5727e46c1309b6926739993f323ffd6949467e0bdf3d",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_validate_options_and_do_not_read_outside_span-ubuntu.envelope.json",
+      "envelope_sha256": "bf86901d90ef44d9d707a75b52fafc4075c53e759b31140254cf90bf66d28797",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_fault_controls_w32-ubuntu.envelope.json",
+      "envelope_sha256": "f85ade0d9f3af96703f4071d85620a2d4f91c857e75861ff225590e67b11ce4e",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-focused-records_fault_controls_w64-ubuntu.envelope.json",
+      "envelope_sha256": "1a222f7d0c7b504a632a756cab2546d78fd9519ab3512e626a4bf64ff7e04b9b",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-arbitrary_keys_do_not_inherit_service_name_length_cap-ubuntu.envelope.json",
+      "envelope_sha256": "b31854e30ca9e8690aa3f8967b9fda8ac1d36f79fb01f622076abcb11539472f",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-decimal_tokens_execute_in_anvl_without_coercion_or_overflow-ubuntu.envelope.json",
+      "envelope_sha256": "d730248559b36600434b216c023e344c322906c4d99116c547257027b5b792e2",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_key_equality_uses_complete_codepoints_not_encoded_spelling-ubuntu.envelope.json",
+      "envelope_sha256": "f3decea2007c2b203cbd461a1753845e89dc55d29821effeffaa568bf7578780",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_unit_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "48fd79cb09833be3e944291ddfa81319221b936a35e5e4d007ba4318618841b4",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_units_preserve_codepoints_and_cursors_w32-ubuntu.envelope.json",
+      "envelope_sha256": "5f946b87c4e7edfb5c338905c7f37caf21197bf11307057cbb7b060b08dfd0b4",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-decoded_units_preserve_codepoints_and_cursors_w64-ubuntu.envelope.json",
+      "envelope_sha256": "041a23d6a122dfed292ddeac6fcb50006aca411b0efdd7a8158dca21aa28d299",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-json_container_depth_composes_with_preflight-ubuntu.envelope.json",
+      "envelope_sha256": "837188bd4ae9cc523a4bca162d5430d9817f1a0172abe02e3f579286c150c083",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-json_duplicates_are_decoded_and_scoped_to_each_object-ubuntu.envelope.json",
+      "envelope_sha256": "7fb028ca5e0859365d4d5d33eb8cd0238ac3bc0acc47811c91aa83d5b1d59ae9",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-regression-json_faults_expose_duplicate_scope_skip_and_error_precedence-ubuntu.envelope.json",
+      "envelope_sha256": "e2c1a16948568e35867e41eb6f4a99c4cacf5620aec1c5c16a26ed7cb5d7fe63",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_numbers_validate_grammar_w32-ubuntu.envelope.json",
+      "envelope_sha256": "63fb468a7424a48c0f78556e3f0e985d0026c82121bdbcf7de99f240714d0acb",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_numbers_validate_grammar_w64-ubuntu.envelope.json",
+      "envelope_sha256": "ae43f4a607bc6f583a1e99340025a4e627cbcf351b8547fea1cdb24bb2d4d3f0",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_retains_prior_reference_stop_and_accepts_long_keys-ubuntu.envelope.json",
+      "envelope_sha256": "0219e51a1fedc23ac16e4c30a048a18986d3dec84ba7b812238df5ec2f53c53c",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_spans_do_not_read_completing_bytes_outside_end-ubuntu.envelope.json",
+      "envelope_sha256": "d68c72c47ead41c7e0fcef8b1b75607fa4c028c817bd8630bbaa631303d7b950",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_string_scanning_preserves_spans_w32-ubuntu.envelope.json",
+      "envelope_sha256": "bd12ea60af9ace2113b527205e4091410a635c4dae446ba9290111a935a25eb6",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_string_scanning_preserves_spans_w64-ubuntu.envelope.json",
+      "envelope_sha256": "dc4cdac201218f4688762a554913a21df053793b31efd3a2779e192e2ff6e0cd",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_syntax_and_duplicates_precede_deferred_unicode_errors-ubuntu.envelope.json",
+      "envelope_sha256": "3c02e5a89207ecc194970dbc7cec64abf43965e56bb50b41a18b6da834e1f5ed",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-json_values_validate_nested_grammar_and_complete_input-ubuntu.envelope.json",
+      "envelope_sha256": "eb391542628b756bb26b9133d5b84212a40c9c3d7a5c1381b11b2cd7454a4917",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-key_equality_faults_return_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "8233cb02d27854c50221dee82b62cfcafedfb455826b2729da4f0ee3a0461b89",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-isolated-line_preflight_obeys_exact_and_one_below_reference_budgets-ubuntu.envelope.json",
+      "envelope_sha256": "a62ecc364e3c28442518b33f748123d07712b98933cb3590615c9f822f3e20aa",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-partition-line_preflight_preserves_error_precedence_and_lexical_depth_w32-ubuntu.envelope.json",
+      "envelope_sha256": "188910edd316e75c2cf5b4d0f8c42774d0bbf265435bd1b7465ea4f03a2b9a96",
+      "inputs_sha256": "fc2c12c0a0a370860e3f1bcd37f02bccf619b9af4ed9907dd66810ca5e901da8",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "target/release/deps/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-partition-line_preflight_preserves_error_precedence_and_lexical_depth_w64-ubuntu.envelope.json",
+      "envelope_sha256": "fd513163d81c8c1fe91ba64e53d654af89b2f92a121f4b452f98153bc637c3f7",
+      "inputs_sha256": "fc2c12c0a0a370860e3f1bcd37f02bccf619b9af4ed9907dd66810ca5e901da8",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "target/release/deps/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-partition-number_grammar_faults_produce_specific_wrong_tokens-ubuntu.envelope.json",
+      "envelope_sha256": "d7ef9292ce589801fe7151c6e2803e7f9e5fd586aff41042d6b5080f7934fa17",
+      "inputs_sha256": "fc2c12c0a0a370860e3f1bcd37f02bccf619b9af4ed9907dd66810ca5e901da8",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "target/release/deps/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-partition-string_scan_fault_controls_require_specific_wrong_results-ubuntu.envelope.json",
+      "envelope_sha256": "3fa24d9581643bc912e0b44937e307435ed5e477271226a79a48923c24b9bca8",
+      "inputs_sha256": "fc2c12c0a0a370860e3f1bcd37f02bccf619b9af4ed9907dd66810ca5e901da8",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "target/release/deps/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-partition-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes_w32-ubuntu.envelope.json",
+      "envelope_sha256": "9daa819b9d386870861803882892926582a44c1206abe2ee734469a132ed4534",
+      "inputs_sha256": "fc2c12c0a0a370860e3f1bcd37f02bccf619b9af4ed9907dd66810ca5e901da8",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "target/release/deps/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-partition-utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes_w64-ubuntu.envelope.json",
+      "envelope_sha256": "c486c475f03fcf5077f18a1269777b78f47385bb247ba662d67c0b7bc9c3c29e",
+      "inputs_sha256": "fc2c12c0a0a370860e3f1bcd37f02bccf619b9af4ed9907dd66810ca5e901da8",
+      "passed": 1,
+      "opt_in": false,
+      "test_only_supersession": false,
+      "binary_artifact": "target/release/deps/log003_kernel-cc9ee4c895ae1a1d"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/type-qualified-configuration-ubuntu.envelope.json",
+      "envelope_sha256": "bef6e08d15aae92934659847fb218e0c6ea3d7339b1ac23570c92fd837378059",
+      "inputs_sha256": "d285993d80029b6efcc1c93ce9b78c53a7e61e03e0f5ffa5bf1e032df3f5b18d",
+      "passed": 8,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/release/deps/compilation_limits-4d67986a660e35ec"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/type-qualified-source-output-ubuntu.envelope.json",
+      "envelope_sha256": "70c940217e5f6503b0817becff554b5cd6ab596564a6c9bead1a8099f0cd824e",
+      "inputs_sha256": "429582fcb48f5a364112d57db48dcec5d2f09dd2edb4e29e36c109954472f636",
+      "passed": 2,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/release/deps/source_output-bfdb487606dbaeb0"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/type-qualified-target-ubuntu.envelope.json",
+      "envelope_sha256": "5ab2d840351f608cb9e4580569df98e9821a31366f1de0488d1a5f1a7c819ee6",
+      "inputs_sha256": "a2b716551df28eadd2c5b69b31912ced22c5e2558ae64921e516c3bd07f744d7",
+      "passed": 4,
+      "opt_in": false,
+      "test_only_supersession": true,
+      "binary_artifact": "target/release/deps/target-1fabaea0f3399e68"
+    },
+    {
+      "platform": "ubuntu",
+      "envelope": "../compilation-limits-evidence/record-capacity-ubuntu.envelope.json",
+      "envelope_sha256": "1b09229e2f3b3278642ec076450a577729a65d9902d8f3fba59f1fe3cb892c29",
+      "inputs_sha256": "3440ef6a6bff88551aacd60ae849c06ebbb22379fc522efe3e9e72810aeb666a",
+      "passed": 1,
+      "opt_in": true,
+      "test_only_supersession": true,
+      "binary_artifact": "target/log-cli-001/record-preflight-before/log003_kernel-cc9ee4c895ae1a1d"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "status": "paired_allocation_comparison_closed_not_capacity_qualification",
+  "date_utc": "2026-10-05",
+  "plan": "inout-stage-followup-batch.json",
+  "authority": "owner-approval-query-and-profiling.json",
+  "manifest": "query-profile-receipts.json",
+  "receipt": "target/log-inout-stage/paired/results.json",
+  "tests": "Three cases pass: direct/forged bypass silent before open and paired two/16 records with independent literal/Python output, original logical counters, validated0, flush, no boundary/adapter failure, native containment and reaping. Reused existing missing-marker red and allocator self-check. No fresh component campaign or extra budget escalation.",
+  "measurements": {
+    "columns": ["dated_baseline_execution_requested_bytes", "candidate_execution_requested_bytes", "saved_bytes", "candidate_execution_ns", "candidate_cgroup_peak_bytes"],
+    "two_records": [1853300354, 1412109698, 441190656, 1000293652, 339443712],
+    "sixteen_records": [13752307570, 10316378482, 3435929088, 6295815394, 339644416],
+    "compiler_requested_bytes_each_case": 350893235,
+    "execution_incremental_requested_live_peak_before": 422841192,
+    "execution_incremental_requested_live_peak_after": 319544008,
+    "interpretation": "Execution allocation traffic falls23.8%/25.0%, with identical compilation requests and logical work. Incremental requested-live execution peak falls103297184 bytes. Cgroup peak is about324MiB, not process RSS. Current stage timings are SLOWER than dated baseline (compile2.45/2.91s versus1.20/1.24; execution1.00/6.30s versus0.76/4.32). No randomized/interleaved benchmark, statistical speedup or cross-host conclusion. Paths differ16 bytes in setup, not runtime allocation deltas. Counts establish useful copy removal but not sufficient performance."
+  },
+  "restoration": "Immediately after the run, all three temporary source files and untouched baseline worker matched target/log-inout-stage/source-before/before.json byte-for-byte; diagnostic wrapper removed and archived with379 verified bindings. Subsequent approved Windows worker changes are deliberate separate work, not lingering profiler hooks. Current elaborate library remains restored; current workers retain original256M element/1GiB logical-byte allowances. Temporary8B/16B/16M diagnostic profile is not retained.",
+  "remaining": "Seven-record361-byte Unicode acceptance and16-record original-limit failures remain unresolved. No stable numeric profile or logical-accounting change approved. This closes the missing inout-return allocation comparison, not LOG005, public CLI, whole-stream performance or developer alpha. Next capacity work must reuse these measurements and discriminate a concrete implementation/profile decision, not repeat broad research.",
+  "claims": {"paired_comparison_complete":true,"allocation_reduced":true,"speedup_proven":false,"capacity_fixed":false,"stable_profile":false,"log005_complete":false}
+}

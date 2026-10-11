@@ -1,0 +1,297 @@
+{
+  "id": "clu",
+  "name": "CLU",
+  "version_scope": "CLU reference semantics as shipped in Portable CLU 3.7 (2016), historical designer retrospective (1992), and compiler/debugger guide (1993, updated 2016); not a maintained modern platform.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "A History of CLU",
+      "url": "https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-561.pdf",
+      "inspected": "Clusters, parameterization, sharing, exceptions, iterators, compiler/library experience and retrospective omissions.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "CLU reference manual in Portable CLU Emacs documentation",
+      "url": "https://raw.githubusercontent.com/npe9/pclu/master/emacs/CLU-DOC",
+      "inspected": "Complete grammar; lexical/type/scoping/equate/assignment/invocation sections; procedures, iterators, clusters, parameters and own variables; tagcase, exception/resignal; scalar/collection/any type overviews; I/O overview, stream close and abort. Primary reference text recovered after institutional PDF extraction failed.",
+      "limits": "Historical implementation-distributed manual; not every individual library operation reviewed and no compiler execution."
+    },
+    {
+      "id": "S3",
+      "title": "CLU User's Guide",
+      "url": "https://raw.githubusercontent.com/npe9/pclu/master/doc/pclu.tex",
+      "inspected": "Compiler type libraries, spec/check/compile/merge, C compilation and small/multimodule makefiles including invalidation limitations; Emacs facilities; debugger commands, new-process restart, unsafe eval and interrupt/cyclic-printing limitations.",
+      "limits": "1993 guide updated November 2016; examples/documented limitations, not a verified modern build."
+    },
+    {
+      "id": "S4",
+      "title": "Portable CLU 3.7 release README",
+      "url": "https://raw.githubusercontent.com/npe9/pclu/master/README",
+      "inspected": "Release date, Linux 64-bit/Debian 8.6 port, no-longer-maintained statement, reference provenance and conservative collector acknowledgments.",
+      "limits": "Historical platform/maintenance scope; current compatibility, security and collector performance untested."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Typed bindings, arithmetic, conditionals and procedures; argument expressions evaluate left to right.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "While, for, break, continue, return and yielding iterators have explicit control rules.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Mutable records/variants, immutable structs/oneof and exhaustive tagcase with required others for omitted tags; multi-results rather than a general tuple-pattern system.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Dynamically growing/shrinking homogeneous arrays with variable low bounds and immutable sequences; maps/sets not reviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Immutable strings, character conversion, substring/search/iteration and text/image streams; historical characters are 128–512 values, not Unicode semantics.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Bounded implementation-defined int and approximate real with overflow/underflow signaling; no bigint/decimal/SIMD claim.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Procedure/iterator values and typed higher-order arguments; captured lexical closures absent in the designer's account.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Yielding iterators suspend/resume only through for; nested traversal is not a freely resumable pull generator.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Fixed positional argument lists and named record constructors; call grammar provides no default/named/variadic parameter mechanism.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Nominal clusters expose operations while hiding representation and private helper routines; explicit up/down are cluster-local.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Type-associated operations and fetch/get/set syntactic protocols support index/property notation; no claim of open extension methods.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F12": {
+      "support": "language",
+      "note": "Type/value parameters with where operation constraints; a routine may require stronger constraints than its containing cluster.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Procedure values and heterogeneous any with checked force[T]; not a class-vtable/plugin lifecycle system.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "Reference core has clusters and exact-type-or-any inclusion, not class inheritance/subtype overriding; runtime/library delegation is not inventoried.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Compile-time type/value parameter instantiation with explicit constraints; no global inference or performance-specialization guarantee.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Structurally specified records/structs/unions, tagcase narrowing and top type any; no implicit conversions or width subtyping.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Compile-time type sets/where relations constrain available operations; dependent proofs, associated-type families and GADTs not established.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Public cluster operations/private representation plus separately collected interface type libraries and compilation environments.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Call-by-sharing objects and assignment of references, with immutable/mutable collection distinctions; no affine ownership or borrow checker.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Explicit stream close/abort and exception handlers; close can fail on buffered writes, abort can discard them. No universal automatic cleanup construct in core grammar.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Shared mutable objects and conservative GC in Portable CLU; pause/retention/cycle behavior not measured.",
+      "sources": [
+        "S1",
+        "S2",
+        "S4"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Portable CLU emits C and links its runtime/collector; user-facing safe FFI, atomics/layout and freestanding guarantees are not established.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Declared typed signals, terminating handlers and resignal; undeclared/unhandled non-failure exceptions become failure strings rather than silently joining signatures.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Signals and where requirements are checked interface constraints; documentation's modifies/effects prose is not a general checked authority/effect system.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F25": {
+      "support": "absent",
+      "note": "Reference core's for/yield is synchronous nested control, not async tasks or cancellation; pthread linkage alone establishes no language facility.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "unknown",
+      "note": "No reviewed language synchronization/channel/actor facility; linking pthread does not establish one.",
+      "sources": []
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Debugger restart creates a new process and reinitializes own variables; no durable distributed recovery, supervision or external-effect rollback guarantee.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Equates and restricted compile-time constant evaluation/parameterization; exceptions in constant evaluation reject the program. No general syntax macro system in reference grammar.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Runtime checked force from any and debugger object inspection/evaluation; not unrestricted safe reflective mutation.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Standard file names, text/image streams, terminal/string I/O, working-directory/file operations and calendar time; network/database/crypto not inventoried.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F31": {
+      "support": "partial",
+      "note": "Type libraries and make-driven incremental compilation, not a reviewed package registry/solver; interface changes need explicit library regeneration.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Compiler checking, interactive command interface, Emacs completion/help/indenting and source debugger; debugger eval bypasses argument typechecking.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "C compilation/native linking with historical Linux 64-bit port; present target/embedding compatibility unqualified.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "Inspectable interface libraries suggest ANVL context experiments, but no direct AI tool or measured agent benefit in these sources.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "CLU separates typed objects from variables, uses call-by-sharing, nominal representation-hiding clusters and constrained compile-time parameterization. Records/structs and variant/oneof distinguish mutable from immutable containers. Core types require equality except widening to any; force makes narrowing a runtime checked operation. Procedures have fixed positional arguments and explicit left-to-right evaluation; for/yield, while and early exits are specified, and tagcase requires exhaustive tags or an others arm [S2].",
+    "implementation": "Portable CLU compiles to C and links a runtime/conservative collector; the 2016 release describes a Debian 8.6 64-bit port and explicitly says CLU is no longer actively maintained [S3,S4]. Separate type libraries enable incremental checking but spec only records interfaces, missing external interfaces prevent complete checking, and the example make workflow requires explicit interface-library regeneration. An interactive compiler, Emacs integration and instrumented source debugger exist; these are historical documented capabilities, not a successful contemporary build [S3].",
+    "strengths": "Clusters expose a narrow abstraction boundary while allowing recursive types and private representation conversions. Where constraints state exactly which operations generic bodies may use. Mutable arrays versus immutable sequences and exhaustive union case analysis make important data contracts explicit. Declared typed exceptions and explicit resignal expose part of the failure boundary; a single-stack nested iterator model keeps traversal implementation small [S1,S2].",
+    "tradeoffs": "No captured closures in the historical design, nested-only iterators, implementation-dependent integer ranges and ASCII-oriented characters constrain modern reuse. Recursive type aliases are forbidden but recursive cluster types are allowed—these are not the same omission [S1,S2]. Any supports heterogeneous data but requires checked force; shared aliases remain a semantic responsibility. Streams need explicit cleanup and close may fail. General async/channel/distributed guarantees are not established. C/runtime boundaries and untyped debugger eval must not inherit a blanket safe-language claim [S2,S3].",
+    "boundary": "A client can compare unequal-length streams with a cursor interface, but cannot independently advance two suspended nested-only CLU iterators without redesign/materialization [S1,S2]. Separately, changing a cluster interface while retaining an old type library is not proven safe by a successful spec pass; the guide requires library regeneration. Debugger restart resets own variables in a new process but cannot undo a file write, and debugger eval arguments are not typechecked [S3].",
+    "alternatives": "Explicit pull cursors and higher-order callbacks are credible B3 alternatives to nested yield; an OCaml-style module signature is a B4 abstraction comparator, while explicit Result values preserve ANVL's accepted failure policy instead of adopting CLU's failure-string conversion. Content-addressed interface invalidation is a B9 tooling candidate rather than an argument for automatic language redesign.",
+    "anvl_action": "B3/F02/F08 compares traversal composition and cleanup; B4/F10/F12/F18 preserves public identities and representation hiding. B6/F23/F24 keeps declared failures distinct from authority and unchecked documentation. B8/F32/F34 and B9/F31 require independently validated interface invalidation and a separate unsafe/debugger boundary. No existing ANVL semantics or status changes follow from this historical comparison.",
+    "experiment": "Freeze unequal-length two-stream comparison, early stop, producer failure and consumer exception; an independent consumed-element and release trace rejects extra work/leaks before code-size or repair measurements. For B9 mutate an exported signature while holding an old interface artifact, then require a clean rebuild oracle to agree with incremental checking. For B8 inject a well-typed but behaviorally wrong implementation so interface context cannot earn correctness credit by itself.",
+    "ai_native": "Typed operation inventories could reduce context ambiguity, but spec files omit behavioral laws and may be stale [S2,S3]. Compare plain source/compiler feedback with generated interface context on the same frozen valid, ill-typed and behaviorally wrong clients; record context size, successful repair and stale-artifact rejection independently. Historical tooling is not evidence of modern agent advantage.",
+    "open_questions": "Documentary review now spans reference core, libraries, compiler/build and debugger after recovering primary maintainer text; the earlier inaccessible/misidentified PDF pointer is not retained as evidence. Remaining bounded gaps are detailed user FFI/atomics, synchronization libraries, all individual standard-library operations and present platform compatibility. Contemporary performance, collector behavior and all proposed ANVL trials are unexecuted; this does not negate the documented historical scope [S2,S3,S4]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

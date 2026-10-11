@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\progress.ps1:226
+Line |
+ 226 |          throw 'stale progress dashboard: review owning records, then  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale progress dashboard: review owning records, then run tools/design-check.ps1 -RecordReview

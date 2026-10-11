@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/check_metadata_reuse.py", line 21, in <module>
+    print(json.dumps(check(*sys.argv[1:3]), indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/check_metadata_reuse.py", line 8, in check
+    report = compare(before, after)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/Wilson/dev/repos/AILang/experiments/log-cli-001/check_read_budget.py", line 41, in compare
+    raise ValueError(f"logical accounting changed: {key} {name}")
+ValueError: logical accounting changed: ('reference', '32', '16', '32') value_elements

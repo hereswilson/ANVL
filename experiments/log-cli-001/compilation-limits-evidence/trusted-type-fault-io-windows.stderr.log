@@ -1,0 +1,5 @@
+
+thread 'io_effects_cannot_be_hidden_by_an_alias_or_inference' (136120) panicked at crates\anvl-type\tests\trusted_log_stream.rs:200:9:
+assertion failed: !pure.is_build_accepted()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

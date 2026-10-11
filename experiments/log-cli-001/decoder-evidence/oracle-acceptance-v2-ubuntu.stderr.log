@@ -1,0 +1,32 @@
+test_checked_totals (__main__.OracleAcceptance.test_checked_totals) ... ok
+test_count_overflow_independently_of_duration (__main__.OracleAcceptance.test_count_overflow_independently_of_duration) ... ok
+test_crlf_and_final_newline (__main__.OracleAcceptance.test_crlf_and_final_newline) ... ok
+test_decoded_group_identity_has_literal_output_without_normalization (__main__.OracleAcceptance.test_decoded_group_identity_has_literal_output_without_normalization) ... ok
+test_decoded_keys_and_syntax_precede_unicode_and_required_fields (__main__.OracleAcceptance.test_decoded_keys_and_syntax_precede_unicode_and_required_fields) ... ok
+test_depth_limit (__main__.OracleAcceptance.test_depth_limit) ... ok
+test_distinct_normalizations_and_empty_service (__main__.OracleAcceptance.test_distinct_normalizations_and_empty_service) ... ok
+test_duplicates_decoded_keys (__main__.OracleAcceptance.test_duplicates_decoded_keys) ... ok
+test_empty (__main__.OracleAcceptance.test_empty) ... ok
+test_filters (__main__.OracleAcceptance.test_filters) ... ok
+test_first_line_and_validation_precedence (__main__.OracleAcceptance.test_first_line_and_validation_precedence) ... ok
+test_framing_errors (__main__.OracleAcceptance.test_framing_errors) ... ok
+test_group_order_and_totals (__main__.OracleAcceptance.test_group_order_and_totals) ... ok
+test_human_render_escapes_untrusted_names (__main__.OracleAcceptance.test_human_render_escapes_untrusted_names) ... ok
+test_invalid_options (__main__.OracleAcceptance.test_invalid_options) ... ok
+test_invalid_record_cannot_be_hidden_by_filter (__main__.OracleAcceptance.test_invalid_record_cannot_be_hidden_by_filter) ... ok
+test_json_escape_classes (__main__.OracleAcceptance.test_json_escape_classes) ... ok
+test_line_limit_exact_and_over (__main__.OracleAcceptance.test_line_limit_exact_and_over) ... ok
+test_number_is_not_a_service_string (__main__.OracleAcceptance.test_number_is_not_a_service_string) ... ok
+test_numeric_tokens (__main__.OracleAcceptance.test_numeric_tokens) ... ok
+test_oracle_fault_controls_require_specific_wrong_results (__main__.OracleAcceptance.test_oracle_fault_controls_require_specific_wrong_results) ... ok
+test_reordering_and_whitespace (__main__.OracleAcceptance.test_reordering_and_whitespace) ... ok
+test_required_fields_and_root (__main__.OracleAcceptance.test_required_fields_and_root) ... ok
+test_service_and_group_limits (__main__.OracleAcceptance.test_service_and_group_limits) ... ok
+test_unicode (__main__.OracleAcceptance.test_unicode) ... ok
+test_unknown_fields_are_validated (__main__.OracleAcceptance.test_unknown_fields_are_validated) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.003s
+
+OK
+

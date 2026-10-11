@@ -1,7 +1,7 @@
 use anvl_host::{AUDIENCE, Grant, ISSUER, POLICY, SCOPE, module_sha256};
 use base64::Engine as _;
 use serde_json::{Value, json};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{Child, Command, Stdio};
 use wasm_encoder::{
     CodeSection, EntityType, ExportKind, ExportSection, Function, FunctionSection, ImportSection,
@@ -151,13 +151,16 @@ fn read(reader: &mut BufReader<std::process::ChildStdout>) -> Value {
 }
 
 fn control(child: &mut Child, id: &str, kind: &str, sequence: u64) {
+    try_control(child, id, kind, sequence).unwrap();
+}
+
+fn try_control(child: &mut Child, id: &str, kind: &str, sequence: u64) -> std::io::Result<()> {
     writeln!(
         child.stdin.as_mut().unwrap(),
         "{}",
         json!({"schema":"anvl-host-control/0.1","invocation_id":id,"kind":kind,"sequence":sequence})
-    )
-    .unwrap();
-    child.stdin.as_mut().unwrap().flush().unwrap();
+    )?;
+    child.stdin.as_mut().unwrap().flush()
 }
 
 #[test]
@@ -252,21 +255,35 @@ fn terminal_controls_reject_stale_or_future_effect_sequences() {
 }
 
 #[test]
-fn cancellation_during_guest_computation_uses_the_last_observed_sequence() {
+fn cancellation_racing_guest_fuel_exhaustion_preserves_one_terminal_sequence() {
     for (index, engine) in ["wasmtime", "wasmi"].into_iter().enumerate() {
         let id = format!("cancel-compute-{index}");
         let (mut child, mut reader) = start_module(&id, engine, compute_forever_module());
         assert_eq!(read(&mut reader)["kind"], "ready");
-        control(&mut child, &id, "cancel", 0);
+        let sent = try_control(&mut child, &id, "cancel", 0);
+        if let Err(error) = &sent {
+            // The fuel winner may already have closed its input pipe.
+            assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
+        }
         let final_record = read(&mut reader);
-        assert_eq!(final_record["class"], "cancelled");
+        // Ready is not a cancellation-receipt barrier. Either the control reader
+        // or the finite fuel budget may win; deterministic receipt/precedence
+        // is tested in engines::tests, not inferred from process scheduling.
+        assert!(matches!(
+            final_record["class"].as_str(),
+            Some("cancelled" | "fuel_exhausted")
+        ));
+        if sent.is_err() {
+            assert_eq!(final_record["class"], "fuel_exhausted");
+        }
         assert_eq!(final_record["sequence"], 1);
         assert!(!child.wait().unwrap().success());
+        let mut extra = String::new();
+        assert_eq!(reader.read_line(&mut extra).unwrap(), 0);
     }
 }
 
-#[test]
-fn revoked_grant_fails_preflight_without_a_worker_record() {
+fn revoked_preflight_request() -> Value {
     let id = "revoked-before-worker";
     let module = module(1);
     let lineage = format!("lineage-{id}");
@@ -285,7 +302,12 @@ fn revoked_grant_fails_preflight_without_a_worker_record() {
         lineage: lineage.clone(),
         generation: 1,
     };
-    let request = json!({"schema":"anvl-host-request/0.1","invocation_id":id,"engine":"wasmi","module_base64":base64::engine::general_purpose::STANDARD.encode(module),"arguments":[42],"inout_offset":0,"inout_count":1,"now":15,"grant":grant,"revocations":[{"lineage":lineage,"through_generation":1}]});
+    json!({"schema":"anvl-host-request/0.1","invocation_id":id,"engine":"wasmi","module_base64":base64::engine::general_purpose::STANDARD.encode(module),"arguments":[42],"inout_offset":0,"inout_count":1,"now":15,"grant":grant,"revocations":[{"lineage":lineage,"through_generation":1}]})
+}
+
+#[test]
+fn revoked_grant_fails_preflight_without_a_worker_record() {
+    let request = revoked_preflight_request();
     let mut child = Command::new(env!("CARGO_BIN_EXE_anvl-host"))
         .arg("--preflight")
         .env_clear()
@@ -307,9 +329,76 @@ fn revoked_grant_fails_preflight_without_a_worker_record() {
     assert_eq!(lines.len(), 1);
     assert_eq!(
         lines[0],
-        json!({"schema":"anvl-host-preflight/0.1","invocation_id":id,"class":"capability_revoked"})
+        json!({"schema":"anvl-host-preflight/0.1","invocation_id":"revoked-before-worker","class":"capability_revoked"})
     );
     assert!(output.stderr.is_empty());
+}
+
+#[test]
+fn measured_preflight_waits_for_eof_and_rejects_trailing_input() {
+    use std::time::{Duration, Instant};
+    for extra_input in [false, true] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_anvl-host"))
+            .arg("--preflight-measured")
+            .env_clear()
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        // Exact input cap leaves the bounded reader one byte to distinguish EOF from extra input.
+        let mut input = revoked_preflight_request().to_string().into_bytes();
+        input.resize(2 * 1024 * 1024 - 1, b' ');
+        input.push(b'\n');
+        let stdout = child.stdout.take().unwrap();
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let reading = std::thread::spawn(move || {
+            let mut reader = BufReader::new(stdout);
+            let mut line = String::new();
+            let result = reader.read_line(&mut line);
+            sender.send((result, line)).unwrap();
+            let mut extra = String::new();
+            reader.read_to_string(&mut extra).unwrap();
+            extra
+        });
+        let write_result = child.stdin.as_mut().unwrap().write_all(&input);
+        let frame = receiver.recv_timeout(Duration::from_secs(2));
+        let held = child.try_wait().unwrap().is_none();
+        if extra_input && write_result.is_ok() {
+            let _ = child.stdin.as_mut().unwrap().write_all(b"x");
+        }
+        drop(child.stdin.take());
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while child.try_wait().unwrap().is_none() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        if child.try_wait().unwrap().is_none() {
+            child.kill().unwrap();
+        }
+        let output = child.wait_with_output().unwrap();
+        let extra = reading.join().unwrap();
+        write_result.unwrap();
+        let (result, line) = frame.unwrap();
+        assert!(result.unwrap() > 0);
+        assert!(held, "measurement worker exited before EOF release");
+        assert_eq!(
+            serde_json::from_str::<Value>(&line).unwrap(),
+            json!({
+                "schema":"anvl-host-preflight/0.1", "invocation_id":"revoked-before-worker",
+                "class":"capability_revoked"
+            })
+        );
+        assert_eq!(output.status.code(), Some(2));
+        assert!(extra.is_empty());
+        assert_eq!(
+            output.stderr,
+            if extra_input {
+                b"restricted worker setup failed: protocol_violation\n".as_slice()
+            } else {
+                b"".as_slice()
+            }
+        );
+    }
 }
 
 #[test]

@@ -1,0 +1,6 @@
+
+thread 'replay_validates_discarded_malformed_responses_before_any_execution' (879) panicked at crates/anvl-elaborate/tests/log_stream_execution.rs:959:17:
+assertion failed: matches!(stream_replay(source, target, vec![], host.clone(), engine),
+    Err(SourceExecutionError::Input(TypedInputError::Admission(anvl_semantic::AdmissionError::TypeMismatch))))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,829 @@
+{
+  "schema": "anvl-comparative-research-baseline/1",
+  "checkpoint": "007",
+  "captured_on": "2026-10-03T17:08:39.234462+00:00",
+  "purpose": "Pre-edit scoped facts and replayable preservation; not research acceptance.",
+  "canonicalization": "SHA256 of UTF-8 json.dumps(value, sort_keys=True, separators=(comma,colon), ensure_ascii=False), no trailing newline. Expanded claim maps copy every property except ids under each individual id.",
+  "owners": {
+    "research/language-matrix/details/c.json": {
+      "before_sha256": "706ae6cac6c50c81b5f305bc5809dbfcbb7184507da6b6588a423793f6eaa2c7",
+      "scoped_families": [
+        "F05.",
+        "F06."
+      ],
+      "scoped_before": {
+        "F05.byte_string": {
+          "support": "standard_library",
+          "note": "C strings are zero-terminated byte sequences; embedded zero needs a separate length convention.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.unsigned_integer": {
+          "support": "language",
+          "note": "Unsigned arithmetic is modulo its representable range; fixed-width typedef availability is implementation-dependent.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.wrapping_arithmetic": {
+          "support": "language",
+          "note": "Unsigned arithmetic is modulo its representable range; fixed-width typedef availability is implementation-dependent.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.signed_integer": {
+          "support": "language",
+          "note": "Representations and minimum ranges are specified; signed overflow is not modular by default.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.binary_float": {
+          "support": "language",
+          "note": "Representations and minimum ranges are specified; signed overflow is not modular by default.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.checked_arithmetic": {
+          "support": "standard_library",
+          "note": "C23 checked-integer operations are draft-version scoped, not attributed to C11.",
+          "sources": [
+            "S6"
+          ]
+        }
+      },
+      "outside_cell_count": 82,
+      "outside_cells_sha256": "9152ec7582b9908b01963041a5c143c555ff50f5826535f59f2a89fac78e9e17",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32"
+      ],
+      "sources_before_sha256": "90bece7826f63c729bb9ad51429af624496181909cb9587354722489bf2357ac"
+    },
+    "research/language-matrix/details/cpp.json": {
+      "before_sha256": "e36dddbade15862b33fd3c2b456638b3c1b8da0bc71e3e11c60cde93cdd8ac5c",
+      "scoped_families": [
+        "F05.",
+        "F06."
+      ],
+      "scoped_before": {
+        "F05.unicode_text": {
+          "support": "partial",
+          "note": "basic_string stores character code units; well-formed Unicode and grapheme operations are not inherent invariants.",
+          "sources": [
+            "S13"
+          ]
+        },
+        "F05.text_slicing": {
+          "support": "standard_library",
+          "note": "string_view borrows code-unit ranges; backing lifetime and encoding boundaries remain caller obligations.",
+          "sources": [
+            "S13"
+          ]
+        }
+      },
+      "outside_cell_count": 101,
+      "outside_cells_sha256": "0341abae4867f526a32c129c72f49c9c6667af33f3b7f81b40041fadb4a42cef",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D5",
+        "D1",
+        "D2",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19"
+      ],
+      "sources_before_sha256": "e49fa9e4eb5a22d6bb1071129a4b779db3d8c4037105267f5a661f6a78a465b8"
+    },
+    "research/language-matrix/details/java.json": {
+      "before_sha256": "dbe8c33fc8b930b845b1d8bfd5af020ff6671721870d2169b7f3e7e9b3457c19",
+      "scoped_families": [
+        "F05.",
+        "F06."
+      ],
+      "scoped_before": {
+        "F05.unicode_text": {
+          "support": "standard_library",
+          "note": "String indexes and substring boundaries use UTF-16 units, not grapheme positions.",
+          "sources": [
+            "S10"
+          ]
+        },
+        "F05.text_slicing": {
+          "support": "standard_library",
+          "note": "String indexes and substring boundaries use UTF-16 units, not grapheme positions.",
+          "sources": [
+            "S10"
+          ]
+        },
+        "F05.scalar_iteration": {
+          "support": "partial",
+          "note": "String code-point APIs combine surrogate pairs; unpaired surrogates are not validated Unicode scalars.",
+          "sources": [
+            "S10"
+          ]
+        },
+        "F06.signed_integer": {
+          "support": "language",
+          "note": "Primitive integral and floating types have language-defined widths and value sets.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.binary_float": {
+          "support": "language",
+          "note": "Primitive integral and floating types have language-defined widths and value sets.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.big_integer": {
+          "support": "standard_library",
+          "note": "java.math supplies BigInteger and BigDecimal; this does not change primitive arithmetic.",
+          "sources": [
+            "S6"
+          ]
+        },
+        "F06.decimal": {
+          "support": "standard_library",
+          "note": "java.math supplies BigInteger and BigDecimal; this does not change primitive arithmetic.",
+          "sources": [
+            "S6"
+          ]
+        }
+      },
+      "outside_cell_count": 107,
+      "outside_cells_sha256": "54c838264f4111c313326d7ae6e65f06e7214c9a82d6d32039d5035680c1d0b7",
+      "source_ids_before": [
+        "D3",
+        "D4",
+        "D1",
+        "D2",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26"
+      ],
+      "sources_before_sha256": "cc94cced9acda85dcef2cc71e0d833123b5fca4d21947f912a525bc2d88d2658"
+    },
+    "research/language-matrix/details/csharp.json": {
+      "before_sha256": "c840974e79bfbfbee957d9db7d27a1786c41b78b1efb5f3d35bb2630e22ca76b",
+      "scoped_families": [
+        "F05.",
+        "F06."
+      ],
+      "scoped_before": {
+        "F05.unicode_text": {
+          "support": "language",
+          "note": "Immutable strings support interpolation; immutability does not establish grapheme indexing.",
+          "sources": [
+            "S17"
+          ]
+        },
+        "F05.interpolation": {
+          "support": "language",
+          "note": "Immutable strings support interpolation; immutability does not establish grapheme indexing.",
+          "sources": [
+            "S17"
+          ]
+        }
+      },
+      "outside_cell_count": 117,
+      "outside_cells_sha256": "4321949d5899d42d1124b844d4e6738d86271adac618886ad7cdb088f84b61b4",
+      "source_ids_before": [
+        "D4",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46"
+      ],
+      "sources_before_sha256": "89a9966fd94ef6efe8644a22b5c2fd405ad9ced34780681bf7b065206da7501c"
+    },
+    "research/language-matrix/details/swift.json": {
+      "before_sha256": "dbebe5e5d219cfc785d4e42ac54cd076e5279b2a2fd686fe4b1be1971fea8a1b",
+      "scoped_families": [
+        "F05.",
+        "F06."
+      ],
+      "scoped_before": {
+        "F05.interpolation": {
+          "support": "language",
+          "note": "The basics define interpolated strings and fixed numeric value families; conversion is explicit.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.signed_integer": {
+          "support": "language",
+          "note": "The basics define interpolated strings and fixed numeric value families; conversion is explicit.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.unsigned_integer": {
+          "support": "language",
+          "note": "The basics define interpolated strings and fixed numeric value families; conversion is explicit.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.binary_float": {
+          "support": "language",
+          "note": "The basics define interpolated strings and fixed numeric value families; conversion is explicit.",
+          "sources": [
+            "S1"
+          ]
+        }
+      },
+      "outside_cell_count": 109,
+      "outside_cells_sha256": "4b19bc4b6eaa0d5afb23e6d0f5a75b25d19ac44d500a7c12e1692ee9b9e97a90",
+      "source_ids_before": [
+        "D2",
+        "D3",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34"
+      ],
+      "sources_before_sha256": "69cd96f4695603cd52dcb637b75ace0eab90e285f5a9aa309b4df5636decec6c"
+    },
+    "research/language-matrix/details/kotlin.json": {
+      "before_sha256": "79f30c6161df6776d01bc8f23a5c2a2778df2735e588dd37bb7c9fd90820b490",
+      "scoped_families": [
+        "F05.",
+        "F06."
+      ],
+      "scoped_before": {
+        "F05.interpolation": {
+          "support": "language",
+          "note": "String templates embed values/expressions; segmentation and encoding APIs remain separate.",
+          "sources": [
+            "S1"
+          ]
+        },
+        "F06.signed_integer": {
+          "support": "language",
+          "note": "Fixed integer arithmetic can wrap; Float/Double equality differs between direct floating and generic views.",
+          "sources": [
+            "S16"
+          ]
+        },
+        "F06.binary_float": {
+          "support": "language",
+          "note": "Fixed integer arithmetic can wrap; Float/Double equality differs between direct floating and generic views.",
+          "sources": [
+            "S16"
+          ]
+        },
+        "F06.wrapping_arithmetic": {
+          "support": "language",
+          "note": "Fixed integer arithmetic can wrap; Float/Double equality differs between direct floating and generic views.",
+          "sources": [
+            "S16"
+          ]
+        }
+      },
+      "outside_cell_count": 109,
+      "outside_cells_sha256": "c22f41de10021bb58527a338995802fc900299f0062154a4b85cc4a94bab2823",
+      "source_ids_before": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40"
+      ],
+      "sources_before_sha256": "b889bd09218000d4ec9d852a76d4f4d90945dad7b3c361cc192654c22e992a21"
+    },
+    "research/language-matrix/anvl-details.json": {
+      "before_sha256": "1a557b3ac62e34a96b58d51e8dec18fe0df721d8ca5e0eddb21bfe6d781c9058",
+      "scoped_families": [
+        "F15.",
+        "F16.",
+        "F17.",
+        "F18."
+      ],
+      "scoped_before": {
+        "F18.modules": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Accepted module/use/pub grammar and module-checking foundations exist; a complete independently built package ecosystem is not established.",
+          "sources": [
+            "A1",
+            "A11"
+          ],
+          "remaining": "Qualify usable multi-module source builds and private/public boundary failures with current interfaces."
+        },
+        "F18.visibility": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Accepted module/use/pub grammar and module-checking foundations exist; a complete independently built package ecosystem is not established.",
+          "sources": [
+            "A1",
+            "A11"
+          ],
+          "remaining": "Qualify usable multi-module source builds and private/public boundary failures with current interfaces."
+        },
+        "F18.namespaces": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Accepted module/use/pub grammar and module-checking foundations exist; a complete independently built package ecosystem is not established.",
+          "sources": [
+            "A1",
+            "A11"
+          ],
+          "remaining": "Qualify usable multi-module source builds and private/public boundary failures with current interfaces."
+        },
+        "F15.generic_types": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded generics/inference and nominal identity exist in accepted frontend/layer contracts; current source lowering is narrower and no general specialization claim is made.",
+          "sources": [
+            "A1",
+            "A11",
+            "A17"
+          ],
+          "remaining": "Qualify a reused source algorithm across two concrete types and reject wrong nominal/type substitutions."
+        },
+        "F15.generic_functions": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded generics/inference and nominal identity exist in accepted frontend/layer contracts; current source lowering is narrower and no general specialization claim is made.",
+          "sources": [
+            "A1",
+            "A11",
+            "A17"
+          ],
+          "remaining": "Qualify a reused source algorithm across two concrete types and reject wrong nominal/type substitutions."
+        },
+        "F15.type_inference": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded generics/inference and nominal identity exist in accepted frontend/layer contracts; current source lowering is narrower and no general specialization claim is made.",
+          "sources": [
+            "A1",
+            "A11",
+            "A17"
+          ],
+          "remaining": "Qualify a reused source algorithm across two concrete types and reject wrong nominal/type substitutions."
+        },
+        "F16.nominal_typing": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Bounded generics/inference and nominal identity exist in accepted frontend/layer contracts; current source lowering is narrower and no general specialization claim is made.",
+          "sources": [
+            "A1",
+            "A11",
+            "A17"
+          ],
+          "remaining": "Qualify a reused source algorithm across two concrete types and reject wrong nominal/type substitutions."
+        },
+        "F16.structural_typing": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing comparisons consider richer type relations only when a consumer distinguishes them; the inventory does not select all these mechanisms.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Use checked external-data adapters or a typed pipeline/evaluator and measure proof/annotation/checker burden."
+        },
+        "F16.flow_narrowing": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing comparisons consider richer type relations only when a consumer distinguishes them; the inventory does not select all these mechanisms.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Use checked external-data adapters or a typed pipeline/evaluator and measure proof/annotation/checker burden."
+        },
+        "F17.associated_types": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing comparisons consider richer type relations only when a consumer distinguishes them; the inventory does not select all these mechanisms.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Use checked external-data adapters or a typed pipeline/evaluator and measure proof/annotation/checker burden."
+        },
+        "F17.gadts": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing comparisons consider richer type relations only when a consumer distinguishes them; the inventory does not select all these mechanisms.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Use checked external-data adapters or a typed pipeline/evaluator and measure proof/annotation/checker burden."
+        },
+        "F17.refinement_types": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing comparisons consider richer type relations only when a consumer distinguishes them; the inventory does not select all these mechanisms.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Use checked external-data adapters or a typed pipeline/evaluator and measure proof/annotation/checker burden."
+        },
+        "F17.dependent_types": {
+          "current": "unassessed",
+          "intent": "candidate",
+          "note": "Existing comparisons consider richer type relations only when a consumer distinguishes them; the inventory does not select all these mechanisms.",
+          "sources": [
+            "A11",
+            "A12"
+          ],
+          "remaining": "Use checked external-data adapters or a typed pipeline/evaluator and measure proof/annotation/checker burden."
+        },
+        "F16.nullability": {
+          "current": "specified",
+          "intent": "retain",
+          "note": "Typed absence/failure, propagation and distinct panic/resource outcomes are in accepted layered foundations; blanket source/backend coverage is not asserted.",
+          "sources": [
+            "A1",
+            "A11",
+            "A13",
+            "A16"
+          ],
+          "remaining": "Qualify each multi-step source recovery/propagation path and preserve distinct abort semantics."
+        }
+      },
+      "outside_cell_count": 193,
+      "outside_cells_sha256": "19e51d562c6b8534c4a1d11cfd3e81c0883a497c43a50d24177b1a2893ede4e6",
+      "source_ids_before": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A43",
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49",
+        "A50",
+        "A51",
+        "A52",
+        "A53"
+      ],
+      "sources_before_sha256": "5f316b6c7086e6c08119b0e64474857680b17b008a0cd55f0d4d739bd4bf42e7"
+    },
+    "research/historical-concepts-2026.json": {
+      "before_sha256": "3746300c93ca3572f80ebe52c9e0c26f129163568b206b9bfd60e7d9beae4aa8",
+      "scoped_ids": [
+        "HC-DECLARATIVE-FIXPOINTS",
+        "HC-PER-PROCESS-NAMESPACES"
+      ],
+      "scoped_before": [
+        {
+          "id": "HC-DECLARATIVE-FIXPOINTS",
+          "era": "1970s",
+          "original_problem": "Give rule-based programs a declarative meaning and compute recursive consequences as fixpoints.",
+          "assumptions": [
+            "Rule fragment and negation semantics are fixed",
+            "Termination and resource budgets are enforced",
+            "Derived facts retain explanations"
+          ],
+          "anvl_fit": "A candidate engine for dependency, capability, policy, and diagnostic closure where monotone rules fit better than bespoke traversal.",
+          "failure_modes": [
+            "Unbounded closure",
+            "Surprising negation",
+            "Opaque provenance",
+            "Incremental engine becomes a second semantic authority"
+          ],
+          "decision": "experiment",
+          "owners": [
+            "M1E-003",
+            "M7"
+          ],
+          "evidence_test": "Compare a finite stratified rule subset with ordinary Rust on determinism, explanation, incremental cost, mutations, and denial-of-service bounds.",
+          "sources": [
+            "HC-S14"
+          ]
+        },
+        {
+          "id": "HC-PER-PROCESS-NAMESPACES",
+          "era": "1990s",
+          "original_problem": "Let each process compose a private, understandable view of distributed resources.",
+          "assumptions": [
+            "Resource bindings are explicit and scoped",
+            "Protocol and identity do not imply permission",
+            "Revocation and auditing exist separately"
+          ],
+          "anvl_fit": "Explore capability-scoped resource views for builds, tools, agents, and sandboxes without ambient workspace or network discovery.",
+          "failure_modes": [
+            "Path confused with capability",
+            "Everything-as-file loses typed contracts",
+            "Namespace composition hides provenance"
+          ],
+          "decision": "experiment",
+          "owners": [
+            "M7"
+          ],
+          "evidence_test": "Compare explicit scoped mounts with capability manifests on least authority, portability, auditability, revocation, and accidental ambient access.",
+          "sources": [
+            "HC-S15",
+            "HC-S21"
+          ]
+        }
+      ],
+      "outside_concepts_sha256": "c88e7e2eeb116baed1d37339b0310aafa52d856d60b71031c27fb38b79a5e7cc",
+      "all_dispositions": {
+        "HC-SELF-STABILIZATION": "adopt_now",
+        "HC-END-TO-END": "embodied",
+        "HC-LCF-KERNEL": "embodied",
+        "HC-ASSUMPTION-MAINTENANCE": "experiment",
+        "HC-SAGAS": "experiment",
+        "HC-RECOVERY-BLOCKS": "embodied",
+        "HC-ABSTRACT-INTERPRETATION": "adopt_now",
+        "HC-VIEW-UPDATE": "experiment",
+        "HC-SUPERVISION-MICROREBOOT": "experiment",
+        "HC-ATTRIBUTE-GRAMMARS": "experiment",
+        "HC-DECLARATIVE-FIXPOINTS": "experiment",
+        "HC-PER-PROCESS-NAMESPACES": "experiment",
+        "HC-INFORMATION-HIDING": "embodied",
+        "HC-SOFTWARE-REJUVENATION": "adopt_now",
+        "HC-LITERATE-ARTIFACTS": "experiment",
+        "HC-N-VERSION-DIVERSITY": "embodied",
+        "HC-CAPABILITY-SEMANTICS": "embodied",
+        "HC-BLACKBOARD-COORDINATION": "decline",
+        "HC-PARTIAL-EVALUATION": "defer"
+      },
+      "source_ids_before": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S14",
+        "HC-S15",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30",
+        "HC-S31",
+        "HC-S32"
+      ],
+      "unchanged_source_ids": [
+        "HC-S01",
+        "HC-S02",
+        "HC-S03",
+        "HC-S04",
+        "HC-S05",
+        "HC-S06",
+        "HC-S07",
+        "HC-S08",
+        "HC-S09",
+        "HC-S10",
+        "HC-S11",
+        "HC-S12",
+        "HC-S13",
+        "HC-S16",
+        "HC-S17",
+        "HC-S18",
+        "HC-S19",
+        "HC-S20",
+        "HC-S21",
+        "HC-S22",
+        "HC-S23",
+        "HC-S24",
+        "HC-S25",
+        "HC-S26",
+        "HC-S27",
+        "HC-S28",
+        "HC-S29",
+        "HC-S30",
+        "HC-S31",
+        "HC-S32"
+      ],
+      "unchanged_sources_sha256": "b6c0ddece00895bc82e33f456ff677d0f5215f4d17a64c82caca9904ce028a0d"
+    }
+  }
+}

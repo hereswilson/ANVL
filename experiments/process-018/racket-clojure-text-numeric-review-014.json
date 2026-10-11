@@ -1,0 +1,517 @@
+{
+  "schema": 1,
+  "checkpoint": "014",
+  "reviewed_on": "2026-10-03",
+  "status": "author_frozen_pending_independent_review",
+  "scope": {
+    "owners": [
+      "research/language-matrix/details/racket.json",
+      "research/language-matrix/details/clojure.json"
+    ],
+    "families": [
+      "F05",
+      "F06"
+    ],
+    "exact_question_ids": [
+      "F05.byte_string",
+      "F05.unicode_text",
+      "F05.scalar_iteration",
+      "F05.graphemes",
+      "F05.normalization",
+      "F05.interpolation",
+      "F05.formatting",
+      "F05.regex",
+      "F05.binary_packing",
+      "F05.text_slicing",
+      "F05.substring_search",
+      "F05.split_join",
+      "F05.numeric_conversion",
+      "F05.locale_collation",
+      "F05.encoding_conversion",
+      "F05.base_encoding",
+      "F06.signed_integer",
+      "F06.unsigned_integer",
+      "F06.checked_arithmetic",
+      "F06.wrapping_arithmetic",
+      "F06.saturating_arithmetic",
+      "F06.big_integer",
+      "F06.binary_float",
+      "F06.decimal",
+      "F06.rational",
+      "F06.complex",
+      "F06.simd",
+      "F06.shifts",
+      "F06.math_functions",
+      "F06.statistics"
+    ],
+    "questions_per_language": 30,
+    "pairs": 60,
+    "question_authority": "research/language-matrix/subfeatures.json",
+    "baseline": "experiments/process-018/comparative-research-baseline-014.json",
+    "baseline_sha256": "82d257277317bfd6281b4c920b167b8f5c63d01a7493a4b60d3d9fa20308b234"
+  },
+  "counts": {
+    "reviewed_pairs": 60,
+    "existing_classification_reviews": 14,
+    "new_classifications": 44,
+    "new_explicit_classifications": 44,
+    "prior_unknown_resolutions": 0,
+    "new_investigated_unknowns": 2,
+    "inherited_unknowns": 0,
+    "inherited_label_changes": 0,
+    "partial_cells": 9,
+    "matrix_new_explicit_cells": 46
+  },
+  "languages": {
+    "racket": {
+      "owner_sha256": "1cd67653751a133f217d580db82aac4d36d3ce6681b8736d39a7ae890032964c",
+      "existing_classification_ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.text_slicing",
+        "F05.byte_string",
+        "F05.regex",
+        "F06.big_integer",
+        "F06.rational",
+        "F06.complex",
+        "F06.binary_float"
+      ],
+      "new_explicit_classification_ids": [
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.binary_packing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.numeric_conversion",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.decimal",
+        "F06.shifts",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "new_unknown_ids": [
+        "F06.saturating_arithmetic",
+        "F06.simd"
+      ],
+      "prior_unknown_resolved_ids": [],
+      "inherited_label_changes": [],
+      "labels": {
+        "standard_library": 18,
+        "partial": 4,
+        "language": 5,
+        "unknown": 2,
+        "third_party": 1
+      },
+      "used_source_ids": [
+        "D31",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49"
+      ],
+      "appended_source_ids": [
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49"
+      ]
+    },
+    "clojure": {
+      "owner_sha256": "62b3dca07ae393abb8ad9c0dd19a97e44cf3a376c9cb314dfec010a09357498f",
+      "existing_classification_ids": [
+        "F05.unicode_text",
+        "F06.big_integer",
+        "F06.decimal",
+        "F06.rational",
+        "F06.checked_arithmetic"
+      ],
+      "new_explicit_classification_ids": [
+        "F05.byte_string",
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.regex",
+        "F05.binary_packing",
+        "F05.text_slicing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.numeric_conversion",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.binary_float",
+        "F06.complex",
+        "F06.simd",
+        "F06.shifts",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "new_unknown_ids": [],
+      "prior_unknown_resolved_ids": [],
+      "inherited_label_changes": [],
+      "labels": {
+        "standard_library": 10,
+        "partial": 5,
+        "platform_api": 6,
+        "language": 6,
+        "third_party": 3
+      },
+      "used_source_ids": [
+        "D1",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D5",
+        "D8",
+        "S2"
+      ],
+      "appended_source_ids": [
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47"
+      ]
+    }
+  },
+  "source_inspection": {
+    "cited_source_bindings": 49,
+    "distinct_cited_urls": 49,
+    "appended_source_objects": 44,
+    "freshly_reinspected_existing_bindings": 5,
+    "method": "Selected primary manual chapters and exact API/source functions were freshly inspected; not snippets, package names or hypothetical constructions. Sections and release/rolling limitations are recorded in each appended source entry. No complete manual/page-count or full-runtime audit claim.",
+    "reused_sections": [
+      {
+        "language": "racket",
+        "source": "D31",
+        "url": "https://docs.racket-lang.org/math/stats.html",
+        "sections": "Expected Values and Running Expected Values: mean/variance bias, empty-statistics NaNs, weighted counts and O(1)-space update."
+      },
+      {
+        "language": "clojure",
+        "source": "D1",
+        "url": "https://clojure.github.io/clojure/clojure.core-api.html",
+        "sections": "byte-array, re-pattern and subs API definitions, 1.12.4-labelled API."
+      },
+      {
+        "language": "clojure",
+        "source": "D5",
+        "url": "https://raw.githubusercontent.com/clojure/clojure/clojure-1.12.4/src/clj/clojure/core.clj",
+        "sections": "unchecked-add/subtract primitive definitions; with-precision 4799-4812, format 5401-5407, parse-long/parse-double 7625-7646."
+      },
+      {
+        "language": "clojure",
+        "source": "D8",
+        "url": "https://clojurescript.org/about/differences",
+        "sections": "JavaScript-host numeric literals and character differences; no BigInt/BigDecimal/Ratio literal equivalence inferred."
+      },
+      {
+        "language": "clojure",
+        "source": "S2",
+        "url": "https://clojure.org/reference/data_structures",
+        "sections": "Numbers and Strings: long overflow versus promotion, numeric contagion, Ratio, BigInt/BigDecimal and host strings."
+      }
+    ],
+    "groups": [
+      {
+        "language": "racket",
+        "sources": [
+          "D33",
+          "D34",
+          "D35",
+          "D36",
+          "D37",
+          "D38",
+          "D39",
+          "D40",
+          "D41",
+          "D49"
+        ],
+        "scope": "Scalar text versus bytes, graphemes and normalization; reader extension, formatting, regex, named transcoding and permissive Base64. Racket 9.2 Unicode 17.0 release statement is separate from rolling 9.3-labelled manuals and unpinned Base64 implementation."
+      },
+      {
+        "language": "racket",
+        "sources": [
+          "D42",
+          "D43",
+          "D44",
+          "D45",
+          "D46",
+          "D47",
+          "D48",
+          "D31"
+        ],
+        "scope": "Exact tower, variant-dependent fixnums and explicit checked/wrap APIs, binary layout/conversion, generic transcendental limits, scramble-lib decimal (added 0.4), statistics and two bounded unknown routes."
+      },
+      {
+        "language": "clojure",
+        "sources": [
+          "D21",
+          "D22",
+          "D23",
+          "D24",
+          "D25",
+          "D26",
+          "D27",
+          "D28",
+          "D29",
+          "D30",
+          "D31",
+          "D32",
+          "D33",
+          "D37",
+          "D38"
+        ],
+        "scope": "Java 21 UTF-16/property data, regex/graphemes, normalization, buffers, locale/provider policies and conversion. Contrib interpolation is 0.1.5 in-development, not adopted core syntax."
+      },
+      {
+        "language": "clojure",
+        "sources": [
+          "D34",
+          "D35",
+          "D36",
+          "D39",
+          "D40",
+          "D41",
+          "D42",
+          "D43",
+          "D44",
+          "D45",
+          "D46",
+          "D47"
+        ],
+        "scope": "JLS 21 and fixed Clojure 1.12.4 source; Guava 33.4.8-jre saturation, Commons Numbers 1.3 complex, Java 21 incubator vectors, clojure.math and rolling Commons Statistics API (since 1.1)."
+      }
+    ],
+    "retrieval_limits": "Initial obsolete Scribble/FFI and Commons Numbers component API paths did not resolve; authoritative linked manual/API routes replaced them. A fixed Racket v9.2 raw history fetch failed; the official release entry supplied the version evidence. Extra search-result snippets are not counted as independently inspected source units."
+  },
+  "unknowns": [
+    {
+      "language": "racket",
+      "id": "F06.saturating_arithmetic",
+      "routes": [
+        "D43 safe and wrapping fixnum API contracts",
+        "D48 math/base elementary/arithmetic/error APIs plus targeted manual search"
+      ],
+      "gap": "No inspected endpoint-clamping integer arithmetic provider/construction established; neither exact integers nor a named clamp imagined by the author is a witness.",
+      "consequence": "B2 cannot infer saturation from checked or wrapping arithmetic.",
+      "next_check": "When an actual fixed-width endpoint policy is required, identify a named provider or documented construction, inspect its intermediate-overflow and endpoint contract, then independently qualify only the selected scope."
+    },
+    {
+      "language": "racket",
+      "id": "F06.simd",
+      "routes": [
+        "D46 flvector storage/access/iteration contract",
+        "D47 ffi/vector homogeneous storage and pointer-access contract"
+      ],
+      "gap": "No inspected lane-operation/target/fallback API established; arrays are not SIMD vectors by implication.",
+      "consequence": "B2 retains scalar baseline; no instruction selection or speed claim.",
+      "next_check": "At an actual vector workload, select a named backend/provider and obtain lane, operation, failure and target/fallback documentation before any separately authorized probe."
+    }
+  ],
+  "partial_boundaries": [
+    {
+      "language": "racket",
+      "ids": [
+        "F05.locale_collation",
+        "F06.unsigned_integer",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "gap": "Respectively host locale-data version, unsigned storage rather than scalar arithmetic, generic transcendental accuracy, and statistical accuracy/degenerate weighting remain bounded. Reopen only for a consumer requiring those stronger contracts."
+    },
+    {
+      "language": "clojure",
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.interpolation",
+        "F05.locale_collation",
+        "F06.simd"
+      ],
+      "gap": "Unpaired UTF-16 surrogates, contrib in-development scope, unpinned collation data and incubator hardware scope prevent uniform source-language guarantees."
+    }
+  ],
+  "alternatives_and_counterevidence": [
+    "Validation versus replacement: scalar-based Racket strings exclude surrogates, but malformed port input may already have been replaced; JVM codePoints passes unpaired surrogates. A normalized or segmented result is not proof of strict input validation.",
+    "Protocol decoding versus convenience: Racket Base64 implementation skips nonalphabet bytes and stops at '=', while Java Basic/URL differs from MIME. Decode success does not prove canonical padding, complete input consumption or protocol validity.",
+    "Checked, promoting, wrapping and saturating operations have separate domains. Racket fixnum width is variant dependent; Java long shift masks differ from Racket infinite-width arithmetic-shift.",
+    "Decimal notation does not establish decimal arithmetic; decimal scale differs from significant precision. Exact rationals can grow, mixed arithmetic can change exactness, and BigInteger has a provider magnitude ceiling.",
+    "Statistical array and streaming algorithms can differ in rounding; sample correction and empty-input behavior must be frozen. SIMD storage/operations are distinct from achieved acceleration."
+  ],
+  "consumer_handoff": [
+    {
+      "owners": [
+        "B2",
+        "B6",
+        "LOG"
+      ],
+      "existing_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/log-cli-001/plan.md"
+      ],
+      "decision": "Before the existing numeric parsing/aggregation consumer changes, freeze signed width, overflow policy, radix, rounding, NaN/zero treatment, empty inputs and output spelling.",
+      "alternatives": "Retain bounded checked integer baseline; compare promotion only for required range, explicit wrapping for intended modular semantics, or a scoped saturation/decimal/statistics provider.",
+      "failure_cases": "Endpoint plus one, excessive/negative shift, huge literal/count, nonterminating decimal division, mixed exact/inexact arithmetic, all-empty aggregation and interrupted allocation.",
+      "falsifier": "Reject the candidate if accepted records, aggregate results, failure precedence or frozen memory budget differ from the independent expected output. An unchecked wrap or infinity is not a successful checked parse."
+    },
+    {
+      "owners": [
+        "B6",
+        "LOG"
+      ],
+      "existing_paths": [
+        "experiments/log-cli-001/plan.md",
+        "research/feature-design-evidence-audit-2026.md"
+      ],
+      "decision": "At the current bytes/text and host boundary, freeze encoding/error policy, index unit, normalization, locale/provider data and full-message consumption.",
+      "alternatives": "Byte-oriented streaming with strict decode versus explicit replacement; scalar indexing versus required grapheme navigation; literal scan versus regex; locale-independent ordering versus a pinned collator.",
+      "failure_cases": "Split surrogate/combining cluster, malformed UTF-8, truncated multibyte chunk, unmappable character, empty/trailing fields, Base64 junk or suffix after '=', huge formatting width and hostile regex.",
+      "falsifier": "Reject a strict-validation claim if malformed input is silently replaced/skipped or a valid prefix hides trailing data; reject reproducible ordering if locale/provider changes output. Existing consumer authority is required for future execution."
+    },
+    {
+      "owners": [
+        "B2",
+        "B7",
+        "B10"
+      ],
+      "existing_paths": [
+        "research/feature-design-evidence-audit-2026.md"
+      ],
+      "decision": "Treat complex/decimal/SIMD providers as alternatives only when a real numeric workload needs them; freeze compiler/backend/provider versions separately from source availability.",
+      "alternatives": "Scalar exact/checked baseline versus target-specific lanes, streaming statistics versus retained arrays, approximate Math versus a separately specified reproducible provider.",
+      "falsifier": "A changed branch result, exceptional value, sample convention or target-dependent failure rejects equivalence; no speed claim follows from this documentary packet."
+    }
+  ],
+  "preservation": {
+    "canonicalization": "SHA-256 of UTF-8 JSON sorted keys, compact separators, ensure_ascii=False; expand each claim per ID excluding ids. Old source-array prefix preserves full objects and order.",
+    "outside_cells": 223,
+    "old_source_objects": 52,
+    "all_outside_digests_match": true,
+    "all_original_source_digests_match": true,
+    "all_original_source_orders_match": true,
+    "languages": {
+      "racket": {
+        "outside_cells": 129,
+        "outside_sha256": "c8e29d703e5d8aedbb93edc26d76a1c9124cae31304e8e4ea983ba337e394f60",
+        "old_sources": 32,
+        "old_sources_sha256": "7c744024e8cf2e7a2d19f4fcb68ca1f1927a3392e4fb24c5310f495f7d5978c5"
+      },
+      "clojure": {
+        "outside_cells": 94,
+        "outside_sha256": "dc462ccae2152aa9795e1eaf895fc49ab4c151a041965ccd40d7989289f9b6e0",
+        "old_sources": 20,
+        "old_sources_sha256": "3cece51d0ba3555ad52ce54fde810c19a997dddf43542f56df2dd81510b3caa7"
+      }
+    },
+    "admission": "All 30 IDs per language exactly present; no duplicates/missing references. JSON parse, canonical preservation, scoped git diff --check and read-only language_matrix.py --summary exit 0. Summary is structural admission, not source acceptance; no generator or runtime executed."
+  },
+  "timing": {
+    "author_started_at": "2026-10-03 21:05:59 UTC",
+    "author_research_edits_admission_finished_at": "2026-10-03 21:20:13 UTC",
+    "author_elapsed_seconds": 854,
+    "receipt_started_at": "2026-10-03 21:20:13 UTC",
+    "receipt_freeze_readback_at": "2026-10-03 21:22:24 UTC",
+    "receipt_elapsed_seconds": 131,
+    "handoff_overhead": "Final freeze clock, receipt hash and post-serialization interval reported separately; no invented page/token/cost estimate."
+  },
+  "peer_requested_correction": {
+    "question": "clojure:F05.binary_packing",
+    "requested_by": "independent root reviewer during author receipt preparation",
+    "change": "Qualified retained byte order to typed asIntBuffer/asCharBuffer views; ByteBuffer.slice(), duplicate() and asReadOnlyBuffer() instead initialize BIG_ENDIAN.",
+    "primary_source": "D28; Java 21 ByteBuffer typed-view introduction and slice/duplicate/asReadOnlyBuffer method contracts freshly re-read",
+    "old_owner_sha256": "e08e8479f98b48f9ea60f340fcab27a96f3fe5601a656903db27a50eb8e1d4a3",
+    "new_owner_sha256": "62b3dca07ae393abb8ad9c0dd19a97e44cf3a376c9cb314dfec010a09357498f",
+    "source_rechecked_at": "2026-10-03 21:21:40 UTC",
+    "owner_edit_preservation_finished_at": "2026-10-03 21:21:54 UTC",
+    "measured_edit_admission_seconds": 14,
+    "scope": "One claim note only; labels, source references, source objects and all other owner fields unchanged."
+  },
+  "boundaries": "Author proposal only; a separate peer must read all 60 exact pairs and consequence-sample sources. Documentary availability, not execution, benchmarks, installed-provider compatibility, implementation adoption or complete language/runtime qualification. No shared owner/ledger/authority changes."
+}

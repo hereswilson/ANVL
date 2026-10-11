@@ -1,0 +1,18 @@
+{
+  "status": "preregistered",
+  "date_utc": "2026-10-04",
+  "requirement": "Linux containment before actual LOG worker I/O, bounded supervision, pre-teardown memory evidence and whole-cgroup reaping.",
+  "previous_turn": "Progress: corrected new LOG005 app goal created active at1791135810; no new implementation claimed by goal creation.",
+  "ownership": "Root Linux implementation/execution. gpt-6.1-sol/high disjoint log_cli_transport_adapter support owns new Rust adapter/test files only, no concurrent builds. gpt-6-astra/high live_boundary_review provides read-only design/native review.",
+  "decision": "Use direct systemd transient service with inherited stdio, explicit memory/swap/tasks/deadline/OOM/kill policies and bounded control calls. Try RemainAfterExit plus main-worker terminal polling, capture cgroup memory.peak before explicit stop, then verify cgroup empty and reap client. Do not wait indefinitely for an intentionally retained unit.",
+  "counterevidence": "RemainAfterExit does not itself prove cgroup memory.peak survives. Normal allocate/free/immediate-exit test must demonstrate it. OOM/deadline telemetry may be unavailable or sampled lower bound, never invented as zero. A helper adds task/memory overhead and may die during OOM; add one only if the normal measurement discriminator requires it.",
+  "evidence_reused": [
+    "experiments/restricted-host-001/linux-host-check.py",
+    "experiments/log-cli-001/decoder-evidence/controller-allocation.json",
+    "experiments/log-cli-001/live-cli/windows-supervisor-results.json",
+    "Installed Ubuntu systemd255.4-1ubuntu8.16 local manuals: systemd-run --pipe/--wait/--remain-after-exit/--expand-environment; systemd.service RuntimeMaxSec/OOMPolicy; systemd.resource-control MemoryMax"
+  ],
+  "primary_source": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html (accessed2026-10-04): memory.peak, memory.oom.group, memory.events and recursive cgroup.events populated",
+  "tests": "Stub red, literal separated binary streams/argv with dollar signs, worker-observed caps, immediate allocate/free peak, OOM, blocked read/write ignoring TERM, surviving descendant after main exit and unrelated inherited-fd sentinel. Source/run archives before mutation. Normal memory evidence missing is a blocker for memory qualification, not permission to weaken its oracle.",
+  "stop_reopen": "Stop scoped batch after discriminating behavioral/fault checks and review. Reopen on changed source/platform or a specific failure. No actual ANVL CLI/full workload/stable profile claim from synthetic tests. Existing dependencies/defaults/grants remain unchanged except the three exact separately owner-approved internal dev edges."
+}

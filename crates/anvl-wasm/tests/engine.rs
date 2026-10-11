@@ -1,5 +1,6 @@
-use anvl_elaborate::compile_source;
+use anvl_elaborate::{Compilation, compile_source_with_admission};
 use anvl_runtime::{Interpreter, MachineInput, MachineLimits, TargetPointerWidth};
+use anvl_semantic::{AdmissionBudget, AdmissionLimits};
 use anvl_ssa::SsaInterpreter;
 use anvl_wasm::{EXPORT, emit};
 use std::{
@@ -16,6 +17,25 @@ fn linux_path(path: &Path) -> String {
         "WSL experiment paths must be on C:"
     );
     format!("/mnt/c/{}", &text[3..])
+}
+
+fn admitted_source(source: &str) -> (Compilation, MachineInput) {
+    let mut budget = AdmissionBudget::new(AdmissionLimits::new(100_000, 10_000, 128).unwrap());
+    let compiled =
+        compile_source_with_admission(source.as_bytes(), TargetPointerWidth::W32, &mut budget)
+            .unwrap();
+    let input = MachineInput::from_typed(
+        vec![],
+        [],
+        [],
+        MachineLimits::generous(),
+        compiled.program.nominal_context().unwrap(),
+        compiled.program.entry(),
+        TargetPointerWidth::W32,
+        &mut budget,
+    )
+    .unwrap();
+    (compiled, input)
 }
 
 fn execute(module: &Path) -> i64 {
@@ -118,17 +138,19 @@ fn full_observations_match_in_a_real_engine() {
             "u8"
         };
         let source = format!("module main; fn main() -> {ty} !{{panic}} {{ {expression} }}");
-        let compiled = compile_source(source.as_bytes(), TargetPointerWidth::W32).unwrap();
+        let (compiled, input) = admitted_source(&source);
         let artifact = emit(&compiled.program).unwrap();
         assert_eq!(artifact.bytes(), emit(&compiled.program).unwrap().bytes());
         fs::write(&module, artifact.bytes()).unwrap();
-        let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
-        let reference = Interpreter::new(&compiled.graph, input.clone())
+        let reference = Interpreter::new_with_admitted_input(&compiled.graph, input.clone())
+            .unwrap()
             .run()
             .semantic_observation();
         assert_eq!(
             reference,
-            SsaInterpreter::new(&compiled.program, input).run(),
+            SsaInterpreter::new_with_admitted_input(&compiled.program, input)
+                .unwrap()
+                .run(),
             "{expression}"
         );
         assert_eq!(
@@ -138,17 +160,17 @@ fn full_observations_match_in_a_real_engine() {
         );
         // Formatting and local alpha-renaming should leave semantic output and Wasm unchanged.
         let alternate = source.replace(" x", " renamed").replace(";", ";\n  ");
-        let recompiled = compile_source(alternate.as_bytes(), TargetPointerWidth::W32).unwrap();
+        let (recompiled, input) = admitted_source(&alternate);
         let other = emit(&recompiled.program).unwrap();
         assert_eq!(
             artifact.bytes(),
             other.bytes(),
             "metamorphic emission: {expression}"
         );
-        let input = MachineInput::new([], [], [], MachineLimits::generous()).unwrap();
         assert_eq!(
             reference,
-            Interpreter::new(&recompiled.graph, input)
+            Interpreter::new_with_admitted_input(&recompiled.graph, input)
+                .unwrap()
                 .run()
                 .semantic_observation(),
             "metamorphic semantics: {expression}"

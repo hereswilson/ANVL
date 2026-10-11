@@ -1,0 +1,624 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "LOG-004",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Accepted Decision0046 trusted stream bindings and October1 compiler/startup authorization. Opt-in executable source and flush replay are TDD-qualified in a scoped campaign; startup amendment remains unimplemented. No live grants/default increases, stable ABI, commit or push."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "TST-001",
+      "TST-003",
+      "REPRO-001"
+    ],
+    "context_hash": "sha256:caf5a7c2b388e97d19e6939963472282cbeb03d8456c88cce34e569bcd96bd0b"
+  },
+  "changes": {
+    "files": [
+      "crates/anvl-host/src/lib.rs",
+      "crates/anvl-host/src/log_stream.rs",
+      "crates/anvl-host/tests/log_stream.rs",
+      "tasks/LOG-004.json",
+      "evidence/agent/LOG-004.json",
+      "evidence/quality/LOG-004.json",
+      "experiments/log-cli-001/plan.md",
+      "experiments/log-cli-001/results.json",
+      "experiments/log-cli-001/stream-transport-results.json",
+      "README.md",
+      "DESIGN.md",
+      "design-review.json",
+      "examples/log-analysis/log-stream-0.1/types.anvl",
+      "examples/log-analysis/log-stream-0.1/bindings.json",
+      "crates/anvl-elaborate/tests/log_stream_bindings.rs",
+      "experiments/log-cli-001/check-binding-assets.ps1",
+      "experiments/log-cli-001/binding-assets-results.json",
+      "experiments/log-cli-001/owner-approval-startup-and-bindings.json",
+      "crates/anvl-resolve/src/lib.rs",
+      "crates/anvl-resolve/tests/trusted_log_stream.rs",
+      "crates/anvl-type/src/lib.rs",
+      "crates/anvl-type/src/effects.rs",
+      "crates/anvl-type/tests/trusted_log_stream.rs",
+      "crates/anvl-semantic/src/lib.rs",
+      "crates/anvl-semantic/tests/trusted_log_stream.rs",
+      "experiments/log-cli-001/decoder-evidence/trusted-semantic-successor.json",
+      "experiments/log-cli-001/decoder-evidence/trusted-compiler-successor.json",
+      "experiments/log-cli-001/decoder-evidence/trusted-resolve-identity-vector.json",
+      "crates/anvl-elaborate/src/lib.rs",
+      "crates/anvl-elaborate/src/pipeline.rs",
+      "crates/anvl-elaborate/src/log_stream.rs",
+      "crates/anvl-runtime/src/admission.rs",
+      "crates/anvl-elaborate/tests/log_stream_execution.rs",
+      "crates/anvl-elaborate/tests/log_stream_source_boundary.rs",
+      "experiments/log-cli-001/decoder-evidence/trusted-execution-successor.json"
+    ],
+    "semantic_change": false
+  },
+  "commands": [
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-assets-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:abc123e21284576a7cff8a15d8c295a4af203fae32fdd9e1cf9d82c0999ba9e3"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-assets-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:277d2957c581e73800aeb770b430d94f5c1a2f13aed17564a0d437eb2f88ae88"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-boundary-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:48db4682915f16ad583fe5da03ab26f20362644a7ff37ac001fe16511ad7cdfc"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-boundary-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:21fc2fa4348bbb606b97690c03de67b48c979d6abba8d0fda2fcb3bd87a8294d"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-execution-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:35a1e18e8c79f5ea28960978f5cfc2c6159cf7b66c7b1bca456f399bc462e949"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-execution-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:28775862aff5560e10fcc08a713e64d28f08fc0abdd57b6a0249ca6f969e08c8"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-limits-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:22acd19acedb201403f8c625656cd5e25ef0c3122ef4bd520556aa54faa75a18"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-limits-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:638c22f06e257553dbf113af14f9daf8126c09683ed3c1e836e4b715eced4cb0"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-nominal-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:0c7b304845b212f029486fd1523277a166552e6c5ff435a275ddbf2233d57081"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-nominal-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:fb08c6a707c5d8c19b374535965dae961b6044e6c1aea5780a56c128e86ec20f"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-output-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:99ec75be0cad688fddc59a33e035c860cf41ffc665190db46faa54abdd7d2048"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-output-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:4ed9ccd06ac5c3167a7d0724714a36bc157b0fda7fdaf2233aca20266f261d11"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-semantic-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:a54bafd33c6e01d42ae964b46f97c8480ded2bb9eef50c102c00c3cbe8867b11"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-semantic-unit-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:36ea5c595fa3d8461d6897f58270d3cdae8940b4aab1bdd8b187f887fa3f7b9e"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-semantic-unit-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c8224e502f2daf29ecf4cd5d3074db22c627cf146d9a12e71350d3e37cdc6e38"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-semantic-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:447712662553546cc7f5d4cc9a65d1d252d603fcc5c03e9ee9bd06b12c24f8d9"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-source-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:2b754783d6327b4bbc5c1e1ff048f09e3b4dab7a66facfefb003513c7db12416"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-source-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f148c48347a97b6b1a8f83b1dea9df04ad19411729f2a6225c798f2a5ae0b11e"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/log-cli-001/trusted-execution/qualified-trusted-ubuntu",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:bee814b197159227120af93f3a2dd3bc88aa6ba82841099958084afe851523a8"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\log-cli-001\\trusted-execution\\qualified-trusted-windows.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:9b0244135605ee0be3821d669f327c1d682414fb1a708ec77315cdd2c10fdbdf"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "ubuntu",
+        "-Binary",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_bindings-5a88ff0b29c6cb5a",
+        "-Label",
+        "trusted-semantic-final-binding-assets-ubuntu"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:ec7858a753335db7f1711be554092660c3123a3abb552a6d8dfaf213cbb2c655"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "windows",
+        "-Binary",
+        "C:/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_bindings-edf48ae5fe7d8893.exe",
+        "-Label",
+        "trusted-semantic-final-binding-assets-windows"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d3159ebe4f9e4aae008937e9deeb23e337f3448d581c242592caeac954bc42a1"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "ubuntu",
+        "-Binary",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/trusted_log_stream-55dac4adff6f96e4",
+        "-Label",
+        "trusted-semantic-final-focused-ubuntu"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:92e120d6fd02b9ea3f51bf6783779e1ca0178a0ae495392ec89009a68a5bdf85"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "windows",
+        "-Binary",
+        "C:/Users/Wilson/dev/repos/AILang/target/release/deps/trusted_log_stream-0d27c9042dbd00df.exe",
+        "-Label",
+        "trusted-semantic-final-focused-windows"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:752efd7b31046c07065784d9fa0102d3dc1cd87ba5c582c913422efa24905a39"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "ubuntu",
+        "-Binary",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/nominal_identity-967cbd20971fe522",
+        "-Label",
+        "trusted-semantic-final-nominal-consumer-ubuntu"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d919d89bffc18f7b331f17cd29476298a7dd4a1f3b2b176b13c93dc9db5f00f9"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "windows",
+        "-Binary",
+        "C:/Users/Wilson/dev/repos/AILang/target/release/deps/nominal_identity-8bb54ccabb6988e7.exe",
+        "-Label",
+        "trusted-semantic-final-nominal-consumer-windows"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:fa613807cf72996cbb5efb9199685ba00524a72153b60c6a924549bbee66f2e0"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "ubuntu",
+        "-Binary",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/semantic_graph-faf7de210983867f",
+        "-Label",
+        "trusted-semantic-final-regression-ubuntu"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c54d99fd2dc4fb04ca4eab29ecbc80dd4a7030aaaaa16454b9395293b45d4936"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "windows",
+        "-Binary",
+        "C:/Users/Wilson/dev/repos/AILang/target/release/deps/semantic_graph-760673a9c0244499.exe",
+        "-Label",
+        "trusted-semantic-final-regression-windows"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:36cdddcfde1e8459520b631b88f99eea627a06a64f6b6186a0c249ab0e3e1af7"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "ubuntu",
+        "-Binary",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/source_elaboration-623e377dbcb471a3",
+        "-Label",
+        "trusted-semantic-final-source-consumer-ubuntu"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f05cedf1ab69c031acd5c265f8585ffb200617d5571e519fa64112dac580f06a"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "windows",
+        "-Binary",
+        "C:/Users/Wilson/dev/repos/AILang/target/release/deps/source_elaboration-058e149066286fa6.exe",
+        "-Label",
+        "trusted-semantic-final-source-consumer-windows"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:fb8dad6ae335fc2ae3cf9266b89c084534b24d6d33887c0221172ab9871a8830"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "ubuntu",
+        "-Binary",
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/anvl_semantic-08b69311c89d9bbc",
+        "-Label",
+        "trusted-semantic-final-unit-ubuntu"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:c2ee0c6d51028326f6ea7014555ea66d1275c7ca9d420f23a3148f6ab5f4b8a2"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "experiments/log-cli-001/compilation-limits-evidence/run.ps1",
+        "-Platform",
+        "windows",
+        "-Binary",
+        "C:/Users/Wilson/dev/repos/AILang/target/release/deps/anvl_semantic-1600e5b8ae4a0d97.exe",
+        "-Label",
+        "trusted-semantic-final-unit-windows"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:d92bbae496f469a87aed6c7d8de85ba9f32c83b39e8df3edd6ab0cc14829f336"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5654d7bc3570633c946874831f0de5a51c04cedb734e57d4d2ec7107a04d9891"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "raw_bytes_short_reads_and_eof_are_distinct",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:9326927924cf5507c84c04803800a64bf436ba265bcfa21a86077026c7a95863"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream-e3c248f66bbc55b7",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:432a401371cbb7ac94a928fdf0f5ccf7a2570a2118f86429651664e6bde90914"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5654d7bc3570633c946874831f0de5a51c04cedb734e57d4d2ec7107a04d9891"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "raw_bytes_short_reads_and_eof_are_distinct",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:7116814de093ef9f426dee9b3e8a5eb68b2f0fdf49afe9dcce6d400b825db61e"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/contract-4e3011b6a77fa0bd",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:4308e1a161bc17d2a6949c91e503907409e841dca288f45dd08c5dc0d219cdf3"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\contract-47d10ad874c85948.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:25a3137f63d5dec45c14f6653bc0fcdd4312571f0df0e40fb0257b1568f6c451"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "errors_surface_once_with_no_retry_or_payload_echo",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:8af707ed1c3ebf2a3f016b7a6954514564143dc7484704d0b12dfec9a8b34d74"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5654d7bc3570633c946874831f0de5a51c04cedb734e57d4d2ec7107a04d9891"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "unused_read_bytes_are_zero_even_if_reader_scribbles",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:b91287fa065f7210a32cf4063208ecb9022b1901ee3522a3abd98f9b21fc36cc"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_bindings-edf48ae5fe7d8893.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:394ac25018333597f3dc657b9e4614c662e2f72756f0c1aa0f0c92d17214d425"
+    },
+    {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream_bindings-edf48ae5fe7d8893.exe",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:1acdbf8fac6d354a24d083de189d26830e995f21b1801006c73889db5d9e6e39"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Wilson/dev/repos/AILang/target/release/deps/log_stream_bindings-5a88ff0b29c6cb5a",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e5486e3a763641ed2a66ae9fcf8503e5d95abbfe81f5bd51b7c4bae5fd2fcdd9"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "raw_bytes_short_reads_and_eof_are_distinct",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 101,
+      "output_hash": "sha256:7116814de093ef9f426dee9b3e8a5eb68b2f0fdf49afe9dcce6d400b825db61e",
+      "expected_failure": "Compiling inert transport returned End for nonempty literal input; the actual expected-data assertion failed. Preserved source/test/binary and10-envelope reconciliation are in stream-transport-results.json."
+    },
+    "green": {
+      "argv": [
+        "\\\\?\\C:\\Users\\Wilson\\dev\\repos\\AILang\\target\\release\\deps\\log_stream-a47efa563627fdd6.exe",
+        "raw_bytes_short_reads_and_eof_are_distinct",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:9326927924cf5507c84c04803800a64bf436ba265bcfa21a86077026c7a95863"
+    }
+  },
+  "external_validations": [
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/log-cli-001/owner-approval-0046.json"
+    },
+    {
+      "class": "owner_decision",
+      "status": "satisfied",
+      "attestor_kind": "repository_owner",
+      "attested_by": "hereswilson",
+      "artifact": "experiments/log-cli-001/owner-approval-startup-and-bindings.json"
+    }
+  ],
+  "results": {
+    "tests_passed": 238,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Current October1 executable/flush-replay checkpoint:119 affected tests passed per host plus1 existing measurement ignored,3 intended unchanged-oracle kills per host;35 reconciled receipts/25 snapshots/344-346 source-tool inputs. Graph-owned identities and exact checked source/profile binding feed existing HostCall; source-owned parameterless flush replay validates every response before execution, including discarded malformed values. All three aliases compile/admit; only flush replay qualified. No live grants, actual CLI, physical performance or full-gate claim. Next governed compact-array amendment/startup; LOG005 goal remains active. Earlier entries are dated historical scopes, not current approval/support status.",
+    "Current October1 semantic successor:97 final affected tests passed per host,6 intended unchanged-oracle assertion kills per host;38 receipts,14 snapshots and343 shared inputs reconciled. Correct sources restored byte-identically; original red and review-discovered source-set red retained. Trusted bodyless signatures/content/dependencies and profile/source-set/module-path guards implemented with existing limits; no executable/live binding, physical-cost or full-gate claim. Next opt-in source-call witness, then governed compact startup, live CLI and LOG005 qualification. Owner clarified replacement-goal creation; the refreshed LOG005 app goal is active. Earlier entries are dated history, not current approval/support status.",
+    "Current October1 resolver/checker checkpoint:160 passed/1 existing measurement ignored per host, including12 resolver+7 checker focused tests;2 unchanged-oracle checker assertion kills/host and restored7-test passes.42 receipts and19 source/test snapshots reconcile. See decoder-evidence/trusted-compiler-successor.json. No executable binding or new runtime capability; semantic profile equality/duplicate module path guards, source lowering, approved compact-array amendment/startup, live dispatch/containment and LOG005 remain pending. Following entries preserve earlier dated checkpoints, not current implementation/approval status.",
+    "2026-10-01 owner authorized BOTH exact startup-proposal.md semantics and narrow resolve/type/semantic scope for trusted declarations. owner-approval-startup-and-bindings.json pins proposals/catalog and exclusions. Earlier pending-approval statements below are historical. Resolver TDD integration is starting; external declarations/live dispatch, compact source-owned startup, public errors/write/flush, containment and actual LOG004/005 workflow remain unqualified. Framing's separate75-receipt scoped evidence is in decoder-evidence/framing-successor.json. No new grants/default-limit/stable-ABI change.",
+    "Current asset checkpoint:6 tests per host, logicalW32/W64; all3 receipts/341 entries reconciled. Initial4pass/2fail fixture error retained, not semantic red. Literal shape faults detected twice per host; static catalog controls detected missing io and wrong channel type. See binding-assets-results.json; development.red/green below preserves the separate earlier transport TDD.",
+    "Earlier raw-transport checkpoint counted final8 transport+10 existing restricted-host tests per host; its retained red and2 deliberate Windows assertion kills are not application cases.10 receipts/338 entries and binary archives remain in stream-transport-results.json; no new transport execution claimed by the asset checkpoint.",
+    "Raw std::io layer is not an admitted source API, authenticated binding, live dispatcher or contained CLI. Grants/effect/type identity, source-owned startup, ANVL framing/write/error orchestration, bounded observations, blocked-I/O termination and full LOG004/005 acceptance remain pending. LOG003 dependency remains incomplete.",
+    "Both physical hosts use Rust1.96.0 x86-64; no new W32/W64 source-engine, allocation/RSS/throughput, stable-budget, broad A1/P03/current-tree or whole-profile claim. Prior failures and historical receipts preserved.",
+    "Full repository aggregate not rerun while known qualification prerequisites remain. Startup-proposal.md remains pending owner approval. F30/F33 support labels unchanged; README/DESIGN and current execution updated without promoting language support.",
+    "Transport uses standard library with no new dependencies and opens no paths. Underlying handles can block/allocate; future authenticated dispatcher and supervisor must enforce approved boundaries.",
+    "Versioned result types and function catalog are prepared, not installed bindings. Pending owner approval to add resolve/type/semantic crates to LOG004 scope is separate from already-approved Decision0046 and separately pending startup syntax. No support-label promotion. README/DESIGN/results/current execution reconciled; validation-first appropriate for asset-only work."
+  ],
+  "review": {
+    "reviewer": "root integrator with cli_profile_handoff read-only challenger",
+    "status": "Current: root plus bounded read-only cli_profile_handoff review of exact two-module executable lowering and source-owned flush replay. Positive adapter, precise malformed-error, budget and narrow-route tests added;3 faults/host caught, production restored byte-exactly,119 affected tests/host pass.35 receipts reconciled, reconstructed pre-edit admission snapshot hash-verified. Full aggregate/live I/O remain pending; no independent certification. Prior: Current: root plus bounded read-only cli_profile_handoff review of semantic materialization. Review found and TDD-closed checked-source-set reuse; direct external dependency projection added to avoid masked assertions. Six missing-guard/content/dependency faults caught per host, restored source exact, 97 affected tests per host pass. Full aggregate remains pending. No executable/live binding or independent certification. Prior resolver/checker review: Current: root reviewed the minimal resolver/checker deltas and complete receipts; cli_profile_handoff read-only review identified downstream profile-equality and package/module-path risks, now explicit next gates. Normal Read modes retained; io and access faults caught on both hosts. Strict Clippy/fmt pass after a test-only map-to-inspect correction; final source restored exactly. README/DESIGN/current plan reconciled. This is compiler prerequisite qualification, not full integration or independent certification. Earlier review: Owner authorization recorded with exact proposal/catalog hashes; task scope explicitly limits the permitted amendment. Framing evidence is separately reconciled. Resolver API reviewed for opaque content authentication, alias identity, unchanged pure routes and no host-grant inference; implementation/qualification still pending. Earlier review: Read-only challenger and root reviewed transport previously and now literal binding assets/checks against Decisions0046/0047; no blocker to asset preparation. Current scoped Clippy/fmt pass both hosts. Source and binary inputs reconciled. No production trust-pin, live-I/O, full integration or external-certification claim."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "anvl-agent-usability-oracle-pilot/1",
+  "experiment_id": "agent-usability-001",
+  "scored": false,
+  "source_change_gold_validated": 65,
+  "seeded_source_mutations_killed": 195,
+  "structured_answer_tasks": 20,
+  "abstention_tasks": 15,
+  "dependency_change": false
+}

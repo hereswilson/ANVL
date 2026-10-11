@@ -1,0 +1,24 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.21s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-8431417cf7c59d1c.exe)
+
+running 1 test
+test toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input ... FAILED
+
+failures:
+
+---- toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input stdout ----
+
+thread 'toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input' (408472) panicked at crates\anvl-native\src\toolchain\tests.rs:114:5:
+assertion `left == right` failed
+  left: Err(Runner)
+ right: Err(RuntimeResolution)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

@@ -1,0 +1,17 @@
+PASS reject stale input hash
+PASS reject missing dependency
+PASS reject wrong exact total
+PASS reject 1801 lines
+PASS reject raised ceiling
+PASS reject rewritten historical count
+PASS reject wrong byte count
+PASS reject pending replay
+PASS reject failed replay
+PASS reject missing Ubuntu replay
+PASS reject tampered log hash
+PASS reject escaped log path
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\independent-semantics-001\current-accounting.tests.ps1:43
+Line |
+  43 |      throw "CONTROL SURVIVED: $Name"
+     |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | CONTROL SURVIVED: changed-during-run replay

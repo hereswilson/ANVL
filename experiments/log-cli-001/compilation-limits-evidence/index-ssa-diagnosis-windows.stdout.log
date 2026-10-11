@@ -1,0 +1,13 @@
+
+running 1 test
+test group_indexed::indexed_ssa_capacity_probe ... SSA W32 allowance=16000000 complete=false limit=ValueElements
+SSA W32 allowance=24000000 complete=true
+SSA W32 allowance=32000000 complete=true
+SSA W64 allowance=16000000 complete=false limit=ValueElements
+SSA W64 allowance=24000000 complete=true
+SSA W64 allowance=32000000 complete=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 4.55s
+
+

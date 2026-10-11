@@ -1,0 +1,1421 @@
+# Feature comparison, demand and prospective capabilities
+
+Research baseline 2026-09-06; ANVL support/routing reviewed 2026-09-25.
+Non-authoritative research and planning; no new semantics
+approved. Companion to the [feature inventory](language-feature-inventory-2026.md).
+That inventory owns capability IDs F01-F34 and ANVL implementation status. This
+document owns comparison, demand signals and prospective-candidate routing.
+
+The [language records](languages/README.md) provide the language-first view;
+the [integration candidate view](#integration-candidate-view) below groups lessons
+by shared capability. Records describe evidence depth, not a new feature queue.
+
+The [additional-language review queue](languages/README.md#additional-language-review-queue)
+records the owner's 2026-10-02 additions and consolidation requests under existing
+B batches. Its initial pending states are historical; the
+[expanded matrix](language-matrix/README.md) records current source reviews,
+separate from the completed fifty-record campaign below. New findings join
+existing F/P comparisons, not duplicate features or unsupported support claims.
+
+Use the [feature/design evidence audit](feature-design-evidence-audit-2026.md)
+for current research/experiment gaps, shared batches and latest-safe decision
+points. The [concurrency comparison plan](../experiments/memory-model-001/concurrency-comparison-plan.md)
+expands F19-F26/P08 and RX-CONCURRENCY-PORTFOLIO; it does not create a competing
+feature register or claim that its planned threaded candidates have run.
+
+## Current comparative campaign — 2026-10-03
+
+The [expanded campaign](../experiments/process-018/comparative-research-campaign.md)
+is active; the completed September scope below is historical, not closure of
+62 comparators by 365 questions. Checkpoint 002 reviews
+[68 Rust questions](../experiments/process-018/rust-basics-review-002.json),
+[56 JavaScript/TypeScript questions](../experiments/process-018/js-ts-basics-review-002.json)
+and [68 ANVL questions](../experiments/process-018/anvl-basics-audit-002.json).
+Source reviews include inherited claims, exact provider/configuration limits and
+investigated unknowns. They do not qualify runtimes or adopt more features.
+
+The preregistered [loop-transfer probe](../experiments/process-018/control-flow-probe-002.json)
+has [executed, separately reviewed results](../experiments/process-018/control-flow-results-002.json):
+a bottom-tested Python construction matches four simple do/while traces but
+changes both tested `continue` traces; a first-flag construction matches all six.
+This is a bounded correctness result, not a universal translation or speed claim.
+At B1 source lowering and B8 agent rewrites, retain independent condition/body
+event traces and abrupt-transfer negative controls before claiming a rewrite
+preserves behavior. Extend to the consumer's binding, cleanup and ownership
+contract; no new ANVL loop syntax or parallel implementation queue follows.
+
+The ANVL audit corrects exact source/layer boundaries and recognizes only the
+existing authenticated Copy stream-match and full-record reconstruction slices.
+Its unassessed cells remain unassessed; reading tests does not execute them.
+
+Checkpoint 003 adds [Python collections and remaining basics](../experiments/process-018/python-collections-review-003.json),
+[JavaScript/TypeScript products and collections](../experiments/process-018/js-ts-collections-review-003.json)
+and [Go basics through collections](../experiments/process-018/go-basics-review-003.json).
+At B2/B3/B5 and existing LOG consumers, compare identical results, ties, callback
+failures, aliasing and retained memory before choosing mutable, copied, persistent
+or lazy containers. Insertion bounds are not exact membership; source typing is
+not runtime validation; in-place operations need not be allocation-free. These
+are documented alternatives and falsifiers, not newly executed ANVL capabilities.
+
+The [six-concept historical reconciliation](../experiments/process-018/historical-assurance-review-003.json)
+keeps B6/B8/B10 and recovery consumers honest about their guarantees: safe quarantine
+is not restored operation; snapshot recomputation is not incremental assumption
+maintenance; each artifact has its own checking boundary and trusted base.
+Existing contrary results and literal oracles are reused, not rerun or promoted
+to universal proofs. Any broader recovery, analysis or proof guarantee retains
+its existing decision gate. The other historical and cross-cutting units remain open.
+
+Checkpoint 004's [Python](../experiments/process-018/python-text-numeric-review-004.json),
+[JavaScript/TypeScript](../experiments/process-018/js-ts-text-numeric-review-004.json)
+and [Rust/Go](../experiments/process-018/rust-go-text-numeric-review-004.json)
+packets compare exact F05/F06 text/numeric contracts. For B2's next real library
+consumer, compare byte/scalar/grapheme indices, malformed-input policy, data
+versions and allocation before selecting an API. For F06, distinguish checked,
+wrapping and saturating arithmetic from storage conversion, clipping after
+overflow or wider-number workarounds. Share independent edge fixtures across
+candidate implementations; documented availability is not measured superiority.
+
+The [ANVL audit](../experiments/process-018/anvl-text-numeric-audit-004.json)
+recognizes bounded shifts and LOG's strict unsigned decimal conversion without
+claiming a general standard library. Signed/float runtime operators remain
+distinct from source-lowering support. Existing malformed UTF-8, overflow and
+output-capacity fixtures are reusable; their inspection does not renew execution.
+
+The [compiler-history review](../experiments/process-018/historical-compiler-review-004.json)
+keeps the attribute-grammar experiment at the existing incremental-semantic
+consumer: compare with full recomputation after edits and reject stale facts.
+Circularity needs justified convergence, not blanket rejection. Specialization
+stays deferred to M4/M5 after translation validation; compare total costs and
+observable effects against ordinary constants and conventional lowering. Neither
+history nor successful source review authorizes a compiler rewrite.
+
+Checkpoint 005 compares F01/F02 in [C/C++](../experiments/process-018/c-cpp-control-review-005.json),
+[Java/C#](../experiments/process-018/java-csharp-control-review-005.json) and
+[Swift/Kotlin](../experiments/process-018/swift-kotlin-control-review-005.json).
+For B1/B8, preserve evaluation and transfer traces, initialization/failure timing,
+cleanup and exact compiler-mode guarantees. A tail-call optimization is not a
+bounded-stack contract; a documented illustrative rewrite is not an independent
+oracle. Compare old-state argument evaluation before committing next-state updates.
+Existing probes keep their original language/target scope; these packets add no
+new runtime qualification or source syntax.
+
+The [callable audit](../experiments/process-018/anvl-callables-audit-005.json)
+routes F07-F09 to existing B3/B4/B5/B6/B8 gates. Function notation, private LOG
+selection/fold steps and profile-specific read events do not establish general
+callable/sequence APIs. Reuse direct functions, explicit state and options records;
+before an extension, test invocation count versus capability, invalid escape,
+unequal-stream demand, early cleanup and once-only argument order.
+
+The [interface/documentation history review](../experiments/process-018/historical-interfaces-review-005.json)
+retains B4's behavioral-substitution controls and B8/P09's measured view comparison.
+Typed interfaces can admit wrong behavior; mechanically current views can contain
+wrong explanations. Keep positive clients and independent fault oracles, including
+stale or misleading views. No new module framework or literate toolchain is selected.
+
+Checkpoint 006 extends representation and collection comparisons through
+[C/C++](../experiments/process-018/c-cpp-collections-review-006.json),
+[Java/C#](../experiments/process-018/java-csharp-collections-review-006.json) and
+[Swift/Kotlin](../experiments/process-018/swift-kotlin-collections-review-006.json).
+B2/B5 and LOG consumers must preserve ownership, aliasing, duplicate survivors,
+ordering preconditions, callback effects and failure state when substituting
+containers or algorithms. A sort's final values do not establish allocation,
+stability or rollback; a view is not necessarily an independent copy. Keep exact
+provider/version limits and unknowns in the linked owners. No new runtime result
+or dependency adoption follows from these documentary comparisons.
+
+The [33-question ANVL abstraction audit](../experiments/process-018/anvl-abstraction-audit-006.json)
+recognizes already-witnessed record construction and Copy composition while
+keeping public opaque APIs, traits, dynamic dispatch and plugin lifecycle separate.
+At B4/B9, qualify admitted public interfaces and both valid clients and forbidden
+access before claiming a replaceable ANVL library. Record/value composition does
+not select inheritance, a method lookup policy or an allocation model.
+
+The [view and authority history review](../experiments/process-018/historical-views-authority-review-006.json)
+adds two controls to existing M1E-003/MIG/B8 and M7/B9 consumers. A view updater
+needs an explicit policy and valid edits that must succeed: conditional round-trip
+laws alone can pass vacuously for a reject-all implementation. Current source
+patch transactions are not a general lens. Authority records likewise need their
+trusted authentication boundary; public content hashes do not grant permission.
+Current service grants are root-only, so rejected parent/attenuation fields do not
+prove working delegation. A future delegation comparison needs positive narrowed
+grants alongside widening, replay and stale-epoch failures. Existing dispositions
+and owner approval gates remain unchanged.
+
+Checkpoint 007 adds [ANVL's type/module audit](../experiments/process-018/anvl-types-modules-audit-007.json)
+and [fixpoint/namespace history](../experiments/process-018/historical-rules-namespaces-review-007.json).
+Its text/numeric packets cover [C/C++](../experiments/process-018/c-cpp-text-numeric-review-007.json),
+[Java/C#](../experiments/process-018/java-csharp-text-numeric-review-007.json) and
+[Swift/Kotlin](../experiments/process-018/swift-kotlin-text-numeric-review-007.json).
+B2/LOG should freeze encoding validity, index units, normalization, locale/data
+version and decoder consumption separately. Numeric probes must distinguish
+overflow modes, shift-count rules, rounding, finite checks and estimator/empty
+input policy. A supplied regex, big-number or SIMD API does not guarantee a
+bounded whole operation, recoverable exhaustion or identical target behavior.
+Compare these provider paths with the existing explicit scanner/checked scalar
+baseline under B6/B7/B9/B10; source availability is not provider admission or a
+performance result. Receipts retain investigated gaps and specific next checks.
+
+B4/B9 should first qualify actual generic source reuse and independent public
+clients. Checker substitution is not source specialization; structural tuples
+are not structural records, affine use is not exactly-once use, and checked
+contracts are not general refinement types or proof terms. The accepted Core-0
+generalization/trait restrictions are recorded, not reopened by this research.
+
+For M1E-003/M7, the current finite Rust resolver/effect worklists remain the
+baseline against a possible declarative engine. Require literal closure sets,
+deletion/recomputation agreement, explicit negation and growth limits; a least
+fixpoint theorem alone does not guarantee bounded execution. M7/B8/B9 and FORGE
+compare immutable manifests with scoped namespace views only at a real consumer.
+Check shared versus copied groups and provider shadowing; successful authorized
+access, denied new lookup and revocation of already-open handles are distinct
+obligations. Neither a path nor a file protocol supplies authority. These are
+proposed discriminating controls, not new runtime or OS implementation claims.
+
+Checkpoint 008 adds [ANVL's resource/memory audit](../experiments/process-018/anvl-resources-memory-audit-008.json)
+and [recovery/design-aging review](../experiments/process-018/historical-recovery-aging-review-008.json).
+The callable/iteration packets cover [C/C++](../experiments/process-018/c-cpp-callables-iteration-review-008.json),
+[Java/C#](../experiments/process-018/java-csharp-callables-iteration-review-008.json) and
+[Swift/Kotlin](../experiments/process-018/swift-kotlin-callables-iteration-review-008.json).
+B3/B6/LOG should distinguish function values, closure escape, once-callable
+contracts, lazy evaluation and suspended production. A lazy pipeline is not
+automatically fused, and stopping iteration does not necessarily close its
+producer. Reuse existing B3/B6 controls for order, partial consumption and cleanup;
+provider availability, cancellation and target support stay explicit.
+
+B5/B7 keep ordinary owned values and second-class access as the control.
+Built-in deterministic affine drops are specified; user destructors, async cleanup,
+managed storage and general FFI remain separate gates. Memory retention, stable
+addresses, representation layout and resource release need different observations.
+Private native experiments do not qualify public source layout or freestanding
+support. New mechanisms must earn their cost against the current consumer baseline.
+
+M6/M7 recovery work must name the failure domain, durable-state owner, external
+effect oracle and escalation path before comparing smaller restarts. Test useful
+recovery as well as lost acknowledgements, repeated faults and escaped resources;
+restart alone does not establish state repair or exactly-once external effects.
+M7/ADOPT0 design renewal instead concerns compatible evolution and maintainability:
+reuse the release/migration gate, verify old clients and update existing owners.
+It is not a recommendation to schedule process restarts or create duplicate docs.
+
+Checkpoint 009 adds abstraction/dispatch packets for
+[C/C++](../experiments/process-018/c-cpp-abstraction-dispatch-review-009.json),
+[Java/C#](../experiments/process-018/java-csharp-abstraction-dispatch-review-009.json) and
+[Swift/Kotlin](../experiments/process-018/swift-kotlin-abstraction-dispatch-review-009.json).
+B4 should distinguish a usable interface from behavioral substitutability, and
+B7/B9 should distinguish binary compatibility from safe live replacement. Compare
+explicit state/free functions and adapters before adding richer dispatch; test
+conflicting implementations, changed providers, retained values and active calls.
+These are existing consumer obligations, not an approved object or plugin system.
+
+The [failure/concurrency audit](../experiments/process-018/anvl-failure-concurrency-audit-009.json)
+separates closed effects and graph-level contracts from source elaboration, which
+still rejects contract-bearing functions. B6 keeps that source gate explicit.
+Bounded service capabilities, consumed approval IDs and client-assisted resync do
+not implement general source capabilities, durable workflows or self-stabilization.
+The [transactions/coordination review](../experiments/process-018/historical-transactions-coordination-review-009.json)
+routes B8/B9/M6/M7 to effect-aware recovery, independent acceptance oracles and
+replayable evidence whose authority survives deletion of speculative scratch work.
+It completes review of the 19-concept historical register only when accepted in
+the ledger; the broader recovered-ideas portfolio remains a separate open lane.
+
+Checkpoint 010 adds type/module reviews for
+[C/C++](../experiments/process-018/c-cpp-types-modules-review-010.json) and
+[Java/C#](../experiments/process-018/java-csharp-types-modules-review-010.json),
+plus [Ada/SPARK and Eiffel basics](../experiments/process-018/ada-eiffel-basics-review-010.json).
+B1/B4/B9 must distinguish native mechanisms, documented encodings and external
+checkers: inference scope, generic constraints and nullability do not imply dependent
+proofs or exactly-once resources. Check configuration, separate-client compatibility
+and literal sequencing/transfer controls remain prerequisites, not optional footnotes.
+
+The [ANVL compile/library audit](../experiments/process-018/anvl-compile-library-audit-010.json)
+makes the same distinctions locally. LOG JSON and typed stream replay are bounded
+application support; broad host libraries and live dispatch remain separate work.
+Reuse LOG/B2/B7's codec, committed-byte, denial and resource probes before promoting
+a reusable library. A bootstrap dependency is not a source API.
+
+The [recovered abstraction/protocol review](../experiments/process-018/recovered-abstraction-protocols-review-010.json)
+sharpens existing B4/B5/B6/B9 and M6/M7 comparisons. Representation hiding must preserve
+behavior and visible costs across two real implementations. Static protocol states
+must handle aliases, joins and error outcomes while retaining runtime external-state
+validation. Private-region effect masking must not erase grants, allocation charges
+or resource failures. These are falsifiers for existing trials, not three new
+implementations, new semantic approvals or closure of the wider recovered portfolio.
+
+Checkpoint 011 adds resource/interop reviews for
+[C/C++](../experiments/process-018/c-cpp-resource-interop-review-011.json) and
+[Java/C#](../experiments/process-018/java-csharp-resource-interop-review-011.json),
+plus [Common Lisp and Scheme basics](../experiments/process-018/lisp-scheme-basics-review-011.json).
+B3/B5/B6/B9 must test callback lifetime, cancellation and cleanup separately from
+memory ownership. A cooperative reader/writer lock is useful dynamic exclusion,
+not static exclusive borrowing. Normal-completion clauses are not unconditional
+cleanup; reusable continuations require re-entry and repeated-effect controls.
+
+The [ANVL delivery/AI audit](../experiments/process-018/anvl-delivery-ai-audit-011.json)
+finishes the 365-question documentary inventory. It preserves explicit gaps between
+bootstrap tools and source APIs, bounded service methods and editor workflows,
+syntax reuse and incremental semantic analysis. B8/B9 retain independent adapters,
+identity-change negatives and actual consumer costs before stronger claims.
+
+The [linear/region/refinement review](../experiments/process-018/recovered-resources-refinements-review-011.json)
+sharpens existing B4/B5/B6/B10 and M6 resource/type trials. Compare affine disposal
+with opt-in linear obligations, region retention with explicit arenas and tracing,
+and finite refinements with nominal/runtime checks and solver-backed alternatives.
+Dropped obligations, foreign aliases, short-lived values in old regions, unsupported
+relations and higher-order checker growth are discriminators. Reuse the existing
+RX memory and typed-temporal trials; no implementation or semantic adoption follows.
+
+Checkpoint 012 covers failure, effect, concurrency and recovery questions in
+[C/C++](../experiments/process-018/c-cpp-failure-concurrency-review-012.json) and
+[Java/C#](../experiments/process-018/java-csharp-failure-concurrency-review-012.json),
+plus [Racket and Clojure basics](../experiments/process-018/racket-clojure-basics-review-012.json).
+B5/B6/B9 compare actual child termination with cancellation or wait timeout,
+bounded waiting with queue dropping, and durable replay with independently
+observed external effects. Provider availability, preview APIs and checker
+assumptions remain explicit; none implies rollback or exactly-once effects.
+B1/B3/B6 retain separate evaluation, escape, cleanup and lazy-demand traces.
+A documented post-test construction does not settle contradictory provider
+documentation; a lazy result does not imply one body effect per consumed value.
+Unknown loop-proof mechanisms remain questions, not absence or proof claims.
+
+The [protocol/incremental/specialization review](../experiments/process-018/recovered-protocol-incremental-supercompilation-review-012.json)
+sharpens the existing B5/B8/B10 and RX comparisons. Compare runtime validation,
+typestate and session APIs using the same service histories; keep local protocol
+safety separate from remote completion. Charge dependency-maintenance and retained
+state when comparing incremental analysis with full recomputation. Compare bounded
+specialization with ordinary optimization and simpler partial evaluation only
+after the existing validation/provenance gates. These are candidate tests, not
+new ANVL mechanisms. The inaccessible 1981 attribute-evaluation paper remains
+explicitly distinguished from the inspected 1986 successor.
+
+Checkpoint 013's [C/C++](../experiments/process-018/c-cpp-metaprogramming-tooling-review-013.json)
+and [Java/C#](../experiments/process-018/java-csharp-metaprogramming-tooling-review-013.json)
+tooling comparisons keep B6/B8/B9/B10 guarantees separate: token substitution,
+typed staging and external generation; metadata reflection and unrestricted
+introspection; dependency locks, artifact integrity and reproducible output.
+Compiler plugins and build processors require an explicit authority boundary.
+Use denied-access, stale-cache and divergent-artifact controls before claiming
+hermetic or reproducible builds. Invalidation covers recorded inputs; a cache
+can miss a newly appearing header or an excluded system dependency. Machine
+diagnostics need checked identity and location units, not merely a JSON format.
+Instrumentation costs and shrinking support remain separate from native
+performance, complete defect detection and proof.
+
+The [Racket/Clojure data and collection review](../experiments/process-018/racket-clojure-data-collections-review-013.json)
+feeds B1/B2/B3/B5 and LOG. Distinguish construction, runtime validation and
+static coverage, then compare retained views, immutable snapshots and scoped
+mutation against the consumer's actual workload. Persistent vectors need not
+be contiguous; small views can retain large backing stores. Repeated elements,
+deleted iterator positions, transient aliases and repeated matching/key
+callbacks need independent negative cases. Compare sorting, selection and
+ordered lookup using explicit duplicate-key, NaN, failure and workspace
+contracts. An algorithm name or an in-place API does not establish memory
+bounds, stable ordering, callback rollback or provider-wide correctness.
+Keep the current fixed-buffer/streaming baseline until a measured alternative
+meets the existing consumer gate; these findings do not adopt new ANVL APIs.
+
+The [staging, certification and dataflow review](../experiments/process-018/recovered-staging-certification-dataflow-review-013.json)
+sharpens the existing B4/B5/B6/B9/B10 and RX comparisons. Staging needs explicit
+capture and closedness controls: the inspected later MetaML account identifies
+both an implementation anomaly and an early typing-rule failure. Safety-policy
+admission and faithful translation are separate obligations; a type-safe program
+with the wrong result is a useful discriminator. Data dependencies expose possible
+parallelism without settling effect order, retained state or scheduling cost.
+Keep ordinary functions, external generation and current control-flow SSA as
+baselines. Requalify current native evidence before stronger native claims; no
+new staging semantics, certificate contract or execution model is adopted.
+The receipt distinguishes the inaccessible 1997 staging original from the
+inspected 1999 thesis, and the 1974 dataflow lineage from its 1975 revised report.
+
+Checkpoint 014's [C/C++](../experiments/process-018/c-cpp-library-review-014.json)
+and [Java/C# library reviews](../experiments/process-018/java-csharp-library-review-014.json)
+sharpens B4/B6/B8/B9 and LOG/FORGE handoffs. A database interface is not an
+installed driver; stream completion is not full-message validation; cancellation
+is not rollback. Compare serial bounded I/O and authoritative rescans with
+buffering, pooling and watch invalidations only under explicit resource and
+failure contracts. Include stderr backpressure, stalled bodies after headers,
+watch overflow, symlinked extraction paths, cross-origin custom headers and
+interrupted transactions. Distinguish namespace-atomic replacement from crash
+durability, and telemetry instruments from bounded cardinality/export policy.
+Named runtime, package, native-provider and data versions remain prerequisites
+for any later operational qualification; documentary APIs do not establish it.
+Historical HTTP-server documentation, an archived C metrics provider and an
+unqualified C subcommand-dispatch protocol remain explicit partial evidence,
+not current provider recommendations. Shared C APIs were researched once for
+both C and C++, while their language/library layers remain distinct.
+
+The [Racket/Clojure text and numeric review](../experiments/process-018/racket-clojure-text-numeric-review-014.json)
+feeds B2/B6/B7/B10 and LOG's existing boundaries. Distinguish bytes, code units,
+scalars and graphemes; successful decoding is not necessarily strict validation
+or complete input consumption. Freeze encoding, normalization, locale/provider
+data and index units before comparing alternatives. Checked, promoting,
+wrapping and saturating arithmetic are different contracts; decimal scale is
+not precision, and SIMD availability is not measured acceleration. Keep the
+current bounded baseline until a consumer needs a different policy and its
+independent boundary cases pass. Empty aggregates, malformed text, trailing
+encoded data, overflow and target-dependent behavior are rejection controls.
+Two Racket numerical questions remain investigated unknowns, not absence claims.
+
+The [testing and verification review](../experiments/process-018/recovered-testing-verification-review-014.json)
+feeds the existing B10 and RX protocol/compiler/evaluator comparisons. Separate
+depth-limited traces, exhaustive finite models and implementation proofs. A
+constructed cleanup path does not establish progress under every schedule;
+fairness, atomicity, model-code correspondence and unexplored frontiers need
+explicit treatment. Mutation equivalence depends on the declared observations,
+including resources when relevant. Metamorphic agreement needs valid
+preconditions, non-vacuous examples and a known-wrong control. Reuse existing
+tests and fault campaigns; compare unique detections against total execution
+and review cost before adding machinery. The receipt distinguishes the
+unavailable Application paper from the separately inspected 1998 report.
+
+The delivery/AI-tooling packets for
+[C/C++](../experiments/process-018/c-cpp-delivery-ai-review-015.json) and
+[Java/C#](../experiments/process-018/java-csharp-delivery-ai-review-015.json)
+feed existing B7/B8/B9 and native/FORGE consumers. Treat native AOT, portable
+bytecode, interpretation, Wasm and GPU execution as separate deployment contracts.
+Use one real target and equivalent observations to measure artifact dependencies,
+cold start, memory, build cost and host-boundary failures. A language label alone
+does not establish supported targets, static portability or a safe embeddable ABI.
+For agent tooling, separate semantic selection, versioned text edits, grants,
+bounded context, reproducible inputs and measured task outcomes. Test wrong-target
+edits that still type-check, missing context, stale versions, denied effects and
+changed external inputs. IDE restart commands are not tested bounded recovery;
+benchmarks on particular repositories and models are not language-wide AI advantage.
+No provider, runtime, dependency or semantic change is selected by these packets.
+
+The [Racket/Clojure callable and iteration review](../experiments/process-018/racket-clojure-callables-iteration-review-015.json)
+feeds existing B3/B6 and LOG callback, call-interface and resource consumers.
+Distinguish a reusable closure, runtime at-most-once wrapper and static affine
+callable; discarding one does not establish exactly-once execution. Compare
+eager, lazy and fused pipelines with an independent value oracle and callback
+event trace. Chunking, retried atomic updates and effect-changing fusion defeat
+one-output/one-effect assumptions. Check escaped lazy values, early exit,
+continuation re-entry and parked producers against explicit resource ownership;
+channel close and generator suspension are not universal cancellation or cleanup.
+Use omitted/present-nil keys and side-effecting defaults to discriminate call
+conventions, retaining Clojure 1.12.4 versus rolling 1.13 boundaries. The probes
+are proposed, not run, and select no new ANVL semantics.
+
+The [interaction/augmentation review](../experiments/process-018/recovered-interaction-augmentation-review-015.json)
+feeds the existing RX-HUMAN-AGENT-AUGMENT and M1E-003/M1E-004 consumers.
+Keep demonstrated-operation recording, structured query forms and inductive
+candidate elimination separate. A visual constraint solution or example match
+does not supply permission, unique intent or complete semantic validity.
+Compare text, explicit structural commands and bounded candidate alternatives
+with independent held-out behavior, stale/ambiguous inputs, accessibility,
+review effort and representation costs. Original Cornell tree authority differs
+from ANVL's proposed source-preserving view; historical fictional scenarios
+and classroom deployment are not contemporary productivity measurements.
+The retained ANVL agent study still lacks human review and attributable
+transaction benefit. These comparisons retain their gates and are not new
+execution results or permission to introduce a mandatory visual environment.
+
+The [Rust/Go callable and iteration review](../experiments/process-018/rust-go-callables-iteration-review-016.json)
+feeds the same B3/B6 and LOG callback/ingestion comparisons. Distinguish consuming
+callable types from runtime once guards and exactly-once external effects. Compare
+ordinary loops, pull adapters, cancellation-aware producers and scoped generators
+using ordered callback/cleanup traces, early exits, retained aliases and panic
+configuration. Include retained memory and stop latency; source-level adapter
+composition alone does not establish machine-code fusion. Options records and
+builders remain alternatives to new call syntax under the existing B3/B7 gate.
+
+The [Swift/Kotlin type and module review](../experiments/process-018/swift-kotlin-types-modules-review-016.json)
+feeds B4's two-provider abstraction, B9/FORGE package evolution and B6's protocol
+completion consumers. Compare nominal interfaces and ordinary tagged data first;
+type-indexed encodings must reject wrong indices and remain usable by a second
+provider. Session typing does not automatically establish alias exclusion,
+cancellation cleanup or delivery. Qualify signature files, cyclic dependencies,
+compiler versions and target ABI separately with upgrade/rollback clients.
+Historical plans and experimental providers are not current platform guarantees.
+
+The [Racket/Clojure abstraction and dispatch review](../experiments/process-018/racket-clojure-abstraction-dispatch-review-016.json)
+feeds B3/B4/B5/B9's existing abstraction and provider boundaries. Compare explicit
+state/functions, nominal objects, adapters, dictionaries and multimethods against
+the same operation table. Exercise unrelated applicable extensions, effectful
+getters and mutable objects held by immutable records. Distinguish signature
+checks, runtime boundary contracts and sampled behavioral laws. Reloading a
+namespace or replacing a delegate does not by itself migrate retained values,
+active frames or a plugin ABI; those remain explicit B9/MIG0 obligations.
+
+The [persistence/recovery review](../experiments/process-018/recovered-persistence-recovery-review-016.json)
+reuses M1E-003's existing snapshot comparison and the later M7/RX database gates.
+Keep in-memory history, uniform durable APIs, concurrency consistency and crash
+recovery separate. Persistent roots must beat the single-snapshot/external-preimage
+baseline including retention, locality and reclamation. Orthogonal persistence's
+original explicit roots and commit operations challenge an ambient-write strawman;
+ANVL still declines mandatory core persistence. Compare MVCC histories with an
+independent serial-order oracle, accounting for aborts and old readers. Compare
+WAL, shadow pages and append-only designs only after freezing the durable-write
+fault model; bounded compensation logging is not a recovery-time guarantee under
+endless faults or arbitrary corruption. These are consumer-owned proposed probes,
+not newly executed experiments or feature approvals.
+
+The [Rust/Go abstraction and dispatch review](../experiments/process-018/rust-go-abstraction-dispatch-review-017.json)
+feeds B3/B6/B7/B9's existing dispatch, law and interop comparisons. Compare direct
+calls, tagged switches, generic/interface dispatch and two-argument dispatch
+against the same operation table. Distinguish unchecked laws, runtime wrappers
+and proof-tool subsets with explicit assumptions. A stable ABI, an exact-build
+plugin and an RPC protocol have different upgrade boundaries; none alone proves
+safe replacement while callbacks or retained state are live. Preserve quiescence,
+state handoff and version/rollback tests without introducing unsafe mismatch
+execution outside an approved isolation boundary.
+
+The [Swift/Kotlin resources and interop review](../experiments/process-018/swift-kotlin-resources-interop-review-017.json)
+feeds B4/B6/B7/B9 and LOG/FORGE's existing resource boundaries. Compare explicit
+acquire/use/release states with noncopyable values and scoped resource helpers;
+test alias escape and release before the last use. Cancellation shielding has
+API-specific visibility, and cooperative cancellation is not bounded completion.
+Measure ARC/GC cycles and mixed-runtime retention separately from lexical cleanup;
+process abort is outside ordinary cleanup guarantees. Foreign layouts, buffer
+leases, callback lifetimes and target assumptions need independent witnesses;
+ordinary atomic access does not establish device-MMIO correctness.
+
+The [Racket/Clojure types and modules review](../experiments/process-018/racket-clojure-types-modules-review-017.json)
+feeds B3/B4/B5/B6/B8/B9/B10's existing type, boundary and packaging consumers.
+Compare annotated local inference, generalized inference and optional checking
+using accepted/rejected cases plus inferred types; account for unchecked regions
+and effects during namespace loading. Separate deep contracts, shallow checks
+and proof terms with admitted assumptions. Fuel-bounded assertions and assumptions
+answer different questions; a bounded search is not whole-program termination.
+Session monitors need wrong-state, unlinked-channel and participant-count faults.
+Module/interface comparisons must observe initialization order and effects, not
+merely successful loading. These are proposed probes, not new runtime results.
+
+The [data/query review](../experiments/process-018/recovered-data-query-review-017.json)
+reuses M1E-003's existing comparisons and the later M7/ADOPT0 gates. Logical data
+independence must preserve contract-defined observations across layout changes;
+it is not an implemented relational engine. Compare incremental views against
+complete recomputation, including duplicate contributors, batched changes, cold
+rebuild and high churn. Separate valid time from known-as-of time only where
+the workload requires both; historical facts never grant current authority.
+Keep formal query grids, typed forms and example-guided synthesis distinct, with
+hidden counterexamples and independently enforced access policy. The 1975 QBE
+full-paper gap and the separate 1984/1987 TQuel scopes remain explicit. These
+are proposed consumer-owned comparisons, not fresh execution or feature adoption.
+
+The [Rust/Go types and modules review](../experiments/process-018/rust-go-types-modules-review-018.json)
+feeds existing B3/B6/B9 and LOG/FORGE consumers. Compare explicit tagged data,
+generic bounds and type-indexed witnesses using rejected bad clients, not syntax
+alone. Track trusted proof assumptions and early endpoint drop separately from
+protocol-state typing. Module name cycles, import cycles and initialization cycles
+are different cases; compiler metadata is not a portable ABI. Retain ordinary
+declarations unless a stronger mechanism earns its proof and maintenance cost.
+
+The [Swift/Kotlin errors, effects and async review](../experiments/process-018/swift-kotlin-errors-effects-async-review-018.json)
+feeds existing B6/M6 and LOG consumers. Compare typed results, exceptions, explicit
+recovery protocols and scoped task APIs against literal failure/cleanup histories.
+Error typing is not a full effect system; external handlers and verification tools
+have their own scope. Test ignored cancellation, cleanup failure, continuation
+misuse and detached work. First-party external coroutine libraries remain distinct
+from both language semantics and bundled standard libraries.
+
+The [Racket/Clojure resources and interop review](../experiments/process-018/racket-clojure-resources-interop-review-018.json)
+feeds B3/B5/B6/B7/B9 and LOG. Compare affine access with cooperative locks, transient
+edit sessions and native arenas using an independent allowed-access table. Check
+cleanup re-entry, explicit break re-enabling, failure replacement and cancel-and-await
+completion. Keep reference retention, immobility, collector eligibility and timely
+release separate. Foreign callback lifetime needs native quiescence; unsafe API
+permission does not validate layouts, signatures or escaped pointers. Device
+transactions require a separate oracle from atomic synchronization.
+
+The [recovered concurrency review](../experiments/process-018/recovered-concurrency-review-018.json)
+reuses B5/M6/RX-CONCURRENCY-PORTFOLIO, the reactive-domain B7/B10 boundary and later M7.
+Actor comparisons must distinguish delivery, mailbox position, processing, commit
+and reply; cancellation does not undo external effects. CSP rendezvous must face
+deadlock and starvation cases with the same acknowledgement contract as a buffered
+queue. Synchronous logical traces require separate physical timing qualification.
+Tuple matching needs an allowed-choice oracle, scoped authority and explicit crash
+recovery; retain Linda's decline-as-core disposition. The inaccessible 1985 Linda
+paper remains separate from the inspected 1987/1988 author report. These are
+proposed comparisons, not fresh runtime results or feature approvals.
+
+The [Rust/Go resources and interop review](../experiments/process-018/rust-go-resources-interop-review-019.json)
+feeds existing B4/B6, B7/B9 and LOG consumers. Compare explicit fallible close,
+scoped cleanup and bulk arenas against independent release/allocation ledgers.
+Distinguish affine access from exact consumption, cancellation requests from joined
+completion, and memory retention from timely release. Exercise leak/abort paths,
+finalizer cycles, resurrection, callback quiescence and early unpinning. Keep
+volatile device access separate from atomic synchronization and soft managed-heap
+targets separate from whole-process limits. Provider and target boundaries remain
+explicit; the suspending-cleanup contract is still unresolved.
+
+The [Swift/Kotlin concurrency and tooling review](../experiments/process-018/swift-kotlin-concurrency-tooling-review-019.json)
+feeds B6/M6, LOG recovery, B8 repair and B4/B9/FORGE. Compare actors, locks, channels
+and transactional state with an independent operation/release ledger. Exercise
+reentrancy, escaped aliases and repeated external effects. Workflow admission,
+history replay, restart policy and migration preserve different things: verify
+outcomes and migrated values independently. Compare generated bindings and clean
+builds, and observe denied host actions. Macro checks, worker isolation and reflected
+structure do not establish universal hygiene, bounded computation or containment.
+
+The [Racket/Clojure errors, effects and async review](../experiments/process-018/racket-clojure-errors-effects-async-review-019.json)
+feeds B4/B6/B7/B9 and LOG. Compare result propagation, exceptions, resumable recovery
+and handler libraries against explicit failure-site and cleanup histories. Effect
+inference and purity annotations require their own model and escape assumptions.
+Exercise task cancellation during cleanup, unconsumed channel operations, detached
+work and host-capability escape; successful cancellation requests do not prove
+termination or rollback. The ten unresolved questions remain research gaps, not
+claims that either language lacks the feature.
+
+The [recovered distribution and runtime review](../experiments/process-018/recovered-distribution-runtime-review-019.json)
+reuses B5/B7/B8/B9/B10, M6/M7 and Decision 0023. Distributed snapshots need in-flight
+messages and a stated delivery model; a consistent cut is not automatically a safe
+restore point. Lease expiry needs clock/restart assumptions and resource-enforced
+fencing when stale workers can continue. Incremental collector step bounds depend
+on roots, allocation and barriers, and are not physical deadline guarantees.
+Microkernel comparisons must preserve the same authority and workload contracts
+and count the whole trusted system. The four alternatives include independent
+oracles, seeded faults, costs and falsifiers; they remain unrun and unapproved.
+
+The [Rust/Go errors, effects and async review](../experiments/process-018/rust-go-errors-effects-async-review-020.json)
+feeds B3/B4/B6/B7/B9 and LOG. Compare returned errors, causal chains, unwind
+boundaries and explicit retry protocols with an independent failure/cleanup log.
+Effect encodings, trusted proof subsets and capability-valued APIs do not establish
+whole-program purity or removal of ambient authority. Distinguish cancellation
+request, observation, resource release and joined completion; bound payloads and
+blocked producers as well as queue length. Failure-site restarts and Go effect
+polymorphism remain investigated gaps, not unsupported absence claims.
+
+The [Swift/Kotlin library and platform review](../experiments/process-018/swift-kotlin-library-platform-review-020.json)
+feeds LOG, B6/B8/B9/M6 and FORGE. Compare concrete file, transport, persistence and
+observability APIs against independent byte, operation and release ledgers. Exercise
+cross-filesystem replacement, watcher overflow, symlink escape, short I/O, abandoned
+bodies, credential redirects and cancellation after peer commit. Atomic replacement
+is not crash durability; cancellation is not rollback. Keep monotonic/civil clocks,
+seeded/secure randomness and bounded metric labels distinct. Name platform, provider
+and installation requirements. SwiftNIO's buffered-file API needs separate flush,
+short-write and retained-buffer checks; its name does not establish a hard byte cap.
+
+The [Racket/Clojure concurrency and tooling review](../experiments/process-018/racket-clojure-concurrency-tooling-review-020.json)
+feeds B3/B6/B9, LOG and FORGE. Compare shared locks, copied messages and transactional
+state against committed-state and effect histories, including escaped mutable aliases
+and retries after external writes. Separate volatile restart from persisted history,
+operation identity and versioned migration; neither implies self-stabilization.
+Expansion checks need binding and denied-operation oracles, not only compilation
+success. Typed placeholders may give useful feedback yet throw on execution;
+approximate stacks are diagnostic aids, not complete semantic histories.
+
+The [recovered extensibility and families review](../experiments/process-018/recovered-extensibility-families-review-020.json)
+reuses B5-B10, M3/M6/M7 and the existing safe-extensibility and program-family
+comparisons. Keep resource protection separate from policy, and memory confinement
+separate from read confidentiality, host-call cancellation and availability.
+Compare fixed defaults and ordinary configuration before adding scoped policy
+interfaces; require two real variants before a shared family abstraction. Use
+independent authority, lifetime and result oracles, measure whole-system costs,
+and reject semantic drift or wider privilege. Historical prototype timings and
+worked examples are not ANVL benefits. The inaccessible 1991 open-implementation
+paper remains distinct from its inspected 1992 follow-up; proposed trials are unrun.
+
+The [Rust/Go concurrency and tooling review](../experiments/process-018/rust-go-concurrency-tooling-review-021.json)
+feeds existing B3/B4/B6/B7/B9 and LOG consumers. Compare locks/channels and explicit
+join with actors or transactional state using independent lifecycle/effect traces.
+Inject retries after external writes, ignored shutdown, mutable alias escape and
+closed/full queues. Separate reconstruction, durable replay and bounded supervision
+from a closure-and-convergence proof. Build confinement and static race exclusion
+require their named opt-in tools and trusted subsets; counters are not wall-time
+bounds. Keep staging, reflection, schema migration and executable behavior distinct.
+
+The [Swift/Kotlin delivery and AI review](../experiments/process-018/swift-kotlin-delivery-ai-review-021.json)
+feeds B7-B10, M1E and FORGE. Compare pinned clean builds with dependency resolution
+and explicit host confinement; use independent input manifests, dependency bytes
+and artifact hashes. Test stale indices, concurrent edits and partial writes against
+hand-enumerated references and clean compilation. A rename proposal or undo group
+is not an expected-state atomic transaction; offline resolution is not a complete
+build sandbox. Keep SDK/host/runtime dependencies and target execution explicit.
+AI comparisons need matched tasks, authority and total cost, not correctness scores
+alone. Recovery and transaction guarantees remain open where no witness was found.
+
+The [Racket/Clojure library and platform review](../experiments/process-018/racket-clojure-library-platform-review-021.json)
+feeds B2/B3/B6, LOG and FORGE. Use independent byte/effect ledgers to distinguish
+atomic visibility from crash durability, cancellation from rollback, and parser
+acceptance from schema validity or a work bound. Qualify short I/O, cleanup errors,
+TLS identity configuration, clock/entropy providers, database driver/engine identity
+and unbounded metric-label retention at the consuming boundary. These are scoped
+provider contracts and proposed checks, not executed ANVL library qualification.
+
+The [AI/representation/control review](../experiments/process-018/recovered-ai-representation-control-review-021.json)
+feeds M1E-003/M7/ADOPT0/COMP0 and the existing B7/B8 layered-agent comparison.
+Keep premises, defaults, learned hints, authorization and observed effects distinct.
+Compare ordinary checked tools and explicit notes before typed context or learned
+guidance. Use independent outcome/effect fixtures, contradictory and stale premises,
+near misses with changed identity constraints, costly applicability checks and
+no-model ablations. Measure total setup, execution and review cost; reject permission
+bypass or unverified generalization. Brooks's lower modules continue running even
+when their outputs are suppressed: ANVL's final safety/authority checks must not
+inherit that suppression mechanism. The original Mitchell full-text gap and the
+separately inspected DeJong/Mooney critique remain explicit. These are unrun consumer
+refinements, not a new agent platform, runtime result or semantic adoption.
+
+The [progress ledger](../experiments/process-018/comparative-research-progress.json)
+owns accepted packet status and remaining work, with validation recorded in the
+[checkpoint receipt](../experiments/process-018/comparative-research-checkpoint-021.json).
+
+## Completed campaign handoff — 2026-09-29
+
+The finite [language-learning campaign](../experiments/process-018/language-campaign.md)
+now has50 screened records, ten decision-focused reviews, and reconciled34
+capabilities/nine prospects/fourteen dimensions/twelve interactions.
+This is **research completion, not feature completion, release readiness or
+exhaustive deep dives into every language**. Earlier dated checkpoint paragraphs
+below retain what was known then; this section owns that September campaign's disposition.
+
+### Development order, using existing owners
+
+Keep the [LOG delivery sequence](../experiments/log-cli-001/plan.md) and existing
+task dependencies. This priority view does not authorize new semantics or create
+72 parallel tickets. The detailed handoff tables below remain the single owners
+of individual findings; consolidate overlapping mechanisms before implementation.
+
+| Priority / disposition | Existing owner and dependency | Next acceptance evidence / stop and approval boundary |
+| --- | --- | --- |
+| Immediate delivery prerequisite: clarify resource profiles and complete the useful source kernel | LOG-003, B1/B2/B5; current default-budget failure and unfinished UTF-8/JSON/log application | Name cumulative/live/physical units; just-enough/one-below per engine, full corpus with complete observations, physical costs separately. Keep defaults until approved; stop on disagreement/incomplete outcome. Then library-first owned decoding and replaceable grouping, not a new core primitive. |
+| Immediate source-quality follow-through: close required execution gaps and strengthen useful tests | PROCESS-016/A1, LOG-002 and B1; [LR17 implementation checkpoint](../experiments/log-cli-001/alpha-checkpoint.json), retained LR12 failure and short-circuit oracle limitation | LR17 unit results now have source red/green and wrong-update control; full qualification stays open. Indexed inout still needs its own scoped runtime/place review before support. Incorrect result/eager execution controls remain required; no ignore or graph test counted as source support. |
+| Before another current native claim: requalify evidence producers and affected consumers | PROCESS-017 with M3-001/003 and B10; five stale live-layout bindings | Diff/impact review, current independent exporter/SSA observations, transport faults and affected native O0/optimized/layout cells. Stop on drift/mismatch; never refresh hashes alone. Keep Decision0044 architecture, no automatic native-production claim. |
+| Before assurance promotion: integrate classified failures and concrete correspondence | B10/B6/B7; unchanged Decision0037 scope, current model/tool/exporter | Eight actual proof failures plus bad import/parser/wrong theorem/stale input; concrete values/events, not Boolean labels. Additional theorem/checker dependency needs approval; T02/T04/T06 gaps remain. |
+| Before public API/layout freeze: deliver only abstractions required by real reuse | B3/B4/B5/B7/B9, actual two-provider/two-package/callback or resource consumer | Baseline free functions/explicit state/owned codec versus scoped capture, generic/dictionary/dispatch/view alternatives; valid clients, invalid escape, changed provider and independent layout/bytes; charge full costs. Public syntax, lifetime, ABI or package policy must be approved. |
+| At actual concurrency/graph/reactive need: activate the prepared comparisons | B5/B6/B10, admitted application/runtime contract and FORMAL-001 as applicable | Locked/owned/snapshot and explicit-state controls with pending histories, backpressure, cancel/commit, cleanup, cycles, failure order and repeated-session resource accounting. Freeze workload/tool/limits before execution; functional tests need not wait for hardware, but hardware/timing claims do. |
+| At compiler/tooling bottleneck or usable CLI: improve verified-task outcomes | B8/P01/P02/P03/P06/P09, current analysis/review consumer or runnable S1/S3 | Keep worklist; compare query/view/context changes with realistic search/compiler control, hidden behavior/impact answers and full repair time/tokens. Preserve inconclusive participant results and0/20 impact result; participant/authority expansions require consent and scope approval. |
+| At build/package/migration/self-hosting consumers: retain explicit closure and interop first | B9/M4/M5/M7/MIG0, actual package/version/source corpora | Cold independent build, same-interface changed behavior, target/config/tool drift, revoked grants and partial publication; real adapters before common migration IR, stage correspondence before self-hosting claims. New registry/solver/generator/trust policy requires approval. |
+| Before release or superiority claims: qualify the whole supported product | LOG-005, B7/B8/B9/B10 and RELEASE-001, runnable complete application and exact deployment closure | Supported OS/SDK execution and enforcement, end-to-end useful workload costs, clean setup, real users and independent review. No certification, industry adoption, broad AI advantage or all-target security inferred from this campaign. |
+
+### Complete finding routes; no duplicate implementation queue
+
+These ten detailed tables contain72 disposition rows (counts are navigation,
+not72 features or independent discoveries). Each row supplies recommendation,
+existing owner, prerequisite/latest-safe point, acceptance probe, approval boundary
+and reopen trigger; a column may combine fields. The priority view above groups
+them, it does not replace their constraints.
+
+| Batch | Detailed finding home | Rows | Reuse and remaining consumer boundary |
+| --- | --- | --- | --- |
+| B1 | [Core execution](../experiments/process-018/core-execution-review.md#results-and-accepted-contract-disposition) | 6 | Retain accepted order/checked core; source gaps, result-oracle strengthening and backend qualification remain. |
+| B2 | [Data/libraries](../experiments/process-018/representation-contract-screening.md#b2-review-disposition-and-prioritized-development-handoff) | 4 | Owned library decoder, replaceable grouping and explicit profiles; new numerics/search only for unmet consumers. |
+| B3 | [Calls/iteration](../experiments/process-018/callable-screening.md#prioritized-development-handoff) | 4 | One consumption/capture contract; no separate CLU, Rust and Gleam iterator implementations. |
+| B4 | [Abstraction/types](../experiments/process-018/abstraction-review.md#b4-disposition-and-prioritized-development-handoff) | 8 | One behavioral/provider boundary; richer dispatch/type relations require an actual port and proposal. |
+| B5 | [Memory/concurrency](../experiments/process-018/memory-concurrency-review.md#dependency-ordered-development-disposition) | 8 | Reuse ownership and service boundaries; source task/storage families and weak-memory composition remain gated. |
+| B6 | [Failure/effects](../experiments/process-018/failure-effects-review.md#b6-synthesis-and-prioritized-development-handoff) | 8 | Preserve closed effects/constants and explicit failure histories. Its required current-consumer query experiment was executed by B8, not indefinitely deferred. |
+| B7 | [Host/FFI](../experiments/process-018/host-boundary-review.md#options-strongest-objections-and-actionable-disposition) | 9 | Owned codecs/library interop first; wire identity, permission, lifetime and target ABI remain distinct. |
+| B8 | [Tooling/AI](../experiments/process-018/tooling-query-review.md#dependency-ordered-development-handoff) | 9 | Worklist baseline, checked view as a hypothesis; no new persistent query engine or productivity claim. |
+| B9 | [Packages/identity](../experiments/process-018/package-identity-review.md#prioritized-development-handoff) | 8 | One action/subject/authority separation across caches/upgrades; solver, migration and bootstrap remain consumer-specific. |
+| B10 | [Backends/assurance](../experiments/process-018/backend-assurance-review.md#alternatives-and-prioritized-development-handoff) | 8 | Reversible LLVM plus C control, tests plus bounded proofs; stale native inputs are a prerequisite failure. |
+
+Cross-batch overlap is intentional: B2/B7 share codec cases, B3/B5/B6 share
+consumption/cleanup histories, B4/B9 share public identity and behavior, B6/B8 share
+one finite-query experiment, B8/B9 share stale-context/action controls, and B1/B10
+share source-observation contracts. Link or extend those cases; do not implement
+parallel facilities merely because multiple languages suggest them.
+
+### Deferred and declined, with evidence rather than forgetting
+
+Decline interface-only executable caching (B9 wrong answer), counting every
+nonzero verifier exit as a killed semantic mutant (B10 setup failures), and
+Boolean policy labels as complete operation evidence (B10 wrong-value control).
+Decline full-snapshot-per-query certificates as the current default (B8 costs),
+eager traversal under the frozen streaming-consumption contract (B3 histories),
+and uniform resource-budget claims across unlike accounting units (B2 failure).
+None is a universal rejection under every workload.
+
+Defer new syntax, collectors, handlers, public reflection, broad package solving,
+common migration IR, GPU/reactive runtime and wider proof scopes until the named
+consumer/contract exists. Serious alternatives and counterexamples remain in the
+72 rows. They are not approved features, executed ANVL facilities or abandoned
+research. Historical constraints and hypotheses stay in the50 language records;
+we do not invent explanations for a language's popularity.
+
+Before activating any future row: freeze concrete source/schema/workload and
+expected positive/negative outcomes, exact tools/targets, candidate contracts and
+cost axes, numerical time/memory/output/search/sample/retry limits. Those budgets
+must be chosen for the consumer **before results**, not fabricated now without an
+implementation. Execute only supported/approved cells. Stop on authority/setup
+failure, resource ceiling, decisive counterexample or a scoped sufficient answer;
+retain the outcome and unresolved cells. A source-backed experiment outline is
+not yet a preregistration. Reopen criteria in each row prevent both blanket
+deferral and an endless survey.
+
+Document upkeep: change the owning evidence and disposition first, then affected
+F/P/interaction rows and DESIGN; run schema/coverage/development/status and
+documentation freshness gates. Retain failed and dated records, record why a
+decision reopens, and do not promote support labels without current vertical
+evidence. This campaign did not resolve the broader PROCESS-018 authority/
+presentation findings or qualify all reopened aggregate receipts.
+
+## Read the comparison correctly
+
+These are mechanism comparisons, not scores or a claim of interchangeable behavior.
+The [inventory source map](language-feature-inventory-2026.md) supplies primary
+references and selected versions for every language below. Rolling/draft references
+must be pinned before experiments. A blank capability is never implied by omission:
+cells list representative mechanisms, not every extension or library. Runtime,
+library and tool facilities are explicitly labeled where needed.
+
+### Data, control and abstraction
+
+| Language | Repetition / callable composition (F02, F07-F09) | Data and typing (F03-F06, F15-F17) | Object/API abstraction (F10-F14, F18) |
+| --- | --- | --- | --- |
+| Rust | Loops, iterator-based `for`, closures | Structs, enums, generics, matching | Traits, impls, modules; static and explicit dynamic dispatch |
+| C# | Loops, delegates/lambdas, iterator methods | Classes, structs, records, generics, patterns | Classes/interfaces, inheritance, properties, extensions |
+| Python | Loops, comprehensions, closures, generators | Dynamic objects/collections; optional type hints | Classes, duck protocols; static protocols via typing tools |
+| JavaScript | Loops, closures, iterators/generators | Dynamic objects, arrays, maps/sets | Prototypes/classes and modules |
+| TypeScript | JavaScript mechanisms | Structural types, unions, narrowing, mapped/conditional types | Typed JavaScript classes/interfaces; types do not add runtime enforcement |
+| Java | Loops, lambdas, library stream operations | Classes, records, enums, generics, patterns | Classes/interfaces, inheritance, packages/modules |
+| C | Loops, function pointers | Scalars, arrays, structs/unions | Functions, structs and translation-unit boundaries; explicit dispatch tables possible |
+| C++ | Loops/ranges, lambdas, coroutines | Classes, templates, concepts; library containers/variants | Classes, inheritance, virtual dispatch, templates/modules |
+| PHP | Loops, closures, generators | Arrays, objects, declared types, enums | Classes/interfaces, traits and namespaces |
+| Swift | Loops, closures | Structs, enums, optionals, generics | Classes, protocols and extensions |
+| Kotlin | Loops, lambdas, library sequence operations | Null-aware types, inference and smart casts | Classes/interfaces, properties and extensions |
+| Ruby | Loops, blocks, enumeration | Dynamic values, arrays/hashes, matching | Classes, modules/mixins and refinements |
+| Perl | Loops, subroutines, closures | Scalars, arrays/hashes, references and contexts | Packages and conventional object dispatch |
+| OCaml | Loops, higher-order functions | Inference, variants, records, GADTs | Modules/functors and objects/classes |
+| Zig | Loops, function pointers | Structs, tagged unions, slices, compile-time parameters | Namespaced declarations and compile-time composition |
+| Scala | Loops/comprehensions, higher-order functions | ADTs, generics, union/intersection types | Classes/traits, contextual abstractions and extensions |
+| Haskell 2010 | Recursion, higher-order functions, lazy lists/comprehensions | Inference, algebraic types and polymorphism | Typeclasses and modules; not class-inheritance OOP |
+| Elixir | Recursion, anonymous functions, enumeration | Pattern matching, tuples/maps/structs | Modules, behaviours and protocols |
+| Go | Loops/range, function values/closures | Structs, slices/maps and generics | Methods, interfaces, embedding and packages |
+| Erlang | Recursion, functions and comprehensions | Patterns, tuples/lists/maps | Modules and behaviour conventions |
+| ANVL now | Scalar/direct calls and bounded source while execute; callables/general iteration remain incomplete | Fixed Copy arrays and bounded non-generic records/text execute; wider variants/generics remain narrower or layered | Records/functions/modules; traits and dynamic dispatch deferred. See F10-F18 evidence, not parity. |
+
+### Resources, failure and metaprogramming
+
+This second table makes the runtime boundary visible. It does not rank safety,
+latency or performance. Those depend on implementation, APIs, unsafe/foreign
+boundaries and workload, and require separate measurements.
+
+| Language | Resource / failure mechanisms (F19-F24) | Concurrency route (F25-F27) | Compile-time / dynamic adaptation (F28-F29) |
+| --- | --- | --- | --- |
+| Rust | Ownership/borrowing, drop; Result/Option and panic | Async syntax plus executor libraries; thread/sync libraries | Declarative/procedural macros; bounded constant evaluation |
+| C# | Managed runtime; `using`/disposal, exceptions | Async/await plus .NET task/thread services | Attributes/reflection; source generators are compiler tooling |
+| Python | Runtime-managed memory; context managers, exceptions | Async syntax plus event-loop/thread/process libraries | Decorators and dynamic object protocols |
+| JavaScript | Runtime-managed memory; exceptions | Promises/async plus host scheduling; workers are host facilities | Dynamic properties/prototypes; no general compile-time macro system in ECMAScript |
+| TypeScript | JavaScript runtime behavior | JavaScript/host mechanisms | Erased type-level computation; not runtime reflection over all TS types |
+| Java | Managed runtime; try-with-resources, exceptions | Runtime/library threads and concurrency APIs | Annotations/reflection; annotation processing is tooling |
+| C | Explicit storage/pointers; conventional status returns | Atomics and library/platform threads | Preprocessor and constant expressions |
+| C++ | RAII, explicit/owning resources; exceptions and library result types | Library threads/atomics; coroutine syntax needs supporting types/scheduling | Templates and constant evaluation; do not count draft-only reflection as deployed parity |
+| PHP | Runtime-managed values; exceptions | Fibers plus supporting scheduling libraries | Attributes and reflection |
+| Swift | ARC; explicit optional/error handling | Async tasks and actors | Protocol extensions; additional macro toolchain needs version-specific evaluation |
+| Kotlin | Target-runtime memory; exceptions and nullable types | Suspension plus coroutine libraries | Target-dependent reflection/tooling |
+| Ruby | Runtime-managed memory; exceptions and block-based resource APIs | Runtime/library threads/fibers | Dynamic method definition and reflection |
+| Perl | Runtime-managed references; exception conventions | Interpreter/module-specific concurrency | Dynamic symbol/object facilities |
+| OCaml | GC runtime; exceptions and result values | Runtime domains and supporting libraries | Module abstraction; syntax tooling/extensions evaluated separately |
+| Zig 0.15.2 | Explicit allocation conventions, defer/errdefer, error unions | Library/platform facilities; no async parity claim here | `comptime` and type inspection |
+| Scala | Usually managed target runtime; exceptions and library result abstractions | Library/runtime concurrency | Inline, macros and derivation; experimental features excluded |
+| Haskell 2010 | Non-strict semantics, IO sequencing; implementation memory management | Not established by the 2010 report alone; evaluate GHC/libraries separately | Typeclasses/deriving; modern GHC extensions require another baseline |
+| Elixir | BEAM processes; exceptions and tagged-result conventions | Message passing, links/monitors; OTP supervision libraries | Macros and protocol machinery |
+| Erlang | BEAM process/runtime management; exceptions | Messaging, links/monitors; OTP supervision libraries | Preprocessor and runtime/module facilities |
+| Go | GC runtime; defer, error values and panic/recover | Goroutines/channels/select plus runtime scheduling | No general language macro system; generation is tooling |
+| ANVL now | Affine/access/effect/resource foundations; broader memory and cleanup APIs incomplete | Source async/actors deferred; service cancellation is not language concurrency | Bounded constants; macros/reflection deferred |
+
+Additional official references for details beyond the original survey samples:
+[Swift book](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/),
+[Elixir guide](https://elixir.hexdocs.pm/introduction.html),
+[Erlang reference](https://www.erlang.org/doc/system/reference_manual.html).
+Detailed standard-library/package, debugger, FFI and deployment comparisons
+(F30-F33) remain workload-specific follow-ups; this is not an exhaustive
+support certification.
+
+### Focused comparison: additional design perspectives
+
+The 29 additions below make 49 external comparator entries in this document,
+plus ANVL. Ada/SPARK and Pharo/Smalltalk are grouped families. Unlike the broad
+tables above, these entries compare the selected differentiating mechanisms only;
+unlisted everyday features are not marked absent. Primary references and version
+limits are in the inventory's focused source map.
+
+| Comparator | Mechanism to compare with ANVL | Shared capability / candidate | Existing home and next discriminating trial |
+| --- | --- | --- | --- |
+| Ada/SPARK | Selective contract/flow verification versus checked access and runtime boundaries | F19/F24; P02/P04/P08 | [Screening](languages/ada-spark.md) reuses access/effect research; compare an alias-sensitive operation and invalid foreign callers. Track premises, valid-case rejection and annotation cost; no SPARK execution. |
+| Dafny | Auditable assumptions, adequate specifications and stable verification effort versus tests/bounded checks | F02/F24/F34; P02/P04/P08 | [Screening](languages/dafny.md) routes weak-law, assumed-body, timeout and audit-exit controls through B6/B8/B10. Use existing mechanized/certified-lowering work, not a new verifier mandate. |
+| Koka | Inferred/polymorphic effects, handler lifetime and reuse versus the current closed effect set | F07/F19/F21/F24/F25; P01/P03/P08 | [Scoped review](languages/koka.md), B3/B5/B6/B10: zero/one/repeated/escaped resumption, exact cleanup/authority histories and unique/shared/cyclic memory cells. Preserve historical theorem premises and current implementation unknowns; no effect/runtime expansion. |
+| Pony | Reference capabilities, scheduler progress and native trust versus ANVL access foundations | F19/F21/F25/F26; P08 | Reuse [screening](languages/pony.md), memory/access research and RI-SESSION-PROTOCOLS. Compare copy/transfer/locks under one contract; test overload/control progress and foreign authority separately from aliases. |
+| Roc | Platform requirements and identity versus host permission, compatibility and lifetime | F22/F24/F30/F33; P07 | Reuse [screening](languages/roc.md) and portable-contract evidence. Two adapters, denied grants, stale identity and a legitimate version replacement; count glue/deployment costs without inferring containment. |
+| Julia | Multiple dispatch and specialization/fusion versus constrained operations and explicit kernels | F04/F06/F12/F13/F15/F32; P04 | [Scoped review](languages/julia.md), B2/B4/B8/B9/B10: two-axis extension/intersection and visibility contract, plus cached/fused pure work. Preserve observations before cold/warm/code-size/allocation/runtime comparisons. |
+| Racket | Hygienic/phase-aware generation versus ordinary libraries and checked source generation | F18/F28/F29/F34; P07/P09 | [Screening](languages/racket.md), B3/B6/B7/B8/B9/B10: capture, duplicate work, phase mismatch, denied build I/O and untrusted diagnostic output; preserve source mapping before cost/repair scoring. |
+| Idris 2 | Indexed/one-use/erased relationships versus bounded generics and affine/runtime checks | F15/F17/F19/F24; P08 | [Scoped review](languages/idris2.md), B4/B5/B8/B10: length/usage/erasure negatives and trusted-assumption controls before elaboration/repair claims. RI-LINEAR-RESOURCES and existing proof-scope gate remain; a total marker alone is not certification. |
+| Pharo/Smalltalk | Live object inspection/change versus rebuild and identity-bound replay | F27/F32/F34; P03/P06 context, existing RI-LIVE-ENVIRONMENT owns the live-development trial | [Screening](languages/pharo-smalltalk.md), B8/B9/B10: retained closure/initialization, dependent edits, source/image drift and denied mutation; cold replay and external effects precede latency claims. |
+| APL | Compositional arrays versus loops, named pipelines and inspectable shape expansions | F04/F06/F08/F09; P09 | [Scoped review](languages/apl.md), B2/B3/B8/B10: fixed shape/size/origin policy, empty/mismatch/overflow cases, then real tokens and total repair cost. Reuse density/array evidence without confusing different reshape contracts. |
+| Hazel | Source-bound context and visible unfinished obligations versus realistic lexical/search context | F07/F32/F34; P01/P02/P09 | [Screening](languages/hazel.md), B1/B8/B10: same-name/stale contexts, absent helpers and insertion/deletion/reordering tasks. Keep build rejection and explicit ambiguity; hidden behavioral oracles and matched budgets, not typecheck-only productivity. |
+| Unison | Content/name/domain identity versus ANVL accepted content/lineage and migration rules | F18/F31/F32/F34; P03/P05 | [Screening](languages/unison.md), B4/B8/B9/B10: valid renames, distinct same-shaped domains, coexisting versions, same-typed changed behavior and revoked authority; reuse obligation/semantic-graph research, no identity replacement. |
+| Bend 2 (2026-09-29) | Implementation-linked assurance and resource-aware programming/tooling alternatives | F01/F04/F06/F07/F15/F18/F19/F22-F28/F30-F34; existing P01/P02/P04/P05/P09 | [Research and bounded trials](../experiments/process-018/bend-lean.md) route into B1-B10. The seven-statement audit and B10 follow-through are recorded; wider operational correspondence remains a prerequisite. Decision0048 is accepted shift authority, but the proposed numeric proof trial cannot expand Decision0037 or install tools without approval. No Bend execution. |
+| Gleam (2026-09-29) | Small typed APIs with checked decoders, compositional calls, binary patterns and typed service boundaries | F05/F07-F10/F16/F18/F22-F28/F30-F34; P05/P09 | [Language record](languages/gleam.md) routes the documented mechanisms to B2-B9. Reuse handwritten decoders, ordinary calls, component adapters and bounded-message controls. Module precedent already exists in Decision 0016; the additional comparisons remain unrun. |
+| CLU (2026-09-29) | Abstract operations and scoped traversal versus explicit state/pull cursors; failure/interface boundaries | F07/F08/F10/F18/F23/F24; P09 | [Record](languages/clu.md) and [shared screening](../experiments/process-018/callable-screening.md) add lockstep traversal, skipped callbacks and private-representation tests to B3/B4/B6. Historical review, not a CLU runtime or new exception policy. |
+| Common Lisp (2026-09-29) | Explicit recovery policy and acquisition-aware cleanup | F23/F24/F32; P02 | [Record](languages/common-lisp.md), B5/B6/B8: compare Result/manual repair, library recovery choices and data-only checked proposals; test repeated external effects and cleanup failure. No runtime restart adoption. |
+| Scheme (2026-09-29) | Tail-space guarantees, hygienic expansion and control re-entry | F07/F19/F23/F28/F32 | [Record](languages/scheme.md), B3/B5/B6/B8/B10: literal re-entry/resource traces and tail-space/debug observation contract; retain accepted source order. |
+| Interlisp (2026-09-29) | Integrated assistance and explicit change history | F18/F32/F34; P02/P03 | [Record](languages/interlisp.md), RI-ASSISTIVE-ENVIRONMENT/B8/B9: ambiguous near-match, stale edit, dependent undo and cold replay. Suggestions cannot grant themselves authority. |
+| Self (2026-09-29) | Uniform abstraction, optimized debugging and guarded dispatch | F12/F13/F27/F32/F34 | [Record](languages/self.md), B4/B8/B10: changed inlined provider, unseen receiver and cold replay; rebuild is baseline, not automatic JIT/live-patch implementation. |
+| Oberon (2026-09-29) | Explicit module/low-level boundaries and implementation economy | F07/F10/F13/F18/F30/F31 | [Record](languages/oberon.md), B4/B7/B9/B10: two-provider port, private representation and initialization effects; compare compiler plus app/adapter costs. |
+| Prolog (2026-09-29) | Demand-driven tabled queries with explicit completeness and update semantics | F23/F24/F32/F34; P01/P02/P03 | [Record](languages/prolog.md), B6/B8/B9/B10: same requested answers as bounded Rust analysis; growing terms, negative cycles, stale facts and exhausted budgets. No public logic syntax selected. |
+| Datalog/Souffle (2026-09-29) | Finite recursive relations and checked explanations | F24/F32/F34; P01/P02/P03 | [Record](languages/datalog-souffle.md), same B6/B8 analysis comparison: alternate/last-proof deletion, explanation ties/truncation and rule/input identity. An engine can remain internal/library-level. |
+| Lustre (2026-09-29) | Clocked state and trace-preserving compilation | F24-F27/F33/F34 | [Record](languages/lustre.md), B5/B7/B10: initialized counter, sampled edge/reset traces, target deadline and exact theorem entry point. Simulation does not replace physical timing evidence. |
+| Futhark (2026-09-29) | Array value/cost contracts and consuming parallel operations | F04/F06/F07/F19/F24-F26/F33 | [Record](languages/futhark.md), B2/B3/B5/B6/B7/B10: compare scalar/snapshot, consuming/disjoint and checked access-plan candidates. Include ragged work, overlap, numeric grouping and completion before release. |
+| Chapel (2026-09-29) | Separate operation, scheduling and placement | F04/F08/F19/F21/F25/F26/F33 | [Record](languages/chapel.md), B2/B3/B5/B7/B8/B10: same logical workload across local/task/placement candidates; count communication and nested work, not just kernels. No PGAS runtime selected. |
+| Fortran (2026-09-29) | Array snapshot contracts, locality and descriptor-aware interop | F04/F06/F19/F22/F25/F26/F33 | [Record](languages/fortran.md), B2/B5/B6/B7/B10: independent stride/layout and failure-order checks; copied adapter versus checked view/generated adapter. Compiler documentation inconsistencies require pinned trials. |
+| COBOL (2026-09-29) | Policy-bound numeric and record migration | F03/F05/F06/F18/F22/F23/F31; P05/P07 | [Record](languages/cobol.md), B2/B6/B7/B9: scaled-integer/library/generated adapter with equal rounding, range, bytes and failure contracts; distinguish logical values from wire compatibility. |
+| Forth (2026-09-29) | Explicit composition, staging and environment assumptions | F07/F19/F20/F22/F23/F28/F32/F33; P09 | [Record](languages/forth.md), B3/B5/B6/B7/B8/B10: named-value calls versus library composition/checked view; type/lifetime/effect mismatch, write-then-fail and denied build authority before token/footprint claims. |
+| Eiffel (2026-09-29) | Behavioral interfaces and checked provider substitution | F10/F12-F14/F16/F23/F24/F32; P03/P08/P09 | [Record](languages/eiffel.md), B4/B6/B8/B9/B10: composition/interface/view alternatives with changed admission/helper meaning, narrowed type, stale contract and monitoring settings. No inheritance selection. |
+
+Read these as alternative mechanisms inside shared batches, not 29 new feature
+implementations. Initial review priority is SPARK/Dafny/Koka/Pony/Hazel/Unison
+because they directly touch the existing assurance, effects, access and semantic
+tooling foundations. The remaining entries join their workload-specific batches.
+Priority does not approve rework or supersede accepted milestones.
+
+Bend 2 adds a 2026-09-29 focused follow-through, not a new priority queue.
+Its dossier owns the source/trust-boundary review, first implementation-linked
+Lean comparison and additional feature trials. Existing F/P IDs and B batches
+own adoption; no compiler dependency or language redesign follows from inclusion.
+
+Existing coverage found during this update includes SPARK anti-aliasing/ownership,
+Hazel typed holes and diagnostics, Unison identity/refactoring, and
+RI-LIVE-ENVIRONMENT's Smalltalk lineage. Other rows link a relevant research home,
+not a claim that that home already completed a study of the new comparator.
+
+## Integration candidate view
+
+The active [language-learning campaign](../experiments/process-018/language-campaign.md)
+deepens these routes with source-backed strengths, weaknesses, overlap, improvement
+hypotheses and interaction reviews. The completed C5 handoff above now prioritizes
+the findings; the following table remains a candidate view. The [C2 map](feature-design-evidence-audit-2026.md#campaign-reconciliation-and-interaction-map--2026-09-29)
+now reconciles capabilities and interactions; named executed subcomparisons below
+do not turn the other candidates into evaluated features.
+
+2026-09-29 navigation synthesis: these are **candidate comparisons**, not approved
+features or another implementation queue. Language links hold provenance and
+question-specific unknowns; F rows in the inventory own ANVL support, the batch
+audit owns consumer gates, and linked decisions/results own actual dispositions.
+The dated follow-through below links a bounded witness result. Existing accepted mechanisms
+remain controls; a proposed extension can end in reuse/library/interop/defer/decline.
+
+| Shared capability | Language records to consult | Current handling and next discriminating evidence |
+| --- | --- | --- |
+| Calls, iteration and density: F07-F09, P09 | [Gleam](languages/gleam.md), [OCaml](languages/ocaml.md), [Python](languages/python.md), [Ruby](languages/ruby.md), [Kotlin](languages/kotlin.md), [APL](languages/apl.md) | Candidate, B3/B8 before callable/call-resolution freeze. Compare ordinary calls/options records/loops against labelled calls, flattened callbacks and pipelines; include capture, evaluation order and total repair/token cost. |
+| Typed data boundaries and generated adapters: F05/F16/F28/F30/F32, P05 | [Gleam](languages/gleam.md), [TypeScript](languages/typescript.md), [C#](languages/csharp.md), [Scala](languages/scala.md) | Candidate, B2/B7/B8 before serialization/binding claims. Handwritten versus generated/schema-driven validation on identical malformed and valid log records, with independent outputs and size/resource limits. |
+| Binary/text processing: F05/F22 | [Gleam](languages/gleam.md), [Perl](languages/perl.md), [C](languages/c.md), [Zig](languages/zig.md) | Candidate, B2/B7 at data/host API review. Library-first baseline versus dedicated notation; independent bytes, truncation/endian/overflow faults and measured cost before adding syntax. |
+| Abstraction and reusable APIs: F10-F18 | [Rust](languages/rust.md), [C#](languages/csharp.md), [Java](languages/java.md), [Swift](languages/swift.md), [OCaml](languages/ocaml.md), [Julia](languages/julia.md), [Scala](languages/scala.md), [PHP](languages/php.md) | Candidate, B4 before public abstraction/layout commitments. Two providers plus a two-axis extension; ambiguity, representation escape, code growth and diagnostics. No automatic class/trait/dispatch selection. |
+| Ownership, sharing and cleanup: F19-F21, P08 | [Rust](languages/rust.md), [C++](languages/cpp.md), [Swift](languages/swift.md), [Pony](languages/pony.md), [Idris 2](languages/idris2.md), [Bend 2](languages/bend2.md) | Candidate extensions, B5 before memory/cleanup freeze. Retain accepted access rules; compare equal buffer/graph workloads with alias, cancellation, retention and reclamation controls. |
+| Tasks, actors and recovery: F25-F27 | [Go](languages/go.md), [Gleam](languages/gleam.md), [Elixir](languages/elixir.md), [Erlang](languages/erlang.md), [Kotlin](languages/kotlin.md), [Pony](languages/pony.md) | Deferred to B5's existing concurrency consumer gate, not CLI scope. Sequential/structured-task/message controls; full queues, lost acknowledgements, restart storms and bounded recovery. Typed messages alone do not establish liveness. |
+| Failure and effect composition: F23/F24 | [Rust](languages/rust.md), [Haskell](languages/haskell.md), [Koka](languages/koka.md), [Gleam](languages/gleam.md), [Zig](languages/zig.md), [Effect ecosystem comparison](languages/typescript.md#effect-ecosystem-follow-through--2026-10-01) | Candidate, B6 before failure/effect changes. Preserve Result/closed effects; compare alternatives with literal first-error, cleanup and authority traces. October 1 unrun service-composition follow-through joins B4/F12/F18 wiring, B5/F20 lifetimes, B2/B7/F30 libraries and B8/F34 measured agent benefit; no DI or runtime selection. |
+| Staging and domain-specific generation: F15/F28/F29 | [Zig](languages/zig.md), [C++](languages/cpp.md), [Racket](languages/racket.md), [Scala](languages/scala.md), [Bend 2](languages/bend2.md) | Candidate, B6/B9 when real repetition justifies it. Library versus generated source versus extension; expansion bounds, hygiene, build authority, code size and compiler cost. |
+| Mechanized assurance: F24/F34, P02/P04 | [Ada/SPARK](languages/ada-spark.md), [Dafny](languages/dafny.md), [Idris 2](languages/idris2.md), [Bend 2](languages/bend2.md), [Lean companion](languages/lean.md) | Existing bounded assurance is separate from pending B10 extensions. Review theorem strength and implementation mapping first; amend Decision 0037 before the proposed new obligation. |
+| Tooling, live feedback and AI context: F32/F34, P01/P03/P06/P09 | [Go](languages/go.md), [TypeScript](languages/typescript.md), [Hazel](languages/hazel.md), [Pharo/Smalltalk](languages/pharo-smalltalk.md), [Gleam](languages/gleam.md), [Bend 2](languages/bend2.md) | Candidate, B8 before productivity/live-authority claims. Frozen repair/replay tasks, stale-context negatives, no-extra-context baseline and total time/tokens to a correct result. |
+| Host platforms and consumer interfaces: F22/F30/F33 | [Roc](languages/roc.md), [C](languages/c.md), [C#](languages/csharp.md), [JavaScript](languages/javascript.md), [TypeScript](languages/typescript.md), [Gleam](languages/gleam.md) | Candidate, B7 before stable ABI/host contracts. Two adapters for one bounded app; malformed foreign values, lifetime escape and denied permissions. No new backend follows from this table. |
+| Packages, identity and migration: F18/F31, P05/P07 | [Go](languages/go.md), [Rust](languages/rust.md), [OCaml](languages/ocaml.md), [Unison](languages/unison.md), [Gleam](languages/gleam.md), [Bend 2](languages/bend2.md) | Candidate, B9 at existing M4/M5/M7/MIG0 gates. Hermetic upgrade/rollback and rename fixtures; test identity, compatibility and authorization separately. Existing Decision 0016 stays governing. |
+
+The October 1 [Effect reliability/testability extension](languages/typescript.md#reliability-and-testability-follow-through)
+cross-links these existing data, failure, task, host and tooling comparisons:
+virtual-time versus real-clock controls; handwritten versus shared-schema
+adapters (P07); explicit retry loops versus policies; structured task/stream
+lifetimes; trace context; and validated/redacted configuration. It records seven
+consumer gates, independent oracles and resource/security counterexamples.
+All seven comparisons are unrun; this is not part of the completed campaign below.
+
+The October 1 [Convex ecosystem comparison](languages/typescript.md#convex-ecosystem-follow-through--2026-10-01)
+adds concrete platform alternatives to the existing failure, data, host, package
+and tooling rows: managed-operation separation, reactive dependencies, serializable
+transactions, atomic job scheduling/durable steps, isolated persistent components,
+checked API schemas and agent inspection. Its seven comparisons and bounded
+results-service handoff are unrun. Reuse P02/P03/P06/P07 and B2/B4-B9 gates;
+do not replace the earlier lock-baseline result or infer durable recovery from
+compiler-service evidence. No platform dependency or core-language adoption follows.
+
+The October 1 [application ecosystem deep dive](../experiments/process-018/ecosystem-comparison.md)
+deepens ten comparators across eight existing families, not eight new feature
+tasks. Its owner/gate table routes composition (ZIO/Cats Effect), durable work
+(Temporal/Restate), transactions (SpacetimeDB), synchronization (Zero), actors
+(Orleans), application models (Encore), incremental views (Materialize) and build
+graphs (Dagger). It retains explicit parameters, transactional job state,
+polling/recomputation and ordinary pinned commands as serious baselines. The
+research adds failure/evolution/security controls and an inspectable-operation
+plan hypothesis; it selects no platform and reports no executed comparison.
+
+The later [TesterArmy e2e follow-through](../experiments/process-018/ecosystem-comparison.md#hybrid-application-testing)
+adds a tooling comparison under F32/F34/B8, B7/F24 and B9, separate from the
+original eight-family review and the completed language campaign.
+Compare scripts, live agent actions and checked replay with the same independent
+state checks, required paths and unseen faults. Measure maintenance effort and
+cost only alongside detection quality; adaptive execution must not conceal a
+regression or reuse an old passing verdict. Execution awaits a real consumer and
+scoped authorization; no framework is selected.
+
+### Campaign follow-through: first development obligations
+
+2026-09-29 [B10 assurance/backend review](../experiments/process-018/backend-assurance-review.md)
+is complete for finite research/handoff. Failure classification avoids two false
+model kills; concrete current graph outcomes expose wrong values hidden by Boolean
+policy labels. Keep proofs, tests, exact evidence binding and authority distinct.
+The native recorded-only check fails on stale live inputs; requalification comes
+before native promotion. Eight handoffs retain direct LLVM, alternative triggers
+and scope-gated operational proofs without claiming current target qualification.
+
+2026-09-29 [B9 package/identity review](../experiments/process-018/package-identity-review.md)
+is complete for finite research/handoff. Four key policies over eight real ANVL
+snapshots separate interface, exact subject, target and observed behavior. Five
+checks and two faults expose stale interface-only reuse; six existing replays
+separately enforce package identity, source context and current permission.
+Eight handoffs retain explicit M4/M5/M7/MIG0 and release experiments, not a solver,
+migration IR or general persistent-cache selection.
+
+2026-09-29 [B8 tooling/query review](../experiments/process-018/tooling-query-review.md)
+is complete for finite research/handoff. Worklist, fixed finite rules and demanded
+checked evidence agree on4096 small graphs and22 current source-summary checks.
+The worklist remains the whole-analysis baseline; small edit rebuilds favor the
+rule table, while per-query snapshot/proof work is costly. Nine handoffs cover
+query implementation, impact explanations, holes/context, transactions/recovery,
+source density, live tooling and future evaluation. Existing agent results remain
+inconclusive; checked graph answers do not establish better human/agent review.
+
+2026-09-29 [B7 host-boundary review](../experiments/process-018/host-boundary-review.md)
+is complete for finite research/handoff. Three owned decoder forms pass literal
+valid/invalid/input-reuse checks; two faults are caught and 45 measured cells retained.
+Reuse removes repeated schema work without consistently beating a fixed decoder.
+Eight current host replays preserve grant/revocation/effect-prefix boundaries,
+not current OS-isolation certification. Prefer library-owned codecs; consider
+plans for variable schemas and generated bindings at repeated foreign signatures.
+Views/native callbacks require explicit target/lifetime/authority contracts.
+The nine-row handoff specifies owners, prerequisites, acceptance, approvals and
+reopen triggers; no general reflection, public ABI or support promotion follows.
+
+2026-09-29 [B4 abstraction/types review](../experiments/process-018/abstraction-review.md#b4-disposition-and-prioritized-development-handoff)
+is complete for finite research/handoff. Two private grouped-log query providers
+support direct, generic, borrowed-dynamic and explicit-dictionary clients with
+the same literal behavior. Six invalid clients reject; two signature-correct
+behavioral faults are caught. All 240 query samples and four client fixtures pass,
+but timing/footprint observations do not select a universal mechanism.
+
+**Ordered development:** first qualify actual public ANVL interfaces and valid/
+invalid cross-module clients (the existing public-export boundary still rejects);
+then compare constrained source generics/explicit wiring at the real library
+consumer. Runtime dispatch needs its own heterogeneous/lifetime/ABI contract.
+Methods/extensions, inheritance, broader structural/union typing and advanced
+relations remain consumer-gated alternatives, not discarded ideas or adopted
+features. The dossier's eight F10-F18 handoff rows specify owners, dependencies,
+approval/acceptance and reopen conditions, including B5/B6/B7/B8/B9/B10 interaction
+work. A behavioral conformance corpus complements interface shape and identity.
+
+2026-09-29 [B3 callable/iteration/API review](../experiments/process-018/callable-screening.md#b3-research-synthesis-and-review-disposition--2026-09-29)
+is complete for research/handoff, not feature implementation. Its ordered work is:
+
+| Disposition / priority | Existing owner, prerequisite and gate | Acceptance and reopen |
+| --- | --- | --- |
+| Retain direct calls, loops and explicit options records | B1/B3 and current LOG-003/004, accepted Decision 0025 | Once-only written order, first-error and no successful invalid prefix; current ANVL record test passed. Reopen on an unmet real API need or counterexample, not foreign feature count. |
+| Library-first scoped callable candidate; defer escaping adoption | B3 with B4/B5/B6, approved callable proposal and admitted implementation before lifetime/ABI freeze | Separate capture ownership, invocation capability/count, escape, effects and dispatch/layout; zero/one/many calls, invalid escape/consumption and release. Reopen on actual callback port or measured cost; no source callables approved here. |
+| Explicit consumption policy before pull/push/buffering choice | B3/B5/B6 and LOG-005, actual streaming API before qualification | Unequal streams, stop, first failure and cleanup histories with retained/adaptation costs. Three host survivors passed 120 samples; eager failed this logical read-history contract, not every batch workload. Reopen on independent demand or retention needs. |
+| Defer labels/defaults/compact-view selection | B3/B8/P09 after call semantics and before notation/productivity claims | Equal behavior, once-only order, default sharing and ambiguity, then total verified-task costs. Options records remain baseline; no ergonomic benefit inferred from shorter text or overlapping host timings. |
+
+The dossier retains source-version limits, implementation inspection, literal
+oracles, negative controls, raw results and downstream approval gates. No new
+feature-support label, default policy or iterator runtime follows from this review.
+
+2026-09-29 [B2 data/libraries review](../experiments/process-018/representation-contract-screening.md#b2-review-disposition-and-prioritized-development-handoff)
+is complete for the finite research/handoff scope, not feature implementation.
+Its priority order carries the new evidence into existing development owners:
+
+| Disposition / priority | Existing owner, prerequisite and gate | Acceptance and reopen |
+| --- | --- | --- |
+| Clarify and qualify engine-specific resource profiles first | LOG-003, B1/B5/B10; measured cumulative-reference versus live-SSA difference; before default/full-line support claims | Per-engine just-enough/one-below counters plus complete app results and separate physical memory measurements. Default-budget comparison remains failed; 32 diagnostic cells passed. Reopen on profile failure; changed defaults/cost authority require approval. |
+| Library-first bounded UTF-8/JSON/text | LOG-003 then LOG-004/005, B2/B7; scalar validity, byte access and owned retained keys before public decoder/host API | Literal malformed/escaped/duplicate/byte-limit cases, every split point, validation before filters and buffer-reuse lifetime controls. No implicit normalization or float coercion. Reopen on a real correctness/copy-cost problem. |
+| Retain replaceable grouping implementation | LOG-003, B4 and LOG-005; actual admitted ANVL storage before API freeze | Reuse sorted-vector/tree/hash-then-sort findings and capacity/overflow/error-order oracles; measure actual workload and allocator failure. Reopen on cardinality/key-shape/output changes, not a universal winner claim. |
+| Defer extra decimal/bigint/regex/array syntax selection | B2/B7/P07 at an unmet numerical/search/binary consumer, before public API/ABI | Same scale/rounding/range/bytes and explicit complexity bounds for library/manual/generated alternatives. No current LOG need; new dependency or semantics requires approval. Reopen on an unmet workload. |
+
+The linked review retains primary-source/version limits, worked falsifiers, the
+stopped comparison, narrower replay and downstream B3-B10 interactions. It does
+not convert source-backed hypotheses into implemented or qualified features.
+
+2026-09-29 B2 follow-through: the [bounded grouping study](../experiments/process-018/array-screening.md#executed-b2-grouping-results)
+compares sorted vector, ordered tree and hash-then-sort against identical results,
+capacity and overflow behavior. All 180 measurement rows passed after fail-first
+tests and two semantic fault controls. Hash-then-sort used more requested memory
+but had lower median time at 4096 groups; small/long-key cells favored other choices.
+This is one Rust host experiment, not ANVL application performance or a universal
+winner. **Disposition:** retain the simple source baseline; keep representation
+replaceable behind a shared collection API; compare the real ANVL implementation
+before API freeze. Owner B2/LOG-003, with B4 for abstraction and LOG-005 for full
+qualification; prerequisite source/admission/budget work remains. Reopen on changed
+key shape/cardinality/output frequency or observed cost. New API/semantics still
+needs approval; no automatic hybrid or new primitive is selected.
+
+2026-09-29, [CLU/OCaml/Rust/Gleam screening](../experiments/process-018/callable-screening.md).
+This is an incremental handoff, not completed C5 reconciliation or new feature
+approval. Six Rust runtime witnesses passed; a false exactly-once assumption and
+two invalid programs were rejected. No cross-language speed, memory or productivity
+winner was measured. Source facts and detailed limits stay in language records.
+
+| Priority / disposition | Owner and prerequisite | Acceptance and approval / reopen boundary |
+| --- | --- | --- |
+| Retain current access/evaluation semantics | B1/B3, accepted Decision 0025; no new source syntax prerequisite | Any future compact/labelled lowering must preserve once-only source-order effects. New semantics require owner approval; reopen on an actual accepted-contract counterexample. |
+| Reuse one abstraction boundary | B4, current records/visibility; real two-provider library consumer before public interface freeze | Reject representation escape while accepting required public type relationships. Add a richer mechanism only when the baseline fails the port; do not separately implement CLU, OCaml and Gleam versions of encapsulation. |
+| Compare callable/iteration mechanisms | B3/B5, admitted source callables/capture and equal-contract candidates | Zero/one/many calls, two-stream lockstep, early exit, escape and retained-resource traces must distinguish candidates. Freeze budgets/inputs before costs; public callable/lifetime changes require approval. |
+| Preserve explicit failure/cleanup obligations | B6/B5 before desugaring or API freeze | Literal first-error and cleanup traces, including an unused owned callback. No automatic transplant of another language's exception policy; reopen when a real pipeline cannot express the needed contract. |
+| Defer compact-view benefit claim | B8/P09 after callable semantics and frozen repair tasks | Correct invocation/order predictions plus total verified-task cost, not token count alone. New isolated-agent evaluation needs its scoped authorization; no benefit inferred from this source review. |
+
+2026-09-29 second screening: [recovery/live-system dossier](../experiments/process-018/interactive-screening.md)
+adds five C1 records and a six-test current-service regression replay. It does not
+compare five executed runtimes or close a B batch. Extend the same handoff:
+
+| Priority / disposition | Owner and prerequisite | Acceptance and approval / reopen boundary |
+| --- | --- | --- |
+| Retain/reuse source-change authority now | B8/P02, current proposal/validation/host-grant/apply path | Six selected existing tests pass including mutated grants, old epochs and checked effects. Reopen on an accepted-contract failure; no confidence/timeout-based approval. |
+| Compare recovery choices as data | B6/B8, real repair consumer before API freeze | Explicit error/manual repair versus library choice versus checked data-only proposal; reject duplicate effects, stale suggestions and silent capability changes. New runtime control or authority requires approval. |
+| Extend existing cleanup comparison | B3/B5/B6, admitted callable/cleanup candidates | Acquire/fail/release/re-enter and cleanup-failure precedence; no use-after-close or double release. Multishot continuation is unselected, not required by historic precedent. |
+| Specify source observations before optimized live tooling | B8/B10, debugger/invalidation consumer | Tail-space/stack-history contract, changed inlined provider, new receiver and cold replay. Rebuild remains baseline; runtime patching/JIT requires separate approval and equal-contract cost evidence. |
+| Reuse narrow modules; measure complete port | B4/B7/B9, two-provider application and native adapter | No representation leak or unauthorized initialization effects; compare app/glue plus compiler costs. Richer abstraction only on an actual baseline shortfall; visible low-level imports are not a sandbox. |
+
+All new candidate comparisons remain unexecuted outlines until the dossier's
+prerequisites, exact inputs and numeric budgets are frozen. Preserve ordinary
+Result/effects, source-order evaluation and direct LLVM. Reopen on the named
+consumer or counterexample, not language popularity or attractive historic syntax.
+
+2026-09-29 third screening: [declarative/reactive dossier](../experiments/process-018/declarative-screening.md)
+adds Prolog/Datalog-Souffle/Lustre and a six-test current-analysis replay. These
+results preserve existing boundaries, not a candidate-engine win or deep-review closure.
+
+| Priority / disposition | Owner and prerequisite | Acceptance and approval / reopen boundary |
+| --- | --- | --- |
+| Retain bounded analysis now | B6/B8, existing resolver/effect consumers | Six selected existing tests pass, including recursive effects, ungrounded cycles and budget rejection. Reopen an accepted-contract failure; incomplete analysis never becomes accepted partial output. |
+| Compare one internal finite-query layer before interface freeze | B6/B8/B9/B10, current analysis consumer; decide execute/defer in its deep review | Rust worklist/recompute versus finite rules versus demanded checked derivations. Equal requested closure; literal graphs, alternate/last-support deletion, stale inputs and negative cycles. Freeze implementations/budgets; dependencies and public semantics need approval. |
+| Extend explanation/invalidation obligations | B8/B9/P01/P03, same query and bound rule/input snapshot | Independent premise checks, equal-depth witnesses and explicit truncation/absence scope. Measure complete work and retained metadata; small traces alone do not establish benefit. |
+| Defer reactive domain adoption; prepare semantic simulation | B5/B7 with RI-SYNCHRONOUS-DATAFLOW/M6, actual reactive application contract | Sequential state machine versus structured streams versus clock-checked lowering. Literal init/subclock/reset/overflow traces before target timing; old two-board obligation is not closed by simulation. New runtime/syntax requires approval. |
+| Reuse exact proof-path accounting | B10, existing bounded assurance and proposed implementation-linked trial | Map theorem premises through passes, decoder, actual entry point and host driver. Vélus's simulation/proved-entry distinction is a counterexample to whole-artifact claims; Decision 0037 scope still governs any new proof execution. |
+
+These future comparisons are unexecuted outlines. A current compiler-analysis
+consumer exists; do not defer its finite-fragment decision merely because source
+concurrency is absent. Reactive and proof expansions retain their own real gates.
+
+2026-09-29 fourth screening: [array/numerical dossier](../experiments/process-018/array-screening.md)
+adds Futhark/Chapel/Fortran. Five host-model witnesses pass; injected destructive
+overlap fails the literal snapshot oracle. This is counterexample validation,
+not an ANVL feature, foreign-language execution or performance comparison.
+
+| Priority / disposition | Owner and prerequisite | Acceptance and approval / reopen boundary |
+| --- | --- | --- |
+| Retain numeric/order/alias contracts | B1/B2/B6/B10, current source/optimizer baseline | Binary64 regrouping, checked-i8 overflow and snapshot overlap must not silently change meaning. An order-relaxed API is a new semantic choice, not a faster implementation of the same strict fold. |
+| Compare one array/access representation | B2/B5/B7, current container/API consumer before publication | Snapshot loops versus consuming/disjoint APIs versus a checked reuse/copy plan. Literal arrays, duplicate destinations, ragged/empty shapes, allocation/retention and end-to-end cost. B2 deep review chooses a feasible CPU probe without waiting for GPUs. |
+| Defer parallel/placement adoption; make costs visible | B5/B7/B8/B10, real parallel consumer and admitted execution contract | Sequential/chunk/task/checked-plan alternatives, exact errors/cancellation and may-parallel versus required concurrency. Charge setup, transfer, synchronization and communication; local simulation is not network scaling. |
+| Prefer checked library/interop experiment over ecosystem cloning | B7, concrete numeric library and supported foreign contract | Copied contiguous adapter versus strided view/generated validation; wrong rank/stride/context, lifetime escape and pending completion reject. No raw-pointer safety claim or unapproved FFI/dependency. |
+| Reuse optimizer ablation at qualification | B10/M3-007, actual overlapping passes | Disable candidate pass while keeping equal semantics; compare independent results, compile/code/memory/runtime costs. Remove only on ANVL evidence of redundant benefit, not a foreign anecdote. |
+
+Exact inputs, toolchains, targets and numerical budgets for these larger comparisons
+remain to be frozen at their named gates. No new runtime/backend is selected.
+
+2026-09-29 fifth screening: [representation/contract dossier](../experiments/process-018/representation-contract-screening.md)
+adds COBOL/Forth/Eiffel, completing the frozen catalogue census but not C1's full
+screening. Its seven worked distinctions are unexecuted counterexamples, not
+compiler conformance tests. Reuse the following existing consumer comparisons:
+
+| Priority / disposition | Owner and prerequisite | Acceptance and approval / reopen boundary |
+| --- | --- | --- |
+| Prefer numeric library/validated adapter | B2/B7/B9, amount/record or migration consumer before API publication | Explicit positive/negative ties, carry-overflow, malformed bytes and version pairs; preserve the same output/failure contract before comparing cost. New numeric semantics, dependency or ABI needs approval. Reopen on a consumer or mismatch. |
+| Reuse behavioral API/substitution tests | B4/B6/B8/B9, provider/interface/view consumer | Ordinary composition versus constrained interface versus checked behavioral view; preserve valid clients, reject narrowed promises and stale views. Monitor configuration separately from validation/proof. Reopen on provider/version or usability evidence, not a new class preference. |
+| Reuse recovery and staged-authority tests | B3/B5/B6/B8, callable/cleanup or generation consumer | Literal post-failure state/effect/cleanup and denied build access; bounded retries/expansion. Reject stack/comment-only safety evidence. No exceptions, unchecked stack model or new DSL approved. |
+
+Do not require a foreign installation merely to test a current Rust/ANVL contract.
+B2/B4/B6 deep reviews must choose meaningful feasible probes and preregister their
+actual inputs/budgets; a host truth table or unrelated green suite is not closure.
+
+2026-09-29 sixth screening: [systems-language dossier](../experiments/process-018/systems-screening.md)
+deepens C/C++/Zig without expanding the census. Four C++ cleanup cases passed at
+O0/O2; missing-cleanup/fatal-path/compile-limit observations and launcher failures
+are retained. Native C/GCC evidence remains historical and Zig remains unexecuted.
+
+| Priority / disposition | Owner and prerequisite | Acceptance and approval / reopen boundary |
+| --- | --- | --- |
+| Reuse checked target-bound adapters | B2/B7/B10, actual foreign/numeric API before publication | Explicit codec versus scoped view versus checked generated adapter: exact bytes, invalid layout/lifetime and destination-after-overflow. Reuse native P03/P04; a foreign checked primitive does not define ANVL's failure commit. New ABI/unsafe/dependency needs approval. |
+| Compare acquisition-bound cleanup | B3/B5/B6, callable/resource API consumer | Manual Result/cleanup versus scoped owners versus checked cleanup plan; partial construction, transfer, repeated effects and fatal/release-failure traces. C++ witnesses do not select ANVL exceptions/destructors or cancellation. Reopen on a consumer or missed resource trace. |
+| Retain bounded constants and explicit build authority | B6/B9/B10, measured repeated compile-time workload | Direct evaluation versus reusable interpretation versus bounded specialization; independent target results, depth/operations/value/output limits and denied host access. Reuse constant-engine research; no host build program inherits compile-time safety from a branch quota. |
+| Compare useful generic reuse within a cost budget | B4/B8/B10, two-type/two-axis API extension | Ordinary calls/library versus specialization/shared checked implementation. Expected resolution, diagnostics, code size and compile cost; no logical-equivalence assumption from a constraint label. No broad generic/overload policy adopted. |
+
+Freeze real consumer inputs and numeric budgets before these larger trials. Keep
+direct LLVM and accepted cleanup/effect/numeric rules; foreign documentation and
+the finite C++ witness are evidence inputs, not reapproval of the architecture.
+
+2026-09-29 seventh screening: [managed/task-lifecycle dossier](../experiments/process-018/managed-screening.md)
+deepens Go/Java/C#/Kotlin/Swift. Seven worked cases are source deductions,
+not executions. These refine existing comparisons without adding another runtime
+portfolio or changing ANVL support.
+
+| Priority / disposition | Existing owner and gate | Required distinguishing observation |
+| --- | --- | --- |
+| Retain boundary validation; compare concise APIs | B2/B7/B8, real record/foreign API before publication | Explicit variants/decoder versus flow notation/generated checked adapter; identical missing/null/malformed acceptance, then total repair cost. |
+| Compare failure context within accepted completion rules | B5/B6, cleanup/failure API freeze | Current Result/cleanup versus acquisition scope versus bounded completion record. Exact primary/secondary errors and release attempts; select feasible installed-host replay during B6 review. |
+| Strengthen task/isolation comparison; defer new scheduler | B3/B4/B5/B6, existing concurrency consumer before shared ABI | Accepted-work, acquisition/delivery, re-entry and unresponsive-child histories; source isolation is not whole-operation atomicity or a deadline. Reopen for real consumer/failure evidence. |
+| Compare complete deployment contracts | B4/B7/B9/B10, native/module/embedder consumer | Capability-preserving baseline versus AOT/specialized/shared implementation; charge runtime/dependency closure and generic code growth. Unsupported dynamic features do not earn speed credit. |
+
+Full alternatives, prerequisites, approval boundaries and reopen triggers live in
+the shared dossier and existing concurrency plan. Current cleanup/data probes can
+precede source concurrency; actual scheduler/target claims cannot be replaced by
+host truth tables. New source/runtime/dependency contracts still need approval.
+
+2026-09-29 eighth screening: [concise-API dossier](../experiments/process-018/dynamic-api-screening.md)
+deepens Python/JavaScript/TypeScript/Ruby/PHP/Perl. Its six handoff rows own the
+alternatives, falsifiers, prerequisites, acceptance and approval/reopen gates;
+they refine existing rows above rather than create another feature portfolio.
+
+- B2/B7/B8: retain decoder acceptance; compare flow/generated conveniences under
+  fixed flags and false-like/missing/malformed fixtures. Labels do not prove data.
+- B3/B5/B6/B8: compare explicit factories/options/scopes with convenient calls;
+  include repeated/escaped calls, exact effects and cleanup outcome precedence.
+- B4/B8/B9: compare delegation and scoped/conflict-resolved extensions with an
+  earlier-defined wrapper and independent clients; lookup context is part of the API.
+- B2/B3/B7/B10: compare explicit consumption/length/byte profiles with compact
+  packing; B2/B4/B6 also distinguish copy protocols using the actual Node witness.
+
+Four JavaScript observations passed and an unchanged oracle rejected descriptor
+copying as a substitute for value copying. Other languages' cases remain sourced
+expectations. No feature adoption, runtime portfolio or performance ranking.
+
+2026-09-29 ninth screening: [evaluation/abstraction dossier](../experiments/process-018/evaluation-abstraction-screening.md)
+deepens Haskell/Scala/Julia/APL/Koka/Idris 2. Nine worked discriminators and five
+shared handoff routes cover demand/retention, interface laws, identity/selection,
+shape/context, fusion, resumption and proof trust. None was executed this pass.
+
+The B2/B3 library baseline, B4 two-provider abstraction, B5/B6 ownership/control,
+B8 inspectable context, B9 evolution and B10 assurance/optimization questions
+inherit the dossier's alternatives, prerequisites, independent acceptance cases,
+approval boundaries and reopen triggers. Its suggested machine-readable views
+are hypotheses to compare under equal budgets, not new syntax or an AI benefit
+claim. Sources and whole-language/runtime qualifications remain distinct.
+
+2026-09-29 tenth screening: [actor/host dossier](../experiments/process-018/actor-host-screening.md)
+deepens Erlang/Elixir/Pony/Roc with six worked histories, source/version limits
+and four existing-batch handoffs. B5/B6 distinguish accepted, committed and
+replied operations, restart dependencies and external cleanup; B5/B10 separates
+safe access from control progress and retention; B7/B9 separates identity,
+compatibility, permission and host trust. Current service/receipt tests are
+feasible B6/B7/B8 review inputs, not new runtime evidence. Proposed protocol/
+requirement views compete with ordinary tagged state and explicit adapters;
+they remain unexecuted hypotheses, not an AI benefit or feature adoption.
+
+The 2026-09-29 [live-tooling screening](../experiments/process-018/live-tooling-screening.md)
+integrates Racket/Pharo-Smalltalk/Hazel/Unison with six worked interactions and
+five existing-batch handoffs. Three current service tests passed: incomplete
+analysis/build separation, reconstructible checked candidates with remaining-hole
+rejection, and nonempty valid deterministic replay. Shared compiler paths are not
+independent semantic proof; neither those tests nor upstream research establishes
+agent productivity. Realistic retrieval, ordinary generated code and rebuild/
+restart remain serious baselines. No executable partial programs or live runtime
+authority is approved by this screening.
+
+The final C1 [assurance pass](../experiments/process-018/assurance-screening.md)
+completes the 50-record breadth census. Five worked interactions and seven
+statement reviews distinguish adequate requirements, checked premises, actual
+events, translation identity and verification outcomes. B10 compares the existing
+test baseline with a narrow checker and a requirement-bound evidence challenger;
+new numeric proof scope remains gated. Current model/corpus replays passed, not
+a full proof of implementation correspondence. The subsequent C2 map is complete;
+that checkpoint preceded the ten completed reviews and current handoff above.
+
+## Demand evidence, separate from feature availability
+
+Sources accessed 2026-09-06. These surveys sample different communities, dates
+and questions. Do not combine their percentages or treat popularity as proof of
+correctness, safety or ANVL adoption. Proposal votes, rejected alternatives and
+real-world issue reproductions must supplement surveys before design promotion.
+
+| Signal | What the source supports | Route into the inventory / next check |
+| --- | --- | --- |
+| D01: [Rust 2025 survey](https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/) | Generic constant expressions and improved trait methods are prominent requests; compilation/storage costs and complexity remain concerns. | F12/F15/F17/F28/F32: compare useful expressiveness against build cost and comprehension. Review detailed proposals before adopting a mechanism. |
+| D02: [Python typing 2025 survey](https://engineering.fb.com/2025/12/22/developer-tools/python-typing-survey-2025-code-quality-flexibility-typing-adoption/) | Respondents request structural/type-level capabilities, ADTs, runtime guarantees, concise syntax and consistent tools; library coverage is a pain point. | F03/F09/F12/F16/F17/F29/F32: port typed-data and wrapper tasks; measure verbosity and errors. The sample is especially interested in typing, not all Python users. |
+| D03: [Go 2025 survey](https://go.dev/blog/survey2025) | Command help/discoverability remains an improvement opportunity. | F31/F32: clean-environment build/run/dependency tasks; count failed attempts and documentation lookups, not just syntax length. |
+| D04: [State of JavaScript 2025 usage](https://2025.stateofjs.com/en-US/usage/) | Respondents identify static typing, development experience and optimization as benefits of a build step. | F16/F32/F33: preserve these benefits while measuring setup and build overhead. This is evidence of perceived benefits, not a vote for ANVL's architecture. |
+
+No comparable demand study has been completed here for the other languages. Mark
+that evidence missing rather than inferring demand from language documentation.
+For each selected batch, add dated issue/RFC links, rejected designs and concrete
+failure cases alongside its survey evidence; an unsupported demand assertion is
+not a reason to implement a feature.
+
+### Industry language-selection requirements — 2026-09-25
+
+The owner's clarification is about **what ANVL should offer programmers**, not
+only how we conduct migrations. The cases below are concrete selection signals,
+not representative demand surveys. Publication dates, context and contrary cases
+are in the [source dossier](../experiments/process-018/migration-lessons.md).
+The requirement column is our translation of those needs into ANVL product
+targets; it is not an assertion that each team requested that exact design.
+
+Carry these outcomes into the existing F-ID batches. They are requirements to
+evaluate and satisfy for the named use cases, not merely a list of interesting
+keywords. Selection of new syntax, type rules, memory mechanisms or public ABI
+still needs the existing evidence and owner gate. No new capability IDs are needed.
+
+| Selection signal / primary source | What ANVL should offer; implementation home | Current gap, not a parity claim | Evidence before claiming the requirement is met |
+| --- | --- | --- | --- |
+| [Bun](https://bun.com/blog/bun-in-rust): earlier detection of lifetime mistakes and less manual cleanup | Safe ownership/access plus ergonomic deterministic resource cleanup, including error paths; language/type system and library contracts, F19/F20/F23/F24 | Affine/access foundations exist; general user-facing cleanup and foreign-lifetime composition remain incomplete. | B5/B6: real source acquires multiple resources and transfers one through a callback; independently verify cleanup on success/failure/cancellation and reject illegal lifetime use. Compare explicit scopes with automatic cleanup, including annotation cost. |
+| [Turborepo](https://vercel.com/blog/turborepo-migration-go-rust) and [Dropbox](https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine): enforce important constraints through types | Expressive data/state modeling and reusable APIs that make invalid operations difficult or statically rejected; F03/F10/F12/F15/F24, with P08 as a candidate | Bounded records/variants and type foundations are not complete abstraction, trait or protocol support. | B4/B5: two implementations behind one API, a stateful resource and invalid clients; compare ordinary state checks and typed constraints for prevention, diagnostics, compile cost and complexity. |
+| [TypeScript's Go rationale](https://github.com/microsoft/typescript-go/discussions/411): ergonomic mutable, bidirectional, polymorphic graphs without pervasive memory bookkeeping | Practical trees, shared/cyclic graphs and heterogeneous nodes, with memory/layout control where needed; F04/F12/F13/F19/F21 | Memory-family models exist; broad source-level graph management, reclamation and runtime polymorphism are not delivered. | B4/B5: port a small bidirectional AST/name-resolution workload. Compare suitable owned/arena/managed candidates on the same behavior, including cycles, mutation and reclamation; measure source/repair burden as well as memory and speed. Do not force a data-model redesign merely to make one candidate look good. |
+| [Copilot](https://github.blog/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/): low startup and steady-state overhead | Native executables and libraries without an unrelated mandatory VM/UI/process; pay-for-use runtime services and efficient abstractions, F15/F22/F33 | Bounded portable execution and native experiments exist; production-native applications/libraries and their costs are not qualified. | B10/M3: real native app and library, cold start, idle/loaded memory, throughput, artifact size and compile cost; compare an equivalent hand-written baseline. AOT or generics alone do not establish low overhead. |
+| Copilot and [Turborepo's integration experience](https://vercel.com/blog/how-turborepo-is-porting-from-go-to-rust): usable mixed-language integration | Callable libraries with a deliberate foreign ABI and practical C-library wrappers; optional contained process/component paths, F18/F22/F30/F33 | Private bridges are not a stable public FFI, supported SDK or general embedding facility. | B7: call into and out of a real library from contrasting consumer runtimes, including allocation ownership, errors and callbacks. Measure boundary overhead and package/build burden; retain native guest containment. |
+| [TypeScript native tooling](https://devblogs.microsoft.com/typescript/typescript-native-port/) and [Pingora](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/): useful parallel work and efficient sharing | Safe shared-state/transfer mechanisms, bounded scheduling, cancellation and backpressure through coherent language/runtime/library APIs; F19/F21/F25/F26 | Source async/tasks and general shared objects are deferred; compiler-service cancellation is not their implementation. | B5: common cache/queue/aggregation workloads versus sequential control; test histories, contention, cancellation and retention. More threads are not the acceptance criterion; useful scaling within the same contract is. |
+| [Discord](https://discord.com/blog/why-discord-is-switching-from-go-to-rust): predictable latency under a long-lived workload | Memory/resource choices that serve both throughput-oriented and latency-sensitive profiles; F19/F21/F33 | Abstract memory comparisons and slice allocation evidence do not demonstrate service tail latency. | B5/B10: long-lived and batch workloads, p99 latency, peak/quiescent memory and reclamation work under equal limits. Historical Go results do not select ANVL's collector policy; no mandatory universal GC or collector-free promise. |
+| Turborepo: correct platform operations and existing native-library reuse | Honest cross-platform file/process APIs with explicit target-specific capabilities, plus usable text/collections/networking and native adapters; F05/F22/F24/F30/F33 | Restricted byte/host facilities are not a general standard library or qualified OS abstraction. | B2/B7: actual declared-host tests for permissions, paths, process lifecycle and unsupported operations. No silent success for a requested guarantee the platform cannot provide; errors/availability rules require the appropriate contract approval. |
+| Turborepo and Copilot: sharing implementation across products, with manageable dependencies | Reusable modules/packages and independently consumable libraries; reproducible builds, auditable native/transitive closure and versioned APIs, F18/F22/F31 | Repository locking/provenance and modules are foundations, not a mature package ecosystem or package manager. | B9: two consumers reuse one package without duplicated logic; clean/offline build and upgrade/rollback. Evaluate maintained-library availability and wrapper cost; small dependency count alone is not safety, and documentation cannot manufacture an ecosystem. |
+| TypeScript native tooling and Turborepo's early Go choice: short feedback loops and approachable development | Fast build/check/edit/debug workflows, actionable human/AI diagnostics, maintainable source and APIs; F07/F12/F15/F32/F34 | Formatter/diagnostic/service evidence exists; broad everyday usability and human/AI productivity advantages are unproven. | B8: realistic cold and repeated edit tasks with fixed resources, total time to a correct result, diagnosis/repair effort and independent user evidence. Report implementation complexity and cognitive cost; terse syntax or a fast compiler alone is insufficient. |
+
+The additions sharpen existing plans rather than assert ten new implemented
+features. In particular, **general resource cleanup, ergonomic graph management,
+public library/FFI delivery, real source concurrency, platform libraries and the
+complete build/debug/package experience still need executable proof**.
+
+Resolve the important tensions with matched programs: safe lifetime control versus
+easy graph mutation; static prevention versus API/type complexity; native reuse
+versus build/supply-chain cost; shared-state throughput versus predictability;
+specialization versus build time and binary size. Compare mechanisms at the named
+B4/B5/B7/B8/B9/B10 checkpoints, reusing B2's practical-library workloads. The goal
+is to provide the useful capability, not require Rust spelling, Go's collector,
+or every competing mechanism in one mandatory runtime. Preserve simpler defaults
+and make additional costs explicit; any proposed profile must prove safe composition.
+
+When a batch activates, its task owner must reference the applicable requirement,
+name its real ANVL consumer, and record implemented/partial/unsupported plus the
+source-level acceptance evidence and remaining gap. A host-Rust prototype, paper
+design or successful migration workflow cannot close the programmer capability.
+Apply this alongside the existing application-first schedule, not as a reason to
+delay the accepted CLI work or claim a new priority/semantic approval.
+
+## Prospective-feature register
+
+The [language matrix and deeper reviews](language-matrix/README.md) supply the
+expanded per-language evidence view, including ANVL's desired/current/remaining
+columns. Existing F/P IDs and the B comparisons below remain the shared owners;
+multiple comparable mechanisms do not create multiple implementation tasks.
+
+P-IDs identify experiments, not new semantic primitives. All entries below are
+**proposed/unvalidated as complete capabilities**, even where components already
+exist. Shared F-IDs and existing records are the implementation homes. None claims
+world-first novelty, unrestricted program equivalence, or an AI-only possibility.
+
+Existing research homes:
+
+- **AI:** [frozen AI-native positioning](ai-native-positioning-2025-2026.json) and
+  [AI-native product contract](../experiments/process-018/ai-native-contract.md).
+  The contract maps stakeholder hypotheses, lifecycle benefits and adaptation to
+  these existing F/P/B owners; it adds no feature IDs or measured advantage.
+- **HC:** [historical concepts](historical-concepts-2026.json).
+- **RI:** [recovered ideas portfolio](recovered-ideas-portfolio-2026.json).
+- **Delivery:** [current bounded closure evidence](../experiments/delivery-closure-001/closure-audit.md).
+
+Prior-art anchors for this pass:
+[Hazel/ChatLSP](https://arxiv.org/abs/2409.00921) studies typed-hole context for LLM
+generation; [Unison](https://www.unison-lang.org/docs/the-big-idea/) demonstrates
+design opportunities from content-addressed code. These support investigating
+mechanisms, not attributing their inventions to ANVL or claiming measured ANVL wins.
+Original citations for historical mechanisms remain in HC and RI.
+
+The focused comparison above extends P01-P09's comparator choices without changing
+their status or allocating duplicate proposals. Live-environment work remains under
+RI-LIVE-ENVIRONMENT. No additional demand survey or implementation experiment was
+completed for these 13 additions; their inclusion is based on design relevance.
+
+| Candidate / user benefit | Reuse and prior art | Smallest falsifiable experiment and baseline | Main risk / disposition trigger |
+| --- | --- | --- | --- |
+| P01: compiler-guided completion of unfinished functions | F07/F24/F32/F34; existing typed holes, semantic slices and AI tooling. Hazel/ChatLSP is direct prior art. | Same frozen tasks: text-only context vs typed/effect-aware context. Score accepted behavior, invalid candidates, repair time and exact tokens when available. | Context can be stale/incomplete; effects are not runtime grants. Trial when holes and context have source-level witnesses; retain only demonstrated gains. |
+| P02: checked transactional edits with evidence | F24/F32/F34; existing service transactions and Delivery; AI semantic repair; HC-LCF-KERNEL. | Extend existing stale/overlapping edit fixtures; compare ordinary patch plus recheck against structured preconditions and receipts. | A receipt is not proof of all behavior; external effects may not roll back. Extend existing machinery, never create a second edit engine. |
+| P03: semantic change explanations | F18/F24/F32/F34; semantic graph, effect summaries; HC-ASSUMPTION-MAINTENANCE. | API/effect change with known impacted callers and planted false positives; compare text diff plus search with a bounded semantic report. | Missing dynamic/foreign edges; label incomplete analysis. Add only if reviewers find consequential changes more accurately at acceptable cost. |
+| P04: contract-directed performance search | F19/F24/F28/F33; existing interpreters/SSA/backend evidence; RI-CERTIFIED-LOWERING, HC-PARTIAL-EVALUATION. | Two implementations of one pure kernel: validate selected properties/differential cases, then compare speed, memory, size and search cost under fixed budgets. | Tests are not general equivalence proofs; noisy benchmarks/overfitting. Start only with adequate validation and a real bottleneck; deterministic acceptance, optional AI proposal generation. |
+| P05: checked API/schema migration assistance | F16/F18/F22/F31/F34; AI mixed-language migration, HC-SOFTWARE-REJUVENATION and HC-SAGAS. | One API version change and callers; compare standard codemod plus tests with semantic migration. Preserve unsupported cases as explicit obligations. | Language/runtime mismatches, data loss and non-atomic external changes. Begin with local source-only migration; no automatic deployment authority. |
+| P06: bounded recovery of derived tooling state | F27/F32/F34; HC-SELF-STABILIZATION and Delivery recovery evidence. | Reuse corruption/stale-state fixtures; compare explicit clean rebuild against incremental recovery for convergence, retained authority and recovery work. | Hidden authoritative state or repeated faults invalidate assumptions. Expand only with a fault model and recovery bound; not autonomous rewriting of source or grants. |
+| P07: one schema with checked boundary adapters | F03/F16/F22/F29/F30; existing typed representation and serialization boundaries; derivation/validation approaches in comparator languages. | Versioned data schema with valid/malformed input; compare handwritten adapters with generated adapters for round-trips, size, diagnostics and drift. | Encoding/version semantics differ; static types cannot validate untrusted bytes alone. Investigate before adding broad reflection or another schema language. |
+| P08: protocol-aware APIs that prevent invalid sequences | F12/F19/F25-F27; RI-TYPESTATE and RI-SESSION-PROTOCOLS. | Reuse bounded transaction model; compare runtime enum validation, typestate and session-style APIs under cancellation/retry/version skew. | State/type explosion and hostile remote peers. Preserve runtime boundary checks; promote only if prevention gains justify API/checker cost. |
+| P09: compact source and task-specific semantic views | F09/F15/F32/F34; existing source-density and agent-usability experiments; AI bidirectional projections, HC-VIEW-UPDATE. | Equivalent source forms and bounded semantic slices on identical edit tasks; measure tokens, review accuracy and round-trip identity. | Ambiguity, hidden meaning, incompatible views. Reuse prior density results; source remains authoritative unless separately approved. |
+
+### Quality-tooling follow-through — 2026-09-28
+
+F24/F32/F34 and B8/P02 also own the future configurable lint/CI quality profiles
+and metric-assisted change review in the
+[quality-metrics research/pilot](../experiments/process-018/quality-metrics.md).
+Reuse the existing diagnostic/service/change paths where applicable; no new P-ID,
+parallel edit engine, implemented command or language-validity rule is introduced.
+Compare existing lint/test-map review with metric-assisted review first. A later
+bounded domain-directed mutation/AI trial needs independent expected answers and
+held-out faults, actual cost and rejected-suggestion reporting; killing the mutants
+used to generate tests is not evidence of general fault detection. Numeric gates
+and productivity claims await the dossier's calibration/promotion checkpoint.
+
+## Reuse and duplicate-prevention rule
+
+Before opening a feature task or writing an implementation:
+
+1. Map the request to F-IDs. Search this document, the inventory, AI/HC/RI records,
+   accepted decisions, tasks, experiments and production code. Record the matches.
+2. Name the existing implementation/experiment home and the missing behavior.
+   Reuse it; do not create separate implementations for language-specific aliases.
+3. Compare mechanisms within that capability batch. Traits, interfaces, protocols
+   and typeclasses share F12 research, but their dispatch/coherence/type semantics
+   must be compared rather than declared identical. Cleanup constructs share F20;
+   comprehensions/iterators/generators share F02/F07/F08 evaluation.
+4. Resolve placement: existing primitive, library, runtime profile, tooling, FFI,
+   or genuinely new source semantics. A shared test corpus can compare alternatives
+   without merging their implementations prematurely.
+5. Reopen a completed experiment only with a recorded trigger: changed constraints,
+   new evidence, a concrete unsupported task, measured regression or expired
+   version assumptions. Link the earlier result and explain what changes.
+6. Update the existing task/evidence first, then this register and the inventory.
+   If a new capability truly falls outside F01-F34, allocate its next ID in the
+   inventory once and link it here. Do not renumber existing IDs.
+
+Each started batch records F/P IDs, demand source or explicitly hypothetical need,
+prior-art links and the existing implementation/experiment home. Apply the design
+pressure-test and feature-quality checkpoints in [CONTRIBUTING](../CONTRIBUTING.md)
+for comparisons, oracles, contract/pin freeze, TDD, measurements and disposition.
+Use the current task/evidence formats; no new database or duplicate checklist is
+needed. Unsupported cells cannot become wins for doing less work.
+
+## Execution order and promotion
+
+The [application plan](../experiments/log-cli-001/plan.md) owns current scheduling.
+The ordering below describes dependencies, not a demand to finish every prospective
+comparison before building the frozen CLI workloads.
+
+1. **Usability floor:** close accepted source-to-execution gaps identified in the
+   inventory. Do not let speculative features displace basic executable programs.
+2. **Architecture-sensitive comparisons:** callables, abstraction, cleanup and FFI
+   before locking interfaces that constrain them. Use the tables to select credible
+   comparator mechanisms, not to implement all of them.
+3. **Bounded differentiation:** P01-P03/P09 can reuse existing tooling research;
+   P06 extends recovery evidence only for a new fault model. P04 needs adequate
+   optimizer validation; P05/P07 need actual versioned boundaries; P08 needs a
+   concrete stateful protocol. These are prerequisites, not milestone approvals.
+4. **Promotion:** only after a real task, negative tests and comparative evidence,
+   choose implement/reuse/library/interop/defer/decline. New semantics or authority
+   require the existing owner/decision process. Run correctness, security,
+   resource, reproducibility and usability checks; publish limits with the result.
+
+This update is documentation research, not execution of the prospective trials.
+Demand sampling is initial, and full per-feature/per-version comparative programs
+remain future batch work. Review this document whenever its capability status,
+evidence, versions or candidate disposition changes; refresh the handbook snapshot
+after review, not merely to silence a stale check.
+
+## B6 finite review follow-through — 2026-09-29
+
+[The owning review](../experiments/process-018/failure-effects-review.md#b6-synthesis-and-prioritized-development-handoff)
+completes finite research/handoff for F20/F23/F24/F28/F29 and recovery interactions.
+Three cleanup forms satisfy 27 fixed histories; two injected faults and two Java
+exception-object boundaries expose omitted cleanup and lost error information.
+Eight current ANVL checker/IR tests pass within their stated limits.
+
+Keep the approved Result/closed-effect/finite-constant baseline. Compare a bounded
+completion record at the next real resource API; richer handlers require a
+callback/task/search consumer and zero/one/repeated/abandoned-resumption evidence.
+Library/typed generated adapters precede executable macros or runtime reflection
+unless the same schema consumer needs more. The current finite-query comparison
+is assigned to B8 before its review closure. The owning eight-row handoff supplies
+dependencies, acceptance, approval and reopen triggers without a second queue.
+No support labels, semantic authority or universal performance ranking change.
+
+## B5 versioned-cache checkpoint — 2026-09-29
+
+[The owning partial review](../experiments/process-018/memory-concurrency-review.md)
+compares locked state, immutable snapshots, a bounded-message owner and checked
+optimistic phases with a sequential control. The independent completed-history
+checker catches stale/torn/lost-update traces; actual scheduling coverage is bounded.
+A cold48-byte retention failure is preserved and investigated. Initialized-caller
+measurements account for that lifetime separately; they do not prove zero host
+footprint or choose a language-wide runtime.
+
+Reuse the simple lock baseline for this prototype workload. Keep snapshots/owners
+for their distinct sharing/isolation benefits; extra optimistic validation has not
+earned a general recommendation. F19-F21/F25-F27 and P08 retain the existing B5/M6
+formal/authority gates. That cache-only checkpoint left B5 open. The subsequent
+completed review adds native queue/cancel/commit, lock/poison, cycle/phase-owner
+and runtime-state/typed-handle witnesses, with literal faults and source-boundary
+replays. Eight prioritized handoffs preserve production gates; C3 is now 5/10.
+The chosen lesson is explicit lifetime and completion responsibility, not a
+mandatory collector, actor runtime or new language-wide type mechanism.

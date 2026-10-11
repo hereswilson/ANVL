@@ -1,0 +1,41 @@
+PROCESS-018 array/numerical screening: host boundary witnesses
+Date: 2026-09-29
+Environment: Windows X64, PowerShell 7.6.6, .NET 10.0.12.
+Registration SHA256 before execution:
+09ce2122578f31c9648f3ba2ac0cc19a35e3cb84cf1a0aaefd888add16f32c79
+Script SHA256 before and after both runs:
+c2edd18d89ffd9d466bb4d61e1dd62aae10e2cb1e03ca605899cd9b1e33aa21c
+
+Command 1:
+& ./experiments/process-018/array-witnesses.ps1
+PASS binary64: left=0; regrouped=1
+PASS checked i8 model: left=overflow; regrouped=127
+PASS overlap snapshot: 1,4,6,8,5
+PASS scatter model: accumulated=6,3; stale-writes=3,3
+PASS layout model: stride-aware=21; wrong-layout=22
+PASS all five registered boundary witnesses; no performance or runtime qualification.
+Tool exit: 0; wall time: 0.3312796 seconds (includes the preceding hash display).
+
+Command 2:
+& ./experiments/process-018/array-witnesses.ps1 -InjectForwardOverlap
+PASS binary64: left=0; regrouped=1
+PASS checked i8 model: left=overflow; regrouped=127
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\process-018\array-witnesses.ps1:7
+Line |
+   7 |  … -cne $Expected) { throw "$Case expected [$Expected], got [$Actual]" }
+     |                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | overlap snapshot expected [1,4,6,8,5], got [1,4,8,13,5]
+
+Tool exit: 1; wall time: 0.2602081 seconds.
+
+Outcome: one attempt each, normal witnesses pass and injected overlap fails at
+the intended independent literal oracle. No repair/retry. Both below the frozen
+30-second supervised stop budget; no hard OS resource cap or speed claim.
+The registration's maximum data-array size was corrected to six before freezing
+and execution; this was not an outcome-driven change.
+
+Five host-model boundary cases, not five ANVL features or foreign-language tests.
+No actual parallel scheduling, GPU, remote communication, raw-pointer/descriptor
+interop, optimizer or numerical-library qualification. The i8 behavior is modeled
+with explicit bounds, not PowerShell overflow semantics. No production test rerun,
+new ANVL TDD red, install, commit or push.

@@ -1,0 +1,5 @@
+
+thread 'json_numbers_validate_grammar_without_converting_magnitude' (23456) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:116:85:
+called `Result::unwrap()` on an `Err` value: Source("source rejected: [ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 637, end: 637 }, expected: Some(Semicolon), found: Some(KwIf) }]")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

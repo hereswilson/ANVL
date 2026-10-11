@@ -1,0 +1,7 @@
+source reference W32
+checked SSA W32
+
+thread 'group_indexed::indexed_middle_insertion_w32' (57132) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:2519:56:
+stopped: limit=Some(ValueElements), invalid=None, inout_slots=2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

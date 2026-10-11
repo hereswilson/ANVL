@@ -1,0 +1,47 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part22",
+  "status": "scoped_input_admission_passed_native_implementation_in_progress",
+  "plan": "experiments/log-cli-001/native-delivery-plan.md",
+  "owner_approval": "Ok let's make it a goal and make sure we're doing it correctly",
+  "goal_status": "active",
+  "capability": "New compiler-private native input boundary consumes VerifiedProgram and re-admits it against its checked source context with the existing caller budget. First native target requires W64. No LLVM artifact or native program execution is implemented by this slice.",
+  "reuse": "VerifiedProgram.admit and existing checked source pipeline; new crate depends only on existing internal crates. No external dependency or tool installation. Parts9/11-13/19-21 stay dated; reference representation optimizations remain retained and the rejected part21 candidate is unchanged.",
+  "tdd": {
+    "argv": ["cargo", "test", "--offline", "-p", "anvl-native", "--test", "admission"],
+    "initial_red": {"path": "experiments/log-cli-001/native-admission-part22-red.txt", "exit_code": 101, "limit": "Three failures included one fixture error before reaching native admission: legacy link rejected checked-context functions without the corresponding program context. Not counted as an intended boundary failure."},
+    "fixture_correction": "Re-verify owned Function values through the contextless verifier before legacy linking. No assertion weakened. Corrected red rerun before admission implementation.",
+    "red": {"path": "experiments/log-cli-001/native-admission-part22-red2.txt", "sha256": "06767a769da493d2c93a770851328f4f2fa7ac98eb947a84321fa16bf69a5fde", "exit_code": 101, "result": "Three intended failures; one target-width rejection passed."},
+    "green": {"path": "experiments/log-cli-001/native-admission-part22-green.txt", "sha256": "66e809fa5215082167945acb9829de883a7ffe5a99806c4f3ed36b7935b44bab", "exit_code": 0, "tests_passed": 4},
+    "fault": {"path": "experiments/log-cli-001/native-admission-part22-fault.txt", "sha256": "a0f4344953d00566623eb8856e7377c619fb31b6052da8d3b249662744feae62", "exit_code": 101, "change": "Temporarily remove program.admit(budget), preserving width guard.", "result": "Missing checked context and exhausted caller budget are admitted by the faulty version; both behavioral assertions fail. Correct source immediately restored."},
+    "restored": {"path": "experiments/log-cli-001/native-admission-part22-restored.txt", "sha256": "cb4f20dffc521b6c9a64c5ec76f4d183c20a87f462a5ef08feaad76f372fdf5e", "exit_code": 0, "tests_passed": 4}
+  },
+  "cross_host": {
+    "ubuntu_command": "wsl --distribution Ubuntu --exec bash -lc 'cd /mnt/c/Users/Wilson/dev/repos/AILang && cargo test --offline --locked --target-dir target/runtime-attribution-part10/linux-build -p anvl-native --test admission'",
+    "output": "experiments/log-cli-001/native-admission-part22-linux.txt",
+    "sha256": "6b3fa24e0a64eee13b20905d24bc759eb0247464f3d708281772eed0d301c44e",
+    "exit_code": 0,
+    "tests_passed": 4,
+    "limit": "Same physical machine and mounted source tree, two Rust build/test hosts. Fault execution is Windows-only; no separate Linux fault execution or native target support inferred."
+  },
+  "focused_validation": "cargo fmt -p anvl-native -- --check and cargo clippy --offline --locked -p anvl-native --all-targets -- -D warnings pass on Windows. Full repository and full LOG005 qualification are not run or claimed.",
+  "supply_chain": "Existing UpdateSbom generator/check passes after internal member addition: Apache-2.0, same130 external locked packages, pinned actions. No new external package. Cargo.lock retains pre-existing unrelated internal edges.",
+  "review": "Read-only metering_contract_review agent finds no material admission bypass, unnecessary wrapper or inflated support claim. This is scoped agent review, not independent-person review or proof.",
+  "selected_inputs": {
+    "Cargo.toml": "f009fd9495d1f11e4e5ada97aa9613f76bd6917f5252b4f0e4d218787f1ab937",
+    "Cargo.lock": "cbbfad3c5ea962b16ea36bda47cd7d818e260f8faad8f12d8d8eff6fd9beae9b",
+    "crates/anvl-native/Cargo.toml": "65b0a1d9df8e8d06661cd6b04d635249d528d69cc0752e4c54de0e3e88efc191",
+    "crates/anvl-native/src/lib.rs": "6442744c2f0953dff2a2ccdd57a04c4cb4a21c7532ebfc872bcc9a9fa8bc44fe",
+    "crates/anvl-native/tests/admission.rs": "3dc535a87f94738d416b7d4b6972649137b3c8589566e9dd7c729bf9312beb20"
+  },
+  "source_binding_limit": "Selected new-source/manifests and governing command outputs only, not a complete transitive receipt/toolchain inventory. Formal M3-001 quality checkpoint remains pending.",
+  "tracking_validation": "New task/evidence pass their existing JSON schemas; development-method check passes with72 enforced tasks. Five selected source/manifests and five command outputs match recorded hashes. These bookkeeping checks add no native behavior or full qualification.",
+  "documentation_refresh": {
+    "status": "passed",
+    "command": "pwsh -NoProfile -File tools/design-check.ps1 -RecordReview -PythonCommand C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "exit_code": 0,
+    "result": "Progress/traceability views and documentation snapshot refreshed; design handbook207 local references,449 Markdown files,49 decisions,84 task states verified structurally.",
+    "limit": "Eight existing stale watchpoints remain explicit requalification work. Counters and links are not research completeness, prose correctness, native support or LOG005 qualification. No unchanged literature search, benchmark campaign or full repository validation was repeated."
+  },
+  "next": "Qualify the closed pinned native tool/target/private ABI boundary, then implement conservative scalar/control-flow LLVM emission with real-source differential execution before aggregate/call/host integration. Original LOG005 gates remain open."
+}

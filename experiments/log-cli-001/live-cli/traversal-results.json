@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "candidate_rejected_after_whole_workload_screening_original_runtime_restored",
+  "plan": "experiments/log-cli-001/live-cli/traversal-plan.json",
+  "receipts": "experiments/log-cli-001/live-cli/traversal-receipts.json",
+  "unapplied_candidate": "experiments/log-cli-001/live-cli/traversal-candidate.patch",
+  "requirement": "LOG005 complete-workload speed/memory; owner requested performance work after the expected-time discussion.",
+  "decision": "Do not retain the depth-first iterator candidate. It substantially reduces traversal scratch allocation but neither improves contained workload time nor native peak memory. Preserve the literal regression test and evidence; investigate repeated traversal/copy work before changing architecture or resource policy.",
+  "targets": {
+    "status": "Provisional engineering aspirations, not measured ANVL performance or normative acceptance ceilings.",
+    "workload": "128 repetitions of the49-byte api/info/duration1 record,6272 bytes total.",
+    "warm_processing_ms": [1, 5],
+    "efficient_precompiled_command_ms": [10, 100],
+    "comparison": "Prior-turn Windows warm Python batch oracle measured1.0911ms minimum/1.1222ms median/1.1771ms p95 across101 samples after5 warmups, exact literal output asserted. This is a conversation-transcript observation, not a saved native worker receipt. It excludes interpreter compilation, process/supervisor startup, streaming memory guarantees and binding/host admission; no end-to-end speed ratio follows. Current ANVL source is compiled per invocation; a precompiled/native path is not delivered here."
+  },
+  "method": {
+    "candidate": "Shared private runtime_values iterator for checked_shape, runtime_value_matches_target and runtime_value_is_affine. Same reverse-child order and logical charging, depth-sized instead of width-sized pending stack. Other validation, representation and all native guards unchanged.",
+    "reuse": "Prior outer/compiler attribution, current independent literal/Python fixtures, archived part6 diagnostic baseline, existing supervisor and allocation wrapper. No dependency, new benchmark framework or broad research campaign.",
+    "runs": "One baseline/candidate sample each at16 and128 records on Ubuntu W64/reference, serial release Rust1.96/offline/locked. Baseline executable is bound to its original part6 archive, not the candidate checkout archived by the new harness. Timings include compilation and interpretation inside the worker; supervisor timings additionally include native supervision. No actual public-launcher timing collected in this batch.",
+    "profile": "Temporary32B value elements/64B logical bytes/32M transitions for four diagnostic workload executions only; unchanged1GiB/60s/one-task/output1MiB native bounds. Original defaults restored; no stable-profile adoption.",
+    "screening": "Required at least10% improvement in128-record elapsed or native peak, with no correctness/work mismatch or material smaller-input loss. Neither metric improves in either pair. Stop rather than spending more samples/cross-host qualification on an unpromising candidate; this does not establish a statistically significant slowdown."
+  },
+  "tdd_and_tests": {
+    "allocation_red": "Original public affinity traversal requests524296 bytes with524288 incremental peak for65536 flat bytes; new depth-bounded4096-byte ceiling fails.16 elements request136/peak128. Exact red source and output preserved.",
+    "allocation_green": "Candidate requests80 bytes/peak64 at both16 and65536 elements. All3 existing/new isolated allocation controls pass on Windows, including exact inout outputs and logical counters at W32/W64. Requested traffic is not process memory.",
+    "semantics": "60 candidate Windows runtime tests pass; existing measurement-only microprobe remains ignored. New literal test covers mixed nested record/array/tuple/variant/box, empty containers, UTF8 byte extent, target-width pointers and affine descendants at each sibling position. Both metadata literal tests also pass original baseline and final restored runtime; final restore passes on Windows and Ubuntu.",
+    "fault_control": "After rejecting the candidate, temporarily skipped the first child in original runtime_value_is_affine. The retained literal test fails specifically at child0. Fault source/output saved, exact original source restored, positive test passes. This is one targeted traversal fault, not general mutation coverage or full candidate certification.",
+    "application": "All four workload runs match independent literal/Python output, full historical work counters and input hashes; validated return0, stdout flush, clean boundary/adapter, native success and reaping.6 host calls at16,7 at128; attempts/responses/dispatched agree. Candidate direct/forged bypass remains silent. Restored normal-profile two-record file control passes.",
+    "retained": "Only the nested metadata regression and plan archive wiring remain as code/test changes. The allocation assertion belongs to the rejected candidate and is archived in its unapplied patch, not enabled against the original runtime or silently relaxed. No language implementation speedup delivered."
+  },
+  "measurements": [
+    {"records":16,"input_bytes":784,"baseline_worker_ms":4442,"candidate_worker_ms":5006,"worker_change_percent":12.696983340837464,"baseline_supervisor_ms":4664,"candidate_supervisor_ms":5220,"baseline_cgroup_peak_bytes":234598400,"candidate_cgroup_peak_bytes":234602496,"peak_change_percent":0.001745962461807693,"transitions":586803,"value_elements":628232623,"value_bytes":637943131},
+    {"records":128,"input_bytes":6272,"baseline_worker_ms":28479,"candidate_worker_ms":31283,"worker_change_percent":9.84585132904947,"baseline_supervisor_ms":28669,"candidate_supervisor_ms":31508,"baseline_cgroup_peak_bytes":234520576,"candidate_cgroup_peak_bytes":234860544,"peak_change_percent":0.14496297331283436,"transitions":4631826,"value_elements":4993563708,"value_bytes":5066915981}
+  ],
+  "interpretation": [
+    "Less auxiliary allocation is not sufficient evidence of lower workload time or retained process memory. This candidate still visits every value and adds iterator-control work; its exact time distribution was not profiled, so do not claim that overhead is a proven cause.",
+    "Logical value_elements/value_bytes are cumulative language accounting, not physical allocations or a measured count of CPU visits. Do not infer5GB resident memory or five billion actual scans from these numbers.",
+    "The retained compiler improvement and previous inout optimization are unaffected. The current reference interpreter remains seconds-scale; the millisecond aspirations are not achieved.",
+    "No remaining hostile/high-cardinality/default-capacity or backend qualification is resolved by these timing comparisons."
+  ],
+  "restoration": {
+    "runtime_source_sha256": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+    "worker_source_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "allocation_test_source_sha256": "fed8edac6a20d61e08e64012d2d8f2186c2466e2bd96e4e0569b93181cbce5a8",
+    "normal_linux_binary_sha256": "3870ac2a69cf23232ff7917b959dc5f50ceb1f0e9993119f19053cf2033d3fd2",
+    "normal_windows_binary_sha256": "b80aa35e5520a175864807702f7efc116266b99a8a720b66b3cdec9209910a57",
+    "method": "Known temporary source edits reverted with apply_patch and exact hashes verified. Candidate archived before overwriting normal Linux executable with its exact original snapshot; Windows normal executable never changed. No rebuild was necessary for identical restored production bytes; restored tests rebuilt separately."
+  },
+  "reproduction": {
+    "candidate": "Unapplied patch is checked against restored source. Original/candidate source and executables are archived in the receipt inventories. Reapplying it is not a permanent-profile approval. For worker recreation, use the frozen temporary worker limits in the plan only within an authorized diagnostic batch.",
+    "measurement": "Ubuntu repo: python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker <exact archived variant executable> --evidence target/traversal-part7/NEW --case fixed-capacity-sixteen-records --case fixed-capacity-128-records. Bind executable embedded source to original receipt. New current-checkout snapshots alone do not prove binary provenance.",
+    "literal_tests": "cargo test --release --locked --offline -p anvl-runtime --lib metadata_probe -- --nocapture",
+    "allocation_candidate_only": "cargo test --release --locked --offline -p anvl-elaborate --test reference_inout_return -- --ignored --nocapture --test-threads=1",
+    "runtime_candidate_suite": "cargo test --release --locked --offline -p anvl-runtime --lib --tests"
+  },
+  "next": "Use a bounded measurement of actual metadata visits/copy traffic on this128-record input to discriminate fused or value-version-reused checks from packed buffer representation. Reuse prior metadata/index experiments and stop if no significant run-phase opportunity is measured. Do not re-run this generic depth-stack proposal unchanged. Precompilation/native execution is a distinct design scope; no cache trust bypass, removed validation or automatic limit raise. Remaining acceptance/hostile/group-distribution and fullLOG005 gates remain open.",
+  "process": "Ponytail kept one existing-harness candidate and stopped after failed screening; no unneeded cross-host benchmark campaign.1194 new archived bindings verified across3 receipts; supplementary TDD logs/fault/snapshots separately hashed. LOG004 evidence updated, but existing plan.md/results.json/comparative-research-progress.json writes fail and those source owners still show part6. Saved remaining three-file reconciliation patch is target/traversal-part7/reconciliation.patch; do not rerun measurements to reconstruct it. Ordinary in-place writes failed; an elevated same-helper attempt also failed without replacing/deleting files. A Windows batch-wrapper multiline argument error was corrected by direct invocation before that final write failure. Read-write handles opened without changing bytes, so lack of permission is not established as the cause. Documentation cascade intentionally not run with known stale source owners; no generated freshness claim. Separate traversal-documentation.json records this limit. Research/support/task counters unchanged; live blocked app goal not replaced/resumed. No commit/push/release."
+}

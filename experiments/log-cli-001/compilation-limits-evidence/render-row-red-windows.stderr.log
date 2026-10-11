@@ -1,0 +1,9 @@
+source reference W32
+checked SSA W32
+
+thread 'render::row_literals_w32' (15216) panicked at crates\anvl-elaborate\tests\support\render.rs:66:5:
+assertion `left == right` failed
+  left: [Unsigned { width: W8, value: 9 }, Unsigned { width: Pointer32, value: 7 }]
+ right: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 75 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

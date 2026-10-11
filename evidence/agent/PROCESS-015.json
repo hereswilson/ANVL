@@ -1,0 +1,115 @@
+{
+  "schema": "anvl-evidence/0.4.1",
+  "task_id": "PROCESS-015",
+  "base_revision": "ec9216086f957bfa0d928dbeb66aa6242f1b96db",
+  "result_revision": "working-tree",
+  "agent": {
+    "system": "OpenAI Codex desktop",
+    "model": "runtime-managed",
+    "policy": "Ponytail-guided reuse; local process audit, no semantic approval."
+  },
+  "inputs": {
+    "spec_rules": [
+      "GOV-001",
+      "GOV-002",
+      "AGENT-006",
+      "TST-003"
+    ],
+    "context_hash": "sha256:5ff4c5a58a082a2abde951be10b48538295c6d2cdc8583f443e3d3a893361ce9"
+  },
+  "changes": {
+    "files": [
+      "CONTRIBUTING.md",
+      "DESIGN.md",
+      "design-review.json",
+      "scripts/check.ps1",
+      "experiments/log-cli-001/check_index_budget.py",
+      "experiments/log-cli-001/test_index_budget.py",
+      "experiments/log-cli-001/check-live-budget.ps1",
+      "experiments/process-audit-015.md",
+      "experiments/process-015-red.txt",
+      "tasks/PROCESS-015.json",
+      "evidence/agent/PROCESS-015.json"
+    ],
+    "semantic_change": false
+  },
+  "external_validations": [],
+  "commands": [
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:1930ede206b729f9d9dd45c200cf11aa6ec4b1ad36e9a99f35be8456170df4da"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:48e5b988e73e7640dd680d112b1d69a008fb07973c5f0108e9a5ea8fc3e9d1c3"
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/log-cli-001/test_index_budget.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:4e0f64ef21c3391ad5e5d44532f7e24d581781c62051064c94414fab28b094ba"
+    },
+    {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:307dff0b0e4add958e65f3e50c850a3deee35fbef1fd1979f53263b5c10dba92"
+    }
+  ],
+  "development": {
+    "strategy": "tdd",
+    "red": {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/log-cli-001/test_index_budget.py"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:be79f1e48aacf3229d101c2e22dbf4acd802523a5d6b4e1de603dc2c8d347379",
+      "expected_failure": "The new regression mode rejected its unchanged compact baseline before implementation. Retained source is explicitly a tool-output transcript, not an original redirected log."
+    },
+    "green": {
+      "argv": [
+        "python",
+        "-B",
+        "experiments/log-cli-001/test_index_budget.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:4e0f64ef21c3391ad5e5d44532f7e24d581781c62051064c94414fab28b094ba"
+    }
+  },
+  "results": {
+    "tests_passed": 2,
+    "tests_failed": 0,
+    "schema_valid": true
+  },
+  "known_limits": [
+    "Qualified A1 closure2026-09-12: unchanged task acceptance, required outputs/dependency, final aggregate and current input-bound receipt reviewed. Results count2 is only the fresh governing regression, not a language-feature or full-aggregate total. Older evidence is preserved in experiments/process-016/process-015-pre-a1-evidence.json; earlier commands/failures remain historical. Governing retained logs are experiments/process-015-red.txt and experiments/process-016/evidence/a1-qualified-process015-green.log. Complete batch and consumer evidence is in PROCESS-016 results.",
+    "Budget checker retains real fail-first evidence and optimized-Python negative controls. Current Windows/Ubuntu live requested-allocation ceilings pass unchanged; task/receipt freshness and closure enforcement are now implemented in PROCESS-016.",
+    "No runtime-speed, RSS, hosted CI or independent-certification guarantee. Original qualified pre-0047 receipt and full prior evidence remain preserved; its old input hashes/counts are historical, not current qualification.",
+    "CI seven-day failure log retention was owner-approved and locally checked, not verified through a hosted upload. The existing ten-minute hosted timeout still requires hosted/cold-run validation."
+  ],
+  "review": {
+    "reviewer": "implementing agent",
+    "status": "Bounded A1 task acceptance and final integration reviewed against current implementation, retained failures, cross-platform qualification and input-bound receipt. No independent external review, hosted CI, application delivery, release or optimality claim."
+  }
+}

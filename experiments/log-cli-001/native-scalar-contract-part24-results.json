@@ -1,0 +1,38 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part24",
+  "status": "private_scalar_codec_passed_native_abi_execution_pending",
+  "goal_status": "active",
+  "plan": "experiments/log-cli-001/native-scalar-contract-part24-plan.json",
+  "plan_sha256": "f09b9e9094f3378ea1226195c489c087811e3e7174ac2935ac2cc427dee54063",
+  "capability": "Borrowed admitted NativeInput determines exact entry signature. Private scalar codec checks at most three Read/Copy arguments, precise widths and bounds, canonical bool/unit, unused slots and separate output status/value/reserved words. Full u64 maximum is a normal value. PanicIndex is transport only; no PanicInfo/artifact binding or execution authority.",
+  "reuse": "Existing admitted SSA signature and runtime values; one existing internal anvl-type dependency, no new external package or tool installation. Reuse part23 tool qualification; unchanged adapter/SDK execution is not repeated.",
+  "tdd": {
+    "argv": ["cargo", "test", "--offline", "--locked", "-p", "anvl-native", "--test", "scalar_contract"],
+    "initial_red": {"path": "experiments/log-cli-001/native-scalar-contract-part24-red.txt", "sha256": "d67b401735b65322cdc57b619845004b308615eaa12fbcd5df6a91581431cae1", "exit_code": 101, "limit": "Five intended stub failures; one fixture failed before codec because current elaborator rejects i64 signatures. Not counted as a codec failure."},
+    "fixture_correction": "Keep real-source signature controls on existing supported frontend types: unsigned8/32/64/usize, bool/unit; text-result/array/inout/arity negatives. u16 signatures are also unsupported by the frontend, so its literal codec/type-mapping bounds are explicitly separate. Signed/u128/float/char/never/internal types receive direct negative mapping checks, not claimed as source support. No frontend expansion or weakened behavioral assertion.",
+    "red": {"path": "experiments/log-cli-001/native-scalar-contract-part24-red2.txt", "sha256": "deeb821e30d7bcdef93002b3804c899a44cd687fd6b25cbd44602b7c1e962495", "exit_code": 101, "result": "Five intended positive contract failures; real-source unsupported signature negative passes."},
+    "green": {"path": "experiments/log-cli-001/native-scalar-contract-part24-green.txt", "sha256": "3e78c4e3e9b56d4182e38712cd0905784a4c7903039b0a16aa4d9874da1da5ee", "exit_code": 0, "tests_passed": 6},
+    "codec_only_red": {"path": "experiments/log-cli-001/native-scalar-contract-part24-u16-red.txt", "sha256": "2bd43aa68d8f1f968ede83c316cf85f37b098706a539162c1a88a13d86d20d75", "exit_code": 101, "result": "u16 positive mapping/bound stub failure; unsupported type negatives pass."},
+    "codec_only_green": {"path": "experiments/log-cli-001/native-scalar-contract-part24-u16-green.txt", "sha256": "2a78cf0cb1702cf2d49d14b195d36503697dc002bf6f44f1dfed110dd4291620", "exit_code": 0, "tests_passed": 2},
+    "bool_fault": {"path": "experiments/log-cli-001/native-scalar-contract-part24-bool-fault.txt", "sha256": "23c18856b2ce198985348286c14506702ae0de36cb38281c01d2b83291ecb61a", "exit_code": 101, "result": "Changing bool bound to allow2 yields Bool(false) instead of rejecting; literal input assertion fails. Restored immediately."},
+    "width_fault": {"path": "experiments/log-cli-001/native-scalar-contract-part24-width-fault.txt", "sha256": "c876a65c947617d3f5c04cc268999094f1fa9f6a5f23ffff8074be41c05c56af", "exit_code": 101, "result": "Changing u8 maximum to u64::MAX admits256; one-past literal assertion fails. Restored immediately."}
+  },
+  "restored_tests": {
+    "windows": {"path": "experiments/log-cli-001/native-scalar-contract-part24-restored-windows.txt", "sha256": "b12220930aa91b05d55020bc26252d6c5c9b508ebf07e6fef1f1540996fc0924", "exit_code": 0, "tests_passed": 22},
+    "ubuntu": {"path": "experiments/log-cli-001/native-scalar-contract-part24-restored-linux.txt", "sha256": "fd83f349288f15162880b69fda0609f42bf245abc1289da7ac1809c48aaf4737", "exit_code": 0, "tests_passed": 24},
+    "limit": "Counts include existing admission/tool/protocol regressions plus eight new codec test functions per host. Same physical machine. Actual SDK check remains ignored in these ordinary runs; its separate dated part23 result is reused. Faults executed on Windows only. No native execution or whole-language support inferred."
+  },
+  "selected_inputs": {
+    "Cargo.lock": "8d509c61a5bf51b99adefe432b4f5b8a4e589b8fe042c2d2007e9bad141a89cb",
+    "crates/anvl-native/Cargo.toml": "4951f47264aff92dbfb9d0f53ed1eebe734ca8dd019c8350c776523300a5ba22",
+    "crates/anvl-native/src/lib.rs": "bb19c6ce99eb2966fa8af354ca28ebb9eaa6d9ec6ff6af03fad68b1756754c6c",
+    "crates/anvl-native/src/scalar.rs": "74d5d64ac150ef1a673fc28a36c895dc51201486debc4c99de8a5ffaf5bd46cf",
+    "crates/anvl-native/tests/scalar_contract.rs": "a82932c99b396db133b24c49c4527eb34b4ba16a8635798abccaec57e909c1de"
+  },
+  "review": "Bounded read-only native_runner_protocol agent inspected signature/bool/integer/status/unused/reserved/panic-bound evidence; no concrete defect or unnecessary abstraction found. No edit, test, SDK command or literature work delegated. Agent agreement is not independent-person proof.",
+  "validation": "Windows cargo fmt --all --check and strict native-crate clippy pass; no full repository gate. Task/evidence JSON schemas pass. Existing development-method enforcement passes for72 tasks. Existing SBOM generator/check passes with the same130 external locked packages.14 selected part24 source/output bindings match recorded hashes. Selected inputs are not complete transitive receipts. Original source semantics, budgets, profiles, grants and release gates unchanged.",
+  "remaining": "SysV native caller/entry implementation, artifact-bound panic table and full PanicInfo, actual source lowering/execution/differential checks, debug/provenance and applicable artifact/tool admission. M3-001 quality and original LOG005 gates remain open. No performance measurement made.",
+  "documentation_refresh": "Attempted the existing one-shot design cascade after this batch. It failed before snapshot recording with Python Errno22 writing research/language-matrix/detail-profiles/ada-spark.md. The existing regular file is readable, non-reparse and not marked read-only. Bypassing only this unrelated matrix regeneration, the existing progress.ps1 -Write and traceability.ps1 -Write commands pass:397 research files,10 routes,266 code files,8 existing stale watchpoints. Full design snapshot remains unrefreshed; no unchanged repeat, matrix-research rerun or whole-documentation freshness success is claimed. Primary task/plan/evidence records and generated delivery views are updated; auxiliary matrix write failure does not block native implementation.",
+  "next": "Implement actual verified-SSA scalar native vertical using the frozen contract and qualified compiler adapter, then branches/checked arithmetic/cycles and aggregate/call/host needs in dependency order."
+}

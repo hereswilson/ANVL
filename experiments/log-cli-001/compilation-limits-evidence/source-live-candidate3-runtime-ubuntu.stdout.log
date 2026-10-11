@@ -1,0 +1,19 @@
+
+running 13 tests
+test environment::tests::cache_is_single_entry_and_unrelated_scalar_writes_preserve_it ... ok
+test environment::tests::held_snapshot_survives_mutation_shadow_and_shape_invalidation ... ok
+test environment::tests::mutable_access_invalidates_shape_and_target_facts ... ok
+test environment::tests::removal_drops_the_entry_and_reinsertion_is_not_a_hit ... ok
+test environment::tests::replacement_and_restoration_recompute_the_current_shape ... ok
+test live::tests::allocation_and_panic_temporary_drops_are_counted_without_history ... ok
+test live::tests::counter_overflow_stops_before_callback ... ok
+test live::tests::private_hash_matches_sha256_vectors_and_independent_framing_vector ... ok
+test live::tests::repeated_callbacks_and_scope_drops_do_not_accumulate_history ... ok
+test metadata_probe::flat_metadata_candidate_has_literal_shape_and_rejects_other_domains ... ok
+test metadata_probe::metadata_traversal_probe ... ignored, explicit release microexperiment; not an optimized interpreter
+test tests::consuming_observation_preserves_payload_buffers_and_stopped_evidence ... ok
+test tests::logical_text_extent_respects_the_explicit_target_width ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

@@ -1,0 +1,123 @@
+[
+  {
+    "name": "anvl_check",
+    "result": {
+      "scope": "current source-to-checked-SSA CLI profile",
+      "exit_code": 0,
+      "diagnostics": [
+        "checked: main"
+      ],
+      "build_accepted": true
+    },
+    "index": 1
+  },
+  {
+    "name": "anvl_check",
+    "result": {
+      "scope": "current source-to-checked-SSA CLI profile",
+      "exit_code": 1,
+      "diagnostics": [
+        "anvl: program rejected: [TypeDiagnostic { code: \"E5001\", expression: \"main:00000000000000000039:00000000000000000048\", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some(\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: Some(\"declared_upper_bound\"), effect_detail: Some(EffectDiagnosticDetail { excess: [Panic], causal_path: [\"s:sha256:43ab6ddeee56d673be4aa9d266b0c55eacbab82c10b94c31fea1c0fc59c8f408\", \"main:00000000000000000039:00000000000000000048\"] }) }]"
+      ],
+      "build_accepted": false
+    },
+    "index": 2
+  },
+  {
+    "name": "anvl_check",
+    "result": {
+      "scope": "current source-to-checked-SSA CLI profile",
+      "exit_code": 1,
+      "diagnostics": [
+        "anvl: source rejected: []"
+      ],
+      "build_accepted": false
+    },
+    "index": 3
+  },
+  {
+    "name": "anvl_check",
+    "result": {
+      "scope": "current source-to-checked-SSA CLI profile",
+      "exit_code": 0,
+      "diagnostics": [
+        "checked: main"
+      ],
+      "build_accepted": true
+    },
+    "index": 4
+  },
+  {
+    "name": "anvl_patch_propose",
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\"base\":{\"content_hash\":\"sha256:47618dca0a1a2d571967dc75dc50136d2f3420f15c13311bd201ce78b7c11a98\",\"document\":\"untitled:anvl/benchmark/main.anvl\",\"schema\":\"anvl-protocol-snapshot/1\",\"version\":1},\"id\":\"sha256:46a98702ce90610e7bc94d4bbc6d8d5de7755da1db8f5d85483c746945148059\",\"proposal_handle\":\"proposal:1\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "base": {
+            "content_hash": "sha256:47618dca0a1a2d571967dc75dc50136d2f3420f15c13311bd201ce78b7c11a98",
+            "document": "untitled:anvl/benchmark/main.anvl",
+            "schema": "anvl-protocol-snapshot/1",
+            "version": 1
+          },
+          "id": "sha256:46a98702ce90610e7bc94d4bbc6d8d5de7755da1db8f5d85483c746945148059",
+          "proposal_handle": "proposal:1"
+        }
+      }
+    },
+    "index": 5
+  },
+  {
+    "name": "anvl_patch_validate",
+    "response": {
+      "id": 6,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\"capability_delta\":{\"added\":[],\"after\":[],\"before\":[],\"id\":\"sha256:8a5c4cec1faeccea4bd259a950475fabc1768a4f04002aed2895f8363310a43e\",\"removed\":[],\"requirements\":[{\"actions\":[\"document:write\"],\"id\":\"sha256:2bb37a9846e03f0ae28161d7bd16bbc2438075e47bf87f5b546baee0167648e7\",\"policy\":\"owner-approval-required\",\"resource\":\"untitled:anvl/benchmark/main.anvl\",\"schema\":\"anvl-capability-requirement/1\",\"scope\":\"exact-document-generation\",\"source\":\"compiler:verified-change\",\"transitive\":[]}],\"schema\":\"anvl-capability-delta/2\"},\"complete\":true,\"id\":\"sha256:aeeaab9621e74bfd970f3ca58663b26d6ef9a6020fa3664df24a9f7c1bcdd0b3\",\"obligations\":[],\"status\":\"accepted\",\"validation_handle\":\"validation:1\"}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "capability_delta": {
+            "added": [],
+            "after": [],
+            "before": [],
+            "id": "sha256:8a5c4cec1faeccea4bd259a950475fabc1768a4f04002aed2895f8363310a43e",
+            "removed": [],
+            "requirements": [
+              {
+                "actions": [
+                  "document:write"
+                ],
+                "id": "sha256:2bb37a9846e03f0ae28161d7bd16bbc2438075e47bf87f5b546baee0167648e7",
+                "policy": "owner-approval-required",
+                "resource": "untitled:anvl/benchmark/main.anvl",
+                "schema": "anvl-capability-requirement/1",
+                "scope": "exact-document-generation",
+                "source": "compiler:verified-change",
+                "transitive": []
+              }
+            ],
+            "schema": "anvl-capability-delta/2"
+          },
+          "complete": true,
+          "id": "sha256:aeeaab9621e74bfd970f3ca58663b26d6ef9a6020fa3664df24a9f7c1bcdd0b3",
+          "obligations": [],
+          "status": "accepted",
+          "validation_handle": "validation:1"
+        }
+      }
+    },
+    "index": 6
+  }
+]

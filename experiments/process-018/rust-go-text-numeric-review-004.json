@@ -1,0 +1,480 @@
+{
+  "id": "rust-go-text-numeric-review-004",
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "status": "frozen_for_separate_agent_cross_review",
+  "writer": "/root/campaign_rust_go_text_numeric",
+  "designated_reviewer": "/root; separate-agent source challenge, not external expert review",
+  "first_observed_clock_utc": "2026-10-03T15:40:49Z",
+  "receipt_prepared_at_utc": "2026-10-03T15:54:26Z",
+  "elapsed_observed_seconds": 817,
+  "time_basis": "Measured clock interval from first packet clock to owner readback/hash check. Excludes receipt write/hash and subsequent peer review. No model-token, compiler or benchmark timing inference.",
+  "scope": {
+    "languages": [
+      "rust",
+      "go"
+    ],
+    "families": [
+      "F05",
+      "F06"
+    ],
+    "frozen_questions_per_language": 30,
+    "total_reviewed_cells": 60,
+    "work": "Every exact question reviewed, including 11 inherited cells. Owners hold feature truth; this grouped receipt records evidence, limits, dispositions and handoff without duplicating 60 answers.",
+    "owned_files": [
+      "research/language-matrix/details/rust.json",
+      "research/language-matrix/details/go.json",
+      "experiments/process-018/rust-go-text-numeric-review-004.json"
+    ],
+    "excluded": "No runtime/compiler/probe execution, installation, tests, benchmark, implementation/authority edit, generated-view/full-cascade run, dependency lock resolution, commit or push. Old receipts and shared ledgers/views untouched. Not whole-language completion or ANVL adoption.",
+    "taxonomy_sha256": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934"
+  },
+  "owner_dispositions": [
+    {
+      "language": "rust",
+      "fresh_reviewed_ids": [
+        "F05.byte_string",
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.regex",
+        "F05.binary_packing",
+        "F05.text_slicing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.numeric_conversion",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.big_integer",
+        "F06.binary_float",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd",
+        "F06.shifts",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "fresh_reviewed_count": 30,
+      "inherited_revalidated_ids": [
+        "F05.byte_string",
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.text_slicing",
+        "F05.formatting",
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.binary_float"
+      ],
+      "inherited_revalidated_count": 8,
+      "inherited_support_labels_retained": 8,
+      "inherited_support_labels_corrected": 0,
+      "newly_classified_ids": [
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.regex",
+        "F05.binary_packing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.numeric_conversion",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.big_integer",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd",
+        "F06.shifts",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "newly_classified_count": 22,
+      "support_counts": {
+        "standard_library": 14,
+        "third_party": 11,
+        "language": 4,
+        "partial": 1
+      },
+      "investigated_unknown_count": 0,
+      "outside_packet_claim_objects_preserved": 75,
+      "outside_packet_cells_preserved": 124,
+      "previous_source_objects_and_ids_preserved": true,
+      "new_source_ids": [
+        "D38",
+        "D39",
+        "D40",
+        "D41",
+        "D42",
+        "D43",
+        "D44",
+        "D45",
+        "D46",
+        "D47",
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59"
+      ],
+      "freshly_reinspected_existing_source_ids": [
+        "D7",
+        "D11"
+      ],
+      "fresh_source_entries": 24
+    },
+    {
+      "language": "go",
+      "fresh_reviewed_ids": [
+        "F05.byte_string",
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.regex",
+        "F05.binary_packing",
+        "F05.text_slicing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.numeric_conversion",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.big_integer",
+        "F06.binary_float",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd",
+        "F06.shifts",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "fresh_reviewed_count": 30,
+      "inherited_revalidated_ids": [
+        "F05.byte_string",
+        "F05.scalar_iteration",
+        "F05.unicode_text"
+      ],
+      "inherited_revalidated_count": 3,
+      "inherited_support_labels_retained": 3,
+      "inherited_support_labels_corrected": 0,
+      "newly_classified_ids": [
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.regex",
+        "F05.binary_packing",
+        "F05.text_slicing",
+        "F05.substring_search",
+        "F05.split_join",
+        "F05.numeric_conversion",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding",
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.big_integer",
+        "F06.binary_float",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.simd",
+        "F06.shifts",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "newly_classified_count": 27,
+      "support_counts": {
+        "language": 9,
+        "partial": 5,
+        "third_party": 4,
+        "standard_library": 12
+      },
+      "investigated_unknown_count": 0,
+      "outside_packet_claim_objects_preserved": 87,
+      "outside_packet_cells_preserved": 118,
+      "previous_source_objects_and_ids_preserved": true,
+      "new_source_ids": [
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32",
+        "D33",
+        "D34",
+        "D35",
+        "D36",
+        "D37",
+        "D38",
+        "D39"
+      ],
+      "freshly_reinspected_existing_source_ids": [
+        "S1"
+      ],
+      "fresh_source_entries": 21
+    }
+  ],
+  "source_accounting": {
+    "new_primary_source_entries": 42,
+    "freshly_reinspected_existing_entries": 3,
+    "total_fresh_primary_entries": 45,
+    "counting_rule": "Counts distinct owner/source entries actually inspected, not searches, requests, snippets, bytes downloaded or every link on an API page. Several pages were revisited for separate sections. Source contracts and provider versions reside in owners.",
+    "source_type": "Official language/reference/standard-library documentation and provider-owned crate/module API/source documentation; no tertiary material used as capability proof.",
+    "baseline": "Rust Reference and std 1.99.0 (b940084d7 2026-09-28); Go specification go1.27 (May 26, 2026), standard package pages go1.27.1; inspected 2026-10-03.",
+    "external_versions": {
+      "rust": [
+        "unicode-segmentation 1.13.3 / Unicode 17.0.0",
+        "unicode-normalization 0.1.25",
+        "regex 1.13.1",
+        "encoding_rs 0.8.42",
+        "base64 0.23.1",
+        "icu_collator 2.3.1; separately inspected icu_collator_data 2.3.0 (CLDR 48.2.1, ICU 78.1-rc)",
+        "num-bigint 0.5.1",
+        "num-rational 0.4.2",
+        "num-complex 0.4.6",
+        "rust_decimal 1.43.0",
+        "statrs 0.19.1"
+      ],
+      "go": [
+        "rivo/uniseg v0.4.7 / Unicode 15.0.0",
+        "golang.org/x/text v0.42.0: norm Unicode 17.0.0; collate CLDR 23 / Unicode 6.2.0",
+        "shopspring/decimal v1.4.0",
+        "gonum v0.17.0 including tagged variance implementation",
+        "tphakala/simd v1.9.0 i8 saturation"
+      ]
+    },
+    "distribution_rule": "Go-author golang.org/x/text is separately installed first-party tooling, classified partial under the matrix's distribution convention. This is not a claim that normalization/collation/transcoding themselves are absent. External community providers remain third_party. Runtime templates/macros remain library mechanisms rather than invented language syntax."
+  },
+  "grouped_evidence": [
+    {
+      "questions": [
+        "F05.byte_string",
+        "F05.unicode_text",
+        "F05.scalar_iteration",
+        "F05.graphemes",
+        "F05.normalization",
+        "F05.text_slicing",
+        "F05.substring_search",
+        "F05.split_join"
+      ],
+      "rust_sources": [
+        "D38",
+        "D7",
+        "D46",
+        "D47",
+        "D48"
+      ],
+      "go_sources": [
+        "S1",
+        "D20",
+        "D21",
+        "D31",
+        "D32"
+      ],
+      "challenge": "Distinguished bytes, valid UTF-8, scalar iteration, grapheme tables and normalization. Boundary validation is not portable between Rust str and Go string; provider Unicode versions are independent."
+    },
+    {
+      "questions": [
+        "F05.interpolation",
+        "F05.formatting",
+        "F05.numeric_conversion",
+        "F05.regex"
+      ],
+      "rust_sources": [
+        "D39",
+        "D41",
+        "D43",
+        "D49"
+      ],
+      "go_sources": [
+        "D22",
+        "D23",
+        "D24",
+        "D25"
+      ],
+      "challenge": "Separated compile-time literal checks from runtime templates/callbacks/errors; radix/value versus lexical round trips; single search versus all-match iteration and reader/output costs."
+    },
+    {
+      "questions": [
+        "F05.binary_packing",
+        "F05.locale_collation",
+        "F05.encoding_conversion",
+        "F05.base_encoding"
+      ],
+      "rust_sources": [
+        "D41",
+        "D50",
+        "D51",
+        "D52",
+        "D53"
+      ],
+      "go_sources": [
+        "D26",
+        "D27",
+        "D33",
+        "D34"
+      ],
+      "challenge": "Explicit lengths, endian and field layout; named locale/data; malformed/unmappable replacement versus rejection; padding/partial-result contracts. Strict base64 is not complete canonical validation."
+    },
+    {
+      "questions": [
+        "F06.signed_integer",
+        "F06.unsigned_integer",
+        "F06.checked_arithmetic",
+        "F06.wrapping_arithmetic",
+        "F06.saturating_arithmetic",
+        "F06.shifts",
+        "F06.simd"
+      ],
+      "rust_sources": [
+        "D40",
+        "D41",
+        "D11",
+        "D44",
+        "D45"
+      ],
+      "go_sources": [
+        "S1",
+        "D28",
+        "D38",
+        "D39"
+      ],
+      "challenge": "Checked, wrapped and saturated arithmetic kept distinct; constant/runtime failures and compiler flags explicit. Shift-count validation is not a lost-bit test. Nightly/GOEXPERIMENT and hardware emulation prohibit claiming stable portable speedup."
+    },
+    {
+      "questions": [
+        "F06.big_integer",
+        "F06.binary_float",
+        "F06.decimal",
+        "F06.rational",
+        "F06.complex",
+        "F06.math_functions",
+        "F06.statistics"
+      ],
+      "rust_sources": [
+        "D40",
+        "D42",
+        "D43",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D59"
+      ],
+      "go_sources": [
+        "S1",
+        "D29",
+        "D30",
+        "D35",
+        "D36",
+        "D37"
+      ],
+      "challenge": "Exact mathematical values separated from unreduced representations, fixed precision, resource budgets and IEEE approximation. Zero denominators, NaNs, FMA latitude, decimal rounding, sample/population denominators and empty-input paths checked; no numerical benchmark inferred."
+    }
+  ],
+  "bounded_gaps_and_routes": [
+    {
+      "route": "Rust f64 and fmt conversion/formatting sections plus direct FromStr search; no further ecosystem crawl.",
+      "result": "Integer value conversion and locale-independent formatting established; arbitrary float-text/NaN-payload round-trip guarantee not established in this packet.",
+      "consequence": "F05.numeric_conversion remains standard_library with this subdimension explicitly unqualified, not an absence assertion.",
+      "next_step": "Before accepting a floating wire format, inspect the exact chosen parser/formatter guarantee and independently test required finite/special-value cases."
+    },
+    {
+      "route": "Rust stable numeric/std::simd contracts; Go 1.27 release notes and versioned provider saturation APIs.",
+      "result": "Portable SIMD exists experimentally; Go i8 saturation has a concrete external provider, so neither was labeled absent. Only reviewed operations/widths qualified.",
+      "consequence": "No inference to other widths, stable compatibility, speed or target-independent instruction behavior.",
+      "next_step": "Pin compiler/experiment/target and provider; authorize an explicit semantic and performance comparison only for an actual consumer."
+    },
+    {
+      "route": "Provider API/version pages, generated segmentation tables, collation data constants and tagged Gonum variance implementation.",
+      "result": "Concrete provider mechanisms and data versions established. Latest-page versions can differ from search snippets; module/crate resolution and transitive lock compatibility were not executed.",
+      "consequence": "No deployment-ready dependency set claimed; num-rational's BigRational dependency is not presumed to equal the separately reviewed num-bigint version.",
+      "next_step": "If a consumer selects these providers, inspect its actual lockfile/features/data provider and test versioned contracts."
+    },
+    {
+      "route": "Regex complexity sections, callback interfaces, arbitrary-precision docs and statistics implementation/error contracts.",
+      "result": "Documentation supplies algorithms or local bounds, not a complete resource, forward-error, worst-case callback or end-to-end latency budget.",
+      "consequence": "No measured superiority, security audit or constant-time claim; no fabricated negative evidence from bounded searches.",
+      "next_step": "Use consumer-sized malformed/boundary/adversarial cases and independent numeric/byte oracles before any adoption claim."
+    }
+  ],
+  "alternatives_and_negative_controls": [
+    "UTF-8 validity versus arbitrary byte storage; a valid boundary versus grapheme boundary; decomposed/composed text without normalization; distinct grapheme/collation table versions.",
+    "Malformed code units, unmappable encoding characters, BOM policy and decoder state across chunk boundaries; ignore no error flag or partial result.",
+    "Invalid radix, overflow, NaN/infinities/signed zero, language constant versus runtime operation, signed MIN/-1, shift count equal to width and shifted-out high bits.",
+    "Default versus explicit wrapping/checking/saturation; exact alias versus shifted overlapping i8 slices; no claim that Go unsigned carry APIs establish checked signed arithmetic.",
+    "Single regex search versus find-all/capture allocation, formatter/template callbacks and writer failure; locale-independent formatting versus locale-aware collation.",
+    "Padded versus raw base64, non-zero trailing bits and CR/LF acceptance; no silent normalization or broad 'strict' label substitution.",
+    "Finite decimal coefficient/scale versus arbitrary coefficient, decimal rounding policies, binary rather than decimal math/big.Float, zero rational denominator, empty/sample/population statistics and data-version pinning.",
+    "Stable target-specific intrinsics, nightly portable Rust SIMD and experimental Go SIMD remain distinct alternatives; scalar fallback is a correctness route, not measured acceleration."
+  ],
+  "consumer_gates": {
+    "B2": "Retain library-first bounded text/JSON/binary APIs and explicit bytes/overflow/rounding/aliasing/bounds/allocation-failure semantics. No new regex, decimal, bigint, normalization or locale primitive is justified solely by foreign-language availability.",
+    "B6": "Keep first-error/effect-order and hidden callback/resource costs visible; compile-time format/constant checks do not grant new compile authority or qualify effect handlers/resumption.",
+    "LOG": "Existing LOG-003 to LOG-004/LOG-005 consumers retain malformed/escaped/duplicate/byte-limit checks, validation before filtering, every-split streaming checks and retained-key/buffer-reuse hazards. No implicit normalization, floating coercion or new dependency introduced.",
+    "prerequisites": "A concrete LOG or other existing consumer, same semantics and independent byte/numeric oracle, version/target/resource policy, and separately authorized benchmark are prerequisites to adoption. Library-first and defer alternatives remain open.",
+    "existing_evidence_read": [
+      "research/language-matrix/README.md",
+      "research/language-matrix/subfeatures.json",
+      "experiments/process-018/comparative-research-campaign.md",
+      "experiments/process-018/rust-basics-review-002.json",
+      "experiments/process-018/go-basics-review-003.json",
+      "existing inventory/audit/comparison-register B2/B6/LOG sections"
+    ]
+  },
+  "verification": {
+    "method": "Read-only JSON parse and exact semantic comparison against captured before-owner objects; no repository generator/test suite run.",
+    "packet_shape": "30 unique exact taxonomy IDs per language; each appears once in new packet, all with existing or newly appended source IDs.",
+    "preserved": "Rust: 75 outside-packet claim objects/124 cells; Go: 87 objects/118 cells. All prior source objects/IDs unchanged. No ownership expansion.",
+    "before_sha256": {
+      "research/language-matrix/details/rust.json": "47b89df60a57ec91e44dc56d0117a5ff4917d315ab20e571fa0019c4e7b992dd",
+      "research/language-matrix/details/go.json": "2fcc5c86f7e64f31801b1c45b8e7861d31d5a65a0039da673b359347886aa01b"
+    },
+    "frozen_owner_sha256": {
+      "research/language-matrix/details/rust.json": "18b0efa2ab7cbf8b741a9746c23f24c11d361154cb822e269d833e5a741ae0a5",
+      "research/language-matrix/details/go.json": "763c503e26edf62202f2d2138080230af7df77832c238df0521dd18a87dccdb6"
+    },
+    "receipt_hash": "Reported to parent after final write/readback; not embedded recursively."
+  },
+  "acceptance": "Author frozen only. Independent root review must accept, correct or reject the packet; this receipt cannot self-accept it."
+}

@@ -1,0 +1,19 @@
+indexed width=32 long=false size=32 scenario=hit
+source reference W32
+checked SSA W32
+indexed width=32 long=false size=32 scenario=miss
+source reference W32
+checked SSA W32
+indexed width=32 long=false size=32 scenario=insert
+source reference W32
+checked SSA W32
+indexed width=32 long=false size=4096 scenario=hit
+source reference W32
+checked SSA W32
+indexed width=32 long=false size=4096 scenario=miss
+source reference W32
+checked SSA W32
+indexed width=32 long=false size=4096 scenario=insert
+source reference W32
+checked SSA W32
+

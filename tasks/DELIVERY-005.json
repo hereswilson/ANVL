@@ -1,0 +1,64 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "status": "complete",
+  "rules": [
+    "GOV-001",
+    "GOV-002",
+    "TST-001",
+    "TST-003",
+    "TST-006",
+    "REPRO-001",
+    "AGENT-006"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "Current work measures and integrates existing behavior under a frozen procedure with explicit functional assertions; it changes no production semantics. Switch to fail-first TDD before any new behavioral fix, preserving earlier measurements and failed integration attempts."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  },
+  "id": "DELIVERY-005",
+  "objective": "Integrate the useful source component, secure change workflow and recovery evidence; measure their costs and close the delivery checkpoint with accurate capability and limitation reporting before broader M3 implementation.",
+  "non_goals": [
+    "No universal superiority, human-population claim, full-platform completion, certification or replacement of RELEASE-001.",
+    "No syntax redesign, new tokenizer/model dependency or speculative optimization without evidence and appropriate approval."
+  ],
+  "depends_on": [
+    "DELIVERY-002",
+    "DELIVERY-003",
+    "DELIVERY-004"
+  ],
+  "allowed_paths": [
+    "crates/anvl-service/tests/protocol_service.rs",
+    "crates/anvl-host/tests/delivery_vertical.rs",
+    "crates/anvl-elaborate/tests/delivery_comparison.rs",
+    "examples/telemetry-validation/**",
+    "experiments/delivery-closure-001/**",
+    "experiments/design-coverage-001/**",
+    "tasks/DELIVERY-005.json",
+    "evidence/agent/DELIVERY-005.json",
+    "README.md",
+    "DESIGN.md",
+    "design-review.json",
+    "scripts/check.ps1",
+    "target/delivery-closure-001/**"
+  ],
+  "acceptance": [
+    "A reproducible source-to-supported-artifact demonstration and secure change workflow are genuinely working, with exact functional outcomes and capability boundaries.",
+    "Freeze measurement procedure and honest availability before tuning: actual tokenizer identity/counts where obtainable, source/wire bytes, total task tokens, compiler/runtime time, memory and artifact size. Do not substitute a bytes-per-token proxy for actual tokenization or missing billing data.",
+    "Compare only targeted alternatives on identical semantics/workloads; retain baseline and report unresolved or unfavorable results. At least one demonstrated defect or unnecessary cost must be closed without safety regression.",
+    "Reconcile every current audit finding to completed evidence or an explicit owner-visible deferral; do not call approval-blocked required work complete. Future memory, ecosystem, M3 and release work retain their gates.",
+    "Run the full integration gate and Windows/Ubuntu focused replay, refresh the handbook, and name the exact source fixtures to carry into M3-001 through M3-007."
+  ],
+  "required_outputs": [
+    "experiments/delivery-closure-001/results.json",
+    "evidence/agent/DELIVERY-005.json"
+  ]
+}

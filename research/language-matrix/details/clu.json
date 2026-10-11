@@ -1,0 +1,461 @@
+{
+  "id": "clu",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Portable CLU 3.7 reference and historical designer/compiler accounts; source grammar rechecked 2026-10-03.",
+  "coverage_note": "Scoped subfeatures, not inherited broad-family support. S references point to the broad record; D references are new narrow primary sources. Missing cells remain unknown. A library example does not certify every implementation or representation.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "Equates cannot occur on assignment left-hand sides; this is restricted compile-time constant naming, not a general immutable runtime LET.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.for_counted"
+      ],
+      "support": "language",
+      "note": "FOR consumes int$from_to or from_to_by iterators with inclusive reachable endpoint; a zero step yields the starting value indefinitely.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "RETURN terminates a procedure with its declared result values.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F32.repl"
+      ],
+      "support": "tooling",
+      "note": "Portable CLU includes an interactive command/compiler environment.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.direct_functions"
+      ],
+      "support": "language",
+      "note": "Typed declarations and assignments obey lexical scoping units.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.shadowing"
+      ],
+      "support": "absent",
+      "note": "CLU prohibits redeclaring identifiers inside their scope, including nested scopes.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants",
+        "F28.const_evaluation"
+      ],
+      "support": "language",
+      "note": "Equates denote restricted compile-time immutable built-in values/types.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "Uninitialized reads fail at runtime when not detected during compilation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "IF/ELSEIF and CAND/COR specify conditional evaluation.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "language",
+      "note": "Argument expressions evaluate left-to-right.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.nested_loops"
+      ],
+      "support": "language",
+      "note": "WHILE/FOR support BREAK/CONTINUE; FOR consumes nested synchronous iterators.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.variants",
+        "F03.enums",
+        "F03.recursive_data"
+      ],
+      "support": "language",
+      "note": "Mutable record/variant and immutable struct/oneof constructors distinguish state models.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F03.destructuring",
+        "F03.pattern_matching",
+        "F03.exhaustiveness"
+      ],
+      "support": "partial",
+      "note": "TAGCASE binds payloads and requires OTHERS when tags are omitted; not general pattern exhaustiveness.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.bounds_checking"
+      ],
+      "support": "language",
+      "note": "Homogeneous arrays grow/shrink with variable lower bounds and checked accesses.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "language",
+      "note": "Immutable sequences expose updates producing values rather than mutating old sequences.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "Immutable strings support substring/search; historical characters are not modern Unicode.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "absent",
+      "note": "The reference character domain is historically 128–512 values, not Unicode text.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float",
+        "F06.checked_arithmetic"
+      ],
+      "support": "partial",
+      "note": "Implementation-bounded int/real signal range errors; exact widths are not portable.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Procedures and iterators can be typed values/arguments.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.lexical_capture",
+        "F07.escaping_closure"
+      ],
+      "support": "absent",
+      "note": "Designer account distinguishes procedure values from omitted captured closures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.generators",
+        "F08.iterator_protocol"
+      ],
+      "support": "partial",
+      "note": "YIELD resumes through nested FOR, not an independently advanced pull cursor.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "absent",
+      "note": "Reference invocation/formal grammar uses fixed positional arguments.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "Routines may return multiple separately bound results.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.opaque_types",
+        "F10.field_visibility",
+        "F10.constructors"
+      ],
+      "support": "language",
+      "note": "Clusters expose operations and hide representation; UP/DOWN remain cluster-local.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F11.indexer",
+        "F11.properties"
+      ],
+      "support": "language",
+      "note": "Fetch/get/set operation conventions support bracket and selector syntax.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F15.generic_types",
+        "F15.generic_functions",
+        "F15.generic_constraints",
+        "F15.value_parameters"
+      ],
+      "support": "language",
+      "note": "Parameterized clusters/routines use type/value arguments and WHERE operation constraints.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F13.checked_downcast"
+      ],
+      "support": "language",
+      "note": "FORCE[T] checks values contained in ANY.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F14.single_inheritance",
+        "F14.multiple_inheritance"
+      ],
+      "support": "absent",
+      "note": "Clusters are abstract types, not class-inheritance declarations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F16.structural_typing"
+      ],
+      "support": "partial",
+      "note": "Built-in record/struct/union types are structural without general width subtyping.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.visibility",
+        "F18.separate_compilation",
+        "F18.signature_files"
+      ],
+      "support": "tooling",
+      "note": "Cluster interfaces feed separately compiled type libraries.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F19.copy_semantics"
+      ],
+      "support": "partial",
+      "note": "Assignments share mutable objects rather than deep-copying them.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope"
+      ],
+      "support": "partial",
+      "note": "Streams require explicit close/abort; close can fail and abort can discard buffered data.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc"
+      ],
+      "support": "tooling",
+      "note": "Portable CLU uses a conservative collector; no pause/retention measurement.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions",
+        "F23.checked_exceptions",
+        "F23.error_propagation"
+      ],
+      "support": "language",
+      "note": "SIGNALS and RESIGNAL declare/forward typed terminating exceptions.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.effect_types"
+      ],
+      "support": "partial",
+      "note": "Checked SIGNALS constrain failures; MODIFIES/EFFECTS prose is not general static effect checking.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F25.async_await"
+      ],
+      "support": "absent",
+      "note": "Reference YIELD/FOR is synchronous, not asynchronous task suspension.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "ANY/FORCE checks and debugger inspection are narrower than general reflection.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.time"
+      ],
+      "support": "standard_library",
+      "note": "Stream/file-name and calendar APIs are supplied.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F32.debugger",
+        "F32.language_server"
+      ],
+      "support": "partial",
+      "note": "Source debugger and Emacs completion exist; no LSP contract established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F32.incremental_compilation"
+      ],
+      "support": "tooling",
+      "note": "Make/type-library workflow requires explicit interface invalidation.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.aot_native"
+      ],
+      "support": "tooling",
+      "note": "Portable CLU emits C and links a runtime; present targets remain unqualified.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    }
+  ]
+}

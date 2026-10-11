@@ -67,6 +67,84 @@ impl<'a> ModuleInput<'a> {
     }
 }
 
+/// Closed operation identities for the experimental, fixed log-stream-0.1 profile.
+/// Resolver identity is not a host grant or permission to perform I/O.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LogStreamOperation {
+    ReadChunk,
+    WriteChunk,
+    Flush,
+}
+
+impl LogStreamOperation {
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::ReadChunk => "read_chunk",
+            Self::WriteChunk => "write_chunk",
+            Self::Flush => "flush",
+        }
+    }
+}
+
+const LOG_STREAM_PACKAGE: &str = "pkg:anvl-log-stream-0.1";
+const LOG_STREAM_MODULE: &str = "log_stream";
+const LOG_STREAM_TYPES_BYTES: usize = 300;
+const LOG_STREAM_CATALOG_BYTES: usize = 1068;
+const LOG_STREAM_TYPES_DIGEST: [u8; 32] = [
+    0x89, 0x20, 0xf3, 0xa7, 0x06, 0xbe, 0x69, 0x11, 0xc8, 0x7c, 0x82, 0xaa, 0x37, 0x46, 0x73, 0xe8,
+    0x56, 0x22, 0xa8, 0xb7, 0xa6, 0xc0, 0xdd, 0xbb, 0xc2, 0x47, 0x3d, 0x5f, 0x24, 0x87, 0x4c, 0xda,
+];
+const LOG_STREAM_CATALOG_DIGEST: [u8; 32] = [
+    0xd1, 0xed, 0xcd, 0x05, 0x34, 0x43, 0x28, 0xda, 0xa1, 0x0a, 0xfd, 0x5c, 0x61, 0xb8, 0xda, 0xf6,
+    0x66, 0x72, 0x5d, 0x22, 0x2d, 0xb2, 0xbf, 0x0c, 0x31, 0x98, 0x2b, 0xea, 0xd5, 0x1b, 0x56, 0xb3,
+];
+
+/// Proof that both exact published log-stream-0.1 assets were authenticated.
+/// No caller-defined declarations, capabilities, or operation strings are accepted.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TrustedLogStream {
+    types_digest: [u8; 32],
+    catalog_digest: [u8; 32],
+}
+
+impl TrustedLogStream {
+    pub fn authenticate(types_source: &[u8], catalog: &[u8]) -> Result<Self, ResolveError> {
+        // Check exact frozen lengths before hashing caller-supplied bytes.
+        if types_source.len() != LOG_STREAM_TYPES_BYTES || catalog.len() != LOG_STREAM_CATALOG_BYTES
+        {
+            return Err(ResolveError::TrustedLogStreamRejected);
+        }
+        let types_digest: [u8; 32] = Sha256::digest(types_source).into();
+        let catalog_digest: [u8; 32] = Sha256::digest(catalog).into();
+        if types_digest != LOG_STREAM_TYPES_DIGEST || catalog_digest != LOG_STREAM_CATALOG_DIGEST {
+            return Err(ResolveError::TrustedLogStreamRejected);
+        }
+        Ok(Self {
+            types_digest,
+            catalog_digest,
+        })
+    }
+
+    pub const fn types_digest(&self) -> &[u8; 32] {
+        &self.types_digest
+    }
+
+    pub const fn catalog_digest(&self) -> &[u8; 32] {
+        &self.catalog_digest
+    }
+
+    /// Digest only: this does not validate the input module or grant host access.
+    /// Downstream checked-source bindings use the same fixed-profile identity.
+    pub fn source_identity(&self, input: ModuleInput<'_>) -> [u8; 32] {
+        let mut hash = Sha256::new();
+        hash.update(b"anvl:log-stream-source:0.1\0");
+        hash.update(self.types_digest);
+        hash.update(self.catalog_digest);
+        hash.update(Sha256::digest(input.parsed.root().text().as_bytes()));
+        hash.finalize().into()
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ResolveLimit {
     Modules,
@@ -106,6 +184,7 @@ pub enum ResolveError {
         module_path: Box<str>,
     },
     AuthorityDataInvalid,
+    TrustedLogStreamRejected,
     LimitExceeded(ResolveLimit),
 }
 
@@ -117,6 +196,7 @@ impl ResolveError {
             Self::DuplicateModuleKey { .. } => "duplicate_module_key",
             Self::SourceRejected { .. } => "source_rejected",
             Self::AuthorityDataInvalid => "authority_data_invalid",
+            Self::TrustedLogStreamRejected => "trusted_log_stream_rejected",
             Self::LimitExceeded(_) => "limit_exceeded",
         }
     }
@@ -215,6 +295,7 @@ pub struct Binding {
     name: Box<str>,
     normalized_name: Box<str>,
     target_id: Box<str>,
+    declaration_public: bool,
     public: bool,
     span: ByteSpan,
 }
@@ -447,12 +528,41 @@ impl ResolvedModule {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedGraph {
+    source_snapshots: BTreeMap<ModuleKey, [u8; 32]>,
+    trusted_log_stream: Option<TrustedLogStream>,
+    external_functions: BTreeMap<Box<str>, LogStreamOperation>,
     modules: Box<[ResolvedModule]>,
     diagnostics: Box<[ResolveDiagnostic]>,
     build_accepted: bool,
 }
 
 impl ResolvedGraph {
+    /// The resolver-minted source identity, available only for the same input.
+    /// Opt-in profiles also bind authenticated declaration assets to this identity.
+    pub fn source_identity(&self, input: ModuleInput<'_>) -> Option<[u8; 32]> {
+        self.source_snapshots
+            .get(&(input.package_id.into(), input.module_path.into()))
+            .copied()
+            .filter(|expected| {
+                *expected == source_snapshot(input, self.trusted_log_stream.as_ref())
+            })
+    }
+
+    pub fn trusted_log_stream(&self) -> Option<&TrustedLogStream> {
+        self.trusted_log_stream.as_ref()
+    }
+
+    /// Classification is graph-owned; source spelling alone is never authority.
+    pub fn external_function(&self, symbol: &str) -> Option<LogStreamOperation> {
+        self.is_build_accepted()
+            .then(|| self.external_functions.get(symbol).copied())
+            .flatten()
+    }
+
+    pub fn matches_source(&self, input: ModuleInput<'_>) -> bool {
+        self.source_identity(input).is_some()
+    }
+
     pub fn modules(&self) -> &[ResolvedModule] {
         &self.modules
     }
@@ -518,20 +628,31 @@ pub fn resolve_graph(
     inputs: &[ModuleInput<'_>],
     limits: ResolveLimits,
 ) -> Result<ResolvedGraph, ResolveError> {
-    resolve_graph_internal(inputs, limits, false)
+    resolve_graph_internal(inputs, limits, false, None)
 }
 
 pub fn resolve_graph_analysis(
     inputs: &[ModuleInput<'_>],
     limits: ResolveLimits,
 ) -> Result<ResolvedGraph, ResolveError> {
-    resolve_graph_internal(inputs, limits, true)
+    resolve_graph_internal(inputs, limits, true, None)
+}
+
+/// Opt in to the three fixed authenticated library declarations; this does not
+/// grant host access. The ordinary build and analysis routes remain pure.
+pub fn resolve_graph_with_log_stream(
+    inputs: &[ModuleInput<'_>],
+    limits: ResolveLimits,
+    profile: &TrustedLogStream,
+) -> Result<ResolvedGraph, ResolveError> {
+    resolve_graph_internal(inputs, limits, false, Some(profile))
 }
 
 fn resolve_graph_internal(
     inputs: &[ModuleInput<'_>],
     limits: ResolveLimits,
     allow_incomplete_analysis: bool,
+    profile: Option<&TrustedLogStream>,
 ) -> Result<ResolvedGraph, ResolveError> {
     if inputs.len() > limits.max_modules {
         return Err(ResolveError::LimitExceeded(ResolveLimit::Modules));
@@ -540,6 +661,17 @@ fn resolve_graph_internal(
     let mut counts = Counts::default();
     let mut diagnostics = Vec::new();
     let mut work = BTreeMap::<ModuleKey, WorkModule>::new();
+    let mut source_snapshots = BTreeMap::new();
+    if profile.is_some() {
+        // The type source is charged as an ordinary module below. Charge the
+        // additional authenticated catalog once, without changing any limit.
+        charge(
+            &mut counts.input_bytes,
+            LOG_STREAM_CATALOG_BYTES,
+            limits.max_input_bytes,
+            ResolveLimit::InputBytes,
+        )?;
+    }
 
     for (index, input) in inputs.iter().enumerate() {
         charge(
@@ -555,6 +687,7 @@ fn resolve_graph_internal(
             return Err(ResolveError::InvalidModulePath { index });
         }
         let analysis_accepted = allow_incomplete_analysis
+            && input.parsed.is_lexically_accepted()
             && input.parsed.is_complete()
             && !input.parsed.recovered()
             && input.parsed.diagnostics().is_empty();
@@ -583,9 +716,15 @@ fn resolve_graph_internal(
             });
         }
         let module = collect_module(input, security, &mut counts, &mut diagnostics, limits)?;
+        source_snapshots.insert(key.clone(), source_snapshot(*input, profile));
         work.insert(key, module);
     }
 
+    let external_functions = if let Some(profile) = profile {
+        install_log_stream(inputs, profile, &mut work, &mut counts, limits)?
+    } else {
+        BTreeMap::new()
+    };
     mark_import_conflicts(&mut work, &mut diagnostics, limits)?;
     settle_imports(&mut work, &mut counts, &mut diagnostics, limits)?;
     diagnostics.sort_by(|left, right| {
@@ -625,10 +764,101 @@ fn resolve_graph_internal(
         .iter()
         .all(|diagnostic| diagnostic.severity != Severity::Error);
     Ok(ResolvedGraph {
+        source_snapshots,
+        trusted_log_stream: profile.cloned(),
+        external_functions,
         modules,
         diagnostics: diagnostics.into_boxed_slice(),
         build_accepted,
     })
+}
+
+fn source_snapshot(input: ModuleInput<'_>, profile: Option<&TrustedLogStream>) -> [u8; 32] {
+    profile.map_or_else(
+        || Sha256::digest(input.parsed.root().text().as_bytes()).into(),
+        |profile| profile.source_identity(input),
+    )
+}
+
+fn install_log_stream(
+    inputs: &[ModuleInput<'_>],
+    profile: &TrustedLogStream,
+    work: &mut BTreeMap<ModuleKey, WorkModule>,
+    counts: &mut Counts,
+    limits: ResolveLimits,
+) -> Result<BTreeMap<Box<str>, LogStreamOperation>, ResolveError> {
+    let input = inputs
+        .iter()
+        .find(|input| {
+            input.package_id == LOG_STREAM_PACKAGE && input.module_path == LOG_STREAM_MODULE
+        })
+        .ok_or(ResolveError::TrustedLogStreamRejected)?;
+    let actual: [u8; 32] = Sha256::digest(input.parsed.root().text().as_bytes()).into();
+    if actual != profile.types_digest {
+        return Err(ResolveError::TrustedLogStreamRejected);
+    }
+    let module = work
+        .get_mut(&(LOG_STREAM_PACKAGE.into(), LOG_STREAM_MODULE.into()))
+        .ok_or(ResolveError::TrustedLogStreamRejected)?;
+    // Empty end-of-source span: these declarations have no syntax body. Later
+    // stages must use graph-owned classification, never treat this as source.
+    let span = ByteSpan {
+        start: LOG_STREAM_TYPES_BYTES,
+        end: LOG_STREAM_TYPES_BYTES,
+    };
+    let mut external = BTreeMap::new();
+    for operation in [
+        LogStreamOperation::ReadChunk,
+        LogStreamOperation::WriteChunk,
+        LogStreamOperation::Flush,
+    ] {
+        charge(
+            &mut counts.operations,
+            1,
+            limits.max_operations,
+            ResolveLimit::Operations,
+        )?;
+        charge(
+            &mut counts.declarations,
+            1,
+            limits.max_declarations,
+            ResolveLimit::Declarations,
+        )?;
+        let name = operation.name();
+        if module.symbols.contains_key(name) {
+            return Err(ResolveError::TrustedLogStreamRejected);
+        }
+        let symbol = Symbol {
+            id: symbol_id(
+                LOG_STREAM_PACKAGE,
+                LOG_STREAM_MODULE,
+                DeclarationKind::Fn,
+                name,
+                0,
+            )
+            .into(),
+            name: name.into(),
+            normalized_name: name.into(),
+            kind: DeclarationKind::Fn,
+            generic_arity: 0,
+            public: true,
+            span,
+        };
+        module.exports.insert(
+            name.into(),
+            Binding {
+                name: name.into(),
+                normalized_name: name.into(),
+                target_id: symbol.id.clone(),
+                declaration_public: true,
+                public: true,
+                span,
+            },
+        );
+        external.insert(symbol.id.clone(), operation);
+        module.symbols.insert(name.into(), symbol);
+    }
+    Ok(external)
 }
 
 fn collect_module(
@@ -769,6 +999,7 @@ fn collect_module(
                     name: symbol.name.clone(),
                     normalized_name: normalized.clone(),
                     target_id: symbol.id.clone(),
+                    declaration_public: true,
                     public: true,
                     span: symbol.span,
                 },
@@ -1025,7 +1256,7 @@ fn settle_imports(
             .push(key.clone());
     }
     let mut waiters = BTreeMap::<(ModuleKey, Box<str>), Vec<(ModuleKey, usize)>>::new();
-    let mut ready_exports = BTreeSet::<(ModuleKey, Box<str>)>::new();
+    let mut ready_bindings = BTreeSet::<(ModuleKey, Box<str>)>::new();
 
     for module_key in &module_keys {
         let import_count = work[module_key].imports.len();
@@ -1045,7 +1276,7 @@ fn settle_imports(
             {
                 if let Some(target_id) = lookup_target(work, module_key, &target_key, &import) {
                     if let Some(export) = install_binding(work, module_key, &import, target_id) {
-                        ready_exports.insert(export);
+                        ready_bindings.insert(export);
                     }
                 } else {
                     waiters
@@ -1057,7 +1288,7 @@ fn settle_imports(
         }
     }
 
-    while let Some(export) = ready_exports.pop_first() {
+    while let Some(export) = ready_bindings.pop_first() {
         let Some(pending) = waiters.remove(&export) else {
             continue;
         };
@@ -1073,7 +1304,7 @@ fn settle_imports(
             if let Some(target_id) = lookup_target(work, &module_key, target_key, &import)
                 && let Some(export) = install_binding(work, &module_key, &import, target_id)
             {
-                ready_exports.insert(export);
+                ready_bindings.insert(export);
             }
         }
     }
@@ -1094,9 +1325,16 @@ fn settle_imports(
             let target_key = import_module_key(&modules_by_path, module_key, &import.target_module);
             let code = target_key
                 .as_ref()
-                .filter(|target_key| *target_key != module_key)
+                .filter(|target_key| *target_key != module_key || import.public)
                 .and_then(|target_key| work.get(target_key))
-                .filter(|target| target.symbols.contains_key(import.target_name.as_ref()))
+                .filter(|target| {
+                    target.symbols.contains_key(import.target_name.as_ref())
+                        || import.public
+                            && target
+                                .bindings
+                                .get(import.target_name.as_ref())
+                                .is_some_and(|binding| !binding.declaration_public)
+                })
                 .map_or("N2001", |_| "N2005");
             push_diagnostic(
                 diagnostics,
@@ -1115,29 +1353,28 @@ fn install_binding(
     work: &mut BTreeMap<ModuleKey, WorkModule>,
     module_key: &ModuleKey,
     import: &Import,
-    target_id: Box<str>,
+    target: (Box<str>, bool),
 ) -> Option<(ModuleKey, Box<str>)> {
+    let (target_id, declaration_public) = target;
     let binding = Binding {
         name: import.local_name.clone(),
         normalized_name: import.local_normalized.clone(),
         target_id,
+        declaration_public,
         public: import.public,
         span: import.span,
     };
     let module = work.get_mut(module_key).expect("key came from graph");
-    module
+    let is_new = module
         .bindings
-        .insert(import.local_normalized.clone(), binding.clone());
-    if import.public
-        && module
+        .insert(import.local_normalized.clone(), binding.clone())
+        .is_none();
+    if import.public {
+        module
             .exports
-            .insert(import.local_normalized.clone(), binding)
-            .is_none()
-    {
-        Some((module_key.clone(), import.local_normalized.clone()))
-    } else {
-        None
+            .insert(import.local_normalized.clone(), binding);
     }
+    is_new.then(|| (module_key.clone(), import.local_normalized.clone()))
 }
 
 fn lookup_target(
@@ -1145,20 +1382,22 @@ fn lookup_target(
     current_module: &ModuleKey,
     target_module: &ModuleKey,
     import: &Import,
-) -> Option<Box<str>> {
+) -> Option<(Box<str>, bool)> {
     let target = work.get(target_module)?;
     if target_module == current_module {
         if let Some(symbol) = target.symbols.get(import.target_name.as_ref()) {
-            return Some(symbol.id.clone());
+            return (!import.public || symbol.public).then(|| (symbol.id.clone(), symbol.public));
         }
         if let Some(binding) = target.bindings.get(import.target_name.as_ref()) {
-            return Some(binding.target_id.clone());
+            return (!import.public || binding.declaration_public)
+                .then(|| (binding.target_id.clone(), binding.declaration_public));
         }
     }
     target
         .exports
         .get(import.target_name.as_ref())
-        .map(|binding| binding.target_id.clone())
+        .filter(|binding| !import.public || binding.declaration_public)
+        .map(|binding| (binding.target_id.clone(), binding.declaration_public))
 }
 
 fn import_module_key(

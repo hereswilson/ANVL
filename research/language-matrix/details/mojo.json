@@ -1,0 +1,335 @@
+{
+  "id": "mojo",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Current Mojo 1.1.0 manual/std pages; older let/fn-era assumptions are not imported.",
+  "coverage_note": "Targeted granular documentary review, not measured execution. Missing cells are unknown; representation, semantic guarantees and delivery are never inherited from family ratings.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Collections",
+      "url": "https://mojolang.org/docs/std/collections/",
+      "inspected": "Array/List/Dict/Set/Deque/BinaryHeap/Span catalog and bounds-check policy.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D2",
+      "title": "Linked list module",
+      "url": "https://mojolang.org/docs/std/collections/linked_list/",
+      "inspected": "Doubly linked standard collection.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D3",
+      "title": "Array module",
+      "url": "https://mojolang.org/docs/std/collections/array/",
+      "inspected": "Compile-time fixed extent.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D4",
+      "title": "Span module",
+      "url": "https://mojolang.org/docs/std/collections/span/",
+      "inspected": "Nonowning contiguous span and origin/lifetime constraints.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D5",
+      "title": "Variables",
+      "url": "https://mojolang.org/docs/manual/variables/",
+      "inspected": "var, mutability defaults, scope/shadowing, copying versus transfer and reference bindings.",
+      "limits": "Targeted documentary review; no new execution."
+    },
+    {
+      "id": "D6",
+      "title": "Control flow",
+      "url": "https://mojolang.org/docs/manual/control-flow/",
+      "inspected": "if/elif/else; while/for; loop else; iterator protocol; ref iteration; lack of match/switch.",
+      "limits": "Targeted documentary review; no new execution."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Variables are mutable by default; lexical blocks permit shadowing.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "partial",
+      "note": "Immutable arguments and compile-time constants exist; do not resurrect removed ordinary let bindings.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.constants",
+        "F01.definite_initialization"
+      ],
+      "support": "language",
+      "note": "Compile-time constants differ from runtime variables; a transferred source is invalid until reinitialized.",
+      "sources": [
+        "D5"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "if/elif/else and conditional expressions use short-circuit boolean evaluation.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Named functions and return use current calling conventions; no global termination guarantee.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.continue",
+        "F02.nested_loops",
+        "F02.loop_else"
+      ],
+      "support": "language",
+      "note": "while/for use condition or iterator exhaustion; else runs on normal completion, including zero iterations, not break/return.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F03.pattern_matching"
+      ],
+      "support": "absent",
+      "note": "Current control-flow manual explicitly lacks match/switch.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F04.fixed_array"
+      ],
+      "support": "standard_library",
+      "note": "Array has compile-time extent.",
+      "sources": [
+        "D3"
+      ]
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.hash_map",
+        "F04.set",
+        "F04.deque",
+        "F04.priority_queue"
+      ],
+      "support": "standard_library",
+      "note": "List is a dynamic array; Dict, Set, Deque and BinaryHeap provide distinct collection contracts.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list"
+      ],
+      "support": "standard_library",
+      "note": "linked_list supplies a doubly linked representation, separate from array-backed List.",
+      "sources": [
+        "D2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.slice"
+      ],
+      "support": "standard_library",
+      "note": "Span is a nonowning contiguous view governed by origins; it does not transfer allocation ownership.",
+      "sources": [
+        "D4"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "partial",
+      "note": "Standard collection check policy differs across CPU/GPU contexts; availability does not imply universal enabled checks.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "language",
+      "note": "for invokes __iter__/__next__/__len__; default elements are immutable references, while for ref permits mutation.",
+      "sources": [
+        "D6"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments",
+        "F09.variadic_arguments"
+      ],
+      "support": "language",
+      "note": "Current function declarations support named/default and variadic parameters under static type rules.",
+      "sources": [
+        "S9"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F13.dynamic_dispatch",
+        "F14.single_inheritance"
+      ],
+      "support": "absent",
+      "note": "Current structs do not provide class inheritance or built-in dynamic method dispatch; Python interop is separate.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F10.constructors",
+        "F11.methods"
+      ],
+      "support": "language",
+      "note": "Structs combine typed fields, initialization and methods.",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "ids": [
+        "F12.interfaces",
+        "F12.default_methods",
+        "F15.generic_constraints"
+      ],
+      "support": "language",
+      "note": "Traits constrain required behavior and support declared reusable implementations.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.inout"
+      ],
+      "support": "language",
+      "note": "Read/mutate/transfer conventions and origins constrain access and ownership transfer.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F19.lifetimes"
+      ],
+      "support": "language",
+      "note": "Origins track borrowed lifetimes; unsafe erasure moves obligations to the programmer.",
+      "sources": [
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F20.destructors",
+        "F20.resource_scope"
+      ],
+      "support": "language",
+      "note": "ASAP destruction can occur at last use, earlier than lexical scope; keepalive matters for resources such as locks.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F20.failure_cleanup",
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "try/except and context management handle errors; destructor ordering still follows ownership rules.",
+      "sources": [
+        "S10"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F33.c_abi"
+      ],
+      "support": "partial",
+      "note": "Python/C interoperation is documented; supported types and lifetime conventions bound the interface.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F28.const_evaluation",
+        "F29.runtime_reflection"
+      ],
+      "support": "partial",
+      "note": "Compile-time introspection and parameter evaluation exist; not evidence of unrestricted runtime member reflection.",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "tooling",
+      "note": "Packaging/version workflow is documented separately from core-language guarantees.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F34.ai_task_evaluation"
+      ],
+      "support": "unknown",
+      "note": "AI-facing skills/docs/MCP claims are not a controlled cross-model task evaluation.",
+      "sources": [
+        "S6"
+      ]
+    }
+  ]
+}

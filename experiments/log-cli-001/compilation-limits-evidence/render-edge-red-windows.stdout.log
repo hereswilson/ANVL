@@ -1,0 +1,12 @@
+
+running 1 test
+test render::report_edges_w32 ... FAILED
+
+failures:
+
+failures:
+    render::report_edges_w32
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 136 filtered out; finished in 1.39s
+
+

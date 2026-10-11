@@ -1,0 +1,144 @@
+PROCESS-018 live-tooling documentation checkpoint
+Date: 2026-09-29
+Scope: four C1 records, six worked interactions and five shared handoff routes. Current-service replay is separately bound in live-tooling-results.txt.
+Expected freshness-before rejection is documentation validation, not behavioral TDD.
+
+CHECK: structure
+COMMAND:
+$ErrorActionPreference = 'Stop'
+$expected = @('ada-spark','apl','bend2','c','csharp','cpp','chapel','clu','cobol','common-lisp','dafny','datalog-souffle','eiffel','elixir','erlang','forth','fortran','futhark','gleam','go','haskell','hazel','idris2','interlisp','java','javascript','julia','koka','kotlin','lustre','oberon','ocaml','perl','pharo-smalltalk','php','pony','prolog','python','racket','roc','ruby','rust','scala','scheme','self','swift','typescript','unison','zig')
+function Assert-Exact([object[]]$Actual, [object[]]$Expected, [string]$Label) {
+  if ($Actual.Count -ne $Expected.Count -or @($Actual | Sort-Object -Unique).Count -ne $Actual.Count -or @(Compare-Object ($Actual | Sort-Object) ($Expected | Sort-Object)).Count -ne 0) { throw "Exact census failure: $Label" }
+}
+$index = Get-Content -Raw research/languages/README.md
+$indexed = @([regex]::Matches($index,'(?m)^\| \[[^\]]+\]\(([^)]+)\.md\)') | ForEach-Object { $_.Groups[1].Value })
+$pages = @(Get-ChildItem -LiteralPath research/languages -File -Filter '*.md' | Where-Object { $_.BaseName -notin @('README','lean') } | ForEach-Object BaseName)
+Assert-Exact $indexed $expected 'index'
+Assert-Exact $pages $expected 'pages'
+if (-not (Test-Path -LiteralPath research/languages/lean.md)) { throw 'Missing Lean companion' }
+$negative = 0
+try { Assert-Exact @($indexed | Where-Object { $_ -ne 'cobol' }) $expected 'missing-COBOL control' } catch { $negative++ }
+try { Assert-Exact @($indexed + 'rust') $expected 'duplicate-Rust control' } catch { $negative++ }
+if ($negative -ne 2) { throw 'Census controls did not fail' }
+"PASS: exact $($expected.Count) language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected."
+$focusedExpected = @('Ada/SPARK','Dafny','Koka','Pony','Roc','Julia','Racket','Idris 2','Pharo/Smalltalk','APL','Hazel','Unison','Bend 2','Gleam','CLU','Common Lisp','Scheme','Interlisp','Self','Oberon','Prolog','Datalog/Souffle','Lustre','Futhark','Chapel','Fortran','COBOL','Forth','Eiffel')
+$inventory = Get-Content -Raw research/language-feature-inventory-2026.md
+$inventoryPart = ($inventory -split '### Focused additions:',2)[1] -split '## ANVL evidence',2 | Select-Object -First 1
+$inventoryNames = @([regex]::Matches($inventoryPart,'(?m)^\| ([^:|\r\n]+):') | ForEach-Object { $_.Groups[1].Value })
+Assert-Exact $inventoryNames $focusedExpected 'focused inventory'
+$comparison = Get-Content -Raw research/feature-comparison-and-prospects-2026.md
+$comparisonPart = ($comparison -split '### Focused comparison:',2)[1] -split 'Read these as alternative',2 | Select-Object -First 1
+$comparisonNames = @([regex]::Matches($comparisonPart,'(?m)^\| ([^|\r\n]+) \|') | ForEach-Object { $_.Groups[1].Value -replace ' \(2026-09-29\)$','' } | Where-Object { $_ -ne 'Comparator' -and $_ -notmatch '^[- ]+$' })
+Assert-Exact $comparisonNames $focusedExpected 'focused comparison'
+"PASS: exact $($focusedExpected.Count) focused-source and comparison entries."
+$files = @('experiments/process-018/language-campaign.md','experiments/process-018/live-tooling-screening.md','research/languages/README.md','research/languages/racket.md','research/languages/pharo-smalltalk.md','research/languages/hazel.md','research/languages/unison.md','research/language-feature-inventory-2026.md','research/feature-comparison-and-prospects-2026.md','research/feature-design-evidence-audit-2026.md')
+$workspace = (Get-Location).Path
+$linkCount = 0
+$tableCount = 0
+foreach ($file in $files) {
+  $content = Get-Content -Raw -LiteralPath $file
+  if ([regex]::Matches($content,'(?m)^\x60{3}').Count % 2 -ne 0) { throw "Unbalanced fences: $file" }
+  $directory = Split-Path ([IO.Path]::GetFullPath((Join-Path $workspace $file)))
+  foreach ($match in [regex]::Matches($content,'\[[^\]]+\]\(([^)]+)\)')) {
+    $target = $match.Groups[1].Value.Trim('<','>')
+    if ($target -match '^(https?://|mailto:|#)') { continue }
+    $target = ($target -split '#',2)[0]
+    $resolved = [IO.Path]::GetFullPath((Join-Path $directory $target))
+    if (-not $resolved.StartsWith($workspace + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw "Out-of-workspace link: $file -> $target" }
+    if (-not (Test-Path -LiteralPath $resolved)) { throw "Missing local link: $file -> $target" }
+    $linkCount++
+  }
+  $width = 0
+  foreach ($line in ($content -split '\r?\n')) {
+    if ($line -match '^\|') {
+      $cells = [regex]::Matches($line,'(?<!\\)\|').Count
+      if ($width -eq 0) { $width = $cells; $tableCount++ }
+      elseif ($cells -ne $width) { throw "Unequal simple table width in $file : $line" }
+    } else { $width = 0 }
+    if ($line -match '[ \t]+$') { throw "Trailing whitespace in $file" }
+  }
+}
+"PASS: $linkCount local file links, $tableCount simple pipe tables, balanced fences and no trailing whitespace across $($files.Count) changed Markdown documents."
+"LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim."
+if ((Get-FileHash experiments/process-018/systems-witnesses.cpp -Algorithm SHA256).Hash.ToLowerInvariant() -ne '60f215b72dcc9476558ef701eaf139046ef6bf719643cb77823e8c251c7cca1a') { throw 'Witness source changed' }
+'PASS: C++ witness hash unchanged from preregistration/execution.'
+$screenedExpected = @('clu','ocaml','rust','gleam','common-lisp','scheme','interlisp','self','oberon','prolog','datalog-souffle','lustre','futhark','chapel','fortran','cobol','forth','eiffel','c','cpp','zig','go','java','csharp','kotlin','swift','python','javascript','typescript','ruby','php','perl','haskell','scala','julia','apl','koka','idris2','erlang','elixir','pony','roc','racket','pharo-smalltalk','hazel','unison')
+$screened = @([regex]::Matches($index,'(?m)^\| \[[^\]]+\]\(([^)]+)\.md\) \| [^\r\n]+ \| C1 [^\r\n]+$') | ForEach-Object { $_.Groups[1].Value })
+Assert-Exact $screened $screenedExpected 'C1 index'
+'PASS: exact 46 C1 index records; 4 census/Lean records remain for screening.'
+
+if ((Get-FileHash experiments/process-018/dynamic-api-witnesses.cjs -Algorithm SHA256).Hash.ToLowerInvariant() -ne '586fdc2e80d14e2bf83f77b8839a85a985d6bdb66e99a28609a6bb732bcd3086') { throw 'Node witness changed' }
+'PASS: Node source unchanged from preregistration/execution.'
+if ((Get-FileHash experiments/process-018/live-tooling-results.txt).Hash.ToLowerInvariant() -ne 'be42bd4c02fec01b5268c268184e468e44d629db1dc70b74bd4149e57ebe4d0e') { throw 'Replay transcript changed' }
+'PASS: live-tooling replay transcript retains its recorded hash.'
+EXIT: 0
+OUTPUT:
+PASS: exact 49 language index/page census plus Lean; missing-COBOL and duplicate-Rust rejected.
+PASS: exact 29 focused-source and comparison entries.
+PASS: 364 local file links, 30 simple pipe tables, balanced fences and no trailing whitespace across 10 changed Markdown documents.
+LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim.
+PASS: C++ witness hash unchanged from preregistration/execution.
+PASS: exact 46 C1 index records; 4 census/Lean records remain for screening.
+PASS: Node source unchanged from preregistration/execution.
+PASS: live-tooling replay transcript retains its recorded hash.
+
+CHECK: schemas
+COMMAND:
+$ErrorActionPreference = 'Stop'
+& tools/schema-check.ps1
+if (-not (Test-Json -Json (Get-Content -Raw tasks/PROCESS-018.json) -SchemaFile spec/schemas/task.schema.json)) { throw 'Task schema failed' }
+if (-not (Test-Json -Json (Get-Content -Raw evidence/agent/PROCESS-018.json) -SchemaFile spec/schemas/evidence.schema.json)) { throw 'Evidence schema failed' }
+'PASS: PROCESS-018 task/evidence schemas.'
+EXIT: 0
+OUTPUT:
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+PASS: PROCESS-018 task/evidence schemas.
+
+CHECK: coverage
+COMMAND:
+& experiments/process-018/check-coverage.ps1
+EXIT: 0
+OUTPUT:
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+CHECK: upkeep
+COMMAND:
+$ErrorActionPreference = 'Stop'
+& tools/development-check.ps1
+& tools/status-check.ps1
+git diff --check
+if ($LASTEXITCODE -ne 0) { throw 'Whitespace failure' }
+EXIT: 0
+OUTPUT:
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+CHECK: freshness-before
+COMMAND:
+& tools/design-check.ps1
+EXIT: 1
+OUTPUT:
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+CHECK: freshness-after
+COMMAND:
+$ErrorActionPreference = 'Stop'
+& tools/design-check.tests.ps1
+& tools/design-check.ps1 -RecordReview
+& tools/design-check.ps1
+EXIT: 0
+OUTPUT:
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 146 local references, 216 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+Design handbook verified: 146 local references, 216 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+LIMITS: no full source/figure/proof audit or independent review; exact metadata/link/table checks are not research adequacy. No foreign/LLM/image-runtime result or new compiler behavior. C1=46/50; C3=0/10; full C2/C5 open. Preserve historical evidence and dirty work.

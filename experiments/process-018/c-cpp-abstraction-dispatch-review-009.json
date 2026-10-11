@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "checkpoint": 9,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "c",
+      "cpp"
+    ],
+    "families": [
+      "F10",
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "exact_ids_each": [
+      "F10.classes",
+      "F10.composition",
+      "F10.constructors",
+      "F10.field_visibility",
+      "F10.object_identity",
+      "F10.opaque_types",
+      "F10.value_semantics",
+      "F11.extension_methods",
+      "F11.indexer",
+      "F11.methods",
+      "F11.multiple_dispatch",
+      "F11.operator_overloading",
+      "F11.overload_resolution",
+      "F11.properties",
+      "F12.behavioral_laws",
+      "F12.coherence",
+      "F12.default_methods",
+      "F12.interfaces",
+      "F12.retroactive_conformance",
+      "F12.structural_conformance",
+      "F12.type_classes",
+      "F13.checked_downcast",
+      "F13.dynamic_dispatch",
+      "F13.dynamic_loading",
+      "F13.hot_reload",
+      "F13.plugin_abi",
+      "F13.type_erasure",
+      "F14.delegation",
+      "F14.mixins",
+      "F14.multiple_inheritance",
+      "F14.overriding",
+      "F14.sealed_hierarchy",
+      "F14.single_inheritance"
+    ],
+    "pair_count": 66,
+    "question_owner": "research/language-matrix/subfeatures.json",
+    "unreviewed_scoped_pairs": 0
+  },
+  "timing": {
+    "first_clock_utc": "2026-10-03 18:08:54 UTC",
+    "owner_freeze_clock_utc": "2026-10-03 18:26:03 UTC",
+    "author_research_edit_and_owner_check_seconds": 1029,
+    "receipt_serialization_and_final_readback": "After owner-freeze clock; final handoff clock reported separately. Includes source routing, failed routes, PDF inspection, drafting and preservation checks; no runtime work.",
+    "token_cost": "unavailable"
+  },
+  "counts": {
+    "c": {
+      "inherited": 0,
+      "new_classified": 28,
+      "new_investigated_unknown": 5,
+      "final_classified": 28,
+      "final_unknown": 5,
+      "partial": 2
+    },
+    "cpp": {
+      "inherited": 12,
+      "inherited_classifications_revalidated": 11,
+      "inherited_unknown_resolved": 1,
+      "new_classified": 21,
+      "new_investigated_unknown": 0,
+      "final_classified": 33,
+      "final_unknown": 0,
+      "partial": 3
+    },
+    "combined": {
+      "inherited": 12,
+      "new_classified": 49,
+      "new_investigated_unknown": 5,
+      "prior_unknown_resolved": 1,
+      "final_classified": 61,
+      "final_unknown": 5,
+      "partial": 5
+    },
+    "resolved_unknown_ids": [
+      "cpp:F12.behavioral_laws"
+    ],
+    "classification_limit": "Counts include explicitly scoped partial/provider answers, not universal support. Every inherited child was separately reconsidered; no parent-to-child inference."
+  },
+  "version_scope": [
+    "C23 via N3096 working draft 2023-04-01, not purchased ISO/IEC 9899:2024 final text. Reused S6 inspection: 6.5.2.1/.2/.3, 6.5.5/.6/.9/.16.1 and 6.7.2.1/.3 for operators, parameters, value copying, containment and incomplete tags.",
+    "C++23 via fixed N4950 2023-05-10 and primary rolling WG21 clause views. Fixed cross-checks include class member closure, multiple bases, final, multi-argument subscripting and atomic-constraint stability. C++26 reflection, contracts, erroneous-value wording, variant member visit and newer reference_wrapper noexcept changes excluded.",
+    "GLib/GObject/GIO/GModule rolling API 2.0 pages report 2.89.3, 2.89.4 or 2.90.0 as recorded per source; no installed version assertion. Interface99 master and CBMC documentation unpinned. COS historical author PDF footer 2018/6/1, arXiv first submission 2010; no present build/performance promise.",
+    "Clang 20.1.0 fixed documentation; MSVC 170 property and Visual Studio 2022 Hot Reload documentation views. Boost latest routes rolling; Hana manual identifies 1.7.1 and contains historical pre-concepts prose. LV2 Core 18.6 compatibility contract with generated C-interface docs. Linux livepatch documentation rolling/kernel-only."
+  ],
+  "source_accounting": {
+    "c_new": 14,
+    "cpp_new": 30,
+    "new_source_objects": 44,
+    "new_unique_urls": 41,
+    "reused_refs": 6,
+    "cited_unique_urls": 47,
+    "cited_source_references": 50,
+    "reused_refs_by_owner": {
+      "c": [
+        "S6",
+        "D20"
+      ],
+      "cpp": [
+        "D6",
+        "S4",
+        "S6",
+        "D66"
+      ]
+    },
+    "appended_ids": {
+      "c": "D79-D92",
+      "cpp": "D81-D110"
+    },
+    "count_basis": "47 distinct cited primary URLs inspected in coherent groups; 50 owner-qualified source references. Additional exploratory pages/navigation are not counted as feature evidence. Existing source objects were not rewritten.",
+    "inspection_detail": "Exact sections and limitations are in appended source objects; fixed-draft reused sections are recorded above. No one-search-per-cell rule or count-based completeness claim."
+  },
+  "comparison_groups": [
+    {
+      "ids": [
+        "F10.*",
+        "F11.methods",
+        "F14.single_inheritance",
+        "F14.overriding"
+      ],
+      "route": "Existing B3/B4 abstraction/compiler and B6 resource consumer",
+      "alternatives": "C opaque structs plus explicit factories; GObject registered class/vtable protocol; C++ members, access and RAII. Pointer identity and memberwise copy are different from deep value independence.",
+      "failure_and_cost": "GInitable error cleanup does not convert GLib OOM termination into recoverable failure. C++ partial construction destroys completed subobjects; field access control does not stabilize layout. Indirection/refcounts/copy/move/allocation remain mechanism-specific.",
+      "falsifier": "At a real consumer, preserve an independent construction/cleanup history and alias oracle. A leaked partially initialized component, mistaken deep copy, or identity conflated with field equality rejects equivalence; measure costs only after matching outcomes."
+    },
+    {
+      "ids": [
+        "F11.properties",
+        "F11.indexer",
+        "F11.operator_overloading",
+        "F11.extension_methods",
+        "F11.multiple_dispatch",
+        "F11.overload_resolution"
+      ],
+      "route": "Existing B3 call/checker and LOG API consumer",
+      "alternatives": "Explicit named C calls, compiler extensions, C++ operators/proxies, closed multi-variant visit and historical COS multi-receiver dispatch.",
+      "failure_and_cost": "Function overloading is not custom operator syntax. Clang C overload mangling is expressly unstable. C++ visit requires every alternative combination and promises no multi-variant complexity bound. External definitions are not new C++ member injection.",
+      "falsifier": "Freeze static-signature and runtime-type cases separately, including ambiguity, missing variant combination and proxy write failure. A candidate choosing a different implementation or merely hiding an accessor behind a title fails the comparison; record compile/code-size/runtime costs at B10, not here."
+    },
+    {
+      "ids": [
+        "F12.*",
+        "F13.dynamic_dispatch",
+        "F13.type_erasure",
+        "F13.checked_downcast",
+        "F14.mixins",
+        "F14.delegation",
+        "F14.multiple_inheritance",
+        "F14.sealed_hierarchy"
+      ],
+      "route": "Existing B4 constraint/interface and B6 ownership consumer",
+      "alternatives": "Nominal GObject interfaces, explicit Interface99 dictionaries, C++ virtual interfaces, structural requires-expressions and Hana tag models. Encoded CBMC/Boost.Contract obligations are separate from signatures.",
+      "failure_and_cost": "GObject CAST warns and still casts; test first. Empty move_only_function violates a precondition. Neither dictionary packaging nor reference_wrapper extends referent lifetime. Default implementations/mixins do not prove laws, final leaves do not enumerate a sealed family, and Interface99 superinterfaces are not multiple stateful class bases.",
+      "falsifier": "Independent wrong-type, ambiguous-adapter, duplicate-base and dangling-target controls must reject stronger safety claims. Seed a law-violating but signature-correct implementation; check configured contracts and disabled-check control separately. No proof, universal coherence or law adoption follows from this receipt."
+    },
+    {
+      "ids": [
+        "F13.dynamic_loading",
+        "F13.plugin_abi",
+        "F13.hot_reload"
+      ],
+      "route": "Existing B7 interop/ABI, B9 provider and compiler-service/LOG consumers",
+      "alternatives": "Static linkage or restart; GModule loading; LV2 stable-URI C descriptor protocol; Linux kernel livepatch versus MSVC debugger edits.",
+      "failure_and_cost": "FFI availability is not version compatibility. Same target C ABI and plugin protocol remain prerequisites. Live code changes do not automatically migrate state; active frames may continue old code or block transition. Neither loader grants a sandbox.",
+      "falsifier": "Before consumer adoption, independently freeze descriptor/version expectations and incompatible-version rejection, loaded-module lifetime and active-frame/state histories. Mandatory-port break under a stable URI, calling unloaded code, or claiming changed object layout was migrated rejects the proposal. No live process was modified here."
+    }
+  ],
+  "investigated_unknowns": [
+    {
+      "ids": [
+        "c:F11.properties",
+        "c:F11.indexer",
+        "c:F11.operator_overloading"
+      ],
+      "attempted_routes": "Fixed C23 member/subscript/operator contracts compared with actual GObject get/set API, Interface99 vtable operations and Clang overloadable rules. Those alternatives do not establish the requested syntax.",
+      "consequence": "Do not lower explicit operations into implicit getters/indexers/operators in B3 based on this research.",
+      "next": "At a concrete syntax consumer, inspect a named C compiler/macro provider's transformation, type checking, ambiguity and failure contract; otherwise retain explicit-call baseline."
+    },
+    {
+      "ids": [
+        "c:F12.structural_conformance",
+        "c:F12.type_classes"
+      ],
+      "attempted_routes": "GObject explicit nominal type/interface registration versus Interface99 explicit per-pair implementation tables and default/superinterface machinery.",
+      "consequence": "No declaration-free structural acceptance or constraint-driven implicit dictionary search was qualified.",
+      "next": "B4 needs a concrete provider with matching/search/overlap rules before relying on these mechanisms; explicit adapter dictionaries remain supported alternatives."
+    }
+  ],
+  "bounded_routes": [
+    {
+      "route": "https://boostorg.github.io/hana/index.html",
+      "result": "Initial route failed; official boost.org latest manual succeeded. Its historical pre-language-concepts discussion was not imported as a C++23 absence claim."
+    },
+    {
+      "route": "https://github.com/CObjectSystem/COS/tree/master/doc",
+      "result": "Repository documentation tree returned a loading error; author arXiv PDF supplied concrete multi-dispatch/delegation sections. README-only performance/possible multiple-inheritance claims were not promoted."
+    },
+    {
+      "route": "https://sqlite.org/loadext.html",
+      "result": "Runtime-loading discussion did not supply the needed explicit compatibility guarantee in the inspected route; switched to LV2 normative version/descriptor contracts. SQLite was not used to infer absent plugin ABIs."
+    },
+    {
+      "route": "GObject dynamic TypePlugin and bare type_check_instance_is_a API pages",
+      "result": "Dynamic lifetime and signature-only information were insufficient for hot-reload/downcast claims. Linux consistency documentation and documented TYPE_CHECK_INSTANCE_TYPE/CAST semantics supplied the narrower evidence."
+    }
+  ],
+  "remaining_limits": [
+    "Documentary source comparison, not a compiler conformance audit, external expert review or executed benchmark/proof. PDF skill used for fixed standards and COS text clauses; no rendered artifact created.",
+    "No universal C ecosystem absence asserted. Five investigated gaps remain, with consumer consequences and next checks above.",
+    "Rolling/provider views require selection and release/target qualification at B9 before adoption. Costs described as contractual or structural; no measured allocation, dispatch latency, code size or build-time results.",
+    "Exact arbitrary C/C++ binary compatibility, host/plugin security, live-value migration and unrestricted active-frame replacement remain outside the qualified provider promises.",
+    "Only assigned details and this receipt changed. No generators, runtimes, installation, authority edits, shared ledger edits or commits. Independent reviewer must examine all 66 pairs and consequence-sample sources; author cannot accept."
+  ],
+  "preservation": {
+    "baseline_path": "experiments/process-018/comparative-research-baseline-009.json",
+    "baseline_sha256": "099e28cfd23b471e08f5c89e94651446e9576fa1a74926499af2e2b56aef0320",
+    "canonicalization": "SHA256 of UTF-8 JSON with sorted keys, compact separators, ensure_ascii false, no final newline. Expand claims by exact ID excluding ids. Source arrays retain order.",
+    "owners": {
+      "c": {
+        "outside_count": 134,
+        "outside_sha256": "9725be217f9be24179e5477592e624f24424f5d2959d431247d98e017cfaca95",
+        "old_source_count": 78,
+        "old_sources_sha256": "26be3a742f7e96a560b13ff0dd3bb963e2acf2936b7be1b147ccf71275a0e718",
+        "result": "replayed canonical match; original source order preserved"
+      },
+      "cpp": {
+        "outside_count": 139,
+        "outside_sha256": "718abb10bf3ef24317251bf36c607678ada5d782dfe61819e2d3e7f298535846",
+        "old_source_count": 80,
+        "old_sources_sha256": "9535754a81f54983b660f72f26adcab14027a6d42814609893d65d914edc938c",
+        "result": "replayed canonical match; original source order preserved"
+      }
+    }
+  },
+  "input_sha256": {
+    "subfeatures.json": "2b4eaa039c339c68baff267eae0355d3e64ffeff499b83b96ee1e43d35bdf934",
+    "README.md": "fcbb0e10c325bd810aae64e2e034042fb31e2478a9fc0cff55b976a3e12bc87d",
+    "comparative-research-campaign.md": "ff459d23f58feb455e5b68b3596696ed9070069cf2fcca5a67fafcb9ba7b51e1",
+    "records/c.json": "0314c169abd4f1a96d8a560ff88e7ecd69bb7c0adc52c6145b76876ec98c6dc7",
+    "records/cpp.json": "28da78729869ec3bb71510391a045ca8c69c7363c4eeae733b17457fb1ce6501"
+  },
+  "owner_sha256": {
+    "c": "ef0bbbac0ddbd275b6fc5bcc25817bad1970a2b87844afcba8fac29ad3893f2c",
+    "cpp": "593f1b7d939d63adba09975596367c51e205ced4f5587e3777cb9496761a45df"
+  },
+  "independent_review_repair": {
+    "id": "cpp:F11.operator_overloading",
+    "reviewer": "campaign_js_ts_text_numeric",
+    "first_clock_utc": "2026-10-03 18:30:01 UTC",
+    "owner_refreeze_clock_utc": "2026-10-03 18:30:22 UTC",
+    "source_inspection_edit_and_owner_hash_seconds": 21,
+    "correction": "Freshly inspected D90 [over.oper.general] paragraphs 5-7. Scoped the class/enum operand rule to ordinary operator functions and acknowledged separately specified allocation/deallocation and co_await rules. Exactly one note changed; labels, references, all source objects and counts unchanged.",
+    "limits": "Receipt serialization and final preservation/hash readback follow the owner-refreeze clock and are reported separately. Author repair remains pending independent readback."
+  },
+  "validation": "Parsed both owners; all 33 exact IDs each, no duplicate scoped cells and all references resolve. Canonical preservation replay passed; targeted diff whitespace check passed. One hash-command argument syntax error was corrected read-only; one pre-freeze scoped patch context mismatch was retried with the actual trailing comma. No runtime test implied."
+}

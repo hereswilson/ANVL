@@ -1,0 +1,45 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part23",
+  "state": "frozen_before_adapter_implementation_and_native_tool_execution",
+  "need": "M3-001 closed native compiler tool boundary, prerequisite for actual ANVL scalar/control-flow and log-kernel lowering.",
+  "owner": "main implementer; bounded read-only metering_contract_review",
+  "previous_turn": "progress: active goal, linked execution plan, native source-context/budget/W64 admission, four tests per host and a caught bypass; full goal remains active.",
+  "decision": "Implement Decision0044's existing direct-LLVM direction with a thin typed adapter over the existing Linux anvl-runner; avoid another subprocess framework or SDK installation.",
+  "reuse": ["crates/anvl-runner/src/main.rs", "experiments/native-backend-001/local-sdk.json", "experiments/native-backend-001/toolchain-runtime.json", "experiments/log-cli-001/native-admission-part22-results.json"],
+  "alternatives": "Existing Python NativeTools is useful test/guest containment infrastructure but accepts arbitrary argv/manifests. A new Rust supervisor duplicates the current runner. Neither is needed for this compiler-tool seam.",
+  "counterevidence": "Matching expected file hashes alone misses RUNPATH/SONAME shadowing. Runner limits each stdout/stderr separately and reaps only its direct child; use Linux runner around prlimit directly, never a Windows runner around WSL/shell trees. No guest containment follows from compiler supervision.",
+  "sdk": {
+    "runtime_manifest": "experiments/native-backend-001/toolchain-runtime.json",
+    "runtime_manifest_sha256": "b7a7e760aa8de4626321ba3dada1e97f37c83f67e69bd905debf6eb6b9151f05",
+    "local_manifest": "experiments/native-backend-001/local-sdk.json",
+    "local_manifest_sha256": "b0fba6def40e84c8228cade4f7def502fa0709ec015ae0152f3002552e5504e6",
+    "selection": "LLVM23.1.0 opt/llc/llvm-readobj, existing prlimit, six LLVM runtime libraries and libsmartcols. Fixed approved manifest identities; no caller flags, free tool dictionary, PATH fallback, lld or installation.",
+    "resolution": "Check pinned loader/tool hashes before loader --list under clean environment. Canonicalize every resolved file and compare against approved exact path/hash set; only the known kernel vDSO is exempt. Reject adjacent RUNPATH shadows before resolution. Runner identity comes from trusted local build configuration, not an untrusted client report."
+  },
+  "target": {
+    "triple": "x86_64-unknown-linux-gnu",
+    "source_pointer_width": 64,
+    "data_layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128",
+    "cpu": "x86-64",
+    "object": "ELF64 little-endian x86-64 relocatable; separate object qualification, not linked/native platform support",
+    "optimization": [0, 2]
+  },
+  "private_scalar_abi": {
+    "version": "anvl-private-native-scalar/1",
+    "entry": "void anvl_entry_v1(u64 out[3], u64 a0, u64 a1, u64 a2), System V AMD64; no public FFI or stability claim",
+    "input": "At most three read-only scalar parameters; bool0/1, unsigned8/16/32/64 and W64 usize with exact width bounds, unit0, unused slots0. Initial emitter admits only implemented operations/types; calls/inout/aggregates/hosts wait for their own contract.",
+    "output": "out[0]=0 normal,1 panic,2 invalid invocation. Normal out[1] is full unsigned scalar word, out[2]=0; panic out[1] is a bounded artifact-owned PanicInfo table index, out[2]=0; invalid uses both remaining slots0. Noncanonical tags/values/indices/reserved bits are invalid. Full-width u64 is never overloaded with a panic bit.",
+    "provenance": "Panic table and result/input types bind the exact admitted SSA/entry/target/compiler-private ABI; preserve complete source PanicInfo. No guest-owned host transcript or fabricated agreement."
+  },
+  "limits": {"compiler_wall_ms": 60000, "address_space_bytes": 2147483648, "cpu_seconds": 60, "file_bytes": 4194304, "each_output_channel_bytes": 4194304, "ir_bytes": 1048576, "core_bytes": 0},
+  "discriminating_checks": [
+    "TDD for missing/stale manifests/files, tool/workspace escape, symlink and existing output rejection, fixed argv/environment/level choices and malformed runner envelopes.",
+    "Actual SDK admission and resolved libraries using the existing Linux runner.",
+    "Actual O0/O2 LLVM compile+ELF inspection on an independent fixed LLVM tool fixture; invalid IR fails, stale tool identity fails before execution, and injected flags cannot enter typed API.",
+    "Executed valid-but-wrong boundary controls followed by exact restoration; no assertion-count or fake process double treated as compiler execution."
+  ],
+  "promotion": "Retain adapter when focused checks and actual pinned LLVM O0/O2 object/invalid-input observations pass. This is compiler boundary evidence; no ANVL native execution or runtime performance claim.",
+  "stop_reopen": "Stop this branch on missing/stale tools, unexpected resolved libraries/objects, unbounded/ambiguous runner result or new required authority. Reduce and fix internal defects; present concrete changed SDK/authority needs if necessary. Reopen prior probes only for changed premises. Continue unaffected authorized work.",
+  "next": "Use the qualified adapter in real ANVL source→admitted SSA→LLVM→contained execution, then realistic loops/aggregates/calls and real log workloads. Preserve every original LOG005 gate."
+}

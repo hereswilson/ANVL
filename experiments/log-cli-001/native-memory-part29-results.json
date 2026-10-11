@@ -1,0 +1,123 @@
+{
+  "checkpoint": "part29",
+  "date_utc": "2026-10-06",
+  "status": "memory_backed_read_candidate_partially_executed_private_memcpy_link_prerequisite_open",
+  "goal_status": "active",
+  "plan": "experiments/log-cli-001/native-memory-part29-plan.json",
+  "plan_sha256": "95ae738b38a8063c670e686a9da7219d2c6ceac77c8f30a95b2687623ed8175e",
+  "implementation": "Existing emitter uses compact function-owned memory, immutable views only on acyclic read-only CFGs, owned cyclic snapshots, fully initialized record padding/checked payloads and parallel edge staging. Large array/record values no longer flow through LLVM value loads/stores. Shared caller fuel, scalar entry words, source meanings and PanicInfo remain unchanged. Candidate is not wholly qualified: swap/O2 needs an explicit private memcpy runtime.",
+  "tdd": {
+    "red": {
+      "path": "experiments/log-cli-001/native-memory-part29-red.txt",
+      "sha256": "17972cb6318de9f0f97d46ff615e97292a8d7cd02d326f5c98473e4f9fe00949",
+      "exit_code": 1,
+      "result": "Frozen representation check fails on old artifact storage_version None before memory-backed implementation. This is a structural output-contract regression, not native semantic proof."
+    },
+    "green": {
+      "path": "experiments/log-cli-001/native-memory-part29-review-green.txt",
+      "sha256": "4b1d6b5998cd0da719be7ed231405dcbf56d54224f6c518b06df80558e8d0fd0",
+      "exit_code": 0,
+      "tests_passed": 2
+    },
+    "review_red": {
+      "path": "experiments/log-cli-001/native-memory-part29-review-red.txt",
+      "sha256": "51e0962d54e84400b5776b25b742b5dc7a5a4039b90528f588a732193dc73101",
+      "exit_code": 1,
+      "result": "Real cyclic nested-array source produces duplicate LLVM local checked14: checked value storage and CheckedSwitch block conditions shared numeric prefixes."
+    },
+    "review_fix": "Give switch conditions a separate checked_condition prefix. Both storage/unique-name regressions pass. Before native production, extend only the new swap source through pair[0] to exercise cyclic checked aggregate storage. All six original fixtures/literals remain exact and unchanged.",
+    "limits": "IR-name/storage checks supplement executable comparison; they are not tautological execution claims. Added swap interactions are recorded plan amendments, not fabricated prior red cycles."
+  },
+  "tests": {
+    "windows": {
+      "receipt": "experiments/log-cli-001/native-memory-part29-final-windows.txt",
+      "sha256": "8ac0e2185ce143fcede759bd856a58ddda6ad45eef084290ded70ce80daa77eb",
+      "exit_code": 0,
+      "tests_passed": 46
+    },
+    "ubuntu": {
+      "receipt": "experiments/log-cli-001/native-memory-part29-final-linux.txt",
+      "sha256": "5ff9048cdef79a63a93bf88384de42eca3b03b8345c9d20240269f555eda6d16",
+      "exit_code": 0,
+      "tests_passed": 48
+    },
+    "limits": "Scoped all-target checks on the same physical machine; one actual SDK smoke per host remains ignored, since current source objects separately exercise it. Counts are ordinary checks, not native Windows/language feature counts. Strict native-crate clippy and fmt pass. No whole repository gate."
+  },
+  "attempts": [
+    {
+      "directory": "target/native-toolchain-tests/part29-source-01",
+      "result": "All29 valid source/reference/SSA/literal rows assert full applicable agreement and fifteen original-source objects compile, including full4096 groups O0/O2. Producer then fails preparing the new snapshot mutant because SSA uses bindings rather than an explicit Copy. No final manifest or guest executions.",
+      "receipt": "experiments/log-cli-001/native-memory-part29-produce-fault-seam-failure.txt",
+      "sha256": "9013636aa008c9adb17ad4ba238781646be41be0a7aa6632e65d48cf129df16d",
+      "exit_code": 1
+    },
+    {
+      "directory": "target/native-toolchain-tests/part29-source-02",
+      "result": "Repair only the control target to the actual first-element memory copy in pair=[left,right]; wrong-source discriminator unchanged. All18 objects compile. Source/reference/SSA/literal29 rows agree. Native execution passes six original sources at O0/O2, new swap O0, malformed rows and three targeted controls; swap O2 static link fails with memcpy. Snapshot control not executed.",
+      "producer_receipt": "experiments/log-cli-001/native-memory-part29-produce.txt",
+      "producer_sha256": "782f83452a5e96e12f0a72cb29fae1defc4158f5654febcd93ef26bc1289dca7",
+      "producer_exit": 0,
+      "execution_receipt": "experiments/log-cli-001/native-memory-part29-execute.txt",
+      "execution_receipt_sha256": "b5683026e599a3669883e80d27b9359f53802d3f411b7a93785be771e49fe283",
+      "execution_exit": 1
+    }
+  ],
+  "native": {
+    "fixture": "target/native-toolchain-tests/part29-source-02/fixture.json",
+    "fixture_sha256": "feed56abadde1dfd2014cee69a2e4a14fa55a2f3084f2838f4eaf2d638032143",
+    "storage": "target/native-toolchain-tests/part29-source-02/storage.json",
+    "storage_sha256": "a7192acb1a411b5330196c044ab0015b51973d77747e37adc6f72ca2c5a0797a",
+    "execution": "target/native-toolchain-tests/part29-source-02/execution.json",
+    "execution_sha256": "922dd4ed8346f16c6d6a506a7a3223774d9f240a050283bba1b3524461a4f300",
+    "journal": "target/native-backend-001/scalar-a2ghbldt/commands.json",
+    "journal_sha256": "32169cba3009310b1b47a11e07e6df9df1f8b798e27fe663cf105193b6afa55c",
+    "producer_binary": "target/runtime-attribution-part10/linux-build/release/examples/aggregate_read",
+    "producer_binary_sha256": "106c941df505e0eec3295ddf144b0f68fb7a8781f42e2813ebacc744bc8bc2a9",
+    "kernel_sha256": "9206452db21b11ca35ccea4b38aa659ff9e6e9e3f3f455d47258223f0ad19b37",
+    "source_reference_ssa_literal_valid_rows": 29,
+    "compiled_objects": 18,
+    "normal_executed_objects": 13,
+    "passed_normal_native_rows": 74,
+    "killed_controls": 3,
+    "executed_control_rows": 19,
+    "failed_boundary": "swap/O2: O2 optimized IR contains ordinary255-byte llvm.memcpy intrinsics; object has three unresolved memcpy calls. No helper/ambient library silently supplied. Exact introducing optimizer pass not isolated; SROA-named slots alone do not prove pass attribution.",
+    "failed_bindings": {
+      "target/native-toolchain-tests/part29-source-02/swap/o2/input.ll": "11ba6731f4e11b167a722e0679e3aa398467130b135124d07856c5e1084cb1e3",
+      "target/native-toolchain-tests/part29-source-02/swap/o2/optimized.ll": "4cc0e85ec7b2ab43b62e861bec1722e377e96b5a21a71d7cb77f9f68b2d1abe6",
+      "target/native-toolchain-tests/part29-source-02/swap/o2/module.o": "c6c7be1a874572fbd2d80609ae8f2d16af8395c39690140de55f3e9945de4b2c"
+    },
+    "explicit_scratch_bytes": {
+      "record": 48,
+      "array": 24,
+      "branch": 512,
+      "groups": 1181312,
+      "empty": 0,
+      "loop": 3328,
+      "swap": 4352
+    },
+    "limits": "Scratch is producer-owned result/parameter/payload/staging storage, not independently reconstructed backend-hidden spills, measured physical peak/stack or logical accounting. Full4096 array construction/read is not4096 input-record grouping/report execution; LLVM may optimize identical elements away. Original tables/complete-field reference assertions trust bound Rust producer, not an independent provenance verifier. Static ELF/test-only containment reused; no fresh denial/framing or production guest qualification."
+  },
+  "research": {
+    "sources": [
+      "https://llvm.org/docs/LangRef.html",
+      "https://clang.llvm.org/docs/UsersManual.html#freestanding-builds",
+      "https://clang.llvm.org/docs/AttributeReference.html#no-builtin",
+      "https://github.com/llvm/llvm-project/issues/56876",
+      "https://refspecs.linuxbase.org/elf/x86_64-abi-0.99.pdf"
+    ],
+    "lesson": "Documented inline-intrinsic guarantees do not establish the complete pinned optimization pipeline's no-libcall property: actual O2 artifacts introduce ordinary memcpy. Clang explicitly requires memory routines even for freestanding builds. A no-builtin attribute is not blanket proof against intrinsic codegen/runtime requirements. Keep counterevidence and qualify the minimum explicit private copy leaf rather than installing/linking ambient libc or broadly disabling optimizations.",
+    "limits": "LLVM issue56876 is historical related counterevidence, not proof of the exact pinned memcpy cause. SysV draft ABI is a conventional-call reference, not broad target/platform qualification. No comparative speed winner inferred."
+  },
+  "review": "One existing implementation helper only adjusts strict reusable controller/private storage wrapper; main reads both fully. Separate read-only same-model review finds checked-name collision, reviews snapshot/disjointness/initialization and private-copy obligations. Agent agreement is not independent-person proof. One accidental overlap occurred: first Ubuntu test executable was still running when Windows regression built; final builds/native runs serialized and terminal handles awaited. No timing measurement used that overlap.",
+  "selected_sources": {
+    "crates/anvl-native/src/emit.rs": "83c6a41a76a6b7580db1b1356b4d576509310274d3a42265707867d8578d7c74",
+    "crates/anvl-native/src/layout.rs": "de46512a6100a68b20378d0030011e378299f1b377bb24d9118e9d08ca17581e",
+    "crates/anvl-native/tests/memory_storage.rs": "57020b6746c93cddd8c6fbd14f77377a23499c24147e979ca51bfeaa7ad14f37",
+    "crates/anvl-native/examples/aggregate_read.rs": "3c8bb4a979540be36688a34777f427c91231fec19c038441a8837515df695995",
+    "experiments/log-cli-001/native-aggregate-part28.py": "b008a39018e4ad5b3bc15b51b810a93d6c1664d60d3de8e4f58c98b1a18544c6",
+    "experiments/log-cli-001/native-memory-part29.py": "344cc86667c25273af8b3535244f093edfef0526112f86fa77a352255cca1e63"
+  },
+  "next": "Qualify explicitly pinned/private/static x86-64 SysV memcpy with independent byte/extent/zero/unaligned/return/register/fault checks. Reuse already-built and bound18 objects for a separate execution receipt (do not overwrite failed part29 receipt). Seven O0/O2 sources and all four controls must pass before read-vertical promotion. Then aggregate argument/calls/update/normal and panic copyback, restricted hosts, real kernel/CLI and all original LOG005 gates.",
+  "validation": "Scoped task/evidence schemas and20 current source/plan/TDD/test/manifest/failed-IR/object/journal/binary bindings verify; original six-fixture plan exact hash unchanged. Development policy passes72 enforced tasks,13 method checks,44 completion-classified tasks and8 completion-dependency checks. Final strict native-crate clippy/fmt pass. One independent traceability refresh succeeds:397 research files,10 routes,277 code files,8 inherited stale watchpoints; structural ownership/linkage only, not behavior or full generated-dashboard freshness. Prior PROGRESS/matrix write failures remain dated auxiliary limits and are not retried unchanged. This is not full repository or candidate/runtime qualification. Goal remains active; quality pending. No sem/default/accounting/grant/profile/SDK/backend/research/support-counter/commit/push change.",
+  "successor_plan": "experiments/log-cli-001/native-memory-runtime-part30-plan.json"
+}

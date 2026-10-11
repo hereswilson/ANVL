@@ -1,0 +1,317 @@
+{
+  "id": "futhark",
+  "name": "Futhark",
+  "version_scope": "Stable manual 0.27.0; dated 2022–2024 design corrections are historical rationale.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Language reference",
+      "url": "https://futhark.readthedocs.io/en/stable/language-reference.html",
+      "inspected": "Core types, sums/records, arrays, higher-order restrictions, modules and size polymorphism.",
+      "limits": "Language contract; no type-soundness or compiler audit."
+    },
+    {
+      "id": "S2",
+      "title": "Uniqueness rationale",
+      "url": "https://futhark-lang.org/blog/2022-06-13-uniqueness-types.html",
+      "inspected": "Consumption, copying and higher-order capture limitations.",
+      "limits": "2022 design account; current reference controls syntax."
+    },
+    {
+      "id": "S3",
+      "title": "Performance guide",
+      "url": "https://futhark.readthedocs.io/en/stable/performance.html",
+      "inspected": "Nested parallelism, histogram, fusion and layouts.",
+      "limits": "Backend-specific guidance, not reproduced speed claims."
+    },
+    {
+      "id": "S4",
+      "title": "C API",
+      "url": "https://futhark.readthedocs.io/en/stable/c-api.html",
+      "inspected": "Context identity, array ownership, completion and errors.",
+      "limits": "Unsafe calls and host overcommit remain outside guarantees."
+    },
+    {
+      "id": "S5",
+      "title": "Floating-point correction",
+      "url": "https://futhark-lang.org/blog/2024-09-05-folding-floats.html",
+      "inspected": "Closed-form sum transformation withdrawn after semantic disagreement.",
+      "limits": "Author-reported historical correction."
+    },
+    {
+      "id": "S6",
+      "title": "Optimization removal",
+      "url": "https://futhark-lang.org/blog/2023-12-04-end-of-an-optimisation.html",
+      "inspected": "Complex copy optimization removed after correctness/benefit reassessment.",
+      "limits": "No general claim that optimization complexity is bad."
+    },
+    {
+      "id": "S7",
+      "title": "Package management",
+      "url": "https://futhark.readthedocs.io/en/stable/package-management.html",
+      "inspected": "Manifest, commit identity, minimum-version selection and sync behavior.",
+      "limits": "Version compatibility relies on authors, not mechanical proof."
+    },
+    {
+      "id": "S8",
+      "title": "Inherited Futhark review",
+      "url": "../../languages/futhark.md",
+      "inspected": "2026-09-29 array/foreign-boundary screening and proposed comparisons.",
+      "limits": "No Futhark execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Functional bindings and scalar operations.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Loop expressions and iteration.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Records, tuples, sums and matching.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Regular arrays; not ragged storage.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "UTF-8 byte strings; regex unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Fixed numerics/array operators; arbitrary precision unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Higher-order functions prohibit function arrays.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Comprehensions/maps; general lazy generators absent from reviewed grammar.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Curried positional calls; named/default facilities unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Abstract module types, not class construction.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Module functions, not receiver properties.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Module signatures/functors constrain abstraction.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Sum-based runtime case selection; function arrays and general runtime closure selection are restricted.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "absent",
+      "note": "No class inheritance in reference type/declaration grammar.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "language",
+      "note": "Type/size polymorphism and inference.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Structural records/sums; not nullable pointers.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Sizes and module types; GADTs unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Imports, modules and signatures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "language",
+      "note": "Consumption/uniqueness enables reuse.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F20": {
+      "support": "not_applicable",
+      "note": "Kernel values; host release governed separately.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Compiler-managed arrays; arbitrary cyclic graphs unestablished.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Generated C API; no source pointer programming.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Assertions and API errors; general exceptions unestablished.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Pure kernels/uniqueness; host authority remains external.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Asynchronous backend work, not source task workflows.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Data parallelism; actors not supplied.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F27": {
+      "support": "not_applicable",
+      "note": "Durable supervision belongs to embedding host.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Specialization/defunctionalization; user macros unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "unknown",
+      "note": "General reflection not established.",
+      "sources": []
+    },
+    "F30": {
+      "support": "not_applicable",
+      "note": "Kernel API delegates service I/O to host.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Minimal package manifests with commit hashes.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Reference interpreter and compiler comparison; IDE unreviewed.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Generated host/GPU backends with restrictions.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "AI repair workflow not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Pure array kernels expose regularity and ownership to compilation while deliberately narrowing general-purpose expressiveness [S1,S2].",
+    "implementation": "Uniqueness permits destructive updates behind value semantics; backend fusion and nested-parallel lowering depend on work shape. Foreign values are tied to their creating context [S2,S3,S4].",
+    "strengths": "Useful separation of algorithm, shape, memory reuse and host orchestration; package identity records expected commits [S2,S7].",
+    "tradeoffs": "Regular shapes exclude direct ragged representations. Higher-order restrictions aid defunctionalization; sparse operations on dense layouts can waste work. Copying can regain expressibility at a measurable cost [S1,S2,S3].",
+    "boundary": "Worked case: passing a C array value from context A to context B is invalid even when C types match. An asynchronous call also requires completion before dependent cleanup; source purity does not protect a wrong host wrapper [S4].",
+    "alternatives": "Compare scalar snapshots, consuming disjoint operations and a checked internal array plan; Chapel placement and Fortran descriptors are complementary rather than identical mechanisms [S8].",
+    "anvl_action": "B2/B3/B5/B6/B7/B10 own F04/F07/F19/F24/F33. Preserve the current semantics; treat uniqueness syntax or GPU adoption as approval-gated [S8].",
+    "experiment": "Proposed: scalar oracle, overlap, duplicate writes, shape mismatch and numeric reduction cases; ablate each optimization and count copies/transfers. Two documented withdrawn optimizations show why independent semantic oracles matter [S5,S6,S8].",
+    "ai_native": "B8/P04 should offer legality/cost evidence for a proposed fusion or reuse plan. Successful compilation alone cannot validate a numeric transformation or host lifecycle [S4,S5,S6].",
+    "open_questions": "No local backend/GPU or library benchmark was run. Test-runner page fetch failed, so tooling detail is limited; this does not block the bounded design/runtime review. Full service applications need a separately reviewed host [S3,S4]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

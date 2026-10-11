@@ -1,0 +1,9 @@
+{
+  "owner": "hereswilson",
+  "date": "2026-09-07",
+  "approval_text": "I approve the variant payload forms",
+  "decision": "spec/decisions/0047-complete-nominal-identity-and-admission.md",
+  "proposal": "experiments/process-016/variant-payload-representation-proposal.md",
+  "proposal_sha256": "b67acdfe57fcd362c291c4bc591348c77889dfa900b1bca9940982e8223b9aea",
+  "scope": "Recommended in-memory convention: unit absent, unary tuple directly unwrapped, empty/multiple tuple and every record payload tuple-packed in declaration order; bounded admission and required compatibility/negative/budget qualification. Not completed implementation, source syntax, public wire API, ABI/layout changes, arbitrary defaults, release, commit or push."
+}

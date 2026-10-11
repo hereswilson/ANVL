@@ -1,0 +1,7 @@
+INOUT_RETURN_AUDIT,normal,W32,AuditCounters { transitions: 43, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 58, value_elements: 50, drops: [], temporary_drops: [] }
+INOUT_RETURN_AUDIT,normal,W64,AuditCounters { transitions: 43, maximum_continuations: 7, maximum_locals: 6, maximum_call_frames: 2, heap_objects: 0, value_bytes: 82, value_elements: 50, drops: [], temporary_drops: [] }
+
+thread 'recursive_permuted_copyback_preserves_both_callers_on_all_exits' (686) panicked at crates/anvl-elaborate/tests/reference_inout_return.rs:34:89:
+explicit-return: Unsupported("statement")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

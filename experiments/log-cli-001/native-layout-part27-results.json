@@ -1,0 +1,58 @@
+{
+  "checkpoint":"part27",
+  "date_utc":"2026-10-06",
+  "status":"compact_checked_source_memory_layouts_and_target_probes_passed",
+  "goal_status":"active",
+  "plan":"experiments/log-cli-001/native-layout-part27-plan.json",
+  "plan_sha256":"8c165aac3f8c535c6064f3ff88439c919ea9bf558671e12594f37549734e8bb9",
+  "capability":"Compiler-private compact memory layout implementation derives non-generic record fields, array element shape/stride, unsigned/bool/unit kinds and exact nominal subjects from the admitted W64 source context. Full Group[4096] uses an eight-node metadata tree rather than expanding4096 elements. Required real log layouts match independent literals and actual LLVM23 O0/O2 target-layout probes. This is a backend dependency, NOT new ANVL aggregate/native application execution.",
+  "reuse":"Existing caller-owned admission budget, checked nominal metadata, target/DataLayout, pinned Toolchain and experimental NativeTools/caller/start.s. Reuse strict part26 controller utilities rather than another framework. Source app and source rules, runtime accounting/defaults/grants, SDK and locked dependencies unchanged. Prior part13 inventory is dated guidance; current kernel hash differs from that old checkpoint, so its old hash/inventory is not claimed fresh.",
+  "research":"Official https://llvm.org/docs/LangRef.html Data Layout/Structure/GEP sections checked2026-10-06. Natural memory layout must match target. Non-inbounds null GEP computes bounded layout offsets without loads; inbounds null offsets would risk poison. Actual pinned O0/O2 comparisons qualify the specific ten shapes; document/model agreement alone is insufficient.",
+  "tdd": {
+    "initial_failure":{"path":"experiments/log-cli-001/native-layout-part27-red.txt","sha256":"dff7610a6eb452e41e67022640ea69ef88623897aaa4545570a024f5a12f2e49","exit_code":101,"result":"Assertion-format compile errors only, not intended behavior red; preserved and corrected before implementation."},
+    "red":{"path":"experiments/log-cli-001/native-layout-part27-corrected-red.txt","sha256":"bfb485b5a926d8ad44baf33bcf85ca510545d41c95dd32a4f62b6c53077ef294","exit_code":101,"result":"Four intended source-layout/fuel positives fail at unsupported stub before implementation."},
+    "green":{"path":"experiments/log-cli-001/native-layout-part27-green.txt","sha256":"25e908b2608b08e7ec25f46a2a21964817ac47665ba6b10b403463ce0cb325b9","exit_code":0,"tests_passed":4},
+    "review_regressions":"Later direct scalar-kind and exact nominal-definition assertions distinguish bool/u8, u64/usize and two same-storage records. Added fifth test is a regression, not a fabricated separate red-green cycle. Array stride added to frozen target query before production/execution; final ordinary checks include all five layout groups."
+  },
+  "tests": {
+    "windows":{"path":"experiments/log-cli-001/native-layout-part27-windows.txt","sha256":"c4f2c726d38425521fdfeb86d9dea16dbda80d73518e8c814ba8fdda15a66236","exit_code":0,"tests_passed":35},
+    "ubuntu":{"path":"experiments/log-cli-001/native-layout-part27-linux.txt","sha256":"760d186e48ab18f6940d89d5e59202a90a5bf67af5e222b9a8addc98450f1b6e","exit_code":0,"tests_passed":37},
+    "limit":"Native-crate scoped ordinary tests on same physical machine, not native Windows support. Old literal SDK smoke remains ignored; zero-test example builds do not count. No repeat of prior actual arithmetic/SDK/denial baselines solely for freshness."
+  },
+  "target_qualification": {
+    "producer_output":{"path":"experiments/log-cli-001/native-layout-part27-produce.txt","sha256":"833b8152ef5d1f87eda4e3f99a1837f8baa018ca7471d8a3388ed0e68091ee3f","exit_code":0},
+    "execution_output":{"path":"experiments/log-cli-001/native-layout-part27-execute.txt","sha256":"3db5e9dac730c2b2cb3d57b018e09d7945e5209e23c40e64970896bb9cf50771","exit_code":0},
+    "fixture":{"path":"target/native-toolchain-tests/part27-layout-01/fixture.json","sha256":"3bcc6ff7fa977186c202cd32a6a902e2329ba966eaf16f0034f87bdc15b0ba64"},
+    "execution":{"path":"target/native-toolchain-tests/part27-layout-01/execution.json","sha256":"c7b54ce3e5623d1f21354896be8371d762da0ad4da8000c716aec897a5ef2c4d"},
+    "journal":{"path":"target/native-backend-001/scalar-ge7q8zhq/commands.json","sha256":"065d96b15f46891f56d05cafa0bf6a49c748bd2d779bcb6089469317ea9afb5b"},
+    "producer_binary_sha256":"adeab8edf468db7f4c99652b59f996fbfd23e60168bf2af9c5abcbe8d4081b36",
+    "kernel_sha256":"9206452db21b11ca35ccea4b38aa659ff9e6e9e3f3f455d47258223f0ad19b37",
+    "source_sha256":"e1dcb19d8be4a8a8fd5c4934b77c078c8ff91f5690364ac978ae3878b33e477d",
+    "entry":"anvl-digest/1:definition-v2:sha256:161b0b94ca1a95adf99ce6b1513e973336276d4f971bd43a24e3be5f55bc92b3",
+    "ssa_debug_sha256":"112b5eb00e2e79abf2ef8343e38595f01cce1c924f4fd06828f9db9554708234",
+    "admitted_functions":41,
+    "layout_roots":10,
+    "queries_per_artifact":43,
+    "normal_artifacts":2,
+    "normal_query_observations":86,
+    "result":"Current full kernel plus existing grouping wrapper and an unreachable typed root collector admit to checked SSA using unchanged existing log diagnostic settings. Compiler layouts match independent literals. Separate non-source LLVM probes execute at O0/O2 and match all43 size/alignment/field-offset/array-stride queries. Native target probes are not source aggregate/call/copyback execution.",
+    "faults":[
+      {"name":"widened-byte-fault","exit":0,"killed":true,"result":"ServiceKey size2064 versus272; line size524288 versus65536 and alignment8 versus1 fail intended literals."},
+      {"name":"packed-record-fault","exit":0,"killed":true,"result":"ServiceKey size265 versus272, alignment1 versus8 and length offset1 versus8 fail; Group alignment1 versus8 also fails even though Group size/offsets remain unchanged."}
+    ],
+    "limits":"Compiler type metadata/provenance trust the source producer. The debug snapshot covers only inspect_layouts, not whole/canonical/independent SSA serialization. Current source/tool/binary/IR/object/executable/output/journal bindings are selected evidence, not full transitive reproducibility. Ignored-target local files are not portable release bundles. No aggregate values allocated/manipulated by probes; byte sizes are layout allocation sizes, not measured peak/allocation/runtime speed. Existing experimental containment/denial/framing scope retained; no production runtime/admission/accounting/reaping/partial-IO qualification."
+  },
+  "selected_sources": {
+    "crates/anvl-native/src/lib.rs":"b193cd7254dd74f3a44411e0b63cc77fbd45a08b29ac3ea40724eb199c8ffa44",
+    "crates/anvl-native/src/layout.rs":"de46512a6100a68b20378d0030011e378299f1b377bb24d9118e9d08ca17581e",
+    "crates/anvl-native/tests/layout.rs":"201a06a48324e4cd9846b3fc8bdd47b4198961fad2705c73caee81619b5b36e4",
+    "crates/anvl-native/examples/aggregate_layout.rs":"0394b747156639f6fd0c699380220d5b067910ca646a6ae22762dcfc9ee6e274",
+    "experiments/log-cli-001/native-layout-part27.py":"f5d9507e79d383bc1f1a6938c7a1e6a019491ab2719495841eb256168843027a",
+    "experiments/log-cli-001/native-arithmetic-part26.py":"9efabfe49ae821e7ac8d7695d0010ad5495348033ad1a69ef6aa9bcf8bcaecb1"
+  },
+  "review":"Bounded existing gpt-6.1-sol/high helper owns only probe controller, no builds. Separate same-model read-only reviewer checks layout/admission arithmetic and identifies semantic identity/stride/alignment coverage gaps; direct assertions and frozen probe queries address them before qualification. Main reads helper fully, serializes builds/native execution and awaits terminal handles. Agent agreement is not independent-person proof.",
+  "validation":"Strict focused native-crate clippy and final cargo fmt -p anvl-native -- --check pass. Task and agent JSON schemas pass. Seventeen selected file bindings match, including six selected sources, frozen plan, TDD/test outputs and fixture/execution/journal; agent context hash matches current lib.rs. tools/development-check.ps1 passes72 enforced tasks,13 method checks,44 completion-classified tasks and8 completion-dependency checks. No dependency changes or repeated SBOM/full-repository/SDK campaign; whole task quality remains pending.",
+  "documentation_refresh":"Current execution, native-delivery plan/contract, M3-001 pending-quality/agent evidence and delivery-priority checkpoint updated. Research/support counters unchanged. One independent tools/traceability.ps1 -Write completes successfully:397 research files,10 routes,274 code files and8 stale watchpoints. Structural linkage is not behavioral coverage; those dated watchpoints require requalification before reuse. Prior PROGRESS/matrix write failures remain dated auxiliary limitations, not retried under unchanged conditions. No full generated-dashboard freshness claim.",
+  "remaining":"Actual native source aggregate construction/projection/bounds/update/calls and snapshot-correct normal/panic copyback still unsupported. Typed transport, canonical value/padding validation, ownership/lifetimes, static panic/hosts and production artifact/runtime/accounting/default-limit/reproducibility gates remain. Mixed-width shifts and broader source families retain earlier limits. No full M3-001/M3/LOG005, native Windows, log execution or speed/capacity claim.",
+  "next":"Implement the read-only aggregate field/index path and checked bounds using these layouts, then whole real grouping calls/mutation/normal and failing copyback. Reuse current kernel and existing independent fixtures; freeze private value/call contracts before execution. Original full LOG005 acceptance remains unchanged."
+}

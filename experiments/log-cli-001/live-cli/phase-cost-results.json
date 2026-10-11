@@ -1,0 +1,502 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "bounded_phase_attribution_complete_no_production_optimization",
+  "plans": [
+    "experiments/log-cli-001/live-cli/phase-cost-plan.json",
+    "experiments/log-cli-001/live-cli/phase-cost-compiler-plan.json"
+  ],
+  "requirement": "LOG005 measured complete-workload costs; target worthwhile optimization before stable-profile qualification.",
+  "decision": "Prioritize a bounded semantic-materialization lookup experiment, not another JSON cache or lexer rewrite. No optimization is adopted by this attribution batch.",
+  "capability_gained": "Resolved current fixed compilation versus execution cost on the two prior key-span primary inputs and localized compiler time. Production behavior and capacity are unchanged.",
+  "method": {
+    "host": "Ubuntu WSL, logical W64, private reference worker; original private compilation/runtime limits and native1GiB/60s/one-task/output1MiB unchanged.",
+    "reuse": "Exact archived six-stage wrapper and log_stream hook restored by hash before extension; unchanged CountedSystem with literal17/41/9 self-check. Added only fixed compiler boundary markers for the second probe. No dependency, cache, unsafe library code or benchmark framework.",
+    "samples": "One sample per workload with six phases, then one with thirteen phases, then normal worker/actual CLI controls after restoration. Builds/runs serial. No extra timing pairs because the phase ranking agrees across the two inputs; no statistical speedup claim.",
+    "scope": "Six-phase compile includes whole compile_log_stream_source; thirteen-phase compile label is only residual return/temporary compiler teardown after the seven named subphases. Run includes interpretation, actual I/O and request/response validation. Cgroup peak belongs to the whole supervised process, not a subphase.",
+    "units": "Requested bytes are cumulative allocator traffic. Incremental peak is counted live requested heap above phase entry, not RSS; absolute live/deltas stay in raw receipts. Never sum phase peaks. Timings include diagnostic overhead, not a release benchmark.",
+    "provenance": "Every executed source/spec/binary variant was archived before runs. Final helper adds positive aggregate compiler-allocation assertion after measurements; its final checks were replayed against saved actual streams/receipts with work/label faults, not reported as new worker execution."
+  },
+  "tests": {
+    "red": "Uninstrumented current worker produces exact ordinary output; diagnostic-stage-primary fails specifically for missing profiler marker. Harness check, not a discovered language defect.",
+    "green": "Both instrumented primary pairs pass exact independent literal/Python output, unchanged historical transitions/elements/bytes, return0/flush/no boundary or adapter failure, six actual dispatches/responses and reaping. Direct/forged bypass remains silent on both profiler binaries.",
+    "checker_replay": "Four archived workload positives accepted by final checker; incorrect value_elements and swapped marker labels rejected for each marker layout (four failing-check controls). This is measurement-checker validation, not a compiler mutant or new Windows execution.",
+    "restored": "Normal two-record file control and both primary supervised-worker/actual-CLI commands pass with exact output and empty stderr. Normal Linux worker binary matches initial SHA256; Windows worker unchanged.",
+    "overhead_failures": "Native Windows 'python' was absent from PATH for the first checker replay attempt; reran successfully through the existing WSL Python. Initial non-escalated WSL enumeration denied; authorized enumeration succeeded. No workload failure or resource ceiling increase."
+  },
+  "measurements": {
+    "columns": [
+      "elapsed_ns",
+      "requested_bytes",
+      "incremental_peak_bytes",
+      "live_bytes",
+      "live_delta_bytes"
+    ],
+    "outer": [
+      {
+        "name": "ordinary",
+        "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad",
+        "labels": [
+          "precompile",
+          "compile",
+          "admit",
+          "run",
+          "validate",
+          "finish"
+        ],
+        "rows": [
+          [
+            2732439,
+            406709,
+            244249,
+            154175,
+            153627
+          ],
+          [
+            1163479031,
+            350893235,
+            15734928,
+            8716884,
+            8562709
+          ],
+          [
+            6075368,
+            1701663,
+            38209,
+            8717068,
+            184
+          ],
+          [
+            853797978,
+            2262560954,
+            215278904,
+            8691444,
+            -25624
+          ],
+          [
+            8244,
+            80,
+            80,
+            8691444,
+            0
+          ],
+          [
+            7282905,
+            3920,
+            0,
+            261407,
+            -8430037
+          ]
+        ],
+        "envelope_ns": 2033377088,
+        "native_peak_bytes": 234856448,
+        "logical_metrics": {
+          "heap_objects": 0,
+          "maximum_call_frames": 10,
+          "maximum_continuations": 113,
+          "maximum_locals": 124,
+          "transitions": 153267,
+          "value_bytes": 163417929,
+          "value_elements": 160526797
+        }
+      },
+      {
+        "name": "long-value",
+        "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e",
+        "labels": [
+          "precompile",
+          "compile",
+          "admit",
+          "run",
+          "validate",
+          "finish"
+        ],
+        "rows": [
+          [
+            3654885,
+            406711,
+            244251,
+            154177,
+            153629
+          ],
+          [
+            1143412590,
+            350893235,
+            15734928,
+            8716886,
+            8562709
+          ],
+          [
+            5317608,
+            1701663,
+            38209,
+            8717070,
+            184
+          ],
+          [
+            381010508,
+            820217398,
+            215278904,
+            8691446,
+            -25624
+          ],
+          [
+            5805,
+            80,
+            80,
+            8691446,
+            0
+          ],
+          [
+            7733878,
+            3920,
+            0,
+            261407,
+            -8430039
+          ]
+        ],
+        "envelope_ns": 1541136420,
+        "native_peak_bytes": 234520576,
+        "logical_metrics": {
+          "heap_objects": 0,
+          "maximum_call_frames": 10,
+          "maximum_continuations": 113,
+          "maximum_locals": 124,
+          "transitions": 109821,
+          "value_bytes": 125588307,
+          "value_elements": 124320449
+        }
+      }
+    ],
+    "compiler": [
+      {
+        "name": "ordinary",
+        "input_sha256": "954dbd455d2b9d38321d7ed080a7689516b7e907782980e1a5d524c7d64226ad",
+        "labels": [
+          "precompile",
+          "parse",
+          "resolve",
+          "type",
+          "semantic",
+          "elaborate",
+          "lower",
+          "interface",
+          "compile",
+          "admit",
+          "run",
+          "validate",
+          "finish"
+        ],
+        "rows": [
+          [
+            3295547,
+            406709,
+            244249,
+            154175,
+            153627
+          ],
+          [
+            10288751,
+            11101265,
+            6695222,
+            5730786,
+            5576611
+          ],
+          [
+            16428083,
+            919661,
+            342273,
+            5999919,
+            269133
+          ],
+          [
+            186454159,
+            154030575,
+            3347926,
+            7499893,
+            1499974
+          ],
+          [
+            616101812,
+            118999380,
+            6517262,
+            9567502,
+            2067609
+          ],
+          [
+            310013749,
+            46162016,
+            3643831,
+            12287379,
+            2719877
+          ],
+          [
+            24042451,
+            19636434,
+            3601724,
+            15810081,
+            3522702
+          ],
+          [
+            50926,
+            43904,
+            33565,
+            15842961,
+            32880
+          ],
+          [
+            4177690,
+            0,
+            0,
+            8716884,
+            -7126077
+          ],
+          [
+            8832002,
+            1701663,
+            38209,
+            8717068,
+            184
+          ],
+          [
+            905424033,
+            2262560954,
+            215278904,
+            8691444,
+            -25624
+          ],
+          [
+            6166,
+            80,
+            80,
+            8691444,
+            0
+          ],
+          [
+            7280428,
+            3920,
+            0,
+            261407,
+            -8430037
+          ]
+        ],
+        "envelope_ns": 2092397910,
+        "native_peak_bytes": 234594304
+      },
+      {
+        "name": "long-value",
+        "input_sha256": "e0258ef04c679654a06da9ac42661c83d646f8f8de0f61832f0fdfe1c1a2e10e",
+        "labels": [
+          "precompile",
+          "parse",
+          "resolve",
+          "type",
+          "semantic",
+          "elaborate",
+          "lower",
+          "interface",
+          "compile",
+          "admit",
+          "run",
+          "validate",
+          "finish"
+        ],
+        "rows": [
+          [
+            2654079,
+            406711,
+            244251,
+            154177,
+            153629
+          ],
+          [
+            10595653,
+            11101265,
+            6695222,
+            5730788,
+            5576611
+          ],
+          [
+            14722445,
+            919661,
+            342273,
+            5999921,
+            269133
+          ],
+          [
+            197874054,
+            154030575,
+            3347926,
+            7499895,
+            1499974
+          ],
+          [
+            616567211,
+            118999380,
+            6517262,
+            9567504,
+            2067609
+          ],
+          [
+            311682697,
+            46162016,
+            3643831,
+            12287381,
+            2719877
+          ],
+          [
+            24495514,
+            19636434,
+            3601724,
+            15810083,
+            3522702
+          ],
+          [
+            59815,
+            43904,
+            33565,
+            15842963,
+            32880
+          ],
+          [
+            4136042,
+            0,
+            0,
+            8716886,
+            -7126077
+          ],
+          [
+            5694175,
+            1701663,
+            38209,
+            8717070,
+            184
+          ],
+          [
+            366285230,
+            820217398,
+            215278904,
+            8691446,
+            -25624
+          ],
+          [
+            6557,
+            80,
+            80,
+            8691446,
+            0
+          ],
+          [
+            7466224,
+            3920,
+            0,
+            261407,
+            -8430039
+          ]
+        ],
+        "envelope_ns": 1562242462,
+        "native_peak_bytes": 235053056
+      }
+    ],
+    "restored": [
+      {
+        "name": "ordinary",
+        "cli_elapsed_ns": 2210798796,
+        "supervisor_elapsed_ms": 2094,
+        "native_peak_bytes": 234885120,
+        "logical_metrics": {
+          "heap_objects": 0,
+          "maximum_call_frames": 10,
+          "maximum_continuations": 113,
+          "maximum_locals": 124,
+          "transitions": 153267,
+          "value_bytes": 163417929,
+          "value_elements": 160526797
+        }
+      },
+      {
+        "name": "long-value",
+        "cli_elapsed_ns": 1696693759,
+        "supervisor_elapsed_ms": 1590,
+        "native_peak_bytes": 234790912,
+        "logical_metrics": {
+          "heap_objects": 0,
+          "maximum_call_frames": 10,
+          "maximum_continuations": 113,
+          "maximum_locals": 124,
+          "transitions": 109821,
+          "value_bytes": 125588307,
+          "value_elements": 124320449
+        }
+      }
+    ],
+    "interpretation": "Outer compile1.163/1.143s is57.2%/74.2% of measured worker envelope; run0.854/0.381s is42.0%/24.7%. Compiler subphase totals1.168/1.180s: semantic0.616/0.617s (52.8%/52.2%), elaboration0.310/0.312s (26.6%/26.4%), type0.186/0.198s (16.0%/16.8%), parse about0.010s (<1%). Exact summed compiler allocation350893235 matches the outer measurement on both inputs; runtime allocation2.263GB/0.820GB and incremental peak215278904 stay identical between layouts.",
+    "limits": "Small fixed-source inputs only. Compiler attribution does not explain the deferred cache's candidate timing or establish a cause inside semantic materialization; it shows baseline fixed overhead and the next useful region. Longer streams may be execution-dominated. Same-batch actual CLI2.211/1.697s is normal baseline observation, not an improvement versus noisier historical measurements."
+  },
+  "next_hypothesis": {
+    "witness": "crates/anvl-semantic/src/lib.rs: materialize_checked_modules calls best_syntax_node for each checked expression. That helper scans every syntax node and selects last maximum-priority matching span.",
+    "candidate": "Build one bounded per-module span-to-best-syntax-node index using existing standard collections, preserving exact priority and last-traversal tie behavior. This changes repeated O(E*N) span selection to indexed lookup with one construction cost; measure that cost and memory before keeping. No persistent cache or semantic identity change.",
+    "alternatives": "Nested direct_contained_expression_indexes scans and repeated operator/operation searches are other source-visible costs; their relative contribution is unmeasured. Do not change all at once. Executable graph construction is a later distinct consumer. No validation/SSA removal to improve a reference-only number.",
+    "required_discrimination": "Preregister one lookup candidate. Before editing freeze literal equal-span/priority/tie/nesting witnesses, semantic digest/transcript and error/admission preservation controls; compare old/new requested allocations and same actual CLI inputs. Include small and larger source controls, both logical widths and affected cross-host tests for any retained candidate. Keep only a worthwhile measured result; archive rejected variants. No claim the lookup is the measured subphase's dominant function yet."
+  },
+  "restoration": {
+    "production": "Four temporary production files restored byte-for-byte; disposable wrapper removed after archive (recoverable under target/phase-cost-part4/compiler). No generated default or runtime-profile change.",
+    "hashes": {
+      "crates/anvl-elaborate/src/lib.rs": "8d5ed15e47f0754500ba355bb0e35107925a72cd36a463467a992c3caa2f22d0",
+      "crates/anvl-elaborate/src/log_stream.rs": "d05b6a1538b8b5cb65fe7596f229e44939d3cda0287ebf0bf0d806246303532f",
+      "crates/anvl-elaborate/src/pipeline.rs": "1ff1ef67811f69131d14daf471244ae7ac4b747feda5a06ea351517d7ef12509",
+      "crates/anvl-host/examples/anvl-log-worker.rs": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+      "crates/anvl-runtime/src/lib.rs": "32415e20713869573415ec6c301f6418afb9ba10a0b14ea88f68a3d8f9c6b0e5",
+      "examples/log-analysis/kernel.anvl": "8765b05ecb0ab937f1b6da2588ce1500b43a197dd8a7d281be04973f13bc2c10",
+      "target/release/examples/anvl-log-worker": "0084650f6434203a36132b28090f9252969a8f8e33d863a12e5ae481124d8175",
+      "target/release/examples/anvl-log-worker.exe": "63f3e6aaf2c19c28787b58d0e401c63d788cbbf246ff92f38d371f2b3907d8c1"
+    }
+  },
+  "archives": {
+    "root": "target/phase-cost-part4",
+    "verified_archived_bindings": 1576,
+    "receipts": [
+      {
+        "path": "target/phase-cost-part4/red/results.json",
+        "sha256": "8db5e205c2736e5503dff2b5386c834b1cc681dca7db16e732e9c2362719c17b",
+        "archived_bindings": 393,
+        "passed": 0,
+        "failed": 1
+      },
+      {
+        "path": "target/phase-cost-part4/measured/results.json",
+        "sha256": "3b1085160a95db0f22cb7489aff77f19225ac810d9ed58661385fdc6f0ad8a38",
+        "archived_bindings": 394,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "path": "target/phase-cost-part4/compiler/results.json",
+        "sha256": "29a6d1281d2ab67dccf199b426df9a15d338300de97cb410a960f0f02ba26eaa",
+        "archived_bindings": 395,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "path": "target/phase-cost-part4/restored/results.json",
+        "sha256": "899ecaa3aebf57520192708103f6e49c44bd9b8ea53da53da999ba4f2557fb06",
+        "archived_bindings": 394,
+        "passed": 2,
+        "failed": 0
+      }
+    ],
+    "limits": "Ignored local artifacts, not durable remote evidence. Counts are archived bindings and case executions, not unique implemented features. Repeated bypass/positive checks are not distinct capabilities."
+  },
+  "reproduction": {
+    "normal": "Ubuntu repo: cargo build --release --locked --offline -p anvl-host --example anvl-log-worker; python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence target/phase-cost-part4/NEW --case key-span-primary --case file-two-records",
+    "profiling": "Six-stage and thirteen-stage executables, wrapper and actual changed production sources are in the measured/compiler archives, indexed by their results.json inputs. Deliberately select the corresponding archived binary and --case diagnostic-stage-primary or diagnostic-compiler-primary; use a fresh evidence directory and --case direct-and-forged-bypass. A new checkout snapshot alone does not establish the archived executable's source; bind it to its original archive. Current normal source intentionally has no profiler.",
+    "toolchain": "Locked offline Rust1.96.0; Python3/WSL Ubuntu and existing cgroup/systemd containment; no new dependency or native cap."
+  },
+  "tracking": "Plan/results/evidence contain the measurements and next hypothesis. Normal RecordReview ran once with bundled Python: matrix, progress and trace regenerated; trace reports397 research files/10 routes/253 code files and8 dated stale evidence watchpoints. Final design-review.json write failed with an open user-mapped section. A subsequent status-only plan.md patch also failed to write and left its prior content intact; the cascade's result supersedes its pending-freshness wording. No repeated expensive refresh or lock recovery was attempted. Six changed JSON records parse and harness syntax passes. LOG002/003/004 remain in_progress and LOG005 planned. Live goal remains app-owned/blocked; direct owner request authorizes this slice, with no stale approval re-request or goal replacement. No full repository or Windows runtime gate rerun; documentation-snapshot freshness is not claimed.",
+  "claims": {
+    "production_optimization": false,
+    "phase_attribution": true,
+    "stable_profile": false,
+    "cross_host_qualification": false,
+    "log005_complete": false
+  }
+}

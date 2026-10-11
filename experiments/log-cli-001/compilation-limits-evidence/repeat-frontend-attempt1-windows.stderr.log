@@ -1,0 +1,5 @@
+
+thread 'nested_record_tuple_variant_and_unit_copy_seeds_are_accepted' (269392) panicked at crates\anvl-type\tests\array_repeat.rs:36:5:
+[TypeDiagnostic { code: "N2001", expression: "main:00000000000000000073:00000000000000000083", suggested_name: None, expected: None, actual: None, complete: true, declaration: Some("s:sha256:af0982c3ebe6e0af5ef8970c9d068d52d9709821f90f0f91496a30a7369fc46d"), parameter_ordinal: None, causes: [], poison: Some(ErrorType(DiagnosticToken(1))), constant_detail: None, pattern_detail: None, access_conflict: None, reason: None, effect_detail: None }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

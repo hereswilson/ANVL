@@ -1,0 +1,375 @@
+{
+  "id": "apl",
+  "name": "APL / Dyalog APL",
+  "version_scope": "Iverson 1979 design essay and Dyalog 20.0 documentation (site build 662a331439); Tatin ecosystem distinguished from core.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Notation as a Tool of Thought",
+      "url": "https://www.jsoftware.com/papers/tot1.htm",
+      "inspected": "Section 1: economy, suggestivity, arrays, scan/reduction and executable mathematical examples.",
+      "limits": "Historical design rationale, not contemporary AI evaluation."
+    },
+    {
+      "id": "S2",
+      "title": "Reshape",
+      "url": "https://docs.dyalog.com/20.0/language-reference-guide/primitive-functions/reshape/",
+      "inspected": "Whole semantic definition and empty/cyclic fill examples.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "Index origin",
+      "url": "https://docs.dyalog.com/20.0/language-reference-guide/system-functions/io/",
+      "inspected": "Namespace-scoped zero/one origin and affected primitives.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "Dfns and Dops",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/dfns-and-dops/dynamic-functions-and-operators/",
+      "inspected": "Function expressions, operands and nested definitions.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "Lexical name scope",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/dfns-and-dops/static-name-scope/",
+      "inspected": "Outward lexical lookup contrasted with traditional dynamic scope.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "Default left argument",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/dfns-and-dops/default-left-argument/",
+      "inspected": "Lazy default evaluation and ambivalent calls.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S7",
+      "title": "Classes",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/object-oriented-programming/introducing-classes/introducing-classes/",
+      "inspected": "Public/private/shared members, inheritance and replacement.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S8",
+      "title": "Control structures",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/traditional-functions-and-operators/control-structures/control-structures-summary/",
+      "inspected": "Loops, conditions, leave/continue/return and diagnostic/profiling warning.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S9",
+      "title": "Trap",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/traditional-functions-and-operators/control-structures/trap/",
+      "inspected": "Event selection, stack cutback, nested handlers and disabled trapping in handler.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S10",
+      "title": "Disposable",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/defined-functions-and-operators/traditional-functions-and-operators/control-structures/disposable/",
+      "inspected": "NET IDisposable normal/branch/trapped-error cleanup boundary.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S11",
+      "title": "APL threads",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/threads/multithreading-overview/",
+      "inspected": "Cooperative workspace threads, parent adoption and workspace-save restriction.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S12",
+      "title": "Thread synchronization",
+      "url": "https://docs.dyalog.com/20.0/programming-reference-guide/threads/synchronising-threads/",
+      "inspected": "Typed/value tokens, consuming positive tokens and persistent negative-token wakeup.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S13",
+      "title": "Native association",
+      "url": "https://docs.dyalog.com/20.0/language-reference-guide/system-functions/na/",
+      "inspected": "ABI declaration, ownership direction, explicit padding, Unicode widths and external thread option.",
+      "limits": "Inspected through threading section; whole native interface not audited."
+    },
+    {
+      "id": "S14",
+      "title": "Workspace available",
+      "url": "https://docs.dyalog.com/20.0/language-reference-guide/system-functions/wa/",
+      "inspected": "Cycle collection, numeric compaction, memory movement and OS return behavior.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S15",
+      "title": "Tatin",
+      "url": "https://aplteam.github.io/Tatin/",
+      "inspected": "Package/dependency scope and non-code package assets.",
+      "limits": "Community package tooling, not an APL language standard."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Assignment, arithmetic and function forms.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "Array operations plus explicit while/repeat/for and leave/continue/return.",
+      "sources": [
+        "S8"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Nested arrays and class fields provide structured data; static exhaustive ADTs not established.",
+      "sources": [
+        "S2",
+        "S7"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Ranked/nested arrays and reshape; complete map/set library inventory not reviewed.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character vectors and native Unicode encoding conversions; regex/normalization policies not fully inspected.",
+      "sources": [
+        "S1",
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Vectorized arithmetic and compact numeric storage; decimal/native numeric encodings documented, full range rules unreviewed.",
+      "sources": [
+        "S1",
+        "S13",
+        "S14"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "Anonymous/nested dfns and operator operands; lexical dfn scope differs from traditional dynamic scope.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Reduction/scan/each and higher-order composition; laziness/generators not established.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Monadic/dyadic calls and lazily evaluated default left argument.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Class constructors, public/private/shared members and composition.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F11": {
+      "support": "language",
+      "note": "Methods, properties and fields.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "NET interface interoperability via IDisposable established; general constrained generic protocols not inspected.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Dynamic class methods and native loaded functions; full plugin lifecycle not established.",
+      "sources": [
+        "S7",
+        "S13"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Base-class inheritance and same-name member replacement.",
+      "sources": [
+        "S7"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Generic array operations over values; static type-parameter inference/specialization not established.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F16": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the structural/nullable typing family in the inspected scope.",
+      "sources": []
+    },
+    "F17": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the advanced type relations family in the inspected scope.",
+      "sources": []
+    },
+    "F18": {
+      "support": "partial",
+      "note": "Namespaces and class encapsulation; full module export policy not inspected.",
+      "sources": [
+        "S3",
+        "S7"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Call-by-value arrays; native input/output directions with copied in/out buffers, not borrow checking.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Disposable enforces NET IDisposable on block exits; not universal finalization of arbitrary resources.",
+      "sources": [
+        "S10"
+      ]
+    },
+    "F21": {
+      "support": "language",
+      "note": "Workspace automatic memory management includes unreachable reference cycles and compaction.",
+      "sources": [
+        "S14"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Declared native FFI and layouts; incorrect declarations can corrupt/crash workspace.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Event-code traps and propagation with stack cutback.",
+      "sources": [
+        "S9"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Encapsulation and runtime checks; static effect/capability or contract proofs not established.",
+      "sources": [
+        "S7",
+        "S9"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Asynchronous spawn and thread termination; parent completion adopts rather than cancels children.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F26": {
+      "support": "language",
+      "note": "Workspace threading and token-pool synchronization; ordinary APL threads execute one at a time.",
+      "sources": [
+        "S11",
+        "S12"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Workspace persistence restricted while non-base threads run; no distributed supervision guarantee.",
+      "sources": [
+        "S11"
+      ]
+    },
+    "F28": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the staging family in the inspected scope.",
+      "sources": []
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Native name association establishes functions dynamically; complete introspection inventory unreviewed.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Native library/NET access plus file-error examples; full networking/database/crypto libraries unreviewed.",
+      "sources": [
+        "S9",
+        "S13"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "Tatin supplies reusable libraries/dependency management; assets can include native binaries.",
+      "sources": [
+        "S15"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "Interactive functions, tracing and monitoring documented; diamondized control syntax has observability limits.",
+      "sources": [
+        "S4",
+        "S8"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Dyalog runtime on multiple hosts and native/NET integration; no freestanding/AOT portability claim.",
+      "sources": [
+        "S13"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Dense compositional notation is a candidate for task-efficiency trials, not evidence of tokenizer or agent superiority.",
+      "sources": [
+        "S1"
+      ]
+    }
+  },
+  "review": {
+    "design": "APL's array vocabulary compresses recurring transformations, while Dyalog adds structured control, lexical dfns and classes. Iverson's case is about expressive composition and reasoning, not character count alone. [S1][S4][S7]",
+    "implementation": "The workspace collector can reclaim cycles, squeeze arrays and compact memory. Ordinary APL threads are multiplexed; external native calls may use system threads. Native association requires accurate widths, direction and alignment. [S11][S13][S14]",
+    "strengths": "Uniform shape-aware operations remove scalar bookkeeping, while explicit loops remain available. Default arguments and scoped dfns support reusable abstractions; Tatin supplies ecosystem packaging rather than requiring a second ANVL mechanism. [S2][S6][S8][S15]",
+    "tradeoffs": "Namespace index origin is an implicit semantic input; glyph familiarity and shape reasoning can move complexity rather than remove it. Native declarations bypass runtime type safety, and concurrency names must not be confused with CPU parallelism. [S3][S11][S13]",
+    "boundary": "Reshaping four elements to six repeats values rather than rejecting size mismatch; an empty input fills the output. Changing origin from one to zero changes index results without changing expression text. Independent output/shape oracles must freeze these policies. [S2][S3]",
+    "alternatives": "B2/B3 compare scalar loops, readable named array pipelines and compact operators on identical transforms. B5 compares structured task lifetimes with workspace-thread adoption; ANVL need not inherit implicit origin or global mutable token pools. [S1][S11][S12]",
+    "anvl_action": "F04/F06/F08/F09/F34 remain owned by B2/B3/B8/B10. Test dense operations under ANVL's explicit semantics rather than copy glyphs or Dyalog's shape coercions wholesale. Native/cleanup ideas route to B5/B7. [S2][S10][S13]",
+    "experiment": "Pending: independent hand-derived empty/ragged/axis/reshape outputs and metamorphic identities under fixed numeric/origin policy; compare correctness, total repair tokens, review comprehension, allocations and throughput across loop/named/compact alternatives. Add wrong-axis and changed-origin mutants. No fresh APL execution occurred. [S1][S2][S3]",
+    "ai_native": "Higher information density may reduce some source volume but novel glyph tokenization, implicit context and native bindings can raise repair cost. Freeze models/tokenizers and count full task cost; source brevity is not the success criterion. [S1][S3]",
+    "open_questions": "Numeric edge semantics, regex/Unicode normalization, static type-family comparisons and full package provenance need deeper qualification. Collector pause costs and native callback lifetime need measurement; this broad documentary review does not reproduce commercial-runtime performance. [S13][S14][S15]"
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

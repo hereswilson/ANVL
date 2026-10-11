@@ -1,0 +1,5 @@
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\process-016\operator-requalification-20260930\red-controls\valid\semantics\independent\operator-model.ps1:12
+Line |
+  12 |  … try_hash) { throw "Independent operator fixture uses stale authority. …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Independent operator fixture uses stale authority.

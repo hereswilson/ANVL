@@ -323,6 +323,12 @@ fn usefulness_is_deterministic_under_arm_and_field_permutations() {
         "module main; struct Pair { left: bool, right: bool, } fn f(take value: Pair) -> bool { match value { Pair { right: true, left: true } => true, Pair { right: false, left: true } => true, Pair { left: false, .. } => false, } }",
         core0(),
     );
+    for checked in [&left, &right] {
+        assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+        assert!(checked.diagnostics().is_empty());
+        assert_eq!(checked.pattern_metrics().matches, 1);
+        assert_eq!(checked.pattern_metrics().arms, 3);
+    }
     assert_eq!(left.diagnostic_codes(), right.diagnostic_codes());
     assert_eq!(left.pattern_metrics(), right.pattern_metrics());
 }

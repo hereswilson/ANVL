@@ -33,21 +33,25 @@ try {
         [ordered]@{ schema='anvl-windows-appcontainer-smoke/1'; diagnostic_only=$true; appcontainer_exit=$plain; appcontainer_job_exit=$job; appcontainer_job_child_policy_exit=$child } | ConvertTo-Json -Compress
         return
     }
-    # Admission and authority are checked before a sandbox worker is created,
-    # then checked again by the fresh worker before either engine runs.
+    # Separate contained admission precedes creation of the execution worker,
+    # which checks admission and authority again before either engine runs.
     $requestText = if ($EscapeProbe -or $FailureProbe) { [ordered]@{schema='anvl-sandbox-probe/1';invocation_id=('windows-' + $(if ($FailureProbe) {$FailureProbe} else {'sandbox-probe'}));deny_path=(Join-Path $repo 'Cargo.toml');environment='windows-controlled';mode=$(if ($FailureProbe) {$FailureProbe} else {'escape'})} | ConvertTo-Json -Compress } elseif ($providedRequest) { $Request } else { '{"schema":"anvl-host-request/0.1","invocation_id":"windows-containment","engine":"wasmi","module_base64":"AA==","arguments":[],"inout_offset":0,"inout_count":0,"now":0,"grant":{"schema":"anvl-capability-grant/0.1","id":"invalid","issuer":"anvl-trusted-local-supervisor/0.1","subject_sha256":"sha256:00","audience":"anvl-host-worker/0.1","resource":"anvl:test/trace@0.1.0","action":"echo","scope":"canonical-u8-identity","policy":"anvl-complete-mediation-no-retry/0.1","not_before":0,"not_after":0,"lineage":"invalid","generation":0},"revocations":[]}' }
+    if ([Text.Encoding]::UTF8.GetByteCount($requestText) + 1 -gt 2097152) { throw 'Exactly one bounded request is required.' }
     $requestObject = $requestText | ConvertFrom-Json
     $invocationId = [string]$requestObject.invocation_id
     $engine = if ($requestObject.PSObject.Properties['engine']) { [string]$requestObject.engine } else { $null }
     $expected = if ($RevokeProbe) { 'capability_revoked' } elseif ($CancelProbe) { 'cancelled' } elseif ($FailureProbe -in @('memory','output')) { 'resource_exhausted' } elseif ($FailureProbe -in @('crash','nonzero')) { 'worker_crash' } elseif ($FailureProbe -ceq 'setup') { 'deadline_exceeded' } elseif ($FailureProbe -in @('duplicate','truncated')) { 'protocol_violation' } elseif ($ExpectedClass) { $ExpectedClass } elseif ($providedRequest -or $EscapeProbe) { 'success' } else { 'protocol_violation' }
     if (-not ($EscapeProbe -or $FailureProbe)) {
-        $preflightLines = @($requestText | & $stagedWorker --preflight)
-        $preflightCode = $LASTEXITCODE
+        $admission = [Anvl.RestrictedHost.WindowsSealedLauncher]::Preflight($profile, $stagedWorker, $requestText)
+        if (-not $admission.WasAppContainer -or -not $admission.WasInCreationJob) { throw 'Admission was not contained.' }
+        $preflightCode = $admission.ExitCode
+        $preflightLines = @($admission.Records[0] -split "`r?`n")
         if ($preflightLines.Count -ne 1) { throw 'Preflight did not emit exactly one bounded record.' }
         $preflight = $preflightLines[0] | ConvertFrom-Json
         if ($preflight.schema -cne 'anvl-host-preflight/0.1') { throw 'Invalid preflight record.' }
         if ($preflight.class -cne 'accepted') {
             if ($preflight.class -cne $expected -or $preflightCode -eq 0) { throw "Unexpected preflight rejection: $($preflight.class)" }
+            # Public worker fields still describe execution, not the separate admission process.
             $legacy = [ordered]@{schema='anvl-windows-contained-run/1';app_container=$false;creation_job=$false;worker_started=$false;exit_code=$preflightCode;peak_job_memory_bytes=0;elapsed_ms=0;final_class=$preflight.class;effect_prefix=@();sandbox_probe=$false}
             Write-Report $legacy $invocationId $engine $null
             return

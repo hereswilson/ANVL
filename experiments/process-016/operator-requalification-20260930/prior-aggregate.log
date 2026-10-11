@@ -1,0 +1,448 @@
+Authority v0.4.1 verified: 311 rules, 311 obligations, 55 diagnostics, graph sha256:caf5a7c2b388e97d19e6939963472282cbeb03d8456c88cce34e569bcd96bd0b.
+Rust authority bindings verified: sha256:2cb0d3834fb756ef63bc4826094be81a36c3719a8eddc7b5bb33772ad7c82463.
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Design handbook verified: 156 local references, 230 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+module-system-001 verified: manifest sha256:6771a74233c37c8c2cd43fe866e90f9ec9210d7d57caed4005c4ef97b81eecec, holdouts sha256:545e5ba5a14e8bd98ff9289a084b3bc944e2f0004ae1306f17b0205dc393352c, 10 static rows sha256:ce57e19c8dd9981359337bbc7cb7737500ffeb436542dc4a4288328b0c0e6600.
+type-system-001 verified: 28 primary/local sources across 10 strata; 60 candidate-holdout rows; bounded and constraint models pass 20/20, syntax-only passes 17/20; owner decision still required.
+obligation-identity-001 verified: 30 primary/local sources across 10 strata; 42 frozen scenarios; 264 candidate rows; addressed envelopes plus exact content and lineage is the sole hard-constraint survivor; owner decision required.
+Independent constant model verified: 11 cases, declaration-order/target-width/short-circuit metamorphics, and operator mutation detection.
+constant-engine-001 verified: 12 primary/local sources, 28 holdouts, 3 candidates, 6 portable constant cases, 11 independent cases, owner-approved dedicated_checked_const_ast, model sha256:458347f8506369e14b0d3afbd58f9bd68d70ca0081890f1bc7d196afcb04c63c.
+Independent pattern model verified: 12 cases, two metamorphics, and six mutation classes.
+pattern-usefulness-001 verified: 16 primary/local sources, 38 frozen holdouts plus 7 owner-approved amendment cases, 3 candidates, selected proposal maranget_usefulness_matrix, model sha256:2d5b24bb2618fd255c7096cb200f35f43295237ba16617a8331bb5085a4568a8.
+Memory architecture verified: 7 candidates, 18 workloads, 40 holdouts, 50 primary/local sources, 877 bounded traces, and 16 detected mutations.
+Affine flow verified: 6 candidates, 32 cases, 16 holdouts, 28 sources, 13416 transitions, and 16 detected mutations.
+Effect/contract/resource experiment verified: 17 components in 15 configurations, 52 frozen cases, 16 mutations, 48 sources, and 32768 independent graphs; Decision 0026 accepted and production measurements reproduced on two hosts.
+Semantic-graph experiment verified: 44 frozen cases, 20 mutations, 48 sources, 530 independent graphs, 3,106 permutations; status approved_implemented_platform_reproduced.
+Reference-interpreter experiment verified: 63 cases, 22 mutations, 52 sources, 203 independent programs/replays; status approved_implemented_platform_reproduced.
+Verified-change experiment verified: 48 cases, 20 frozen mutations, 42 sources, 2,048 stage scenarios, 256 capability replays; status approved_implemented_platform_reproduced.
+Core SSA experiment verified: 64 cases, 30 mutations, 48 sources, 4,096 exhaustive CFGs, zero dominance disagreements; status approved_implemented_platform_reproduced.
+SSA execution experiment verified: 40 cases, 24 mutations, 30 sources, four stable comparisons, zero terminal-state disagreements; status approved_implemented_platform_reproduced.
+Diagnostic envelope experiment verified: 48 cases, 30 mutations, 39 sources, five designs, 144 applicability states, zero unsafe/incomplete/stale applications; status approved_implemented_platform_reproduced.
+Protocol service experiment verified: 64 cases, 36 mutations, 50 sources, five designs, 4320 authority states, zero unsafe/incomplete/stale/self-approved/invalid-grant applications; status approved_implemented_platform_reproduced.
+Semantic transaction experiment verified: 24 constraints, 66 cases, 48 mutations, 46 sources, five designs, five controlled comparisons, 4096 authority states, one valid apply state; status approved_implemented_platform_reproduced.
+M1E-004 frozen oracle pilot is preserved but not replayed against a later compiler binary.
+M1E-004 frozen scorer differs from the current compiler; immutable scored evidence is validated without rebinding or rescoring.
+M1E-004 exact bootstrap tests passed: exact endpoints, symmetry, deterministic replay, seed-free execution, and invalid-input rejection.
+M1E-004 frozen launcher fixtures are preserved but not replayed against a later compiler binary.
+Current protocol 0.4.2 MCP tests passed: common opaque hidden feedback, condition tool separation, checked analysis, compact verified handles, host-only approval, atomic apply/replay, and minimized audit.
+M1E-004 frozen batch-controller fixtures are preserved but not replayed against a later compiler binary.
+M1E-004 scored analysis tests passed: exact accounting, paired effects, condition and stratum disclosure, deterministic replay, and tamper rejection.
+M1E-004 verified: 100 tasks, 46 sources, 65 gold validations, 195 killed mutations, and 240 scheduled cells accounted as 239 scored plus one preregistered missing cell; owner status approved, recommendation=retain_C0.
+PASS reject stale input hash
+PASS reject missing dependency
+PASS reject wrong exact total
+PASS reject 1801 lines
+PASS reject raised ceiling
+PASS reject rewritten historical count
+PASS reject wrong byte count
+PASS reject pending replay
+PASS reject failed replay
+PASS reject missing Ubuntu replay
+PASS reject tampered log hash
+PASS reject escaped log path
+PASS reject changed-during-run replay
+PASS reject refreshed current hashes with old replay snapshot
+PASS reject old command after snapshot refresh
+PASS reject logs from a different command record
+PASS reject canonical disagreement
+M1F current accounting tests passed: 18; fixtures retained at experiments/process-016/m1f-accounting-20260930/test-fixture-94f441bd5144425283041b596a8d9633 (synthetic controls, not actual replay).
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.301s
+
+OK
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+M1F-001 research verified: 34 sources, 12 candidates, 48 fixed cases, 8 metamorphics, 8 holdouts, 24 mutations, two 16-case/six-mutant probes, and owner-approved Decision 0036.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+M1F-002R assurance bridge verified: 38 new sources, 11 candidates, 72 states, and 8 killed negative controls.
+....
+----------------------------------------------------------------------
+Ran 4 tests in 61.514s
+
+OK
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.08s
+
+M1F-002 mechanization verified: 7 axiom-free theorems, 72 abstract states, 7 selected projections, 8 killed mutations, and byte-identical Windows/WSL evidence.
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+   Compiling anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.20s
+     Running unittests src\lib.rs (target\debug\deps\anvl_change-3e18148d8eeacbaf.exe)
+
+running 6 tests
+test source_vertical_assurance::admission_failures_never_become_source_rejection_or_repair_preconditions ... ok
+source=module task; fn main() -> u8 { 40 + 2 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+test source_vertical_assurance::source_change_graph_retains_checked_context_for_typed_admission ... ok
+source=module task; fn main() -> u8 { 42 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+source=module task; fn main() -> u8 { (9 * 5) - 3 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+source=module task; fn main() -> u8 { 84 / 2 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+source=module task; fn main() -> u8 { 254 % 53 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [] }); effects=[]
+test source_vertical_assurance::source_vertical_assurance_rejects_outside_the_slice ... ok
+source=module task; fn main() -> u8 !{panic} { 40 + 2 }; signature=Some(Function { parameters: [], result: Primitive(U8), effects: [Panic] }); effects=["panic"]
+admitted change source exact combined node minimum: 51
+test source_vertical_assurance::admitted_output_limit_preserves_observation_and_is_not_candidate_rejection ... ok
+test source_vertical_assurance::admitted_inferred_effect_arithmetic_preserves_checked_contract ... ok
+test source_vertical_assurance::source_vertical_assurance_matches_frozen_cases_and_variants ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src\main.rs (target\debug\deps\anvl_change-0c9ee571121bffe6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\verified_change.rs (target\debug\deps\verified_change-acf0449e8cad3276.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+{"cases":13,"corpus_sha256":"af12a46754cb176185468096947a7ec89f324a5ebc5c25d2abca4d3632d91e10","negative_controls":6,"schema":"anvl-source-vertical-summary/1","source_executions":65,"status":"pass"}
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+M1F-004R source-lowering research verified: 32 sources, 9 candidates, 28 obligations, 10 killed controls; owner gate approved.
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+   Compiling anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.79s
+     Running unittests src\lib.rs (target\debug\deps\anvl_elaborate-59a81d40c34def67.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\anvl.rs (target\debug\deps\anvl-9feedf47fe3cc77e.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\authority_clarifications.rs (target\debug\deps\authority_clarifications-b2976be5097c86d9.exe)
+
+running 11 tests
+test place_preparation_failure_keeps_earlier_updates_without_entering_callee ... ignored, LR12 open execution gap: indexed inout places are unsupported; run explicitly to reproduce
+test omitted_and_explicit_unit_signatures_have_checked_unit_results ... ok
+test omission_neither_infers_nor_discards_a_nonunit_return_value ... ok
+test successful_preparation_enters_callee ... ok
+test invalid_shift_count_keeps_left_to_right_side_effects ... ok
+test omitted_and_explicit_unit_signatures_return_unit_with_the_same_updates ... ok
+test after_entry_panic_keeps_completed_updates_and_skips_later_work ... ok
+test argument_failure_keeps_earlier_updates_without_entering_callee ... ok
+test shifts_execute_fixed_width_bits_with_mixed_count_types ... ok
+test unit_results_preserve_empty_statement_and_branch_bodies ... ok
+test unit_calls_keep_ordered_updates_and_stop_after_panic ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\cli.rs (target\debug\deps\cli-547c0a263469c678.exe)
+
+running 6 tests
+test scalar_cli_does_not_hide_inout_updates ... ok
+test check_and_run_cross_the_complete_pre_backend_pipeline ... ok
+test checking_a_panicking_program_does_not_execute_it ... ok
+test cli_requires_positive_explicit_admission_budget_and_preserves_limit_errors ... ok
+test run_accepts_explicit_scalar_entry_arguments_without_a_custom_demo_runner ... ok
+test cli_compilation_input_and_output_share_one_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+
+     Running tests\compilation_limits.rs (target\debug\deps\compilation_limits-c3d89a42af11f4aa.exe)
+
+running 4 tests
+test exact_semantic_boundaries_and_one_below_are_distinct ... ok
+test explicit_semantic_limits_are_enforced_before_admission_or_execution ... ok
+test explicit_defaults_preserve_identity_output_and_failure_phases ... ok
+test default_wrappers_still_reject_whole_kernel_and_explicit_profile_compiles_it ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+     Running tests\delivery_comparison.rs (target\debug\deps\delivery_comparison-9affcd22df90ffd3.exe)
+
+running 1 test
+test equivalent_telemetry_sources_preserve_full_observations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests\index_read_optimization.rs (target\debug\deps\index_read_optimization-0fa2fb3ecd319d58.exe)
+
+running 3 tests
+test indexed_reads_keep_exact_logical_accounting_and_limits ... ok
+test indexed_read_cache_does_not_change_normal_or_panic_copyback ... ok
+test indexed_reads_keep_snapshots_and_evaluation_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\inout.rs (target\debug\deps\inout-ce5837094c7e9f68.exe)
+
+running 12 tests
+test entry_updates_follow_parameter_order_without_copying_read_parameters_back ... ok
+test failing_assignment_rhs_does_not_overwrite_the_last_committed_value ... ok
+test mutable_roots_preserve_statement_order_and_lexical_bindings ... ok
+test aliases_read_mutation_and_missing_inout_markers_remain_checker_errors ... ok
+test snapshots_preserve_distinct_versions_across_repeated_writes ... ok
+test assignment_and_inout_binder_identity_ignore_alpha_renaming_and_trivia ... ok
+test branch_updates_join_and_survive_later_panic ... ok
+test panic_copies_back_all_completed_nested_mutations_with_original_panic_site ... ok
+test indexed_write_calls_run_once_and_failure_stops_later_work ... ok
+test indexed_updates_commit_only_after_rhs_and_bounds_success ... ok
+test nested_inout_calls_commit_updates_before_subsequent_statements ... ok
+test every_nested_overflow_boundary_keeps_exactly_the_completed_updates ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\log002_batch.rs (target\debug\deps\log002_batch-e78e2736af3c6530.exe)
+
+running 4 tests
+test copy_record_signature_support_does_not_admit_affine_generic_or_public_records ... ok
+test combined_scan_rejects_malformed_and_read_only_mutations ... ok
+test short_circuit_preserves_affine_environment_on_both_edges_and_rhs_panic ... ok
+test combined_byte_scan_record_calls_and_failure_controls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests\log002_remaining.rs (target\debug\deps\log002_remaining-db0b7ccf39d643db.exe)
+
+running 3 tests
+test direct_record_field_mutation_remains_explicitly_unsupported ... ok
+test bounded_byte_keys_and_whole_record_replacement_support_group_storage ... ok
+test bounded_byte_numeric_conversion_and_decimal_digit_storage_need_no_cast ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\log003_kernel.rs (target\debug\deps\log003_kernel-d3c01911956d701a.exe)
+
+running 8 tests
+test utf8_capacity_probe ... ignored, explicit bounded resource survey; stops are findings, not profile qualification
+test utf8_full_line_probe ... ignored, slow opt-in full-line experiment; run with an external deadline, not alpha qualification
+test line_preflight_obeys_exact_and_one_below_reference_budgets ... ok
+test string_scan_fault_controls_require_specific_wrong_results ... ok
+test decimal_tokens_execute_in_anvl_without_coercion_or_overflow ... ok
+test json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors has been running for over 60 seconds
+test line_preflight_preserves_error_precedence_and_lexical_depth has been running for over 60 seconds
+test utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes has been running for over 60 seconds
+test utf8_spans_validate_scalar_boundaries_and_reject_malformed_bytes ... ok
+test line_preflight_preserves_error_precedence_and_lexical_depth ... ok
+test json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors ... ok
+
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 94.02s
+
+     Running tests\nominal_identity.rs (target\debug\deps\nominal_identity-9f829a0dc4a69e92.exe)
+
+running 44 tests
+test cfg_edges_cannot_revive_consumed_affine_values ... ok
+test instructions_cannot_read_stale_affine_ids_after_transfer ... ok
+test checked_internal_admission_rejects_copy_marked_text ... ok
+test checked_ssa_signatures_require_exact_types_and_explicit_shared_fuel ... ok
+test checked_signature_admission_rejects_forged_parameter_ownership ... ok
+test allocation_and_aggregate_operands_follow_take_and_read_contracts ... ok
+test function_argument_admission_uses_the_checked_signature ... ok
+test generic_record_operations_use_checked_substitution_and_shared_fuel ... ok
+test raw_ssa_cannot_claim_a_checked_function_identity_by_attaching_its_context ... ok
+test pattern_trees_validate_aggregates_generics_literals_and_shared_limits ... ok
+test checked_array_reads_require_exact_element_and_usize_index_types ... ok
+test aggregate_operation_admission_checks_closed_nominals_and_repeated_type_visits ... ok
+test returning_a_dropped_affine_value_is_rejected ... ok
+test returning_an_affine_result_cannot_duplicate_its_inout_value ... ok
+test affine_checked_outcomes_reject_duplicate_and_wrong_branch_transfers ... ok
+test nominal_identity_ignores_comments_and_whitespace ... ok
+test allocation_admission_checks_all_six_operation_type_relationships ... ok
+test checked_context_handle_survives_executable_and_ssa_lowering ... ok
+test closed_copy_classification_uses_stored_fields_and_shared_limits ... ok
+test nominal_identity_ignores_declaration_order ... ok
+test call_operation_admission_uses_trusted_types_modes_effects_and_fuel ... ok
+test source_text_lowering_has_checked_affine_ownership ... ok
+test record_operation_admission_checks_identity_ordinals_and_field_types ... ok
+test nominal_identity_propagates_leaf_shape_changes_transitively ... ok
+test ssa_internal_admission_rejects_unregistered_nominal_types ... ok
+test consuming_text_match_is_explicitly_unsupported_in_source_lowering ... ok
+test signature_admitting_link_shares_fuel_across_functions ... ok
+test typed_argument_admission_shares_fuel_and_checks_the_complete_vector ... ok
+test usize_constant_admission_requires_the_checked_target_width ... ok
+test runtime_allocation_subjects_require_exact_checked_builtins_before_linking ... ok
+test validated_records_preserve_generic_identity_and_reject_malformed_fields ... ok
+test checked_inout_call_admission_accepts_source_and_rejects_wrong_callee_type ... ok
+test validated_nested_generic_fields_use_one_budget_and_exact_context ... ok
+test standalone_variant_tests_require_checked_metadata_even_without_projection ... ok
+test validated_variants_check_identity_ordinal_payload_and_generic_type ... ok
+test recursive_nominal_admission_visits_every_finite_payload ... ok
+test validated_boxes_use_checked_builtin_identity_and_validate_the_contents ... ok
+test typed_machine_input_is_shared_by_both_interpreters_and_rejects_before_transcripts ... ok
+test variant_payload_projection_requires_the_matching_true_edge ... ok
+test typed_machine_input_validates_aggregate_arguments_across_execution ... ok
+test source_array_read_and_update_run_through_explicit_checked_admission ... ok
+test nominal_identity_changes_with_declared_shape ... ok
+test relinking_checked_functions_cannot_strip_or_replace_their_context ... ok
+test source_text_control_flow_runs_through_checked_linking_and_input ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\output_abort.rs (target\debug\deps\output_abort-496566e02f05795b.exe)
+
+running 1 test
+test denied_text_allocation_executes_abort_then_preserves_output_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\output_boundary.rs (target\debug\deps\output_boundary-cd86cb3e593b8805.exe)
+
+running 7 tests
+test output_text_ownership_and_resource_abort_recovery ... ok
+test last_handoff_charge_failure_retains_entire_typed_vector ... ok
+test ssa_origin_requires_admitted_execution_and_keeps_late_error_phase ... ok
+test output_structure_preserves_success_stops_and_late_errors ... ok
+test typed_output_transfers_to_next_admitted_call_and_rejects_stale_context ... ok
+test output_header_matrix_target_precedence_and_exact_shared_budget ... ok
+test actual_engine_returns_and_panics_survive_structural_typing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\output_identity.rs (target\debug\deps\output_identity-772feb987005073a.exe)
+
+running 3 tests
+test variant_result_requires_exact_ordinal_and_generic_payload ... ok
+test malformed_nominal_outputs_and_late_limits_preserve_original_events ... ok
+test phantom_output_witness_survives_consuming_handoff_and_rejects_retyping ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_arrays.rs (target\debug\deps\source_arrays-63093edd8d79d8a9.exe)
+
+running 11 tests
+test invalid_array_elements_and_non_usize_indices_are_rejected ... ok
+test source_array_read_parameters_remain_read_only ... ok
+test source_usize_literal_range_follows_target_not_host ... ok
+test malformed_array_updates_and_immutable_targets_are_rejected ... ok
+test pure_array_reads_require_an_independently_valid_bounds_proof ... ok
+test nested_copy_arrays_preserve_value_independence ... ok
+test source_array_parameters_returns_and_whole_value_writes ... ok
+test source_fixed_arrays_index_with_target_sized_loop_counters ... ok
+test source_indexed_writes_preserve_other_elements_and_evaluate_rhs_first ... ok
+test array_write_failure_preserves_prior_mutation_and_nested_copyback ... ok
+test chained_indices_evaluate_once_and_stop_at_first_bounds_failure ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\source_elaboration.rs (target\debug\deps\source_elaboration-c3818d140e1ccce4.exe)
+
+running 7 tests
+test source_elaboration_rejects_a_target_different_from_checked_facts ... ok
+test source_elaboration_assurance_runtime_and_checked_ssa_agree ... ok
+test source_elaboration_assurance_exact_graph_and_result ... ok
+test source_elaboration_assurance_alpha_and_trivia_are_structural ... ok
+test source_elaboration_rejects_a_semantic_graph_from_another_snapshot ... ok
+test source_elaboration_assurance_excluded_forms_and_limits_fail_closed ... ok
+test source_elaboration_assurance_distinct_scopes_branches_and_forward_calls ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_output.rs (target\debug\deps\source_output-40b59896e52de19e.exe)
+
+running 2 tests
+test source_owned_reference_output_preserves_return_and_panic ... ok
+test source_compile_input_and_output_failures_keep_phase_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_records_text.rs (target\debug\deps\source_records_text-65f790502f591b1f.exe)
+
+running 14 tests
+test public_record_exports_wait_for_complete_interface_shape_metadata ... ok
+test shorthand_does_not_silently_copy_affine_fields ... ok
+test unknown_fields_and_scalar_field_access_are_rejected ... ok
+test text_literals_keep_decoded_utf8_and_escapes ... ok
+test malformed_record_initializers_are_rejected_by_the_checker ... ok
+test inner_text_local_does_not_consume_outer_text ... ok
+test conditional_and_loop_moves_cannot_reuse_affine_text ... ok
+test text_moves_are_explicit_and_unsupported_aggregate_ownership_stays_closed ... ok
+test text_locals_move_explicitly_and_can_be_compared_without_consuming ... ok
+test affine_text_moves_on_exclusive_branches ... ok
+test records_construct_in_source_order_and_project_by_declared_field ... ok
+test record_failure_stops_later_fields_and_preserves_prior_side_effects ... ok
+test record_and_text_loop_locals_are_reinitialized_each_iteration ... ok
+test literal_records_and_shorthand_fields_execute ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_unsigned.rs (target\debug\deps\source_unsigned-0a08bedbccf3e8d5.exe)
+
+running 4 tests
+test source_wide_mismatch_and_literal_overflow_remain_frontend_errors ... ok
+test newly_supported_log_parser_declarations_and_text_locals_execute ... ok
+test source_u64_calls_preserve_inout_updates_and_arithmetic ... ok
+test source_log_counter_widths_keep_all_bits_and_checked_overflow ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_while.rs (target\debug\deps\source_while-c99091516c4adb96.exe)
+
+running 6 tests
+test loop_local_cannot_escape_checked_pipeline ... ok
+test invalid_while_is_rejected_by_existing_frontend ... ok
+test while_preserves_checked_arithmetic_failure ... ok
+test while_zero_iterations_skips_body_and_accepts_empty_body ... ok
+test while_rechecks_condition_and_carries_mutation ... ok
+test nested_while_preserves_outer_state_and_reinitializes_locals ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\target.rs (target\debug\deps\target-caa3ce6f1a185a33.exe)
+
+running 4 tests
+test typed_input_cannot_substitute_for_program_admission ... ok
+test target_width_flows_through_the_checked_source_pipeline ... ok
+test source_admission_enforces_exact_and_shared_caller_budget ... ok
+test source_input_is_bounded_before_parsing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\variant_payloads.rs (target\debug\deps\variant_payloads-7473b2ec9cd8bad7.exe)
+
+running 8 tests
+test every_approved_variant_form_admits_exact_packing ... ok
+test packed_ssa_patterns_reject_malformed_fields_and_preserve_wildcards ... ok
+test ssa_patterns_admit_every_approved_variant_payload_form ... ok
+test packed_variants_reject_wrong_shapes_and_validate_nested_generic_fields ... ok
+test copy_classification_walks_all_variant_payload_forms_under_fuel ... ok
+test projection_paths_follow_record_tuple_and_each_nested_variant_guard ... ok
+test ssa_variant_construction_requires_checked_identity_and_payload_types ... ok
+test packed_variant_projection_requires_the_matching_guard_and_exact_result ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests anvl_elaborate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"cases":7,"cases_sha256":"2ea168bbd3e2c5628945956ed6f0fa7844911aee6f504acc1816104e015f0880","independent_controls":4,"rust_tests":5,"schema":"anvl-source-elaboration-summary/1","seeded_faults_covered":9}
+Historical concepts verified: 19 concepts, 24 primary/authoritative sources, 4 stabilization rules, and a bounded M1E-002 convergence contract.
+Recovered ideas verified: 51 ideas across 10 disciplines, 53 primary/authoritative sources, and 13 controlled syntheses.
+Independent type model verified: 12 cases.
+Exception: C:\Users\Wilson\dev\repos\AILang\semantics\independent\operator-model.ps1:12
+Line |
+  12 |  … try_hash) { throw "Independent operator fixture uses stale authority. …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Independent operator fixture uses stale authority.

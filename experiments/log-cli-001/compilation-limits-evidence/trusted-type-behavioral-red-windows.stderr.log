@@ -1,0 +1,5 @@
+
+thread 'authenticated_aliases_have_exact_signatures_copy_and_io_facts' (117200) panicked at crates\anvl-type\tests\trusted_log_stream.rs:92:55:
+authenticated external declarations: RejectedInput
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

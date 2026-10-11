@@ -15,7 +15,16 @@ expected impact, and whether the issue is already public. The project will
 acknowledge receipt, reproduce and scope the report, prepare a regression test
 and correction, and coordinate disclosure when a public distribution exists.
 
-The checked-in lockfile, deterministic SPDX SBOM, weekly Cargo dependency
-updates, immutable CI action pins, bounded execution rules, and repository gate
+The checked-in lockfile, deterministic SPDX SBOM, configured weekly Cargo dependency
+update checks, immutable CI action pins, bounded execution rules, and repository gate
 reduce risk; they do not prove the absence of vulnerabilities. Independent
 security review remains a release-candidate requirement where a claim needs it.
+
+Security review includes unintended computation across compiler, parser, host,
+service and package boundaries. The [research and consumer checks](experiments/process-018/security-composition.md)
+and [contribution checkpoint](CONTRIBUTING.md#security-composition-review) require
+explicit attacker control, trusted components, observable properties and hostile
+interaction histories. A valid type, signature, digest, passing test suite or
+correct compilation alone is not a complete security argument. Formal results
+must state their specification, implementation correspondence and assumptions;
+ANVL claims neither absence of weird machines nor end-to-end verified security.

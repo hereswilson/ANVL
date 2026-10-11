@@ -1,0 +1,86 @@
+PROCESS-018 declarative/reactive research checkpoint validation
+Date: 2026-09-29
+Scope: 3 new language records, shared dossier, existing comparison/consumer records.
+No production, authority, dependency, commit or push change in this slice.
+Existing tests executed separately; see declarative-screening-results.txt.
+
+Validation commands:
+- tools/schema-check.ps1
+- Test-Json tasks/PROCESS-018.json against spec/schemas/task.schema.json
+- Test-Json evidence/agent/PROCESS-018.json against spec/schemas/evidence.schema.json
+- experiments/process-018/check-coverage.ps1
+- tools/development-check.ps1
+- tools/status-check.ps1
+- git diff --check
+- tools/design-check.ps1 (expected stale before reviewed snapshot)
+- One-off read-only PowerShell exact-census / simple Markdown check
+- tools/design-check.tests.ps1
+- tools/design-check.ps1 -RecordReview
+- tools/design-check.ps1
+
+One-off structural scope:
+Exact expected language slugs:
+ada-spark, apl, bend2, c, csharp, cpp, clu, common-lisp, dafny, datalog-souffle,
+elixir, erlang, gleam, go, haskell, hazel, idris2, interlisp, java, javascript,
+julia, koka, kotlin, lustre, oberon, ocaml, perl, pharo-smalltalk, php, pony,
+prolog, python, racket, roc, ruby, rust, scala, scheme, self, swift, typescript,
+unison, zig. Lean is checked separately.
+Assert equal exact sorted sets, equal counts and no duplicates for index/pages;
+remove Prolog or duplicate Rust to verify the unchanged assertion rejects both.
+Focused source/comparison set: Ada/SPARK, Dafny, Koka, Pony, Roc, Julia, Racket,
+Idris 2, Pharo/Smalltalk, APL, Hazel, Unison, Bend 2, Gleam, CLU, Common Lisp,
+Scheme, Interlisp, Self, Oberon, Prolog, Datalog/Souffle, Lustre.
+Markdown: campaign, declarative dossier, language index, 3 new language pages,
+feature inventory, comparison register, feature/design audit, concurrency plan,
+Bend/Lean dossier. Resolve relative file links inside workspace; skip external
+URLs and fragments; check balanced triple-backtick fences, consistent simple
+unescaped pipe counts per contiguous table, and trailing whitespace.
+No permanent checker/framework was added.
+
+Selected-source post-run binding:
+261 files; f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+Matches the preregistered pre-run root; not a hermetic or clean-checkout claim.
+
+[schemas; exit 0]
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+
+[coverage; exit 0]
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+
+[development; exit 0]
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+
+[freshness-before; exit 1]
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+[structure; exit 0]
+PASS: exact 43 language index/page census plus Lean; missing-Prolog and duplicate-Rust rejected.
+PASS: exact 23 focused-source and comparison entries.
+PASS: 291 local file links, 32 simple pipe tables, balanced fences and no trailing whitespace across 11 changed Markdown documents.
+LIMIT: no external URL availability, fragment/render certification, research adequacy, new feature or whole-application claim.
+
+[freshness-after; exit 0]
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 146 local references, 202 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+Design handbook verified: 146 local references, 202 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+
+Interpretation and limits:
+All intended passing validations passed. The initial stale documentation check
+correctly rejected the pre-edit snapshot; it is not behavioral TDD red.
+Substantive source scope, counterexamples, proposed actions and approval boundaries
+were reviewed by the main agent, not an independent external reviewer.
+The coarse repository status summary is not the current LOG/application critical
+path. Structure/freshness checks do not certify scientific adequacy, completeness
+of the literature, whole-language coverage, feature execution or performance.
+C1 = 12/50 selected-question records; C3 = 0/10 newly closed deep reviews.
+C2/C5 reconciliation remains incomplete; goal continues without reducing scope.

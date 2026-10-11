@@ -1,17 +1,61 @@
 {
   "schema": "anvl-design-coverage-results/1",
   "experiment_id": "design-coverage-001",
-  "status": "m3_native_architecture_review_active_after_upgrade_validation",
+  "status": "decision_0049_frontend_qualified_execution_pending",
   "owner_outcome": {
     "reviewer": "hereswilson",
-    "accepted": ["Decision 0017 risk-tiered review policy", "Decision 0016 package-instance and package-local module tuple", "Decision 0018 bounded bidirectional type frontier", "Decision 0020 layered obligations and dual semantic identity", "Decision 0021 finite target-aware constant engine", "Decision 0022 bounded typed pattern usefulness", "Decision 0023 profile-explicit memory architecture", "Decision 0024 bounded root-place affine flow", "Decision 0025 bounded second-class access", "Decision 0026 bounded closed effects, contracts, and resources", "Decision 0027 layered typed semantic graph and exact subjects", "Decision 0028 executable semantic operations and explicit reference machine", "Decision 0029 immutable verified-change capsules", "Decision 0030 bounded block-argument Core SSA", "Decision 0031 explicit executable Core SSA", "Decision 0032 bounded diagnostic reports and verified repair claims", "Decision 0033 self-describing compiler service", "Decision 0034 bounded semantic transactions", "Decision 0035 fixed-corpus causal agent benchmark", "Decision 0036 independent executable Core semantics", "Decision 0037 bounded mechanized assurance bridge", "Decision 0038 dedicated checked-source elaboration", "Decision 0039 pre-M2 authority closure", "Decision 0040 layered portable backend architecture", "Decision 0041 bounded typed Component projection", "Decision 0042 capability-sealed restricted host", "Decision 0043 native second-ISA portability"],
+    "accepted": [
+      "Decision0049 records existing October1 compact Copy-array approval; frontend/constants/identity qualified, executable construction/startup and current whole-workload qualification pending",
+      "Decision 0048 checked integer counts and fixed-width shifts; bounded implementation tested, aggregate/current-input qualification pending",
+      "Decision 0017 risk-tiered review policy",
+      "Decision 0016 package-instance and package-local module tuple",
+      "Decision 0018 bounded bidirectional type frontier",
+      "Decision 0020 layered obligations and dual semantic identity",
+      "Decision 0021 finite target-aware constant engine",
+      "Decision 0022 bounded typed pattern usefulness",
+      "Decision 0023 profile-explicit memory architecture",
+      "Decision 0024 bounded root-place affine flow",
+      "Decision 0025 bounded second-class access",
+      "Decision 0026 bounded closed effects, contracts, and resources",
+      "Decision 0027 layered typed semantic graph and exact subjects",
+      "Decision 0028 executable semantic operations and explicit reference machine",
+      "Decision 0029 immutable verified-change capsules",
+      "Decision 0030 bounded block-argument Core SSA",
+      "Decision 0031 explicit executable Core SSA",
+      "Decision 0032 bounded diagnostic reports and verified repair claims",
+      "Decision 0033 self-describing compiler service",
+      "Decision 0034 bounded semantic transactions",
+      "Decision 0035 fixed-corpus causal agent benchmark",
+      "Decision 0036 independent executable Core semantics",
+      "Decision 0037 bounded mechanized assurance bridge",
+      "Decision 0038 dedicated checked-source elaboration",
+      "Decision 0039 pre-M2 authority closure",
+      "Decision 0040 layered portable backend architecture",
+      "Decision 0041 bounded typed Component projection",
+      "Decision 0042 capability-sealed restricted host",
+      "Decision 0043 native second-ISA portability",
+      "Decision 0044 reversible direct LLVM native baseline",
+      "Decision 0045 bounded compiler-service session state",
+      "Decision 0046 bounded streaming host and replaceable ANVL bootstrap",
+      "Decision 0047 complete nominal identity and checked admission, including accepted variant and typed-output clarifications"
+    ],
     "applied_by": "M1B-001A through M1B-008, M1C-001 through M1C-003, M1D-001 through M1D-002, M1E-001 through M1E-004, M1F-001 through M1F-004, and M2-001 through M2-006 are complete at their bounded internal or engineering evidence levels; RELEASE-001 preserves genuine independent review before public release",
-    "not_promoted": ["qualified import syntax", "stable obligation envelope format", "binary ABI", "package solver", "registry policy", "package build pipeline", "production Region, Shared, Graph, or Raw APIs and runtimes", "first-class borrowing or lifetime syntax", "FFI, allocator, concurrency, public SSA serialization, Component forms beyond Decision 0041, persistent cache, alternate digest, or protocol formats"]
+    "not_promoted": [
+      "qualified import syntax",
+      "stable obligation envelope format",
+      "binary ABI",
+      "package solver",
+      "registry policy",
+      "package build pipeline",
+      "production Region, Shared, Graph, or Raw APIs and runtimes",
+      "first-class borrowing or lifetime syntax",
+      "FFI, allocator, concurrency, public SSA serialization, Component forms beyond Decision 0041, persistent cache, alternate digest, or protocol formats"
+    ]
   },
   "input_hashes": {
     "manifest": "sha256:0bd16cfe2a2bd5b7b5f3ab04ca78d83b38c58024dc295998fa3316f64a686804",
     "holdouts": "sha256:f68975057027e55b411f8ba337c300b9edca118e6e97b9d5af0093fcad6ca3ed",
-    "ledger": "sha256:fee950f6fecdf5b14c647d9faca5ef80e90f2a9abb028bb3ed05290b6b72f67e"
+    "ledger": "sha256:04320979a63fb432ab9355b22725b0a5bb17b07f5d001e02345395db5d647586"
   },
   "frozen_rubric": {
     "identity": "Exactly one record is bound to the decision path and content hash.",
@@ -68,15 +112,45 @@
     }
   ],
   "decision_audit": {
-    "scope": "Decisions 0001 through accepted 0043",
-    "count": 43,
+    "scope": "Decisions0001 through accepted0049; approval is separate from implementation and qualification. Decision0049 adds a scoped frontend checkpoint and pending execution/startup gates, without rerunning or reinterpreting original design-policy candidates or holdouts. Older rows retain their dated evidence scopes.",
+    "count": 49,
     "disposition_counts": {
       "sufficient": 5,
-      "sufficient_with_trigger": 38,
-      "bounded_repair_required": 0,
+      "sufficient_with_trigger": 41,
+      "bounded_repair_required": 3,
       "owner_review_required": 0
     },
     "rows": [
+      {
+        "id": "0049",
+        "risk": "high",
+        "disposition": "bounded_repair_required",
+        "basis": "Records existing October1 owner approval, exact proposal hash and scope, not a new authority choice. Scoped frontend/constants/identity qualify169 tests and3 deliberate kills per host; runtime repetition, real startup/profile, available backend rejection and LOG005 current-tree gates remain open. No performance winner, physical-cost or whole-language qualification. Reversible pre-release syntax work reuses existing mechanisms; the frozen proposal schedules explicit-list comparison before performance promotion."
+      },
+      {
+        "id": "0048",
+        "risk": "high",
+        "disposition": "bounded_repair_required",
+        "basis": "Owner approved checked integer counts and fixed-width bit loss. A frozen count-policy comparison, primary-language distinctions, literal-oracle TDD, real truncation mutation and internal adversarial review support the bounded implementation. Final Windows workspace 593 tests and focused Ubuntu 22 tests pass. Full current-input/aggregate qualification and other PROCESS-018 findings remain pending; no backend expansion, performance superiority or external certification."
+      },
+      {
+        "id": "0047",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Accepted exact nominal, variant and output contracts are implemented and qualified within A1: independent v2 framing/schema controls, complete mapped operations/consumers, retained observations under shared limits/faults, unchanged performance gates and final aggregate. Current PROCESS-015/016 and LOG-002 receipts bind reviewed inputs. Windows/Ubuntu current consumer evidence is additive; frozen scores/campaigns remain historical. Existing reopen triggers and raw-reference/release/authority limits remain. Decision0046 streaming bindings are still future work."
+      },
+      {
+        "id": "0046",
+        "risk": "critical",
+        "disposition": "bounded_repair_required",
+        "basis": "Owner-approved exact streaming profile and eventual ANVL-owned implementation target. Bounded primary-source and structural comparison; executable evidence covers the independent oracle only. Binding, source execution, live-host containment and resource qualification remain required."
+      },
+      {
+        "id": "0045",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "Owner-approved bounded safety history, finite competing-policy model and actual fail-first wire/identity tests; provisional caps require memory/session measurements and final integration."
+      },
       {
         "id": "0001",
         "risk": "high",
@@ -285,7 +359,7 @@
         "id": "0035",
         "risk": "high",
         "disposition": "sufficient_with_trigger",
-        "basis": "The repository owner approved the fixed 100-task, four-condition causal agent protocol after a 46-source research synthesis, frozen exact identities and analysis, 65 gold validations, 195 killed mutations, and matching Windows plus locked/offline Ubuntu/WSL pre-scoring oracle evidence. Before any rollout or score, Amendment 1 replaced an underspecified seeded bootstrap with exact seed-free enumeration; the TDD-green PowerShell analyzer, independent Python implementation, and Ubuntu/WSL output are byte-identical. After nine explicitly unscored no-key calibrations, Amendment 2 changed only the reported input ceiling to 128000 and accepted the disclosed provider-snapshot limitation. No participant rollout, score, treatment effect, human result, cross-language result, or superiority claim exists yet."
+        "basis": "The accepted fixed protocol and its two pre-scoring amendments now have scored M1E-004 evidence: 239 scored cells plus one preregistered missing cell. Secure success is C0 63/100 and C2 65/100; the exact 95% paired interval is 0 to 5 percentage points and the decision retains C0. C2 minimum-workflow adherence is 0/100; impact review is 0/20 in each primary condition. DELIVERY-003 owns diagnosis and bounded closure while preserving the original protocol and negative results. Human, cross-language, population and superiority claims remain unsupported."
       },
       {
         "id": "0036",
@@ -327,21 +401,57 @@
         "id": "0042",
         "risk": "critical",
         "disposition": "sufficient_with_trigger",
-        "basis": "The owner approved the exact capability-sealed fresh-worker proposal after 27-source research, eight candidates, twenty preregistered mutations and platform feasibility probes. Independent admission, Wasmtime plus Wasmi, exact grants, monotone effects, AppContainer+Job and namespaces+cgroup are complementary controls. Approval fixes the bounded design; implementation evidence, advisory status, stronger security and release claims remain separate."
+        "basis": "The owner approved the exact capability-sealed fresh-worker proposal after 27-source research, eight candidates, twenty preregistered mutations and platform feasibility probes. Independent admission, Wasmtime plus Wasmi, exact grants, monotone effects, AppContainer+Job and namespaces+cgroup are complementary controls. Approval fixes the bounded design; implementation evidence, advisory status, stronger security and release claims remain separate. The current ledger binding includes the separately owner-approved 2026-10-08 native-admission containment amendment. This refresh does not rerun or repin the original proposal, platform probes, scored results or qualification receipts."
       },
       {
         "id": "0043",
         "risk": "high",
         "disposition": "sufficient_with_trigger",
         "basis": "The owner approved the exact private hosted-runner proposal after 25-source research, nine candidates, twelve hard constraints, 15 required case strata, 22 mutations and local feasibility probes. Private manual run 33901567694 passed at one immutable revision with two native builders, four crossing cells, complete observations, 24/24 ARM64 containment cases, a separate downloaded-bundle verifier, eight provider artifact digests and least-authority full-SHA workflow policy. Actions returned to disabled; broader claims remain gated."
+      },
+      {
+        "id": "0044",
+        "risk": "critical",
+        "disposition": "sufficient_with_trigger",
+        "basis": "The owner approved the unchanged reversible N02 proposal after primary research, eight candidates and P01-P08 bounded experiments over three native routes. Direct LLVM avoids an extra conversion stage for checked Core SSA; C/GCC had lower measured compile medians, runtime central ratings remain unknown and intervals overlap. N01/N03/M2 retained; P07 not mandatory. Exact native contracts, production validation, target tiers and release remain separately gated."
       }
     ]
   },
   "frontier_audit": {
     "count": 34,
     "owner_decision_required": [],
-    "satisfied": ["F-M1B-001-PACKAGE-IDENTITY", "F-M1B-002-TYPES", "F-M1B-003-OPERATORS", "F-M1B-004-CONST", "F-M1B-005-PATTERNS", "F-M1B-006-AFFINE", "F-M1B-007-ACCESS", "F-M1B-008-EFFECTS", "F-M1B-MEMORY-ARCH", "F-M1B-OBLIGATION-FABRIC", "F-M1C-SEMANTIC-IDENTITY", "F-M1C-001-TSG", "F-M1C-002-INTERPRETER", "F-M1D-SSA", "F-M1E-DIAGNOSTICS", "F-M1E-INCOMPLETE-PROGRAMS", "F-M1E-SEMANTIC-TRANSACTIONS", "F-M1F-INDEPENDENT-SEMANTICS", "F-M2-PORTABLE", "F-M2-COMPONENT-CONTRACT", "F-M2-RESTRICTED-HOST", "F-M2-SECOND-ISA"],
-    "active_now": ["F-M1E-AGENT-PROTOCOL", "F-M1E-CAPABILITY-LINEAGE", "F-MODE-PROFILE-RUNTIME", "F-M1E-HUMAN-AGENT-USABILITY", "F-ADOPT-EARLY-VERTICAL", "F-M3-NATIVE"],
+    "satisfied": [
+      "F-M1B-001-PACKAGE-IDENTITY",
+      "F-M1B-002-TYPES",
+      "F-M1B-003-OPERATORS",
+      "F-M1B-004-CONST",
+      "F-M1B-005-PATTERNS",
+      "F-M1B-006-AFFINE",
+      "F-M1B-007-ACCESS",
+      "F-M1B-008-EFFECTS",
+      "F-M1B-MEMORY-ARCH",
+      "F-M1B-OBLIGATION-FABRIC",
+      "F-M1C-SEMANTIC-IDENTITY",
+      "F-M1C-001-TSG",
+      "F-M1C-002-INTERPRETER",
+      "F-M1D-SSA",
+      "F-M1E-DIAGNOSTICS",
+      "F-M1E-INCOMPLETE-PROGRAMS",
+      "F-M1E-SEMANTIC-TRANSACTIONS",
+      "F-M1F-INDEPENDENT-SEMANTICS",
+      "F-M2-PORTABLE",
+      "F-M2-COMPONENT-CONTRACT",
+      "F-M2-RESTRICTED-HOST",
+      "F-M2-SECOND-ISA",
+      "F-M3-NATIVE"
+    ],
+    "active_now": [
+      "F-M1E-AGENT-PROTOCOL",
+      "F-M1E-CAPABILITY-LINEAGE",
+      "F-MODE-PROFILE-RUNTIME",
+      "F-M1E-HUMAN-AGENT-USABILITY",
+      "F-ADOPT-EARLY-VERTICAL"
+    ],
     "researched_and_deferred_to_recorded_trigger": [
       "F-M4-BUILD-STAGE1",
       "F-M5-BOOTSTRAP",
@@ -350,7 +460,7 @@
       "F-M7-PROOF-APPLICATIONS",
       "F-MIG-FSG-ARCHITECTURE"
     ],
-    "finding": "M1 and M2 remain complete at their bounded evidence levels; UPGRADE-001 separately requalified current dependencies without rewriting historical M2 evidence. M3-GATE passes scalar exhaustive, calls/inout and graph-host native probes across three routes, with complete independent agreements, compiled faults and external host event/request enforcement. P03 width-sensitive layout, P04-P08 remainder, architecture comparison and owner approval remain pending. RELEASE-001 and all public target, correctness, security, certification and superiority boundaries remain unchanged."
+    "finding": "M1/M2 and UPGRADE-001 evidence remain intact. Decision 0044 is accepted for reversible N02-first native architecture, with unchanged comparison uncertainty and N01/N03/M2 retained. Acceptance-promotion validation passed and M3-GATE is complete; M3-001 is next. Production M3-001 through M3-007 and RELEASE-001 remain separate gates."
   },
   "holdout_results": [
     {
@@ -379,7 +489,12 @@
     }
   ],
   "tdd": {
-    "argv": ["pwsh", "-NoProfile", "-File", "tools/schema-check.ps1"],
+    "argv": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "tools/schema-check.ps1"
+    ],
     "red": {
       "exit_code": 1,
       "output_hash": "sha256:cdaf05fab5f52a4a92c013fde8019ba2d1e53d9684cef5b4724f46e8bf8fa185",
@@ -393,7 +508,7 @@
   "selected": {
     "candidate": "risk_tiered_machine_checked_trigger_ledger",
     "reason": "It is the only candidate that satisfies exact coverage, right-time research, difficult-to-reverse design review, owner authority, offline replay, and proportional process cost.",
-    "promotion": "The repository owner accepted Decisions 0016 through 0042 at their recorded scopes and M1 is immutably closed. M2-GATE and M2-001 through M2-005 are complete at their bounded evidence scopes; the portable, Component-contract and restricted-host frontiers have both selection and required local implementation evidence. RELEASE-001 review, backend correctness, second-ISA portability, broader ABI and capabilities, optimizer, package, cache, durable application, ecosystem, certification, population, and superiority choices retain their gates."
+    "promotion": "The repository owner accepted Decisions 0016 through 0044 at their recorded scopes. M1, M2 and M3-GATE are complete at their bounded evidence levels; M3-GATE selects a reversible direct-LLVM route, not a production native backend. DELIVERY-001 through DELIVERY-005 form an implementation-closure checkpoint for current audit gaps, useful source execution, secure change, recovery and measured costs before broader M3 work. These tasks are not completed merely by being recorded. RELEASE-001 review, production native correctness, broader ABI/capabilities/targets, optimizer, packages, caches, durable applications, ecosystem, certification, population and superiority retain their separate gates."
   },
   "limitations": [
     "The audit and source classification were performed by one agent and reviewed against visible rather than secret holdouts.",

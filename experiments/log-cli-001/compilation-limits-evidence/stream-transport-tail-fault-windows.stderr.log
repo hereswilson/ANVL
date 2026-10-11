@@ -1,0 +1,5 @@
+
+thread 'unused_read_bytes_are_zero_even_if_reader_scribbles' (170652) panicked at crates\anvl-host\tests\log_stream.rs:63:5:
+unused read bytes must be zero
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,12 @@
+
+running 1 test
+test json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors ... FAILED
+
+failures:
+
+failures:
+    json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+

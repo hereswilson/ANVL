@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-10-06",
+  "checkpoint": "part11",
+  "status": "shared_value_metadata_reuse_retained",
+  "plan": "experiments/log-cli-001/live-cli/metadata-lifetime-plan.json",
+  "decision": "Keep successful shape/target and raw-affinity facts with the exact immutable shared payload, reusing the existing Rc snapshot and validators. Retain the owned single-entry cache; no packed storage, new walker, dependency or per-scalar cache allocation. This implements the part10 recommendation using existing experiments rather than repeating attribution.",
+  "implementation": {
+    "files": ["crates/anvl-runtime/src/environment.rs", "crates/anvl-runtime/src/lib.rs"],
+    "validity": "First snapshot can inherit a successful indexed shape/target fact. Shared facts follow the immutable payload through calls, remove/reinsert and recursion. Rc::make_mut detaches first; both facts are cleared before mutable access. Earlier aliases retain their old payload and valid facts. Affinity starts unknown, including raw/private snapshots, never assumed false.",
+    "boundaries": "Only successful target/shape checks are cached, keyed by target width; failures do not become success. Raw affinity is not nominal Copy evidence. Admission, host/output validation, public RuntimeValue, SSA, fresh cumulative charges, budgets and authority remain unchanged. Into-owned extraction still clones when another snapshot needs the old payload.",
+    "cost": "Measured x64 layout on both hosts: RuntimeValue and StoredValue remain96 bytes; shared payload wrapper grows96 to144 bytes, +48 per shared root in the existing Rc allocation, not per array element. Misses and mutations still scan/revalidate; warm unchanged shared lookups avoid repeated O(n) traversals. No claim that all82% of earlier validation cost is removed."
+  },
+  "measurement": {
+    "method": "Uninstrumented release/offline Windows x64 and Ubuntu WSL x64, W64 reference interpreter. Serial baseline then candidate; one contained worker and one separate actual CLI execution per input/variant/host. Two/128 identical49-byte records. Timing is a bounded screening result, not randomized repetitions, statistical confidence or portable latency guarantees.",
+    "rows": [
+      {"host":"windows","records":2,"baseline_cli_ms":4094.0,"candidate_cli_ms":2734.0,"baseline_worker_ms":2123,"candidate_worker_ms":1283,"baseline_peak_bytes":231927808,"candidate_peak_bytes":231903232},
+      {"host":"windows","records":128,"baseline_cli_ms":44625.0,"candidate_cli_ms":14250.0,"baseline_worker_ms":40670,"candidate_worker_ms":13046,"baseline_peak_bytes":232988672,"candidate_peak_bytes":233091072},
+      {"host":"linux","records":2,"baseline_cli_ms":1910.015305,"candidate_cli_ms":1171.040718,"baseline_worker_ms":1853,"candidate_worker_ms":962,"baseline_peak_bytes":234446848,"candidate_peak_bytes":234868736},
+      {"host":"linux","records":128,"baseline_cli_ms":30985.622241,"candidate_cli_ms":7714.15496,"baseline_worker_ms":31001,"candidate_worker_ms":7501,"baseline_peak_bytes":234524672,"candidate_peak_bytes":234528768}
+    ],
+    "interpretation": "Actual128-record CLI elapsed falls68.1% Windows and75.1% Ubuntu; both exceed preregistered20%. Small-input elapsed also falls. Maximum observed native peak increase421888 bytes, below max5%/8MiB gate. Windows Job commit and Linux cgroup memory peaks are distinct metrics, not cross-host RSS comparisons. Both platforms run on the same physical machine, not independent hardware.",
+    "profile": "Comparison temporarily reused32B value-elements/64B value-bytes/32M transitions with unchanged1GiB/60s/one-task/output1MiB native containment and all other limits. Original worker profile restored exactly and normal binaries rebuilt; no approved stable-profile increase or normal-profile128-record acceptance implied.",
+    "oracle": "Existing worker harness requires independent literal/Python output, successful native exit/reaping, typed return0, stdout flush and no boundary/adapter failures. Before/after worker receipts match every field except elapsed_ms, including all logical work, host counts, frames, locals and output sizes; both hosts match too. Actual CLI output/error bytes and exit match exactly.",
+    "unchanged_128_metrics": {"transitions":4631826,"value_elements":4993563708,"value_bytes":5066915981,"maximum_call_frames":10,"maximum_continuations":113,"maximum_locals":124,"heap_objects":0,"host_attempts":7,"host_responses":7,"dispatched_calls":7,"stdout_bytes":85}
+  },
+  "tests": {
+    "tdd": "New alternating4096-byte argument test: baseline W32 requests536888 bytes for1 pair and3789984 for8, additional3253096, failing the frozen<131072 threshold. Red stops at W32, so no W64 baseline-red claim. Candidate W32/W64 on both hosts requests340136/444048, additional103912, a96.8% reduction in incremental requested allocation, not RSS. Literal sum3 per pair, complete execution and empty event histories are checked; existing exact/one-below logical-budget tests remain.",
+    "ordinary": "82 ordinary tests per host:63 runtime and19 affected source/snapshot/inout/index/output tests. Six isolated allocation checks/probes per host (one is the existing measurement probe); strict affected-target clippy and scoped formatting pass. Reuses recursion, evaluation-order/earlier snapshots, normal/panic copyback, raw ownership/target and resource/output boundaries.",
+    "new_lifecycle": "Two private tests cover warmed shape/affinity, unique and aliased mutation, old-snapshot preservation, affinity true/false transitions, target width changes, failed-target then valid-target lookup, remove/rebind, and raw affine snapshot construction. No current implementation output is used to generate literal expectations.",
+    "fault_controls": "Separately omit affinity invalidation and shape/target invalidation: the new lifecycle test fails on stale false versus true and stale1-byte versus3-byte shape. Both deliberate faults exit101; correct source restored to exact SHA256 and test passes. These fault executions stop in the unique branch; the normal passing test executes both unique and aliased branches.",
+    "gate": "Both snapshot allocation tests now join existing check-live-budget.ps1 alongside inout guards. Existing command-double gate test initially rejects the expanded invocation, then updated expected invocation/error propagation passes on Windows/Ubuntu. Real native allocation commands also pass on both; command doubles alone are not behavioral evidence.",
+    "normal_profile": "Rebuilt retained runtime passes original-profile contained file-two-records on each host, including independent output/return/flush/native reaping. These are closure controls, not additional paired timing samples.",
+    "setup": "One rustfmt line-wrap correction only. Saved-receipt reconciler initially flags reference_call_snapshots.rs differing between baseline/candidate; reviewed diff is formatting-only and not linked into worker. The checker is corrected to account for that exact scope without rerunning benchmarks. No performance threshold or behavior oracle relaxed."
+  },
+  "provenance": {
+    "raw_summary": "target/metadata-lifetime-part11/summary.json",
+    "raw_summary_sha256": "7b67f479c7a1bae280896c23276ca9bea4ee95efbd6a2cf2fe6a6c0fe9ecddec",
+    "receipts": ["target/metadata-lifetime-part11/baseline-windows/results.json","target/metadata-lifetime-part11/candidate-windows/results.json","target/metadata-lifetime-part11/baseline-linux/results.json","target/metadata-lifetime-part11/candidate-linux/results.json","target/metadata-lifetime-part11/normal-windows/results.json","target/metadata-lifetime-part11/normal-linux/results.json"],
+    "verified_archived_bindings": 2408,
+    "source_review": "Only runtime environment/lib and rebuilt worker differ in linked before/after inputs; allocation-test formatting also differs. Original/candidate sources, diagnostic binaries, raw output/work/native receipts, red/green/fault and lint logs are retained under target/metadata-lifetime-part11. Detailed target artifacts are local, not portable committed evidence; no commit made.",
+    "retained_runtime_sha256": "68966724fb055b2e7c874f88dcf6ed7e3fe660666c2db6ccbeb1eab909c14a31",
+    "retained_environment_sha256": "af94501dbd6c72c7d97996f20fbddcd8318ad818b1cb5c4b7b126917522a77e7",
+    "restored_worker_source_sha256": "178885a617787ecebbfbb7a7f28a66984a1f38dc3231d7cd1a31f7d3aab1c751",
+    "normal_windows_binary_sha256": "300229a40116962bb666238790061df539895b87deba6afc057ef67f8b3eabe1",
+    "normal_linux_binary_sha256": "782f6242592b45c2b166225163cce8ca35824a38f98b1d1efde45e72a37e5edd"
+  },
+  "reproduction": [
+    "cargo test --release --locked --offline -p anvl-runtime --lib --tests",
+    "cargo test --release --locked --offline -p anvl-elaborate --test reference_call_snapshots --test reference_inout_return --test index_read_optimization --test output_abort --test output_boundary --test output_identity",
+    "cargo test --release --locked --offline -p anvl-elaborate --test reference_call_snapshots --test reference_inout_return -- --ignored --nocapture --test-threads=1",
+    "pwsh -NoProfile -File experiments/log-cli-001/check-live-budget.tests.ps1",
+    "cargo clippy --release --locked --offline -p anvl-runtime --lib --tests -p anvl-elaborate --test reference_call_snapshots --test reference_inout_return --test index_read_optimization --test output_abort --test output_boundary --test output_identity -- -D warnings",
+    "At a new authorized comparison boundary only: match archived baseline/candidate sources and temporary profile, cargo build --release --locked --offline -p anvl-host --example anvl-log-worker; python -B experiments/log-cli-001/live-cli/metadata_lifetime.py --evidence <fresh-directory>. Use python3 on Ubuntu; always restore normal profile/rebuild. Do not repeat measurements merely to repair documentation."
+  ],
+  "next": "Return to remaining LOG005 acceptance: hostile/group-distribution and stable-profile qualification, backend/A1/P03 and final build-empty/full-repository gates. This focused optimization is retained, not completion of those tasks. Reopen performance only for a named failing workload/resource requirement; packed storage remains deferred.",
+  "process": "Ponytail kept existing snapshots, validators, allocator and containment, adding bounded facts rather than a storage framework. Source owners updated once; historical research/support/task counters, approvals and app-owned blocked goal unchanged. No commit/push. Documentation freshness has its own outcome below.",
+  "documentation": "experiments/log-cli-001/live-cli/metadata-lifetime-documentation.json"
+}

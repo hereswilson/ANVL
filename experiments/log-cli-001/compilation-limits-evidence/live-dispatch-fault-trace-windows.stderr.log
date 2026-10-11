@@ -1,0 +1,7 @@
+
+thread 'both_limits_stop_before_the_next_callback' (92036) panicked at crates\anvl-runtime\tests\live_dispatch.rs:96:17:
+assertion `left == right` failed
+  left: 3
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

@@ -1,0 +1,623 @@
+{
+  "schema": "anvl-comparative-source-review/1",
+  "checkpoint": "013",
+  "reviewed_on": "2026-10-03",
+  "status": "author_frozen_pending_independent_review",
+  "scope": {
+    "owners": [
+      "research/language-matrix/details/racket.json",
+      "research/language-matrix/details/clojure.json"
+    ],
+    "families": [
+      "F03",
+      "F04"
+    ],
+    "exact_question_ids": [
+      "F03.records",
+      "F03.tuples",
+      "F03.variants",
+      "F03.enums",
+      "F03.destructuring",
+      "F03.pattern_matching",
+      "F03.exhaustiveness",
+      "F03.pattern_guards",
+      "F03.recursive_data",
+      "F03.record_update",
+      "F03.or_patterns",
+      "F03.view_patterns",
+      "F04.fixed_array",
+      "F04.dynamic_array",
+      "F04.slice",
+      "F04.multidimensional_array",
+      "F04.singly_linked_list",
+      "F04.doubly_linked_list",
+      "F04.intrusive_list",
+      "F04.persistent_sequence",
+      "F04.hash_map",
+      "F04.ordered_map",
+      "F04.set",
+      "F04.deque",
+      "F04.priority_queue",
+      "F04.bounds_checking",
+      "F04.iterator_invalidation",
+      "F04.array_repetition",
+      "F04.sort_in_place",
+      "F04.sort_copy",
+      "F04.stable_sort",
+      "F04.unstable_sort",
+      "F04.sort_key",
+      "F04.sort_comparator",
+      "F04.linear_search",
+      "F04.binary_search",
+      "F04.search_boundaries",
+      "F04.partition",
+      "F04.selection",
+      "F04.deduplication"
+    ],
+    "questions_per_language": 40,
+    "pairs": 80,
+    "question_authority": "research/language-matrix/subfeatures.json",
+    "baseline": "experiments/process-018/comparative-research-baseline-013.json",
+    "baseline_sha256": "f58b235362cc2f27671f451be106585528715dd3cb0689c02d89635a3566bf9b"
+  },
+  "counts": {
+    "reviewed_pairs": 80,
+    "existing_classification_reviews": 16,
+    "new_classifications": 59,
+    "new_explicit_classifications": 58,
+    "prior_unknown_resolutions": 1,
+    "new_investigated_unknowns": 5,
+    "remaining_inherited_unknowns": 0,
+    "new_explicit_cells": 63,
+    "net_classified_delta": 59,
+    "net_explicit_unknown_delta": 4,
+    "partial_cells": 11,
+    "absence_cells": 0,
+    "outside_preserved": 157,
+    "old_source_objects_preserved": 22,
+    "source_bindings_used": 37,
+    "distinct_cited_urls": 37,
+    "appended_source_objects": 30,
+    "reused_source_bindings": 7
+  },
+  "languages": {
+    "racket": {
+      "reviewed_pairs": 40,
+      "existing_classification_review": {
+        "count": 8,
+        "ids": [
+          "F03.records",
+          "F03.destructuring",
+          "F03.pattern_matching",
+          "F03.recursive_data",
+          "F04.singly_linked_list",
+          "F04.persistent_sequence",
+          "F04.fixed_array",
+          "F04.hash_map"
+        ]
+      },
+      "new_explicit_classifications": {
+        "count": 29,
+        "ids": [
+          "F03.tuples",
+          "F03.variants",
+          "F03.enums",
+          "F03.pattern_guards",
+          "F03.record_update",
+          "F03.or_patterns",
+          "F03.view_patterns",
+          "F04.dynamic_array",
+          "F04.slice",
+          "F04.multidimensional_array",
+          "F04.doubly_linked_list",
+          "F04.ordered_map",
+          "F04.set",
+          "F04.deque",
+          "F04.priority_queue",
+          "F04.bounds_checking",
+          "F04.iterator_invalidation",
+          "F04.array_repetition",
+          "F04.sort_in_place",
+          "F04.sort_copy",
+          "F04.stable_sort",
+          "F04.sort_key",
+          "F04.sort_comparator",
+          "F04.linear_search",
+          "F04.binary_search",
+          "F04.search_boundaries",
+          "F04.partition",
+          "F04.selection",
+          "F04.deduplication"
+        ]
+      },
+      "prior_unknown_resolved": {
+        "count": 1,
+        "ids": [
+          "F03.exhaustiveness"
+        ]
+      },
+      "new_investigated_unknown": {
+        "count": 2,
+        "ids": [
+          "F04.intrusive_list",
+          "F04.unstable_sort"
+        ]
+      },
+      "inherited_unknown_remaining": [],
+      "labels": {
+        "language": 8,
+        "standard_library": 23,
+        "partial": 5,
+        "third_party": 2,
+        "unknown": 2
+      },
+      "label_changes": [
+        {
+          "id": "F03.exhaustiveness",
+          "before": "unknown",
+          "after": "partial"
+        },
+        {
+          "id": "F04.singly_linked_list",
+          "before": "language",
+          "after": "standard_library"
+        },
+        {
+          "id": "F04.persistent_sequence",
+          "before": "language",
+          "after": "standard_library"
+        }
+      ],
+      "used_source_ids": [
+        "D1",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32"
+      ],
+      "appended_source_ids": [
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24",
+        "D25",
+        "D26",
+        "D27",
+        "D28",
+        "D29",
+        "D30",
+        "D31",
+        "D32"
+      ],
+      "reused_source_ids": [
+        "D1"
+      ],
+      "cited_distinct_urls": 20,
+      "preservation": {
+        "outside_cells": 98,
+        "outside_sha256": "10fd2a12caff475e600069d84c6fc27f867e8ac35e93fb7c88eff09fbc0d6bb2",
+        "outside_match": true,
+        "original_sources": 13,
+        "original_sources_sha256": "8efad46cd45dfc434403dcd75ff55200c5e1de8e3f8a72362d8d9eb47ccfccf7",
+        "original_sources_match": true,
+        "source_order_match": true,
+        "final_owner_sha256": "969698746aeddabeb34f815592f2d57712aa53441b75da199efa080fdd4a8ef3"
+      }
+    },
+    "clojure": {
+      "reviewed_pairs": 40,
+      "existing_classification_review": {
+        "count": 8,
+        "ids": [
+          "F03.destructuring",
+          "F04.singly_linked_list",
+          "F04.persistent_sequence",
+          "F04.hash_map",
+          "F04.ordered_map",
+          "F04.set",
+          "F04.dynamic_array",
+          "F04.fixed_array"
+        ]
+      },
+      "new_explicit_classifications": {
+        "count": 29,
+        "ids": [
+          "F03.records",
+          "F03.tuples",
+          "F03.variants",
+          "F03.enums",
+          "F03.pattern_matching",
+          "F03.pattern_guards",
+          "F03.recursive_data",
+          "F03.record_update",
+          "F03.or_patterns",
+          "F03.view_patterns",
+          "F04.slice",
+          "F04.multidimensional_array",
+          "F04.doubly_linked_list",
+          "F04.deque",
+          "F04.priority_queue",
+          "F04.bounds_checking",
+          "F04.iterator_invalidation",
+          "F04.array_repetition",
+          "F04.sort_in_place",
+          "F04.sort_copy",
+          "F04.stable_sort",
+          "F04.sort_key",
+          "F04.sort_comparator",
+          "F04.linear_search",
+          "F04.binary_search",
+          "F04.search_boundaries",
+          "F04.partition",
+          "F04.selection",
+          "F04.deduplication"
+        ]
+      },
+      "prior_unknown_resolved": {
+        "count": 0,
+        "ids": []
+      },
+      "new_investigated_unknown": {
+        "count": 3,
+        "ids": [
+          "F03.exhaustiveness",
+          "F04.intrusive_list",
+          "F04.unstable_sort"
+        ]
+      },
+      "inherited_unknown_remaining": [],
+      "labels": {
+        "language": 2,
+        "standard_library": 21,
+        "partial": 6,
+        "unknown": 3,
+        "constructible": 1,
+        "platform_api": 6,
+        "third_party": 1
+      },
+      "label_changes": [],
+      "used_source_ids": [
+        "D1",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D2",
+        "D20",
+        "D5",
+        "D9",
+        "S2",
+        "S8"
+      ],
+      "appended_source_ids": [
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "reused_source_ids": [
+        "D1",
+        "D2",
+        "D5",
+        "D9",
+        "S2",
+        "S8"
+      ],
+      "cited_distinct_urls": 17,
+      "preservation": {
+        "outside_cells": 59,
+        "outside_sha256": "38782b25f42d95bde59d2d355d36a38a629100fb243cf4b64b8a508d35dcd0c9",
+        "outside_match": true,
+        "original_sources": 9,
+        "original_sources_sha256": "c1cf488e4fd7ab3c14d538adf1b9aa4f07d653b79c761736105c0c1fd1eab7ce",
+        "original_sources_match": true,
+        "source_order_match": true,
+        "final_owner_sha256": "e5233a171a3671586b6fdb825421c0cbd5868e139c3573d7f5e416830ff54a34"
+      }
+    }
+  },
+  "source_inspection": {
+    "racket": {
+      "scope": "Selected rolling Reference pages labelled 9.3; data/package manuals include 9.2. These are documentation-host labels, not proof of installed versions. PLAI, pfds, double-linked-ring and math/data modules retain their provider boundaries; no universal Typed Racket qualification.",
+      "groups": [
+        {
+          "ids": [
+            "D14",
+            "D15",
+            "D16",
+            "D17"
+          ],
+          "sections": "struct fields/guards, ordered match/bindings/guards/or/app, struct-copy evaluation/subtyping, PLAI define-type/type-case coverage. Base dynamic matching is distinct from PLAI expansion checks."
+        },
+        {
+          "ids": [
+            "D18",
+            "D19",
+            "D20",
+            "D23"
+          ],
+          "sections": "Vector extent, repetition, range views, bounds/unsafe operations; growable-vector costs, mutation visibility and snapshot alternative."
+        },
+        {
+          "ids": [
+            "D21",
+            "D22",
+            "D24",
+            "D25",
+            "D26",
+            "D27"
+          ],
+          "sections": "Hash/set equality/costs, skip-list order/bounds/deleted iterators, heap min/costs, doubly linked ring and Bankers deque end operations. Provider thread/lifetime constraints and documented deque fold defect retained."
+        },
+        {
+          "ids": [
+            "D28",
+            "D29",
+            "D30",
+            "D31",
+            "D32"
+          ],
+          "sections": "Array shape/rank/storage/index checks, unweighted quantile quickselect versus weighted sorting, final SRFI-43 binary-search specification. Selection resource bounds and SRFI wrapper remain partial."
+        }
+      ],
+      "fresh_reuse": [
+        {
+          "id": "D1",
+          "sections": "Pair/list representation; cons, sort/key/comparator, member, partition and remove-duplicates."
+        }
+      ]
+    },
+    "clojure": {
+      "scope": "Clojure JVM 1.12.4 fixed core/PersistentList source and API; rolling official guides are not a pinned release audit. Java host APIs explicitly Java SE 21. core.match README names 1.1.1 but wiki is unversioned and API is 1.1.1-SNAPSHOT; Commons Numbers Arrays API is 1.3. No JVM-to-CLJS transfer.",
+      "groups": [
+        {
+          "ids": [
+            "D10",
+            "D11",
+            "D12",
+            "D13"
+          ],
+          "sections": "defrecord/deftype fields and map behavior; binding destructuring; core.match structural/or/guard examples and IMatchLookup Java Date view, with separate provider provenance."
+        },
+        {
+          "ids": [
+            "D14",
+            "D15"
+          ],
+          "sections": "Comparator total-order/NaN counterexample and caching alternative; transient structural sharing, returned aliases, single-thread requirement and persistent! invalidation."
+        },
+        {
+          "ids": [
+            "D16",
+            "D17",
+            "D18",
+            "D19",
+            "D20"
+          ],
+          "sections": "Host linked/deque/priority representations and invalidation; Arrays object/primitive sorting and binary-search contracts; Commons Selection ordering, mutation, single-index linear bound and multi-index fallback."
+        }
+      ],
+      "fresh_reuse": [
+        {
+          "ids": [
+            "S2",
+            "S8"
+          ],
+          "sections": "Persistent collection representations/equality/costs; Java array and member interop."
+        },
+        {
+          "ids": [
+            "D1",
+            "D2"
+          ],
+          "sections": "make-array/subvec; PersistentList final fields, cons/next/pop."
+        },
+        {
+          "ids": [
+            "D5",
+            "D9"
+          ],
+          "sections": "Selected collection/search/sort/repetition/deduplication definitions; spec alternatives, keyword sets, tuples and runtime checks."
+        }
+      ]
+    },
+    "counting": "Counts are distinct cited URLs and language-local source bindings actually used, not pages fully audited. Additional alternative-route pages below are not inflated into the 37-source count; unavailable routes are not evidence of absence. Existing source objects were not rewritten to add this inspection."
+  },
+  "unknowns": [
+    {
+      "language": "racket",
+      "id": "F04.intrusive_list",
+      "routes": [
+        "D14 user structure/mutable field mechanism",
+        "D26 explicit linked-ring representation"
+      ],
+      "gap": "No inspected embedded-hook implementation with owner/unlink/destruction contract.",
+      "consequence": "Do not choose intrusive storage for allocation/lifetime claims.",
+      "next_check": "At the existing access-model consumer, inspect fixed provider hook/node code and deletion/alias invariants; stop if only external wrapper nodes are supplied."
+    },
+    {
+      "language": "racket",
+      "id": "F04.unstable_sort",
+      "routes": [
+        "D25 heap-sort! contract",
+        "D18 stable vector sort contract; attempted racket/data heap implementation and racket v9.0 sort source retrieval"
+      ],
+      "gap": "API exists, but equal-key reordering and workspace bounds were not jointly established; raw GitHub fetches failed and the repository page did not expose code.",
+      "consequence": "No bounded-memory unstable-sort alternative is qualified.",
+      "next_check": "When LOG needs an unstable option, inspect a fixed reachable heap/sort implementation and its comparison/auxiliary allocation contracts."
+    },
+    {
+      "language": "clojure",
+      "id": "F03.exhaustiveness",
+      "routes": [
+        "D12/core.match structural matching overview plus diagnostic wiki route",
+        "D9 runtime spec alternatives"
+      ],
+      "gap": "No inspected static closed-family missing-case checker; diagnostic URL unavailable.",
+      "consequence": "A runtime match/spec must not replace a compile-time coverage gate.",
+      "next_check": "Before B1/B3 coverage selection, inspect a named checker/compiler release and omitted-variant diagnostic scope."
+    },
+    {
+      "language": "clojure",
+      "id": "F04.intrusive_list",
+      "routes": [
+        "D10 deftype mutable fields",
+        "D16 Java LinkedList representation; targeted clj-commons intrusive-list search"
+      ],
+      "gap": "No concrete embedded-user-hook witness with explicit unlink/ownership lifetime contract.",
+      "consequence": "JVM linked-list capability does not justify intrusive allocation or retention assumptions.",
+      "next_check": "Inspect provider node/hook source with a supported unlink/owner discipline at the access-model decision point; no absence inferred from search."
+    },
+    {
+      "language": "clojure",
+      "id": "F04.unstable_sort",
+      "routes": [
+        "D5 stable core sort and D14 comparison requirements",
+        "D19 primitive Dual-Pivot Quicksort time note versus object stable-sort workspace contract"
+      ],
+      "gap": "No inspected single unstable API contract combines distinguishable equal-record order with explicit time and auxiliary memory bounds.",
+      "consequence": "Do not transfer object sort memory bounds to primitive quicksort or promise a record sorter from its algorithm name.",
+      "next_check": "Only at a concrete LOG workspace requirement, inspect a fixed provider's unstable record-sort contract and duplicate-key failure case."
+    }
+  ],
+  "partial_boundaries": [
+    "Racket F03 variants/enums/exhaustiveness use PLAI's explicitly separate language; field contracts are runtime and type-case checks only declared variant coverage. Racket F04 binary_search is specification-scoped: wrapper retrieval at docs.racket-lang.org/srfi/srfi-43.html failed, and no installed implementation is certified.",
+    "Racket F04 selection has an inspected quickselect route, not an explicit worst-case/workspace guarantee; weighted quantile sorts. Clojure core.match contribution patterns and runtime spec alternatives are intentionally partial rather than native-language assertions.",
+    "Clojure persistent vectors remain a partial answer to growable contiguous storage; transients do not make the representation contiguous or thread-safe. Host arrays/deques/priority queues and Commons Selection remain JVM/provider scoped."
+  ],
+  "alternatives_and_counterevidence": [
+    {
+      "decision": "Static data coverage",
+      "alternative": "Base Racket match versus PLAI type-case; Clojure destructuring/core.match versus runtime spec.",
+      "counterexample": "An omitted base match arm fails at runtime; spec checking a value does not prove exhaustive future dispatch. The historical core.match Function-application wiki is a proposal, not implementation evidence.",
+      "route": "https://github.com/clojure/core.match/wiki/Function-application"
+    },
+    {
+      "decision": "Retained immutable structure versus mutable snapshot",
+      "alternative": "Cons/persistent vector updates, subvec/in-vector views, explicit copied vector, scoped transient or mutable host collection.",
+      "counterexample": "A repeated mutable value aliases all slots; a tiny subvec retains backing storage; a fail-fast iterator is not a synchronization guarantee."
+    },
+    {
+      "decision": "Ordered algorithms and selection",
+      "alternative": "Stable sorting with repeated keys versus cached/decorated keys; full sorting versus documented quantile/Commons selection; ordered-map boundaries versus array duplicate positions.",
+      "counterexample": "NaN/inconsistent comparators, callback failure, missing keys, duplicate keys and empty extrema distinguish contracts. Racket weighted quantile sorts; Commons repeated independent selects can disturb prior selections."
+    },
+    {
+      "decision": "Provider completeness",
+      "alternative": "Use selected pfds Bankers deque end operations, not a package-wide reliability inference.",
+      "counterexample": "The same inspected manual warns its fold functions mishandle noncommutative functions; this packet does not qualify those operations."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "owners": [
+        "B1",
+        "B3"
+      ],
+      "existing_paths": [
+        "experiments/type-system-001/research.json",
+        "research/feature-design-evidence-audit-2026.md"
+      ],
+      "decision": "Keep construction, runtime validation and static alternative coverage separate before datatype/match API freeze.",
+      "alternatives": "Explicit tagged records and checked dispatch versus a scoped algebraic datatype checker; destructuring versus guarded structural matching.",
+      "failure_cases": "Missing/extra alternative, inconsistent or bindings, false/nil payload, guard mutation and repeated view effects.",
+      "falsifier": "Reject a claimed static coverage or once-only-view gate if an omitted case is only caught at runtime or a view callback may run twice. No ANVL semantics selected."
+    },
+    {
+      "owners": [
+        "B3",
+        "B5"
+      ],
+      "existing_paths": [
+        "experiments/access-model-001/research.json",
+        "experiments/memory-model-001/concurrency-comparison-plan.md"
+      ],
+      "decision": "At the existing container/access consumer, choose retained view, immutable snapshot or scoped mutation explicitly.",
+      "alternatives": "Persistent structural sharing versus copied bounded slices; nonintrusive nodes versus a future verified intrusive provider.",
+      "failure_cases": "Mutable shared elements, small-view retention, mutation during traversal, transient aliases after persistent!, deleted skip-list positions.",
+      "falsifier": "Reject snapshot isolation if aliases change observed contents; reject bounded retention if the view retains the full prior collection; never use best-effort iterator failure as race exclusion."
+    },
+    {
+      "owners": [
+        "B2",
+        "B3",
+        "LOG"
+      ],
+      "existing_paths": [
+        "research/feature-design-evidence-audit-2026.md",
+        "experiments/log-cli-001/plan.md"
+      ],
+      "decision": "Retain current fixed-buffer/streaming baseline; compare a provider only for the actual aggregation/order/selection requirement.",
+      "alternatives": "Stable sort versus explicit tie keys; key recomputation versus cached decoration; bounded scan versus partial selection; hash aggregation versus ordered boundaries.",
+      "failure_cases": "Empty input, duplicate/absent keys, NaN and signed zero, invalid comparison, callback failure, huge counts, allocation exhaustion and noncommutative folds.",
+      "falsifier": "Any changed accepted output order, missing/duplicate group, repeated effect under a once-only-key claim, or workspace above the frozen consumer budget rejects the candidate. Future probes need separate authority."
+    }
+  ],
+  "preservation": {
+    "method": "Read-only Python -B: expand claim ids excluding ids field; canonical sorted-key compact UTF-8 JSON, ensure_ascii=false, no newline; compare outside digest and exact original source prefix/order to immutable baseline013. Existing top-level metadata was not changed.",
+    "outside_cells": 157,
+    "original_source_objects": 22,
+    "exact_scope_ids_match": true,
+    "duplicate_claim_ids": 0,
+    "missing_source_references": 0,
+    "old_sources_and_order_match": true,
+    "scope_owner_metadata_changed": false
+  },
+  "timing": {
+    "author_started_at": "2026-10-03 20:34:29 UTC",
+    "author_research_edits_admission_finished_at": "2026-10-03 20:46:56 UTC",
+    "author_elapsed_seconds": 747,
+    "receipt_started_at": "2026-10-03 20:46:56 UTC",
+    "receipt_serialized_at": "2026-10-03 20:48:10 UTC",
+    "receipt_elapsed_seconds": 74,
+    "handoff_overhead": "Final freeze/readback clock and receipt hash reported separately after serialization; neither source page count nor token/money cost is invented."
+  },
+  "peer_requested_correction": {"peer":"/root","ids":["clojure:F03.view_patterns"],"change":"Correct only IMatchLookup method identifier valAt to val-at*, as shown in the D12 Overview Java Interop construction. Labels, references and source objects unchanged.","source":"https://github.com/clojure/core.match/wiki/Overview","repair_started_at":"2026-10-03 20:51:51 UTC","owner_source_and_validation_finished_at":"2026-10-03 20:52:04 UTC","owner_repair_seconds":13,"receipt_finalization":"Serialization, exact-delta readback and final hashes reported separately in handoff.","acceptance":"Pending independent narrow readback; author does not self-accept."},
+  "boundaries": {
+    "runtime_execution": false,
+    "probes": false,
+    "benchmarks": false,
+    "installs": false,
+    "generated_output_writes": false,
+    "read_only_summary": true,
+    "shared_files_changed": false,
+    "authority_changes": false,
+    "commits_or_pushes": false,
+    "validation": "JSON/ID/ref/canonical preservation and language_matrix.py --summary only; no full cascade or capability tests. Parent performs separate all-pair/source-sampled review; author does not accept."
+  }
+}

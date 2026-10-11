@@ -1,0 +1,4 @@
+u8: 30 exact source/reference/SSA rows; native objects ready
+u32: 30 exact source/reference/SSA rows; native objects ready
+u64: 30 exact source/reference/SSA rows; native objects ready
+usize: 30 exact source/reference/SSA rows; native objects ready

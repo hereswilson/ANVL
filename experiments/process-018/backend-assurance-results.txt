@@ -1,0 +1,417 @@
+B10 ASSURANCE EVIDENCE — 2026-09-29
+PREREG_SHA256=5de9ceaa31f7a9a1fac4656cb39d52a99533c1320bfd339b71ce79dbe75c7605
+CLASSIFIER_SHA256=c671cca2e3aca8e8e12d4a42528f5346277b16b04f7647dd698340ca6280e940
+OBSERVATION_SOURCE_SHA256=66a4ed7cd4bb45ca9dd7351406677aed7e1dcf40047bed829a53e562c157d63e
+Limits and caveats: first run lost M01 diagnostic printing to Windows cp1252, repeated later; second run conservatively rejected an unrecognized proof-error category, repaired through a fresh failing test. 2+4+11=17 Lean input invocations and three version queries. Final complete run is not all attempts. Current graph observations are not surface source or external OOM qualification. Native check fails, do not count as semantic fault kill.
+
+=== Classifier red COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/process-018/assurance-classification.py
+=== Classifier red OUTPUT; shell exit=1 ===
+EEEE
+======================================================================
+ERROR: test_binding_keeps_attribution_separate (__main__.ClassificationTests.test_binding_keeps_attribution_separate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 65, in test_binding_keeps_attribution_separate
+    self.assertTrue(proof_failure(1, output, (10, 20)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 31, in proof_failure
+    raise NotImplementedError("TDD: classified proof failure")
+NotImplementedError: TDD: classified proof failure
+
+======================================================================
+ERROR: test_intended_proof_failure (__main__.ClassificationTests.test_intended_proof_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 44, in test_intended_proof_failure
+    self.assertTrue(proof_failure(1, message(text), (10, 20)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 31, in proof_failure
+    raise NotImplementedError("TDD: classified proof failure")
+NotImplementedError: TDD: classified proof failure
+
+======================================================================
+ERROR: test_setup_syntax_empty_mixed_or_success_are_not_kills (__main__.ClassificationTests.test_setup_syntax_empty_mixed_or_success_are_not_kills)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 55, in test_setup_syntax_empty_mixed_or_success_are_not_kills
+    self.assertFalse(proof_failure(code, output, (10, 20)), (code, output))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 31, in proof_failure
+    raise NotImplementedError("TDD: classified proof failure")
+NotImplementedError: TDD: classified proof failure
+
+======================================================================
+ERROR: test_wrong_theorem_and_malformed_message_are_not_kills (__main__.ClassificationTests.test_wrong_theorem_and_malformed_message_are_not_kills)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 61, in test_wrong_theorem_and_malformed_message_are_not_kills
+    self.assertFalse(proof_failure(1, output, (10, 20)), output)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 31, in proof_failure
+    raise NotImplementedError("TDD: classified proof failure")
+NotImplementedError: TDD: classified proof failure
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (errors=4)
+
+
+=== Console failure COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/process-018/assurance-classification.py --run 'C:/Users/Wilson/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean.exe'
+=== Console failure OUTPUT; shell exit=1 ===
+TOOL Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+{"id": "baseline", "exit": 0, "interval": [0, 0], "candidate_sha256": "98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245", "A": false, "B": false, "C": false, "stdout": "", "stderr": ""}
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 140, in <module>
+    run_campaign(args.run)
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 123, in run_campaign
+    print(json.dumps({"id": name, "exit": result.returncode, "interval": interval,
+  File "C:\Users\Wilson\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u22a2' in position 342: character maps to <undefined>
+
+
+=== Conservative diagnostic false rejection COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/process-018/assurance-classification.py --run 'C:/Users/Wilson/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean.exe'
+=== Conservative diagnostic false rejection OUTPUT; shell exit=1 ===
+TOOL Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+{"id": "baseline", "exit": 0, "interval": [0, 0], "candidate_sha256": "98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245", "A": false, "B": false, "C": false, "stdout": "", "stderr": ""}
+{"id": "M01_panic_runs_ensures", "exit": 1, "interval": [76, 93], "candidate_sha256": "0ef421be287b821ec7eb5760e49d5728e5c8a43b143d67c66e1731e2a010abf2", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Tactic `contradiction` failed\\n\\ncase panicked.mp\\nimpossible : beginsEnsures CompleteOutcome.panicked = true\\n\u22a2 CompleteOutcome.panicked = CompleteOutcome.returned\",\"endPos\":{\"column\":21,\"line\":83},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":83},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M02_panic_skips_inout_commit", "exit": 1, "interval": [98, 102], "candidate_sha256": "9f922554e4c5fec6a2781af8b3174f9fb8fbc14304453081fdbef71e80c63271", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Tactic `rfl` failed: The left-hand side\\n  commitsActiveInout CompleteOutcome.panicked\\nis not definitionally equal to the right-hand side\\n  true\\n\\ncase panicked\\n\u22a2 commitsActiveInout CompleteOutcome.panicked = true\",\"endPos\":{\"column\":23,\"line\":100},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":20,\"line\":100},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M03_panic_cleanup_forward", "exit": 1, "interval": [104, 109], "candidate_sha256": "0d08e644834c425ee135f74b585110f46bf5b8a5ca72a3907fb04b72e76f2bc4", "A": true, "B": false, "C": false, "stdout": "{\"caption\":\"\",\"data\":\"Application type mismatch: The argument\\n  rfl\\nhas type\\n  ?m.11 = ?m.11\\nbut is expected to have type\\n  panicCleanup completed = completed.reverse\\nin the application\\n  And.intro rfl\",\"endPos\":{\"column\":12,\"line\":107},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":9,\"line\":107},\"severity\":\"error\"}\n", "stderr": ""}
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 140, in <module>
+    run_campaign(args.run)
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 128, in run_campaign
+    assert b == c == expected, name
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: M03_panic_cleanup_forward
+
+
+=== Diagnostic regression red COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/process-018/assurance-classification.py
+=== Diagnostic regression red OUTPUT; shell exit=1 ===
+.F..
+======================================================================
+FAIL: test_intended_proof_failure (__main__.ClassificationTests.test_intended_proof_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\process-018\assurance-classification.py", line 60, in test_intended_proof_failure
+    self.assertTrue(proof_failure(1, message(text), (10, 20)))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=1)
+
+
+=== Classifier green COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/process-018/assurance-classification.py
+=== Classifier green OUTPUT; shell exit=0 ===
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+
+
+=== Final 11-case Lean campaign COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/process-018/assurance-classification.py --run 'C:/Users/Wilson/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean.exe'
+=== Final 11-case Lean campaign OUTPUT; shell exit=0 ===
+TOOL Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+{"id": "baseline", "exit": 0, "interval": [0, 0], "candidate_sha256": "98a9ccf5b49fa1c1ee34e2ff1c5c5d0509632592552bd9afda9bef061e033245", "A": false, "B": false, "C": false, "stdout": "", "stderr": ""}
+{"id": "M01_panic_runs_ensures", "exit": 1, "interval": [76, 93], "candidate_sha256": "0ef421be287b821ec7eb5760e49d5728e5c8a43b143d67c66e1731e2a010abf2", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Tactic `contradiction` failed\\n\\ncase panicked.mp\\nimpossible : beginsEnsures CompleteOutcome.panicked = true\\n\u22a2 CompleteOutcome.panicked = CompleteOutcome.returned\",\"endPos\":{\"column\":21,\"line\":83},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":8,\"line\":83},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M02_panic_skips_inout_commit", "exit": 1, "interval": [98, 102], "candidate_sha256": "9f922554e4c5fec6a2781af8b3174f9fb8fbc14304453081fdbef71e80c63271", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Tactic `rfl` failed: The left-hand side\\n  commitsActiveInout CompleteOutcome.panicked\\nis not definitionally equal to the right-hand side\\n  true\\n\\ncase panicked\\n\u22a2 commitsActiveInout CompleteOutcome.panicked = true\",\"endPos\":{\"column\":23,\"line\":100},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":20,\"line\":100},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M03_panic_cleanup_forward", "exit": 1, "interval": [104, 109], "candidate_sha256": "0d08e644834c425ee135f74b585110f46bf5b8a5ca72a3907fb04b72e76f2bc4", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Application type mismatch: The argument\\n  rfl\\nhas type\\n  ?m.11 = ?m.11\\nbut is expected to have type\\n  panicCleanup completed = completed.reverse\\nin the application\\n  And.intro rfl\",\"endPos\":{\"column\":12,\"line\":107},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":9,\"line\":107},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M04_panic_cleanup_duplicate", "exit": 1, "interval": [104, 109], "candidate_sha256": "25eac2df4cfea487f0390f7f606e78003a56d9ab920c3dc59c2f413f262de445", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Application type mismatch: The argument\\n  rfl\\nhas type\\n  ?m.11 = ?m.11\\nbut is expected to have type\\n  panicCleanup completed = completed.reverse\\nin the application\\n  And.intro rfl\",\"endPos\":{\"column\":12,\"line\":107},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":9,\"line\":107},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M05_resource_abort_skips_inout_commit", "exit": 1, "interval": [98, 102], "candidate_sha256": "eaf4ac99f3ff1dae23c2c6fa8a9d88e3ab3d8aff11d8d942650402568488db3c", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Tactic `rfl` failed: The left-hand side\\n  commitsActiveInout CompleteOutcome.resourceAbort\\nis not definitionally equal to the right-hand side\\n  true\\n\\ncase resourceAbort\\n\u22a2 commitsActiveInout CompleteOutcome.resourceAbort = true\",\"endPos\":{\"column\":23,\"line\":100},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":20,\"line\":100},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M06_host_mismatch_advances_cursor", "exit": 1, "interval": [123, 132], "candidate_sha256": "488eee022023b8ce613604617cc12dbb16ecc582156e5e723a404bd321fe7f7c", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Tactic `rfl` failed: The left-hand side\\n  HostValidation.mismatch (cursorAfterMismatch cursor)\\nis not definitionally equal to the right-hand side\\n  HostValidation.mismatch cursor\\n\\ntranscript : List (String \u00d7 String)\\ncursor : Nat\\nrequest expected : String\\nmismatch : request \u2260 expected\\n\u22a2 HostValidation.mismatch (cursorAfterMismatch cursor) = HostValidation.mismatch cursor\",\"endPos\":{\"column\":7,\"line\":128},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":4,\"line\":128},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M07_capacity_overflow_allocates", "exit": 1, "interval": [149, 156], "candidate_sha256": "c5f72dbb7ac50c7833b6ec9fe66d04cb4ac0cf10b7b8a429daa3939a512842a0", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"unsolved goals\\ncapacity extent additional : Nat\\noverflow : extent + additional > capacity\\n\u22a2 { outcome := CapacityOutcome.capacityOverflow, allocationRequested := true, responseConsumed := false } =\\n    { outcome := CapacityOutcome.capacityOverflow, allocationRequested := false, responseConsumed := false }\",\"endPos\":{\"column\":22,\"line\":154},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"Tactic.unsolvedGoals\",\"pos\":{\"column\":99,\"line\":152},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "M08_return_skips_ensures", "exit": 1, "interval": [76, 93], "candidate_sha256": "4a8e7248f0f9fd723ca297d81f7af62f6440db4d27dd1b4b420adcf08f99029e", "A": true, "B": true, "C": true, "stdout": "{\"caption\":\"\",\"data\":\"Type mismatch\\n  rfl\\nhas type\\n  ?m.32 = ?m.32\\nbut is expected to have type\\n  beginsEnsures CompleteOutcome.returned = true\",\"endPos\":{\"column\":49,\"line\":79},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":46,\"line\":79},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "bad_import", "exit": 1, "interval": [10, 20], "candidate_sha256": "8cde447207f9a3cb7b1dd3c742adcbeb3db203953fbc2a110d254edc4a887d69", "A": true, "B": false, "C": false, "stdout": "{\"caption\":\"\",\"data\":\"unknown module prefix 'B10MissingModule'\\n\\nNo directory 'B10MissingModule' or file 'B10MissingModule.olean' in the search path entries:\\nc:\\\\Users\\\\Wilson\\\\.elan\\\\toolchains\\\\leanprover--lean4---v4.33.1\\\\lib\\\\lean\",\"endPos\":null,\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":false,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":1},\"severity\":\"error\"}\n", "stderr": ""}
+{"id": "bad_syntax", "exit": 1, "interval": [10, 20], "candidate_sha256": "f4aa469a3fd1d10bfc28ad08cba891875f3f0471e00cb107d7dd28e1c7c53006", "A": true, "B": false, "C": false, "stdout": "{\"caption\":\"\",\"data\":\"unexpected token ':='; expected identifier\",\"endPos\":{\"column\":6,\"line\":178},\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":3,\"line\":178},\"severity\":\"error\"}\n{\"caption\":\"\",\"data\":\"unexpected end of input\",\"endPos\":null,\"fileName\":\"<stdin>\",\"isSilent\":false,\"keepFullRange\":true,\"kind\":\"[anonymous]\",\"pos\":{\"column\":0,\"line\":179},\"severity\":\"error\"}\n", "stderr": ""}
+PASS: baseline, eight attributed proof failures, two rejected setup failures; changed-source attribution rejected for all eight.
+
+
+=== Current observation red COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force target/process-018-b10 | Out-Null
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/assurance-observations.rs') 60
+$buildOutput = @(Run-Bounded cargo @('test','--locked','--offline','-p','anvl-ssa','--test','independent_semantics','--no-run','--message-format=json') 180)
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Adead_code','experiments/process-018/assurance-observations.rs','-L','dependency=target/debug/deps','--test','-o','target/process-018-b10/identity-tests.exe')
+foreach($name in 'anvl_ssa','anvl_runtime','anvl_semantic','anvl_type','serde_json'){
+ $items=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($items.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($items[0].filenames | Where-Object {$_ -match '\.rlib$'})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'probe compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b10/identity-tests.exe') @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'red tests unexpectedly passed'}
+"SOURCE_SHA256=$((Get-FileHash experiments/process-018/assurance-observations.rs).Hash.ToLowerInvariant())"
+
+=== Current observation red OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/assurance-observations.rs
+EXIT 0
+
+ARTIFACT anvl_ssa C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib SHA256=2409389a2fdaca3e46ee67ef9d833f64c887989efccf49edccd039740e6ae2ff
+ARTIFACT anvl_runtime C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib SHA256=07cface53e945a0970000c92af1cbffea2fdcbcf16b10c8e67f662be889cf37f
+ARTIFACT anvl_semantic C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib SHA256=50a92efa44aec6b57dba12b21617287342d38bc8bb4b606ec7913835d6f999da
+ARTIFACT anvl_type C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib SHA256=f24700fc9c568e388f6ad02b3eb1a416fb4086546cf1bbeb936a5c3ff750d60a
+ARTIFACT serde_json C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libserde_json-2885f5f4b98249de.rlib SHA256=7dea29e1ab10a5e941006a965ae61a2ed08a7093f17761333b4bf7dfebdb9daa
+COMMAND rustc --edition=2024 -Adead_code experiments/process-018/assurance-observations.rs -L dependency=target/debug/deps --test -o target/process-018-b10/identity-tests.exe --extern anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib --extern anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib --extern anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib --extern serde_json=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libserde_json-2885f5f4b98249de.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b10\identity-tests.exe --test-threads=1
+EXIT 101
+
+running 3 tests
+test tests::extra_missing_or_misbound_observations_reject ... ok
+test tests::live_observations_match_literal_program_meaning ... FAILED
+test tests::malformed_input_is_setup_failure_not_mutation_detection ... ok
+
+failures:
+
+---- tests::live_observations_match_literal_program_meaning stdout ----
+
+thread 'tests::live_observations_match_literal_program_meaning' (31500) panicked at experiments/process-018/assurance-observations.rs:56:13:
+literal outcome F03-inout-success/source
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::live_observations_match_literal_program_meaning
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+SOURCE_SHA256=ec827b62f893e2228c25d3acbfb14e85202e20a301fb4fe0227b2a3e56cf4034
+
+
+=== Current observations green fault and report COMMAND ===
+$ErrorActionPreference = 'Stop'
+function Run-Bounded([string]$exe, [string[]]$a, [int]$timeout) {
+  $info = [System.Diagnostics.ProcessStartInfo]::new()
+  $info.FileName = $exe
+  $info.UseShellExecute = $false
+  $info.CreateNoWindow = $true
+  $info.RedirectStandardOutput = $true
+  $info.RedirectStandardError = $true
+  foreach ($arg in $a) { $info.ArgumentList.Add($arg) }
+  $p = [System.Diagnostics.Process]::new()
+  $p.StartInfo = $info
+  if (-not $p.Start()) { throw 'launch failed' }
+  $out = $p.StandardOutput.ReadToEndAsync()
+  $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($timeout * 1000)) { $p.Kill($true); $p.WaitForExit(); throw "deadline exceeded: $exe" }
+  $output = $out.GetAwaiter().GetResult() + $err.GetAwaiter().GetResult()
+  $exitCode = $p.ExitCode
+  $p.Dispose()
+  if ([Text.Encoding]::UTF8.GetByteCount($output) -gt 131072) { throw 'postcapture output bound' }
+  "COMMAND $exe $($a -join ' ')"
+  "EXIT $exitCode"
+  $output
+  $script:probeExit = $exitCode
+}
+
+
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force target/process-018-b10 | Out-Null
+Run-Bounded rustfmt @('--edition','2024','experiments/process-018/assurance-observations.rs') 60
+$buildOutput = @(Run-Bounded cargo @('test','--locked','--offline','-p','anvl-ssa','--test','independent_semantics','--no-run','--message-format=json') 180)
+if($script:probeExit -ne 0){$buildOutput;throw 'library build failed'}
+$records=@(($buildOutput -join [Environment]::NewLine) -split '\r?\n' | Where-Object {$_ -match '^\{'} | ForEach-Object {$_ | ConvertFrom-Json})
+$a=@('--edition=2024','-Dwarnings','experiments/process-018/assurance-observations.rs','-L','dependency=target/debug/deps','--test','-o','target/process-018-b10/identity-tests.exe')
+foreach($name in 'anvl_ssa','anvl_runtime','anvl_semantic','anvl_type','serde_json'){
+ $items=@($records | Where-Object {$_.reason -eq 'compiler-artifact' -and $_.target.name -eq $name})
+ if($items.Count -ne 1){throw "artifact selection failed: $name"}
+ $rlibs=@($items[0].filenames | Where-Object {$_ -match '\.rlib$'})
+ if($rlibs.Count -ne 1){throw "rlib selection failed: $name"}
+ "ARTIFACT $name $($rlibs[0]) SHA256=$((Get-FileHash -LiteralPath $rlibs[0]).Hash.ToLowerInvariant())"
+ $a+=@('--extern',"$name=$($rlibs[0])")
+}
+Run-Bounded rustc $a 180
+if($script:probeExit -ne 0){throw 'probe compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b10/identity-tests.exe') @('--test-threads=1') 60
+if($script:probeExit -ne 0){throw 'green tests failed'}
+"SOURCE_SHA256=$((Get-FileHash experiments/process-018/assurance-observations.rs).Hash.ToLowerInvariant())"
+
+$b=@($a)
+$index=[Array]::IndexOf($b,'-o')
+$b[$index+1]='target/process-018-b10/weak-observations.exe'
+$b+=@('--cfg','weak_acceptance')
+Run-Bounded rustc $b 180
+if($script:probeExit -ne 0){throw 'fault compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b10/weak-observations.exe') @('--test-threads=1') 60
+if($script:probeExit -eq 0){throw 'fault survived'}
+$b=@($a | Where-Object {$_ -ne '--test'})
+$index=[Array]::IndexOf($b,'-o')
+$b[$index+1]='target/process-018-b10/observations.exe'
+Run-Bounded rustc $b 180
+if($script:probeExit -ne 0){throw 'report compile failed'}
+Run-Bounded (Join-Path $PWD 'target/process-018-b10/observations.exe') @() 60
+if($script:probeExit -ne 0){throw 'report failed'}
+Get-FileHash target/process-018-b10/observations.exe
+
+=== Current observations green fault and report OUTPUT; shell exit=0 ===
+COMMAND rustfmt --edition 2024 experiments/process-018/assurance-observations.rs
+EXIT 0
+
+ARTIFACT anvl_ssa C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib SHA256=2409389a2fdaca3e46ee67ef9d833f64c887989efccf49edccd039740e6ae2ff
+ARTIFACT anvl_runtime C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib SHA256=07cface53e945a0970000c92af1cbffea2fdcbcf16b10c8e67f662be889cf37f
+ARTIFACT anvl_semantic C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib SHA256=50a92efa44aec6b57dba12b21617287342d38bc8bb4b606ec7913835d6f999da
+ARTIFACT anvl_type C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib SHA256=f24700fc9c568e388f6ad02b3eb1a416fb4086546cf1bbeb936a5c3ff750d60a
+ARTIFACT serde_json C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libserde_json-2885f5f4b98249de.rlib SHA256=7dea29e1ab10a5e941006a965ae61a2ed08a7093f17761333b4bf7dfebdb9daa
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/assurance-observations.rs -L dependency=target/debug/deps --test -o target/process-018-b10/identity-tests.exe --extern anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib --extern anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib --extern anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib --extern serde_json=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libserde_json-2885f5f4b98249de.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b10\identity-tests.exe --test-threads=1
+EXIT 0
+
+running 3 tests
+test tests::extra_missing_or_misbound_observations_reject ... ok
+test tests::live_observations_match_literal_program_meaning ... ok
+test tests::malformed_input_is_setup_failure_not_mutation_detection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+SOURCE_SHA256=66a4ed7cd4bb45ca9dd7351406677aed7e1dcf40047bed829a53e562c157d63e
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/assurance-observations.rs -L dependency=target/debug/deps --test -o target/process-018-b10/weak-observations.exe --extern anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib --extern anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib --extern anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib --extern serde_json=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libserde_json-2885f5f4b98249de.rlib --cfg weak_acceptance
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b10\weak-observations.exe --test-threads=1
+EXIT 101
+
+running 3 tests
+test tests::extra_missing_or_misbound_observations_reject ... FAILED
+test tests::live_observations_match_literal_program_meaning ... FAILED
+test tests::malformed_input_is_setup_failure_not_mutation_detection ... ok
+
+failures:
+
+---- tests::extra_missing_or_misbound_observations_reject stdout ----
+
+thread 'tests::extra_missing_or_misbound_observations_reject' (8400) panicked at experiments/process-018/assurance-observations.rs:88:17:
+F03-inout-success/id
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::live_observations_match_literal_program_meaning stdout ----
+
+thread 'tests::live_observations_match_literal_program_meaning' (2956) panicked at experiments/process-018/assurance-observations.rs:63:13:
+wrong value F03-inout-success/source
+
+
+failures:
+    tests::extra_missing_or_misbound_observations_reject
+    tests::live_observations_match_literal_program_meaning
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+COMMAND rustc --edition=2024 -Dwarnings experiments/process-018/assurance-observations.rs -L dependency=target/debug/deps -o target/process-018-b10/observations.exe --extern anvl_ssa=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_ssa-c5301c5f8bb11fb2.rlib --extern anvl_runtime=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_runtime-76bc29eb66648477.rlib --extern anvl_semantic=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_semantic-b7bc04cd30fc8a20.rlib --extern anvl_type=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libanvl_type-e98fe3b5c80d5414.rlib --extern serde_json=C:\Users\Wilson\dev\repos\AILang\target\debug\deps\libserde_json-2885f5f4b98249de.rlib
+EXIT 0
+
+COMMAND C:\Users\Wilson\dev\repos\AILang\target\process-018-b10\observations.exe 
+EXIT 0
+{"engine":"source","id":"F03-inout-success","observation":{"allocation_events":[],"host_events":[],"id":"F03-inout-success","inout_outputs":[{"kind":"signed","value":9,"width":"i8"}],"invalid":null,"limit":null,"outcome":{"return":{"kind":"signed","value":9,"width":"i8"}},"schema":"anvl-m1f-observation/1","status":"complete"},"wrong_value_exact_accepts":false,"wrong_value_weak_accepts":true}
+{"engine":"ssa","id":"F03-inout-success","observation":{"allocation_events":[],"host_events":[],"id":"F03-inout-success","inout_outputs":[{"kind":"signed","value":9,"width":"i8"}],"invalid":null,"limit":null,"outcome":{"return":{"kind":"signed","value":9,"width":"i8"}},"schema":"anvl-m1f-observation/1","status":"complete"},"wrong_value_exact_accepts":false,"wrong_value_weak_accepts":true}
+{"engine":"source","id":"F04-inout-panic","observation":{"allocation_events":[],"host_events":[],"id":"F04-inout-panic","inout_outputs":[{"kind":"signed","value":9,"width":"i8"}],"invalid":null,"limit":null,"outcome":{"panic":{"definition":"helper","node_ordinal":2,"payload":"Explicit:boom"}},"schema":"anvl-m1f-observation/1","status":"complete"},"wrong_value_exact_accepts":false,"wrong_value_weak_accepts":true}
+{"engine":"ssa","id":"F04-inout-panic","observation":{"allocation_events":[],"host_events":[],"id":"F04-inout-panic","inout_outputs":[{"kind":"signed","value":9,"width":"i8"}],"invalid":null,"limit":null,"outcome":{"panic":{"definition":"helper","node_ordinal":2,"payload":"Explicit:boom"}},"schema":"anvl-m1f-observation/1","status":"complete"},"wrong_value_exact_accepts":false,"wrong_value_weak_accepts":true}
+{"engine":"source","id":"X07-resource-abort-committed-entry-inout","observation":{"allocation_events":[{"fallible":false,"logical_extent":1,"operation":"box","ordinal":0,"response":"failure"}],"host_events":[],"id":"X07-resource-abort-committed-entry-inout","inout_outputs":[{"kind":"signed","value":9,"width":"i8"}],"invalid":null,"limit":null,"outcome":{"resource_abort":"OutOfMemory"},"schema":"anvl-m1f-observation/1","status":"complete"},"wrong_value_exact_accepts":false,"wrong_value_weak_accepts":true}
+{"engine":"ssa","id":"X07-resource-abort-committed-entry-inout","observation":{"allocation_events":[{"fallible":false,"logical_extent":1,"operation":"box","ordinal":0,"response":"failure"}],"host_events":[],"id":"X07-resource-abort-committed-entry-inout","inout_outputs":[{"kind":"signed","value":9,"width":"i8"}],"invalid":null,"limit":null,"outcome":{"resource_abort":"OutOfMemory"},"schema":"anvl-m1f-observation/1","status":"complete"},"wrong_value_exact_accepts":false,"wrong_value_weak_accepts":true}
+
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          8BFF489FD89465A83AB450E0B8EF377BE5C36C1F339594DF95BD02AFA016A1AF       C:\Users\Wilson\dev\repos\AILan…
+
+
+
+=== Native recorded-evidence check FAILED COMMAND ===
+& 'C:/Users/Wilson/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B experiments/native-backend-001/closeout/check.py
+=== Native recorded-evidence check FAILED OUTPUT; shell exit=1 ===
+Traceback (most recent call last):
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\closeout\check.py", line 532, in <module>
+    main()
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\closeout\check.py", line 513, in main
+    check_bindings(data, args.local_artifacts or args.capture)
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\closeout\check.py", line 413, in check_bindings
+    layout_records.check_live_inputs()
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\test-layout-record.py", line 51, in check_live_inputs
+    require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected)
+  File "C:\Users\Wilson\dev\repos\AILang\experiments\native-backend-001\lower.py", line 14, in require
+    raise ValueError(f"unsupported or malformed scalar SSA: {message}")
+ValueError: unsupported or malformed scalar SSA: changed live layout input: crates/anvl-ssa/tests/m1f_adapter.rs
+
+
+=== Full declared live layout drift audit COMMAND ===
+$ErrorActionPreference='Stop'
+$record=Get-Content -Raw experiments/native-backend-001/layout-live-inputs.json | ConvertFrom-Json
+$changed=0
+$total=0
+foreach($field in 'origin','producer_inputs'){
+ foreach($p in $record.$field.PSObject.Properties){
+  $base=if($field -eq 'origin'){$PWD.Path}else{Join-Path $PWD 'experiments/native-backend-001'}
+  $actual=(Get-FileHash -LiteralPath (Join-Path $base $p.Name)).Hash.ToLowerInvariant()
+  $total++
+  if($actual -cne $p.Value){$changed++; "DRIFT $field/$($p.Name) expected=$($p.Value) actual=$actual"}
+ }
+}
+"LAYOUT_BINDINGS total=$total changed=$changed"
+
+=== Full declared live layout drift audit OUTPUT; shell exit=0 ===
+DRIFT origin/crates/anvl-ssa/tests/m1f_adapter.rs expected=10433a5e582d25440a9ec79dd8b921a4f34bebfb8edd82c7ae61c459927194af actual=09561c55fb30cd530e926a97470e3608791ea8fe8854395a81290a3a1b0c1dd1
+DRIFT origin/crates/anvl-ssa/src/lib.rs expected=980567dd3b86885c8f34a526db8976146aa1b3b7ed564b29a50b326cf10463ad actual=d7ec79a25203e773ff32b180451e7b80023d8be9ab33eb25a82564ff1f50761a
+DRIFT origin/crates/anvl-runtime/src/lib.rs expected=7b50fb7ccd9675ce219903f8c8e2de2418554a15c0bbcb0a40b21a746167971d actual=d220e4d376f21e02f4ccd098f1bcb264bff9ef8caeb9debe564f45d9d9badbea
+DRIFT origin/crates/anvl-semantic/src/lib.rs expected=2534bce6208fd11cfdf88a91f3839dfae89ff6ff8e5b161dd7138f074ab25ff2 actual=4bf5d66d134259392fcb2e9711ec3b86bb67156aa5147e4f50bc1b19b9977928
+DRIFT origin/crates/anvl-type/src/lib.rs expected=4130e839cdfd63d5d8bc0a81539c594ca5acac351918142d293685a956f5214d actual=605a43ac217091c38fc6107e2f5fae4131ef0848ee7f6db2d3ceb53f81d13e7a
+LAYOUT_BINDINGS total=17 changed=5
+
+
+=== Unchanged source binding COMMAND ===
+$liveSourcePaths = @((rg --files crates spec | Where-Object { $_ -match '\.(rs|toml|json|anvl)$' } | ForEach-Object { $_ -replace '\\','/' }) + @('Cargo.toml','Cargo.lock','rust-toolchain.toml')) | Sort-Object -Unique
+$liveHashLines = @($liveSourcePaths | ForEach-Object { $_ + ':' + (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() })
+$liveSourceRoot = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($liveHashLines -join "`n") + "`n"))).ToLowerInvariant()
+if ($liveSourcePaths.Count -ne 261 -or $liveSourceRoot -ne 'f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e') { throw 'Source binding changed' }
+"PASS: source binding unchanged; count=$($liveSourcePaths.Count); root=$liveSourceRoot"
+Get-FileHash crates/anvl-service/tests/protocol_service.rs,Cargo.lock | ForEach-Object { "$($_.Path):$($_.Hash.ToLowerInvariant())" }
+=== Unchanged source binding OUTPUT; shell exit=0 ===
+PASS: source binding unchanged; count=261; root=f34f3cd2ed1fb4032253c0f70eff9c4515f222fb0b2241a2eb27a1342b06698e
+C:\Users\Wilson\dev\repos\AILang\crates\anvl-service\tests\protocol_service.rs:afcd963885734281c9da94d9beeee7e976630ba7906e3a753e280b95d3444a3a
+C:\Users\Wilson\dev\repos\AILang\Cargo.lock:4b09091d2f0655c3f8a1db24209c39280e522beb2d13d356417cb2f843a9c2af

@@ -75,7 +75,7 @@ Build and re-admit a local no-host Component artifact with:
 
 ```powershell
 cargo build --locked --offline --release -p anvl-wasm
-./target/release/anvl-wasm component examples/m2-arithmetic.anvl target/my-new-component
+./target/release/anvl-wasm component examples/m2-arithmetic.anvl target/my-new-component --admission-budget 100000,10000,128
 ./target/release/anvl-wasm admit-component target/my-new-component
 ```
 

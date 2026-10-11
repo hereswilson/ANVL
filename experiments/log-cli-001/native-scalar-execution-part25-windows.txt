@@ -1,0 +1,58 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.81s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-56a9199d70d0f809.exe)
+
+running 13 tests
+test toolchain::tests::pinned_llvm_builds_and_inspects_objects_at_both_levels ... ignored, actual pinned Linux SDK; ANVL_NATIVE_RUNNER and ANVL_NATIVE_RUNNER_SHA256 from trusted local build
+test scalar::tests::u16_transport_bounds_are_literal_not_source_support_evidence ... ok
+test toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes ... ok
+test scalar::tests::unsupported_primitive_and_internal_types_are_rejected ... ok
+test toolchain::protocol::tests::omitted_unknown_and_duplicate_keys_are_rejected ... ok
+test toolchain::protocol::tests::valid_tool_failures_never_return_partial_output ... ok
+test toolchain::tests::missing_repository_is_rejected_before_tool_execution ... ok
+test toolchain::tests::artifacts_are_regular_nonempty_and_bounded ... ok
+test toolchain::tests::reused_handle_checks_runtime_shadow_before_creating_or_compiling_input ... ok
+test toolchain::tests::adjacent_runtime_file_is_rejected_before_loader_execution ... ok
+test toolchain::tests::workspaces_and_generated_outputs_cannot_escape_or_overwrite ... ok
+test toolchain::tests::known_hash_accepts_original_bytes_and_rejects_changed_or_missing_bytes ... ok
+test toolchain::protocol::tests::malformed_schema_identity_and_capture_are_runner_errors ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\admission.rs (target\debug\deps\admission-046009ebfdb7f684.exe)
+
+running 4 tests
+test source_pointer_width_must_match_the_selected_native_target ... ok
+test checked_source_is_admitted_without_changing_entry_or_program ... ok
+test native_admission_cannot_reset_an_exhausted_caller_budget ... ok
+test verified_legacy_link_does_not_acquire_checked_source_authority ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\scalar_contract.rs (target\debug\deps\scalar_contract-5927e1f70a371bab.exe)
+
+running 6 tests
+test status_reserved_word_and_panic_indices_are_not_result_values ... ok
+test wrong_argument_count_type_width_and_unused_words_fail_closed ... ok
+test full_width_result_and_three_typed_arguments_have_literal_transport ... ok
+test boolean_and_unit_words_must_be_canonical ... ok
+test each_unsigned_width_checks_one_past_max_without_truncation ... ok
+test unsupported_entry_types_modes_and_arity_are_not_silently_widened ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\scalar_emit.rs (target\debug\deps\scalar_emit-5a3c3344c27a6bb6.exe)
+
+running 3 tests
+test source_constant_emits_full_u64_word_and_binds_exact_admitted_input ... ok
+test source_boolean_loop_and_branch_emit_real_phi_and_edge_transport ... ok
+test source_body_and_signature_outside_subset_fail_explicitly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests examples\scalar_execution.rs (target\debug\examples\scalar_execution-c752732ebea0f0da.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

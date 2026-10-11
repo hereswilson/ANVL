@@ -1,0 +1,12 @@
+{
+  "date_utc": "2026-10-05",
+  "status": "preregistered_after_outer_phase_result",
+  "requirement": "LOG005: discriminate the dominant fixed compiler interval before choosing an optimization.",
+  "trigger": "phase-cost-part4/measured: ordinary compile1163479031ns/run853797978ns; long-value compile1143412590ns/run381010508ns. Compiler requested350893235 bytes on both. Same default private profile, literal outputs/work and native containment pass. These are instrumented observations, not statistical release timings.",
+  "hypothesis": "A particular compiler subphase dominates fixed cost. Alternatives: parsing/resolution, type checking, semantic materialization, elaboration, SSA signatures/lowering, interface generation or compiler teardown. Do not remove validation/SSA solely because the current worker runs reference code.",
+  "reuse": "Same temporary callback, CountedSystem/self-check, wrapper, two primary inputs, independent literal/Python oracle and archived old work counters. Add fixed ordered markers only; no new allocation framework, cache, API contract, dependency or runtime limits.",
+  "intervals": ["precompile", "parse (application and trusted types)", "resolve (including trusted catalog authentication)", "type (including acceptance check)", "semantic", "elaborate (including entry lookup)", "lower (signatures and SSA lowering)", "interface", "compile (residual return and temporary compiler object teardown)", "admit", "run", "validate", "finish"],
+  "measurement": "One instrumented sample per same primary workload under unchanged1GiB/60s/one-task/output1MiB and original private logical limits. Preserve outer-phase archive first. Reuse ordered marker checks and signed live accounting, require exact outputs/work/flush/reaping. Timing/allocator overhead remains disclosed; no multiplying measured ratios into asymptotic proof. No further repeats unless a measurement anomaly changes the choice.",
+  "stop": "Identify the dominant subphase and inspect its implementation for one source-supported candidate. Do not implement it within this attribution batch. Preserve variants and restore all temporary files, rebuild baseline, run same-batch normal CLI controls. No permanent profile or LOG005 qualification, Windows experiment, commit/push or goal replacement.",
+  "additional_temporary_file": "crates/anvl-elaborate/src/pipeline.rs"
+}

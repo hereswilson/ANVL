@@ -1,0 +1,38 @@
+{
+  "status":"scoped_native_setup_log_suppression_passed",
+  "date_utc":"2026-10-05",
+  "plan":"experiments/log-cli-001/live-cli/setup-diagnostics-batch.json",
+  "requirement":"LOG005 setup-failure diagnostics, bounded I/O and cleanup",
+  "change":"Force SYSTEMD_LOG_TARGET=null in a copied systemd-run child environment. Parent environment and inherited worker descriptors remain unchanged. Existing --quiet alone still emits error logs. No new proxy, dependency, Rust build, limits/accounting or application semantics; minimal-change skill favored the native mechanism.",
+  "bindings":{
+    "linux_supervisor.py":"ac4a5080a343cd39a888e5e4eca9627afc32d23804b1d561a05e3319bfb9cec6",
+    "launcher_tests.py":"08c08c0b16e8318b2a8dc4cb705a7fb67586e45a626d55564f91cd5bf4179fed",
+    "worker_tests.py":"c567ca52247bfa24556c8f9f4473bb2e1f55a17caf56979136b39d2584872712",
+    "worker":"96c777ece95d8bc1a595e3b614e441d3c5d0681cb76a3ba8950d74daa6b127d3"
+  },
+  "red":"Actual CLI with child-only nonexistent session-bus address returns125 but prints52 bytes of raw native error. Corrected full-pipe fixture independently witnesses systemd-run, matching fd2 pipe inode, and anon_pipe_write before rejecting it. Its final red-witness oracles are unchanged in green; this is the omitted-suppression fault contrast, not a second mutation campaign.",
+  "green":{
+    "actual_cli_distinct_checks":8,
+    "checks":["empty","file","encoding","invocation","unavailable-bus","open","budget","setup-full-stderr"],
+    "new_checks":2,
+    "full_stderr":{"exit_code":125,"stdout_bytes":0,"pipe_capacity":65536,"drained_bytes":65536,"filler_unchanged":true,"eof":true,"observed_blocked_clients":0,"elapsed_ms":284,"unavailable_proc_samples":1},
+    "scope":"Eight checks pass before fixture cleanup refinement; final4/0 replays both new checks, success and ANVL encoding diagnostics. Production is identical between these runs. Existing11 Linux supervisor regressions all pass, including separate binary streams, native limits/peak, OOM, blocked read/write, descendant and control-failure cleanup. Reruns are not extra distinct coverage."
+  },
+  "preserved_intermediate_failures":[
+    "First full-pipe fixture hit its15s test safety timeout. Supervisor source has a longer setup-plus-runtime outer deadline; this is not proof of an infinite hang. Added observation found the native client's real blocked write.",
+    "Observation-only retry hit transient /proc PermissionError while inspecting children. Corrected fixture counts unavailable exit/exec samples, and fails immediately on a positive blocked-write witness. The unavailable sample is not interpreted as proof of no blocking.",
+    "Reviewer found test cleanup could skip descendants after launcher exit or if evidence writing failed. Final fixture cleans its private process group/descriptors before writing observation evidence. Positive final replay passes; no claim that every test-cleanup failure branch was experimentally injected."
+  ],
+  "records":[
+    {"directory":"target/log-setup-diagnostics/red","sha256":"388dd51e88a57203ae6efc8d30bae8f6669ca9d1d509ef8b9991c18971411693","passed":0,"failed":2,"bindings_verified":373},
+    {"directory":"target/log-setup-diagnostics/red-observed","sha256":"06cc5a7c885f70e512ffe8a76b13f6774449aec6dafbb722abcc8d97537b9d7b","passed":0,"failed":1,"bindings_verified":373},
+    {"directory":"target/log-setup-diagnostics/red-witness","sha256":"16bac2642fa1cb4cb2b1c2648429eeebf99fe6276097bd8b2bf4d3a43598a395","passed":0,"failed":2,"bindings_verified":373},
+    {"directory":"target/log-setup-diagnostics/green","sha256":"cdf80e1a887146b9ecb226e3b94350f68a671eb6ef4772a98d93d3df865faa31","passed":8,"failed":0,"bindings_verified":373},
+    {"directory":"target/log-setup-diagnostics/final","sha256":"d52313d926b1224bd5fce4fa42b9662de1afc2962082cda0580bba1b6dc8e304","passed":4,"failed":0,"bindings_verified":373},
+    {"directory":"target/log-setup-diagnostics/supervisor-green","sha256":"b75b9785c34a12d25cf8217ee18c5be655f698fb292dcaa77368575914727e4c","passed":11,"failed":0,"source_archives_verified":3,"limitation":"Interpreter hash recorded, executable not archived."}
+  ],
+  "reproduction":"Ubuntu/WSL, recorded existing worker and systemd255 stack. Run python3 -B experiments/log-cli-001/live-cli/worker_tests.py --worker target/release/examples/anvl-log-worker --evidence NEW_DIRECTORY with --case launcher-unavailable-bus --case launcher-setup-full-stderr and the six existing cases listed above. Supervisor: python3 -B experiments/log-cli-001/live-cli/linux_supervisor_tests.py --evidence NEW_DIRECTORY. Five source-variant archives verify1865 bindings plus3 supervisor sources. Use a fresh directory; local target archives are not embedded or independently certified.",
+  "research_and_review":"Primary systemd v255 common-variables documentation and run.c support client-only null logging; URLs and alternatives/counterevidence in preregistration. Official man-site requests returned403; upstream source was readable. Existing separate read-only reviewer endorsed the narrow production fix and identified the fixture cleanup gap; root inspected final4/0 and reconciled bindings. Requested reviewer Astra/high, actual metadata unavailable. No broad research or additional implementation worker.",
+  "limits":"The tested native systemd-run error path is silent and no longer writes to the application pipe. Captured empty stderr, retained filler/EOF, source inspection and kernel-wait contrast jointly support this claim; no independent syscall proof of every cleanup action. Not a universal silence guarantee for arbitrary substituted tools, dynamic loader/Python startup failures or all service-manager behavior. No adversarial same-user sandbox claim. Original16-record logical stop, Windows live integration, paired profiler permissions, measured stable profiles, larger/hostile workloads and current A1/P03/build-empty/full LOG005 gates remain. No commit/push/release.",
+  "next":"Reuse scoped launcher/stdio evidence, stop revisiting the repaired native-log path absent changed inputs, and return to pending Windows/profiler authority and complete-workload qualification."
+}

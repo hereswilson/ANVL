@@ -19,6 +19,7 @@ const RESULT_SCHEMA_VERSION: &str = "0.4.1";
 const RESULT_SCHEMA: &str = "anvl-command-result/0.4.1";
 const DEFAULT_TIMEOUT_MS: u64 = 60_000;
 const DEFAULT_MAX_OUTPUT_BYTES: usize = 1_048_576;
+const CAPTURE_CLEANUP_GRACE: Duration = Duration::from_millis(100);
 
 #[derive(Debug)]
 struct Config {
@@ -118,6 +119,13 @@ impl Config {
             return Err("command executable is not a file".to_owned());
         }
         argv[0] = path_text(&program, "command executable")?;
+
+        // Use the launcher's platform identity, not a separate Unicode case fold.
+        let mut environment_check = Command::new(&argv[0]);
+        environment_check.envs(&environment);
+        if environment_check.get_envs().count() != environment.len() {
+            return Err("duplicate environment variable names for this platform".to_owned());
+        }
 
         cwd = cwd
             .canonicalize()
@@ -261,6 +269,22 @@ fn run_command(config: &Config) -> RunResult<'_> {
         thread::sleep(Duration::from_millis(5));
     };
 
+    // Blocking reads can outlive the direct child if descendants retain pipes.
+    // Only join finished readers; main exits after the bounded failure envelope.
+    while !stdout_handle.is_finished() || !stderr_handle.is_finished() {
+        if started.elapsed() >= timeout.saturating_add(CAPTURE_CLEANUP_GRACE) {
+            return RunResult::failure(
+                config,
+                if status == "timed_out" {
+                    "timed_out"
+                } else {
+                    "runner_error"
+                },
+                "output capture deadline exceeded; inherited pipes may remain open".to_owned(),
+            );
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
     let stdout = join_capture(stdout_handle);
     let stderr = join_capture(stderr_handle);
     let (stdout, stderr) = match (stdout, stderr) {
@@ -518,5 +542,133 @@ mod tests {
         ])
         .unwrap_err();
         assert_eq!(error, "duplicate environment variable: A");
+    }
+
+    #[test]
+    fn environment_name_aliases_follow_platform_identity() {
+        for (first, second) in [("ANVL_CASE", "anvl_case"), ("ANVL_É", "ANVL_é")] {
+            let mut command = Command::new(env::current_exe().unwrap());
+            command.env(first, "first").env(second, "second");
+            assert_eq!(
+                command.get_envs().count(),
+                if cfg!(windows) { 1 } else { 2 }
+            );
+            let parsed = Config::parse(vec![
+                "--env".into(),
+                format!("{first}=first").into(),
+                "--env".into(),
+                format!("{second}=second").into(),
+                "--".into(),
+                env::current_exe().unwrap().into_os_string(),
+            ]);
+            if cfg!(windows) {
+                assert_eq!(
+                    parsed.unwrap_err(),
+                    "duplicate environment variable names for this platform"
+                );
+            } else {
+                let environment = parsed.unwrap().environment;
+                assert_eq!(environment.len(), 2);
+                assert_eq!(environment.get(first).unwrap(), "first");
+                assert_eq!(environment.get(second).unwrap(), "second");
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "finite subprocess fixture for inherited-pipe regression"]
+    #[allow(clippy::zombie_processes)] // The finite holder must outlive this fixture to test inherited pipes.
+    fn inherited_pipe_fixture() {
+        let mode = env::var("ANVL_PIPE_MODE").unwrap();
+        let marker = env::var_os("ANVL_PIPE_MARKER").unwrap();
+        if mode == "holder" {
+            std::fs::write(marker, b"holding pipes").unwrap();
+            thread::sleep(Duration::from_millis(2500));
+            return;
+        }
+        let _holder = Command::new(env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "tests::inherited_pipe_fixture",
+                "--ignored",
+                "--nocapture",
+                "--quiet",
+            ])
+            .env("ANVL_PIPE_MODE", "holder")
+            .env("ANVL_PIPE_MARKER", &marker)
+            .stdin(Stdio::null())
+            .stdout(Stdio::inherit())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .unwrap();
+        let started = Instant::now();
+        while !PathBuf::from(&marker).exists() {
+            assert!(
+                started.elapsed() < Duration::from_secs(2),
+                "holder did not start"
+            );
+            thread::sleep(Duration::from_millis(5));
+        }
+        if mode == "limit" {
+            use std::io::Write;
+            io::stdout().write_all(&[b'x'; 128]).unwrap();
+            io::stdout().flush().unwrap();
+        }
+        if mode != "exit" {
+            thread::sleep(Duration::from_millis(2500));
+        }
+    }
+
+    #[test]
+    fn descendant_held_pipes_cannot_extend_capture_indefinitely() {
+        for (mode, expected_status) in [
+            ("exit", "runner_error"),
+            ("timeout", "timed_out"),
+            ("limit", "runner_error"),
+        ] {
+            let marker = env::temp_dir().join(format!(
+                "anvl-runner-pipes-{}-{}-{mode}",
+                process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            let config = Config::parse(vec![
+                "--timeout-ms".into(),
+                "500".into(),
+                "--max-output-bytes".into(),
+                if mode == "limit" { "64" } else { "1024" }.into(),
+                "--env".into(),
+                format!("ANVL_PIPE_MODE={mode}").into(),
+                "--env".into(),
+                format!("ANVL_PIPE_MARKER={}", marker.display()).into(),
+                "--".into(),
+                env::current_exe().unwrap().into_os_string(),
+                "--exact".into(),
+                "tests::inherited_pipe_fixture".into(),
+                "--ignored".into(),
+                "--nocapture".into(),
+                "--quiet".into(),
+            ])
+            .unwrap();
+            let started = Instant::now();
+            let result = run_command(&config);
+            let elapsed = started.elapsed();
+            let holder_started = marker.exists();
+            if holder_started {
+                std::fs::remove_file(&marker).unwrap();
+            }
+            assert!(holder_started, "{mode}: fixture never held a pipe");
+            assert!(
+                elapsed < Duration::from_millis(1500),
+                "{mode}: capture took {elapsed:?}"
+            );
+            assert_eq!(result.status, expected_status, "{mode}");
+            assert!(
+                result.error.as_deref().unwrap_or("").contains("capture"),
+                "{mode}: missing capture failure"
+            );
+        }
     }
 }

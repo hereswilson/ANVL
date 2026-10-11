@@ -1,0 +1,302 @@
+{
+  "id": "java-csharp-control-review-005",
+  "campaign": "PROCESS-018/comparative-research-2026-10-03",
+  "status": "frozen_for_separate_cross_review",
+  "writer": "/root/campaign_java_csharp_control_005",
+  "designated_reviewer": "Coordinator-designated separate agent; author does not self-accept. Agent review is not external expertise.",
+  "started_at_utc": "2026-10-03T16:07:43Z",
+  "ended_at_utc": "2026-10-03T16:17:39Z",
+  "elapsed_seconds": 596,
+  "time_basis": "Observed clock at first source-reading action through receipt preparation; excludes subsequent separate review and coordinator integration.",
+  "scope": {
+    "languages": [
+      "java",
+      "csharp"
+    ],
+    "families": [
+      "F01",
+      "F02"
+    ],
+    "questions_per_language": 28,
+    "cells": 56,
+    "owned_files": [
+      "research/language-matrix/details/java.json",
+      "research/language-matrix/details/csharp.json",
+      "experiments/process-018/java-csharp-control-review-005.json"
+    ],
+    "limits": "Documentary packet only. No runtime, compiler, probe, benchmark, generator, implementation, authority, shared-ledger, commit or push changes."
+  },
+  "versions": {
+    "java": "Java SE/JDK25 JLS/JVMS/API. OpenJML rolling tutorial read 2026-10-03 is separate tooling; no installed release or full Java25 compatibility claim.",
+    "csharp": "Rolling Microsoft C# specification/reference read 2026-10-03, .NET10 API views and pinned dotnet/runtime v10.0.0 source. These are not a single installed compiler qualification.",
+    "historical": "Spec# author paper, Specification and Verification: The Spec# Experience, hosted as krml196.pdf; section6.3 is historical C#-extension evidence, not current Roslyn/.NET10 support."
+  },
+  "counts": {
+    "java": {
+      "inherited_revalidated": 16,
+      "new_classifications": 12,
+      "new_investigated_unknowns": 0,
+      "final": {
+        "language": 22,
+        "absent": 5,
+        "tooling": 1
+      },
+      "source_ids_reinspected": [
+        "S1",
+        "S2",
+        "S3",
+        "D3",
+        "D4"
+      ],
+      "source_ids_added": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10"
+      ]
+    },
+    "csharp": {
+      "inherited_revalidated": 15,
+      "new_classifications": 12,
+      "new_investigated_unknowns": 1,
+      "final": {
+        "language": 21,
+        "partial": 1,
+        "constructible": 1,
+        "absent": 4,
+        "unknown": 1
+      },
+      "source_ids_reinspected": [
+        "S2",
+        "D4"
+      ],
+      "source_ids_added": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14"
+      ]
+    },
+    "total": {
+      "reviewed_cells": 56,
+      "inherited_revalidated": 31,
+      "new_classifications": 24,
+      "investigated_unknowns": 1,
+      "classification_label_changes_to_inherited": 0,
+      "inherited_notes_rewritten": 31,
+      "reused_source_ids": 7,
+      "added_source_ids": 16,
+      "claim_cited_source_urls": 23
+    },
+    "meaning": "Counts cover exact questions, not feature scores, whole-language completion or source-truth certification. Source IDs are qualified by language; source definitions remain in the owners."
+  },
+  "review_groups": [
+    {
+      "questions": [
+        "F01.mutable_binding",
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.dynamic_scope",
+        "F01.shadowing",
+        "F01.definite_initialization",
+        "F01.constants"
+      ],
+      "java_sections": "S1 4.12; D3 6.3-6.5; D6 chapter16; D8 dynamic extent/Rebinding",
+      "csharp_sections": "D5 7.2/7.6; D6 9.1-9.4; S2 13.6/13.9.5/13.14; D7 12.8.4/12.24.4/12.26; D8 readonly; D11 ambient API",
+      "challenge": "Distinguish lexical names, keyed ambient values, reassignable aliases, write-once references, constant expressions and initialization paths. C# inherited const-only immutable-binding note was materially broadened to restricted runtime bindings."
+    },
+    {
+      "questions": [
+        "F01.conditionals",
+        "F01.short_circuit",
+        "F01.assignment_expression",
+        "F01.evaluation_order"
+      ],
+      "java_sections": "S3 14.9/14.11; D5 15.7/15.23-15.26/15.28",
+      "csharp_sections": "S2 13.8; D7 12.4/12.6.2.3/12.12/12.17/12.21/12.24",
+      "challenge": "Value and event order are separate observables. Assignment associativity does not reverse operand evaluation; C# named arguments preserve source order. Overloaded boolean truth tests and assignment-specific exception timing defeat naive rewrites."
+    },
+    {
+      "questions": [
+        "F01.direct_functions",
+        "F01.early_return",
+        "F01.recursion"
+      ],
+      "java_sections": "S2 8.4; D5 15.12.4; S3 14.17/14.20; D4 stack-overflow API; D7 2.5.2/2.6",
+      "csharp_sections": "D4 named/local recursive factorial and static capture limits; S2 13.10.5/13.11; D14 return; D10 tail eligibility",
+      "challenge": "Direct calls and recursion do not imply infinite stack space. A pending return must survive cleanup before it becomes the observed result."
+    },
+    {
+      "questions": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.infinite_loop",
+        "F02.nested_loops"
+      ],
+      "java_sections": "S3 14.12-14.14; D3 6.4",
+      "csharp_sections": "D13 iteration examples/pattern; S2 13.9; D5 declaration spaces; D14 nested-loop example",
+      "challenge": "Endpoint inclusion comes from the written condition, not an implicit numeric range. Java enhanced-for translation does not add iterator closing; C# foreach disposal belongs to its particular enumerator translation."
+    },
+    {
+      "questions": [
+        "F02.break",
+        "F02.continue",
+        "F02.labeled_exit",
+        "F02.loop_value",
+        "F02.loop_else",
+        "F02.goto"
+      ],
+      "java_sections": "S3 14.12-14.17/14.20-14.21; D10 3.9",
+      "csharp_sections": "S2 13.9-13.11/13.15; D14 goto nested-loop construction; D6 jump definite assignment",
+      "challenge": "Java labels name enclosing statements; C# goto-after-loops is a documented construction, not labeled break. Neither grammar supplies break values or exhaustion-else clauses. Switch/iterator yield are not loop-result exits."
+    },
+    {
+      "questions": [
+        "F02.tail_calls",
+        "F02.loop_contracts"
+      ],
+      "java_sections": "D5 invocation; D7 frames/overflow; D9 maintaining/loop_writes/decreases and failing examples",
+      "csharp_sections": "S2 return/loop grammar; D9 IL prefix; D10 v10.0.0 importer eligibility; D12 section6.3",
+      "challenge": "Do not promote JVM/CLR optimizations to language tail-space guarantees, or separately supplied verifier annotations to default compiler obligations."
+    }
+  ],
+  "hard_cases": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.constants"
+      ],
+      "boundary": "Java final can bind a runtime value once while the referent remains mutable. C# readonly field initialization is not a general immutable-local construct, and ref readonly aliases can be retargeted. Ordinary foreach and using locals require separate treatment.",
+      "disposition": "Retain Java language and C# partial labels with corrected scopes; do not infer deep immutability."
+    },
+    {
+      "ids": [
+        "F01.dynamic_scope"
+      ],
+      "boundary": "ScopedValue documents dynamic extents and restoration, while AsyncLocal documents asynchronous ambient values. Both require access through an object; neither makes a bare source identifier resolve through caller locals.",
+      "disposition": "Absence is scoped to ordinary identifier lookup, not an absence of ambient-data facilities."
+    },
+    {
+      "ids": [
+        "F01.definite_initialization",
+        "F01.short_circuit"
+      ],
+      "boundary": "Branch-sensitive structural definite assignment differs from arbitrary value proof and from default field/array initialization. Removing a short-circuit branch can change both read validity and effects.",
+      "disposition": "Initialization checking does not certify external values or general null safety."
+    },
+    {
+      "ids": [
+        "F01.assignment_expression",
+        "F01.evaluation_order"
+      ],
+      "boundary": "JLS25 15.26.1 evaluates array-assignment RHS before null/bounds checks, while 15.26.2 checks the compound-assignment array target before RHS. Both can be called left-to-right yet produce different fault/effect histories.",
+      "disposition": "Challenge assignment rewriting with place, RHS and failure events; no cross-language equivalence asserted."
+    },
+    {
+      "ids": [
+        "F01.early_return",
+        "F02.continue",
+        "F02.break",
+        "F02.for_each"
+      ],
+      "boundary": "Java finally can replace return/break/continue with another abrupt completion; C# prohibits those jumps from leaving finally but cleanup can throw and replace pending outcomes. do-continue reaches its condition; for-continue reaches update before condition.",
+      "disposition": "Explicit pending-completion and cleanup histories remain required. Java try-with-resources suppression is not ordinary finally behavior; C# enumerator disposal is not universal manual-loop cleanup."
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "boundary": "JVMS25 defines invocation frames and stack exhaustion; .NET v10.0.0 importer contains target/call restrictions and opportunistic handling. Tail-position source text alone supplies no bounded-stack guarantee.",
+      "disposition": "Absent means no portable source-language guarantee in these contracts, not that every implementation must retain every frame."
+    },
+    {
+      "ids": [
+        "F02.loop_contracts"
+      ],
+      "boundary": "OpenJML establishes separate invariant/frame/variant obligations. Historical Spec# establishes checked loop invariants but not current ordinary-C# compatibility or a verified progress contract.",
+      "disposition": "Java tooling remains version-limited; C# remains investigated unknown for the current requested scope."
+    }
+  ],
+  "unresolved": [
+    {
+      "language": "csharp",
+      "id": "F02.loop_contracts",
+      "attempted_primary_routes": [
+        "Current Microsoft C# statement specification section13.9 and related flow/assignment grammar.",
+        "Microsoft Research author paper krml196.pdf, introduction and section6.3 Verifying Loops, with the official project/publication search route."
+      ],
+      "established": "Core grammar supplies no invariant/variant clauses; the historical Spec# extension verifies inferred and user loop invariants.",
+      "gap": "A current named verifier compatible with the selected C# dialect/.NET10 plus explicit termination/variant and soundness boundaries has not been established.",
+      "consequence": "Cannot count current C# loop-proof/progress support or ecosystem absence; no adoption/install decision follows.",
+      "next_useful_check": "At a B1/B8 proof consumer, select a named maintained C# verifier and inspect supported language/framework versions, proof assumptions, loop-variant rules and negative examples before seeking execution/install authority.",
+      "diminishing_returns": "Two substantively different primary routes establish the boundary. Further generic searches are unlikely to pin compatibility; stop until a concrete verifier/consumer is chosen."
+    }
+  ],
+  "source_route_limits": [
+    "OpenJML features endpoint returned an internal retrieval error; the authoritative loop tutorial plus Introduction and Downloads remained accessible. No absence inference or installation followed.",
+    "Generic C# tail-call searches and guessed implementation symbol searches were low-yield. Switched to pinned v10.0.0 importercalls.cpp's actual canTailCall/opportunistic paths and Microsoft IL documentation; no compiler binary claim.",
+    "Get-Command dotnet-inspect returned no local command. Read the dotnet-inspect skill and used official API/specification documentation; no dnx invocation, package fetch, install or runtime execution.",
+    "Author source-coordinate check corrected rolling C# section references to declarations7.2, switch expressions12.12 and conditional operator12.21 before freeze; these are not separate-review corrections."
+  ],
+  "consumer_handoff": [
+    {
+      "owner": "B1 / experiments/process-018/core-execution-review.md; existing F01/F02 source lowering",
+      "hypothesis": "Explicit sequencing and pending-completion handling avoid the misleading equivalence of superficially similar assignment/loop forms.",
+      "cheaper_baseline": "Retain accepted ANVL ordered core and existing explicit while/state lowering; do not add parity syntax or rely on tail-call elimination.",
+      "alternatives": "Direct loop control versus goto/labeled construction or helper-return; local constant/read-only restrictions versus general write-once bindings; explicit iteration versus recursive presentation.",
+      "independent_expected": "For the Java array-assignment documentary example, returning null from the array expression predicts array,index,RHS,null-failure for simple assignment but array,index,null-failure for compound assignment. Continue/cleanup expectations come from each language's transfer rules, not a candidate translator.",
+      "fault_controls": "Omitted for-update, do-continue skipping condition, eager short-circuit RHS, duplicate assignment-place evaluation, lost pending cleanup failure and false deep-immutability assumptions.",
+      "measurements": "Before speed claims: exact values, order/failure/release traces, compile accept/reject outcomes and preserved source locations. Then charge stack/heap allocation, runtime, compile and artifact costs on an authorized pinned backend.",
+      "trigger_and_disposition": "Use when extending a real B1 source-lowering consumer. Preserve accepted contracts now; any trace mismatch falsifies a claimed rewrite. Additional probes, dependencies or semantic changes retain separate authority."
+    },
+    {
+      "owner": "B8 / experiments/process-018/tooling-query-review.md; P01/P09 source-edit and impact consumers",
+      "hypothesis": "Showing exact binding/transfer obligations improves verified edits more than reducing source characters or presenting a broad feature label.",
+      "cheaper_baseline": "Ordinary lexical search/compiler diagnostics and the existing finite worklist; no new query framework.",
+      "alternatives": "Compact obligation view versus full spec excerpts; explicit control flags/helper functions versus label/goto rewrites; runtime assertions versus separately justified invariant/variant checking.",
+      "independent_expected": "Freeze hidden binding targets, required updates/conditions, cleanup/failure histories and immutable-binding restrictions before presenting rewrite tasks.",
+      "fault_controls": "Type-preserving wrong branch/order, same-name decoy, readonly-as-deep-immutable claim, stale compiler/tool-version context and unsupported tail/proof guarantee.",
+      "measurements": "Correct hidden behavior, false positive/negative impact answers, total verified repair time/tokens and all retrieval/correction rounds; no AI productivity gain established here.",
+      "trigger_and_disposition": "Reopen only for an actual editor/agent change consumer with existing authorization; source precedent does not select new ANVL syntax, proof tools or ambient authority."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-005.json",
+    "method": "Read-only JSON expansion and SHA256 with the baseline canonicalization; compared outside-F01/F02 maps and original-source subsequences. No generator/test/probe run.",
+    "java": {
+      "outside_cells": 57,
+      "outside_cells_sha256": "0a43dc2a6bc2ccdad2a49916ab61f1b67a40108e67775ef4cdb1c5883b4d5e4c",
+      "original_sources_sha256": "68496852c770ed4a62a33ef825c98d92c7090918d8e5dd965418a33641a398e0",
+      "both_match_baseline": true,
+      "final_file_sha256": "74d178a7979a2251e097be22088559cb600e169367fc413785cbc9c0d5f7965f"
+    },
+    "csharp": {
+      "outside_cells": 58,
+      "outside_cells_sha256": "24e60b55ce9f469b047f5a1153b174b2a02c1fd761ea93155bca20c696a02370",
+      "original_sources_sha256": "356ce5cb91034c0f40c6fba23cb90ad8317a22c95eee40163ed6f905c3b4f5b7",
+      "both_match_baseline": true,
+      "final_file_sha256": "b12691ab536c3cc7682992b226ab6c378ff65399037f944a6cf3207c730845b0"
+    },
+    "question_inventory": "Read-only comparison found exactly28 expected IDs per language, with no missing, extra or duplicate scoped IDs. This is structure evidence, not truth acceptance."
+  },
+  "costs": {
+    "runtime_probes": 0,
+    "installations": 0,
+    "benchmarks": 0,
+    "generator_runs": 0,
+    "token_usage": null,
+    "monetary_cost": null,
+    "note": "No separately measured billing/token or source-search timing data. Elapsed clock is actual packet effort, not an extrapolated campaign ETA."
+  },
+  "review_request": "Review all56 claim/question pairs; prioritize absent/partial/constructible/unknown scopes, assignment timing, C# function/block shadowing, readonly/ref reassignment, cleanup and tail-call layer distinctions. Sample primary sources by consequence and record corrections separately. Root owns integration checks and acceptance."
+}

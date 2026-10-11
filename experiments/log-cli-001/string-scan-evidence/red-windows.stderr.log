@@ -1,0 +1,7 @@
+
+thread 'json_string_scanning_preserves_spans_syntax_and_deferred_unicode_errors' (29212) panicked at crates\anvl-elaborate\tests\log003_kernel.rs:395:13:
+assertion `left == right` failed: W32: [34, 34] span 0..2
+  left: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 0 }, Bool(true)]
+ right: [Unsigned { width: W8, value: 0 }, Unsigned { width: Pointer32, value: 2 }, Bool(true)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+

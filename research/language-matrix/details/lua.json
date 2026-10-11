@@ -1,0 +1,345 @@
+{
+  "id": "lua",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Lua 5.4 manual and 5.4.9 collector; linked-list example is explicitly historical Programming in Lua first edition.",
+  "coverage_note": "Selected manual sections and a concrete linked-list construction were inspected. Lua tables, LuaRocks tooling and native embedding are separate facilities; no LuaJIT or arbitrary typed-collection parity is inferred.",
+  "sources": [
+    {
+      "id": "D1",
+      "title": "Programming in Lua: linked lists",
+      "url": "https://www.lua.org/pil/11.3.html",
+      "inspected": "Full historical chapter: next/value table nodes and traversal; broader doubly/circular possibilities are mentioned but not implemented.",
+      "limits": "Selected documentary review; no execution or benchmark."
+    }
+  ],
+  "claims": [
+    {
+      "ids": [
+        "F01.mutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing"
+      ],
+      "support": "language",
+      "note": "Local bindings are lexical and reassignable; nested locals shadow.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.immutable_binding"
+      ],
+      "support": "language",
+      "note": "<const> forbids rebinding, not referent mutation.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.definite_initialization"
+      ],
+      "support": "partial",
+      "note": "Uninitialized locals default to nil, not static rejection.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.conditionals",
+        "F01.short_circuit"
+      ],
+      "support": "language",
+      "note": "if branches; and/or short-circuit and return operand values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F01.direct_functions",
+        "F01.recursion",
+        "F01.early_return"
+      ],
+      "support": "language",
+      "note": "Functions recurse and explicitly return.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.do_while",
+        "F02.for_counted",
+        "F02.for_each",
+        "F02.break",
+        "F02.goto"
+      ],
+      "support": "language",
+      "note": "while, repeat-until, numeric/generic for, break and scoped goto.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F02.tail_calls"
+      ],
+      "support": "language",
+      "note": "Proper return-call tail calls exclude scopes with to-be-closed variables.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map",
+        "F04.dynamic_array"
+      ],
+      "support": "partial",
+      "note": "Tables combine associative/integer indexing; sequence length has hole-sensitive borders.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.singly_linked_list"
+      ],
+      "support": "constructible",
+      "note": "The author book constructs next/value table nodes and follows next links. Historical code evidence, not a current standard list API.",
+      "sources": [
+        "D1"
+      ]
+    },
+    {
+      "ids": [
+        "F04.doubly_linked_list",
+        "F04.intrusive_list"
+      ],
+      "support": "unknown",
+      "note": "The historical book mentions richer linked structures but does not qualify their implementations or APIs.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F05.byte_string"
+      ],
+      "support": "language",
+      "note": "Strings hold bytes rather than Unicode scalar values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text",
+        "F05.scalar_iteration"
+      ],
+      "support": "partial",
+      "note": "utf8 library supports encoded code-point operations; strings remain bytes.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float",
+        "F06.wrapping_arithmetic"
+      ],
+      "support": "language",
+      "note": "Configured integer/float representations; integer overflow wraps.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.mutable_capture",
+        "F07.higher_order"
+      ],
+      "support": "language",
+      "note": "Lexical closures share captured mutable upvalues.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F08.iterator_protocol"
+      ],
+      "support": "language",
+      "note": "Generic for calls its iterator/state/control protocol.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments",
+        "F09.multiple_returns"
+      ],
+      "support": "language",
+      "note": "Varargs and multiple results have context-sensitive adjustment.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F11.methods",
+        "F13.dynamic_dispatch"
+      ],
+      "support": "partial",
+      "note": "Tables/metatables and colon calls supply object idioms, not native classes.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules"
+      ],
+      "support": "standard_library",
+      "note": "require loads modules through configurable searchers/cache.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F20.failure_cleanup",
+        "F08.iterator_cleanup"
+      ],
+      "support": "language",
+      "note": "<close> closes on ordinary/unwinding exits; suspended coroutines require explicit handling.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.cycle_collection",
+        "F21.gc_controls"
+      ],
+      "support": "language",
+      "note": "5.4.9 implements tracing with incremental/generational modes. Collection reclaims unreachable object graphs, not deterministic external resources.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F33.embedding"
+      ],
+      "support": "standard_library",
+      "note": "The C API lets a host call Lua and register C functions. Native extension code is trusted and must obey stack/lifetime conventions.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F33.c_abi"
+      ],
+      "support": "unknown",
+      "note": "The interpreter embedding API does not establish direct C ABI exports for libraries written in Lua; such wrappers need separate evidence.",
+      "sources": []
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "language",
+      "note": "Errors propagate; pcall/xpcall provide protected calls.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F25.coroutines"
+      ],
+      "support": "language",
+      "note": "Cooperative coroutines suspend/resume; not parallel OS threads.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.processes",
+        "F30.time"
+      ],
+      "support": "standard_library",
+      "note": "io/os libraries expose host-dependent services.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F31.package_manager"
+      ],
+      "support": "third_party",
+      "note": "LuaRocks resolves declared Lua/external/build dependencies and executes configured build backends; it is separate from Lua's core distribution.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile"
+      ],
+      "support": "tooling",
+      "note": "Reviewed LuaRocks make code treats an existing lockfile as authoritative unless pin regeneration is requested; no full hermetic-build proof.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F32.test_runner"
+      ],
+      "support": "third_party",
+      "note": "LuaRocks rockspec test rules select test commands/backends; this is not one language-mandated framework.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F33.bytecode_vm",
+        "F33.interpreter"
+      ],
+      "support": "tooling",
+      "note": "The source distribution builds interpreter, bytecode compiler and library. Bytecode portability is not an arbitrary-version or architecture promise.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "ids": [
+        "F05.binary_packing"
+      ],
+      "support": "standard_library",
+      "note": "string.pack/unpack use explicit binary field formats.",
+      "sources": [
+        "S1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+   Compiling anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running unittests src\lib.rs (target\debug\deps\anvl_native-8431417cf7c59d1c.exe)
+
+running 4 tests
+test toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes ... FAILED
+test toolchain::protocol::tests::valid_tool_failures_never_return_partial_output ... FAILED
+test toolchain::protocol::tests::omitted_unknown_and_duplicate_keys_are_rejected ... ok
+test toolchain::protocol::tests::malformed_schema_identity_and_capture_are_runner_errors ... ok
+
+failures:
+
+---- toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes stdout ----
+
+thread 'toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes' (145928) panicked at crates\anvl-native\src\toolchain\protocol.rs:35:9:
+assertion `left == right` failed
+  left: Err(Runner)
+ right: Ok([99, 108, 97, 110, 103, 10])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- toolchain::protocol::tests::valid_tool_failures_never_return_partial_output stdout ----
+
+thread 'toolchain::protocol::tests::valid_tool_failures_never_return_partial_output' (798128) panicked at crates\anvl-native\src\toolchain\protocol.rs:95:9:
+assertion `left == right` failed
+  left: Err(Runner)
+ right: Err(ToolFailure)
+
+
+failures:
+    toolchain::protocol::tests::literal_complete_result_returns_stdout_bytes
+    toolchain::protocol::tests::valid_tool_failures_never_return_partial_output
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.13s
+
+error: test failed, to rerun pass `-p anvl-native --lib`

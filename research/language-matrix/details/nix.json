@@ -1,0 +1,389 @@
+{
+  "id": "nix",
+  "reviewed_on": "2026-10-03",
+  "version_scope": "Nix 2.34.9 language/runtime; experimental flake tooling remains marked experimental.",
+  "coverage_note": "Explicit subfeatures only. Existing S sources are inherited citations, not inherited feature support. New D sources narrow the claim. Omitted cells are unknown. Configuration/query languages are not assumed to supply application-runtime facilities.",
+  "sources": [],
+  "claims": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.lexical_scope",
+        "F01.shadowing",
+        "F01.conditionals",
+        "F01.direct_functions",
+        "F01.recursion"
+      ],
+      "support": "language",
+      "note": "LET/lambdas/recursive attribute sets bind immutable lazy values lexically.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.mutable_binding"
+      ],
+      "support": "absent",
+      "note": "Nix expression bindings cannot be reassigned.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F01.evaluation_order"
+      ],
+      "support": "partial",
+      "note": "Demand uses weak-head normalization; general evaluation order is unspecified.",
+      "sources": [
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F02.while",
+        "F02.for_counted",
+        "F02.for_each"
+      ],
+      "support": "partial",
+      "note": "Recursive functions and map/fold replace built-in imperative loop statements.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F03.records",
+        "F03.destructuring",
+        "F03.record_update"
+      ],
+      "support": "language",
+      "note": "Attribute sets and function patterns support extraction/defaults and merge updates.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "support": "partial",
+      "note": "List values are immutable; documented lazy values do not establish linked representation.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.hash_map"
+      ],
+      "support": "unknown",
+      "note": "Attribute-set semantics do not establish a hashing implementation contract in these references.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F04.bounds_checking"
+      ],
+      "support": "standard_library",
+      "note": "elemAt checks bounds and fails outside the list; traversal representation remains unqualified.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F05.interpolation",
+        "F05.regex",
+        "F05.text_slicing"
+      ],
+      "support": "standard_library",
+      "note": "String interpolation and match/split/substring exist; dependency context is significant.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F05.unicode_text"
+      ],
+      "support": "partial",
+      "note": "Strings carry dependency context; full Unicode scalar/grapheme semantics are not established.",
+      "sources": [
+        "S1",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F06.signed_integer",
+        "F06.binary_float"
+      ],
+      "support": "language",
+      "note": "Language specifies signed 64-bit integers and floating numbers.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F07.function_values",
+        "F07.lambdas",
+        "F07.lexical_capture",
+        "F07.escaping_closure",
+        "F07.higher_order",
+        "F07.partial_application"
+      ],
+      "support": "language",
+      "note": "Curried first-class functions capture lexical environments.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F08.lazy_sequence"
+      ],
+      "support": "partial",
+      "note": "List elements may be lazy, but list length is strict; not general infinite streams.",
+      "sources": [
+        "S1",
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F09.named_arguments",
+        "F09.default_arguments"
+      ],
+      "support": "language",
+      "note": "Attribute-pattern arguments provide named fields and caller-omitted defaults.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F09.variadic_arguments"
+      ],
+      "support": "partial",
+      "note": "Pattern ellipsis accepts extra attributes, not variadic positional arguments.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.classes",
+        "F14.single_inheritance"
+      ],
+      "support": "absent",
+      "note": "Callable attribute sets and inherit syntax are not a class/inheritance system.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F10.composition",
+        "F11.methods"
+      ],
+      "support": "partial",
+      "note": "Callable sets/function-valued attributes compose behavior without checked receiver-method declarations.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F15.generic_types",
+        "F15.type_inference",
+        "F16.structural_typing",
+        "F17.dependent_types"
+      ],
+      "support": "absent",
+      "note": "Core is dynamically typed; structural values do not imply static type checking.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F18.modules",
+        "F18.namespaces"
+      ],
+      "support": "partial",
+      "note": "Imports and attribute sets organize expression values, not opaque interface-checked modules.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F19.alias_control"
+      ],
+      "support": "partial",
+      "note": "Immutability removes expression-level mutation; no native-reference borrow checker follows.",
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "ids": [
+        "F20.resource_scope",
+        "F22.raw_pointers",
+        "F25.structured_tasks",
+        "F26.threads",
+        "F27.supervision"
+      ],
+      "support": "not_applicable",
+      "note": "These application-runtime operations belong to builders/services, not Nix expression evaluation.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "ids": [
+        "F21.tracing_gc",
+        "F21.gc_controls"
+      ],
+      "support": "tooling",
+      "note": "Boehm-enabled evaluators expose heap controls; store GC is distinct from evaluator heap GC.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F23.exceptions"
+      ],
+      "support": "partial",
+      "note": "tryEval catches selected shallow evaluation failures; deepSeq forces nested values first.",
+      "sources": [
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F23.option"
+      ],
+      "support": "partial",
+      "note": "NULL is a dynamic value, not statically checked Optional.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.contracts"
+      ],
+      "support": "partial",
+      "note": "ASSERT evaluates runtime predicates; it is not proof of total application behavior.",
+      "sources": [
+        "S2"
+      ]
+    },
+    {
+      "ids": [
+        "F24.purity",
+        "F24.capabilities"
+      ],
+      "support": "partial",
+      "note": "Pure/restricted evaluation and sandbox configuration constrain different authorities.",
+      "sources": [
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F28.compile_time_limits"
+      ],
+      "support": "partial",
+      "note": "Evaluator call-depth controls bound selected failures, not all computation resource use.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "ids": [
+        "F29.runtime_reflection",
+        "F29.dynamic_members"
+      ],
+      "support": "standard_library",
+      "note": "typeOf/attrNames and dynamic attribute selection inspect values at runtime.",
+      "sources": [
+        "S2",
+        "S8"
+      ]
+    },
+    {
+      "ids": [
+        "F30.files",
+        "F30.configuration"
+      ],
+      "support": "standard_library",
+      "note": "Built-ins can retrieve permitted files/environment values; pure/restricted modes alter access.",
+      "sources": [
+        "S8",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F31.lockfile",
+        "F31.artifact_integrity"
+      ],
+      "support": "tooling",
+      "note": "Experimental flakes lock inputs; cache-signature trust and content-addressed exceptions differ.",
+      "sources": [
+        "S5",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F31.build_sandbox",
+        "F31.reproducible_build"
+      ],
+      "support": "partial",
+      "note": "Sandbox modes/defaults/fallback and declared derivation inputs constrain reproducibility; not an unconditional guarantee.",
+      "sources": [
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "ids": [
+        "F32.profiler"
+      ],
+      "support": "tooling",
+      "note": "Environment controls expose allocation/call statistics; no workload measurements here.",
+      "sources": [
+        "S7"
+      ]
+    },
+    {
+      "ids": [
+        "F33.cross_compile"
+      ],
+      "support": "partial",
+      "note": "Derivations name systems/builders; actual cross toolchains and targets need separate qualification.",
+      "sources": [
+        "S3"
+      ]
+    }
+  ]
+}

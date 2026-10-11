@@ -1,0 +1,464 @@
+{
+  "schema": 1,
+  "checkpoint": 15,
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "languages": [
+      "racket",
+      "clojure"
+    ],
+    "families": [
+      "F07",
+      "F08",
+      "F09"
+    ],
+    "exact_ids_each": [
+      "F07.function_values",
+      "F07.lambdas",
+      "F07.lexical_capture",
+      "F07.mutable_capture",
+      "F07.escaping_closure",
+      "F07.higher_order",
+      "F07.partial_application",
+      "F07.once_callable",
+      "F07.continuations",
+      "F08.iterator_protocol",
+      "F08.generators",
+      "F08.lazy_sequence",
+      "F08.comprehension",
+      "F08.async_iterator",
+      "F08.iterator_cleanup",
+      "F08.stream_fusion",
+      "F08.map",
+      "F08.filter",
+      "F08.fold",
+      "F09.named_arguments",
+      "F09.default_arguments",
+      "F09.variadic_arguments",
+      "F09.argument_spread",
+      "F09.keyword_only",
+      "F09.multiple_returns"
+    ],
+    "pairs": 50,
+    "write_owners": [
+      "research/language-matrix/details/racket.json",
+      "research/language-matrix/details/clojure.json",
+      "experiments/process-018/racket-clojure-callables-iteration-review-015.json"
+    ],
+    "boundary": "Documentary primary-source review and inspected constructions only; no runtime/probe, installation, generator, benchmark, implementation or authority adoption."
+  },
+  "counts": {
+    "pairs": 50,
+    "inherited_classifications_reviewed": 23,
+    "new_explicit_classifications": 26,
+    "prior_unknown_resolutions": 0,
+    "new_investigated_unknowns": 1,
+    "inherited_unknowns": 0,
+    "inherited_label_corrections": 1,
+    "per_language": {
+      "racket": {
+        "pairs": 25,
+        "inherited_classification_ids": [
+          "F07.lambdas",
+          "F09.variadic_arguments",
+          "F09.named_arguments",
+          "F07.escaping_closure",
+          "F09.default_arguments",
+          "F09.keyword_only",
+          "F07.mutable_capture",
+          "F07.lexical_capture",
+          "F07.function_values",
+          "F08.iterator_protocol",
+          "F08.comprehension",
+          "F08.generators",
+          "F07.continuations",
+          "F07.higher_order"
+        ],
+        "new_classification_ids": [
+          "F07.partial_application",
+          "F07.once_callable",
+          "F08.lazy_sequence",
+          "F08.async_iterator",
+          "F08.iterator_cleanup",
+          "F08.stream_fusion",
+          "F08.map",
+          "F08.filter",
+          "F08.fold",
+          "F09.argument_spread",
+          "F09.multiple_returns"
+        ],
+        "new_unknown_ids": [],
+        "prior_unknown_resolution_ids": [],
+        "inherited_label_changes": [
+          {
+            "id": "F08.iterator_protocol",
+            "before": "language",
+            "after": "standard_library"
+          }
+        ],
+        "support_counts": {
+          "language": 13,
+          "standard_library": 8,
+          "partial": 2,
+          "constructible": 1,
+          "third_party": 1
+        }
+      },
+      "clojure": {
+        "pairs": 25,
+        "inherited_classification_ids": [
+          "F09.default_arguments",
+          "F09.named_arguments",
+          "F07.lexical_capture",
+          "F08.comprehension",
+          "F07.function_values",
+          "F08.lazy_sequence",
+          "F07.higher_order",
+          "F07.lambdas",
+          "F09.variadic_arguments"
+        ],
+        "new_classification_ids": [
+          "F07.mutable_capture",
+          "F07.escaping_closure",
+          "F07.partial_application",
+          "F07.continuations",
+          "F08.iterator_protocol",
+          "F08.generators",
+          "F08.async_iterator",
+          "F08.iterator_cleanup",
+          "F08.stream_fusion",
+          "F08.map",
+          "F08.filter",
+          "F08.fold",
+          "F09.argument_spread",
+          "F09.keyword_only",
+          "F09.multiple_returns"
+        ],
+        "new_unknown_ids": [
+          "F07.once_callable"
+        ],
+        "prior_unknown_resolution_ids": [],
+        "inherited_label_changes": [],
+        "support_counts": {
+          "language": 6,
+          "standard_library": 11,
+          "unknown": 1,
+          "constructible": 3,
+          "partial": 4
+        }
+      }
+    }
+  },
+  "versions": {
+    "racket": "Rolling Reference labelled 9.3, base/racket libraries; no Typed Racket or every #lang extrapolation. curry keywords since 7.0.0.7; stream eager controls 8.0.0.12 and multiple values 8.8.0.7. qi-lib and experimental contract-etc-lib are separately scoped unpinned providers; documentation host version is not their package version.",
+    "clojure": "JVM Clojure 1.12.4 fixed core.clj plus rolling official reference; current destructuring guide's checked-key additions labelled since 1.13 are NOT represented as 1.12.4 support or a verified 1.13 release. core.async walkthrough setup 1.12.0 / 1.8.741 separated from rolling API. cloroutine unpinned master guides target CLJ/CLJS but no installed backend compatibility is qualified.",
+    "cost_boundary": "Deferred work can process chunks or arbitrary unmatched prefixes; retained heads/environments, result allocation, callback effects, external resources and queue bounds remain distinct. No speed/space measurements inferred from syntax."
+  },
+  "source_accounting": {
+    "cited_bindings": 30,
+    "unique_cited_urls": 30,
+    "appended_objects": 19,
+    "reused_bindings": 11,
+    "racket": {
+      "appended_ids": [
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58"
+      ],
+      "reused_ids": [
+        "S1",
+        "S14",
+        "D1",
+        "D4",
+        "D7",
+        "D19"
+      ],
+      "cited_ids": [
+        "D1",
+        "D19",
+        "D4",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D58",
+        "D7",
+        "S1",
+        "S14"
+      ]
+    },
+    "clojure": {
+      "appended_ids": [
+        "D48",
+        "D49",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57"
+      ],
+      "reused_ids": [
+        "S3",
+        "D4",
+        "D5",
+        "D7",
+        "D11"
+      ],
+      "cited_ids": [
+        "D11",
+        "D4",
+        "D48",
+        "D49",
+        "D5",
+        "D50",
+        "D51",
+        "D52",
+        "D53",
+        "D54",
+        "D55",
+        "D56",
+        "D57",
+        "D7",
+        "S3"
+      ]
+    },
+    "fresh_reuse_sections": {
+      "racket": [
+        {
+          "id": "S1",
+          "sections": "Evaluation model: ordinary procedure objects, argument locations and mutation, reachable-object garbage collection, multiple result contexts."
+        },
+        {
+          "id": "S14",
+          "sections": "generator/yield, formals, final/done behavior, in-generator result arity and documented finite/infinite witnesses."
+        },
+        {
+          "id": "D1",
+          "sections": "map first-to-last/equal lengths; filter order; foldl/foldr direction, empty initial value and traversal-space bounds."
+        },
+        {
+          "id": "D4",
+          "sections": "call/cc/composable/escape continuations, prompts/barriers, cross-thread invocation, dynamic-wind entry/exit and examples."
+        },
+        {
+          "id": "D7",
+          "sections": "for clause order/nesting, guards/break/final and element reachability; for/list and for/vector construction."
+        },
+        {
+          "id": "D19",
+          "sections": "Stateful sequence examples, shared port traversal, more? consumption; sequence-generate exhaustion/multiple values."
+        }
+      ],
+      "clojure": [
+        {
+          "id": "S3",
+          "sections": "fn/IFn arities, immutable lexical locals, rest binding, recur-rest behavior and binding-form grammar."
+        },
+        {
+          "id": "D4",
+          "sections": "Ordinary operator/operands evaluated left-to-right and IFn invocation; map-literal evaluation order left unspecified."
+        },
+        {
+          "id": "D5",
+          "sections": "Fixed 1.12.4 full definitions: apply 620-633; lazy-seq 641-648; partial 2444-2473; map/filter 2550-2643; split-at 2802-2807; with-open 3596-3614; destructure 4124-4218; for 4361-4445; reduce 6479-6497; mapv/filterv 6576-6602."
+        },
+        {
+          "id": "D7",
+          "sections": "First-class lexical functions and immutable locals; JVM scope not silently transferred to CLJS."
+        },
+        {
+          "id": "D11",
+          "sections": "Associative missing-key/default semantics and keyword-argument configure witness; 1.11 map/tail-map convention. Rolling 1.13 :keys!/:strs!/:syms! are explicitly separated from fixed 1.12.4."
+        }
+      ]
+    },
+    "scope": "Selected complete API sections/functions/construction examples, not every page or whole compiler. Appended source objects record their actual inspected sections. Routing-only core.async index and core API/spec guide were not counted as additional cited URLs."
+  },
+  "source_groups": [
+    {
+      "scope": "Callables, captures, arity, partial application and return conventions",
+      "racket": [
+        "S1",
+        "D50",
+        "D51",
+        "D57"
+      ],
+      "clojure": [
+        "S3",
+        "D4",
+        "D5",
+        "D7",
+        "D11",
+        "D50",
+        "D57"
+      ],
+      "challenge": "Shared locations/references versus snapshots; callback side effects and atom retries; defaults need not have the same evaluation timing in the two languages. Clojure ^:once clearing is not consumption enforcement."
+    },
+    {
+      "scope": "Continuation and generator constructions with dynamic extent",
+      "racket": [
+        "D4",
+        "S14",
+        "D53",
+        "D58"
+      ],
+      "clojure": [
+        "D52",
+        "D53",
+        "D54"
+      ],
+      "challenge": "Native prompt/barrier semantics versus lexical coroutine transformation; repeated continuation use versus one-shot wrapper; clone does not imply deep snapshot isolation. Closing on a yield's dynamic exit can invalidate later resumption."
+    },
+    {
+      "scope": "Demand, traversal order, fusion and suspended channel traversal",
+      "racket": [
+        "D1",
+        "D7",
+        "D19",
+        "D52",
+        "D54",
+        "D55",
+        "D56"
+      ],
+      "clojure": [
+        "D5",
+        "D48",
+        "D49",
+        "D51",
+        "D55",
+        "D56"
+      ],
+      "challenge": "more? can consume; lazy demand can realize chunks; Qi fusion can change effect order; transducer completion is not I/O cleanup or a producer cancellation protocol."
+    }
+  ],
+  "gaps_and_routes": [
+    {
+      "ids": [
+        "clojure:F07.once_callable"
+      ],
+      "routes": [
+        "Ordinary fn/IFn declaration and fixed 1.12.4 lazy-seq expansion inspected for an enforcing type/guard.",
+        "Independent dated 1.11.4 release note explicitly describes ^:once field-clearing hint; primary-domain linear/once callable searches added no enforcing provider."
+      ],
+      "gap": "Neither route establishes an affine/consumption-constrained callable type. No absence conclusion.",
+      "consequence": "Do not use ^:once to exclude duplicate consumer callbacks or as an exactly-once obligation.",
+      "next_check": "When B3/B6 needs one-shot callbacks, inspect a named versioned enforcing wrapper/type and its alias/concurrency/error behavior against an ordinary closure baseline; stop this packet's diminishing-return search."
+    },
+    {
+      "ids": [
+        "clojure:F07.continuations",
+        "clojure:F08.generators"
+      ],
+      "routes": [
+        "README and complete author generator/delimited-continuation construction guides inspected.",
+        "Raw core.cljc/doc URLs did not expose content; GitHub core.cljc view also returned no code content. Construction guides remained readable."
+      ],
+      "gap": "Runtime implementation, released artifact, cleanup and backend compatibility unqualified.",
+      "consequence": "Constructions answer availability only, not a production continuation implementation recommendation.",
+      "next_check": "Resolve source revision and scope of stack transformation/clone/exception handling when a real B3/B6 consumer requests adoption."
+    },
+    {
+      "ids": [
+        "racket:F07.once_callable",
+        "clojure:F09.keyword_only"
+      ],
+      "routes": [
+        "Experimental contract-etc-lib apply/c counter witness inspected.",
+        "Fixed 1.12.4 grammar/destructure compared with rolling 1.13 checked-key documentation."
+      ],
+      "gap": "Runtime contract is not a static consumed type; preview/version-qualified named-key checks are not fixed 1.12.4 support.",
+      "consequence": "Partial classifications intentionally retain type/release boundaries.",
+      "next_check": "Bind actual package/release and reject second use or missing-key cases before relying on these contracts."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "route": "Existing B3/B6 callable and LOG callback owners",
+      "alternatives": "Reusable closure plus explicit state versus protected at-most-once wrapper; immutable captures versus atom/location aliases.",
+      "baseline": "Ordinary closure invoked zero, one and two times, including aliases and a throwing first call.",
+      "falsifier": "A second protected invocation reaching the target, or claiming exactly one invocation when the callable is discarded, defeats the assumed one-shot contract. A retried swap! callback doing external I/O defeats exactly-once effect assumptions.",
+      "measurements": "Proposed only: target invocation count, alias path, exception boundary and retained environment; no executed result."
+    },
+    {
+      "route": "Existing B3/B6/LOG iteration and resource owners",
+      "alternatives": "Eager map/filter/reduce versus lazy streams, transduce or Qi fused flow; caller-owned resource extent versus escaped lazy/generator value.",
+      "baseline": "Finite input, explicit initial accumulator and a reader/port opened around the entire consumption scope.",
+      "falsifier": "Demand one output from a chunked input; callback events beyond one input defeat one-demand/one-effect assumptions. Return a lazy reader sequence outside with-open, or resume after a protected Racket yield, to challenge lifetime claims. Early exit with queued/parked channel producers must not be reported as cancellation.",
+      "measurements": "Proposed only: callback event order/count, close count, pending producer state, allocations and peak retained data."
+    },
+    {
+      "route": "Existing B3/B6 compiler/continuation comparisons",
+      "alternatives": "Racket prompt-delimited native continuation versus cloroutine lexical clone construction; ordinary pipeline versus explicit fusion.",
+      "baseline": "Pure finite computation with independently fixed expected result, then add mutation and dynamic entry/exit tracing.",
+      "falsifier": "Shift through an untransformed stack frame, re-enter a closed resource, or share mutable data between clones; any accepted result must retain those boundaries. Effect order differing under Qi fusion defeats unrestricted effect-preserving rewrite.",
+      "measurements": "Proposed only: extent entry/exit trace, shared-state observations and allocation/stack costs; no measured speedup."
+    },
+    {
+      "route": "Existing B3 and LOG call-interface owners",
+      "alternatives": "Racket keyword/optional formals versus Clojure keyword-map conventions and explicit arities.",
+      "baseline": "Omitted key, present nil/#f, extra key and a side-effecting default expression.",
+      "falsifier": "A default expression assumed unevaluated when a Clojure 1.12.4 key exists, or 1.13 checked-key syntax accepted as a 1.12.4 guarantee, falsifies the proposed uniform interface model.",
+      "measurements": "Proposed only: default evaluation count, missing-key/arity error and exact version; no new semantic selection."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-015.json",
+    "baseline_sha256": "b53befcf160a1a102cdf7dbb1babb60fe1ecca2d57d0f9ea8d030ca7b9f089ad",
+    "canonicalization": "Sorted-key compact UTF-8 JSON, ensure_ascii=False; expanded per-ID claims omit ids; original source arrays preserve order. Immutable baseline not refreshed.",
+    "racket": {
+      "outside_cells": 145,
+      "outside_sha256": "aabe548768cec4bdc5953adeb7079b8a4839014c37b06b2503f63db6cf6b3c28",
+      "old_sources": 49,
+      "old_sources_sha256": "0f3851e09e9d61929faa095c90151353a96bc6ee4d99c6c51371eadcd3cb6ac7"
+    },
+    "clojure": {
+      "outside_cells": 115,
+      "outside_sha256": "aeba455c5124c7ea1150d66f139e8b8af506190a56b38016a900fb0e39f54f74",
+      "old_sources": 47,
+      "old_sources_sha256": "640758d5c34d453b15d9d08c81f6cd5f5fe14c1c54671acaae1e0e9d5d2f840d"
+    },
+    "result": "All 260 outside cells and 96 original source objects/order replay-match; unrelated owner metadata unchanged."
+  },
+  "owner_sha256": {
+    "research/language-matrix/details/racket.json": "c284d7e6990ee7b32c635e6c07470520e9634d765c28625724dcb7887e90a5ad",
+    "research/language-matrix/details/clojure.json": "299b04be2861d51616c5946d1c027767c02af0619551375db22ced4f8c7565d6"
+  },
+  "admission": {
+    "checks": [
+      "JSON parse, exact 25 IDs each, no duplicate expanded IDs, all source references resolve.",
+      "Baseline canonical outside/source/order replay passes.",
+      "Read-only language_matrix.py --summary exits 0; no full test/generator/cascade.",
+      "All unrelated owner metadata remains unchanged; source IDs are unique (58 Racket, 57 Clojure)."
+    ],
+    "operational_notes": "An initial oversized read included a truncation-warning prefix, so parsing was retried with scoped data. One patch assembly stopped on pretty-formatted inherited blocks before any tool write; mixed-format exact blocks were then patched successfully. Ordinary apply_patch succeeded."
+  },
+  "timing": {
+    "author_start_utc": "2026-10-03 21:46:23 UTC",
+    "research_and_draft_end_utc": "2026-10-03 21:54:55 UTC",
+    "research_and_draft_seconds": 512,
+    "owner_edit_end_utc": "2026-10-03 21:56:07 UTC",
+    "owner_edit_seconds": 72,
+    "admission_end_utc": "2026-10-03 21:56:27 UTC",
+    "admission_seconds": 20,
+    "author_through_admission_seconds": 604,
+    "receipt_start_utc": "2026-10-03 21:56:27 UTC",
+    "receipt_draft_end_utc": "2026-10-03 21:59:04 UTC",
+    "boundary": "Receipt serialization, final hashes and handoff follow the draft-end clock and are reported separately; elapsed research is not runtime performance.",
+    "receipt_drafting_seconds": 157
+  },
+  "acceptance": "Author proposal requires separate root review of all 50 exact pairs and consequential primary sources; no self-acceptance."
+}

@@ -1,0 +1,314 @@
+{
+  "id": "fortran",
+  "name": "Fortran",
+  "version_scope": "Draft Fortran 2023 J3/23-007r1; rolling Flang/GNU/fpm implementation documentation, with dated and inconsistent support notes retained.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Fortran 2023 working draft",
+      "url": "https://j3-fortran.org/doc/year/23/23-007r1.pdf",
+      "inspected": "Core/type/module vocabulary; assignment, finalization, concurrent iteration and C descriptors. Added implied-do array construction, SAME_TYPE_AS and failed-image/segment rules.",
+      "limits": "Selected clauses, not installed compiler support."
+    },
+    {
+      "id": "S2",
+      "title": "DO CONCURRENT analysis",
+      "url": "https://flang.llvm.org/docs/DoConcurrent.html",
+      "inspected": "Automatic localization and alias/effect obstacles.",
+      "limits": "Historical compiler-status claims not current certification."
+    },
+    {
+      "id": "S3",
+      "title": "DO CONCURRENT OpenMP conversion",
+      "url": "https://flang.llvm.org/docs/DoConcurrentConversionToOpenMP.html",
+      "inspected": "Mapping, usage and limitations.",
+      "limits": "Support/TODO sections not fully consistent."
+    },
+    {
+      "id": "S4",
+      "title": "Fortran aliasing",
+      "url": "https://flang.llvm.org/docs/Aliasing.html",
+      "inspected": "Argument association, INTENT(IN), inlining obligations.",
+      "limits": "Not proof of all optimizer transformations."
+    },
+    {
+      "id": "S5",
+      "title": "GNU IEEE modules",
+      "url": "https://gcc.gnu.org/onlinedocs/gfortran/IEEE-modules.html",
+      "inspected": "Platform and option requirements.",
+      "limits": "Numeric availability is target-specific."
+    },
+    {
+      "id": "S6",
+      "title": "Fortran package manager",
+      "url": "https://fpm.fortran-lang.org/",
+      "inspected": "Build/test/package and registry scope.",
+      "limits": "Not supply-chain or ABI certification."
+    },
+    {
+      "id": "S7",
+      "title": "Inherited Fortran record",
+      "url": "../../languages/fortran.md",
+      "inspected": "Descriptor/shape/numeric comparison routes.",
+      "limits": "No Fortran execution."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, numeric expressions, procedures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "language",
+      "note": "DO, concurrent iterations, exits.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "partial",
+      "note": "Derived records; exhaustive variants unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays, allocatables, shapes; maps/sets library-specific.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Character operations; Unicode/regex unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Numeric kinds/IEEE; big/decimal unreviewed.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F07": {
+      "support": "partial",
+      "note": "Procedure arguments/pointers; capture semantics unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Implied-do array constructors; general lazy generators unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Optional/keyword arguments; variadic facility unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "partial",
+      "note": "Derived-type encapsulation; construction detail unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Type-bound operations; extensions/properties differ.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Abstract interfaces; full constrained polymorphism unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Polymorphic derived types; plugins unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F14": {
+      "support": "partial",
+      "note": "Type extension; full mixin/delegation unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Generic interfaces/kind parameters, not general templates.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Type/rank selection; nullable safety unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "Kind/length type parameters; GADTs unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Modules/submodules and visibility.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Argument alias contracts, not universal ownership proof.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Finalization on defined events, not every shutdown.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "Allocatable reclamation; arbitrary cycle GC unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "C descriptors/representation; broader atomics target-dependent.",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    "F23": {
+      "support": "partial",
+      "note": "Status/error termination; exception hierarchy unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "PURE/INTENT/locality obligations; explicit authority unestablished.",
+      "sources": [
+        "S2",
+        "S4"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Concurrent iterations not structured task cancellation.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Coarrays/locality; detailed distributed ordering unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F27": {
+      "support": "partial",
+      "note": "Failed-image status/teams; failure detection processor-dependent.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F28": {
+      "support": "partial",
+      "note": "Specification expressions; general macro system unestablished.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "Type inquiry/SELECT TYPE; general reflective enumeration absent from reviewed scope.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "File/numeric intrinsics; full service suite unreviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "fpm builds/packages/tests and registry.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F32": {
+      "support": "partial",
+      "note": "fpm/test/compiler workflow; complete debugger/REPL unreviewed.",
+      "sources": [
+        "S6"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/C integration and optional offload.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F34": {
+      "support": "unknown",
+      "note": "AI workflow advantage not established.",
+      "sources": []
+    }
+  },
+  "review": {
+    "design": "Array-level expression and procedure contracts offer numerical structure without prescribing every physical execution strategy [S1,S2].",
+    "implementation": "Flang must preserve alias/locality assumptions through lowering; OpenMP mapping has explicit support boundaries and inconsistent TODO prose [S2,S3,S4].",
+    "strengths": "Shape/stride descriptors and whole-array semantics give an interface richer than a raw pointer; fpm provides a project workflow [S1,S6].",
+    "tradeoffs": "Hidden temporaries, compiler flags and foreign descriptor lifetimes can change costs or semantics. INTENT(IN) is not deep immutability [S4,S5].",
+    "boundary": "Worked case: a(2:n)=a(1:n-1) uses pre-assignment RHS values, not a left-to-right smear. A copied snapshot can be correct but expensive; a strided foreign view needs lifetime and bounds, not just shape [S1].",
+    "alternatives": "Compare copied contiguous adapters, checked strided views and generated descriptors; Chapel locality and Futhark consuming arrays address different contracts [S7].",
+    "anvl_action": "F04/F06/F19/F22/F25/F33 route B2/B5/B6/B7/B10; prefer numerical interop before cloning an ecosystem or adding coarray syntax [S7].",
+    "experiment": "B2/B7 transpose/overlap/empty/oversized arrays and escaped-temporary controls precede copies, memory and call-cost measurements; B10 pins flags and checks strict arithmetic [S7].",
+    "ai_native": "B8 should expose shape, alias and numeric assumptions in machine-readable interfaces; model-generated parallel loops require independent legality and numerical validation [S2,S4].",
+    "open_questions": "Scoped source semantics now include failure detection and reflection subsets. Processor-dependent image failure detection, compiler feature delivery, legacy migration and numeric library reproducibility require target qualification, not inferred guarantees [S1,S3,S5]."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

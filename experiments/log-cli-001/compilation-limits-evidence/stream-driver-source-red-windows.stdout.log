@@ -1,0 +1,20 @@
+
+running 5 tests
+test empty_output_succeeds_without_a_write_or_flush ... FAILED
+test every_io_failure_is_terminal_without_an_implicit_retry_or_flush ... FAILED
+test failure_after_an_accepted_prefix_stops_without_repeating_committed_bytes ... FAILED
+test full_4096_byte_output_includes_the_final_byte_once ... FAILED
+test partial_write_retries_only_the_unaccepted_suffix_on_each_channel ... FAILED
+
+failures:
+
+failures:
+    empty_output_succeeds_without_a_write_or_flush
+    every_io_failure_is_terminal_without_an_implicit_retry_or_flush
+    failure_after_an_accepted_prefix_stops_without_repeating_committed_bytes
+    full_4096_byte_output_includes_the_final_byte_once
+    partial_write_retries_only_the_unaccepted_suffix_on_each_channel
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+

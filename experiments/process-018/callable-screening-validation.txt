@@ -1,0 +1,41 @@
+PROCESS-018 C1 callable/abstraction screening validation, 2026-09-29
+Research scope: CLU/OCaml/Rust/Gleam selected questions; 4/50 campaign entries screened, 0/10 full batch deep reviews closed. No ANVL semantics or support-status change.
+Substantive review: verified that language pages name inspected sources/access limits and distinguish facts from hypotheses; shared dossier links overlap/counterexamples, accepted Decision 0025, preregistration/results and future consumer gates; index/source/comparison counts reconciled. One-agent authored review, not external independence.
+Probe results: callable-witnesses-results.txt, SHA256 3b71fc67eb17ce13719d7fb6e5034c92be34e782f0cd73bc1243869426b30b78. Six runtime witnesses passed; false invocation oracle and two invalid programs rejected. Monitoring limits remain explicit; no performance claim.
+
+Initial scoped validation (expected stale-documentation rejection before review recording; not behavioral TDD red):
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+Exception: C:\Users\Wilson\dev\repos\AILang\tools\design-check.ps1:106
+Line |
+ 106 |          throw 'stale design review: review changed documentation, DES …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | stale design review: review changed documentation, DESIGN.md inputs and task status, then run
+     | tools/design-check.ps1 -RecordReview
+
+Read-only structural validation (explicit 35-language census plus Lean; controls use the same census assertion):
+PASS: 262 local file links, balanced fences/table widths, and no trailing whitespace across 10 changed Markdown documents. Anchors/external links are not certified by this check.
+PASS: exact 35 language/index/page entries plus Lean; missing-CLU and duplicate-Rust controls rejected; CLU source/comparison rows remain in their tables.
+PASS: executed fixture identity unchanged; campaign remains 4/50 screened, not complete.
+
+After substantive review, existing checker regressions, snapshot recorder and scoped validation:
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Recorded documentation input snapshot; this does not verify prose or grant approval.
+Design handbook verified: 146 local references, 192 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+Design handbook verified: 146 local references, 192 Markdown files, 48 decisions, 83 task states. Prose correctness remains a review obligation.
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 48 decision reviews, 34 frontier triggers.
+Development methods verified: 71 enforced tasks; method checks: 13; completion-classified tasks: 43; completion-dependency checks: 8.
+Repository status verified: M3-GATE complete; M3-GATE is complete; next is M3-001; 158/311 claims; 111 cases; next M3-001.
+PASS: exact F01-F34 coverage in audit and inventory; P01-P09; ten shared batches; fourteen design dimensions.
+PASS: missing and duplicate F04 controls rejected by the unchanged coverage assertion.
+PASS: 19 HC, 51 RI, 13 RX, 11 AI findings and 34 frontier records have the reviewed planning fields and valid source/ingredient references.
+PASS: task schema. These checks establish record coverage, not research adequacy, feature execution or safety.
+PASS: reviewed documentation snapshot and scoped schemas/coverage/whitespace; not a full compiler aggregate or research completion claim.
+
+Historical evidence counters/full-aggregate limits are preserved. These checks do not certify research completeness, language readiness, runtime behavior or public-release qualification.
+

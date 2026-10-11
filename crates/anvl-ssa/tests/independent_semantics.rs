@@ -12,6 +12,7 @@ fn source_and_ssa_match_the_independent_smoke_observations() {
         "/../../experiments/independent-semantics-001/adapter-smoke.json"
     )))
     .expect("fixed M1F adapter fixture");
+    assert_eq!(fixture["cases"].as_array().unwrap().len(), 9);
     for row in fixture["cases"].as_array().expect("fixed case array") {
         let expected = &row["expected"];
         let id = row["program"]["id"].as_str().expect("fixed case id");
@@ -29,11 +30,16 @@ fn source_and_ssa_match_the_frozen_production_corpus() {
         "/../../experiments/independent-semantics-001/production-corpus.json"
     )))
     .expect("frozen M1F production corpus");
-    for group in ["fixed", "holdouts", "generated"] {
+    for (group, minimum) in [("fixed", 48), ("holdouts", 8), ("generated", 256)] {
+        assert!(
+            corpus[group].as_array().unwrap().len() >= minimum,
+            "{group}"
+        );
         for row in corpus[group].as_array().expect("production case array") {
             assert_case(row);
         }
     }
+    assert_eq!(corpus["metamorphics"].as_array().unwrap().len(), 8);
     for row in corpus["metamorphics"]
         .as_array()
         .expect("metamorphic case array")
@@ -60,7 +66,12 @@ fn source_to_ssa_read_to_take_mutation_is_rejected() {
         .iter()
         .find(|row| row["program"]["id"] == "F01-read-call")
         .unwrap();
+    assert_case(case);
     assert!(detects_u24(&case["program"]));
+    // The detector must not count malformed fixture/setup failures as kills.
+    let mut malformed = case["program"].clone();
+    malformed["schema"] = Value::from("unknown");
+    assert!(!detects_u24(&malformed));
 }
 
 fn assert_case(row: &Value) {

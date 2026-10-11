@@ -39,6 +39,10 @@ enum ConstExprKind {
     Reference(Box<str>),
     Tuple(Box<[ConstExpr]>),
     Array(Box<[ConstExpr]>),
+    ArrayRepeat {
+        seed: Box<ConstExpr>,
+        length: u64,
+    },
     Record {
         symbol: Box<str>,
         fields: Box<[(Box<str>, ConstExpr)]>,
@@ -125,7 +129,11 @@ impl ConstState {
             ),
             ConstLimit::ExpressionDepth => unreachable!("depth uses observe_depth"),
         };
-        let attempted = counter.saturating_add(amount);
+        let Some(attempted) = counter.checked_add(amount) else {
+            // Overflow facts use MAX as a lower bound, not an exact attempted total.
+            self.exhaust(resource, limit, usize::MAX, expression, checker);
+            return false;
+        };
         if attempted > limit {
             self.exhaust(resource, limit, attempted, expression, checker);
             false
@@ -563,7 +571,9 @@ impl ConstBuilder<'_> {
             SyntaxKind::TextLiteral => self.invalid(&id, "text_literal"),
             SyntaxKind::PathPrimary => self.build_path_primary(node, expected, depth),
             SyntaxKind::TupleOrGroup => self.build_tuple(node, expected, depth),
-            SyntaxKind::ArrayExpression => self.build_array(node, expected, depth),
+            SyntaxKind::ArrayExpression | SyntaxKind::ArrayRepeatExpression => {
+                self.build_array(node, expected, depth)
+            }
             SyntaxKind::IfExpression => self.invalid(&id, "if"),
             SyntaxKind::LoopExpression => self.invalid(&id, "loop"),
             SyntaxKind::Block => self.invalid(&id, "statement_block"),
@@ -711,7 +721,14 @@ impl ConstBuilder<'_> {
         let mut current = self.build(first, left_context.as_ref(), depth + 1)?;
         for (symbol, right) in symbols.iter().zip(&operands[1..]) {
             let binding = operator_binding(symbol, 2)?;
-            let right_context = source_operand_context(binding, 1, &[current.ty.clone()], expected);
+            let right_context = if binding
+                .failures
+                .contains(&FailureMode::ShiftCountOutOfRange)
+            {
+                shift_count_context(right, None, self.checker)
+            } else {
+                source_operand_context(binding, 1, &[current.ty.clone()], expected)
+            };
             let right = self.build(right, right_context.as_ref(), depth + 1)?;
             let operator = self.checker.check_operator(
                 symbol,
@@ -811,7 +828,8 @@ impl ConstBuilder<'_> {
             );
         }
         let has_comma = node
-            .tokens()
+            .children_with_tokens()
+            .filter_map(SyntaxElement::into_token)
             .any(|token| token.leaf_kind() == LeafKind::Token(TokenKind::Comma));
         if expressions.len() == 1 && !has_comma {
             return self.build(&expressions[0], expected, depth + 1);
@@ -860,6 +878,28 @@ impl ConstBuilder<'_> {
                 .emit("T3001", &id, expected.cloned(), None, true);
             return None;
         };
+        if syntax_kind(node) == Some(SyntaxKind::ArrayRepeatExpression) {
+            let actual_length = source_repeat_length(
+                node,
+                self.state.config.pointer_width,
+                self.module,
+                self.checker,
+            )?;
+            if actual_length != *length {
+                self.checker
+                    .emit("T3001", &id, expected.cloned(), None, true);
+                return None;
+            }
+            let seed = self.build(expressions.first()?, Some(element), depth + 1)?;
+            return Some(ConstExpr {
+                ty: expected?.clone(),
+                expression: id.into(),
+                kind: ConstExprKind::ArrayRepeat {
+                    seed: Box::new(seed),
+                    length: *length,
+                },
+            });
+        }
         if *length != expressions.len() as u64 {
             self.checker
                 .emit("T3001", &id, expected.cloned(), None, true);
@@ -1518,6 +1558,51 @@ fn evaluate(
                 .collect::<Result<Box<[_]>, _>>()?;
             state.value(ConstValue::Array(values), &expression.expression, checker)
         }
+        ConstExprKind::ArrayRepeat { seed, length } => {
+            let seed = evaluate(seed, constants, state, checker)?;
+            let seed_nodes = if *length == 0 {
+                0
+            } else {
+                logical_value_nodes(&seed, state, checker, &expression.expression)?
+            };
+            let sizes = usize::try_from(*length).ok().and_then(|length| {
+                let nodes = length.checked_mul(seed_nodes)?.checked_add(1)?;
+                std::alloc::Layout::array::<Arc<ConstValue>>(length).ok()?;
+                Some((length, nodes))
+            });
+            let Some((length, nodes)) = sizes else {
+                state.exhaust(
+                    ConstLimit::MaterializedValueNodes,
+                    state.config.max_materialized_value_nodes,
+                    usize::MAX,
+                    &expression.expression,
+                    checker,
+                );
+                return Err(EvalError::Limit);
+            };
+            if !state.charge(
+                ConstLimit::MaterializedValueNodes,
+                nodes,
+                &expression.expression,
+                checker,
+            ) {
+                return Err(EvalError::Limit);
+            }
+            let mut values = Vec::new();
+            if values.try_reserve_exact(length).is_err() {
+                state.exhaust(
+                    ConstLimit::MaterializedValueNodes,
+                    state.config.max_materialized_value_nodes,
+                    state.metrics.materialized_value_nodes,
+                    &expression.expression,
+                    checker,
+                );
+                return Err(EvalError::Limit);
+            }
+            values.resize(length, seed);
+            // Immutable sharing does not discount the expanded logical charge.
+            Ok(Arc::new(ConstValue::Array(values.into_boxed_slice())))
+        }
         ConstExprKind::Record { symbol, fields } => {
             let values = fields
                 .iter()
@@ -1646,6 +1731,57 @@ fn as_bool(value: &ConstValue) -> Option<bool> {
     }
 }
 
+fn logical_value_nodes(
+    value: &ConstValue,
+    state: &mut ConstState,
+    checker: &mut TypeChecker,
+    expression: &str,
+) -> Result<usize, EvalError> {
+    if !state.charge(ConstLimit::OperationSteps, 1, expression, checker) {
+        return Err(EvalError::Limit);
+    }
+    let mut nodes = 1_usize;
+    // One frame per depth, not one per expanded element. References are
+    // intentionally revisited: this measures a logical tree, not unique Arcs.
+    let mut stack = vec![(value, 0_usize)];
+    while let Some((value, index)) = stack.last_mut() {
+        let child = match value {
+            ConstValue::Tuple(values) | ConstValue::Array(values) => {
+                values.get(*index).map(Arc::as_ref)
+            }
+            ConstValue::Record { fields, .. } => {
+                fields.get(*index).map(|(_, value)| value.as_ref())
+            }
+            ConstValue::Variant { fields, .. } => {
+                fields.get(*index).map(|(_, value)| value.as_ref())
+            }
+            _ => None,
+        };
+        if let Some(child) = child {
+            if !state.charge(ConstLimit::OperationSteps, 1, expression, checker) {
+                return Err(EvalError::Limit);
+            }
+            // The finite operation budget bounds this counter and stack.
+            let Some(next) = nodes.checked_add(1) else {
+                state.exhaust(
+                    ConstLimit::MaterializedValueNodes,
+                    state.config.max_materialized_value_nodes,
+                    usize::MAX,
+                    expression,
+                    checker,
+                );
+                return Err(EvalError::Limit);
+            };
+            nodes = next;
+            *index += 1;
+            stack.push((child, 0));
+        } else {
+            stack.pop();
+        }
+    }
+    Ok(nodes)
+}
+
 fn const_equal(
     left: &ConstValue,
     right: &ConstValue,
@@ -1765,7 +1901,7 @@ fn compare(symbol: &str, left: &ConstValue, right: &ConstValue) -> Option<bool> 
     }
 }
 
-fn numeric_binary(
+pub(super) fn numeric_binary(
     symbol: &str,
     ty: &CanonicalType,
     left: &ConstValue,
@@ -1776,26 +1912,30 @@ fn numeric_binary(
         return Err("non_primitive_numeric_result");
     };
     if matches!(symbol, "<<" | ">>") {
-        let ConstValue::Unsigned(count) = right else {
-            return Err("invalid_shift_count");
+        let count = match right {
+            ConstValue::Unsigned(count) => *count,
+            ConstValue::Signed(count) => {
+                u128::try_from(*count).map_err(|_| "shift_count_out_of_range")?
+            }
+            _ => return Err("invalid_shift_count"),
         };
         let width = integer_width(*primitive, pointer_width).ok_or("invalid_shift_type")?;
-        if *count >= u128::from(width) {
+        if count >= u128::from(width) {
             return Err("shift_count_out_of_range");
         }
         return match left {
             ConstValue::Signed(left) => Ok(ConstValue::Signed(if symbol == "<<" {
                 signed_from_raw(
-                    signed_raw(*left, width).wrapping_shl(*count as u32) & integer_mask(width),
+                    signed_raw(*left, width).wrapping_shl(count as u32) & integer_mask(width),
                     width,
                 )
             } else {
-                *left >> *count as u32
+                *left >> count as u32
             })),
             ConstValue::Unsigned(left) => Ok(ConstValue::Unsigned(if symbol == "<<" {
-                left.wrapping_shl(*count as u32) & integer_mask(width)
+                left.wrapping_shl(count as u32) & integer_mask(width)
             } else {
-                left >> *count as u32
+                left >> count as u32
             })),
             _ => Err("invalid_shift_operand"),
         };
@@ -1919,7 +2059,7 @@ fn numeric_binary(
     }
 }
 
-fn numeric_unary(
+pub(super) fn numeric_unary(
     symbol: &str,
     ty: &CanonicalType,
     operand: &ConstValue,
@@ -1958,7 +2098,7 @@ fn numeric_unary(
     }
 }
 
-fn is_signed_integer(primitive: PrimitiveType) -> bool {
+pub(super) fn is_signed_integer(primitive: PrimitiveType) -> bool {
     matches!(
         primitive,
         PrimitiveType::I8
@@ -2027,5 +2167,169 @@ fn signed_from_raw(value: u128, width: u32) -> i128 {
         (value | !integer_mask(width)) as i128
     } else {
         value as i128
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anvl_resolve::{ResolveLimits, resolve_graph};
+    use anvl_syntax::{ParseLimits, TreeLimits, parse};
+
+    #[test]
+    fn constant_counter_overflow_stops_even_at_the_maximum_ceiling() {
+        for resource in [
+            ConstLimit::OperationSteps,
+            ConstLimit::DependencyEdges,
+            ConstLimit::MaterializedValueNodes,
+            ConstLimit::CausalPathEntries,
+        ] {
+            let config =
+                ConstConfig::new(64, usize::MAX, usize::MAX, 64, usize::MAX, usize::MAX).unwrap();
+            let mut state = ConstState::new(config);
+            let counter = match resource {
+                ConstLimit::OperationSteps => &mut state.metrics.operation_steps,
+                ConstLimit::DependencyEdges => &mut state.metrics.dependency_edges,
+                ConstLimit::MaterializedValueNodes => &mut state.metrics.materialized_value_nodes,
+                ConstLimit::CausalPathEntries => &mut state.metrics.causal_path_entries,
+                ConstLimit::ExpressionDepth => unreachable!(),
+            };
+            *counter = usize::MAX - 1;
+            let mut checker = TypeChecker::new(
+                TypeLimits::new(8, 100, 10, 10, 10, 100, 4096).unwrap(),
+                CheckMode::Build,
+            )
+            .unwrap();
+            assert!(state.charge(resource, 1, "e:exact", &mut checker));
+            assert!(!state.charge(resource, 1, "e:overflow", &mut checker));
+            assert!(state.exhausted);
+            assert_eq!(checker.diagnostic_codes(), ["K6104"]);
+            assert!(!checker.is_build_accepted());
+        }
+    }
+    #[test]
+    fn source_aggregate_constants_preserve_exact_payloads_and_tags() {
+        let source = SourceText::new(
+            b"module main;
+            struct Pair { left: u8, right: u8, }
+            enum Choice { None, Some(u8), Named { value: u8, }, }
+            const tuple: (u8, bool,) = (1, true,);
+            const array: [u8; 2] = [2, 3];
+            const pair: Pair = Pair { right: 5, left: 4, };
+            const none: Choice = Choice::None;
+            const some: Choice = Choice::Some(6);
+            const named: Choice = Choice::Named { value: 7, };
+            const grouped_array: [u8; 2] = ([2, 3]);
+            const grouped_pair: Pair = (Pair { right: 5, left: 4, });
+            const grouped_singleton: ([u8; 2],) = (([2, 3]),);"
+                .as_slice(),
+        );
+        let lexical = lex(&source, LexLimits::new(1 << 20)).unwrap();
+        let parsed = parse(
+            &source,
+            &lexical,
+            ParseLimits::new(
+                1 << 20,
+                1 << 20,
+                512,
+                TreeLimits::new(1 << 20, 1 << 20, 512),
+            ),
+        )
+        .unwrap();
+        assert!(parsed.is_build_accepted(), "{:?}", parsed.diagnostics());
+        let inputs = [ModuleInput::new("pkg:const", "main", &parsed)];
+        let resolved = resolve_graph(
+            &inputs,
+            ResolveLimits::new(64, 4_096, 4_096, 2_000_000, 1_024, 1 << 20),
+        )
+        .unwrap();
+        assert!(resolved.is_build_accepted(), "{:?}", resolved.diagnostics());
+        assert_eq!(resolved.modules().len(), 1);
+        let symbol = |name| resolved.modules()[0].symbol(name).unwrap().id();
+        let unsigned = |value| Arc::new(ConstValue::Unsigned(value));
+        // Literal, contract-derived payloads, not values read back from evaluation.
+        let expected = [
+            (
+                "tuple",
+                ConstValue::Tuple(vec![unsigned(1), Arc::new(ConstValue::Bool(true))].into()),
+            ),
+            (
+                "array",
+                ConstValue::Array(vec![unsigned(2), unsigned(3)].into()),
+            ),
+            (
+                "pair",
+                ConstValue::Record {
+                    symbol: symbol("Pair").into(),
+                    fields: vec![("left".into(), unsigned(4)), ("right".into(), unsigned(5))]
+                        .into(),
+                },
+            ),
+            (
+                "none",
+                ConstValue::Variant {
+                    symbol: symbol("Choice").into(),
+                    name: "None".into(),
+                    fields: Box::new([]),
+                },
+            ),
+            (
+                "some",
+                ConstValue::Variant {
+                    symbol: symbol("Choice").into(),
+                    name: "Some".into(),
+                    fields: vec![(None, unsigned(6))].into(),
+                },
+            ),
+            (
+                "named",
+                ConstValue::Variant {
+                    symbol: symbol("Choice").into(),
+                    name: "Named".into(),
+                    fields: vec![(Some("value".into()), unsigned(7))].into(),
+                },
+            ),
+            (
+                "grouped_array",
+                ConstValue::Array(vec![unsigned(2), unsigned(3)].into()),
+            ),
+            (
+                "grouped_pair",
+                ConstValue::Record {
+                    symbol: symbol("Pair").into(),
+                    fields: vec![("left".into(), unsigned(4)), ("right".into(), unsigned(5))]
+                        .into(),
+                },
+            ),
+            (
+                "grouped_singleton",
+                ConstValue::Tuple(
+                    vec![Arc::new(ConstValue::Array(
+                        vec![unsigned(2), unsigned(3)].into(),
+                    ))]
+                    .into(),
+                ),
+            ),
+        ];
+        for pointer_width in [32, 64] {
+            let checked = check_modules(
+                &inputs,
+                &resolved,
+                TypeLimits::new(128, 2_000_000, 1_024, 1_024, 1_024, 1_024, 1 << 20).unwrap(),
+                CheckMode::Build,
+                ConstConfig::core0(pointer_width).unwrap(),
+                PatternConfig::core0(),
+            )
+            .unwrap();
+            assert!(checked.is_build_accepted(), "{:?}", checked.diagnostics());
+            assert_eq!(checked.constant_count(), 9);
+            for (name, value) in &expected {
+                assert_eq!(
+                    checked.constant(symbol(name)).unwrap().value.as_ref(),
+                    value,
+                    "{name}, target {pointer_width}"
+                );
+            }
+        }
     }
 }

@@ -1,0 +1,396 @@
+{
+  "id": "ocaml",
+  "name": "OCaml",
+  "version_scope": "OCaml 5.4 manual; selected broad language and runtime chapters, not all packages.",
+  "reviewed_on": "2026-10-03",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "OCaml expression reference",
+      "url": "https://ocaml.org/manual/5.4/expr.html",
+      "inspected": "Control, labeled/optional application, records, matching, lazy expressions, exceptions.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S2",
+      "title": "OCaml modules",
+      "url": "https://ocaml.org/manual/5.4/moduleexamples.html",
+      "inspected": "Abstraction, functors, public equalities and separate compilation.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S3",
+      "title": "OCaml objects",
+      "url": "https://ocaml.org/manual/5.4/objectexamples.html",
+      "inspected": "Methods, overrides, inheritance, self types and subtype counterexamples.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S4",
+      "title": "OCaml parallelism",
+      "url": "https://ocaml.org/manual/5.4/parallelism.html",
+      "inspected": "Domains, immutable sharing, atomics and modular DRF-SC.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S5",
+      "title": "OCaml effects",
+      "url": "https://ocaml.org/manual/5.4/effects.html",
+      "inspected": "Producer inversion, one-use continuations, finalization, fibers and C boundaries.",
+      "limits": "Primary documentation reviewed; no compiler execution or performance qualification."
+    },
+    {
+      "id": "S6",
+      "title": "OCaml 5.4 C interface source",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/manual/src/cmds/intf-c.etex",
+      "inspected": "Primitive declarations, arity/bytecode/native stubs, static linking; simple GC root rules, caml_result callback cleanup, foreign thread registration and domain-lock release/reacquisition restrictions.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S7",
+      "title": "opam usage",
+      "url": "https://opam.ocaml.org/doc/Usage.html",
+      "inspected": "Version constraints, repositories, switches, version/source pins, CLI-version compatibility; update versus upgrade distinction.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S8",
+      "title": "Dune overview",
+      "url": "https://dune.readthedocs.io/en/stable/overview.html",
+      "inspected": "Library/executable/test/editor orchestration, workspace/project/context distinctions, local versus installed dependencies and dev/release profiles.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S9",
+      "title": "Dune PPX tutorial",
+      "url": "https://dune.readthedocs.io/en/stable/tutorials/developing-with-dune/using-ppx.html",
+      "inspected": "Attribute-driven show derivation, preprocessing configuration and generated inspection output; not a proof of derived behavior.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S10",
+      "title": "Dune cache reproducibility",
+      "url": "https://dune.readthedocs.io/en/stable/reference/caches.html",
+      "inspected": "Reproducibility-check and nonreproducible-rule sections: probabilistic reexecution warning and universe dependency exclusion.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S11",
+      "title": "Dune tests",
+      "url": "https://dune.readthedocs.io/en/stable/tests.html",
+      "inspected": "Test kinds, runtest aliases, inline/expect tests, explicit promotion, byte/native/JS/Wasm test modes and declared data dependencies.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S12",
+      "title": "OCaml standard interface",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/stdlib/stdlib.mli",
+      "inspected": "Integer arithmetic and floating-point contracts, Result definition and standard-module exports; not every module implementation.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S13",
+      "title": "OCaml String interface",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/stdlib/string.mli",
+      "inspected": "Immutable byte-sequence/UTF-8 distinction, indexing, bounds, construction, conversions, concatenation, predicates and substring operations.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S14",
+      "title": "OCaml GADT tutorial",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/manual/src/tutorials/gadtexamples.etex",
+      "inspected": "Indexed/existential types, polymorphic recursive evaluation, inference limitations, refutation/exhaustiveness bounds, runtime witnesses and existential diagnostics.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S15",
+      "title": "OCaml Unix interface",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/otherlibs/unix/unix.mli",
+      "inspected": "System-error overview and process/read/write/time/socket declarations, including platform-coverage warning; not all platform implementations.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    },
+    {
+      "id": "S16",
+      "title": "OCaml Obj interface",
+      "url": "https://raw.githubusercontent.com/ocaml/ocaml/5.4/stdlib/obj.mli",
+      "inspected": "Unsafe representation casts, block/tag/field operations, immutable-block mutation warning, extension-constructor metadata and ephemeron interfaces.",
+      "limits": "Primary documentary inspection; no OCaml, opam, Dune or foreign-code execution. Rolling tooling pages distinct from OCaml 5.4 source."
+    }
+  ],
+  "features": {
+    "F01": {
+      "support": "language",
+      "note": "Bindings, operators, conditions and direct functions.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F02": {
+      "support": "partial",
+      "note": "While/for/recursive iteration; every early-exit mechanism not reviewed.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F03": {
+      "support": "language",
+      "note": "Records, variants, tuples and pattern matching.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F04": {
+      "support": "partial",
+      "note": "Arrays/lists plus exported Dynarray, Hashtbl, Map, Set, Queue and related standard modules; all individual collection complexity contracts not audited.",
+      "sources": [
+        "S1",
+        "S12"
+      ]
+    },
+    "F05": {
+      "support": "partial",
+      "note": "Immutable byte strings with recommended UTF-8, mutable Bytes and formatting modules; code-point/grapheme operations are not implied by byte length/indexing.",
+      "sources": [
+        "S12",
+        "S13"
+      ]
+    },
+    "F06": {
+      "support": "partial",
+      "note": "Machine-width modular int, IEEE binary64, exported Int32/Int64/Nativeint/Complex/Bigarray; arbitrary-precision/decimal/vector ecosystem not surveyed.",
+      "sources": [
+        "S12"
+      ]
+    },
+    "F07": {
+      "support": "language",
+      "note": "First-class curried functions and captures.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F08": {
+      "support": "partial",
+      "note": "Lazy expressions and Seq/handler inversion; no universal replayable generator guarantee.",
+      "sources": [
+        "S1",
+        "S5"
+      ]
+    },
+    "F09": {
+      "support": "partial",
+      "note": "Labeled and optional defaults; call evaluation order is unspecified.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F10": {
+      "support": "language",
+      "note": "Private module representations and object construction.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F11": {
+      "support": "partial",
+      "note": "Methods and fields; arbitrary extension-resolution policy not established.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F12": {
+      "support": "partial",
+      "note": "Signatures/functors and object constraints; not identical to coherent typeclasses.",
+      "sources": [
+        "S2",
+        "S3"
+      ]
+    },
+    "F13": {
+      "support": "partial",
+      "note": "Object dispatch and first-class modules; plugin loading not reviewed.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F14": {
+      "support": "language",
+      "note": "Inheritance and explicit overrides with self-type limits.",
+      "sources": [
+        "S3"
+      ]
+    },
+    "F15": {
+      "support": "partial",
+      "note": "Polymorphic functions and module functors; optimization/specialization costs unmeasured.",
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "F16": {
+      "support": "partial",
+      "note": "Structural objects, variants and optional arguments; decoder validation remains separate.",
+      "sources": [
+        "S1",
+        "S3"
+      ]
+    },
+    "F17": {
+      "support": "partial",
+      "note": "GADTs refine constructor types and introduce scoped existentials; equality witnesses/refutation cases and public module equations; dependent totality not implied.",
+      "sources": [
+        "S2",
+        "S14"
+      ]
+    },
+    "F18": {
+      "support": "language",
+      "note": "Structures, signatures, visibility and compilation units.",
+      "sources": [
+        "S2"
+      ]
+    },
+    "F19": {
+      "support": "partial",
+      "note": "Continuation use restriction is not a general borrow checker.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F20": {
+      "support": "partial",
+      "note": "Handler discontinuation supports cleanup; C caml_result APIs reify callback exceptions so foreign resources can be released before reraising.",
+      "sources": [
+        "S5",
+        "S6"
+      ]
+    },
+    "F21": {
+      "support": "partial",
+      "note": "GC-managed heap/fibers and shared structures; C roots must be registered and updates use write barriers. Collector performance/retention unmeasured.",
+      "sources": [
+        "S4",
+        "S5",
+        "S6"
+      ]
+    },
+    "F22": {
+      "support": "partial",
+      "note": "Typed external declarations, bytecode/native stubs, C callbacks/roots and domain-lock rules plus atomics; foreign correctness remains trusted and no freestanding claim.",
+      "sources": [
+        "S4",
+        "S6"
+      ]
+    },
+    "F23": {
+      "support": "language",
+      "note": "Exceptions, matching and optional values.",
+      "sources": [
+        "S1"
+      ]
+    },
+    "F24": {
+      "support": "partial",
+      "note": "Effects and handlers; no static whole-program effect/authority guarantee.",
+      "sources": [
+        "S5"
+      ]
+    },
+    "F25": {
+      "support": "partial",
+      "note": "Domains and handler scheduler examples; full structured cancellation libraries unreviewed.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    "F26": {
+      "support": "partial",
+      "note": "Atomic references and synchronization rules; actor/library coverage unreviewed.",
+      "sources": [
+        "S4"
+      ]
+    },
+    "F27": {
+      "support": "unknown",
+      "note": "No sufficient fresh evidence for the complete distributed recovery family in the inspected scope.",
+      "sources": []
+    },
+    "F28": {
+      "support": "tooling",
+      "note": "Attributes and extension points feed PPX rewriters, including show derivation; tool-generated code is not automatically semantically verified.",
+      "sources": [
+        "S1",
+        "S9"
+      ]
+    },
+    "F29": {
+      "support": "partial",
+      "note": "GADT witnesses encode typed runtime inspection; Obj exposes unsafe casts/representation mutation and extension metadata, not universal safe reflection.",
+      "sources": [
+        "S14",
+        "S16"
+      ]
+    },
+    "F30": {
+      "support": "partial",
+      "note": "Unix file/process/socket/time interfaces and standard I/O; platform support varies, database/cryptographic ecosystem not inventoried.",
+      "sources": [
+        "S12",
+        "S15"
+      ]
+    },
+    "F31": {
+      "support": "tooling",
+      "note": "opam version constraints, switches, repositories and source pins; Dune coordinates workspace builds. A floating source pin is not immutable reproducibility.",
+      "sources": [
+        "S7",
+        "S8"
+      ]
+    },
+    "F32": {
+      "support": "tooling",
+      "note": "Toplevel/compiler diagnostics plus Dune build, test, PPX, editor integration and cache reexecution checks; snapshot promotion still requires independent review.",
+      "sources": [
+        "S1",
+        "S2",
+        "S8",
+        "S9",
+        "S10",
+        "S11"
+      ]
+    },
+    "F33": {
+      "support": "partial",
+      "note": "Native/bytecode runtime and C embedding interfaces; Dune test modes include JS/Wasm but no present cross-backend semantic/performance qualification.",
+      "sources": [
+        "S6",
+        "S11"
+      ]
+    },
+    "F34": {
+      "support": "partial",
+      "note": "Rich inferred interfaces aid context; no measured AI productivity or transactional edits.",
+      "sources": [
+        "S2"
+      ]
+    }
+  },
+  "review": {
+    "design": "Strict functional and imperative code coexists with modules and objects [S1,S2,S3]. Module abstraction and object subtyping solve different composition problems. GADTs refine types locally and encode equality witnesses, but polymorphic recursive evaluators need annotations and refutation search deliberately avoids unbounded recursive splitting [S14]. Byte strings and modular machine integers make representation choices explicit rather than silently promising Unicode character indexing or checked arithmetic [S12,S13].",
+    "implementation": "Domains share immutable values safely; mutable races need synchronization and the documented model supplies modular DRF-SC [S4]. Effects use runtime-managed fiber stacks [S5]. The C interface distinguishes bytecode/native arities, GC-root registration and runtime-lock ownership. Callback exceptions can bypass C cleanup unless the result-returning API is used; typed external declarations alone do not verify foreign code [S6]. opam manages compiler/package environments, while Dune derives build/test/editor work from declarative project metadata [S7,S8].",
+    "strengths": "Signatures hide representation while exposing needed equalities; labels clarify APIs; object dispatch supports runtime variation [S1,S2,S3]. GADT witnesses provide a safe typed-dynamic alternative to unsafe Obj casts [S14,S16]. PPX derivation reduces repeated code and Dune exposes test diffs and cache reexecution, useful comparators for B8/B9 evidence pipelines [S9,S10,S11].",
+    "tradeoffs": "Hiding an element equality rejects a valid client; inheritance need not imply subtyping for binary methods [S2,S3]. Argument order is unspecified, so syntax cannot be copied independently of ANVL ordering [S1]. Modular integers wrap and float-to-int out-of-range results are unspecified; byte-length is not Unicode length [S12,S13]. FFI code must not access OCaml data while its domain lock is released, and plain callback exceptions can skip foreign cleanup [S6]. Dune's reproducibility checks warn probabilistically, not prove hermeticity, and auto-promoted output is not an independent oracle [S10,S11].",
+    "boundary": "Worked cases: a set signature hides its string element equality and rejects insertion; a money subtype with a money-only comparator cannot stand in for a comparator accepting any comparable [S2,S3]. An inverted producer abandoned halfway leaves continuation cleanup obligations [S5]. A C callback that throws after acquiring a foreign resource needs caml_result-based cleanup before propagation; a released-lock C operation must copy inputs outside the OCaml heap [S6]. Test changed API metadata against a clean build, not only cached success.",
+    "alternatives": "Compare private records/free functions, module-style dictionaries and runtime providers on one API. Explicit pull state is the control for handler-based inversion.",
+    "anvl_action": "B4 retains useful public identities; B3 preserves once-only written order; B5/B6 require cancellation and abandoned-continuation contracts before handlers. No new source mechanisms approved. B7/F20/F22 requires root, callback-exception and lock/authority boundary tests. B9/F31/F32 compares explicit environment pins plus clean-rebuild reconciliation; B6/F28 keeps generated code and its independent acceptance oracle separate.",
+    "experiment": "Freeze valid/invalid two-provider clients and two-stream early-stop traces. Compare modules versus existing abstractions, then explicit cursor versus inversion; detect hidden type equality, duplicate resume and omitted cleanup before cost measurements. Add a foreign callback failure with a release counter and forced allocation between roots; record resource trace and invalid-root rejection independently. For B9 mutate a dependency/interface and nondeterministic build input, comparing cached and clean outputs without auto-promoting expected results.",
+    "ai_native": "Structured inferred interfaces can reduce ambiguous context, but open names, effects and subtype boundaries need explanations. B8 tests diagnosis and safe edits against ordinary source/compiler tools [S1,S2,S3].",
+    "open_questions": "Exact-version primary source recovered the C-interface timeout and closed the earlier package, text, numeric, GADT, PPX and tooling breadth gaps. Remaining bounded questions are full collector engineering, detailed third-party structured cancellation/distributed supervision, all standard-library operation costs and cross-target qualification. Documentary core/runtime/ecosystem review is complete for this stated scope; no implementation execution or universal language/AI superiority is claimed."
+  },
+  "review_status": "documented_review",
+  "executed": false
+}

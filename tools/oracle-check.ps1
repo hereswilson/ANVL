@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $model = Join-Path $repoRoot "semantics/independent/model.ps1"
-$corpus = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add.json"
-$expected = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add.expected.json"
+$corpus = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add-0049.json"
+$expected = Join-Path $repoRoot "semantics/independent/fixtures/checked-i8-add.expected-0049.json"
 $dossier = Join-Path $repoRoot "semantics/independent/dossier.json"
 $graph = Join-Path $repoRoot "spec/spec-graph.json"
 $corpusSchema = Join-Path $repoRoot "spec/schemas/oracle-corpus.schema.json"
@@ -32,6 +32,46 @@ function Invoke-Model([string]$InputPath) {
 }
 
 $checks = 0
+# Decisions 0048/0049 do not change this four-case i8-add subset.
+$previousAuthority = (Get-Content -Raw (Join-Path $repoRoot 'semantics/independent/fixtures/checked-i8-add-0047.json') | ConvertFrom-Json).authority
+foreach ($pair in @(@($corpus, 'checked-i8-add.json', 'cases'), @($expected, 'checked-i8-add.expected.json', 'results'), @($corpus, 'checked-i8-add-0046.json', 'cases'), @($expected, 'checked-i8-add.expected-0046.json', 'results'), @($corpus, 'checked-i8-add-0047.json', 'cases'), @($expected, 'checked-i8-add.expected-0047.json', 'results'))) {
+    $current = Get-Content -Raw $pair[0] | ConvertFrom-Json
+    $historical = Get-Content -Raw (Join-Path $repoRoot "semantics/independent/fixtures/$($pair[1])") | ConvertFrom-Json
+    $field = $pair[2]
+    if (($current.$field | ConvertTo-Json -Depth 20 -Compress) -cne ($historical.$field | ConvertTo-Json -Depth 20 -Compress)) {
+        throw 'Decision 0049 seed migration changed frozen cases or literal arithmetic outcomes.'
+    }
+    if ($previousAuthority.rule_set_hash -cne $historical.authority.rule_set_hash -or
+        $previousAuthority.semantic_configuration_hash -cne $historical.authority.semantic_configuration_hash) {
+        throw 'Historical seed rule/configuration authority changed.'
+    }
+}
+$historicalRevision = 'ec9216086f957bfa0d928dbeb66aa6242f1b96db'
+& (Join-Path $repoRoot 'tools/immutable-revision-check.ps1') -Revision $historicalRevision
+$oldRules = (& git -C $repoRoot show "$historicalRevision`:spec/rules.json") | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Historical seed rules are unavailable.' }
+$oldConfig = (& git -C $repoRoot show "$historicalRevision`:spec/semantic-config.json") | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Historical seed configuration is unavailable.' }
+$currentRules = Get-Content -Raw (Join-Path $repoRoot 'spec/rules.json') | ConvertFrom-Json
+$currentConfig = Get-Content -Raw (Join-Path $repoRoot 'spec/semantic-config.json') | ConvertFrom-Json
+foreach ($id in @('DYN-002', 'INT-001')) {
+    $old = @($oldRules.rules | Where-Object id -CEQ $id)
+    $now = @($currentRules.rules | Where-Object id -CEQ $id)
+    if ($old.Count -ne 1 -or $now.Count -ne 1 -or $old[0].requirement_markdown -cne $now[0].requirement_markdown) {
+        throw "Seed rule changed and requires a new case-aware review: $id"
+    }
+}
+if ($oldConfig.core_source_semantics -cne '0.3.2' -or $currentConfig.core_source_semantics -cne '0.3.4' -or
+    $currentConfig.integer_arithmetic -cne 'checked' -or
+    (@($oldConfig.PSObject.Properties.Name | Sort-Object) -join '|') -cne (@($currentConfig.PSObject.Properties.Name | Sort-Object) -join '|')) {
+    throw 'Seed configuration migration is outside the reviewed 0048/0049 boundary.'
+}
+foreach ($property in $oldConfig.PSObject.Properties | Where-Object Name -CNE 'core_source_semantics') {
+    if (($property.Value | ConvertTo-Json -Depth 10 -Compress) -cne ($currentConfig.($property.Name) | ConvertTo-Json -Depth 10 -Compress)) {
+        throw "Seed configuration meaning changed: $($property.Name)"
+    }
+}
+$checks++
 foreach ($validation in @(
     @($corpus, $corpusSchema),
     @($expected, $resultSchema),
@@ -91,11 +131,19 @@ $checks++
 
 $temporary = Join-Path ([IO.Path]::GetTempPath()) "anvl-oracle-$([Guid]::NewGuid().ToString('N')).json"
 try {
-    $stale = Get-Content -Raw -LiteralPath $corpus | ConvertFrom-Json
-    $stale.authority.specification_graph_hash = "sha256:$('0' * 64)"
-    [IO.File]::WriteAllText($temporary, ($stale | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
-    if ((Invoke-Model $temporary).ExitCode -eq 0) {
-        throw "Independent model accepted stale authority."
+    foreach ($field in @('specification_graph_hash', 'rule_set_hash', 'semantic_configuration_hash')) {
+        $stale = Get-Content -Raw -LiteralPath $corpus | ConvertFrom-Json
+        $stale.authority.$field = "sha256:$('0' * 64)"
+        [IO.File]::WriteAllText($temporary, ($stale | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+        $rejected = Invoke-Model $temporary
+        if ($rejected.ExitCode -eq 0 -or -not $rejected.Stderr.Contains('Oracle corpus authority does not match')) {
+            throw "Independent model accepted stale authority: $field"
+        }
+        $checks++
+    }
+    $rejected = Invoke-Model (Join-Path $repoRoot 'semantics/independent/fixtures/checked-i8-add-0047.json')
+    if ($rejected.ExitCode -eq 0 -or -not $rejected.Stderr.Contains('Oracle corpus authority does not match')) {
+        throw 'Independent model silently accepted the historical 0047 authority as current.'
     }
     $checks++
 }

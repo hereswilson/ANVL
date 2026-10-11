@@ -1,0 +1,38 @@
+{
+  "status": "diagnostic_stage_attribution_closed_candidate_not_implemented",
+  "date_utc": "2026-10-04",
+  "requirement": "LOG-005 measured complete-workload costs before optimization or stable profile selection.",
+  "plan": "experiments/log-cli-001/live-cli/stage-profile-batch.json",
+  "manifest": "experiments/log-cli-001/live-cli/stage-profile-receipts.json",
+  "method": "Disposable contained executable wraps the actual worker and reuses unchanged CountedSystem. Safe temporary source-live stage callback, fixed-size six-row measurements; existing worker/library forbid(unsafe_code) retained. Allocator's existing unsafe forwarding is confined to diagnostic executable. Self-check precedes measurement but follows cap verification. No new supported API or Windows query. Same frozen growth-profile2 and native1GiB/60s/1task/output1MiB bounds; no new budget escalation.",
+  "tests": {
+    "red": "Actual baseline2-record worker completes with correct independent application output; stage check fails specifically because diagnostic marker is absent. Measurement-harness red, not a language bug or killed mutant.",
+    "green": "Three cases pass: silent direct/forged bypass and paired2/16-record completed workloads. Literal count/sum/max/output equals Python oracle; validated return0, flush, no boundary/adapter failure, exact pre-instrumentation work counters and six actual host attempts/responses retained. Supervisor confirms expected outcome and reaping. Six ordered markers have consistent signed live deltas; stage times fit the enclosing interval; existing allocator self-check passes.",
+    "independence": "Application bytes are independently specified. Allocator self-check uses literal17/41/9-byte requests and known67 total/41 peak/0 live result. Stage sanity checks are measurement consistency, not an independent implementation of the allocator or proof of arbitrary workloads. No new behavior fault kill is claimed."
+  },
+  "measurements": {
+    "labels": ["precompile", "compile", "admit", "run", "validate", "finish"],
+    "columns": ["elapsed_ns", "requested_bytes", "incremental_peak_bytes", "live_bytes", "live_delta_bytes"],
+    "two_records": {
+      "worker_envelope_ns":1973952041,"supervisor_ms":2222,"cgroup_peak_bytes":443609088,"initial_live_bytes":548,"total_requested_bytes":2206305965,
+      "rows":[[2401156,406716,243232,154182,153634],[1197523821,350893235,15734928,8716891,8562709],[5760328,1701663,38209,8717075,184],[761412834,1853300354,422841192,8691451,-25624],[6109,80,80,8691451,0],[6846756,3917,0,261407,-8430044]]
+    },
+    "sixteen_records": {
+      "worker_envelope_ns":5583007179,"supervisor_ms":5834,"cgroup_peak_bytes":443723776,"initial_live_bytes":548,"total_requested_bytes":14105313185,
+      "rows":[[2449396,406717,243233,154183,153635],[1243414971,350893235,15734928,8716892,8562709],[8727469,1701663,38209,8717076,184],[4322724837,13752307570,422841192,8691452,-25624],[5690,80,80,8691452,0],[5683652,3920,0,261407,-8430045]]
+    },
+    "scope": "Precompile includes inner worker cap check, arguments, receipt/input opening and source assembly. Compile is compile_log_stream_source. Admit includes operation/program/argument/input checks and interpreter construction. Run includes interpreter, real I/O and per-request/response validation. Validate is structural output validation. Finish includes compiler/program teardown and worker receipt serialization/write/flush. Diagnostic self-check/callback installation/report formatting and external supervisor are outside the six intervals. Enclosing timer includes small marker overhead; phase gaps are not silently counted as runtime.",
+    "interpretation": "Compiler requests are identical350893235 bytes and about1.2s in both samples. Execution requests rise1.853GB->13.752GB and time0.761s->4.323s; this interval accounts for the workload-dependent growth. Admission and output checking are small here. Execution incremental requested-live peak is422841192 bytes for both, while cgroup peaks remain about444MB. Cumulative traffic is not resident memory. No phase-peak addition/subtraction, cross-host/backend claim, statistical timing or arbitrary-stream bounded-memory claim."
+  },
+  "candidate_review": {
+    "code_observation": "Machine::close_call clones inout values using Environment::get(...).cloned(), then restore_bindings discards their callee slots. A private move may avoid this redundant copy; the stage result does not prove how much of execution cost it explains.",
+    "candidate": "Stage Environment::remove(parameter) values in the existing updates vector; restore ALL saved bindings; then insert updates in the original order. Preserve StoredValue COW snapshots and all logical charges. No entry/argument copy elision or unrelated interpreter refactor.",
+    "review": "Read-only live_boundary_review found no blocker if staging/order stays exact. Graph validation rejects duplicate parameter binders even raw; raw duplicate caller targets remain last-update-wins. Missing parameters stay skipped. Recursive overlapping/permuted binders need staged restoration. Removal invalidates metadata with no intervening charged/drop operation. Existing vector allocation/OOM exposure remains; no OOM-recovery claim.",
+    "next_tests": "Before editing: add a frozen1-vs-several large no-op-inout allocation discriminator and capture its failure. Add literal recursive two-array inout permutation cases for normal/explicit-return/panic/tight-limit cleanup and raw duplicate-caller/missing-parameter controls. Reuse inout, indexed-read, snapshot and limit suites; freeze existing audit/copyback expectations. Qualify candidate with affected two-host component tests, meaningful fault control and the same Linux complete-workload measurement before adoption; Windows live qualification remains approval-dependent. No research restart or another unchanged larger workload."
+  },
+  "restoration": "All three temporary production files match stage-source-1/before.json exactly. Disposable wrapper removed after archive; recoverable in ubuntu-stage-profile-1/63-anvl-log-stage-probe.rs. Baseline offline release rebuild matches prior positive binary0162cd1191bae47e7e47db1f61a901e62bd059344d90ebe912361a9075ed5c8f, so prior eight-case positives are reused rather than rerun. Existing baseline16-record limit failure remains. No profiler, temporary API or higher work limits remain in production.",
+  "reconciliation": "Two run receipts,729 archived bindings verified, including pre-run batch JSON and all actual source/spec/binary variants. Sidecar inputs, outputs and worker/supervisor records are hashed. Baseline and instrumented harness differ by added exact old-work assertions disclosed in their snapshots; no claim that the red already checked those assertions.",
+  "collaboration": "Root instrumentation/serial runs; existing reviewer requested Astra/high, actual runtime identity/usage unavailable. Ponytail kept existing allocator/native supervision/application paths and fixed counters; no new profiling framework or dependency.",
+  "remaining": "Candidate is not implemented. Windows private native-query approval, user-facing launcher, hostile/max-capacity tests, measured stable-profile approval and all current A1/P03/build-from-empty/full-repository LOG005 gates remain. LOG005 is active, not complete; no commit/push/release.",
+  "claims": {"stage_attribution":true,"production_optimization":false,"stable_profile":false,"qualified_public_cli":false,"windows_worker":false,"log005_complete":false}
+}

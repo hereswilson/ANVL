@@ -1,0 +1,12 @@
+
+running 6 tests
+test all_result_forms_have_literal_typed_value_witnesses ... ok
+test exact_types_and_import_aliases_are_checked_on_both_widths ... ok
+test frozen_shape_assertion_detects_wrong_capacity_and_error_order ... ok
+test malformed_payloads_fail_the_actual_nominal_value_checker ... ok
+test resolver_identity_does_not_authenticate_changed_type_content ... ok
+test shape_validity_is_not_stream_protocol_validity_or_permission ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+

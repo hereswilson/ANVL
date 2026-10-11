@@ -1,0 +1,2 @@
+Private primitive directory: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part30-primitive-__m911k0
+7 aggregate-read O0/O2 source fixtures and 4 targeted faults passed: /mnt/c/Users/Wilson/dev/repos/AILang/target/native-toolchain-tests/part29-source-02/execution-memory-part30.json

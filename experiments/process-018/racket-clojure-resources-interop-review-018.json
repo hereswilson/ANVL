@@ -1,0 +1,493 @@
+{
+  "schema": 1,
+  "checkpoint": "018",
+  "status": "author_frozen_pending_independent_review",
+  "reviewed_on": "2026-10-03",
+  "scope": {
+    "families": [
+      "F19",
+      "F20",
+      "F21",
+      "F22"
+    ],
+    "exact_question_ids": [
+      "F19.affine_ownership",
+      "F19.moves",
+      "F19.shared_borrow",
+      "F19.exclusive_borrow",
+      "F19.lifetimes",
+      "F19.regions",
+      "F19.copy_semantics",
+      "F19.inout",
+      "F19.alias_control",
+      "F20.destructors",
+      "F20.defer",
+      "F20.finally",
+      "F20.resource_scope",
+      "F20.failure_cleanup",
+      "F20.async_cleanup",
+      "F20.cancellation_cleanup",
+      "F21.tracing_gc",
+      "F21.reference_counting",
+      "F21.cycle_collection",
+      "F21.weak_references",
+      "F21.finalizers",
+      "F21.gc_controls",
+      "F21.pinning",
+      "F22.raw_pointers",
+      "F22.explicit_layout",
+      "F22.ffi",
+      "F22.ffi_callbacks",
+      "F22.inline_assembly",
+      "F22.atomics",
+      "F22.volatile",
+      "F22.freestanding",
+      "F22.unsafe_boundary"
+    ],
+    "pairs": 64,
+    "prior_checkpoint017_disjoint_families": [
+      "F15",
+      "F16",
+      "F17",
+      "F18"
+    ],
+    "boundary": "Documentary author proposal only. No runtime, probes, installs, benchmarks, generators, implementation, shared authority or adoption changes."
+  },
+  "counts": {
+    "reviewed_pairs": 64,
+    "inherited_classifications": 11,
+    "new_classifications": 40,
+    "new_explicit_unknowns": 13,
+    "prior_unknown_resolutions": 0,
+    "new_explicit_cells": 53,
+    "label_corrections": 2
+  },
+  "partitions": {
+    "racket": {
+      "inherited_classification_ids": [
+        "F19.alias_control",
+        "F20.resource_scope",
+        "F21.tracing_gc",
+        "F21.finalizers",
+        "F22.raw_pointers",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.unsafe_boundary"
+      ],
+      "prior_unknown_resolved_ids": [],
+      "new_classification_ids": [
+        "F19.exclusive_borrow",
+        "F19.lifetimes",
+        "F19.copy_semantics",
+        "F19.inout",
+        "F20.destructors",
+        "F20.defer",
+        "F20.finally",
+        "F20.failure_cleanup",
+        "F20.cancellation_cleanup",
+        "F21.reference_counting",
+        "F21.cycle_collection",
+        "F21.weak_references",
+        "F21.gc_controls",
+        "F21.pinning",
+        "F22.atomics"
+      ],
+      "investigated_unknown_ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.regions",
+        "F20.async_cleanup",
+        "F22.inline_assembly",
+        "F22.volatile",
+        "F22.freestanding"
+      ],
+      "reused_source_ids": [
+        "D4",
+        "D58",
+        "D93",
+        "S1",
+        "S10",
+        "S12"
+      ],
+      "new_source_ids": [
+        "D95",
+        "D96",
+        "D97",
+        "D98",
+        "D99",
+        "D100",
+        "D101",
+        "D102",
+        "D103",
+        "D104",
+        "D105",
+        "D106",
+        "D107",
+        "D108",
+        "D109",
+        "D110",
+        "D111"
+      ]
+    },
+    "clojure": {
+      "inherited_classification_ids": [
+        "F20.finally",
+        "F20.resource_scope"
+      ],
+      "prior_unknown_resolved_ids": [],
+      "new_classification_ids": [
+        "F19.moves",
+        "F19.shared_borrow",
+        "F19.exclusive_borrow",
+        "F19.lifetimes",
+        "F19.regions",
+        "F19.copy_semantics",
+        "F19.inout",
+        "F20.destructors",
+        "F20.defer",
+        "F20.failure_cleanup",
+        "F20.async_cleanup",
+        "F20.cancellation_cleanup",
+        "F21.tracing_gc",
+        "F21.reference_counting",
+        "F21.cycle_collection",
+        "F21.weak_references",
+        "F21.finalizers",
+        "F21.gc_controls",
+        "F22.raw_pointers",
+        "F22.explicit_layout",
+        "F22.ffi",
+        "F22.ffi_callbacks",
+        "F22.atomics",
+        "F22.freestanding",
+        "F22.unsafe_boundary"
+      ],
+      "investigated_unknown_ids": [
+        "F19.affine_ownership",
+        "F19.alias_control",
+        "F21.pinning",
+        "F22.inline_assembly",
+        "F22.volatile"
+      ],
+      "reused_source_ids": [
+        "D15",
+        "D5",
+        "D50",
+        "D59",
+        "D67",
+        "S3",
+        "S8"
+      ],
+      "new_source_ids": [
+        "D76",
+        "D77",
+        "D78",
+        "D79",
+        "D80",
+        "D81",
+        "D82",
+        "D83",
+        "D84",
+        "D85",
+        "D86",
+        "D87",
+        "D88",
+        "D89",
+        "D90",
+        "D91",
+        "D92"
+      ]
+    }
+  },
+  "source_accounting": {
+    "cited_language_source_bindings": 47,
+    "new_source_objects": 34,
+    "reused_source_bindings": 13,
+    "distinct_cited_urls": 47,
+    "inspection_depth": "Selected primary sections/functions and concrete constructions, not whole documents, page-count completeness or release-wide/runtime qualification.",
+    "racket_scope": "9.3-labelled rolling Reference/FFI and Inside manual; base Racket, Typed Racket occurrence rules, BC embedding and CS callback restrictions distinguished. Existing source objects are not rewritten when re-inspected.",
+    "clojure_scope": "Fixed Clojure 1.12.4 core.clj with-open/locking and Compiler.java TryExpr, rolling language/type-provider docs, fixed JDK21 host APIs and final JDK22 FFM as explicitly scoped alternative. JDK22 evidence does not revise owner metadata or imply ClojureScript support. Netty4 wiki and Missionary master/historical author construction are not pinned-release qualifications.",
+    "reused_sections": {
+      "racket": {
+        "S1": "Object-reference alias example and reachability model.",
+        "S10": "Unsafe FFI declarations, _ptr conversion, raw/managed allocation and pointer retention.",
+        "S12": "Mutation and mutable-path limitations on occurrence refinement.",
+        "D4": "dynamic-wind post/pre behavior, re-entry and cancel-canceled example.",
+        "D58": "Output port GC warning and starred versus unstarred call-with-file dynamic extent.",
+        "D93": "Package catalog/source checksum and linear files; neither fixed raw nor blob source route returned its body."
+      },
+      "clojure": {
+        "D5": "Fixed with-open and locking macro expansions.",
+        "D15": "Transient structural sharing, return-value threading, persistent! invalidation and post-1.7 isolation discipline.",
+        "D50": "Atom swap retry/CAS and pure update requirement.",
+        "D59": "Fixed TryExpr finally emission before pending throwable rethrow.",
+        "D67": "ann/ann-datatype/ann-protocol/check-ns and typed atom APIs; no demonstrated alias-consumption rule.",
+        "S3": "try/catch/finally normal/abnormal exit.",
+        "S8": "Class/member access, host methods, array mutation and type-hint boundaries."
+      }
+    },
+    "new_sections": "Appended D95-D111 (Racket) and D76-D92 (Clojure) individually record exact selected sections and limits.",
+    "additional_exploration_not_counted_as_cited_sources": [
+      "Racket Allocation and Finalization retainer/deallocator page was inspected; retainer naming alone was not used as evidence of a reference-counting mechanism. The explicit BC C API reference count is cited instead.",
+      "Objective-C FFI selected message/dealloc sections inspected as an alternative; no extra Objective-C capability or provider dependency added."
+    ],
+    "failed_routes": [
+      "Turnstile lin.rkt fixed checksum raw.githubusercontent.com route failed; GitHub fixed-blob fallback also failed. Catalog and occurrence-checker inspection establish an investigated gap, not absent affine/move/shared-borrow support.",
+      "A VM-primitives click initially failed to resolve; the valid page was subsequently opened and read. Primary-manual inline-assembly search had no qualified witness; no absence conclusion taken."
+    ]
+  },
+  "findings": [
+    "Racket tracing_gc tooling->platform_api: documented runtime reachability/tracing. finalizers tooling->standard_library: wills and FFI register-finalizer are explicit callable mechanisms. Other inherited labels unchanged.",
+    "Clojure F20.finally was split from its grouped F23.exceptions claim; the outside F23 support/note/source fact is unchanged.",
+    "Racket dynamic-wind cleanup follows control transfer and can re-enter or redirect it; starred file combinators, custodian shutdown, wills and break masking have different promises.",
+    "Clojure with-open is nested finally, not Java suppressed-exception aggregation. The failure-precedence note is an explicit inference from the inspected fixed compiler emission.",
+    "JDK22 arenas and segment checks support scoped native memory, not static ownership or arbitrary managed-object pinning. Native-access permission is not signature/lifetime validation.",
+    "Missionary async cleanup is a historical concrete cancel-and-await construction plus current API contract, not unbounded progress or pinned release compatibility.",
+    "Cooperative locks/transient invalidation receive only partial ownership credit; raw aliases can bypass guards. GC, weak reachability and stable addresses are independent of deterministic release."
+  ],
+  "unresolved": [
+    {
+      "languages": [
+        "racket"
+      ],
+      "ids": [
+        "F19.affine_ownership",
+        "F19.moves",
+        "F19.shared_borrow"
+      ],
+      "routes": [
+        "Typed Racket occurrence/alias rules",
+        "Turnstile linear catalog then fixed raw/blob sources"
+      ],
+      "gap": "No inspected consumption/transfer/shared-lease rule body.",
+      "consequence": "Do not substitute static ownership for runtime retention or cooperative guards.",
+      "next_check": "When B5/B7 needs a static comparison, obtain a pinned linear dialect and an explicit duplicated-use/escaped-lease rejection witness."
+    },
+    {
+      "languages": [
+        "racket"
+      ],
+      "ids": [
+        "F19.regions"
+      ],
+      "routes": [
+        "Custodian shutdown and custom foreign registration",
+        "malloc/free allocation modes"
+      ],
+      "gap": "Resource grouping does not prove an allocation arena.",
+      "consequence": "Bulk allocation reclamation and pointer invalidation remain unqualified.",
+      "next_check": "Inspect a concrete arena allocator showing every allocation's membership and teardown."
+    },
+    {
+      "languages": [
+        "racket"
+      ],
+      "ids": [
+        "F20.async_cleanup"
+      ],
+      "routes": [
+        "dynamic-wind and thread/break contracts",
+        "Atomic custodian foreign shutdown callbacks"
+      ],
+      "gap": "No inspected suspendable cleanup task contract.",
+      "consequence": "Do not assume cancellation waits for asynchronous teardown.",
+      "next_check": "Qualify a concrete provider's suspend, join, masking and cleanup-failure rules for the existing B6 consumer."
+    },
+    {
+      "languages": [
+        "clojure"
+      ],
+      "ids": [
+        "F19.affine_ownership",
+        "F19.alias_control"
+      ],
+      "routes": [
+        "Transient invalidation/isolation documentation",
+        "Typed Clojure annotation/checker API"
+      ],
+      "gap": "Runtime protocols/type annotations do not establish a static alias-consumption checker.",
+      "consequence": "Alias acceptance remains distinct from safe concurrent mutation.",
+      "next_check": "Require a named checker rule and failed duplicate/alias example before changing classification."
+    },
+    {
+      "languages": [
+        "clojure"
+      ],
+      "ids": [
+        "F21.pinning"
+      ],
+      "routes": [
+        "JDK22 critical heap-address downcalls",
+        "Arena/native segments plus G1 relocation"
+      ],
+      "gap": "A call-scoped address or separate native allocation is not a persistent managed-object pin lease.",
+      "consequence": "Retaining an on-heap native address beyond a call remains unqualified.",
+      "next_check": "Inspect a concrete host pin API with explicit copy, movement and release guarantees."
+    },
+    {
+      "languages": [
+        "racket",
+        "clojure"
+      ],
+      "ids": [
+        "F22.inline_assembly"
+      ],
+      "routes": [
+        "Racket FFI and VM primitives; primary manual query",
+        "Clojure JVM emitter/interoperation and Graal AOT"
+      ],
+      "gap": "No embedded assembly witness with compiler operand/clobber constraints.",
+      "consequence": "Native calls and compilation cannot be credited as inline assembly.",
+      "next_check": "Only reopen for a named target/compiler intrinsic needed by B9."
+    },
+    {
+      "languages": [
+        "racket",
+        "clojure"
+      ],
+      "ids": [
+        "F22.volatile"
+      ],
+      "routes": [
+        "Racket pointer access versus acquire/release memory-order chapter",
+        "JDK VarHandle ordering versus foreign segment access"
+      ],
+      "gap": "No target MMIO access-width/observability contract established.",
+      "consequence": "Synchronization operations must not be used as evidence for device IO.",
+      "next_check": "Inspect a target-specific native accessor with independent device transaction oracle."
+    },
+    {
+      "languages": [
+        "racket"
+      ],
+      "ids": [
+        "F22.freestanding"
+      ],
+      "routes": [
+        "raco exe/compiler/embed executable bundling",
+        "Inside CS/BC runtime embedding scope"
+      ],
+      "gap": "No inspected no-host-OS or reduced-runtime target.",
+      "consequence": "Standalone distribution is not a freestanding guarantee.",
+      "next_check": "Reopen if an actual B9 deployment requires a documented reduced-runtime target and supported subset."
+    }
+  ],
+  "consumer_handoff": [
+    {
+      "owners": "Existing B5/B7 ownership and B9 interop consumers",
+      "alternatives": "Owned affine access control versus GC roots, transient edit sessions, cooperative locks and JDK22 native arenas.",
+      "oracle": "Independent allowed-access table separates alias creation, write exclusion, expired-session/arena access and foreign-retained pointers.",
+      "faults": "Duplicate alias, bypassed lock, persistent! reuse, close racing native use, wrong-thread segment access.",
+      "metrics": "Static/runtime rejection counts, peak retained bytes, invalid-access outcomes and lock wait; no performance result claimed.",
+      "falsifier": "Any surviving alias bypasses the proposed ownership guarantee, or valid access is rejected outside the documented scope."
+    },
+    {
+      "owners": "Existing B3/B6 cleanup and LOG resource consumers",
+      "alternatives": "Bounded affine cleanup versus dynamic-wind/starred file scope, with-open and Missionary cancel-and-await.",
+      "oracle": "Expected acquisition/exit/close trace and exact winning failure recorded before execution.",
+      "faults": "Body failure plus close failure, continuation re-entry, break versus kill, detached task, indefinitely blocked cleanup.",
+      "metrics": "Close count/order, exception identity, leaked handles, cleanup completion delay and cancelled-child lifetime.",
+      "falsifier": "A claimed exactly-once action repeats, cleanup loses the intended primary failure, or parent completion precedes required teardown."
+    },
+    {
+      "owners": "Existing B5/B6 memory and LOG cache consumers",
+      "alternatives": "Explicit release versus tracing GC, weak boxes/references, wills/Cleaner and Netty reference counts.",
+      "oracle": "Reachability graph and counted ownership ledger, with reclamation eligibility separate from deadlines.",
+      "faults": "Strong cycle, finalizer captures target, double release, slice without retain, stale pointer after wrapper collection.",
+      "metrics": "Peak heap/native retention, pause distribution, callback counts and leak/double-free diagnostics.",
+      "falsifier": "A design equates weak clearing or finalization eligibility with deterministic release, or retention is mistaken for immobility."
+    },
+    {
+      "owners": "Existing B9 native/FFI consumer",
+      "alternatives": "Checked adapter and explicit callback lease versus raw Racket FFI or JDK22 restricted native calls.",
+      "oracle": "Independent ABI layout/signature and native callback registration/quiescence trace.",
+      "faults": "Bad alignment/size, callback retained past arena/keep box, exception across callback, foreign-thread invocation, GC during blocking call.",
+      "metrics": "Boundary rejection, retained callback bytes, late invocation count and native resource balance.",
+      "falsifier": "The adapter frees a callback before native quiescence, assumes an unchecked signature is validated, or mistakes a keep-alive for a pin."
+    },
+    {
+      "owners": "Existing B9 target-memory comparison",
+      "alternatives": "Box/Atom CAS and host acquire-release operations versus separately qualified device-access wrapper.",
+      "oracle": "Independent atomic history and device access-width/count trace; no device result is supplied by this review.",
+      "faults": "CAS retry with effects, spurious failure, unguarded alias mutation and coalesced/widened device accesses.",
+      "metrics": "Retry/effect counts, ordering violations and observable transactions.",
+      "falsifier": "Synchronization success is used to infer volatile/MMIO correctness or callback/memory lifetime."
+    }
+  ],
+  "preservation": {
+    "baseline": "experiments/process-018/comparative-research-baseline-018.json",
+    "baseline_sha256": "2d332a1bcfd1605b0a6eec4c75d49547cee3534e4ea0eb308837caaf809f17e2",
+    "canonicalization": "Baseline018 selects support/note/sources for expanded-cell digests; original source arrays/order and metadata are separately hashed. The full non-ids check happened to match because neither RC owner has extra outside claim keys; that equivalence is not generalized to other owners.",
+    "outside_cells": 411,
+    "original_source_objects": 169,
+    "owners": {
+      "racket": {
+        "before_sha256": "a0d212f550f3b06784238086f98c251b83e3674d3bff6dae58fd7281e43f936a",
+        "outside_cell_count": 212,
+        "outside_cells_sha256": "56887d621e215fcdb4032ac706651c8c6e7a5e1383b793a52988486053c4bc77",
+        "original_source_count": 94,
+        "original_sources_sha256": "c83ec009fff7162442a4c91016fe4270397a8ed2e6096065d4e4c4783d8bb127",
+        "metadata_sha256": "f06151159a86b66dde2a7b3128712749535e49beebecd39eec52d8bf83c4c231",
+        "outside_match": true,
+        "original_sources_and_order_match": true,
+        "metadata_match": true
+      },
+      "clojure": {
+        "before_sha256": "7a8ad70b7f3682a9f0b5874588b0f7689051155371510bf0f7063804fb2f07c0",
+        "outside_cell_count": 199,
+        "outside_cells_sha256": "72bed9b42b56785250f162b6b02d31c08c077d4333a30878b7eb37739da7da89",
+        "original_source_count": 75,
+        "original_sources_sha256": "0edf2fdea02e69a5a2a1929b78cb212a1ef05ef966a9ac770a60d3fa2c45fe9f",
+        "metadata_sha256": "a2f302cfe5c112d2eb6cb4cb179f352ccb1140199d90e53f40bbc3d96b050f8e",
+        "outside_match": true,
+        "original_sources_and_order_match": true,
+        "metadata_match": true
+      }
+    },
+    "checks": [
+      "All 32 current exact question IDs match baseline for each owner; no duplicate expanded ID.",
+      "All source references admitted by read-only language_matrix.py --summary; JSON parsed; git diff --check clean.",
+      "Initial owner byte hashes matched baseline before edits. No outside fact, old source object/order, metadata or baseline changed."
+    ],
+    "owner_sha256": {
+      "research/language-matrix/details/racket.json": "304cded592cf101b85e16b3530feee1df0f498b4ffcfa828be358d1d4e1e86d2",
+      "research/language-matrix/details/clojure.json": "1030e3adc6f90d3b95104f10284e591ca748728e20ae75a43c21322e37f1e270"
+    }
+  },
+  "timing": {
+    "started_utc": "2026-10-03 23:09:32 UTC",
+    "owner_authoring_and_admission_finished_utc": "2026-10-03 23:19:49 UTC",
+    "owner_authoring_and_admission_seconds": 617,
+    "receipt_started_utc": "2026-10-03 23:19:49 UTC",
+    "measurement_note": "Live wall clocks; elapsed includes reads, coordination, patching and read-only admission. Receipt serialization and final hash readback are separately clocked; no inferred page-count or research-only duration.",
+    "receipt_draft_finished_utc": "2026-10-03 23:21:04 UTC",
+    "receipt_draft_seconds": 75,
+    "finalization_note": "Final write/JSON/hash readback interval is reported with the frozen receipt hash in the handoff, avoiding a self-referential receipt hash or hidden finalization time."
+  },
+  "acceptance": "Not self-accepted. Separate root review must read all 64 pairs and consequence-sample sources; final receipt hash is reported outside the self-binding document.",
+  "preservation_scope_readback": {
+    "started_utc": "2026-10-03 23:22:09 UTC",
+    "outside_extra_field_objects": {
+      "racket": 0,
+      "clojure": 0
+    },
+    "independent_evidence": "Reverse only the author's appended sources and scoped claim replacements, restoring the original grouped outside F23 object; reconstructed full original owner byte hashes match immutable baseline before_sha256 exactly.",
+    "initial_byte_hashes": {
+      "racket": "a0d212f550f3b06784238086f98c251b83e3674d3bff6dae58fd7281e43f936a",
+      "clojure": "7a8ad70b7f3682a9f0b5874588b0f7689051155371510bf0f7063804fb2f07c0"
+    },
+    "limit": "Baseline selected fields alone would not detect deletion of an unrecorded extra field; reverse-byte reconstruction supplies independent full-file evidence here."
+  },
+  "peer_requested_correction": {
+    "question": "racket:F20.cancellation_cleanup",
+    "source": "D97, Breaks lines51-52 freshly re-read",
+    "change": "Qualify dynamic-wind masking as disabled on entry unless the pre/post thunk explicitly enables breaks.",
+    "unchanged": "Support label, references, every other claim, every source object, metadata and counts.",
+    "source_reinspection_utc": "2026-10-03 23:22:46 UTC",
+    "owner_repair_readback_utc": "2026-10-03 23:23:04 UTC",
+    "source_owner_repair_seconds": 18,
+    "receipt_finalization": "Separately clocked and hash-bound in the handoff; no self-acceptance."
+  }
+}

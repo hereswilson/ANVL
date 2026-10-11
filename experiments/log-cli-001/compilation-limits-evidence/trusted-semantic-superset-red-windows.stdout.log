@@ -1,0 +1,12 @@
+
+running 1 test
+test rejects_checker_superset_even_when_every_supplied_source_matches ... FAILED
+
+failures:
+
+failures:
+    rejects_checker_superset_even_when_every_supplied_source_matches
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+
+

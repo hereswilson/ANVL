@@ -1,0 +1,806 @@
+{
+  "id": "python-collections-review-003",
+  "campaign": "PROCESS-018",
+  "checkpoint": "003",
+  "status": "author-source-packet-frozen-pending-separate-review",
+  "scope": {
+    "language": "python",
+    "fresh_question_count": 56,
+    "families": "F03/F04 all 40; F01/F02 remaining inherited 16",
+    "frozen_question_owner": "research/language-matrix/subfeatures.json",
+    "method": "research/language-matrix/README.md",
+    "writer": "campaign_rust_basics",
+    "separate_review": "campaign_js_ts_basics/root; not yet accepted in this receipt",
+    "owner_files": [
+      "research/language-matrix/details/python.json",
+      "experiments/process-018/python-collections-review-003.json"
+    ],
+    "not_claimed": [
+      "whole-language completion",
+      "new execution qualification",
+      "ANVL implementation or semantic adoption",
+      "campaign completion"
+    ]
+  },
+  "time": {
+    "started_at_utc": "2026-10-03T15:10:25Z",
+    "source_and_owner_edit_end_utc": "2026-10-03T15:21:26Z",
+    "basis": "Observed wall-clock timestamps; final receipt/validation freeze follows below.",
+    "model_tokens": null,
+    "model_cost": null,
+    "hard_token_or_money_limit": null,
+    "bounds": "One source-coherent 56-question packet; no runtime experiments, installs or full-repository checks. Stop at reviewable documentary packet; unresolved contract gaps remain explicit.",
+    "source_and_owner_edit_elapsed_seconds": 661,
+    "final_check_at_utc": "2026-10-03T15:22:07Z",
+    "elapsed_seconds_to_final_check": 702
+  },
+  "counts": {
+    "before": {
+      "scope_classified": 33,
+      "scope_missing": 23,
+      "scope_explicit_unknown": 0,
+      "scope_by_support": {
+        "language": 19,
+        "tooling": 2,
+        "partial": 4,
+        "standard_library": 7,
+        "missing": 23,
+        "absent": 1
+      },
+      "python_all_classified": 101,
+      "python_all_unknown_including_missing": 264,
+      "detail_sources": 15
+    },
+    "after": {
+      "scope_classified": 55,
+      "scope_explicit_unknown": 1,
+      "scope_missing": 0,
+      "scope_by_support": {
+        "language": 25,
+        "tooling": 3,
+        "partial": 3,
+        "standard_library": 18,
+        "constructible": 3,
+        "unknown": 1,
+        "third_party": 3
+      },
+      "python_all_classified": 123,
+      "python_all_unknown_including_missing": 242,
+      "detail_sources": 34
+    },
+    "delta": {
+      "new_classifications": 22,
+      "new_investigated_unknowns": 1,
+      "inherited_revalidated": 33,
+      "inherited_support_retained": 29,
+      "inherited_support_corrected": 4,
+      "pilot_cells_reused_not_new": 12
+    },
+    "f01_f04_combined_with_pilot": {
+      "questions": 68,
+      "classified": 66,
+      "explicit_unknown": 2
+    },
+    "taxonomy_questions": 365
+  },
+  "reviewed": [
+    {
+      "id": "F01.mutable_binding",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F01.immutable_binding",
+      "before": "tooling",
+      "after": "tooling"
+    },
+    {
+      "id": "F01.lexical_scope",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F01.shadowing",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F01.definite_initialization",
+      "before": "partial",
+      "after": "partial"
+    },
+    {
+      "id": "F01.constants",
+      "before": "tooling",
+      "after": "tooling"
+    },
+    {
+      "id": "F01.conditionals",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F01.direct_functions",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F01.early_return",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F01.recursion",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F02.while",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F02.for_counted",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F02.for_each",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F02.break",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F02.continue",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F02.loop_else",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F03.records",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F03.tuples",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F03.variants",
+      "before": "missing",
+      "after": "partial"
+    },
+    {
+      "id": "F03.enums",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F03.destructuring",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F03.pattern_matching",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F03.exhaustiveness",
+      "before": "absent",
+      "after": "tooling"
+    },
+    {
+      "id": "F03.pattern_guards",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F03.recursive_data",
+      "before": "missing",
+      "after": "language"
+    },
+    {
+      "id": "F03.record_update",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F03.or_patterns",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F03.view_patterns",
+      "before": "missing",
+      "after": "language"
+    },
+    {
+      "id": "F04.fixed_array",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.dynamic_array",
+      "before": "partial",
+      "after": "language"
+    },
+    {
+      "id": "F04.slice",
+      "before": "partial",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.multidimensional_array",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.singly_linked_list",
+      "before": "missing",
+      "after": "constructible"
+    },
+    {
+      "id": "F04.doubly_linked_list",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.intrusive_list",
+      "before": "missing",
+      "after": "unknown"
+    },
+    {
+      "id": "F04.persistent_sequence",
+      "before": "missing",
+      "after": "third_party"
+    },
+    {
+      "id": "F04.hash_map",
+      "before": "missing",
+      "after": "language"
+    },
+    {
+      "id": "F04.ordered_map",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F04.set",
+      "before": "language",
+      "after": "language"
+    },
+    {
+      "id": "F04.deque",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.priority_queue",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.bounds_checking",
+      "before": "missing",
+      "after": "language"
+    },
+    {
+      "id": "F04.iterator_invalidation",
+      "before": "missing",
+      "after": "partial"
+    },
+    {
+      "id": "F04.array_repetition",
+      "before": "missing",
+      "after": "language"
+    },
+    {
+      "id": "F04.sort_in_place",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.sort_copy",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.stable_sort",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.unstable_sort",
+      "before": "missing",
+      "after": "third_party"
+    },
+    {
+      "id": "F04.sort_key",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.sort_comparator",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.linear_search",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.binary_search",
+      "before": "partial",
+      "after": "constructible"
+    },
+    {
+      "id": "F04.search_boundaries",
+      "before": "standard_library",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.partition",
+      "before": "missing",
+      "after": "third_party"
+    },
+    {
+      "id": "F04.selection",
+      "before": "missing",
+      "after": "standard_library"
+    },
+    {
+      "id": "F04.deduplication",
+      "before": "missing",
+      "after": "constructible"
+    }
+  ],
+  "preservation": {
+    "pilot_receipt": "experiments/process-018/python-basics-pilot.json",
+    "pilot_receipt_sha256": "7BD12D5259676E65392C61669B8AF9773A3F4D6E2C2DE2C5FA46A7BA5B00345B",
+    "pilot_claim_objects_equal": [
+      {
+        "id": "F01.dynamic_scope",
+        "equal": true
+      },
+      {
+        "id": "F01.short_circuit",
+        "equal": true
+      },
+      {
+        "id": "F01.assignment_expression",
+        "equal": true
+      },
+      {
+        "id": "F01.evaluation_order",
+        "equal": true
+      },
+      {
+        "id": "F02.do_while",
+        "equal": true
+      },
+      {
+        "id": "F02.infinite_loop",
+        "equal": true
+      },
+      {
+        "id": "F02.labeled_exit",
+        "equal": true
+      },
+      {
+        "id": "F02.loop_value",
+        "equal": true
+      },
+      {
+        "id": "F02.tail_calls",
+        "equal": true
+      },
+      {
+        "id": "F02.nested_loops",
+        "equal": true
+      },
+      {
+        "id": "F02.loop_contracts",
+        "equal": true
+      },
+      {
+        "id": "F02.goto",
+        "equal": true
+      }
+    ],
+    "outside_fresh_scope_expanded_claims_equal": 69,
+    "outside_f01_f04_expanded_claims_equal": 57,
+    "comparison": "Compared all existing out-of-scope expanded support/note/sources; all twelve pilot claim objects also retain exact IDs/support/note/sources. Splitting F01.direct_functions out of its F09 group preserves all F09 expanded values.",
+    "old_source_definitions": [
+      {
+        "id": "D6",
+        "field_changes": [
+          "inspected"
+        ],
+        "change": "Appended newly inspected section text; original prefix, ID/title/URL/limits unchanged."
+      },
+      {
+        "id": "D7",
+        "field_changes": [
+          "inspected"
+        ],
+        "change": "Appended newly inspected section text; original prefix, ID/title/URL/limits unchanged."
+      },
+      {
+        "id": "D4",
+        "field_changes": [
+          "inspected"
+        ],
+        "change": "Appended newly inspected section text; original prefix, ID/title/URL/limits unchanged."
+      },
+      {
+        "id": "D10",
+        "field_changes": [
+          "inspected"
+        ],
+        "change": "Appended newly inspected section text; original prefix, ID/title/URL/limits unchanged."
+      }
+    ],
+    "other_existing_sources_unchanged": 11,
+    "history": "No pilot or 002 history file written; broad Python record and taxonomy unchanged."
+  },
+  "source_review": {
+    "version": "Reference/stdlib pages displayed Python 3.14.8; this is documentation, not a claim that the installed interpreter is 3.14.8.",
+    "new_ids": [
+      "D16",
+      "D17",
+      "D18",
+      "D19",
+      "D20",
+      "D21",
+      "D22",
+      "D23",
+      "D24",
+      "D25",
+      "D26",
+      "D27",
+      "D28",
+      "D29",
+      "D30",
+      "D31",
+      "D32",
+      "D33",
+      "D34"
+    ],
+    "new_sections": "Exact URLs/sections/version limitations are recorded once in owner sources D16-D34.",
+    "reused_ids": [
+      "S1",
+      "S2",
+      "D1",
+      "D2",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D10"
+    ],
+    "reused_sections": [
+      {
+        "ids": [
+          "S1"
+        ],
+        "sections": "Objects/tuples; hashing/equality; 3.3.2 descriptor/property invocation."
+      },
+      {
+        "ids": [
+          "S2"
+        ],
+        "sections": "8.1 if, 8.2 while, 8.3 for; 8.6 match overview/guards/OR/class patterns; 8.7 function definitions."
+      },
+      {
+        "ids": [
+          "D1"
+        ],
+        "sections": "4.2 binding, name resolution, unbound-local and shadowing behavior; no new dynamic-scope review counted."
+      },
+      {
+        "ids": [
+          "D2"
+        ],
+        "sections": "deque end operations, bounded eviction, reversal and indexed access."
+      },
+      {
+        "ids": [
+          "D4"
+        ],
+        "sections": "7.2 unpacking; 7.6 return; reused already-inspected nearest-loop transfer rules."
+      },
+      {
+        "ids": [
+          "D5"
+        ],
+        "sections": "getrecursionlimit/setrecursionlimit."
+      },
+      {
+        "ids": [
+          "D6"
+        ],
+        "sections": "Sorting basics, key calls, stability/reverse, comparison adapters, unorderable types."
+      },
+      {
+        "ids": [
+          "D7"
+        ],
+        "sections": "Boundaries/key parameter, performance notes, Searching Sorted Lists exact-index recipe."
+      },
+      {
+        "ids": [
+          "D10"
+        ],
+        "sections": "6.13 conditional expressions only; pilot expression claims are reused, not recounted."
+      }
+    ],
+    "provider_scopes": [
+      {
+        "provider": "CPython",
+        "scope": "3.14 branch deque/heapq source inspected, not immutable commit-pinned nor asserted identical to every 3.14.8 build."
+      },
+      {
+        "provider": "mypy",
+        "scope": "2.4.0 displayed docs; exhaustive-match requires opt-in flag; no checker run."
+      },
+      {
+        "provider": "NumPy",
+        "scope": "2.5 displayed docs; heapsort option only; no installation or Python 3.14 binary qualification."
+      },
+      {
+        "provider": "more-itertools",
+        "scope": "11.1.0 displayed API and source; current two-deque implementation, not assumed tee recipe."
+      },
+      {
+        "provider": "Pyrsistent",
+        "scope": "v0.20.0 versioned docs resolve initial rolling-doc ambiguity. Pure/C variants remain separate; Python 3.14 compatibility and performance unqualified."
+      }
+    ],
+    "no_source_inheritance": "Each reviewed question was compared with its frozen wording; broad existing source presence was not treated as review."
+  },
+  "hard_cases_and_corrections": [
+    {
+      "ids": [
+        "F01.immutable_binding",
+        "F01.constants",
+        "F03.exhaustiveness"
+      ],
+      "finding": "Checker-only restrictions do not become runtime immutability, general constant evaluation or mandatory closed-match checking. F03.exhaustiveness changes absent to tooling using named configured mypy evidence; the old runtime fallthrough limitation remains."
+    },
+    {
+      "ids": [
+        "F03.view_patterns",
+        "F03.pattern_matching",
+        "F03.pattern_guards"
+      ],
+      "finding": "Computed view support is the explicit composition of class-pattern attribute lookup and descriptor/property invocation, not arbitrary active-pattern calls. Failed captures and repeated getter counts are not portable guarantees; getter and guard effects matter."
+    },
+    {
+      "ids": [
+        "F04.dynamic_array",
+        "F04.slice",
+        "F04.doubly_linked_list"
+      ],
+      "finding": "Partial list/layout and slice answers are corrected with CPython contiguous-reference and memoryview evidence. Linked-block deque traversal qualifies the doubly-linked question narrowly, without exposing node identity or establishing intrusive ownership."
+    },
+    {
+      "ids": [
+        "F04.binary_search",
+        "F04.search_boundaries"
+      ],
+      "finding": "Exact-index construction is now documented, not merely plausible: bounds/equality checks refine a bisect boundary into first match or ValueError. The partial label becomes constructible, not a found-result API claim."
+    },
+    {
+      "ids": [
+        "F04.partition",
+        "F04.selection",
+        "F04.deduplication"
+      ],
+      "finding": "Lazy results can retain unconsumed data; top-k still sorts its selected candidates and can fall back to full sorting. Documented dedup recipes are application construction, with first-occurrence and adjacent/global policies kept distinct."
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.unstable_sort",
+        "F04.sort_comparator"
+      ],
+      "finding": "In-place does not mean allocation-free or rollback-safe; comparison failures/effects and NaNs require a policy. NumPy heapsort's zero algorithm workspace excludes result/contiguous-copy allocation."
+    }
+  ],
+  "unresolved_and_retrieval_limits": [
+    {
+      "ids": [
+        "F04.intrusive_list"
+      ],
+      "routes": [
+        "Python ctypes: Arrays/Pointers/Incomplete Types embeds next in a user-defined cell; _objects/_b_base_ describe keepalive/owner metadata.",
+        "CPython 3.14 deque block source: internal links do not establish external user-element ownership.",
+        "Web query: Python intrusive linked list documentation ownership node; returned mostly unrelated/non-primary discussions, not adopted as evidence."
+      ],
+      "gap": "No complete user-container removal/ownership/lifetime contract established. A self-linked ctypes cell is evidence of linkage, not by itself a qualified intrusive container.",
+      "consequence": "Explicit unknown; not absent. It does not block existing fixed-buffer/snapshot consumers.",
+      "next_action": "Only if a real node-identity consumer appears, inspect a named intrusive adapter's insertion/removal, multi-membership, foreign allocation and lifetime guarantees, then register safe positive/negative ownership cases.",
+      "stop_reason": "Two materially different primary avenues examined; another broad search has lower value than selecting an actual provider/consumer."
+    },
+    {
+      "ids": [
+        "F04.persistent_sequence"
+      ],
+      "routes": [
+        "Initial latest intro has a moving-target heading.",
+        "GitHub v0.20.0 tree open returned Internal Error.",
+        "Read the Docs project/version listing and versioned v0.20.0 intro plus package's 0.20.0 PyPI page resolved a documented version."
+      ],
+      "gap": "Current interpreter/extension compatibility remains unexecuted; release/source correspondence not cryptographically pinned.",
+      "consequence": "Third-party documentary classification retained, not installability or speed endorsement.",
+      "next_action": "If retained snapshots become a selected implementation candidate, pin package artifact/provider, validate interpreter support, then compare whole-consumer retention and update cost."
+    },
+    {
+      "ids": [
+        "F04.unstable_sort"
+      ],
+      "routes": [
+        "NumPy sort page complexity table and later introsort explanation inspected."
+      ],
+      "gap": "Quicksort table and narrative differ on worst-case wording.",
+      "consequence": "Claim uses unambiguous heapsort row; no quicksort cost conclusion.",
+      "next_action": "Before selecting quicksort, check exact dtype/implementation source or upstream clarification for a pinned version."
+    },
+    {
+      "ids": [
+        "F04.sort_in_place",
+        "F04.iterator_invalidation"
+      ],
+      "routes": [
+        "list.sort/common sequence rules, dict views and memoryview exporter/release rules inspected."
+      ],
+      "gap": "No portable byte allocation bound or single mutation-invalidation policy across custom containers.",
+      "consequence": "No zero-allocation assertion; invalidation stays partial/type-specific.",
+      "next_action": "Pin representation and callback/mutation policies in B2/B5 before measuring or exporting APIs."
+    }
+  ],
+  "consumer_implications": [
+    {
+      "owners": [
+        "F01",
+        "F02",
+        "B1",
+        "B6"
+      ],
+      "existing_consumers": [
+        "experiments/process-018/core-execution-review.md",
+        "experiments/log-cli-001/plan.md",
+        "experiments/constant-engine-001/research.json"
+      ],
+      "disposition": "Retain admitted core/constant semantics; do not transplant Python's checker convention into ANVL runtime guarantees. Distinguish rebinding, alias mutation and deferred cleanup in existing LOG source cases.",
+      "alternative": "Explicit runtime admission or existing bounded constant engine versus optional annotations; compare identical invalid and effectful inputs.",
+      "falsifier": "A claimed immutable/constant optimization is invalid if an alias or callback changes an observed value, or accepted/rejected inputs differ."
+    },
+    {
+      "owners": [
+        "F03",
+        "B1",
+        "B4",
+        "B6"
+      ],
+      "existing_consumers": [
+        "research/language-feature-inventory-2026.md",
+        "experiments/type-system-001/research.json",
+        "experiments/effect-contract-resource-001/research.json"
+      ],
+      "disposition": "Use current record/variant consumers and M6 admission before considering computed views or open class alternatives. A class getter introduces effects into matching; static exhaustiveness depends on the known family/configuration.",
+      "alternative": "Closed tagged variants with explicit pure extraction versus property-backed/open-class matching.",
+      "falsifier": "A refactor fails if an added alternative silently escapes a promised exhaustive check, or a getter/guard changes failure order or accepted effects."
+    },
+    {
+      "owners": [
+        "F04",
+        "B2",
+        "B3",
+        "B5",
+        "B9",
+        "B10"
+      ],
+      "existing_consumers": [
+        "experiments/log-cli-001/plan.md",
+        "experiments/process-018/array-screening.md",
+        "experiments/memory-model-001/research.json",
+        "spec/decisions/0010-staged-proof-application-portfolio.md"
+      ],
+      "disposition": "Keep existing fixed-buffer, streaming and snapshot/consuming-handle baselines for LOG aggregation and the Performance Lab loop. Collections count does not justify adopting NumPy/Pyrsistent/more-itertools or adding language primitives.",
+      "alternative": "Simple one-pass lists/full sorting versus lazy partition/top-k/persistent snapshots; compare same output order, errors, retained identities, bytes and deployment burden.",
+      "falsifier": "Reject a candidate if it violates literal LOG observations or retention limits; a faster happy-path loop cannot offset skipped predicate failures, reordered ties or unbounded lag queues."
+    }
+  ],
+  "proposed_probes_unexecuted": [
+    {
+      "id": "PY003-alias-and-bounds",
+      "owners": [
+        "F04",
+        "B2",
+        "B5"
+      ],
+      "design": "Contrast repeated nested list references, per-iteration construction, copied list slices and readonly memoryview over mutable storage. Freeze literal expected cells after one mutation, negative/out-of-range indexing and release failure; only then measure retained bytes."
+    },
+    {
+      "id": "PY003-match-effects",
+      "owners": [
+        "F03",
+        "B1",
+        "B4",
+        "B6"
+      ],
+      "design": "Use distinct Enum/class alternatives, missing case, getter AttributeError versus another exception, guard false and OR bind mismatches. Separate configured checker diagnostics from runtime traces; do not require unspecified failed captures/getter counts."
+    },
+    {
+      "id": "PY003-order-and-search",
+      "owners": [
+        "F04",
+        "B2",
+        "B6"
+      ],
+      "design": "Tagged duplicate keys and manually enumerated expected stable order/first survivor; raising comparator/key, NaN policy and shared referents. Check bisect boundaries separately from equality lookup on duplicates/absence and key-domain inputs; unsorted input is a precondition violation, not a positive oracle."
+    },
+    {
+      "id": "PY003-partition-and-topk",
+      "owners": [
+        "F04",
+        "B2",
+        "B3",
+        "B5",
+        "B10"
+      ],
+      "design": "Compare one-pass allocating split with interleaved and lagging consumers; record each predicate call/error and retained queues. Compare k=0/1/interior/at-least-length selection with an independently enumerated oracle, including ties. Measure latency/allocations only after semantic controls pass."
+    },
+    {
+      "id": "PY003-retained-version-gate",
+      "owners": [
+        "F04",
+        "B5",
+        "B9"
+      ],
+      "design": "Only upon a real retained-snapshot or node-identity consumer: copying baseline versus pinned PVector or named intrusive adapter; observe old-version contents, mutable payload aliasing, destruction/unlink cases, peak retention and provider build burden."
+    }
+  ],
+  "validation": {
+    "kind": "Scoped data validation, not language behavior execution",
+    "tool": "Existing tools.language_matrix.read_json and expand_claims, bundled Python with -B",
+    "result": {
+      "expanded_claims": 125,
+      "classified": 123,
+      "unknown_including_missing": 242,
+      "detail_sources": 34,
+      "all_source_ids_unique": true
+    },
+    "preservation": "69/69 non-fresh expanded claims equal; 12/12 accepted pilot claim objects exactly equal.",
+    "no_generated_views": true,
+    "no_full_repository_cascade": true,
+    "semantic_executions": 0,
+    "benchmarks": 0,
+    "installs": 0,
+    "source_code_edits": 0,
+    "commits": 0,
+    "final_receipt_check": "PASS: all 56 exact IDs/statuses, scope counts, detail/taxonomy/roster/pilot hashes match.",
+    "observed_scoped_validation_command_wall_seconds": 0.1924538,
+    "observed_final_check_command_wall_seconds": 0.3432514
+  },
+  "hashes": {
+    "algorithm": "SHA256",
+    "detail_before": "DFF4499D155CD91C9369D1EDCFD2347651CA67E19D9CF96DFA5F01A93BBEF1C7",
+    "detail_after": "E0BA7BE11BA962EC6710DD3E8C919F05545DA933FBD37FBDA2E55034AE4F6C16",
+    "taxonomy": "2B4EAA039C339C68BAFF267EAE0355D3E64FFEFF499B83B96EE1E43D35BDF934",
+    "roster": "C67312C5E93103A42FFF9C1CE3D98BDD742FD2067D55C1B689E50B1B3EC4D7D3",
+    "receipt": "Record externally after final save; no self-referential digest."
+  }
+}

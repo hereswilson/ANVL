@@ -1,0 +1,8 @@
+
+thread 'source_match_payload_binders_are_arm_local_and_mutation_reaches_the_join' (243216) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:685:90:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("source rejected: [ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 267, end: 267 }, expected: Some(Comma), found: Some(RightBrace) }, ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 378, end: 378 }, expected: Some(Comma), found: Some(RightBrace) }]"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'source_match_projects_data_payload_and_distinguishes_end_and_each_failure' (207196) panicked at crates\anvl-elaborate\tests\log_stream_execution.rs:646:88:
+called `Result::unwrap()` on an `Err` value: Compilation(Source("source rejected: [ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 390, end: 390 }, expected: Some(Comma), found: Some(RightBrace) }, ParseDiagnostic { code: \"P1101\", span: ByteSpan { start: 405, end: 405 }, expected: Some(Comma), found: Some(RightBrace) }]"))
+
