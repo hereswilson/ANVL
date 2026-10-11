@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let o = Option::Some(3_u32);
+    match o { Option::Some(v) => v, Option::None => 0_u32, }
+}

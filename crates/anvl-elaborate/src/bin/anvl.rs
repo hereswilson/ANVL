@@ -2,7 +2,7 @@
 
 use std::{env, fs, path::Path, process::ExitCode};
 
-use anvl_elaborate::compile_source_with_admission;
+use anvl_elaborate::compile_source_with_admission_and_diagnostics;
 use anvl_runtime::{
     IntegerWidth, Interpreter, MachineInput, MachineLimits, Outcome, ParameterMode, RuntimeValue,
     TargetPointerWidth, ValidatedValue,
@@ -62,8 +62,36 @@ fn run() -> Result<(), String> {
     fs::File::open(Path::new(&path))
         .and_then(|file| file.take(65_537).read_to_end(&mut bytes))
         .map_err(|error| format!("cannot read source: {error}"))?;
-    let compiled = compile_source_with_admission(&bytes, TargetPointerWidth::W64, &mut budget)
-        .map_err(|error| format!("source admission failed: {error:?}"))?;
+    let mut diagnostic = None;
+    let compiled = compile_source_with_admission_and_diagnostics(
+        &bytes,
+        TargetPointerWidth::W64,
+        &mut budget,
+        &mut diagnostic,
+    )
+    .map_err(|error| {
+        if let Some(issue) = diagnostic {
+            let offset = bytes
+                .get(issue.offset..)
+                .and_then(|tail| tail.iter().position(|byte| !byte.is_ascii_whitespace()))
+                .map_or(issue.offset, |next| issue.offset + next);
+            let source = anvl_syntax::SourceText::new(bytes);
+            let position = source
+                .position(offset)
+                .map(|position| position.human())
+                .unwrap_or(anvl_syntax::HumanPosition { line: 1, column: 1 });
+            format!(
+                "source admission failed: {}:{}:{}: {}: {}",
+                Path::new(&path).display(),
+                position.line,
+                position.column,
+                issue.code,
+                issue.message
+            )
+        } else {
+            format!("source admission failed: {error:?}")
+        }
+    })?;
     let graph = compiled.graph;
     let program = compiled.program;
     if command == "check" {

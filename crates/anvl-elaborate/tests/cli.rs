@@ -3,6 +3,68 @@ use std::{path::PathBuf, process::Command};
 const BUDGET: [&str; 2] = ["--admission-budget", "100000,10000,128"];
 
 #[test]
+fn cli_reports_readable_source_errors_with_locations() {
+    use std::io::Write;
+    for (name, source, code, position, message) in [
+        (
+            "type",
+            "module main;\nfn main() -> u32 !{panic} {\n    true + 1_u32\n}\n",
+            "T3001",
+            ":3:5:",
+            "type",
+        ),
+        (
+            "parse",
+            "module main;\nfn main() -> u32 !{} {\n    let = 1_u32;\n    0_u32\n}\n",
+            "P1101",
+            ":3:9:",
+            "expected",
+        ),
+        (
+            "unsupported",
+            "module main;\nfn main() -> unit !{} {\n    let t = (1_u32, 2_u32);\n}\n",
+            "CLI0001",
+            ":3:13:",
+            "not yet supported",
+        ),
+    ] {
+        let path = std::env::temp_dir().join(format!(
+            "anvl-cli-readable-{name}-{}.anvl",
+            std::process::id()
+        ));
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .unwrap();
+        file.write_all(source.as_bytes()).unwrap();
+        drop(file);
+        let output = Command::new(env!("CARGO_BIN_EXE_anvl"))
+            .arg("check")
+            .arg(&path)
+            .args(BUDGET)
+            .output()
+            .unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let error = String::from_utf8(output.stderr).unwrap();
+        assert!(!output.status.success(), "{name}");
+        assert!(output.stdout.is_empty(), "{name}");
+        assert!(error.contains(path.to_str().unwrap()), "{error}");
+        assert!(error.contains(position), "{error}");
+        assert!(error.contains(code), "{error}");
+        assert!(error.to_ascii_lowercase().contains(message), "{error}");
+        for internal in [
+            "TypeDiagnostic {",
+            "ParseDiagnostic {",
+            "sha256:",
+            "Unsupported(",
+        ] {
+            assert!(!error.contains(internal), "{error}");
+        }
+    }
+}
+
+#[test]
 fn cli_compilation_input_and_output_share_one_budget() {
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../examples/telemetry-validation/validator.anvl");

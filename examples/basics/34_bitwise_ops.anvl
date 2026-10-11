@@ -1,0 +1,3 @@
+module main;
+
+fn main() -> u32 !{panic} { (12_u32 & 10_u32) | (1_u32 ^ 3_u32) }

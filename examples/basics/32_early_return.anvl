@@ -1,0 +1,12 @@
+module main;
+
+fn find(x: u32) -> u32 !{panic} {
+    var i = 0_u32;
+    while i < 100_u32 {
+        if i * i >= x { return i; };
+        i = i + 1_u32;
+    };
+    100_u32
+}
+
+fn main() -> u32 !{panic} { find(50_u32) }

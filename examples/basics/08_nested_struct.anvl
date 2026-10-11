@@ -1,0 +1,9 @@
+module main;
+
+struct P { x: u32, y: u32, }
+struct R { a: P, b: P, }
+
+fn main() -> u32 !{panic} {
+    let r = R { a: P { x: 1_u32, y: 2_u32 }, b: P { x: 3_u32, y: 4_u32 } };
+    r.a.y + r.b.x
+}

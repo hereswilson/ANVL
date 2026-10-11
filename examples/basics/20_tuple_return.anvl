@@ -1,0 +1,8 @@
+module main;
+
+fn pair() -> (u32, u32) !{panic} { (3_u32, 4_u32) }
+
+fn main() -> u32 !{panic} {
+    let t = pair();
+    match t { (a, b) => a + b, }
+}

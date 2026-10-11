@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u8 !{panic} {
+    let x = 200_u8;
+    x + 100_u8
+}

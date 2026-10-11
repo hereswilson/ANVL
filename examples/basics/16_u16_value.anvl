@@ -1,0 +1,3 @@
+module main;
+
+fn main() -> u16 !{panic} { 500_u16 }

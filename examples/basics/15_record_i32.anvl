@@ -1,0 +1,7 @@
+module main;
+
+struct Point { x: i32, y: i32, }
+
+fn manhattan(p: Point) -> i32 !{panic} { p.x + p.y }
+
+fn main() -> i32 !{panic} { manhattan(Point { x: 3_i32, y: 4_i32 }) }

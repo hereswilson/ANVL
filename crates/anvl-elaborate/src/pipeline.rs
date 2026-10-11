@@ -22,6 +22,37 @@ pub struct Compilation {
     pub program: anvl_ssa::VerifiedProgram,
 }
 
+/// Presentation facts for the first source error; existing library errors stay intact.
+#[derive(Clone, Debug)]
+pub struct CompilationDiagnostic {
+    pub code: &'static str,
+    pub offset: usize,
+    pub message: String,
+}
+
+/// The CLI shares compilation/admission, retaining a source location on failure.
+pub fn compile_source_with_admission_and_diagnostics(
+    bytes: &[u8],
+    target: TargetPointerWidth,
+    budget: &mut anvl_semantic::AdmissionBudget,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+) -> Result<Compilation, CheckedCompilationError> {
+    *diagnostic = None;
+    let mut compiled = compile_pipeline(
+        bytes,
+        target,
+        CompilationLimits::default(),
+        false,
+        diagnostic,
+    )
+    .map_err(CheckedCompilationError::Source)?;
+    compiled.program = compiled
+        .program
+        .admit(budget)
+        .map_err(CheckedCompilationError::Link)?;
+    Ok(compiled)
+}
+
 /// Finite compilation limits. Runtime and admission limits remain separate.
 /// Explicit diagnostic overrides are not a production capacity guarantee.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -286,7 +317,7 @@ pub fn compile_log_stream_source(
     target: TargetPointerWidth,
     limits: CompilationLimits,
 ) -> Result<Compilation, String> {
-    compile_pipeline(bytes, target, limits, true)
+    compile_pipeline(bytes, target, limits, true, &mut None)
 }
 
 fn default_semantic_limits() -> Result<SemanticLimits, String> {
@@ -320,10 +351,14 @@ pub fn compile_source_with_compilation_limits(
     target: TargetPointerWidth,
     limits: CompilationLimits,
 ) -> Result<Compilation, String> {
-    compile_pipeline(bytes, target, limits, false)
+    compile_pipeline(bytes, target, limits, false, &mut None)
 }
 
-fn parse_source(bytes: &[u8], max_source_bytes: usize) -> Result<anvl_syntax::Parsed, String> {
+fn parse_source(
+    bytes: &[u8],
+    max_source_bytes: usize,
+    diagnostic: &mut Option<CompilationDiagnostic>,
+) -> Result<anvl_syntax::Parsed, String> {
     if bytes.len() > max_source_bytes {
         return Err(format!("source exceeds {max_source_bytes} bytes"));
     }
@@ -341,6 +376,20 @@ fn parse_source(bytes: &[u8], max_source_bytes: usize) -> Result<anvl_syntax::Pa
     )
     .map_err(debug)?;
     if !parsed.is_build_accepted() {
+        if let Some(issue) = source
+            .diagnostics()
+            .iter()
+            .chain(lexed.diagnostics())
+            .find(|issue| issue.severity == anvl_syntax::Severity::Error)
+        {
+            *diagnostic = Some(source_diagnostic(issue.code, issue.span.start));
+        } else if let Some(issue) = parsed.diagnostics().first() {
+            let mut report = source_diagnostic(issue.code, issue.span.start);
+            if let Some(expected) = issue.expected {
+                report.message = format!("Expected {}.", expected.as_str());
+            }
+            *diagnostic = Some(report);
+        }
         return Err(format!("source rejected: {:?}", parsed.diagnostics()));
     }
     Ok(parsed)
@@ -351,14 +400,15 @@ fn compile_pipeline(
     target: TargetPointerWidth,
     limits: CompilationLimits,
     log_stream: bool,
+    diagnostic: &mut Option<CompilationDiagnostic>,
 ) -> Result<Compilation, String> {
-    let parsed = parse_source(bytes, limits.max_source_bytes)?;
+    let parsed = parse_source(bytes, limits.max_source_bytes, diagnostic)?;
     let input = ModuleInput::new("pkg:cli", "main", &parsed);
     const TYPES: &[u8] = include_bytes!("../../../examples/log-analysis/log-stream-0.1/types.anvl");
     const CATALOG: &[u8] =
         include_bytes!("../../../examples/log-analysis/log-stream-0.1/bindings.json");
     let library = log_stream
-        .then(|| parse_source(TYPES, limits.max_source_bytes))
+        .then(|| parse_source(TYPES, limits.max_source_bytes, &mut None))
         .transpose()?;
     let mut inputs = vec![input];
     let resolved = if let Some(library) = &library {
@@ -404,6 +454,15 @@ fn compile_pipeline(
     )
     .map_err(debug)?;
     if !checked.is_build_accepted() {
+        if let Some(issue) = checked.diagnostics().first() {
+            let offset = issue
+                .expression()
+                .rsplit(':')
+                .nth(1)
+                .and_then(|offset| offset.parse().ok())
+                .unwrap_or(0);
+            *diagnostic = Some(source_diagnostic(issue.code(), offset));
+        }
         return Err(format!("program rejected: {:?}", checked.diagnostics()));
     }
     let semantic = materialize_checked_modules(
@@ -444,7 +503,28 @@ fn compile_pipeline(
             limits.elaboration,
         )
     }
-    .map_err(debug)?;
+    .map_err(|error| {
+        if let crate::ElaborationError::Unsupported(feature) = &error {
+            let mut pending = vec![parsed.root()];
+            let mut offset: Option<usize> = None;
+            while let Some(node) = pending.pop() {
+                if matches!(node.kind(), anvl_syntax::NodeKind::Syntax(kind)
+                    if kind.as_str() == *feature || (*feature == "tuple" && kind == anvl_spec::SyntaxKind::TupleOrGroup
+                        && node.tokens().any(|token| token.leaf_kind() == anvl_syntax::LeafKind::Token(anvl_spec::TokenKind::Comma)))) {
+                    let start = node.text_range().start;
+                    offset = Some(offset.map_or(start, |previous| previous.min(start)));
+                }
+                pending.extend(node.children());
+            }
+            *diagnostic = Some(CompilationDiagnostic {
+                // CLI presentation code, not a new Core language diagnostic.
+                code: "CLI0001",
+                offset: offset.unwrap_or(0),
+                message: format!("{} is not yet supported by source execution.", feature.replace('_', " ")),
+            });
+        }
+        debug(error)
+    })?;
 
     let mut symbols = module
         .symbols()
@@ -574,4 +654,16 @@ fn hash_context() -> Result<HashContext, String> {
 
 fn debug(error: impl std::fmt::Debug) -> String {
     format!("{error:?}")
+}
+
+fn source_diagnostic(code: &'static str, offset: usize) -> CompilationDiagnostic {
+    CompilationDiagnostic {
+        code,
+        offset,
+        message: anvl_spec::DIAGNOSTICS
+            .iter()
+            .find(|issue| issue.code == code)
+            .map_or("Source was rejected.", |issue| issue.summary)
+            .to_owned(),
+    }
 }

@@ -1,0 +1,9 @@
+module main;
+
+enum Item { None, Some(u8), }
+
+const V: Item = Item::Some(7_u8);
+
+fn main() -> u8 !{panic} {
+    match V { Item::Some(v) => v, Item::None => 0_u8, }
+}

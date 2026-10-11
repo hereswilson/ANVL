@@ -1,0 +1,6 @@
+module main;
+
+fn main() -> u32 !{panic} {
+    let flag = true;
+    flag + 1_u32
+}
