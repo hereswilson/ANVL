@@ -51,3 +51,9 @@ Delivery notes:
 - Control-flow slice: cases 31–33 run; current score 19/43 with all prior passes
   retained. Focused checks cover nested exits, valued/unit break, return/copyback,
   skipped work, incompatible exit types and missing loop targets on W32/W64.
+- Bitwise/field slice: cases 34 and 36 run; verified score 21/43, with all prior
+  passes retained. Field paths come from checked facts; RHS evaluation happens
+  once, before reconstruction. Tests cover nested/single-field records, preserved
+  snapshots and siblings, RHS mutation, panic copyback and invalid writes on
+  W32/W64. Focused source/type tests and strict changed-path Clippy pass on Windows.
+  Large-record update performance has not been measured.
