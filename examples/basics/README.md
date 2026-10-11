@@ -11,8 +11,9 @@ The Windows baseline is in [bench/TOOLCHAINS.md](bench/TOOLCHAINS.md).
 
 ## Feature probes
 
-Forty-seven small ANVL programs, each with the answer it should produce once the
-feature works. Written October 10, 2026 against the working tree at that time.
+The original 47 small ANVL programs were written October 10, 2026 against the
+working tree at that time. Provisional display probes 48–53 were added October 11.
+Each carries the answer it should produce once the feature works.
 
 - `expected.json`: per program, the arguments, the expected result
   (`value`, `panic` or `reject`), notes, and what happened on October 10.
@@ -53,6 +54,26 @@ the storage once. `Legacy` and `BorrowedIndexV1` remain available with their
 recorded accounting unchanged. Reference value counters accumulate over a run;
 SSA value counters measure values live at each step. These remain different.
 
+Result display is an **owner-approved provisional CLI format**, not a change to
+the specification. Arrays print in full as `[1, 2]`, records as
+`Point { x: 1, y: 2 }` with fields in declaration order, and nested values stay on
+one line. Unit is `()`, an empty array is `[]`, and numbers have no type suffixes;
+negative numbers print as `-3`. Floats use the shortest round-tripping decimal
+form with a fractional part or exponent, including at the top level (`3.0`).
+Text and chars inside aggregates are quoted (`"text"`, `'a'`) and use ANVL literal
+escapes (`\\`, `\"`, `\'`, `\n`, `\r`, `\t`, `\0`, `\u{hex}`). Top-level text and
+chars keep their existing unquoted output. A box prints only its contents.
+Tuples use `(1, 2)` and singleton tuples `(1,)` when source execution supports
+them. Enum variants use qualified source names such as `Option::Some(3)`,
+`Option::None` and `Shape::Square(4)` when they run. Identifier spellings are
+preserved for display. Non-finite floating-point display is pending owner choice,
+because the spec has no NaN or infinity literals.
+
+Probes 48–53 cover aggregate results, including a record inside an array, a quote
+and newline inside a record, an empty array and negative numbers. They are
+provisional; the text-in-record probe also needs affine-record source execution.
+Probe 17's `3.0` expectation uses this owner-approved provisional format.
+
 Starting baseline on October 10: 12 of 43 settled cases pass (10 values, 1 panic, 1 rejection);
 2 cases are provisional. Programs 01–12 cover what already runs; 13–45 are
 feature probes or design questions that did not run at the baseline.
@@ -85,7 +106,8 @@ Notes:
   (still T3001 at 7056dd8).
 - 44 is provisional: there is no conversion API yet, so its syntax should be
   replaced once one is designed. The expected answer stays the same.
-- 17 is provisional: the float display format (`3`) is unsettled.
+- 17 remains provisional: its `3.0` expectation uses the owner-approved
+  provisional display format described above.
 - These are probes, not a specification. If a program is wrong by the spec,
   fix the program and keep its intent.
 

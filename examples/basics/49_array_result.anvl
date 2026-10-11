@@ -1,0 +1,2 @@
+module main;
+fn main() -> [u32; 2] !{} { [1_u32, 2_u32] }

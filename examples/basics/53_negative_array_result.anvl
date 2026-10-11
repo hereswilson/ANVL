@@ -1,0 +1,2 @@
+module main;
+fn main() -> [i32; 2] !{panic} { [-3_i32, -7_i32] }
