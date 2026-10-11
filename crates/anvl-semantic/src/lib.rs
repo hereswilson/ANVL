@@ -604,7 +604,7 @@ impl ProvenanceIndex {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct SourceOrigin {
     document: Box<str>,
     document_version: u64,
@@ -647,7 +647,7 @@ impl SourceOrigin {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum ProvenanceOrigin {
     Source(SourceOrigin),
     Derived {
@@ -1067,6 +1067,8 @@ pub struct SemanticGraphBuilder {
     context: HashContext,
     limits: SemanticLimits,
     provenance: Vec<ProvenanceOrigin>,
+    /// Index of each distinct origin, so deduplication does not rescan the list.
+    provenance_lookup: BTreeMap<ProvenanceOrigin, usize>,
     provenance_edges: usize,
     nodes: Vec<SemanticNode>,
     child_edges: usize,
@@ -1082,6 +1084,7 @@ impl SemanticGraphBuilder {
             context,
             limits,
             provenance: Vec::new(),
+            provenance_lookup: BTreeMap::new(),
             provenance_edges: 0,
             nodes: Vec::new(),
             child_edges: 0,
@@ -1129,11 +1132,7 @@ impl SemanticGraphBuilder {
             ProvenanceOrigin::Source(_) => 0,
             ProvenanceOrigin::Derived { inputs, .. } => inputs.len(),
         };
-        if let Some(index) = self
-            .provenance
-            .iter()
-            .position(|existing| existing == &origin)
-        {
+        if let Some(&index) = self.provenance_lookup.get(&origin) {
             return Ok(ProvenanceIndex(index));
         }
         if self.provenance.len() >= self.limits.max_provenance_records {
@@ -1149,6 +1148,7 @@ impl SemanticGraphBuilder {
             return Err(SemanticError::LimitExceeded(GraphLimit::ProvenanceEdges));
         }
         let index = ProvenanceIndex(self.provenance.len());
+        self.provenance_lookup.insert(origin.clone(), index.0);
         self.provenance.push(origin);
         self.provenance_edges += edges;
         Ok(index)
