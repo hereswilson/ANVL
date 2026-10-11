@@ -965,6 +965,8 @@ pub struct ExecutableGraphBuilder {
     definitions: Vec<ExecutableDefinition>,
     runtime_nominals: Option<RuntimeNominalSubjects>,
     target_pointer_width: TargetPointerWidth,
+    /// Nodes added so far per owner, so a new node does not rescan the graph.
+    owner_ordinals: BTreeMap<DigestDescriptor, u64>,
 }
 
 impl ExecutableGraphBuilder {
@@ -981,6 +983,7 @@ impl ExecutableGraphBuilder {
             definitions: Vec::new(),
             runtime_nominals: None,
             target_pointer_width: TargetPointerWidth::W64,
+            owner_ordinals: BTreeMap::new(),
         }
     }
 
@@ -1018,16 +1021,12 @@ impl ExecutableGraphBuilder {
         operation: SemanticOp,
     ) -> Result<NodeIndex, GraphError> {
         let index = u32::try_from(self.nodes.len()).map_err(|_| GraphError::TooManyNodes)?;
-        let ordinal = u32::try_from(
-            self.nodes
-                .iter()
-                .filter(|node| node.subject.owner() == &owner)
-                .count(),
-        )
-        .map_err(|_| GraphError::TooManyNodes)?;
+        let count = self.owner_ordinals.get(&owner).copied().unwrap_or(0);
+        let ordinal = u32::try_from(count).map_err(|_| GraphError::TooManyNodes)?;
         self.nodes
             .try_reserve(1)
             .map_err(|_| GraphError::Capacity)?;
+        self.owner_ordinals.insert(owner.clone(), count + 1);
         self.nodes.push(ExecutableNode {
             subject: NodeSubject::new(owner, ordinal),
             facts,
