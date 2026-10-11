@@ -1162,11 +1162,8 @@ impl ExecutableGraphBuilder {
             return Err(GraphError::DuplicateDefinition);
         }
         for node in &self.nodes {
-            if !self
-                .definitions
-                .iter()
-                .any(|definition| definition.subject() == node.subject.owner())
-            {
+            // `subjects` holds every definition subject (duplicates returned above).
+            if !subjects.contains_key(node.subject.owner()) {
                 return Err(GraphError::InvalidDefinition);
             }
             if operation_binders(&node.operation)
