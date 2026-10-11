@@ -1,0 +1,13 @@
+PASS          01_gcd_lcm.anvl
+FAIL          02_prime_sieve.anvl  anvl: reference and checked SSA execution disagree [exit 1]
+TIMEOUT       03_insertion_sort.anvl  no result after 120s
+FAIL          04_collatz_longest.anvl  anvl: execution did not produce a complete outcome [exit 1]
+PASS          05_matrix_multiply.anvl
+PASS          06_signed_stats.anvl
+FAIL          07_word_count.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\programs\07_word_count.anvl:1:1: CLI0001: signa [exit 1]
+FAIL          08_bank_state_machine.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\programs\08_bank_state_machine.anvl:1:1: CLI000 [exit 1]
+FAIL          09_calculator.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\programs\09_calculator.anvl:1:1: CLI0001: modul [exit 1]
+FAIL          10_binary_tree.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\programs\10_binary_tree.anvl:1:1: CLI0001: modu [exit 1]
+FAIL          11_generic_helpers.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\programs\11_generic_helpers.anvl:25:23: T3004:  [exit 1]
+
+3 of 11 settled cases pass (3 values, 0 panics, 0 rejections); 7 fail, 1 timed out; 0 provisional reported separately

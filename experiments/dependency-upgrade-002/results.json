@@ -1,0 +1,549 @@
+{
+  "task_id": "UPGRADE-002",
+  "started": "2026-10-10",
+  "qualified": "2026-10-11",
+  "status": "bounded_maintenance_qualified_aggregate_blocked",
+  "baseline_revision": "7056dd8cfcd5d055c54969ee96a40e16aa821c3c",
+  "before": {
+    "rust": "1.96.0",
+    "wasmtime": "48.0.1"
+  },
+  "after": {
+    "rust": "1.99.0",
+    "wasmtime": "48.0.5",
+    "wasmtime_requirement": "=48.0.5",
+    "workspace_msrv": "1.96"
+  },
+  "lock_changes": {
+    "package_count": 145,
+    "changed_packages": [
+      {
+        "name": "cranelift-assembler-x64",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-assembler-x64-meta",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-bforest",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-bitset",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-codegen",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-codegen-meta",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-codegen-shared",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-control",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-entity",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-frontend",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-isle",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-native",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "cranelift-srcgen",
+        "before": "0.135.1",
+        "after": "0.135.5"
+      },
+      {
+        "name": "pulley-interpreter",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "pulley-macros",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasm-encoder",
+        "before": "0.254.0",
+        "after": "0.254.2"
+      },
+      {
+        "name": "wasmparser",
+        "before": "0.254.0",
+        "after": "0.254.2"
+      },
+      {
+        "name": "wasmprinter",
+        "before": "0.254.0",
+        "after": "0.254.2"
+      },
+      {
+        "name": "wasmtime",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-environ",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-component-util",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-core",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-cranelift",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-fiber",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-jit-debug",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-jit-icache-coherence",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-unwinder",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      },
+      {
+        "name": "wasmtime-internal-versioned-export-macros",
+        "before": "48.0.1",
+        "after": "48.0.5"
+      }
+    ],
+    "unrelated_records_unchanged": true
+  },
+  "windows": {
+    "passed": 1090,
+    "failed": 0,
+    "ignored": 76,
+    "targets": 162
+  },
+  "ubuntu_wsl": {
+    "passed": 1091,
+    "failed": 0,
+    "ignored": 76,
+    "targets": 162
+  },
+  "scoreboard": {
+    "features": "22/45",
+    "programs": "3/11",
+    "timeouts": 0,
+    "every_case_diagnostic_summary_and_exit_identical": true,
+    "case_drift_negative_control": "passed",
+    "unchanged_inputs": {
+      "01_loop_while_sum.anvl": "13ba925b488abada2e1b30e21c22154123ddc78e0e53e0e618a68326fcd007dd",
+      "02_recursion_fib.anvl": "823b88c21d98e7fd079b66e0f0c04a686f1b171e99b12a3ba84852c092b49105",
+      "03_array_max.anvl": "79930115d5d610580ffa82ae025713420055000e400632f04ce68830327f8385",
+      "04_array_param.anvl": "10943efb55df52cdce08fc690ce359ac7d2ef9304e185491ae49bf0dcea28548",
+      "05_overflow_panics.anvl": "18cca9d6ce9aecc058d8cf4cc4fb291aee55e0a50c9ea1acb39162f1307d335a",
+      "06_type_error_rejected.anvl": "b0251eea562f6bd2f8eef362576e72c50988502adf8e47c1d06a208e10d31f1b",
+      "07_record_u32.anvl": "3dd58567c7ef57913a178824939b4a320dc2505997c6b385e26ea57253840c16",
+      "08_nested_struct.anvl": "cd1523d212a96205e8d6d6986d172fc8a521fcacec41fb0c996d244a300f4583",
+      "09_inout_param.anvl": "650bddc59cb60f7d9be7f4d031890636ffab97437b7eed2c1212d92f4a545a06",
+      "10_text_equality.anvl": "80a9b925f59993bc65536aac1e33f8c48c7fd89543a75541d1dbabb6e570f6aa",
+      "11_text_return.anvl": "463019497523679ed1471368fff008864a3e540a1845354d03f2802cd877d6ae",
+      "12_u64_max.anvl": "9444481a2f627e08771c5b2bd949180a8f2340aa9f25ebe3fef28087093c3c88",
+      "13_signed_local.anvl": "fb3218bdc4a0a51a5a0cd2673e5a998a0c64926e006a081ff295b8de8ec7f37c",
+      "14_signed_param.anvl": "7751f4c0ac9abeb2caf99e387c15082cfe303be7688dee021d767149ed14e7de",
+      "15_record_i32.anvl": "9a9e3d6d1a84d9835d71a35e6925717b3b3c5df135bd747837496f096297a8c5",
+      "16_u16_value.anvl": "7657a41f96217eadaa74244a82e05f8fd667c27165296c16cc832e7675df2b4c",
+      "17_float_mul.anvl": "b8158f5aa04828b430337f400e2e360a847707dbfb95e7aac2b277acd190dc34",
+      "18_char_equality.anvl": "e365b9d41ef36d253cc875e94c8a7e2ab44acde0c848a7ac005f2eeca6449b89",
+      "19_tuple_match.anvl": "d4e4150be0767e3e5cea2df6d406c3a58b75008fc8e9619891f89d4b216f9584",
+      "20_tuple_return.anvl": "3145bf6a4b3a5e32959e2b45edf3de6178d9161ce405b9b12b5861c3dbaad63e",
+      "21_enum_tuple_variant.anvl": "1bfe31fd1cf3a889921c4e2b6071b9a32f4f3a02cb2b3c6e11e15e0b74d6ebdf",
+      "22_enum_unit_variant.anvl": "777d0815057fd4f2983c1744536f5486c862703eaa5c954253928987672dd0cd",
+      "23_option_local.anvl": "c3edd271ff0a4157acb502be9b2c2500cf38aba176ad44a87a21279c367e5220",
+      "24_option_return.anvl": "ca50b8df14076cc76f44ed45ad13394346073d1db71d23e320f450b76b92b0c3",
+      "25_result_match.anvl": "e5ecad49f136ee60260a44015571745ef9792f564f255137234525d9e4d3a36b",
+      "26_result_try.anvl": "e6d4048126461d8969a9e0974ed9e54934a69544a42627af9b3c7a99aba08f6b",
+      "27_generic_fn.anvl": "f5318489f335127dd370a77afae5fcbb01e61d74edee9bce9620240c862058f3",
+      "28_contract_requires.anvl": "cdc852faf096f60d03fcb28b812c84d5f70eced3c41e31a71868f38761514e5b",
+      "29_const_decl.anvl": "a0beaa7c3aa9b110c18501748b9dc3efb8ad4e8e0ec116a08d51a26b64eefc50",
+      "30_type_alias.anvl": "edd856e719c6b3a3954d5d56cf94db097dc6d37de97ed3f87690ed024372deee",
+      "31_loop_break.anvl": "f23339e975f5198e009a0b2b87876d4a571d6c01b04eab08885d9d0af02705e0",
+      "32_early_return.anvl": "da581c395f89cb0e0223e5884d0e391d7c97265634318b3609bcb9538219f7b0",
+      "33_continue_odd_sum.anvl": "761f5dfc6388aa2850217bb246dacaa84d18bbc830dcfb60c00ace07f8aace16",
+      "34_bitwise_ops.anvl": "1e4b257fcc5f3ee33a612a201ae5d56991aa2f30c7b2038cd33b4af8795529e2",
+      "35_match_guard.anvl": "09bf81954e3e4d0db6eb2a9a2086b39f91cff03cc38586662f91b78ccbedfdd2",
+      "36_field_assignment.anvl": "c1c2af4407312ff01c70304c781b5c087584fea5709aa6063cfc757eb85107f7",
+      "37_pub_struct.anvl": "7c6cbfe29de35c4a292d272a64384b5e7649a20c4244be0ad3a1dac90ca8afd6",
+      "38_fn_value.anvl": "4334afd7aa3175ed0b98e814923f034562db86d7587bec51b0282f686d323b11",
+      "39_text_param.anvl": "0f3571059eb3a987b901a575ddf9f6cd1bd82c31c847f6cfed52f4274e7d436c",
+      "40_text_byte_len.anvl": "5160acfc7620ed6149bb24b9dedab1da5ce610ed41bd16a238b9ad449b6eb7a8",
+      "41_text_concat.anvl": "1539ffe08d31c2c9af82a4e2c3d48027789745b87c5360215fd2b7b13ea72d8e",
+      "42_box_roundtrip.anvl": "eff54f571fac34c9486250e6438c2dc70372779c9c1f2b36bfc87c0d3ac61fd3",
+      "43_main_u32_args.anvl": "f53837b9e2407852acc26a79c88dee4a113eed4537109e32e9819fc8c91841da",
+      "44_numeric_conversion.anvl": "477384d8a5291016f710729c598d394b53a4e85101a1c1bfd2a9b40d5857c50c",
+      "45_enum_constructor_in_const.anvl": "664a2972f39efd2dd637d56198fb41109fa6deca98f1c5c56991b5026e7ab1c0",
+      "46_assign_after_loop.anvl": "c71177e9aedaf8ed6447955ebd0c6a750ed9bad7382ea83ed8baa694cf55f99b",
+      "47_match_break_arm_first.anvl": "29e628eb3d017429e349feb8c76db9340e9fcbf1ab041ef0a74aafdfd529a449",
+      "expected.json": "2d5f4ab4bc44b4569766ed90f0dcd693c4daa361a7360af3e4ddae9b70a8f7ce",
+      "programs/01_gcd_lcm.anvl": "d179dd5348d61c339da8fe922c92d7eaa02c091bfa7873724334d0a15fd7913b",
+      "programs/02_prime_sieve.anvl": "480dfeb04de3a61923088c617810c28b939665e30cb4b311abfb08dacb5e83ba",
+      "programs/03_insertion_sort.anvl": "a34fc52cf2c630b508e45da615edd7bba34c7ef9de6b557268140d33c485114b",
+      "programs/04_collatz_longest.anvl": "41e4f18e2d3cb94fb6435a4ff42de273c35ea91060442d1f936478cbb0e5d780",
+      "programs/05_matrix_multiply.anvl": "ab2ad98faf5d27911cab998ba716b8d0626ac68c2af46dfd8591c8e9d8a46598",
+      "programs/06_signed_stats.anvl": "a82c9f2bbf89e80d3c5cdef819cf9b0d68e3f99878adb5946d4894e386ff4905",
+      "programs/07_word_count.anvl": "c45d09f576f6613450cc6e819d840a70716a6b70bdfb25a7009a3a0b2cbf69bd",
+      "programs/08_bank_state_machine.anvl": "1030a075c8994e9bc24a3e14810c29ea433a0ee71aa801772992d39801848e13",
+      "programs/09_calculator.anvl": "cc7b3db83890834a41e1a7eed28292e518ffdac09dae15ff15a814d3c19fa855",
+      "programs/10_binary_tree.anvl": "c859f37b87d6389abe79d9bf27c9f1c12058058e3aa5cac8562e8be36ba25f91",
+      "programs/11_generic_helpers.anvl": "175abcb5695077b5cbc098d74e5eb1780eb9cc64902055f212064c703ec2e8e0",
+      "programs/expected.json": "a845626d819c97cb33dbdf332b01f2a3a3466473909351d5fbae65426c9851e6",
+      "run.py": "b8a004577b50d2e5002736e69b025045c67abc9de682f50c9810f1bc835bd888"
+    }
+  },
+  "lints": {
+    "chunks_exact_to_as_chunks": 12,
+    "needless_borrows_for_generic_args": 1,
+    "byte_char_slices": 1,
+    "files": [
+      "crates/anvl-diagnostic/src/lib.rs",
+      "crates/anvl-elaborate/tests/log003_kernel.rs",
+      "crates/anvl-host/src/engines.rs",
+      "crates/anvl-resolve/src/bin/anvl-resolve-inspect.rs",
+      "crates/anvl-service/tests/protocol_service.rs",
+      "crates/anvl-syntax/src/bin/anvl-format-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-lex-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-parse-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-reparse-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-source-inspect.rs",
+      "crates/anvl-syntax/src/bin/anvl-tree-inspect.rs",
+      "crates/anvl-type/src/bin/anvl-type-inspect.rs",
+      "crates/anvl-type/src/const_eval.rs"
+    ]
+  },
+  "audit": {
+    "tool": "cargo-audit 0.22.2",
+    "database": {
+      "advisory-count": 1296,
+      "last-commit": "7eebec69c352c7191b1f13eb95dd510eeca5d1de",
+      "last-updated": "2026-10-09T10:12:02+02:00"
+    },
+    "before_findings": [
+      {
+        "id": "RUSTSEC-2026-0315",
+        "package": "wasmtime",
+        "version": "48.0.1",
+        "title": "`call_ref` and exception `catch` can drop some fuel accounting, leading to exponential fuel amplification"
+      },
+      {
+        "id": "RUSTSEC-2026-0316",
+        "package": "wasmtime",
+        "version": "48.0.1",
+        "title": "Dynamic record lifting can allocate beyond the hostcall fuel limit"
+      },
+      {
+        "id": "RUSTSEC-2026-0325",
+        "package": "wasmtime",
+        "version": "48.0.1",
+        "title": "Mis-typed WebAssembly tag imports can lead to GC heap corruption"
+      },
+      {
+        "id": "RUSTSEC-2026-0326",
+        "package": "wasmtime",
+        "version": "48.0.1",
+        "title": "Rooting for GC values live across `try_call` may be missing, causing GC heap corruption"
+      },
+      {
+        "id": "RUSTSEC-2026-0327",
+        "package": "wasmtime",
+        "version": "48.0.1",
+        "title": "Wasmtime component async-lifted callback result count is unvalidated, causing a native stack buffer overflow"
+      }
+    ],
+    "after_vulnerabilities": 0,
+    "after_warnings": {},
+    "ignored": []
+  },
+  "commands": [
+    {
+      "name": "baseline-tests-windows",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:5c9561ebd6ac9a86de8341918506480d948d35f9aa5879cfb8256435d7d9dd83",
+      "path": "experiments/dependency-upgrade-002/baseline-tests-windows.log"
+    },
+    {
+      "name": "updated-tests-windows",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:81be8d39099384008f9f043ae63b26bfac8b8f961bd70481fb11e24d94e1033f",
+      "path": "experiments/dependency-upgrade-002/updated-tests-windows.log"
+    },
+    {
+      "name": "updated-tests-ubuntu",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-targets",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:f51b6e20e3b982be6a72302fa80b445f1b5264f7ebde7a5d9f060a174bde5963",
+      "path": "experiments/dependency-upgrade-002/updated-tests-ubuntu.log"
+    },
+    {
+      "name": "fmt-windows",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "experiments/dependency-upgrade-002/fmt-windows.log"
+    },
+    {
+      "name": "fmt-ubuntu",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "experiments/dependency-upgrade-002/fmt-ubuntu.log"
+    },
+    {
+      "name": "clippy-windows-round4",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:213cb6ce56f65bae3d9ad92ef67386ea2ea53ef9948977f8d1a450753b04b9f5",
+      "path": "experiments/dependency-upgrade-002/clippy-windows-round4.log"
+    },
+    {
+      "name": "clippy-ubuntu",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:00e530e591b0a947b8c9c75353bd485be9885deaa0c2d079e7a88612bc58fd57",
+      "path": "experiments/dependency-upgrade-002/clippy-ubuntu.log"
+    },
+    {
+      "name": "workspace-update-locked",
+      "argv": [
+        "cargo",
+        "update",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:6b4dfd01f670329b72d2bcba2379d526840317e5835ff84700d359228bd18121",
+      "path": "experiments/dependency-upgrade-002/workspace-update-locked.log"
+    },
+    {
+      "name": "scoreboard-comparison",
+      "argv": [
+        "python",
+        "C:\\Users\\Wilson\\Documents\\Codex\\2026-10-10\\task-install-and-verify-the-benchmark\\toolchain-update\\compare-scoreboards.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:3968102bc9d4a5e25f8c80d15416fd660aca8b4b3fb680bce37bbb3b56f918be",
+      "path": "experiments/dependency-upgrade-002/scoreboard-comparison.log"
+    },
+    {
+      "name": "aggregate-windows",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:c9a1c47da2f09c52c78bcb822efbcecd442349213e0b81d77b3a51405b447349",
+      "path": "experiments/dependency-upgrade-002/aggregate-windows.log"
+    },
+    {
+      "name": "aggregate-ubuntu",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:fe0c5f2203b9a3528f9c3290f6c729bfcb64e623b29fc0969d10d2b7cdd763f3",
+      "path": "experiments/dependency-upgrade-002/aggregate-ubuntu.log"
+    },
+    {
+      "name": "aggregate-ubuntu-mounted-attempt",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 143,
+      "output_hash": "sha256:9a6cf4876b8c037b1318e1317031d06606888009c8873b0a9fa8c84fbb25deaf",
+      "path": "experiments/dependency-upgrade-002/aggregate-ubuntu-mounted-attempt.log"
+    },
+    {
+      "name": "ubuntu-snapshot-verification",
+      "argv": [
+        "python3",
+        "C:\\Users\\Wilson\\Documents\\Codex\\2026-10-10\\task-install-and-verify-the-benchmark\\toolchain-update\\extract-ubuntu.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:8622277ba31bc8fdb68214b2b5151e9c56723b42d4b05e36231a3be9f5a702dc",
+      "path": "experiments/dependency-upgrade-002/ubuntu-snapshot-verification.log"
+    },
+    {
+      "name": "ubuntu-copy-setup-error",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:1c7cda84842311499060777a6b698ced7b75d2d8592cfd2165a1b978879552d0",
+      "path": "experiments/dependency-upgrade-002/ubuntu-copy-setup-error.log"
+    },
+    {
+      "name": "ubuntu-history-setup-error",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "scripts/check.ps1"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:0e17dcf2f8476c1b3b0169c1ee7f4620bc5ee8349f4148898b01bec5ce3970dd",
+      "path": "experiments/dependency-upgrade-002/ubuntu-history-setup-error.log"
+    },
+    {
+      "name": "canonical-metadata",
+      "argv": [
+        "python",
+        "C:\\Users\\Wilson\\Documents\\Codex\\2026-10-10\\task-install-and-verify-the-benchmark\\toolchain-update\\canonicalize-metadata.py"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:7a0a182974c956860eee60ac79e2b5b79829b5c4f0ea562409dba69cc251066e",
+      "path": "experiments/dependency-upgrade-002/canonical-metadata.log"
+    },
+    {
+      "name": "baseline-audit",
+      "argv": [
+        "cargo",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 1,
+      "output_hash": "sha256:8c1ac4c45117ebf4eb3a8eaf815eae1c7c7f739b75e33624a49f380bc2dba037",
+      "path": "experiments/dependency-upgrade-002/baseline-audit.json"
+    },
+    {
+      "name": "updated-audit",
+      "argv": [
+        "cargo",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "output_hash": "sha256:df4933076bc0593b61c0397e12e702bdf4643c42129df7b9dea596d716bc2668",
+      "path": "experiments/dependency-upgrade-002/updated-audit.json"
+    }
+  ],
+  "known_limits": [
+    "Full Rust suites use the repository's ordinary all-targets command; ignored experiments and doctests are not claimed as run.",
+    "Both aggregate gates stop at verified-change-001's retained conformance_tool hash. tools/change-conformance.ps1 is byte-identical to the clean baseline; later aggregate stages are unreached. The separately probed Core SSA hash mismatch also predates this change.",
+    "Historical source/artifact hashes and external Wasmtime CLI adapter pins remain frozen. This is bounded compiler/dependency maintenance, not current qualification of those campaigns, native ARM, or a security certification.",
+    "Cargo audit covers the Cargo lockfile and known advisories, without feature-specific exploitability analysis or external CLI inventory; no advisory was ignored.",
+    "The required dashboard refresh reconciles pre-existing drift against the already committed assessment plan; no underlying plan, feature inventory, accepted semantics or task completion was changed by this maintenance.",
+    "Retained console transcripts use LF and one final newline for portable committed hashes and Git whitespace checks; raw workspace originals remain. SPDX's fixed creation date is imposed by its existing deterministic generator; its namespace binds the new lockfile.",
+    "Three initial strict Clippy passes reported the newly required lint fixes; those outputs are retained. Auxiliary record/setup probes failed before their intended checks and were corrected. They are not behavioral TDD red evidence.",
+    "Ubuntu's full Rust suite, formatting and Clippy ran on the mounted repository. Its slow mounted-filesystem aggregate attempt was interrupted (143); the same aggregate then completed from 13,274 byte-identical files verified on Ubuntu's native filesystem, with matching isolated local Git history. Copy setup first omitted a linked Git-ignored artifact and then historical Git objects; both setup failures were retained and the unchanged inputs supplied. These are environment retries, not another Rust-suite run.",
+    "The existing memory-model results working file used CRLF although Git stores LF. Its committed LF bytes were restored before binding documentation hashes; JSON values and the committed historical file are unchanged. No frozen hash values were rebound."
+  ],
+  "ubuntu_aggregate_environment": {
+    "source": "/home/wilson/.cache/anvl-upgrade-002-qualification",
+    "files_verified_identical": 13274,
+    "bytes": 168934198,
+    "mounted_attempt_exit": 143,
+    "rust_suite_rerun": false
+  }
+}

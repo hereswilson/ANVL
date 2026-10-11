@@ -1,0 +1,30 @@
+    Checking anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+    Checking cranelift-bitset v0.135.5
+   Compiling cranelift-codegen v0.135.5
+    Checking regalloc2 v0.15.2
+    Checking wasmprinter v0.254.2
+    Checking wasmtime-internal-jit-icache-coherence v48.0.5
+    Checking cranelift-entity v0.135.5
+    Checking pulley-interpreter v48.0.5
+    Checking cranelift-bforest v0.135.5
+    Checking wasmtime-environ v48.0.5
+    Checking anvl-semantic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-semantic)
+    Checking anvl-runtime v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-runtime)
+    Checking anvl-ssa v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-ssa)
+    Checking anvl-elaborate v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-elaborate)
+    Checking anvl-native v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-native)
+    Checking anvl-change v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-change)
+    Checking anvl-service v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-service)
+    Checking anvl-wasm v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-wasm)
+error: can be more succinctly written as a byte str
+    --> crates\anvl-elaborate\tests\log003_kernel.rs:2537:26
+     |
+2537 |         for delimiter in [b' ', b'\t', b'\r', b'\n', b',', b']', b'}'] {
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `*b" \t\r\n,]}"`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#byte_char_slices
+     = note: `-D clippy::byte-char-slices` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::byte_char_slices)]`
+
+error: could not compile `anvl-elaborate` (test "log003_kernel") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

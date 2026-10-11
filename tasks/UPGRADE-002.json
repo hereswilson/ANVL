@@ -1,0 +1,72 @@
+{
+  "schema": "anvl-task/0.4.1",
+  "id": "UPGRADE-002",
+  "status": "complete",
+  "objective": "Update the exact Rust pin from 1.96.0 to 1.99.0 and the Wasmtime Cargo dependency from 48.0.1 to =48.0.5 as one owner-requested maintenance change, preserving the baseline scoreboard.",
+  "non_goals": [
+    "No language feature, algorithm, data-layout or expected-answer change.",
+    "No dependency release-line bump or unrelated package update.",
+    "No rebinding of frozen experiment results, external Wasmtime CLI adapter pins, or historical receipts.",
+    "No broad backend, native ARM, performance or security certification claim."
+  ],
+  "rules": [
+    "AGENT-015",
+    "ENG-002",
+    "PORT-001",
+    "PORT-002",
+    "REPRO-001",
+    "SUPPLY-001",
+    "TST-001",
+    "TST-003",
+    "TST-006"
+  ],
+  "depends_on": [
+    "UPGRADE-001"
+  ],
+  "allowed_paths": [
+    "rust-toolchain.toml",
+    "Cargo.lock",
+    "crates/**/Cargo.toml",
+    "crates/**/*.rs",
+    "supply-chain/sbom.spdx.json",
+    "README.md",
+    "DESIGN.md",
+    "PROGRESS.md",
+    "design-review.json",
+    "experiments/process-018/traceability.json",
+    "tasks/UPGRADE-002.json",
+    "evidence/agent/UPGRADE-002.json",
+    "evidence/quality/UPGRADE-002.json",
+    "experiments/dependency-upgrade-002/**",
+    "target/**"
+  ],
+  "acceptance": [
+    "Record a clean committed baseline, the full Windows Rust suite and both anvl-basics scoreboards before changing pins.",
+    "Pin Rust exactly to 1.99.0 and Wasmtime exactly to 48.0.5; restrict lock changes to the required patch closure.",
+    "Run cargo update --workspace --locked without lockfile drift, report cargo-audit findings and regenerate the deterministic SPDX inventory.",
+    "Fix only newly reported compiler lints; pass formatting, strict Clippy and the full Rust suite on Windows and Ubuntu/WSL, with Ubuntu checks in the final qualification phase.",
+    "Compare both scoreboards with the baseline, including every case and summary, without changing corpus inputs or expectations.",
+    "Run and report both aggregate repository checks separately from Rust-suite results; preserve and report the historical verified-change conformance-tool blocker and separately demonstrated Core SSA blocker.",
+    "Commit the maintenance change with the owner-requested subject and a short version/lint/audit note."
+  ],
+  "required_outputs": [
+    "experiments/dependency-upgrade-002/README.md",
+    "experiments/dependency-upgrade-002/results.json",
+    "evidence/agent/UPGRADE-002.json",
+    "evidence/quality/UPGRADE-002.json"
+  ],
+  "constraints": {
+    "semantic_change": false,
+    "public_schema_change": false,
+    "network": "allowed"
+  },
+  "development": {
+    "behavior_change": false,
+    "strategy": "validation_first",
+    "rationale": "Use existing literal-value tests and the unchanged scoreboard to validate compiler/dependency maintenance; lint fixes preserve values, validation and ordering. Do not manufacture behavioral TDD red evidence."
+  },
+  "completion_dependencies": {
+    "agent_executable": true,
+    "external": []
+  }
+}

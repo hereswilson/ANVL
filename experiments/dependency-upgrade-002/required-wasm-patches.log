@@ -1,0 +1,27 @@
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml:182:[dependencies.wasm-encoder]
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-183-version = "0.254.1"
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-184-optional = true
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-185-
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml:186:[dependencies.wasmparser]
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-187-version = "0.254.1"
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-188-features = [
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-189-    "simd",
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-190-    "validate",
+--
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml:196:[dependencies.wasmprinter]
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-197-version = "0.254.1"
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-198-optional = true
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-199-
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-environ-48.0.5\Cargo.toml-200-[dependencies.wasmtime-component-util]
+--
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml:361:[dependencies.wasm-encoder]
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-362-version = "0.254.1"
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-363-optional = true
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-364-
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-365-[dependencies.wasm-wave]
+--
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml:369:[dependencies.wasmparser]
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-370-version = "0.254.1"
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-371-features = ["simd"]
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-372-default-features = false
+C:\Users\Wilson\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\wasmtime-48.0.5\Cargo.toml-373-

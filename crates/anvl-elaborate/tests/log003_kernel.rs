@@ -2534,7 +2534,7 @@ fn json_numbers_validate_grammar_without_converting_magnitude(target: TargetPoin
                 );
             }
         }
-        for delimiter in [b' ', b'\t', b'\r', b'\n', b',', b']', b'}'] {
+        for delimiter in *b" \t\r\n,]}" {
             assert_number_scan(
                 &source,
                 &compiled,

@@ -238,10 +238,10 @@ from full corpus/experiment reconciliation; do not blindly update pins.
 M2-GATE is complete; Decision 0040 is accepted; independent review gates public release through RELEASE-001.
 Historical transition: M2-006 is complete; next is M3-GATE. M2 is complete at its bounded engineering evidence level; independent review gates public release through RELEASE-001.
 M3-GATE is complete; next is M3-001. Decision 0044 is accepted. [UPGRADE-001](tasks/UPGRADE-001.json) has requalified
-the current locked dependencies: both local test/corpus paths, 48 local and 24
+the September 4 locked dependencies: both local test/corpus paths, 48 local and 24
 ARM64 containment cases, two native builders, all four frozen-program crossings,
 a fresh advisory scan and independently checked artifact digests passed.
-[Current-version evidence](experiments/dependency-upgrade-001/README.md) is
+[September 4 qualification evidence](experiments/dependency-upgrade-001/README.md) is
 separate from historical M2 results; Actions is disabled again. M3-GATE qualifies
 the native-backend architecture, not the full production backend.
 [M3-GATE](experiments/native-backend-001/README.md) is complete. Its preparation and experiment evidence follows:
@@ -377,8 +377,11 @@ Regenerate or directly verify the authority bundle with:
 ./tools/bindgen.ps1 -Verify
 ```
 
-Rust is pinned to 1.96.0. The `anvl-spec` crate exposes the generated authority
-tables that later compiler crates consume.
+Rust is pinned exactly to 1.99.0; the Wasmtime library is pinned to =48.0.5.
+The [standalone patch update](experiments/dependency-upgrade-002/README.md) records
+its current qualification state and the unchanged scoreboard baseline. The
+`anvl-spec` crate exposes the generated authority tables that later compiler crates
+consume.
 
 ## Deterministic command runner
 

@@ -1,0 +1,121 @@
+    Checking typenum v1.20.1
+    Checking cfg-if v1.0.4
+    Checking const-oid v0.10.2
+    Checking cpufeatures v0.3.0
+    Checking anvl-spec v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-spec)
+    Checking tinyvec_macros v0.1.1
+    Checking unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+    Checking memchr v2.8.3
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.151
+    Checking itoa v1.0.18
+   Compiling serde v1.0.229
+    Checking bitflags v2.13.1
+   Compiling libm v0.2.16
+    Checking leb128fmt v0.1.0
+    Checking foldhash v0.2.0
+    Checking base64 v0.23.1
+   Compiling wasmtime-internal-core v48.0.5
+   Compiling version_check v0.9.5
+    Checking tinyvec v1.12.0
+   Compiling cranelift-srcgen v0.135.5
+   Compiling thiserror v2.0.20
+    Checking wasm-encoder v0.258.0
+    Checking equivalent v1.0.2
+   Compiling log v0.4.34
+   Compiling cranelift-isle v0.135.5
+   Compiling hashbrown v0.17.1
+   Compiling cranelift-assembler-x64-meta v0.135.5
+   Compiling heck v0.5.0
+   Compiling target-lexicon v0.13.5
+   Compiling generic-array v0.14.7
+   Compiling cranelift-codegen-shared v0.135.5
+    Checking allocator-api2 v0.2.21
+    Checking unicode-normalization v0.1.25
+    Checking cpufeatures v0.2.17
+    Checking fnv v1.0.7
+    Checking hashbrown v0.16.1
+   Compiling anyhow v1.0.104
+    Checking arbitrary v1.4.2
+    Checking rustc-hash v2.1.3
+   Compiling crc32fast v1.5.1
+   Compiling object v0.39.1
+    Checking termcolor v1.4.1
+    Checking wasm-encoder v0.254.2
+    Checking wasmtime-internal-component-util v48.0.5
+   Compiling shlex v2.0.1
+   Compiling rustix v1.1.4
+    Checking hybrid-array v0.4.14
+    Checking bumpalo v3.20.3
+   Compiling libc v0.2.189
+   Compiling wasmtime-internal-unwinder v48.0.5
+   Compiling find-msvc-tools v0.1.11
+    Checking linux-raw-sys v0.12.1
+   Compiling cc v1.4.4
+   Compiling wasmtime-internal-cranelift v48.0.5
+    Checking either v1.18.0
+   Compiling wasmparser v0.228.0
+   Compiling wasmi_ir v2.0.0
+   Compiling wasmi v2.0.0
+    Checking itertools v0.14.0
+    Checking cranelift-control v0.135.5
+    Checking once_cell v1.21.4
+    Checking spin v0.9.9
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+    Checking wasmi_collections v2.0.0
+    Checking block-buffer v0.12.1
+    Checking crypto-common v0.2.2
+   Compiling syn v3.0.4
+   Compiling syn v2.0.119
+    Checking digest v0.10.7
+    Checking anvl-runner v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runner)
+    Checking sha2 v0.10.9
+    Checking wasmi_core v2.0.0
+   Compiling cranelift-assembler-x64 v0.135.5
+    Checking digest v0.11.3
+    Checking sha2 v0.11.0
+   Compiling cranelift-bitset v0.135.5
+    Checking anvl-diagnostic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-diagnostic)
+    Checking semver v1.0.28
+    Checking wasmparser v0.258.0
+    Checking memfd v0.6.6
+    Checking indexmap v2.14.1
+    Checking anvl-syntax v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-syntax)
+    Checking gimli v0.33.0
+    Checking anvl-resolve v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-resolve)
+   Compiling pulley-macros v48.0.5
+   Compiling wasmtime-internal-versioned-export-macros v48.0.5
+    Checking anvl-type v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-type)
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling async-trait v0.1.92
+   Compiling pulley-interpreter v48.0.5
+   Compiling wasmtime v48.0.5
+    Checking cobs v0.3.0
+   Compiling cranelift-codegen-meta v0.135.5
+    Checking anvl-semantic v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-semantic)
+    Checking anvl-runtime v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-runtime)
+    Checking smallvec v1.16.0
+    Checking postcard v1.1.3
+    Checking wasmparser v0.254.2
+    Checking regalloc2 v0.15.2
+    Checking wasmtime-internal-jit-icache-coherence v48.0.5
+    Checking cranelift-entity v0.135.5
+   Compiling cranelift-codegen v0.135.5
+    Checking anvl-ssa v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-ssa)
+    Checking cranelift-bforest v0.135.5
+    Checking anvl-elaborate v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-elaborate)
+    Checking anvl-native v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-native)
+    Checking anvl-change v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-change)
+    Checking anvl-service v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-service)
+    Checking anvl-wasm v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-wasm)
+    Checking wasmprinter v0.254.2
+    Checking wasmtime-environ v48.0.5
+    Checking cranelift-native v0.135.5
+    Checking cranelift-frontend v0.135.5
+    Checking anvl-host v0.0.0 (/mnt/c/Users/Wilson/dev/repos/AILang/crates/anvl-host)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.09s

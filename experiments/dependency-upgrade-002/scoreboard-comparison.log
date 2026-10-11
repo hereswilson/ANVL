@@ -1,0 +1,3 @@
+features: every case, diagnostic and summary matches; unchanged-summary PASS-to-FAIL control detected.
+programs: every case, diagnostic and summary matches; unchanged-summary PASS-to-FAIL control detected.
+All 61 corpus/harness/expectation inputs are unchanged; comparison passed.

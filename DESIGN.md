@@ -586,7 +586,8 @@ production verifier or independent release review is claimed.
 locked dependencies, provenance and recorded advisory checks.
 **Evidence:** [security policy](SECURITY.md),
 [restricted-host implementation](experiments/restricted-host-001/implementation-results.json),
-[current upgrade evidence](experiments/dependency-upgrade-001/results.json),
+[current patch-update state](experiments/dependency-upgrade-002/results.json),
+[historical September 4 upgrade evidence](experiments/dependency-upgrade-001/results.json),
 [dependency lock](Cargo.lock), [SPDX inventory](supply-chain/sbom.spdx.json).
 **Open:** native execution is not inherently sandboxed; broader deployment/host
 adapters need their own threat analysis. Historical advisory scans are not current

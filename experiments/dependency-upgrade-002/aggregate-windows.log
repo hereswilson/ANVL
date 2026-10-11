@@ -1,0 +1,29 @@
+Authority v0.4.1 verified: 312 rules, 312 obligations, 55 diagnostics, graph sha256:7afbb48dadabc1289c8eee36742779a2681d4c0dcb86199db87c369161ec1f64.
+Rust authority bindings verified: sha256:0d2b1280f0020df2c01fa78164a687f763449d8c740abd8feacbd86118a4919d.
+Authority schemas verified: 22 schemas, 110 checks, 3 cross-checked registries, 22 experiment manifests, 49 decision reviews, 34 frontier triggers.
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability view verified: 3 research files, 1 routes, 2 code files; 0 stale watchpoints. Link coverage is not behavioral qualification.
+Traceability tests passed: literal hash/inventories, root maps, scoped versus exact ownership, duplicate/missing IDs and test/owner routes, unreachable research, changed code and unverified artifacts, strict/stale read-only CLI checks, new files, determinism and path containment.
+Progress tests passed: literal task/feature/program/native anchors and counts, compound task IDs, dependency and quality propagation, deterministic generation, stale/tampered rejection, new tasks, invalid identity/status, duplicate features/headings, changed execution, malformed tables, preserved inputs/output and link containment. Linux additionally checks symlink write refusal.
+Design handbook tests passed: valid review, exact Markdown inventory/hash/order, five excluded output/dependency directories, deterministic snapshot, 21 rejected stale/invalid states.
+Matrix: 65 comparators plus ANVL; 34 capabilities; 61 documented, 4 partial, 0 pending. Structure/freshness checks do not verify source interpretation or research adequacy.
+Progress dashboard verified.
+Traceability view verified: 397 research files, 10 routes, 330 code files; 8 stale watchpoints. Link coverage is not behavioral qualification.
+Design handbook verified: 208 local references, 451 Markdown files, 49 decisions, 85 task states. Prose correctness remains a review obligation.
+module-system-001 verified: manifest sha256:6771a74233c37c8c2cd43fe866e90f9ec9210d7d57caed4005c4ef97b81eecec, holdouts sha256:545e5ba5a14e8bd98ff9289a084b3bc944e2f0004ae1306f17b0205dc393352c, 10 static rows sha256:ce57e19c8dd9981359337bbc7cb7737500ffeb436542dc4a4288328b0c0e6600.
+type-system-001 verified: 28 primary/local sources across 10 strata; 60 candidate-holdout rows; bounded and constraint models pass 20/20, syntax-only passes 17/20; owner decision still required.
+obligation-identity-001 verified: 30 primary/local sources across 10 strata; 42 frozen scenarios; 264 candidate rows; addressed envelopes plus exact content and lineage is the sole hard-constraint survivor; owner decision required.
+Independent constant model verified: 11 cases, declaration-order/target-width/short-circuit metamorphics, and operator mutation detection.
+constant-engine-001 verified: 12 primary/local sources, 28 holdouts, 3 candidates, 6 portable constant cases, 11 independent cases, owner-approved dedicated_checked_const_ast, model sha256:458347f8506369e14b0d3afbd58f9bd68d70ca0081890f1bc7d196afcb04c63c.
+Independent pattern model verified: 12 cases, two metamorphics, and six mutation classes.
+pattern-usefulness-001 verified: 16 primary/local sources, 38 frozen holdouts plus 7 owner-approved amendment cases, 3 candidates, selected proposal maranget_usefulness_matrix, model sha256:2d5b24bb2618fd255c7096cb200f35f43295237ba16617a8331bb5085a4568a8.
+Memory architecture verified: 7 candidates, 18 workloads, 40 holdouts, 50 primary/local sources, 877 bounded traces, and 16 detected mutations.
+Affine flow verified: 6 candidates, 32 cases, 16 holdouts, 28 sources, 13416 transitions, and 16 detected mutations.
+Effect/contract/resource experiment verified: 17 components in 15 configurations, 52 frozen cases, 16 mutations, 48 sources, and 32768 independent graphs; Decision 0026 accepted and production measurements reproduced on two hosts.
+Semantic-graph experiment verified: 44 frozen cases, 20 mutations, 48 sources, 530 independent graphs, 3,106 permutations; status approved_implemented_platform_reproduced.
+Reference-interpreter experiment verified: 63 cases, 22 mutations, 52 sources, 203 independent programs/replays; status approved_implemented_platform_reproduced.
+Exception: C:\Users\Wilson\dev\repos\AILang\experiments\verified-change-001\check.ps1:5
+Line |
+   5 |      if (-not $Condition) { throw $Message }
+     |                             ~~~~~~~~~~~~~~
+     | Production evidence hash is stale: conformance_tool

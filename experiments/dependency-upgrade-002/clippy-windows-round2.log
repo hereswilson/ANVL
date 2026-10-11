@@ -1,0 +1,36 @@
+    Checking anvl-diagnostic v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-diagnostic)
+   Compiling serde_derive v1.0.229
+   Compiling pulley-macros v48.0.5
+   Compiling thiserror-impl v2.0.20
+    Checking gimli v0.33.0
+   Compiling wasmtime-internal-versioned-export-macros v48.0.5
+   Compiling async-trait v0.1.92
+    Checking object v0.39.1
+    Checking wasmi_ir v2.0.0
+   Compiling wasmtime v48.0.5
+   Compiling pulley-interpreter v48.0.5
+    Checking anvl-syntax v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-syntax)
+    Checking thiserror v2.0.20
+    Checking wasmi v2.0.0
+    Checking anvl-resolve v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-resolve)
+    Checking cobs v0.3.0
+    Checking anvl-type v0.0.0 (C:\Users\Wilson\dev\repos\AILang\crates\anvl-type)
+   Compiling cranelift-codegen-meta v0.135.5
+    Checking serde v1.0.229
+    Checking wasmtime-internal-core v48.0.5
+    Checking smallvec v1.16.0
+    Checking postcard v1.1.3
+    Checking wasmparser v0.254.2
+error: the borrowed expression implements the required traits
+    --> crates\anvl-type\src\const_eval.rs:1713:22
+     |
+1713 |             .map_err(&failure)?
+     |                      ^^^^^^^^ help: change this to: `failure`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_borrows_for_generic_args
+     = note: `-D clippy::needless-borrows-for-generic-args` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_borrows_for_generic_args)]`
+
+error: could not compile `anvl-type` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `anvl-type` (lib test) due to 1 previous error

@@ -1,0 +1,49 @@
+PASS          01_loop_while_sum.anvl
+PASS          02_recursion_fib.anvl
+PASS          03_array_max.anvl
+PASS          04_array_param.anvl
+PASS          05_overflow_panics.anvl
+PASS          06_type_error_rejected.anvl
+PASS          07_record_u32.anvl
+PASS          08_nested_struct.anvl
+PASS          09_inout_param.anvl
+PASS          10_text_equality.anvl
+PASS          11_text_return.anvl
+PASS          12_u64_max.anvl
+PASS          13_signed_local.anvl
+PASS          14_signed_param.anvl
+PASS          15_record_i32.anvl
+PASS          16_u16_value.anvl
+PROV-FAIL     17_float_mul.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\17_float_mul.anvl:1:1: CLI0001: signature is no [exit 1]
+FAIL          18_char_equality.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\18_char_equality.anvl:4:13: CLI0001: char liter [exit 1]
+FAIL          19_tuple_match.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\19_tuple_match.anvl:4:13: CLI0001: tuple is not [exit 1]
+FAIL          20_tuple_return.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\20_tuple_return.anvl:1:1: CLI0001: signature is [exit 1]
+FAIL          21_enum_tuple_variant.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\21_enum_tuple_variant.anvl:1:1: CLI0001: module [exit 1]
+FAIL          22_enum_unit_variant.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\22_enum_unit_variant.anvl:1:1: CLI0001: module  [exit 1]
+FAIL          23_option_local.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\23_option_local.anvl:4:13: CLI0001: call result [exit 1]
+FAIL          24_option_return.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\24_option_return.anvl:1:1: CLI0001: signature i [exit 1]
+FAIL          25_result_match.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\25_result_match.anvl:1:1: CLI0001: signature is [exit 1]
+FAIL          26_result_try.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\26_result_try.anvl:1:1: CLI0001: signature is n [exit 1]
+FAIL          27_generic_fn.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\27_generic_fn.anvl:1:1: CLI0001: generic or con [exit 1]
+FAIL          28_contract_requires.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\28_contract_requires.anvl:1:1: CLI0001: generic [exit 1]
+FAIL          29_const_decl.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\29_const_decl.anvl:1:1: CLI0001: module shape i [exit 1]
+FAIL          30_type_alias.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\30_type_alias.anvl:1:1: CLI0001: module shape i [exit 1]
+PASS          31_loop_break.anvl
+PASS          32_early_return.anvl
+PASS          33_continue_odd_sum.anvl
+PASS          34_bitwise_ops.anvl
+FAIL          35_match_guard.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\35_match_guard.anvl:1:1: CLI0001: guarded match [exit 1]
+PASS          36_field_assignment.anvl
+FAIL          37_pub_struct.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\37_pub_struct.anvl:1:1: CLI0001: public record  [exit 1]
+FAIL          38_fn_value.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\38_fn_value.anvl:1:1: CLI0001: signature is not [exit 1]
+FAIL          39_text_param.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\39_text_param.anvl:1:1: CLI0001: signature is n [exit 1]
+FAIL          40_text_byte_len.anvl  anvl: source admission failed: Source("MissingFact(\"direct_call\")") [exit 1]
+FAIL          41_text_concat.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\41_text_concat.anvl:1:1: CLI0001: signature is  [exit 1]
+FAIL          42_box_roundtrip.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\42_box_roundtrip.anvl:1:1: CLI0001: signature i [exit 1]
+FAIL          43_main_u32_args.anvl  anvl: run supports only decimal u8 and true/false read arguments [exit 1]
+PROV-FAIL     44_numeric_conversion.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\44_numeric_conversion.anvl:5:7: P1102: Token ca [exit 1]
+FAIL          45_enum_constructor_in_const.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\45_enum_constructor_in_const.anvl:1:1: CLI0001: [exit 1]
+PASS          46_assign_after_loop.anvl
+FAIL          47_match_break_arm_first.anvl  anvl: source admission failed: C:\Users\Wilson\dev\anvl-basics\47_match_break_arm_first.anvl:8:18: T3001: Actu [exit 1]
+
+22 of 45 settled cases pass (20 values, 1 panics, 1 rejections); 23 fail, 0 timed out; 2 provisional reported separately
