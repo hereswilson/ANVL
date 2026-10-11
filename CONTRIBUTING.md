@@ -1,6 +1,8 @@
 # Contributing
 
-Day-to-day work follows [AGENTS.md](AGENTS.md). The full process in
+Day-to-day work follows [AGENTS.md](AGENTS.md). The test-quality rules below
+("Tests must discriminate correct behavior from plausible wrong behavior")
+always apply. The rest of the full process in
 [CONTRIBUTING.md](CONTRIBUTING.md) applies in **assure mode**
 (`pwsh -NoProfile -File scripts/check.ps1 -Assure`); the default check runs
 formatting, Clippy, tests and both basics scoreboards.
