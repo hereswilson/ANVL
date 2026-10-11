@@ -48,6 +48,7 @@ fn check(source: &str, width: IntegerWidth, expected: Option<u128>) {
 #[test]
 fn source_log_counter_widths_keep_all_bits_and_checked_overflow() {
     for (ty, width, max) in [
+        ("u16", IntegerWidth::W16, u16::MAX as u128),
         ("u32", IntegerWidth::W32, u32::MAX as u128),
         ("u64", IntegerWidth::W64, u64::MAX as u128),
     ] {

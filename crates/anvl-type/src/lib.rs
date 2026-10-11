@@ -2873,7 +2873,13 @@ impl CheckedExpression {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CheckedScalarLiteral {
     Bool(bool),
+    I8(i8),
+    I16(i16),
+    I32(i32),
+    I64(i64),
+    I128(i128),
     U8(u8),
+    U16(u16),
     U32(u32),
     U64(u64),
     Usize32(u32),
@@ -4243,8 +4249,26 @@ fn check_source_expression_inner(
                     return None;
                 }
                 let fact = match result.as_ref() {
+                    Some(CanonicalType::Primitive(PrimitiveType::I8)) => {
+                        i8::try_from(value).ok().map(CheckedScalarLiteral::I8)
+                    }
+                    Some(CanonicalType::Primitive(PrimitiveType::I16)) => {
+                        i16::try_from(value).ok().map(CheckedScalarLiteral::I16)
+                    }
+                    Some(CanonicalType::Primitive(PrimitiveType::I32)) => {
+                        i32::try_from(value).ok().map(CheckedScalarLiteral::I32)
+                    }
+                    Some(CanonicalType::Primitive(PrimitiveType::I64)) => {
+                        i64::try_from(value).ok().map(CheckedScalarLiteral::I64)
+                    }
+                    Some(CanonicalType::Primitive(PrimitiveType::I128)) => {
+                        i128::try_from(value).ok().map(CheckedScalarLiteral::I128)
+                    }
                     Some(CanonicalType::Primitive(PrimitiveType::U8)) => {
                         u8::try_from(value).ok().map(CheckedScalarLiteral::U8)
+                    }
+                    Some(CanonicalType::Primitive(PrimitiveType::U16)) => {
+                        u16::try_from(value).ok().map(CheckedScalarLiteral::U16)
                     }
                     Some(CanonicalType::Primitive(PrimitiveType::U32)) => {
                         u32::try_from(value).ok().map(CheckedScalarLiteral::U32)

@@ -24,7 +24,7 @@ use anvl_runtime::{
     EXECUTABLE_GRAPH_SCHEMA, ExecutableDefinition, ExecutableGraph, ExecutableGraphBuilder,
     ExecutableNodeFacts, GraphError, IntegerWidth, MatchArm, NodeIndex, Parameter,
     ParameterMode as RuntimeParameterMode, RuntimeValue, SemanticOp, ShortCircuitOperator,
-    TargetPointerWidth,
+    TargetPointerWidth, UnaryOperator,
 };
 use anvl_semantic::{AccessTransition, BuildGraph, DigestDescriptor, ValueCategory};
 use anvl_spec::{SyntaxKind, TokenKind};
@@ -596,9 +596,31 @@ impl Lowerer<'_> {
                     .checked
                     .lowering_facts()
                     .literal(&id)
-                    .ok_or(ElaborationError::MissingFact("unsigned_literal"))?;
+                    .ok_or(ElaborationError::MissingFact("integer_literal"))?;
+                let signed = match literal {
+                    CheckedScalarLiteral::I8(value) => Some((IntegerWidth::W8, i128::from(value))),
+                    CheckedScalarLiteral::I16(value) => {
+                        Some((IntegerWidth::W16, i128::from(value)))
+                    }
+                    CheckedScalarLiteral::I32(value) => {
+                        Some((IntegerWidth::W32, i128::from(value)))
+                    }
+                    CheckedScalarLiteral::I64(value) => {
+                        Some((IntegerWidth::W64, i128::from(value)))
+                    }
+                    CheckedScalarLiteral::I128(value) => Some((IntegerWidth::W128, value)),
+                    _ => None,
+                };
+                if let Some((width, value)) = signed {
+                    return self.emit_checked(
+                        node,
+                        AccessTransition::None,
+                        SemanticOp::Literal(RuntimeValue::Signed { width, value }),
+                    );
+                }
                 let (width, value) = match literal {
                     CheckedScalarLiteral::U8(value) => (IntegerWidth::W8, u128::from(value)),
+                    CheckedScalarLiteral::U16(value) => (IntegerWidth::W16, u128::from(value)),
                     CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
                     CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
                     CheckedScalarLiteral::Usize32(value) => {
@@ -823,6 +845,46 @@ impl Lowerer<'_> {
                     AccessTransition::Read
                 };
                 self.emit_checked(node, access, operation)
+            }
+            SyntaxKind::Unary => {
+                let tokens = node
+                    .children_with_tokens()
+                    .filter_map(SyntaxElement::into_token)
+                    .filter(|token| matches!(token.leaf_kind(), LeafKind::Token(_)))
+                    .collect::<Vec<_>>();
+                if tokens.is_empty() {
+                    return self.lower_single(node, depth);
+                }
+                let operand = node
+                    .children()
+                    .next()
+                    .ok_or(ElaborationError::InvalidInput)?;
+                let mut value = self.lower_expression(&operand, depth + 1)?;
+                for token in tokens.into_iter().rev() {
+                    let (operator, spelling) = match token.leaf_kind() {
+                        LeafKind::Token(TokenKind::Minus) => (UnaryOperator::Negate, "-"),
+                        LeafKind::Token(TokenKind::Bang) => (UnaryOperator::LogicalNot, "!"),
+                        LeafKind::Token(TokenKind::Tilde) => (UnaryOperator::BitwiseNot, "~"),
+                        _ => return Err(ElaborationError::Unsupported("unary_operator")),
+                    };
+                    if !self
+                        .checked
+                        .operators()
+                        .iter()
+                        .any(|op| op.expression() == id && op.symbol() == spelling)
+                    {
+                        return Err(ElaborationError::MissingFact("typed_operator"));
+                    }
+                    value = self.emit_checked(
+                        node,
+                        AccessTransition::None,
+                        SemanticOp::Unary {
+                            operator,
+                            operand: value.index,
+                        },
+                    )?;
+                }
+                Ok(value)
             }
             SyntaxKind::ArrayRepeatExpression => {
                 let ty = self
@@ -1110,7 +1172,6 @@ impl Lowerer<'_> {
             | SyntaxKind::BitOr
             | SyntaxKind::BitXor
             | SyntaxKind::BitAnd
-            | SyntaxKind::Unary
             | SyntaxKind::Postfix
             | SyntaxKind::Primary
             | SyntaxKind::Literal => self.lower_single(node, depth),
@@ -1450,8 +1511,14 @@ fn supported_copy_type(
         match ty {
             CanonicalType::Primitive(
                 PrimitiveType::U8
+                | PrimitiveType::U16
                 | PrimitiveType::U32
                 | PrimitiveType::U64
+                | PrimitiveType::I8
+                | PrimitiveType::I16
+                | PrimitiveType::I32
+                | PrimitiveType::I64
+                | PrimitiveType::I128
                 | PrimitiveType::Usize
                 | PrimitiveType::Unit
                 | PrimitiveType::Bool,
