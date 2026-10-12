@@ -850,6 +850,7 @@ fn literal_pattern(
         let NormalizedValue::Character(character) = normalized_literal(&text)? else {
             return None;
         };
+        literal = Some(CheckedScalarLiteral::Character(character));
         (format!("char:{:08x}", character as u32).into(), text)
     } else if let Some(text) = token_text(node, TokenKind::TextLiteral) {
         check_synthesized(

@@ -94,3 +94,29 @@ fn tuple_arity_and_element_types_are_checked() {
         assert!(error.contains("T3001"), "{error}");
     }
 }
+
+#[test]
+fn characters_keep_unicode_scalar_values_in_literals_calls_and_patterns() {
+    check(
+        "module main; fn scalar()->char !{} { '🦀' } fn main()->char !{} { scalar() }",
+        RuntimeValue::Character('🦀'),
+    );
+    for body in [
+        "let c='\\n'; c=='\\u{a}' && 'é'!='e'",
+        "match ('é','🦀') { ('é','🦀')=>true, _=>false, }",
+        "match 'e' { 'é'=>false, 'e'=>true, _=>false, }",
+        "match '\\u{10ffff}' { '\\u{10ffff}'=>true, _=>false, }",
+    ] {
+        check(
+            &format!("module main; fn main()->bool !{{}} {{ {body} }}"),
+            RuntimeValue::Bool(true),
+        );
+    }
+    let error = anvl_elaborate::compile_source(
+        b"module main; fn main()->bool !{} { 'a' }",
+        TargetPointerWidth::W64,
+    )
+    .err()
+    .unwrap();
+    assert!(error.contains("T3001"), "{error}");
+}

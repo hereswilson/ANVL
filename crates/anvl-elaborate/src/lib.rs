@@ -935,7 +935,9 @@ impl Lowerer<'_> {
                     AccessTransition::None,
                     SemanticOp::Literal(RuntimeValue::Unit),
                 ),
-            SyntaxKind::IntegerLiteral => self.lower_integer_literal(node, &id),
+            SyntaxKind::IntegerLiteral | SyntaxKind::CharLiteral => {
+                self.lower_integer_literal(node, &id)
+            }
             SyntaxKind::Literal if bool_token(node).is_some() => {
                 let CheckedScalarLiteral::Bool(value) = self
                     .checked
@@ -2029,6 +2031,9 @@ fn binder(
 }
 
 fn scalar_literal(literal: CheckedScalarLiteral) -> RuntimeValue {
+    if let CheckedScalarLiteral::Character(value) = literal {
+        return RuntimeValue::Character(value);
+    }
     if let CheckedScalarLiteral::Bool(value) = literal {
         return RuntimeValue::Bool(value);
     }
