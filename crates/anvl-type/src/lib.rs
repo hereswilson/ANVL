@@ -2881,6 +2881,7 @@ impl CheckedExpression {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CheckedScalarLiteral {
     Bool(bool),
+    Character(char),
     I8(i8),
     I16(i16),
     I32(i32),
@@ -4548,12 +4549,25 @@ fn check_source_expression_inner(
             let literal = token_text(node, TokenKind::FloatLiteral)?;
             checker.check_float_literal(&literal, expected, &id)
         }
-        SyntaxKind::CharLiteral => check_synthesized(
-            CanonicalType::Primitive(PrimitiveType::Char),
-            expected,
-            &id,
-            checker,
-        ),
+        SyntaxKind::CharLiteral => {
+            let NormalizedValue::Character(value) =
+                pattern::normalized_literal(node.text().trim())?
+            else {
+                return None;
+            };
+            let result = check_synthesized(
+                CanonicalType::Primitive(PrimitiveType::Char),
+                expected,
+                &id,
+                checker,
+            );
+            if result.is_some() {
+                checker
+                    .source_literals
+                    .insert(id.into(), CheckedScalarLiteral::Character(value));
+            }
+            result
+        }
         SyntaxKind::TextLiteral => {
             let NormalizedValue::Text(value) = pattern::normalized_literal(node.text().trim())?
             else {
