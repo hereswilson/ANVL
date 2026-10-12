@@ -1235,6 +1235,7 @@ pub struct TypeChecker {
     source_direct_calls: BTreeMap<Box<str>, Box<str>>,
     source_variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
     source_postfix_types: BTreeMap<Box<str>, CanonicalType>,
+    source_text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
     effect_state: effects::State,
     in_contract: bool,
 }
@@ -1275,6 +1276,7 @@ impl TypeChecker {
             source_direct_calls: BTreeMap::new(),
             source_variant_constructors: BTreeMap::new(),
             source_postfix_types: BTreeMap::new(),
+            source_text_queries: BTreeMap::new(),
             effect_state: effects::State::default(),
             in_contract: false,
         })
@@ -3008,6 +3010,13 @@ pub struct CheckedVariantConstructor {
     pub tuple_payload: bool,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CheckedTextQuery {
+    ByteLen,
+    ScalarCount,
+    ScalarAt,
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CheckedLoweringFacts {
     match_patterns: BTreeMap<Box<str>, CheckedMatchPattern>,
@@ -3025,9 +3034,13 @@ pub struct CheckedLoweringFacts {
     direct_calls: BTreeMap<Box<str>, Box<str>>,
     variant_constructors: BTreeMap<Box<str>, CheckedVariantConstructor>,
     postfix_types: BTreeMap<Box<str>, CanonicalType>,
+    text_queries: BTreeMap<Box<str>, CheckedTextQuery>,
 }
 
 impl CheckedLoweringFacts {
+    pub fn text_query(&self, expression: &str) -> Option<CheckedTextQuery> {
+        self.text_queries.get(expression).copied()
+    }
     pub fn postfix_type(&self, suffix: &str) -> Option<&CanonicalType> {
         self.postfix_types.get(suffix)
     }
@@ -5427,6 +5440,15 @@ fn check_source_call_inner(
         return None;
     }
     if let Some(operation) = function.prelude {
+        for (name, query) in [
+            ("text::byte_len", CheckedTextQuery::ByteLen),
+            ("text::scalar_count", CheckedTextQuery::ScalarCount),
+            ("text::scalar_at", CheckedTextQuery::ScalarAt),
+        ] {
+            if function.generic.symbol() == effects::prelude_symbol("fn", name, 0) {
+                checker.source_text_queries.insert(expression.into(), query);
+            }
+        }
         if checker.in_contract {
             let reason = if operation == effects::PreludeOperation::Pure {
                 "call"
@@ -6344,6 +6366,7 @@ pub fn check_modules(
         direct_calls: checker.source_direct_calls,
         variant_constructors: checker.source_variant_constructors,
         postfix_types: checker.source_postfix_types,
+        text_queries: checker.source_text_queries,
     };
     let source_snapshots = inputs
         .iter()

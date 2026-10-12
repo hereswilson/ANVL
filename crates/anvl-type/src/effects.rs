@@ -1226,7 +1226,7 @@ fn prelude_nominal(name: &str) -> Result<&'static str, TypeError> {
         .ok_or(TypeError::InvalidCanonicalType)
 }
 
-fn prelude_symbol(kind: &str, name: &str, arity: usize) -> String {
+pub(super) fn prelude_symbol(kind: &str, name: &str, arity: usize) -> String {
     let mut digest = Sha256::new();
     digest.update(b"anvl:prelude-symbol:1");
     digest.update([0]);

@@ -2505,6 +2505,10 @@ fn pure_operation(operation: &PureOperation, arguments: Box<[RuntimeValue]>) -> 
         }
         PureOperation::PatternProject { path } => project_pattern(&arguments[0], path),
         PureOperation::MatchFailure => unreachable!("failed match halts before evaluation"),
+        PureOperation::TextQuery { operation, target } => {
+            anvl_runtime::evaluate_text_query(operation, &arguments[0], arguments.get(1), *target)
+                .expect("verified text query")
+        }
     }
 }
 

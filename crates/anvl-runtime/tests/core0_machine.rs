@@ -851,3 +851,74 @@ fn false_match_guard_skips_its_body_and_selects_the_next_arm() {
         Some(&Outcome::Return(RuntimeValue::Bool(true)))
     );
 }
+
+#[test]
+fn text_queries_require_their_declared_index_shape() {
+    use anvl_runtime::TextQuery;
+    for (operation, has_index, accepted) in [
+        (
+            TextQuery::ScalarAt {
+                definition: subject('b'),
+            },
+            false,
+            false,
+        ),
+        (TextQuery::ByteLen, true, false),
+        (
+            TextQuery::ScalarAt {
+                definition: subject('b'),
+            },
+            true,
+            true,
+        ),
+    ] {
+        let owner = subject('a');
+        let mut builder = ExecutableGraphBuilder::new(EXECUTABLE_GRAPH_SCHEMA);
+        let text = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::Literal(RuntimeValue::Text("aé".into())),
+            )
+            .unwrap();
+        let index = has_index.then(|| {
+            builder
+                .add_node(
+                    owner.clone(),
+                    SemanticOp::Literal(RuntimeValue::Unsigned {
+                        width: IntegerWidth::Pointer64,
+                        value: 1,
+                    }),
+                )
+                .unwrap()
+        });
+        let body = builder
+            .add_node(
+                owner.clone(),
+                SemanticOp::TextQuery {
+                    operation,
+                    text,
+                    index,
+                },
+            )
+            .unwrap();
+        let entry = builder
+            .add_definition(ExecutableDefinition::new(owner, [], body))
+            .unwrap();
+        if accepted {
+            let observation = run(builder, entry, [], []);
+            assert_eq!(
+                observation.outcome(),
+                Some(&Outcome::Return(RuntimeValue::Variant {
+                    definition: subject('b'),
+                    variant_ordinal: 0,
+                    payload: Some(Box::new(RuntimeValue::Character('é')))
+                }))
+            );
+        } else {
+            assert_eq!(
+                builder.finish(entry).err(),
+                Some(GraphError::InvalidOperation)
+            );
+        }
+    }
+}
