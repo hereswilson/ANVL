@@ -926,7 +926,7 @@ impl Lowerer<'_> {
         }
         match kind {
             SyntaxKind::Postfix if child(node, SyntaxKind::TrySuffix).is_some() => {
-                Err(ElaborationError::Unsupported("try_suffix"))
+                self.lower_propagation(node, depth)
             }
             SyntaxKind::Block => self.lower_block(node, depth + 1),
             SyntaxKind::TupleOrGroup if children(node, SyntaxKind::Expression).is_empty() => self
@@ -1430,6 +1430,93 @@ impl Lowerer<'_> {
         self.emit(ty, effects, AccessTransition::None, operation)
     }
 
+    fn lower_propagation(
+        &mut self,
+        node: &SyntaxNode,
+        depth: usize,
+    ) -> Result<Lowered, ElaborationError> {
+        let primary = child(node, SyntaxKind::Primary).ok_or(ElaborationError::InvalidInput)?;
+        let mut value = None;
+        for suffix in node.children().skip(1) {
+            if syntax_kind(&suffix) == Some(SyntaxKind::CallSuffix) {
+                if value.is_some() {
+                    return Err(ElaborationError::Unsupported("postfix"));
+                }
+                value = Some(
+                    if let Some(constructor) = self
+                        .checked
+                        .lowering_facts()
+                        .variant_constructor(&source_expression_id(self.module_path, node))
+                        .cloned()
+                    {
+                        self.lower_variant(node, &constructor, depth)?
+                    } else {
+                        self.lower_call(node, &suffix, depth)?
+                    },
+                );
+                continue;
+            }
+            let base = match value.take() {
+                Some(value) => value,
+                None => self.lower_expression(&primary, depth + 1)?,
+            };
+            let operation = match syntax_kind(&suffix) {
+                Some(SyntaxKind::TrySuffix) => {
+                    let CanonicalType::Nominal { symbol, .. } = &base.ty else {
+                        return Err(ElaborationError::InvalidInput);
+                    };
+                    let nominal = anvl_spec::PRELUDE_NOMINAL_TYPES
+                        .iter()
+                        .find(|nominal| nominal.symbol == symbol.as_ref())
+                        .ok_or(ElaborationError::InvalidInput)?;
+                    let definition = self
+                        .semantic
+                        .subject(symbol)
+                        .ok_or(ElaborationError::MissingFact("propagation_definition"))?
+                        .clone();
+                    let family = match nominal.name {
+                        "Option" => anvl_runtime::PropagationFamily::Option {
+                            definition,
+                            success_ordinal: 0,
+                            failure_ordinal: 1,
+                        },
+                        "Result" => anvl_runtime::PropagationFamily::Result {
+                            definition,
+                            success_ordinal: 0,
+                            failure_ordinal: 1,
+                        },
+                        _ => return Err(ElaborationError::InvalidInput),
+                    };
+                    SemanticOp::Propagate {
+                        family,
+                        operand: base.index,
+                    }
+                }
+                Some(SyntaxKind::IndexSuffix) => {
+                    let index = self.lower_expression(
+                        &child(&suffix, SyntaxKind::Expression)
+                            .ok_or(ElaborationError::InvalidInput)?,
+                        depth + 1,
+                    )?;
+                    SemanticOp::Index {
+                        base: base.index,
+                        index: index.index,
+                    }
+                }
+                Some(SyntaxKind::FieldSuffix) => SemanticOp::ProjectField {
+                    base: base.index,
+                    field_ordinal: self
+                        .checked
+                        .lowering_facts()
+                        .field_projection(&source_expression_id(self.module_path, &suffix))
+                        .ok_or(ElaborationError::MissingFact("field_ordinal"))?,
+                },
+                _ => return Err(ElaborationError::Unsupported("postfix")),
+            };
+            value = Some(self.emit_postfix_step(node, &suffix, operation)?);
+        }
+        value.ok_or(ElaborationError::InvalidInput)
+    }
     fn lower_call(
         &mut self,
         node: &SyntaxNode,

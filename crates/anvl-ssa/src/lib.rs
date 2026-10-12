@@ -2258,6 +2258,7 @@ impl CompileFlow {
 
 struct Lowerer<'graph> {
     graph: &'graph ExecutableGraph,
+    result_type: SsaType,
     blocks: Vec<DraftBlock>,
     next_value: u32,
     work: anvl_semantic::AdmissionBudget,
@@ -2278,9 +2279,11 @@ impl<'graph> Lowerer<'graph> {
         graph: &'graph ExecutableGraph,
         path_work: usize,
         entry_inout: impl IntoIterator<Item = BinderId>,
+        result_type: SsaType,
     ) -> Self {
         Self {
             graph,
+            result_type,
             blocks: vec![DraftBlock {
                 parameters: Vec::new(),
                 instructions: Vec::new(),
@@ -3387,8 +3390,15 @@ impl<'graph> Lowerer<'graph> {
                     then_edge: Edge::new(EdgeId::new(0), success, success_arguments),
                     else_edge: Edge::new(EdgeId::new(0), failure, failure_arguments),
                 });
+                let (failure, returned) = self.retype_propagation_failure(
+                    node,
+                    family,
+                    operand,
+                    failure,
+                    &mut failure_environment,
+                )?;
                 self.emit_scope_cleanup(failure, node, &failure_environment, 0)?;
-                let terminator = self.return_terminator(operand, &failure_environment)?;
+                let terminator = self.return_terminator(returned, &failure_environment)?;
                 self.block_mut(failure)?.terminator = Some(terminator);
                 let payload = self.emit(
                     success,
@@ -3686,6 +3696,138 @@ impl<'graph> Lowerer<'graph> {
         }
     }
 
+    fn retype_propagation_failure(
+        &mut self,
+        node: NodeIndex,
+        family: &PropagationFamily,
+        operand: ValueId,
+        block: BlockId,
+        environment: &mut LoweringEnvironment,
+    ) -> Result<(BlockId, ValueId), LoweringError> {
+        let operand_type = self
+            .value_definition(operand)
+            .ok_or(LoweringError::Signature)?
+            .ty
+            .clone();
+        if operand_type == self.result_type {
+            return Ok((block, operand));
+        }
+        let (
+            SsaType::Language(CanonicalType::Nominal {
+                symbol: input_symbol,
+                arguments: input_arguments,
+            }),
+            SsaType::Language(CanonicalType::Nominal {
+                symbol: output_symbol,
+                arguments: output_arguments,
+            }),
+        ) = (&operand_type, &self.result_type)
+        else {
+            return Err(LoweringError::Signature);
+        };
+        if input_symbol != output_symbol {
+            return Err(LoweringError::Signature);
+        }
+        let (definition, ordinal, error_type) = match family {
+            PropagationFamily::Option {
+                definition,
+                failure_ordinal,
+                ..
+            } if input_arguments.len() == 1 && output_arguments.len() == 1 => {
+                (definition.clone(), *failure_ordinal, None)
+            }
+            PropagationFamily::Result {
+                definition,
+                failure_ordinal,
+                ..
+            } if input_arguments.len() == 2
+                && output_arguments.len() == 2
+                && input_arguments[1] == output_arguments[1] =>
+            {
+                (
+                    definition.clone(),
+                    *failure_ordinal,
+                    Some(SsaType::Language(input_arguments[1].clone())),
+                )
+            }
+            _ => return Err(LoweringError::Signature),
+        };
+        let mut current = block;
+        let arguments = if let Some(error_type) = error_type {
+            let boolean = SsaType::Language(CanonicalType::Primitive(PrimitiveType::Bool));
+            let test = self.emit(
+                block,
+                node,
+                Operation::Pure {
+                    operation: PureOperation::PatternTest {
+                        pattern: PatternShape::Variant {
+                            definition: definition.clone(),
+                            variant_ordinal: ordinal,
+                            payload: Some(Box::new(PatternShape::Wildcard)),
+                        },
+                    },
+                    arguments: Box::new([operand]),
+                    result_type: boolean.clone(),
+                },
+                boolean,
+                Ownership::Copy,
+            )?;
+            current = self.new_block(None)?;
+            let invalid = self.new_block(None)?;
+            let mut invalid_environment = environment.clone();
+            let valid_arguments = self.transfer_affine(current, environment)?;
+            let invalid_arguments = self.transfer_affine(invalid, &mut invalid_environment)?;
+            self.block_mut(block)?.terminator = Some(Terminator::Branch {
+                condition: test,
+                then_edge: Edge::new(EdgeId::new(0), current, valid_arguments),
+                else_edge: Edge::new(EdgeId::new(0), invalid, invalid_arguments),
+            });
+            let invalid_value = self.emit(
+                invalid,
+                node,
+                Operation::Pure {
+                    operation: PureOperation::MatchFailure,
+                    arguments: Box::new([]),
+                    result_type: self.result_type.clone(),
+                },
+                self.result_type.clone(),
+                Ownership::Copy,
+            )?;
+            let terminator = self.return_terminator(invalid_value, &invalid_environment)?;
+            self.block_mut(invalid)?.terminator = Some(terminator);
+            let error = self.emit(
+                current,
+                node,
+                Operation::Pure {
+                    operation: PureOperation::PatternProject {
+                        path: Box::new([PatternStep::VariantPayload]),
+                    },
+                    arguments: Box::new([operand]),
+                    result_type: error_type.clone(),
+                },
+                error_type,
+                Ownership::Copy,
+            )?;
+            Box::new([error]) as Box<[ValueId]>
+        } else {
+            Box::new([])
+        };
+        let returned = self.emit(
+            current,
+            node,
+            Operation::Pure {
+                operation: PureOperation::ConstructVariant {
+                    definition,
+                    variant_ordinal: ordinal,
+                },
+                arguments,
+                result_type: self.result_type.clone(),
+            },
+            self.result_type.clone(),
+            Ownership::Copy,
+        )?;
+        Ok((current, returned))
+    }
     #[allow(clippy::too_many_arguments)]
     fn compile_match(
         &mut self,
@@ -4854,6 +4996,7 @@ pub fn lower_definition(
             .iter()
             .filter(|parameter| parameter.mode == RuntimeParameterMode::Inout)
             .map(|parameter| parameter.binder.clone()),
+        signature.result.clone(),
     );
     let mut environment = BTreeMap::new();
     for parameter in &signature.parameters {
