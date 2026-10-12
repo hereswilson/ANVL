@@ -1,0 +1,72 @@
+{
+  "size": "small",
+  "repeat": 1,
+  "results": [
+    {
+      "build_s": 0.030383000033907592,
+      "run_s": 0.1309676999808289,
+      "peak_mb": 9.515625,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "fib",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.02600060001714155,
+      "run_s": 0.03730419999919832,
+      "peak_mb": 9.45703125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "sieve",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.027713100018445402,
+      "run_s": 0.8037990999873728,
+      "peak_mb": 9.62109375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "collatz",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.030962200020439923,
+      "run_s": 0.06829329999163747,
+      "peak_mb": 9.82421875,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "matmul",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.04717430000891909,
+      "run_s": 0.24438799999188632,
+      "peak_mb": 10.08984375,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "heapsort",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    },
+    {
+      "build_s": 0.03977509995456785,
+      "run_s": 0.09288660000311211,
+      "peak_mb": 10.3125,
+      "binary_kb": null,
+      "ok": true,
+      "detail": "",
+      "kernel": "particles",
+      "toolchain": "anvl-interp",
+      "size": "small"
+    }
+  ]
+}
