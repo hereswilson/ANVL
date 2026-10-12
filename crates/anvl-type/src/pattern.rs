@@ -536,15 +536,26 @@ pub(super) fn check_match(
         let body_type = body.and_then(|body| {
             check_source_expression(
                 body,
-                result_type.as_ref(),
+                result_type.as_ref().filter(|ty| {
+                    expected.is_some() || **ty != CanonicalType::Primitive(PrimitiveType::Never)
+                }),
                 module,
                 generics,
                 &mut arm_environment,
                 checker,
             )
         });
-        if result_type.is_none() {
-            result_type = body_type.clone();
+        if expected.is_none()
+            && let Some(body_type) = &body_type
+        {
+            result_type = match result_type {
+                Some(previous) => checker.join(
+                    &previous,
+                    body_type,
+                    &expression_id(module.module_path(), arm),
+                ),
+                None => Some(body_type.clone()),
+            };
         }
         typed_arms.push((
             pattern,
@@ -689,7 +700,9 @@ fn build_pattern(
             )?;
             Some(Pattern::Wild)
         }
-        SyntaxKind::Literal => literal_pattern(node, expected, module, checker),
+        SyntaxKind::Literal => {
+            literal_pattern(node, expected, module, checker, environment.pointer_width)
+        }
         SyntaxKind::TuplePattern => tuple_pattern(
             node,
             expected,
@@ -773,8 +786,10 @@ fn literal_pattern(
     expected: &CanonicalType,
     module: &ResolvedModule,
     checker: &mut TypeChecker,
+    pointer_width: u16,
 ) -> Option<Pattern> {
     let id = expression_id(module.module_path(), node);
+    let mut literal = None;
     let (key, display) = if token_text(node, TokenKind::KwTrue).is_some() {
         check_synthesized(
             CanonicalType::Primitive(PrimitiveType::Bool),
@@ -782,6 +797,7 @@ fn literal_pattern(
             &id,
             checker,
         )?;
+        literal = Some(CheckedScalarLiteral::Bool(true));
         ("bool:true".into(), "true".into())
     } else if token_text(node, TokenKind::KwFalse).is_some() {
         check_synthesized(
@@ -790,9 +806,11 @@ fn literal_pattern(
             &id,
             checker,
         )?;
+        literal = Some(CheckedScalarLiteral::Bool(false));
         ("bool:false".into(), "false".into())
     } else if let Some(text) = token_text(node, TokenKind::IntegerLiteral) {
         checker.check_integer_literal(&text, Some(expected), &id)?;
+        literal = CheckedScalarLiteral::integer(expected, parse_integer(&text)?, pointer_width);
         (format!("integer:{}", parse_integer(&text)?).into(), text)
     } else if let Some(text) = token_text(node, TokenKind::FloatLiteral) {
         checker.check_float_literal(&text, Some(expected), &id)?;
@@ -834,6 +852,11 @@ fn literal_pattern(
     } else {
         return invalid("T3001", node, expected, module, checker);
     };
+    if let Some(literal) = literal {
+        checker
+            .source_match_patterns
+            .insert(id.into(), CheckedMatchPattern::Literal(literal));
+    }
     Some(Pattern::Constructor(
         Constructor {
             key,

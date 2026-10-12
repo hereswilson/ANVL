@@ -2890,6 +2890,46 @@ pub enum CheckedScalarLiteral {
     Usize64(u64),
 }
 
+impl CheckedScalarLiteral {
+    fn integer(ty: &CanonicalType, value: u128, pointer_width: u16) -> Option<Self> {
+        match ty {
+            CanonicalType::Primitive(PrimitiveType::I8) => {
+                i8::try_from(value).ok().map(CheckedScalarLiteral::I8)
+            }
+            CanonicalType::Primitive(PrimitiveType::I16) => {
+                i16::try_from(value).ok().map(CheckedScalarLiteral::I16)
+            }
+            CanonicalType::Primitive(PrimitiveType::I32) => {
+                i32::try_from(value).ok().map(CheckedScalarLiteral::I32)
+            }
+            CanonicalType::Primitive(PrimitiveType::I64) => {
+                i64::try_from(value).ok().map(CheckedScalarLiteral::I64)
+            }
+            CanonicalType::Primitive(PrimitiveType::I128) => {
+                i128::try_from(value).ok().map(CheckedScalarLiteral::I128)
+            }
+            CanonicalType::Primitive(PrimitiveType::U8) => {
+                u8::try_from(value).ok().map(CheckedScalarLiteral::U8)
+            }
+            CanonicalType::Primitive(PrimitiveType::U16) => {
+                u16::try_from(value).ok().map(CheckedScalarLiteral::U16)
+            }
+            CanonicalType::Primitive(PrimitiveType::U32) => {
+                u32::try_from(value).ok().map(CheckedScalarLiteral::U32)
+            }
+            CanonicalType::Primitive(PrimitiveType::U64) => {
+                u64::try_from(value).ok().map(CheckedScalarLiteral::U64)
+            }
+            CanonicalType::Primitive(PrimitiveType::Usize) => match pointer_width {
+                32 => u32::try_from(value).ok().map(CheckedScalarLiteral::Usize32),
+                64 => u64::try_from(value).ok().map(CheckedScalarLiteral::Usize64),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CheckedFieldAssignment {
     pub root: CheckedBinderDescriptor,
@@ -2945,6 +2985,7 @@ impl CheckedBinderDescriptor {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CheckedMatchPattern {
     Wildcard,
+    Literal(CheckedScalarLiteral),
     Bind(CheckedBinderDescriptor),
     Unit,
     Tuple,
@@ -4475,43 +4516,9 @@ fn check_source_expression_inner(
                     checker.emit("T3002", &id, result, None, true);
                     return None;
                 }
-                let fact = match result.as_ref() {
-                    Some(CanonicalType::Primitive(PrimitiveType::I8)) => {
-                        i8::try_from(value).ok().map(CheckedScalarLiteral::I8)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::I16)) => {
-                        i16::try_from(value).ok().map(CheckedScalarLiteral::I16)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::I32)) => {
-                        i32::try_from(value).ok().map(CheckedScalarLiteral::I32)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::I64)) => {
-                        i64::try_from(value).ok().map(CheckedScalarLiteral::I64)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::I128)) => {
-                        i128::try_from(value).ok().map(CheckedScalarLiteral::I128)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::U8)) => {
-                        u8::try_from(value).ok().map(CheckedScalarLiteral::U8)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::U16)) => {
-                        u16::try_from(value).ok().map(CheckedScalarLiteral::U16)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::U32)) => {
-                        u32::try_from(value).ok().map(CheckedScalarLiteral::U32)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::U64)) => {
-                        u64::try_from(value).ok().map(CheckedScalarLiteral::U64)
-                    }
-                    Some(CanonicalType::Primitive(PrimitiveType::Usize)) => {
-                        match environment.pointer_width {
-                            32 => u32::try_from(value).ok().map(CheckedScalarLiteral::Usize32),
-                            64 => u64::try_from(value).ok().map(CheckedScalarLiteral::Usize64),
-                            _ => None,
-                        }
-                    }
-                    _ => None,
-                };
+                let fact = result.as_ref().and_then(|ty| {
+                    CheckedScalarLiteral::integer(ty, value, environment.pointer_width)
+                });
                 if let Some(fact) = fact {
                     checker.source_literals.insert(id.into(), fact);
                 }

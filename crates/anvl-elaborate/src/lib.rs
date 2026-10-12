@@ -1481,34 +1481,10 @@ impl Lowerer<'_> {
             .lowering_facts()
             .literal(id)
             .ok_or(ElaborationError::MissingFact("integer_literal"))?;
-        let signed = match literal {
-            CheckedScalarLiteral::I8(value) => Some((IntegerWidth::W8, i128::from(value))),
-            CheckedScalarLiteral::I16(value) => Some((IntegerWidth::W16, i128::from(value))),
-            CheckedScalarLiteral::I32(value) => Some((IntegerWidth::W32, i128::from(value))),
-            CheckedScalarLiteral::I64(value) => Some((IntegerWidth::W64, i128::from(value))),
-            CheckedScalarLiteral::I128(value) => Some((IntegerWidth::W128, value)),
-            _ => None,
-        };
-        if let Some((width, value)) = signed {
-            return self.emit_checked(
-                node,
-                AccessTransition::None,
-                SemanticOp::Literal(RuntimeValue::Signed { width, value }),
-            );
-        }
-        let (width, value) = match literal {
-            CheckedScalarLiteral::U8(value) => (IntegerWidth::W8, u128::from(value)),
-            CheckedScalarLiteral::U16(value) => (IntegerWidth::W16, u128::from(value)),
-            CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
-            CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
-            CheckedScalarLiteral::Usize32(value) => (IntegerWidth::Pointer32, u128::from(value)),
-            CheckedScalarLiteral::Usize64(value) => (IntegerWidth::Pointer64, u128::from(value)),
-            _ => return Err(ElaborationError::MissingFact("unsigned_literal")),
-        };
         self.emit_checked(
             node,
             AccessTransition::None,
-            SemanticOp::Literal(RuntimeValue::Unsigned { width, value }),
+            SemanticOp::Literal(scalar_literal(literal)),
         )
     }
 
@@ -1579,6 +1555,9 @@ impl Lowerer<'_> {
         }
         match fact.ok_or(ElaborationError::Unsupported("match_pattern"))? {
             CheckedMatchPattern::Wildcard => Ok(CheckedPattern::Wildcard),
+            CheckedMatchPattern::Literal(value) => {
+                Ok(CheckedPattern::Literal(scalar_literal(*value)))
+            }
             CheckedMatchPattern::Bind(descriptor) => {
                 let bound = binder(descriptor, self.semantic)?;
                 if bound.owner() != &self.owner {
@@ -1862,6 +1841,33 @@ fn binder(
         descriptor.scope_ordinal(),
         descriptor.binder_ordinal(),
     ))
+}
+
+fn scalar_literal(literal: CheckedScalarLiteral) -> RuntimeValue {
+    if let CheckedScalarLiteral::Bool(value) = literal {
+        return RuntimeValue::Bool(value);
+    }
+    let signed = match literal {
+        CheckedScalarLiteral::I8(value) => Some((IntegerWidth::W8, i128::from(value))),
+        CheckedScalarLiteral::I16(value) => Some((IntegerWidth::W16, i128::from(value))),
+        CheckedScalarLiteral::I32(value) => Some((IntegerWidth::W32, i128::from(value))),
+        CheckedScalarLiteral::I64(value) => Some((IntegerWidth::W64, i128::from(value))),
+        CheckedScalarLiteral::I128(value) => Some((IntegerWidth::W128, value)),
+        _ => None,
+    };
+    if let Some((width, value)) = signed {
+        return RuntimeValue::Signed { width, value };
+    }
+    let (width, value) = match literal {
+        CheckedScalarLiteral::U8(value) => (IntegerWidth::W8, u128::from(value)),
+        CheckedScalarLiteral::U16(value) => (IntegerWidth::W16, u128::from(value)),
+        CheckedScalarLiteral::U32(value) => (IntegerWidth::W32, u128::from(value)),
+        CheckedScalarLiteral::U64(value) => (IntegerWidth::W64, u128::from(value)),
+        CheckedScalarLiteral::Usize32(value) => (IntegerWidth::Pointer32, u128::from(value)),
+        CheckedScalarLiteral::Usize64(value) => (IntegerWidth::Pointer64, u128::from(value)),
+        _ => unreachable!("signed and boolean literals handled above"),
+    };
+    RuntimeValue::Unsigned { width, value }
 }
 
 fn supported_copy_type(

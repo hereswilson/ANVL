@@ -42,16 +42,16 @@ fn cli_reports_readable_source_errors_with_locations() {
         ),
         (
             "unsupported",
-            "module main;\nfn main() -> unit !{} {\n    let c = 'a';\n}\n",
+            "module main;\nfn main() -> unit !{} {\n    let value = 1.0_f32;\n}\n",
             "CLI0001",
-            ":3:13:",
+            ":3:17:",
             "not yet supported",
         ),
         (
-            "constructor",
-            "module main;\nfn main() -> u32 !{} {\n    let value = Option::Some(3_u32);\n    0_u32\n}\n",
+            "guarded_match",
+            "module main;\nfn main() -> u32 !{} {\n    let value = true;\n    match value { true if true => 3_u32, _ => 0_u32, }\n}\n",
             "CLI0001",
-            ":3:17:",
+            ":4:5:",
             "not yet supported",
         ),
     ] {

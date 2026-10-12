@@ -1189,10 +1189,19 @@ fn source_match_rejects_escaping_binders_and_unqualified_pattern_routes() {
                 .unwrap(),
             "Unsupported(\"guarded_match\")"
         );
-        let literal = b"module main; fn main(value: bool) -> u8 !{} { match value { true => 1_u8, _ => 2_u8, } }";
-        assert_eq!(
-            compile_source(literal, target).err().unwrap(),
-            "Unsupported(\"match_pattern\")"
-        );
+        let unqualified = b"module main; enum Item { None, Some(u8), } fn main()->u8 !{} { match Item::None { None=>1_u8, Item::Some(n)=>n, } }";
+        let error = compile_source(unqualified, target).err().unwrap();
+        assert!(error.contains("T3021"), "{error}");
+        for (flag, expected) in [(true, 1), (false, 2)] {
+            let literal = format!(
+                "module main; fn choose(value: bool) -> u8 !{{}} {{ match value {{ true => 1_u8, _ => 2_u8, }} }} fn main()->u8 !{{}} {{ choose({flag}) }}"
+            );
+            for observation in run(compile_source(literal.as_bytes(), target).unwrap(), vec![]) {
+                assert_eq!(
+                    observation.outcome(),
+                    Some(&Outcome::Return(byte(expected)))
+                );
+            }
+        }
     }
 }
