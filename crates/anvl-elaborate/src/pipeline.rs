@@ -740,6 +740,33 @@ fn collect_display_names(
         return BTreeMap::new();
     };
     let mut output = BTreeMap::new();
+    for nominal in anvl_spec::PRELUDE_NOMINAL_TYPES {
+        if let Some(declaration) = context.declaration(nominal.symbol)
+            && matches!(declaration.shape(), Shape::Enum(_))
+        {
+            output.insert(
+                declaration.subject().clone(),
+                NominalDisplay {
+                    name: nominal.name.into(),
+                    shape: DisplayShape::Enum(
+                        nominal
+                            .variants
+                            .iter()
+                            .map(|variant| VariantDisplay {
+                                name: variant.name.into(),
+                                payload: match variant.shape {
+                                    anvl_spec::PreludeVariantShape::Unit => DisplayPayload::Unit,
+                                    anvl_spec::PreludeVariantShape::Tuple => {
+                                        DisplayPayload::Tuple(variant.parameter_ordinals.len())
+                                    }
+                                },
+                            })
+                            .collect(),
+                    ),
+                },
+            );
+        }
+    }
     for module in resolved.modules() {
         let nominals = module
             .symbols()

@@ -276,6 +276,41 @@ mod tests {
     }
 
     #[test]
+    fn compiled_prelude_variants_have_qualified_display_names() {
+        for target in [
+            anvl_runtime::TargetPointerWidth::W32,
+            anvl_runtime::TargetPointerWidth::W64,
+        ] {
+            let compiled = anvl_elaborate::compile_source(
+                b"module main; struct Witness { option:Option<u32>, result:Result<u32,bool>, } fn main()->u8 !{} { 0_u8 }",
+                target,
+            )
+            .unwrap();
+            let context = compiled.semantic.nominal_context().unwrap();
+            for (name, ordinal, payload, expected) in [
+                ("Option", 0, Some(unsigned(3)), "Option::Some(3)"),
+                ("Option", 1, None, "Option::None"),
+                (
+                    "Result",
+                    1,
+                    Some(RuntimeValue::Bool(false)),
+                    "Result::Err(false)",
+                ),
+            ] {
+                let value = RuntimeValue::Variant {
+                    definition: context.builtin_subject(name).unwrap().clone(),
+                    variant_ordinal: ordinal,
+                    payload: payload.map(Box::new),
+                };
+                assert_eq!(
+                    display_value(&value, &compiled.display_names).unwrap(),
+                    expected
+                );
+            }
+        }
+    }
+
+    #[test]
     fn provisional_variants_use_qualified_names_and_payload_shape() {
         let definition = subject('b');
         let names = BTreeMap::from([(
